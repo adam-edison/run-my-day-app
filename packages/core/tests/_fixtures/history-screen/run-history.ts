@@ -1,0 +1,126 @@
+import type { ActivityEvent } from '../../../src/activity-log/activity-log';
+import { type HistoryKindFilter, toHistoryDays } from '../../../src/history-screen/history-screen';
+import type { Task } from '../../../src/task/task';
+
+const dayAndTimeHistory = [
+  {
+    effectiveFrom: '2026-01-01T00:00:00.000Z',
+    dayStartsAt: '04:00',
+    timeZoneMode: 'fixed' as const,
+    timeZone: 'UTC',
+    firstDayOfWeek: 'monday' as const,
+  },
+];
+
+interface RunHistoryInput {
+  events: ActivityEvent[];
+  tasks: Task[];
+  kind: HistoryKindFilter;
+  search: string;
+}
+
+export function toRunHistoryDetails({ events, tasks, kind, search }: RunHistoryInput) {
+  return toRunHistoryDays({ events, tasks, kind, search }).flatMap(day =>
+    day.entries.map(({ details }) => [details.heading, details.fields])
+  );
+}
+
+export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInput) {
+  const days = toRunHistoryDays({ events, tasks, kind, search });
+  return days.flatMap(day =>
+    day.entries.map(({ time, title, kind: rowKind, routineName, change }) => [
+      time,
+      title,
+      rowKind,
+      routineName,
+      change,
+    ])
+  );
+}
+
+const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
+
+interface StepRunSetup {
+  stepId: string;
+  routineName: string;
+  startedAt: string;
+  estimateSeconds: number;
+  realSeconds: number;
+}
+
+export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEvent {
+  const { stepId, routineName, startedAt, estimateSeconds, realSeconds } = setup;
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: startedAt,
+    itemType: 'step',
+    itemId: stepId,
+    eventType: 'run',
+    changes: {
+      runId,
+      routineId,
+      routineName,
+      taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+      estimateSeconds,
+      realSeconds,
+      outcome: 'done',
+    },
+  };
+}
+
+export function toRunStartedEvent(runId: string, routineName: string, at: string): ActivityEvent {
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: at,
+    itemType: 'routine',
+    itemId: routineId,
+    eventType: 'runStarted',
+    changes: { runId, routineName },
+  };
+}
+
+export function toRunEndedEvent(runId: string, routineName: string, at: string): ActivityEvent {
+  return {
+    id: crypto.randomUUID(),
+    occurredAt: at,
+    itemType: 'routine',
+    itemId: routineId,
+    eventType: 'runEnded',
+    changes: { runId, routineName, outcome: 'complete' },
+  };
+}
+
+export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
+  return {
+    id: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+    createdAt: '2026-03-01T10:00:00.000Z',
+    title: 'Get ready',
+    lastCompletedAt: null,
+    status: 'done',
+    priority: 'none',
+    notes: '',
+    due: null,
+    repeat: null,
+    steps: steps.map(({ id, title }) => ({
+      id,
+      title,
+      estimateSeconds: 600,
+      loopCount: 1,
+      waitForDone: false,
+      status: 'done',
+      timeSpentSeconds: 600,
+    })),
+  };
+}
+
+function toRunHistoryDays({ events, tasks, kind, search }: RunHistoryInput) {
+  return toHistoryDays({
+    events,
+    tasks,
+    routines: [],
+    dayAndTimeHistory,
+    deviceTimeZone: 'UTC',
+    now: '2026-03-03T12:00:00.000Z',
+    filter: { search, kind, range: 'allTime' },
+  });
+}

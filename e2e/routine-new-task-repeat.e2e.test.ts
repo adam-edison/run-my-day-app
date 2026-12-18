@@ -1,7 +1,7 @@
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/layout';
-import { openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
+import { openAddPicker, openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -23,13 +23,14 @@ test.describe('new task added from the routine editor', () => {
   }) => {
     const today = toIsoDate(dayFromToday(0));
     const tomorrow = toIsoDate(dayFromToday(1));
-    const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
     const read = entries.getByRole('listitem', { name: 'Read', exact: true });
     const dueField = page.getByLabel('Due', { exact: true });
     const editorRepeat = page.getByRole('img', { name: 'Repeats daily', exact: true });
     const saved = page.getByText('All changes saved').locator('visible=true');
     const taskField = page.getByLabel('Task title');
+    const entryField = page.getByRole('combobox', { name: 'Task or routine' });
     await page.clock.setFixedTime(dayFromToday(0).getTime() + middayMilliseconds);
     await openRoutineWithTasks(page, 'routine-new-task-repeat@example.com', ['Stretch']);
 
@@ -74,11 +75,13 @@ test.describe('new task added from the routine editor', () => {
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(stretch.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
     await expect(stretch.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
-    await taskField.fill('Rea');
+    await openAddPicker(page);
+    await entryField.fill('Rea');
     await page
       .getByRole('listbox', { name: 'Matching tasks and routines' })
       .getByRole('option', { name: 'Add Read' })
       .click();
+    await expect(entryField).toBeHidden();
 
     await expect(read).toBeVisible();
     await expect(saved).toBeVisible();
@@ -120,8 +123,8 @@ test.describe('new task added from the routine editor', () => {
       const kiritimatiToday = new Date().toLocaleDateString('en-CA', {
         timeZone: 'Pacific/Kiritimati',
       });
-      const entries = page.getByRole('list', { name: 'Tasks in this routine' });
-      const taskField = page.getByLabel('Task title');
+      const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+      const taskField = page.getByRole('combobox', { name: 'Task or routine' });
       await openRoutineWithTasks(page, 'routine-new-task-time-zone@example.com', ['Shower']);
       const settings = {
         dayStartsAt: '00:00',
@@ -138,8 +141,10 @@ test.describe('new task added from the routine editor', () => {
       const shower = entries.getByRole('listitem', { name: 'Shower', exact: true });
       await expect(shower.getByRole('img', { name: /, overdue$/ })).toBeVisible();
 
+      await openAddPicker(page);
       await taskField.fill('Stretch');
       await taskField.press('Enter');
+      await expect(taskField).toBeHidden();
       const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
       await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
       await stretch.getByRole('link').click();

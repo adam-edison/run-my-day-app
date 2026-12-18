@@ -9,6 +9,9 @@
     "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
     "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
+    "./calendar": "./src/calendar/calendar.ts",
+    "./calendar-screen": "./src/calendar-screen/calendar-screen.ts",
+    "./connection": "./src/connection/connection.ts",
     "./contract": "./src/contract/contract.ts",
     "./contract-version": "./src/contract-version/contract-version.ts",
     "./create-account": "./src/create-account/create-account.ts",
@@ -25,13 +28,17 @@
     "./sign-out": "./src/sign-out/sign-out.ts",
     "./task": "./src/task/task.ts",
     "./task-capture": "./src/task-capture/task-capture.ts",
+    "./task-comment": "./src/task-comment/task-comment.ts",
+    "./task-comment-list": "./src/task-comment-list/task-comment-list.ts",
+    "./task-image": "./src/task-image/task-image.ts",
     "./task-editor": "./src/task-editor/task-editor.ts",
     "./task-notes": "./src/task-notes/task-notes.ts",
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
-    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts"
+    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts",
+    "./theme": "./src/theme/theme.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

@@ -30,17 +30,16 @@ describe('routine editor with routines inside routines', () => {
   it('keeps the entry after the server refuses a save that would contain itself', async () => {
     const cleaning = toRoutine('Cleaning routine', []);
     const weekday = toRoutine('Weekday routine', []);
-    const morning = toRoutine('Morning routine', [cleaning]);
-    const weekdayNow = { ...weekday, entries: [{ id: 'entry', routine: morning }] };
+    const weekdayNow = { ...weekday, entries: [{ id: 'entry', routine: cleaning }] };
     const saveRoutine = vi
       .fn<RoutineEditorApiInterface['saveRoutine']>()
       .mockResolvedValue({ type: 'rejected', rejection: 'containsItself' });
     const { actor, routineApi } = await startReadyRoutineEditor({
       routine: cleaning,
-      routines: [cleaning, weekday, morning],
+      routines: [cleaning, weekday],
       saveRoutine,
     });
-    routineApi.listRoutines.mockResolvedValue([cleaning, weekdayNow, morning]);
+    routineApi.listRoutines.mockResolvedValue([cleaning, weekdayNow]);
 
     actor.send({ type: 'routineChosen', routine: weekday });
 
@@ -69,20 +68,19 @@ describe('routine editor with routines inside routines', () => {
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
-  it('refuses to save a routine that would make a routine holding it more than 3 deep', async () => {
-    const counters = toRoutine('Counters routine', []);
+  it('refuses to save a routine inside a routine that is included in another routine', async () => {
     const kitchen = toRoutine('Kitchen routine', []);
-    const cleaning = toRoutine('Cleaning routine', [kitchen]);
+    const cleaning = toRoutine('Cleaning routine', []);
     const morning = toRoutine('Morning routine', [cleaning]);
     const { actor, routineApi } = await startReadyRoutineEditor({
-      routine: kitchen,
-      routines: [counters, kitchen, cleaning, morning],
+      routine: cleaning,
+      routines: [kitchen, cleaning, morning],
     });
 
-    actor.send({ type: 'routineChosen', routine: counters });
+    actor.send({ type: 'routineChosen', routine: kitchen });
 
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entriesError).toBe('Routines can nest at most 3 deep');
+    expect(state.entriesError).toBe('An included routine cannot include another routine');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 });

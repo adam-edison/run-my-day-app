@@ -48,7 +48,7 @@ describe('queueing passed hand tests', () => {
     await runRoutineSteps(routine);
 
     expect(linesOf(routine)).toEqual([]);
-    const section = routineSections(places, JSON.parse(open)).notes;
+    const section = (await routineSections(routine, JSON.parse(open))).notes;
     expect(section).toContain('<h1>Notes to handle</h1>');
     expect(section).toContain('#488</b> Ticket 488');
     expect(section).toContain('Case 1: The button is small.\nMake it bigger.');
@@ -70,7 +70,7 @@ describe('queueing passed hand tests', () => {
 });
 
 describe('the "Not set up yet" heading', () => {
-  it('lists each open pull request with no hand test and no merge entry', () => {
+  it('lists each open pull request with no hand test and no merge entry', async () => {
     const places = makePlaces();
     writeJson(places.copiesFile, { '384': 'http://localhost:4100' });
     writeHandTest(places, '384', ['Repeat a task']);
@@ -80,8 +80,9 @@ describe('the "Not set up yet" heading', () => {
       { number: 500, branch: '488-previous-and-next-step' },
       { number: 573, branch: '572-developer-setup-tasks' },
     ]);
+    const routine = makeRoutine(places);
 
-    const notSetUp = routineSections(places, JSON.parse(open)).notSetUp;
+    const notSetUp = (await routineSections(routine, JSON.parse(open))).notSetUp;
 
     expect(notSetUp).toContain('<h1>Not set up yet</h1>');
     expect(notSetUp).toContain('<b>#573</b> Pull request 573');

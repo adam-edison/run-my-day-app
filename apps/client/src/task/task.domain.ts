@@ -1,8 +1,10 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
+import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { ReactNode } from 'react';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
@@ -24,6 +26,11 @@ export type TaskSummary = Pick<
   | 'repeatText'
   | 'lastDoneText'
 >;
+
+export interface KeptNewTaskDraft {
+  draft: NewTaskDraft;
+  chosenFields: NewTaskValueField[];
+}
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
@@ -88,14 +95,18 @@ export interface TaskEditorFormProps
 interface StepActions {
   copiedStepCount: number;
   addStep: () => void;
+  insertStep: (index: number) => void;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
+  changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
   moveStep: (key: string, toIndex: number) => void;
   startDrag: () => void;
   endDrag: (key: string, toIndex: number) => void;
   startSelecting: () => void;
   stopSelecting: () => void;
+  startInserting: () => void;
+  stopInserting: () => void;
   toggleStep: (key: string) => void;
   selectAll: () => void;
   selectNone: () => void;
@@ -109,13 +120,6 @@ export interface CopiedStepsInterface {
   getSteps(): StepDraft[];
   subscribe(listener: () => void): () => void;
   copy(steps: StepDraft[]): void;
-}
-
-export interface UndoControls {
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
 }
 
 export interface StepSelectionBarProps {
@@ -144,6 +148,7 @@ export interface TaskEditorBarProps {
   undoControls: UndoControls;
   canEdit: boolean;
   onAddStep: () => void;
+  onInsert: () => void;
   onSelect: () => void;
 }
 
@@ -164,6 +169,7 @@ export interface StepRowProps {
   onMoveStep: (key: string, toIndex: number) => void;
   onOpenEstimate: (key: string) => void;
   onOpenLoopCount: (key: string) => void;
+  onOpenSettings: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleSelected: ((key: string) => void) | null;
   isSelected: boolean;
@@ -172,6 +178,7 @@ export interface StepRowProps {
   stepCount: number;
   canEdit: boolean;
   canMarkDone: boolean;
+  isSortable?: boolean;
 }
 
 export interface TaskStatusIconProps {
@@ -198,6 +205,10 @@ export interface CancelRepeatingTaskConfirmationProps {
 export interface CompleteTaskConfirmationProps {
   isOpen: boolean;
   onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export interface StepInsertBarProps {
   onCancel: () => void;
 }
 

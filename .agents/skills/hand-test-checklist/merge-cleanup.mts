@@ -92,7 +92,21 @@ async function deleteBranch(routine: Routine, branch: string): Promise<void> {
   try {
     await git(routine, ['branch', '-d', branch]);
   } catch (error) {
+    if (await mergesNothing(routine, branch)) {
+      await git(routine, ['branch', '-D', branch]);
+      return;
+    }
     addLeftover(routine, { kind: 'branch', name: branch, reason: firstLine(error) });
+  }
+}
+
+async function mergesNothing(routine: Routine, branch: string): Promise<boolean> {
+  try {
+    const tree = (await git(routine, ['merge-tree', '--write-tree', 'origin/main', branch])).trim();
+    const mainTree = (await git(routine, ['rev-parse', 'origin/main^{tree}'])).trim();
+    return tree === mainTree;
+  } catch {
+    return false;
   }
 }
 
@@ -112,7 +126,7 @@ function addLeftover(routine: Routine, leftover: Leftover): void {
   reportOnce(routine, line, line);
 }
 
-async function pruneLeftovers(routine: Routine): Promise<void> {
+export async function pruneLeftovers(routine: Routine): Promise<void> {
   const file = routine.places.leftoversFile;
   const leftovers = readJson<Leftover[]>(file, []);
   if (leftovers.length === 0) return;
@@ -124,5 +138,5 @@ async function pruneLeftovers(routine: Routine): Promise<void> {
         : await hasBranch(routine, leftover.name);
     if (isLeft) kept.push(leftover);
   }
-  writeJson(file, kept);
+  if (kept.length !== leftovers.length) writeJson(file, kept);
 }

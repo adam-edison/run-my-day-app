@@ -9,6 +9,7 @@ import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor
 import type { TaskEditorApiInterface } from '../task-editor/task-editor.domain';
 import type { MarkStepDoneRequest } from '../task/task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
+import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
 export interface RunStep {
   taskId: string;
@@ -16,6 +17,7 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
+  waitForDone: boolean;
 }
 
 export interface StepSave {
@@ -34,6 +36,7 @@ export interface RoutineRunApis {
   routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
   taskApi: Pick<TaskEditorApiInterface, 'markStepDone'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
+  runLogApi: RunLogApiInterface;
 }
 
 export interface RoutineRunClock {
@@ -41,15 +44,19 @@ export interface RoutineRunClock {
 }
 
 interface RoutineRunInput {
+  runId: string;
   routineId: string;
   deviceTimeZone: string;
 }
 
 export interface RoutineRunContext extends RoutineRunInput {
   routineName: string;
+  timeZone: string;
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
+  runStartedAt: string;
+  stepRuns: StepRunRecord[];
   saves: StepSave[];
   notes: SaveNote[];
 }
@@ -82,6 +89,8 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  isOvertime: boolean;
+  timeZone: string;
   notes: SaveNote[];
 }
 

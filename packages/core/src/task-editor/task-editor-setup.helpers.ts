@@ -8,6 +8,7 @@ import {
   isSaved,
   isTypedChange,
   toClearedContents,
+  toArchiveChangeEvent,
   toDraftChangedEvent,
   toDraftContents,
   toLoadedContents,
@@ -34,7 +35,6 @@ import {
   attemptStepDone,
   attemptTaskComplete,
   attemptProgressRestore,
-  attemptTaskDelete,
   attemptTaskSave,
   createTaskEditorRequest,
   createTaskLoadRequest,
@@ -51,10 +51,12 @@ import { toAllSelected, toToggledSelection } from './task-editor-selection.helpe
 import { isRecurringCompletion, toCompletionContents } from './task-editor-completion.helpers';
 import {
   completionMoveDelayMilliseconds,
-  type TaskEditorApis,
-  type TaskEditorEffects,
-  type TaskEditorMachineTypes,
   typedChangeSaveDelayMilliseconds,
+} from './task-editor-delays.domain';
+import type {
+  TaskEditorApis,
+  TaskEditorEffects,
+  TaskEditorMachineTypes,
 } from './task-editor.domain';
 
 const isProgressSettled = and([isSaved, stateIn('#taskEditor.open.progress.idle')]);
@@ -69,7 +71,6 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
       restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
-      deleteTask: createTaskEditorRequest(taskApi, attemptTaskDelete),
     },
     delays: {
       typedChangeSaveDelay: typedChangeSaveDelayMilliseconds,
@@ -95,6 +96,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
     actions: {
       copySteps: input => copyEventSteps(effects, input),
       raiseChange: raise(toDraftChangedEvent),
+      raiseArchive: raise(toArchiveChangeEvent),
       clearErrors: assign(toClearedContents),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
@@ -105,7 +107,6 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       clearLeaving: assign({ isLeaving: false }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
       recordRefusal: assign(toRefusalContents),
-      recordDeleteUnconfirmed: assign({ unconfirmedChange: 'delete' }),
       recordStepMarkedDone: assign(toStepMarkedDoneContents),
       recordStepFoundDone: assign(toStepFoundDoneContents),
       recordCompletion: assign(toCompletionContents),

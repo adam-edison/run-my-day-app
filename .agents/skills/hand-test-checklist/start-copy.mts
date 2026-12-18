@@ -14,32 +14,38 @@ const fixtures = `${root}/apps/server/tests/_fixtures`;
 const { startTestPostgres } = await import(`${fixtures}/database/test-postgres.ts`);
 const { migrateTestDatabase } = await import(`${fixtures}/database/prepare-test-database.ts`);
 const { createServerEnv, startServerChild } = await import(`${fixtures}/server-child.ts`);
+const { startTestImageStorage } = await import(`${fixtures}/image-storage/test-image-storage.ts`);
 
 const baseUrl = `http://localhost:${port}`;
 const copiesFolder = '/tmp/test-copy/copies';
 const copyFile = `${copiesFolder}/${port}.json`;
 
-interface TestPostgres {
+interface TestContainer {
   settings: unknown;
   stop: () => Promise<void>;
 }
 
-let postgres: TestPostgres = await startTestPostgres();
+let postgres: TestContainer = await startTestPostgres();
+let imageStorage: TestContainer = await startTestImageStorage();
 let child: ChildProcess = await startServer();
 await signUp();
 mkdirSync(copiesFolder, { recursive: true });
 writeFileSync(copyFile, JSON.stringify({ pid: process.pid, worktree: root, port }));
 console.log(`COPY READY ${baseUrl}`);
 
+function passedSettings(): Record<string, string | undefined> {
+  const hasTailscale = Boolean(process.env.TAILSCALE_HOST && process.env.TAILSCALE_HTTPS_PORT);
+  const pattern = hasTailscale ? /^(GOOGLE_|CALENDAR_|TAILSCALE_)/ : /^(GOOGLE_|CALENDAR_)/;
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => pattern.test(name)));
+}
+
 async function startServer(): Promise<ChildProcess> {
   await migrateTestDatabase(postgres.settings);
   const env = {
-    ...createServerEnv(postgres.settings, { port, baseUrl }),
+    ...createServerEnv(postgres.settings, imageStorage.settings, { port, baseUrl }),
     WEB_DIRECTORY: `${root}/apps/client/dist`,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '100',
-    ...Object.fromEntries(
-      Object.entries(process.env).filter(([name]) => /^(GOOGLE_|CALENDAR_)/.test(name))
-    ),
+    ...passedSettings(),
   };
   const server = startServerChild(env, 'inherit');
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -79,7 +85,9 @@ async function restart(): Promise<void> {
   } catch (error) {
     console.log(`COPY RESET ${baseUrl}: ${String(error)}`);
     await postgres.stop();
+    await imageStorage.stop();
     postgres = await startTestPostgres();
+    imageStorage = await startTestImageStorage();
     child = await startServer();
     await signUp();
     console.log(`COPY UPDATED ${baseUrl}, fresh database`);
@@ -90,6 +98,7 @@ async function stop(): Promise<void> {
   rmSync(copyFile, { force: true });
   child.kill('SIGTERM');
   await postgres.stop();
+  await imageStorage.stop();
   process.exit(0);
 }
 

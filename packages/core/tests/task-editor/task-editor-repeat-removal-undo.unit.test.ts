@@ -23,6 +23,7 @@ const task = {
       title: 'Take a pill',
       estimateSeconds: 60,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     },

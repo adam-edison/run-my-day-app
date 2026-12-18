@@ -32,6 +32,7 @@ describe('copying and pasting steps in the task editor', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,6 +41,7 @@ describe('copying and pasting steps in the task editor', () => {
           title: 'Counters',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -48,6 +50,7 @@ describe('copying and pasting steps in the task editor', () => {
           title: 'Floor',
           estimateSeconds: 900,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -56,6 +59,7 @@ describe('copying and pasting steps in the task editor', () => {
     const taskApi = new TaskApiFake([task]);
     const ids = new IdClientFake([
       '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      '5a7c9e1f-3b5d-4f7a-9c1e-3f5a7c9e1b3d',
       '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
       '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
     ]);
@@ -86,30 +90,35 @@ describe('copying and pasting steps in the task editor', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Counters',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
         title: 'Counters',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
         title: 'Floor',
         estimateSeconds: 900,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });
@@ -131,6 +140,7 @@ describe('copying and pasting steps in the task editor', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -139,6 +149,7 @@ describe('copying and pasting steps in the task editor', () => {
           title: 'Counters',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

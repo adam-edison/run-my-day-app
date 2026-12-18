@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { keepLoopCounts } from '../../src/task/task-progress.helpers';
+import { keepStepSettings } from '../../src/task/task-progress.helpers';
 
 describe('loop counts on save', () => {
   it('keeps the saved loop count of a step saved without one, and gives a new step 1 loop', () => {
@@ -11,6 +11,7 @@ describe('loop counts on save', () => {
         title: 'Plank',
         estimateSeconds: 60,
         loopCount: 3,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -18,13 +19,13 @@ describe('loop counts on save', () => {
     const stepRequests = [
       { id: plankId, title: 'Side plank', estimateSeconds: 60 },
       { title: 'Rest', estimateSeconds: 30 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2 },
+      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2, waitForDone: false },
     ];
 
-    expect(keepLoopCounts(savedSteps, stepRequests)).toEqual([
-      { id: plankId, title: 'Side plank', estimateSeconds: 60, loopCount: 3 },
-      { title: 'Rest', estimateSeconds: 30, loopCount: 1 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2 },
+    expect(keepStepSettings(savedSteps, stepRequests)).toEqual([
+      { id: plankId, title: 'Side plank', estimateSeconds: 60, loopCount: 3, waitForDone: false },
+      { title: 'Rest', estimateSeconds: 30, loopCount: 1, waitForDone: false },
+      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2, waitForDone: false },
     ]);
   });
 });

@@ -8,7 +8,7 @@ import {
   completeAllSteps,
   markStepDone,
   isStepDone,
-  isTerminalStatus,
+  isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type Step,
@@ -47,7 +47,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
     const before = await this.lockTaskWithStep(id, stepId);
 
-    if (isTerminalStatus(before.status)) {
+    if (isLockedStatus(before.status)) {
       throw new TaskLockedError();
     }
 
@@ -71,7 +71,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const { id, status, steps, due, repeat, lastCompletedAt } = request;
     const before = await this.taskRepository.lockTask({ id }, this.userId);
 
-    if (isTerminalStatus(before.status) && status === before.status) {
+    if (isLockedStatus(before.status) && status === before.status) {
       throw new TaskLockedError();
     }
 

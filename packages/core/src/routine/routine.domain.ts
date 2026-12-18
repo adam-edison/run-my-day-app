@@ -7,11 +7,11 @@ const nameSchemas = createRequiredTextSchemas('name');
 
 export const maxRoutineEstimateSeconds = 24 * 60 * 60;
 
-export const maxRoutineDepth = 3;
+export const maxRoutineDepth = 2;
 
 export const routineTooLongMessage = 'A routine can be at most 24 hours.';
 
-export const routineDepthLimitMessage = `Routines can nest at most ${maxRoutineDepth} deep`;
+export const routineDepthLimitMessage = 'An included routine cannot include another routine';
 
 export const routineContainsItselfMessage = 'A routine cannot contain itself';
 
@@ -46,6 +46,7 @@ export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
+  isArchived: z.boolean(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
     return z.array(routineEntrySchema);
   },
@@ -64,6 +65,19 @@ export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 export type Routine = z.infer<typeof routineSchema>;
 
 export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: EstimatedRoutine };
+
+export interface EstimatedTask {
+  id: string;
+  steps: EstimatedStep[];
+}
+
+export type TaskHoldingEntry = { task: EstimatedTask } | { routine: TaskHoldingRoutine };
+
+export interface TaskHoldingRoutine {
+  id: string;
+  name: string;
+  entries: TaskHoldingEntry[];
+}
 
 export interface RoutineCounts {
   taskCount: number;

@@ -1,13 +1,15 @@
-import { and, assign, enqueueActions, not, raise, setup } from 'xstate';
+import { and, assign, enqueueActions, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
-import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor.domain';
+import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import {
   isDraftInvalid,
   isEventDraftInvalid,
   isTypedChange,
   toDraftContents,
   toLoadedContents,
+  toArchiveSavedContents,
+  toArchiveUnconfirmedContents,
   toRefusalContents,
 } from './routine-editor-autosave.helpers';
 import {
@@ -22,9 +24,21 @@ import {
   toResaveAfterMissingTask,
   toRemovalChange,
   toRestoredChange,
+  toSettledUnconfirmedTask,
   toTaskAddProblemContents,
   toToggledSelection,
+  toUnconfirmedTaskContents,
 } from './routine-editor-changes.helpers';
+import {
+  hasRedo,
+  hasUndo,
+  isRecordedChange,
+  toCreatedTaskProblemContents,
+  toCreatedTaskSavedContents,
+  toRecordedHistory,
+  toRedoStep,
+  toUndoStep,
+} from './routine-editor-history.helpers';
 import { createRoutineEditorRequests } from './routine-editor-requests.helpers';
 import type {
   RoutineEditorApis,
@@ -32,6 +46,17 @@ import type {
   RoutineEditorMachineTypes,
   RoutineEditorRejection,
 } from './routine-editor.domain';
+
+const isCreatedTaskIdle = stateIn('#routineEditor.open.createdTask.idle');
+
+const isEditable = and([
+  not('isArchived'),
+  stateIn('#routineEditor.open.adding.idle'),
+  isCreatedTaskIdle,
+  stateIn('#routineEditor.open.dialog.closed'),
+]);
+
+const isCreatedTaskSending = not(isCreatedTaskIdle);
 
 const staleEntryRejections: RoutineEditorRejection[] = [
   'entryMissing',
@@ -54,6 +79,11 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isLeaving: ({ context }) => context.isLeaving,
       hasPendingChange: ({ context }) => context.hasPendingChange,
       isTaskPending: ({ context }) => context.isTaskPending,
+      isArchived: ({ context }) => context.isArchived,
+      isRecordedChange,
+      canUndo: and([hasUndo, isEditable]),
+      canRedo: and([hasRedo, isEditable]),
+      isTaskWaiting: or(['isTaskPending', isCreatedTaskSending]),
     },
     actions: {
       raiseNameChange: raise(toNameChange),
@@ -74,11 +104,14 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
         resaves.forEach(resave => enqueue.raise(resave));
       }),
       recordTaskAddProblem: assign(toTaskAddProblemContents),
+      recordUnconfirmedTask: assign(toUnconfirmedTaskContents),
+      settleUnconfirmedTask: assign(toSettledUnconfirmedTask),
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
       markTaskPending: assign({ isTaskPending: true }),
       clearTaskAddProblem: assign({ taskTitleError: null, taskAddProblem: null }),
-      clearErrors: assign({ rejection: null, isDeleteUnconfirmed: false }),
-      recordDeleteUnconfirmed: assign({ isDeleteUnconfirmed: true }),
+      clearErrors: assign({ rejection: null, unconfirmedChange: null }),
+      recordArchiveSaved: assign(toArchiveSavedContents),
+      recordArchiveUnconfirmed: assign(toArchiveUnconfirmedContents),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
       markLeaving: assign({ isLeaving: true }),
@@ -89,6 +122,20 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
       recordRefusal: assign(toRefusalContents),
       clearSelection: assign({ selectedKeys: [] }),
+      recordHistory: assign(toRecordedHistory),
+      clearHistory: assign({ undoEntries: [], redoEntries: [] }),
+      raiseUndo: enqueueActions(({ context, event, enqueue }) => {
+        const step = toUndoStep({ context, event });
+        enqueue.assign(step.contents);
+        step.events.forEach(stepEvent => enqueue.raise(stepEvent));
+      }),
+      raiseRedo: enqueueActions(({ context, event, enqueue }) => {
+        const step = toRedoStep({ context, event });
+        enqueue.assign(step.contents);
+        step.events.forEach(stepEvent => enqueue.raise(stepEvent));
+      }),
+      recordCreatedTaskSaved: assign(toCreatedTaskSavedContents),
+      recordCreatedTaskProblem: assign(toCreatedTaskProblemContents),
       toggleSelection: assign(toToggledSelection),
       selectAll: assign(toAllSelected),
     },

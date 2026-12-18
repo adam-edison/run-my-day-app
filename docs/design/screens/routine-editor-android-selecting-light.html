@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run My Day · Routine editor · Selecting with undo and redo · Android · light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}html,body{overflow:hidden}
+.screen{position:relative;width:393px;height:659px;display:flex;flex-direction:column;background:#FBF7EF;color:#2A2116;font-family:'Outfit',ui-sans-serif,system-ui,sans-serif;font-size:14px;overflow:hidden}
+.icon-button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:#2A2116;padding:0}
+header{display:flex;align-items:center;gap:4px;padding:28px 16px 12px 10px}
+header h1{flex:1;margin:0 0 0 6px;font-size:26px;font-weight:700;letter-spacing:-0.02em}
+.account{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 6px;border:1px solid #EADFC9;border-radius:999px;background:#FFFDF8}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:#F6E4C0;color:#875100;font-weight:600;font-size:14px}
+.card{margin:0 16px;padding:22px 24px 24px;border:1px solid #EADFC9;border-radius:28px;background:#FFFDF8;display:flex;flex-direction:column;gap:12px}
+.muted{color:#6B5C47}
+.label{font-weight:600;font-size:14px}
+.field{display:flex;align-items:center;height:52px;padding:0 18px;border:1px solid #EADFC9;border-radius:999px;background:#FFFDF8;font-size:16px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border:1px solid #EADFC9;border-radius:12px;background:#FFFDF8}
+.row .main{flex:1;display:flex;flex-direction:column;gap:3px}
+.row .title{font-weight:600;font-size:15px}
+.row .line{display:flex;align-items:center;gap:6px;font-size:13px;color:#6B5C47}
+.row .today{color:#875100}
+.row .estimate{font-size:13px;color:#6B5C47}
+.circle{width:16px;height:16px;border:1.75px solid #2A2116;border-radius:999px;flex:none}
+.add{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border:1px solid #EADFC9;border-radius:999px;color:#6B5C47;font-size:15px}
+.bar{position:absolute;left:16px;right:16px;bottom:0;display:flex;padding:10px 0 12px;border:1px solid #EADFC9;border-bottom:0;border-radius:20px 20px 0 0;background:#FFFDF8}
+.bar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:#2A2116;font-family:inherit;font-size:12px;font-weight:600;padding:6px 0}
+.bar button[disabled]{color:#B9AC97}
+.select{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.75px solid #2A2116;border-radius:999px;flex:none}
+.select.selected{background:#E2A33B;border-color:#E2A33B;color:#2A2116}
+.bar{flex-direction:column;padding-top:12px}
+.bar .status{padding:0 12px 2px;color:#6B5C47}
+.bar .actions{display:flex}
+</style>
+</head>
+<body>
+<div class="screen">
+<header>
+<button type="button" class="icon-button" aria-label="Back to routines"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
+<h1>Edit routine</h1>
+<button type="button" class="icon-button" aria-label="Archive routine"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
+<span class="account"><span class="avatar">A</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+</header>
+<form class="card" aria-label="Edit routine">
+<span class="muted">All changes saved</span>
+<span class="label">Name</span>
+<div class="field">Morning routine</div>
+<div class="section-head"><span class="label">Tasks and routines</span><span class="muted">3 tasks · 3 steps · 15 min</span></div>
+<div class="rows" role="list" aria-label="Tasks and routines in this routine">
+<div class="row" role="listitem"><span class="select" role="checkbox" aria-checked="false"></span><span class="circle"></span><div class="main"><span class="title">Make bed</span><span class="line"><span class="today">Today</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>daily</span></div><span class="estimate">1 step · 5 min</span></div>
+<div class="row" role="listitem"><span class="select selected" role="checkbox" aria-checked="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="circle"></span><div class="main"><span class="title">Shower</span><span class="line"><span class="today">Today</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>daily</span></div><span class="estimate">1 step · 5 min</span></div>
+<div class="row" role="listitem"><span class="select" role="checkbox" aria-checked="false"></span><span class="circle"></span><div class="main"><span class="title">Vitamins</span><span class="line"><span class="today">Today</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 3-3 3 3"/><path d="M13 18H7a2 2 0 0 1-2-2V6"/><path d="m22 15-3 3-3-3"/><path d="M11 6h6a2 2 0 0 1 2 2v10"/></svg>daily</span></div><span class="estimate">1 step · 5 min</span></div>
+</div>
+<div class="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add a task or routine, press Enter</div>
+</form>
+<div class="bar" role="toolbar" aria-label="Selected tasks and routines">
+<span class="status">1 selected</span>
+<div class="actions">
+<button type="button" aria-label="Select all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>All</button>
+<button type="button" aria-label="Remove from routine"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Remove</button>
+<button type="button" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>Undo</button>
+<button type="button" aria-label="Redo" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg>Redo</button>
+<button type="button" aria-label="Done"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Done</button>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

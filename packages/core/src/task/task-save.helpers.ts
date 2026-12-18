@@ -1,6 +1,6 @@
 import { fromCallback } from 'xstate';
 
-import { taskTitleSchema } from './task.domain';
+import { type Task, taskTitleSchema } from './task.domain';
 import { type NewTaskDraft, newTaskDraftSchema, type NewTaskErrors } from './new-task.domain';
 import type {
   CreateTaskInput,
@@ -36,6 +36,13 @@ export function toCreateTaskRequest(draft: NewTaskDraft, operationId?: string): 
   return { ...newTaskDraftSchema.parse(draft), operationId };
 }
 
+export function toRetryRequest<Request extends { title: string }>(
+  unconfirmedRequest: Request | null,
+  request: Request
+): Request {
+  return unconfirmedRequest?.title === request.title ? unconfirmedRequest : request;
+}
+
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
   return fromCallback<TaskSaveEvent, CreateTaskInput>(({ input, sendBack }) => {
     const controller = new AbortController();
@@ -44,6 +51,16 @@ export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
 
     return () => controller.abort();
   });
+}
+
+export function mergeTask(tasks: Task[], savedTask: Task): Task[] {
+  const alreadySaved = tasks.some(task => task.id === savedTask.id);
+
+  if (alreadySaved) {
+    return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
+  }
+
+  return [...tasks, savedTask];
 }
 
 async function attemptTaskSave(

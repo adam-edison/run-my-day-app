@@ -11,6 +11,7 @@ export function StepRowLead({
   isSelected,
   onToggleSelected,
   onOpenTimeSpent,
+  isSortable,
 }: StepRowLeadProps) {
   if (onToggleSelected !== null) {
     return (
@@ -25,7 +26,12 @@ export function StepRowLead({
 
   return (
     <>
-      <RowDragHandle name={name} height={height} isDraggable={step.status !== 'done'} />
+      <RowDragHandle
+        name={name}
+        height={height}
+        isDraggable={step.status !== 'done'}
+        isSortable={isSortable}
+      />
       <StepDoneCheckbox
         name={name}
         isDone={step.status === 'done'}

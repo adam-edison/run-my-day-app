@@ -1,4 +1,9 @@
-import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type {
+  ActivityEvent,
+  EditEventAction,
+  NewActivityEvent,
+} from '@run-my-day/core/activity-log';
+import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
@@ -15,8 +20,8 @@ export interface ActivityLogRepositoryInterface {
   deleteEvent(id: string, userId: string): Promise<void>;
 }
 
-export interface EditEventIdClientInterface {
-  toStepEventId(editEventId: string, stepId: string): string;
+export interface DerivedIdClientInterface {
+  toDerivedId(namespaceId: string, name: string): string;
 }
 
 export interface StepEditRecord {
@@ -31,13 +36,46 @@ export interface StepEditLogServiceInterface {
 }
 
 export interface StepEditLogServiceInput {
+  itemEditLogService: ItemEditLogServiceInterface;
+}
+
+export interface TaskEditRecord {
+  taskId: string;
+  editEventId: string | null;
+  edits: NewActivityEvent[];
+  occurredAt: string;
+}
+
+export interface TaskEditLogServiceInterface {
+  recordTaskEdits(record: TaskEditRecord): Promise<string[]>;
+}
+
+export interface TaskEditLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
-  editEventIdClient: EditEventIdClientInterface;
+}
+
+export interface ItemEdit {
+  itemId: string;
+  editEventId: string | null;
+  occurredAt: string;
+  toAction: (openEvents: ActivityEvent[]) => EditEventAction;
+}
+
+export interface ItemEditLogServiceInterface {
+  recordItemEdit(edit: ItemEdit): Promise<void>;
+}
+
+export interface ItemEditLogServiceInput {
+  signedInUser: SignedInUser;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogServiceInterface {
   findEvents(): Promise<ActivityEvent[]>;
+  recordRunStart(record: RunStartRecord): Promise<void>;
+  recordRunEnd(record: RunEndRecord): Promise<void>;
 }
 
 export interface ActivityLogRepositoryInput {
@@ -47,6 +85,7 @@ export interface ActivityLogRepositoryInput {
 export interface ActivityLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogControllerInput {

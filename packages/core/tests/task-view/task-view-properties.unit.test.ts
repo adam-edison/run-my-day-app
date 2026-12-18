@@ -99,6 +99,7 @@ describe('task view properties', () => {
       title: 'Dishes',
       estimateSeconds: 600,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -106,11 +107,11 @@ describe('task view properties', () => {
       toViewTask({ title: 'Clean kitchen', steps: [step, { ...step, id: crypto.randomUUID() }] }),
       toViewTask({
         title: 'Water plants',
-        steps: [{ ...step, estimateSeconds: 1500, loopCount: 1 }],
+        steps: [{ ...step, estimateSeconds: 1500, loopCount: 1, waitForDone: false }],
       }),
       toViewTask({
         title: 'Take vitamins',
-        steps: [{ ...step, estimateSeconds: 60, loopCount: 1 }],
+        steps: [{ ...step, estimateSeconds: 60, loopCount: 1, waitForDone: false }],
       }),
     ];
     const conditions = [

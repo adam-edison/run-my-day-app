@@ -53,7 +53,13 @@ test.describe('task view picker dialog on a phone', () => {
           })
         )
         .toEqual(laidOut);
-      await expect(viewRows).toHaveText(['All tasks0', 'Replies0', 'Bills0']);
+      await expect(viewRows).toHaveText([
+        'All tasks0',
+        'Inbox0',
+        'Archived0',
+        'Replies0',
+        'Bills0',
+      ]);
 
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();

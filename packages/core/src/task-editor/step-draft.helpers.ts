@@ -1,4 +1,4 @@
-import { defaultStepLoopCount } from '../task/step-limits.domain';
+import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { StepEdit } from '../task/task-edit.domain';
 import { defaultStepEstimateSeconds, type Step } from '../task/task.domain';
 import type {
@@ -9,25 +9,30 @@ import type {
 } from './step-draft.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(({ id, title, estimateSeconds, loopCount, status }) => ({
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone, status }) => ({
     key: id,
     title,
     estimateSeconds,
     loopCount,
+    waitForDone,
     status,
   }));
 }
 
 export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
-  const title = `Step ${steps.length + 1}`;
+  return insertStepDraft(steps, key, steps.length);
+}
+
+export function insertStepDraft(steps: StepDraft[], key: string, index: number): StepDraft[] {
   const step = {
     key,
-    title,
+    title: `Step ${index + 1}`,
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
+    waitForDone: defaultStepWaitForDone,
     status: 'ready' as const,
   };
-  return [...steps, step];
+  return [...steps.slice(0, index), step, ...steps.slice(index)];
 }
 
 export function renameStepDraft(steps: StepDraft[], key: string, title: string): StepDraft[] {
@@ -49,6 +54,14 @@ export function changeStepLoopCountDraft(
   loopCount: number
 ): StepDraft[] {
   return steps.map(step => (step.key === key ? { ...step, loopCount } : step));
+}
+
+export function changeStepWaitForDoneDraft(
+  steps: StepDraft[],
+  key: string,
+  waitForDone: boolean
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, waitForDone } : step));
 }
 
 export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
@@ -83,11 +96,12 @@ export function pasteStepDrafts(
 }
 
 export function toStepRequests(steps: StepDraft[]): StepEdit[] {
-  return steps.map(({ key, title, estimateSeconds, loopCount }) => ({
+  return steps.map(({ key, title, estimateSeconds, loopCount, waitForDone }) => ({
     id: key,
     title,
     estimateSeconds,
     loopCount,
+    waitForDone,
   }));
 }
 

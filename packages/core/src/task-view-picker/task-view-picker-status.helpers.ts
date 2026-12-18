@@ -1,5 +1,4 @@
-import { emptyTaskViewFilter } from '../task-view/task-view.domain';
-import { isChosenViewSaved, isSameQuery, toDraftQuery } from './picked-tasks.helpers';
+import { isChosenViewSaved, isSameQuery, toBaseQuery, toDraftQuery } from './picked-tasks.helpers';
 import type {
   TaskViewPickerContext,
   TaskViewPickerPhase,
@@ -40,9 +39,9 @@ export function isCreatingTaskView(snapshot: TaskViewPickerSnapshot): boolean {
 }
 
 export function isNewViewEdited(context: TaskViewPickerContext): boolean {
-  const empty = { filter: emptyTaskViewFilter, sorts: [] };
   const query = toDraftQuery(context);
-  return !isChosenViewSaved(context) && !isSameQuery(query, empty);
+  const baseQuery = toBaseQuery(context);
+  return !isChosenViewSaved(context) && !isSameQuery(query, baseQuery);
 }
 
 export function isViewChangedSinceOpened(context: TaskViewPickerContext): boolean {

@@ -5,7 +5,6 @@ import { resolve } from 'node:path';
 import { lineKinds, splitCases } from './fences.mts';
 
 export interface Places {
-  stepsFolder: string;
   handTestsFolder: string;
   resultsFolder: string;
   passesFolder: string;
@@ -22,7 +21,6 @@ export interface Places {
 const HAND_TESTS_FOLDER = `${homedir()}/run-my-day-hand-tests`;
 
 export const PLACES: Places = {
-  stepsFolder: '/tmp',
   handTestsFolder: HAND_TESTS_FOLDER,
   resultsFolder: `${HAND_TESTS_FOLDER}/results`,
   passesFolder: `${HAND_TESTS_FOLDER}/results/passes`,
@@ -76,6 +74,28 @@ export function ticketOf(branch: string): string | undefined {
   return branch.match(/^(\d+)-/)?.[1];
 }
 
+export function toCopyAddress(text: string, address: string): string {
+  return text.replaceAll(/http:\/\/localhost:\d+/g, address);
+}
+
+export interface PageCase {
+  key: string;
+  testCase: TestCase;
+}
+
+export function pageCases(cases: TestCase[], address: string): PageCase[] {
+  const show = (text: string) => toCopyAddress(text, address);
+  return cases.map(testCase => ({
+    key: caseKey(testCase),
+    testCase: {
+      title: show(testCase.title),
+      preconditions: show(testCase.preconditions),
+      steps: testCase.steps.map(show),
+      expected: testCase.expected.map(show),
+    },
+  }));
+}
+
 export function readCopies(places: Places): Record<string, string> {
   return readJson<Record<string, string>>(places.copiesFile, {});
 }
@@ -85,7 +105,7 @@ export function readMergeQueue(places: Places): QueuedMerge[] {
 }
 
 export function stepsFile(places: Places, ticket: string): string {
-  return `${places.stepsFolder}/test-steps-${ticket}.md`;
+  return `${places.handTestsFolder}/test-steps-${ticket}.md`;
 }
 
 export function readHandTest(places: Places, ticket: string): HandTest {
@@ -104,7 +124,7 @@ export function readHandTest(places: Places, ticket: string): HandTest {
 
 export function listTickets(places: Places): string[] {
   const copies = readCopies(places);
-  return readdirSync(places.stepsFolder)
+  return readdirSync(places.handTestsFolder)
     .map(name => name.match(/^test-steps-(\d+)\.md$/)?.[1])
     .filter((ticket): ticket is string => Boolean(ticket && copies[ticket]));
 }
@@ -177,4 +197,15 @@ function readList(block: string, label: string): string[] {
 
 function readLine(block: string, label: string): string {
   return block.match(new RegExp(`^${label}:[ \\t]*(\\S.*)$`, 'm'))?.[1]?.trim() ?? '';
+}
+
+export interface WaitingState {
+  casesToTest: number;
+  stepsChangedAt: number;
+  submittedAt: number | undefined;
+}
+
+export function isWaitingForDeveloper(state: WaitingState): boolean {
+  if (state.casesToTest === 0) return false;
+  return state.submittedAt === undefined || state.stepsChangedAt > state.submittedAt;
 }
