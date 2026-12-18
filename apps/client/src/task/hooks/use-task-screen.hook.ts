@@ -5,6 +5,7 @@ import {
   toShownTasks,
   toTaskListItems,
 } from '@run-my-day/core/task-screen';
+import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -37,7 +38,6 @@ export function useTaskScreen() {
     phase: snapshot.value,
     tasks,
     dayAndTimeHistory,
-    draft: newTask.draft,
     titleError,
     dueError,
     saveRejection,
@@ -53,8 +53,9 @@ export function useTaskScreen() {
     allItems: items,
     items: toShownTasks(items, areDoneAndCanceledShown),
     areDoneAndCanceledShown,
-    submitTask(): void {
-      send({ type: 'submitted', draft: newTask.submit(), operationId: ids.createId() });
+    submitTask(values: NewTaskValues | null): void {
+      const draft = newTask.submit(values);
+      send({ type: 'submitted', draft, operationId: ids.createId() });
     },
     refreshTasks(): void {
       send({ type: 'refreshed' });

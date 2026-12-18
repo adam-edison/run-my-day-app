@@ -45,7 +45,6 @@ interface TaskScreenContents extends NewTaskErrors {
 
 export interface TaskScreenState extends TaskScreenContents {
   phase: TaskScreenPhase;
-  draft: NewTaskDraft;
 }
 
 export interface TaskScreenContext extends TaskScreenContents {

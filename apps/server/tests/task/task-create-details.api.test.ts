@@ -29,7 +29,7 @@ describe('task creation with details API', () => {
     const create = await client.post('/rpc/tasks/create').send({
       json: {
         title: 'Confirm catering',
-        status: 'backlog',
+        status: 'started',
         priority: 'high',
         due: { date: '2026-12-18', time: '12:00' },
         repeat: weeklyRepeat,
@@ -40,7 +40,7 @@ describe('task creation with details API', () => {
     expect([create.status, get.status]).toEqual([200, 200]);
     expect(get.body.json).toMatchObject({
       title: 'Confirm catering',
-      status: 'backlog',
+      status: 'started',
       priority: 'high',
       due: { date: '2026-12-18', time: '12:00' },
       repeat: weeklyRepeat,
