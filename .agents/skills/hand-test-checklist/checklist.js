@@ -156,9 +156,26 @@ sections.forEach(section => {
 });
 save();
 
+async function copyText(text) {
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.append(field);
+  field.select();
+  field.setSelectionRange(0, text.length);
+  document.execCommand('copy');
+  field.remove();
+}
+
 document.querySelectorAll('.copy').forEach(button => {
   button.onclick = async () => {
-    await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+    await copyText(button.previousElementSibling.textContent);
     button.textContent = 'Copied';
     setTimeout(() => (button.textContent = 'Copy'), 1500);
   };
