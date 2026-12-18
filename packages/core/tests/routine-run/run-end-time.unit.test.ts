@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe('the end time of a run', () => {
-  it('ends 07:50, then 07:48 after Make bed is done 2 min early, and still 07:48 when Shower runs out', async () => {
+  it('ends 7:50, then 7:48 after Make bed is done 2 min early, and still 7:48 when Shower runs out', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-16T12:30:00.000Z') });
     const makeBed = toTask('Make bed', 5 * 60);
     const shower = toTask('Shower', 10 * 60);
@@ -57,7 +57,7 @@ describe('the end time of a run', () => {
     actor.stop();
   });
 
-  it('shows the minute the clock reads at the end, so 07:52:59 reads 7:52', () => {
+  it('shows the minute the clock reads at the end, so 7:52:59 reads 7:52', () => {
     const state = {
       steps: [
         {

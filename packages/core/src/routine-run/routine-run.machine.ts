@@ -57,7 +57,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     context: ({ input }) => ({
       ...input,
       routineName: '',
-      timeZone: 'UTC',
+      timeZone: '',
       steps: [],
       currentIndex: 0,
       currentStartedAt: 0,

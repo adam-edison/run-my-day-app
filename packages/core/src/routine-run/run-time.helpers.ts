@@ -1,5 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 
+import { toClockText } from '../day-and-time/user-date.helpers';
 import type { RoutineRunContext, RoutineRunState } from './routine-run.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -23,9 +24,7 @@ export function toRunEndText(
   const laterSeconds = laterSteps.reduce((sum, step) => sum + step.estimateSeconds, 0);
   const endsAt = currentEndsAt + laterSeconds * MILLISECONDS_PER_SECOND;
   const instant = Temporal.Instant.fromEpochMilliseconds(endsAt);
-  const { hour, minute } = instant.toZonedDateTimeISO(state.timeZone);
-  const minuteText = String(minute);
-  return `${hour}:${minuteText.padStart(2, '0')}`;
+  return toClockText(instant, state.timeZone);
 }
 
 export function toRealSeconds(elapsedMilliseconds: number): number {

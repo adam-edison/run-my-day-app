@@ -42,7 +42,7 @@ Pack gym bag, estimate 5 min, wait for done
            countdown 0    you confirm done -> overtime +2:15, real time 7:15
 ```
 
-While a run plays, it shows when it will end: now, plus the current step's time left, plus the estimates of the steps after it. A step in overtime has no time left. A step that ends early moves the end time earlier. Overtime and a pause move it later, because the clock runs while the current step's time left stays the same. An extension moves it later by its length. A skipped step takes its remaining time out.
+While a run plays, it shows when it will end: now, plus the current step's time left, plus the estimates of the steps after it. A step in overtime has no time left. A step that ends early moves the end time earlier. Overtime and a pause move it later, because the clock runs while the current step's time left stays the same. An extension moves it later by its length. Skipping the current step takes its time left out, and skipping a later step takes its estimate out.
 
 ```text
 07:30  run starts: Make bed 5 min, Shower 10 min, Dress 5 min -> ends 07:50

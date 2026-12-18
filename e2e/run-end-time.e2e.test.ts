@@ -19,12 +19,13 @@ test.describe('the end time of a run', () => {
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
     const timer = page.getByRole('timer', { name: 'Time left' });
-    await page.clock.install({ time: new Date('2026-12-16T12:37:20.000Z') });
+    await page.clock.install({ time: new Date('2026-12-16T12:30:00.000Z') });
     await createAccount(page, 'run-end-time@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
     const shower = await addTask(page, { title: 'Shower' });
     const dress = await addTask(page, { title: 'Get dressed' });
     await addRoutine(page, 'Morning routine', [makeBed, shower, dress]);
+    await page.clock.setSystemTime(new Date('2026-12-16T12:37:20.000Z'));
 
     await startRoutine(page, 'Morning routine');
 
@@ -53,11 +54,11 @@ test.describe('the end time of a run', () => {
     await expect(page.getByText(/^ends /)).toHaveCount(0);
   });
 
-  test('fits the step count and the end time on one line on the last of 40 steps with the longest step title', async ({
+  test('fits the step count and the end time on one line on the last of 40 steps with a long step title', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    await page.clock.install({ time: new Date('2026-12-17T04:58:20.000Z') });
+    await page.clock.install({ time: new Date('2026-12-17T04:50:00.000Z') });
     await createAccount(page, 'run-end-time-longest@example.com');
     const longTitle = 'Wash every window in the house and wipe each sill dry '.repeat(3).trim();
     const steps = Array.from({ length: 40 }, (_, index) => ({
@@ -66,6 +67,7 @@ test.describe('the end time of a run', () => {
     }));
     const chores = await addTask(page, { title: 'Chores', steps });
     await addRoutine(page, 'Evening routine', [chores]);
+    await page.clock.setSystemTime(new Date('2026-12-17T04:58:00.000Z'));
 
     await startRoutine(page, 'Evening routine');
     for (let step = 1; step < 40; step += 1) {
