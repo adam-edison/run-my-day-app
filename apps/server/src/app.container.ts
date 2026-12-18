@@ -12,7 +12,9 @@ import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInterface,
   DerivedIdClientInterface,
+  ItemEditLogServiceInterface,
   StepEditLogServiceInterface,
+  TaskEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
@@ -58,6 +60,11 @@ import { RequestScopeMiddleware } from './request-scope/request-scope.middleware
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
+import { TaskCommentController } from './task-comment/task-comment.controller';
+import type {
+  TaskCommentRepositoryInterface,
+  TaskCommentServiceInterface,
+} from './task-comment/task-comment.domain';
 import { TaskViewController } from './task-view/task-view.controller';
 import type {
   TaskViewRepositoryInterface,
@@ -111,8 +118,13 @@ interface AppServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  taskEditLogService: TaskEditLogServiceInterface;
+  itemEditLogService: ItemEditLogServiceInterface;
   derivedIdClient: DerivedIdClientInterface;
   taskRepository: TaskRepositoryInterface;
+  taskCommentController: TaskCommentController;
+  taskCommentService: TaskCommentServiceInterface;
+  taskCommentRepository: TaskCommentRepositoryInterface;
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
@@ -173,6 +185,7 @@ function addServices(container: AppContainer): void {
     healthService: asClass(HealthService).singleton(),
     healthController: asClass(HealthController).singleton(),
     taskController: asClass(TaskController).singleton(),
+    taskCommentController: asClass(TaskCommentController).singleton(),
     routineController: asClass(RoutineController).singleton(),
     taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),

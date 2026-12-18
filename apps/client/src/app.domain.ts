@@ -7,6 +7,7 @@ import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { RunLogApiInterface } from '@run-my-day/core/routine-run';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
@@ -31,6 +32,7 @@ export interface AppClients {
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  taskCommentApi: TaskCommentApiInterface;
   historyApi: HistoryApiInterface;
   runLogApi: RunLogApiInterface;
   healthApi: HealthApiInterface;

@@ -137,6 +137,12 @@ const stepEditedEventSchema = stepEventFieldsSchema.extend({
     .refine(changes => Object.keys(changes).length > 0, 'An edit changes at least one field.'),
 });
 
+const commentText = z.string().min(1);
+const noCommentText = z.null();
+const commentAddedEventSchema = toCommentEventSchema('added', noCommentText, commentText);
+const commentEditedEventSchema = toCommentEventSchema('edited', commentText, commentText);
+const commentDeletedEventSchema = toCommentEventSchema('deleted', commentText, noCommentText);
+
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,
   taskDeletedEventSchema,
@@ -149,6 +155,9 @@ export const newActivityEventSchema = z.union([
   routineRunStartedEventSchema,
   routineRunEndedEventSchema,
   stepRunEventSchema,
+  commentAddedEventSchema,
+  commentEditedEventSchema,
+  commentDeletedEventSchema,
 ]);
 
 export const taskEditedActivityEventSchema = taskEditedEventSchema.extend({ id: z.uuid() });
@@ -165,6 +174,9 @@ export const activityEventSchema = z.union([
   routineRunStartedEventSchema.extend({ id: z.uuid() }),
   routineRunEndedEventSchema.extend({ id: z.uuid() }),
   stepRunEventSchema.extend({ id: z.uuid() }),
+  commentAddedEventSchema.extend({ id: z.uuid() }),
+  commentEditedEventSchema.extend({ id: z.uuid() }),
+  commentDeletedEventSchema.extend({ id: z.uuid() }),
 ]);
 
 export const editEventWindowMilliseconds = 5 * 60 * 1000;
@@ -179,13 +191,6 @@ export type TaskEditedChanges = Extract<
   NewActivityEvent,
   { itemType: 'task'; eventType: 'edited' }
 >['changes'];
-
-export type StepChangeEvent = Extract<
-  NewActivityEvent,
-  { itemType: 'step'; eventType: 'added' | 'deleted' | 'edited' }
->;
-
-export type StepEditedChanges = Extract<StepChangeEvent, { eventType: 'edited' }>['changes'];
 
 export interface FieldChange<Value> {
   old: Value;
@@ -207,19 +212,16 @@ export interface OpenEditEventInput {
   now: string;
 }
 
-export type StepState =
-  | { type: 'missing' }
-  | { type: 'present'; title: string; estimateSeconds: number; loopCount: number };
-
-export type PresentStepState = Extract<StepState, { type: 'present' }>;
-
-export interface StepChange {
-  stepId: string;
-  before: StepState;
-  after: StepState;
-}
-
-export interface StepEventFields {
-  itemId: string;
-  occurredAt: string;
+function toCommentEventSchema<
+  EventType extends string,
+  Old extends z.ZodType,
+  New extends z.ZodType,
+>(eventType: EventType, old: Old, next: New) {
+  const textChange = z.strictObject({ old, new: next });
+  return eventFieldsSchema.extend({
+    itemType: z.literal('comment'),
+    taskId: z.uuid(),
+    eventType: z.literal(eventType),
+    changes: z.strictObject({ text: textChange }),
+  });
 }
