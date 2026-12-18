@@ -21,6 +21,13 @@ export interface CreatedTask {
   steps: CreatedStep[];
 }
 
+export interface ArchivableTask {
+  title: string;
+  steps: { id: string; title: string; estimateSeconds: number }[];
+  due: unknown;
+  repeat: unknown;
+}
+
 export interface IncludedRoutine {
   routineId: string;
 }
@@ -30,6 +37,12 @@ export interface RunScreenLayout {
   arePartsOnScreen: boolean;
   arePartsApart: boolean;
   areTextsInsideTheirCards: boolean;
+}
+
+export interface RunStepSheetLayout {
+  isSheetAtScreenBottom: boolean;
+  isHeaderInsideSheet: boolean;
+  areRowTextsInsideSheetWidth: boolean;
 }
 
 export interface SavedTask {

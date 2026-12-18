@@ -22,7 +22,7 @@ export function splitCases(text: string): string[] {
   const blocks: string[][] = [[]];
   lines.forEach((line, index) => {
     if (kinds[index] === 'text' && line.startsWith('## ')) blocks.push([line.slice(3)]);
-    else blocks[blocks.length - 1].push(line);
+    else blocks.at(-1)?.push(line);
   });
   return blocks.map(block => block.join('\n'));
 }

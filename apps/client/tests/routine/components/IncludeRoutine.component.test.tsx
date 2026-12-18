@@ -37,6 +37,37 @@ describe('routines inside routines in the routine editor', () => {
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'cleaning']);
   });
 
+  it('leaves an archived task and an archived routine out of the matches', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const oldShower = { ...toTask('old-shower', 'Old shower', [5]), status: 'archived' as const };
+    const oldCleaning = {
+      ...toRoutine('old-cleaning', 'Old cleaning routine', []),
+      isArchived: true,
+    };
+    const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
+    const morning = toRoutine('morning', 'Morning routine', []);
+    const { clients } = createRoutineClients([oldCleaning, cleaning, morning], [shower, oldShower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText('Task or routine'), 'shower');
+    const taskMatches = screen.getByLabelText('Matching tasks and routines');
+    const taskOptions = within(taskMatches).getAllByRole('option');
+
+    expect(taskOptions.map(option => option.props.accessibilityLabel)).toEqual(['Add Shower']);
+
+    await user.clear(screen.getByLabelText('Task or routine'));
+    await user.type(screen.getByLabelText('Task or routine'), 'cleaning');
+    const routineMatches = screen.getByLabelText('Matching tasks and routines');
+
+    expect(
+      within(routineMatches).getByRole('option', { name: 'Add Cleaning routine' })
+    ).toBeOnTheScreen();
+    expect(
+      within(routineMatches).queryByRole('option', { name: 'Add Old cleaning routine' })
+    ).toBeNull();
+  });
+
   it('offers a routine that already contains the open routine, and refuses it on its row without saving', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const morning = toRoutine('morning', 'Morning routine', [cleaning]);
@@ -74,15 +105,14 @@ describe('routines inside routines in the routine editor', () => {
   it('shows the loop refusal when the server refuses a routine that another tab made lead back', async () => {
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const weekday = toRoutine('weekday', 'Weekday routine', []);
-    const morning = toRoutine('morning', 'Morning routine', [cleaning]);
-    const { clients, routineApi } = createRoutineClients([cleaning, weekday, morning], []);
+    const { clients, routineApi } = createRoutineClients([cleaning, weekday], []);
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
     await user.type(await screen.findByLabelText('Task or routine'), 'Weekday');
     const elsewhere = {
       id: 'weekday',
       name: 'Weekday routine',
-      entries: [{ routineId: 'morning' }],
+      entries: [{ routineId: 'cleaning' }],
     };
     await routineApi.saveRoutine(elsewhere, new AbortController().signal);
 

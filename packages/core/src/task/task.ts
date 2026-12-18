@@ -15,6 +15,7 @@ export {
 } from './due-picker.helpers';
 export {
   formatEstimate,
+  isTaskTooLong,
   toTaskEstimateSeconds,
   toTaskEstimateText,
   toTaskSummaryText,
@@ -32,8 +33,9 @@ export {
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
-export { isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
+export { isLockedStatus, isLockedTaskEdited } from './task-lock.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
+export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
 export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';

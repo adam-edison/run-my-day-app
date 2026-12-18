@@ -129,7 +129,7 @@ export async function openTasksPage(page: Page): Promise<void> {
 }
 
 export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
-  const entries = page.getByRole('list', { name: 'Tasks in this routine' });
+  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
   const row = entries.getByRole('listitem', { name: title, exact: true });
   const due = row.getByRole('img', { name: 'Today', exact: true });
   const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });

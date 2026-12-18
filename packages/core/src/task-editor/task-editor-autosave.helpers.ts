@@ -90,6 +90,13 @@ export function toClearedContents() {
   return { ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
 
+export function toArchiveChangeEvent({ context }: TaskEditorPieceInput) {
+  return {
+    type: 'statusChanged' as const,
+    draft: { ...context.draft, status: 'archived' as const },
+  };
+}
+
 export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, [
     'titleChanged',
@@ -118,9 +125,9 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'markRefused',
     'completeRefused',
     'restoreRefused',
-    'deleteRefused',
   ]);
-  return { rejection: event.rejection };
+  const tooLongRoutineNames = event.type === 'saveRefused' ? event.tooLongRoutineNames : [];
+  return { rejection: event.rejection, tooLongRoutineNames };
 }
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {

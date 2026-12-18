@@ -21,6 +21,7 @@ Build one ticket at a time.
    ```
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+   - Before any plan or design, read every `docs/domain-model` file the feature touches. Read the developer's recent answers in `~/run-my-day-hand-tests/results/` and the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
    - Find the design file in `docs/design/screens` for every screen the ticket adds or changes, and follow it exactly. When a screen has no design file, the plan names it as a question.
    - Build the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450.
 5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
@@ -58,7 +59,8 @@ Build one ticket at a time.
 13. Open the pull request as a draft with `gh pr create --draft --head <branch> --title "<ticket title>" --body-file <file>`. The Check workflow skips draft pull requests, so a branch still being fixed spends no Actions minutes. The body states the point first, lists what the branch adds, and ends with `Closes #<number>` for each ticket it finishes.
 14. Prepare the hand test. First, in the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks from step 8, and push. Then follow the hand-test-checklist skill, which checks the steps, starts the branch's test copy, and puts its checklist on the developer's checklist page.
    - Ask the developer to test only after this step has run for that branch, every time, including a retest after a fix. When a ticket has no screen of its own, build it together with the ticket that adds the screen.
-15. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
+15. Publish screenshots of every screen the hand test checks, by following the pr-screenshots skill. When the branch has no screen, say so in the pull request description instead.
+16. Report to the developer: the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix.
 
 The developer reviews and merges the pull request. Never merge a pull request.
 

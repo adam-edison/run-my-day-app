@@ -13,6 +13,7 @@ import { SignInReloadClient } from './authentication/api/sign-in-reload.client';
 import { RememberedSessionStateClient } from './authentication/api/remembered-session-state.client';
 import { RememberedSignInClient } from './authentication/api/remembered-sign-in.client';
 import { ClockClient } from './clock/api/clock.client';
+import { ConnectionEventsClient } from './connection/api/connection-events.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
@@ -22,6 +23,7 @@ import { RoutineApiClient } from './routine/api/routine-api.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
 import { TaskViewApiClient } from './task-view/api/task-view-api.client';
+import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 
 const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -53,8 +55,10 @@ export function createAppClients(): AppClients {
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
+    taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
+    connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     deviceTimeZone: new DeviceTimeZoneClient(),
     clock: new ClockClient(),

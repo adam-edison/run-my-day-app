@@ -44,10 +44,48 @@ describe('which routine entries play', () => {
     expect(afterRentPaid).toEqual([]);
   });
 
-  it('passes over a task with the Inbox, Backlog, Canceled, or Done status, and plays Ready and Started tasks', () => {
+  it('passes over the archived Cleaning routine inside the Morning routine, and plays it again once it is restored', () => {
+    const wednesday = '2026-12-16T12:00:00.000Z';
+    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 60)]);
+    const archivedCleaning = { ...cleaning, isArchived: true };
+    const shower = toTask('Shower', 60);
+    const vitamins = toTask('Vitamins', 60);
+
+    const archivedRun = toRunSteps(
+      toRoutine('Morning routine', [shower, archivedCleaning, vitamins]),
+      newYorkHistory,
+      wednesday
+    );
+    const restoredRun = toRunSteps(
+      toRoutine('Morning routine', [shower, cleaning, vitamins]),
+      newYorkHistory,
+      wednesday
+    );
+
+    expect(archivedRun.map(step => step.taskTitle)).toEqual(['Shower', 'Vitamins']);
+    expect(restoredRun.map(step => step.taskTitle)).toEqual(['Shower', 'Wipe counter', 'Vitamins']);
+  });
+
+  it('passes over the archived Shower in the Morning and Evening routines, and plays it again once it is restored', () => {
+    const shower = toTask('Shower', 60);
+    const packGymBag = toTask('Pack gym bag', 60);
+    const vitamins = toTask('Vitamins', 60);
+    const read = toTask('Read', 60);
+    const archivedShower = { ...shower, status: 'archived' as const };
+    const wednesday = '2026-12-16T12:00:00.000Z';
+
+    const archivedRun = toPlayingTitles([archivedShower, packGymBag, vitamins], wednesday);
+    const archivedEveningRun = toPlayingTitles([archivedShower, read], wednesday);
+    const restoredRun = toPlayingTitles([shower, packGymBag, vitamins], wednesday);
+
+    expect(archivedRun).toEqual(['Pack gym bag', 'Vitamins']);
+    expect(archivedEveningRun).toEqual(['Read']);
+    expect(restoredRun).toEqual(['Shower', 'Pack gym bag', 'Vitamins']);
+  });
+
+  it('passes over a task with the Inbox, Canceled, or Done status, and plays Ready and Started tasks', () => {
     const tasks = [
       { ...toTask('Sort mail', 60), status: 'inbox' as const },
-      { ...toTask('Fix bike', 60), status: 'backlog' as const },
       { ...toTask('Shower', 60), status: 'ready' as const },
       { ...toTask('Old habit', 60), status: 'canceled' as const },
       { ...toTask('Vitamins', 60), status: 'done' as const },
@@ -120,10 +158,10 @@ describe('which routine entries play', () => {
     expect(titles).toEqual(['Shower', 'Vitamins']);
   });
 
-  it('plays the entries of a routine inside the routine in their place, and passes over a Backlog task inside it', () => {
+  it('plays the entries of a routine inside the routine in their place, and passes over an Inbox task inside it', () => {
     const kitchen = toRoutine('Kitchen routine', [
       toTask('Dishes', 600),
-      { ...toTask('Fix tap', 600), status: 'backlog' as const },
+      { ...toTask('Fix tap', 600), status: 'inbox' as const },
     ]);
     const cleaning = toRoutine('Cleaning routine', [kitchen, toTask('Vacuum', 300)]);
     const morning = toRoutine('Morning routine', [

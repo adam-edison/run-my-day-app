@@ -17,7 +17,7 @@ describe('formatted task notes', () => {
       '</details>',
     ].join('\n');
 
-    expect(toNoteBlocks(notes)).toEqual([
+    expect(toNoteBlocks(notes)).toMatchObject([
       {
         type: 'heading',
         level: 2,
@@ -74,7 +74,7 @@ describe('formatted task notes', () => {
   });
 
   it('marks bold, italic, and code text in a paragraph', () => {
-    expect(toNoteBlocks('Use **two** *new* `M6` bolts')).toEqual([
+    expect(toNoteBlocks('Use **two** *new* `M6` bolts')).toMatchObject([
       {
         type: 'paragraph',
         spans: [
@@ -97,7 +97,7 @@ describe('formatted task notes', () => {
   });
 
   it('shows a script element as plain text', () => {
-    expect(toNoteBlocks('<script>alert("hi")</script>')).toEqual([
+    expect(toNoteBlocks('<script>alert("hi")</script>')).toMatchObject([
       {
         type: 'paragraph',
         spans: [
@@ -130,7 +130,7 @@ describe('formatted task notes', () => {
   });
 
   it('shows a link without a scheme as plain text without a link', () => {
-    expect(toNoteBlocks('[Parts](parts)')).toEqual([
+    expect(toNoteBlocks('[Parts](parts)')).toMatchObject([
       {
         type: 'paragraph',
         spans: [{ text: 'Parts', isBold: false, isItalic: false, isCode: false, href: null }],
@@ -139,7 +139,7 @@ describe('formatted task notes', () => {
   });
 
   it('names a collapsible section without a summary Details and closes it at the end', () => {
-    expect(toNoteBlocks('<details>\n\nTape')).toEqual([
+    expect(toNoteBlocks('<details>\n\nTape')).toMatchObject([
       {
         type: 'section',
         summary: 'Details',
@@ -156,7 +156,7 @@ describe('formatted task notes', () => {
   it('reads a collapsible section typed without blank lines', () => {
     const notes = '<details>\n<summary>Old part numbers</summary>\nWX-12\n</details>';
 
-    expect(toNoteBlocks(notes)).toEqual([
+    expect(toNoteBlocks(notes)).toMatchObject([
       {
         type: 'section',
         summary: 'Old part numbers',

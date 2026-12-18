@@ -12,6 +12,7 @@ import { EntrySelectionBar } from './EntrySelectionBar.component';
 import { RoutineEditorBar } from './RoutineEditorBar.component';
 
 export function EntryList({
+  undoControls,
   entries,
   entriesError,
   canEdit,
@@ -24,6 +25,7 @@ export function EntryList({
   useScreenFooter(
     isSelecting ? (
       <EntrySelectionBar
+        undoControls={undoControls}
         selectedCount={selectedKeys.length}
         entryCount={entries.length}
         canEdit={canEdit}
@@ -34,6 +36,7 @@ export function EntryList({
       />
     ) : (
       <RoutineEditorBar
+        undoControls={undoControls}
         canEdit={canEditEntries && entries.length > 0}
         onSelect={entryActions.startSelecting}
       />

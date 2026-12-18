@@ -16,6 +16,7 @@ import {
   useKeptInput,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import type { UndoControls } from '../../form/editor.domain';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
@@ -72,6 +73,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   });
   const { tasks, routines } = state;
   const matches = toMatchingEntries({ tasks, routines, text: taskTitle });
+  const undoControls: UndoControls = {
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    onUndo: () => send({ type: 'undoRequested' }),
+    onRedo: () => send({ type: 'redoRequested' }),
+  };
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
     startSelecting: () => send({ type: 'selectStarted' }),
@@ -89,6 +96,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     taskTitle,
     matches,
     entryActions,
+    undoControls,
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
     changeTaskTitle(title: string): void {
@@ -110,8 +118,9 @@ export function useRoutineEditor(id: string, onDone: () => void) {
         operationId: ids.createId(),
       });
     },
-    requestDelete: () => send({ type: 'deleteRequested' }),
-    cancelDelete: () => send({ type: 'deleteCanceled' }),
-    confirmDelete: () => send({ type: 'deleteConfirmed' }),
+    requestArchive: () => send({ type: 'archiveRequested' }),
+    cancelArchive: () => send({ type: 'archiveCanceled' }),
+    confirmArchive: () => send({ type: 'archiveConfirmed' }),
+    restore: () => send({ type: 'restoreRequested' }),
   };
 }

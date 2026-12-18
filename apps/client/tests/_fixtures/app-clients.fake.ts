@@ -3,6 +3,7 @@ import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-scree
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -15,6 +16,7 @@ import type {
   SessionStateInterface,
   SignInReloadInterface,
 } from '../../src/authentication/authentication.domain';
+import type { ConnectionEventsInterface } from '../../src/connection/connection.domain';
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
@@ -26,12 +28,14 @@ import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
+import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
+import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
@@ -43,7 +47,9 @@ interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
+  taskCommentApi?: TaskCommentApiInterface;
   healthApi?: HealthApiInterface;
+  connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
@@ -62,7 +68,8 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+  const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
+  return { ...dataClients, ...authenticationClients, ...appUpdateClients, connectionEvents };
 }
 
 function createAppUpdateClientsFake({
@@ -72,30 +79,31 @@ function createAppUpdateClientsFake({
   return { contractVersionCheck, appUpdate };
 }
 
-function createDataClientsFake({
+function createDataClientsFake(fakes: AppClientFakes) {
+  const itemClients = createItemClientsFake(fakes);
+  const settingClients = createSettingClientsFake(fakes);
+  const copiedSteps = new CopiedStepsClient();
+  return { ...itemClients, ...settingClients, copiedSteps };
+}
+
+function createItemClientsFake({
   taskApi = new TaskApiFake(),
   taskViewApi = new TaskViewApiFake(),
   routineApi = new RoutineApiFake(),
-  healthApi = new HealthApiFake(),
+  taskCommentApi = new TaskCommentApiFake(),
   historyApi = new HistoryApiFake(),
+}: AppClientFakes) {
+  return { taskApi, taskViewApi, routineApi, taskCommentApi, historyApi };
+}
+
+function createSettingClientsFake({
+  healthApi = new HealthApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   ids = new IdClientFake(),
 }: AppClientFakes) {
-  const copiedSteps = new CopiedStepsClient();
-  return {
-    taskApi,
-    taskViewApi,
-    routineApi,
-    copiedSteps,
-    healthApi,
-    historyApi,
-    dayAndTimeApi,
-    deviceTimeZone,
-    clock,
-    ids,
-  };
+  return { healthApi, dayAndTimeApi, deviceTimeZone, clock, ids };
 }
 
 function createAuthenticationClientsFake({

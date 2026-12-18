@@ -6,6 +6,7 @@ import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor'
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { SignInEffects } from '@run-my-day/core/authentication';
 import type { SignOutEffects } from '@run-my-day/core/sign-out';
+import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
@@ -20,6 +21,7 @@ import type {
   AppUpdateInterface,
   ContractVersionCheckInterface,
 } from './app-update/app-update.domain';
+import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
@@ -30,8 +32,10 @@ export interface AppClients {
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  taskCommentApi: TaskCommentApiInterface;
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
+  connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;

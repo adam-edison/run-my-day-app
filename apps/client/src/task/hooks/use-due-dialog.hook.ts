@@ -111,7 +111,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       const chosenPreset = repeatPresetSchema.parse(chosen);
       send(
         chosenPreset === 'custom'
-          ? { type: 'customChosen', today }
+          ? { type: 'customChosen' }
           : { type: 'presetChosen', preset: chosenPreset }
       );
     },

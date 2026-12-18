@@ -38,7 +38,6 @@ export interface QuickAddChipProps {
   isMenuOpen?: boolean;
   isExpanded?: boolean;
   canChoose: boolean;
-  disabledReason?: string;
   onPress: (event: GestureResponderEvent) => void;
 }
 

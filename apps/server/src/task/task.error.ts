@@ -1,3 +1,5 @@
+import { taskTooLongMessage } from '@run-my-day/core/task';
+
 export class TaskNotFoundError extends Error {
   constructor() {
     super('Task not found');
@@ -37,5 +39,12 @@ export class StepAlreadyDoneError extends Error {
   constructor() {
     super('This step is already done.');
     this.name = 'StepAlreadyDoneError';
+  }
+}
+
+export class TaskTooLongError extends Error {
+  constructor() {
+    super(taskTooLongMessage);
+    this.name = 'TaskTooLongError';
   }
 }

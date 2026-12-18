@@ -11,7 +11,7 @@ describe('task list rows', () => {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
-        status: 'backlog' as const,
+        status: 'started' as const,
         priority: 'none' as const,
         notes: '',
         due: null,
@@ -76,7 +76,7 @@ describe('task list rows', () => {
     const shownLinks = await screen.findAllByRole('link');
     expect(shownLinks).toHaveLength(1);
     expect(shownLinks[0]).toHaveAccessibleName('Paint the bedroom');
-    expect(screen.getByLabelText('Backlog')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Started')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Done')).toBeNull();
     expect(screen.queryByLabelText('Canceled')).toBeNull();
 
@@ -94,7 +94,7 @@ describe('task list rows', () => {
     expect(screen.getByLabelText('Canceled')).toBeOnTheScreen();
   });
 
-  it('says every task is Done or Canceled when the switch hides them all', async () => {
+  it('says every task is Done, Canceled, or Archived when the switch hides them all', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'b',
@@ -120,7 +120,37 @@ describe('task list rows', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi }));
 
-    expect(await screen.findByText('Every task is Done or Canceled.')).toBeOnTheScreen();
+    expect(await screen.findByText('Every task is Done, Canceled, or Archived.')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Buy stamps' })).toBeNull();
+  });
+
+  it('says every task is Done, Canceled, or Archived when the only task is archived', async () => {
+    const taskApi = new TaskApiFake([
+      {
+        id: 'c',
+        createdAt: '2026-12-10T11:00:00.000Z',
+        lastCompletedAt: null,
+        status: 'archived' as const,
+        priority: 'none' as const,
+        notes: '',
+        due: null,
+        repeat: null,
+        title: 'Old report',
+        steps: [
+          {
+            id: 's3',
+            title: 'Old report',
+            estimateSeconds: 300,
+            loopCount: 1,
+            status: 'ready' as const,
+            timeSpentSeconds: null,
+          },
+        ],
+      },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi }));
+
+    expect(await screen.findByText('Every task is Done, Canceled, or Archived.')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Old report' })).toBeNull();
   });
 });
