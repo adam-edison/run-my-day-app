@@ -545,7 +545,7 @@ Step "10 push-ups", x 1000 loops               -> refused
 Step "10 push-ups", x 0 loops                  -> refused
 ```
 
-Every task's and every group's estimate is at most 24 hours. The estimate counts every loop of every step and group inside it. A save that would make an estimate longer than 24 hours is refused. A task save that would make a routine holding the task longer than 24 hours is also refused.
+Every task's and every group's estimate is at most 24 hours. A task's estimate counts every loop of every step and group inside it. A group's estimate counts every loop of every step inside it. A save that would make an estimate longer than 24 hours is refused. A task save that would make a routine holding the task longer than 24 hours is also refused.
 
 ```text
 Road trip task
