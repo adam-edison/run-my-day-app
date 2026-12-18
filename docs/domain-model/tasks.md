@@ -186,6 +186,17 @@ Canceling a recurring task keeps its repeat. The task stays Canceled, does not c
 
 A repeat needs a due date. A recurring task's due date is removed only together with its repeat, on purpose.
 
+Choosing a repeat for a task with no due date makes the task due today, so the repeat starts today. A due date that is already set stays as it is. Clearing the due date afterward removes the repeat again.
+
+```text
+"Water plants", no due date, today is Thursday, Dec 17
+  you choose weekly          -> due Dec 17, repeats weekly on Thursday
+  you clear the due date     -> no due date, no repeat
+
+"Pay rent", due Dec 24, today is Thursday, Dec 17
+  you choose monthly         -> due Dec 24, repeats monthly on the 24th
+```
+
 A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
 
 A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the skip count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
