@@ -28,11 +28,13 @@ export function runCompose(
   return runCommand({ command: 'docker', commandArgs, cwd: folder, env, input });
 }
 
-export function runScript({ install, scriptName, answers }: ScriptInput): CommandResult {
-  const { folder, env } = install;
-  const input = `${answers.join('\n')}\n`;
-  const scriptPath = join(folder, 'self-hosting', scriptName);
-  return runCommand({ command: 'sh', commandArgs: [scriptPath], cwd: folder, env, input });
+export function restoreBackup(
+  install: SelfHostedInstall,
+  backupName: string,
+  privateKey: string
+): CommandResult {
+  const answers = [backupName, privateKey, 'restore'];
+  return runScript({ install, scriptName: 'restore.sh', answers });
 }
 
 export function startContainers(install: SelfHostedInstall): CommandResult {
@@ -42,4 +44,11 @@ export function startContainers(install: SelfHostedInstall): CommandResult {
 export function stopContainers(install: SelfHostedInstall): void {
   const result = runCompose(install, ['down', '--remove-orphans']);
   assert.equal(result.exitCode, 0, result.output);
+}
+
+function runScript({ install, scriptName, answers }: ScriptInput): CommandResult {
+  const { folder, env } = install;
+  const input = `${answers.join('\n')}\n`;
+  const scriptPath = join(folder, 'self-hosting', scriptName);
+  return runCommand({ command: 'sh', commandArgs: [scriptPath], cwd: folder, env, input });
 }

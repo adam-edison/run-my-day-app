@@ -6,6 +6,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import { useNoteSourceRef } from '../hooks/use-note-source-ref.hook';
 import type { NoteBlockViewProps, NoteBlocksProps } from '../notes.domain';
+import { NoteImage } from './NoteImage.component';
 import { NoteSection } from './NoteSection.component';
 import { NoteText } from './NoteText.component';
 
@@ -83,6 +84,10 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
 
   if (block.type === 'rule') {
     return <View role="separator" style={styles.rule} />;
+  }
+
+  if (block.type === 'image') {
+    return <NoteImage key={block.path} block={block} />;
   }
 
   return (

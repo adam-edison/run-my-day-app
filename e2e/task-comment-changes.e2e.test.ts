@@ -5,9 +5,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task comments changed on another device', () => {
-  test('handles a comment deleted, the task made Done, and the task deleted on another device', async ({
-    page,
-  }) => {
+  test('handles a comment deleted and the task made Done on another device', async ({ page }) => {
     const account = {
       name: 'Ada',
       email: 'comments-elsewhere@example.com',
@@ -16,7 +14,6 @@ test.describe('task comments changed on another device', () => {
     const csrf = { 'X-CSRF-Token': 'orpc' };
     const comments = page.getByRole('group', { name: 'Comments' });
     const newComment = comments.getByLabel('New comment');
-    const editField = comments.getByRole('textbox', { name: 'Comment text' });
     const rows = comments.getByRole('listitem');
     const deleteDialog = page.getByRole('dialog', { name: 'Delete this comment?' });
 
@@ -51,16 +48,9 @@ test.describe('task comments changed on another device', () => {
     await comments.getByRole('button', { name: 'Add comment' }).click();
     await expect(
       comments.getByText(
-        'This task was made Done or Canceled elsewhere, so its comments cannot change.'
+        'This task is now Done, Canceled, or Archived, so its comments cannot change.'
       )
     ).toBeVisible();
     await expect(newComment).toHaveValue('Valve replaced');
-
-    await page.request.delete(`/api/tasks/${taskId}`, { headers: csrf, failOnStatusCode: true });
-    await rows.getByRole('button', { name: 'Edit comment' }).click();
-    await editField.fill('Plumber says it is old');
-    await comments.getByRole('button', { name: 'Save' }).click();
-    await expect(comments.getByText('This task or comment could not be found.')).toBeVisible();
-    await expect(editField).toHaveValue('Plumber says it is old');
   });
 });

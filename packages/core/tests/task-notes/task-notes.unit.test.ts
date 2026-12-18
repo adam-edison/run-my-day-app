@@ -175,4 +175,38 @@ describe('formatted task notes', () => {
 
     expect(blocks).toMatchObject([{ type: 'paragraph', spans: [{ text: '</details>' }] }]);
   });
+
+  it('reads an image of this app as an image block between paragraphs', () => {
+    const imagePath = '/api/images/0b6d2f8e-4a1c-4c2e-9f61-3d8a2b7c9e10';
+    const notes = `The front light flickers.\n\n![bike-light](${imagePath})\n\nCheck the battery first.`;
+
+    expect(toNoteBlocks(notes)).toMatchObject([
+      { type: 'paragraph', spans: [{ text: 'The front light flickers.' }] },
+      {
+        type: 'image',
+        path: imagePath,
+        altText: 'bike-light',
+        sourceOffset: 'The front light flickers.\n\n'.length,
+        isSourceExact: true,
+      },
+      { type: 'paragraph', spans: [{ text: 'Check the battery first.' }] },
+    ]);
+  });
+
+  it('splits a line with text around an image into a paragraph, the image, and a paragraph', () => {
+    const imagePath = '/api/images/0b6d2f8e-4a1c-4c2e-9f61-3d8a2b7c9e10';
+    const notes = `Before ![bike-light](${imagePath}) after`;
+
+    expect(toNoteBlocks(notes)).toMatchObject([
+      { type: 'paragraph', spans: [{ text: 'Before ' }] },
+      { type: 'image', path: imagePath, sourceOffset: 'Before '.length },
+      { type: 'paragraph', spans: [{ text: ' after' }] },
+    ]);
+  });
+
+  it('shows the text of an image from an outside address and loads nothing', () => {
+    const blocks = toNoteBlocks('![Front light](https://example.com/x.jpg)');
+
+    expect(blocks).toMatchObject([{ type: 'paragraph', spans: [{ text: 'Front light' }] }]);
+  });
 });
