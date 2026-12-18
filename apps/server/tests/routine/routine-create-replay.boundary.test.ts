@@ -18,7 +18,13 @@ describe('repeated routine creates with PostgreSQL', () => {
     expect([first.status, second.status]).toEqual([200, 200]);
     expect(second.body).toEqual(first.body);
     expect(list.body).toEqual([
-      { id: operationId, createdAt: first.body.createdAt, name: 'Morning routine', entries: [] },
+      {
+        id: operationId,
+        createdAt: first.body.createdAt,
+        name: 'Morning routine',
+        isArchived: false,
+        entries: [],
+      },
     ]);
   });
 

@@ -63,18 +63,21 @@ describe('repeated outbox entries with PostgreSQL', () => {
     ]);
   });
 
-  it('answers a repeated routine deletion as done', async () => {
+  it('archives a routine once when the same change is sent twice', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.224');
     const created = await client.post('/api/routines').send({ name: 'Morning routine' });
-    const path = `/api/routines/${created.body.id}`;
+    const path = `/api/routines/${created.body.id}/archive`;
     const changeId = '3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a';
 
-    const first = await client.delete(path).send({ changeId });
-    const repeat = await client.delete(path).send({ changeId });
-    const list = await client.get('/api/routines');
+    const first = await client.post(path).send({ changeId });
+    const logAfterFirst = await client.get('/api/activity-log');
+    const repeat = await client.post(path).send({ changeId });
+    const logAfterRepeat = await client.get('/api/activity-log');
 
     expect([first.status, repeat.status]).toEqual([200, 200]);
-    expect(list.body).toEqual([]);
+    expect(repeat.body).toEqual(first.body);
+    expect(repeat.body.isArchived).toBe(true);
+    expect(logAfterRepeat.body).toEqual(logAfterFirst.body);
   });
 });

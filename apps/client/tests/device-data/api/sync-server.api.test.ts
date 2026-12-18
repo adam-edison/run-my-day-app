@@ -49,6 +49,7 @@ describe('sync server RPC adapter', () => {
             title: 'Vitamins',
             estimateSeconds: 60,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready',
             timeSpentSeconds: null,
           },
