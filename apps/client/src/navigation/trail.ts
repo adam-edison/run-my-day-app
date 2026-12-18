@@ -2,6 +2,10 @@ import type { Crumb, CrumbRoot, ShownCrumbs } from './navigation.domain';
 
 const MOST_CRUMBS_SHOWN = 3;
 
+export const routinesRoot: CrumbRoot = { name: 'Routines', path: '/routines' };
+
+export const tasksRoot: CrumbRoot = { name: 'Tasks', path: '/tasks' };
+
 export function readTrail(param: string | string[] | undefined): string[] {
   const text = Array.isArray(param) ? param[0] : param;
   return (text ?? '').split(',').filter(id => id !== '');

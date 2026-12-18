@@ -7,7 +7,6 @@ export function useScreenTitle(title: string): void {
 
   useEffect(() => {
     slots?.setTitle(title.trim() || null);
+    return () => slots?.setTitle(null);
   }, [slots, title]);
-
-  useEffect(() => () => slots?.setTitle(null), [slots]);
 }
