@@ -1,11 +1,13 @@
 import {
   optionalRepeatSchema,
+  type Repeat,
+  repeatSchema,
   type Step,
   type StepUpdate,
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { eq, type SQL } from 'drizzle-orm';
+import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -19,31 +21,7 @@ import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
 import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
-
-const taskColumns = {
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  notes: task.notes,
-  createdAt: task.createdAt,
-  dueDate: task.dueDate,
-  dueTime: task.dueTime,
-  repeat: task.repeat,
-  lastCompletedAt: task.lastCompletedAt,
-};
-
-const stepColumns = {
-  id: step.id,
-  taskId: step.taskId,
-  position: step.position,
-  title: step.title,
-  estimateSeconds: step.estimateSeconds,
-  loopCount: step.loopCount,
-  waitForDone: step.waitForDone,
-  status: step.status,
-  timeSpentSeconds: step.timeSpentSeconds,
-};
+import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
@@ -91,12 +69,33 @@ export class TaskRepository implements TaskRepositoryInterface {
 
   async lockTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    await this.transaction.select({ id: task.id }).from(task).where(matchesTask).for('update');
+    const select = this.transaction.select({ id: task.id }).from(task).where(matchesTask);
+    await select.for('no key update');
     return this.getTask({ id }, userId);
   }
 
+  async findRemovedRepeats({ id }: TaskIdRequest, userId: string): Promise<Repeat[]> {
+    const matchesTask = ownedTask(id, userId);
+    const hasRemovedRepeat = isNotNull(task.removedRepeat);
+    const isRemoved = and(matchesTask, hasRemovedRepeat);
+    const columns = { removedRepeat: task.removedRepeat };
+    const rows = await this.transaction.select(columns).from(task).where(isRemoved);
+    return rows.map(row => repeatSchema.parse(row.removedRepeat));
+  }
+
   async updateTask(
-    { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt }: TaskUpdate,
+    {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      steps,
+      due,
+      repeat,
+      removedRepeat,
+      lastCompletedAt,
+    }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
@@ -110,6 +109,7 @@ export class TaskRepository implements TaskRepositoryInterface {
         notes,
         ...toDueColumns(due),
         repeat,
+        removedRepeat,
         lastCompletedAt: completedAt,
       })
       .where(matchesTask)
@@ -214,8 +214,4 @@ export class TaskRepository implements TaskRepositoryInterface {
       lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
     };
   }
-}
-
-function toDueColumns(due: NewTask['due']) {
-  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
 }
