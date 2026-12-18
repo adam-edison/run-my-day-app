@@ -179,6 +179,14 @@ export interface CalendarCardLayout {
   isEachButtonOnOneLine: boolean;
 }
 
+export interface CalendarDialogLayout {
+  isDialogOnScreen: boolean;
+  isListInsideDialog: boolean;
+  isCancelOnScreen: boolean;
+  isLastCalendarReachable: boolean;
+  isLastNameWhole: boolean;
+}
+
 export interface TimeZoneListLayout {
   isDialogInsideScreen: boolean;
   areChoicesInsideDialog: boolean;

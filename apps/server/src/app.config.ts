@@ -33,6 +33,7 @@ const GOOGLE_ENDPOINTS = {
   authorization: 'https://accounts.google.com/o/oauth2/v2/auth',
   token: 'https://oauth2.googleapis.com/token',
   revoke: 'https://oauth2.googleapis.com/revoke',
+  calendar: 'https://www.googleapis.com/calendar/v3',
 };
 
 export function readAppConfig(): AppConfig {

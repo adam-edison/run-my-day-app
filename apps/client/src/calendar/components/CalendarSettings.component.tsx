@@ -9,6 +9,7 @@ import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useCalendarScreen } from '../hooks/use-calendar-screen.hook';
+import { BlocksCalendarField } from './BlocksCalendarField.component';
 
 const messages: Record<CalendarMessage, string> = {
   denied: 'Google Calendar was not connected, because you did not allow access.',
@@ -21,15 +22,23 @@ const messages: Record<CalendarMessage, string> = {
   failed: 'Google did not finish the connection. Try again.',
   connectFailed: 'Google Calendar could not be connected. Try again.',
   disconnectFailed: 'Google Calendar could not be disconnected. Try again.',
+  chooseFailed: 'Your blocks calendar was not saved. Try again.',
+  chosenCalendarMissing: 'That calendar is no longer in your Google calendars. Choose another.',
 };
 
 const busyTexts: Partial<Record<CalendarScreenState['phase'], string>> = {
+  reloading: 'Loading your Google calendars…',
   connecting: 'Opening Google…',
   disconnecting: 'Disconnecting…',
+  choosing: 'Saving…',
 };
 
+const disconnectedStates = new Set<CalendarStatus['state']>(['notConnected', 'reconnectNeeded']);
+
+const choiceMessages = new Set<CalendarMessage>(['chooseFailed', 'chosenCalendarMissing']);
+
 export function CalendarSettings() {
-  const { state, retryLoad, connect, disconnect } = useCalendarScreen();
+  const { state, retryLoad, connect, disconnect, chooseBlocksCalendar } = useCalendarScreen();
   const { phase, status, message } = state;
 
   if (phase === 'loading' || status === null) {
@@ -38,12 +47,71 @@ export function CalendarSettings() {
 
   const busyText = busyTexts[phase];
   const isBusy = busyText !== undefined;
-  const errorMessage = message === null ? null : messages[message];
+  const { fieldMessage, cardMessage } = toMessages(status, message);
 
   return (
     <CalendarCard phase={phase} retryLoad={retryLoad}>
       <ThemedText>{toStatusText(status)}</ThemedText>
       {status.state === 'connected' && (
+        <BlocksCalendarField
+          status={status}
+          choiceMessage={fieldMessage}
+          disabled={isBusy}
+          onChoose={chooseBlocksCalendar}
+        />
+      )}
+      {status.state === 'calendarsUnavailable' && (
+        <View style={styles.actions}>
+          <FormErrorMessage message="Your Google calendars could not be loaded. Try again." />
+          <Button title="Try again" disabled={isBusy} onPress={retryLoad} />
+        </View>
+      )}
+      <ConnectionActions
+        status={status}
+        isBusy={isBusy}
+        connect={connect}
+        disconnect={disconnect}
+      />
+      {isBusy && (
+        <ThemedText variant="muted" aria-live="polite">
+          {busyText}
+        </ThemedText>
+      )}
+      <FormErrorMessage message={cardMessage} />
+    </CalendarCard>
+  );
+}
+
+function ConnectionActions({
+  status,
+  isBusy,
+  connect,
+  disconnect,
+}: {
+  status: CalendarStatus;
+  isBusy: boolean;
+  connect: () => void;
+  disconnect: () => void;
+}) {
+  const isConnectShown = disconnectedStates.has(status.state);
+  const isDisconnectShown = status.state !== 'notConfigured' && status.state !== 'notConnected';
+
+  return (
+    <>
+      {isConnectShown && Platform.OS === 'web' && (
+        <View style={styles.actions}>
+          <Button
+            title="Connect Google Calendar"
+            disabled={isBusy}
+            aria-busy={isBusy}
+            onPress={connect}
+          />
+        </View>
+      )}
+      {isConnectShown && Platform.OS !== 'web' && (
+        <ThemedText variant="muted">Connect Google Calendar from the web app.</ThemedText>
+      )}
+      {isDisconnectShown && (
         <View style={styles.actions}>
           <Button
             title="Disconnect Google Calendar"
@@ -54,26 +122,7 @@ export function CalendarSettings() {
           />
         </View>
       )}
-      {status.state === 'notConnected' && Platform.OS === 'web' && (
-        <View style={styles.actions}>
-          <Button
-            title="Connect Google Calendar"
-            disabled={isBusy}
-            aria-busy={isBusy}
-            onPress={connect}
-          />
-        </View>
-      )}
-      {status.state === 'notConnected' && Platform.OS !== 'web' && (
-        <ThemedText variant="muted">Connect Google Calendar from the web app.</ThemedText>
-      )}
-      {isBusy && (
-        <ThemedText variant="muted" aria-live="polite">
-          {busyText}
-        </ThemedText>
-      )}
-      <FormErrorMessage message={errorMessage} />
-    </CalendarCard>
+    </>
   );
 }
 
@@ -105,9 +154,20 @@ function CalendarCard({
   );
 }
 
+function toMessages(status: CalendarStatus, message: CalendarMessage | null) {
+  const text = message === null ? null : messages[message];
+  const isFieldMessage =
+    status.state === 'connected' && message !== null && choiceMessages.has(message);
+  return { fieldMessage: isFieldMessage ? text : null, cardMessage: isFieldMessage ? null : text };
+}
+
 function toStatusText(status: CalendarStatus): string {
-  if (status.state === 'connected') {
+  if (status.state === 'connected' || status.state === 'calendarsUnavailable') {
     return 'Google Calendar is connected.';
+  }
+
+  if (status.state === 'reconnectNeeded') {
+    return 'Google no longer accepts the connection. Connect Google Calendar again.';
   }
 
   if (status.state === 'notConnected') {

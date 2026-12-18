@@ -16,7 +16,7 @@ import {
   isPageInsideScreenWidth,
   isStacked,
 } from './boxes';
-import type { CalendarCardLayout } from './layout.domain';
+import type { CalendarCardLayout, CalendarDialogLayout } from './layout.domain';
 import { expect, test } from './test-with-server';
 
 export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
@@ -81,5 +81,32 @@ export async function readCalendarCardLayout(page: Page): Promise<CalendarCardLa
     arePartsStacked: await isStacked(partList),
     arePartsApart: hasNoOverlaps(boxes),
     isEachButtonOnOneLine: buttonLines.every(lines => lines === 1),
+  };
+}
+
+export function blocksCalendarDialog(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Blocks calendar' });
+}
+
+export async function readCalendarDialogLayout(page: Page): Promise<CalendarDialogLayout> {
+  const dialog = blocksCalendarDialog(page);
+  const list = dialog.getByRole('radiogroup');
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
+  const lastCalendar = dialog.getByRole('radio').last();
+  const listBox = await list.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  await lastCalendar.scrollIntoViewIfNeeded();
+  const lastCalendarBox = await lastCalendar.boundingBox();
+
+  return {
+    isDialogOnScreen: await isInsideScreen(page, dialog),
+    isListInsideDialog: isBoxWithin(listBox, dialogBox),
+    isCancelOnScreen: await isInsideScreen(page, cancel),
+    isLastCalendarReachable: isBoxWithin(lastCalendarBox, listBox),
+    isLastNameWhole: await lastCalendar.evaluate(element => {
+      const text = element.querySelector('div') ?? element;
+      const style = getComputedStyle(text);
+      return style.webkitLineClamp === 'none' && text.scrollHeight <= text.clientHeight + 1;
+    }),
   };
 }
