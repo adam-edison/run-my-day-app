@@ -30,6 +30,7 @@ test.describe('step save refusals', () => {
       ...body,
       json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
     }));
+    await title.focus();
     await title.press('End');
     await title.pressSequentially(' now');
 
