@@ -1,10 +1,6 @@
-import {
-  toRepeatBeforeRemoval,
-  toStatusChangedEvents,
-  toTaskEditedEvents,
-} from '@run-my-day/core/activity-log';
+import { toStatusChangedEvents, toTaskEditedEvents } from '@run-my-day/core/activity-log';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
-import { restartRecurringTask, type Task, type UpdateTaskRequest } from '@run-my-day/core/task';
+import { restartRecurringTask, type Task } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
@@ -41,15 +37,6 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     ];
     await this.activityLogRepository.addEvents(events, this.userId);
     return after;
-  }
-
-  async findRepeatBeforeRemoval(before: Task, request: UpdateTaskRequest): Promise<Task['repeat']> {
-    if (request.undoRepeatRemoval !== true || before.repeat !== null) {
-      return before.repeat;
-    }
-
-    const events = await this.activityLogRepository.findItemEvents([before.id], this.userId);
-    return toRepeatBeforeRemoval(events, before.repeat);
   }
 
   private async findHistory(): Promise<DayAndTimeHistory> {
