@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { ConnectionBadge } from '../../connection/components/ConnectionBadge.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -52,6 +53,7 @@ export function ScreenHeader({ title, breadcrumbs, count, actions }: ScreenHeade
         </ThemedText>
         {!isPhone && <View style={styles.grow}>{tabs}</View>}
         {!isPhone && <CaptureButton />}
+        <ConnectionBadge />
         <AccountMenu />
       </View>
       {isPhone && tabs}
@@ -69,6 +71,7 @@ function ActionRow({ actions, children }: ActionRowProps) {
       {children}
       {actions?.end}
       {!isPhone && <CaptureButton />}
+      <ConnectionBadge />
       <AccountMenu />
     </View>
   );

@@ -7,7 +7,7 @@ import { addReadyTask } from './_fixtures/tasks';
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('task view after tasks change', () => {
-  test('keeps "Replies" chosen while its tasks are renamed, deleted, and marked done, and after going back from a task', async ({
+  test('keeps "Replies" chosen while its tasks are renamed, archived, and marked done, and after going back from a task', async ({
     page,
   }) => {
     const account = {
@@ -46,8 +46,10 @@ test.describe('task view after tasks change', () => {
     );
 
     await page.getByRole('link', { name: 'Reply to Sam', exact: true }).click();
-    await page.getByRole('button', { name: 'Delete task' }).click();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Ann/]);
