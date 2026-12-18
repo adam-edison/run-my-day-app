@@ -121,7 +121,7 @@ undo                                            -> Stretch: Archived; Morning ro
 redo                                            -> Stretch: Ready; Morning routine: Shower, Stretch
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Canceled or Archived, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Canceled or Archived, is complete, or has an unlock condition that is not met.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins
