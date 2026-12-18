@@ -10,7 +10,7 @@ import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
-import { type TaskListView, toTaskListIndent } from '../task.domain';
+import { type TaskListView, TASK_ITEM_HEIGHT, toTaskListIndent } from '../task.domain';
 import { QuickAddForm } from './QuickAddForm.component';
 import { TaskItem } from './TaskItem.component';
 import { TasksHeader } from './TasksHeader.component';
@@ -93,9 +93,10 @@ export function TasksScreen() {
   return (
     <PageList
       label="Tasks"
+      itemHeight={TASK_ITEM_HEIGHT}
       data={taskListView === 'tasks' ? picker.pickedTasks : []}
       keyExtractor={task => task.id}
-      renderItem={(task, index) => <TaskItem task={task} isFirst={index === 0} indent={indent} />}
+      renderItem={task => <TaskItem task={task} indent={indent} />}
       header={
         <TasksHeader isPhone={isPhone} viewListProps={viewListProps}>
           {card}

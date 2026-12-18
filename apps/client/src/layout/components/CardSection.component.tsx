@@ -20,6 +20,7 @@ const useStyles = themedStyles(colors => ({
   top: {
     gap: spacing.xl,
     paddingTop: spacing.xxl,
+    paddingBottom: spacing.md,
     borderTopWidth: 1,
     borderTopLeftRadius: radius.card,
     borderTopRightRadius: radius.card,

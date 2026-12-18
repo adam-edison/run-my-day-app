@@ -64,6 +64,7 @@ export interface ScreenListPage {
 
 export interface PageListProps<Item> {
   label: string;
+  itemHeight: number;
   data: Item[];
   header: ReactNode;
   footer: ReactNode;

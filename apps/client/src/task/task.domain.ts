@@ -5,7 +5,7 @@ import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import type { UndoControls } from '../form/editor.domain';
-import { spacing } from '../theme/theme.domain';
+import { rowMinHeight, spacing } from '../theme/theme.domain';
 import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
@@ -63,7 +63,6 @@ export interface TaskListFooterProps {
 
 export interface TaskItemProps {
   task: TaskSummary;
-  isFirst: boolean;
   indent: number;
 }
 
@@ -223,6 +222,8 @@ export interface TaskCaptureDialogProps {
 }
 
 export const TASK_VIEW_PANEL_WIDTH = 260;
+
+export const TASK_ITEM_HEIGHT = rowMinHeight + spacing.sm;
 
 export function toTaskListIndent(isPhone: boolean): number {
   return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;
