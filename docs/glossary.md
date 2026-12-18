@@ -222,7 +222,7 @@ Example: A built-in goal is a 30-day streak.
 
 ### Group
 
-A group is a set of consecutive steps in a task or a session that can loop together. A group contains only steps and other groups.
+A group is a set of consecutive steps in a task or a session that can loop together. A group contains only steps.
 
 Example: the group "Round", looped 8 times, runs "Work" 20 s and "Rest" 10 s eight times.
 
