@@ -14,8 +14,8 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
     actions: {
       recordLoadedHistory: assign(({ event }) => {
         assertEvent(event, 'loaded');
-        const { events, tasks, dayAndTimeHistory } = event;
-        return { events, tasks, dayAndTimeHistory };
+        const { events, tasks, routines, dayAndTimeHistory } = event;
+        return { events, tasks, routines, dayAndTimeHistory };
       }),
       recordSearch: assign(({ context, event }) => {
         assertEvent(event, 'searched');
@@ -63,15 +63,17 @@ function createHistoryLoadRequest(apis: HistoryScreenApis) {
 }
 
 async function attemptHistoryLoad(
-  { historyApi, taskApi, dayAndTimeApi }: HistoryScreenApis,
+  { historyApi, taskApi, routineApi, dayAndTimeApi }: HistoryScreenApis,
   signal: AbortSignal
 ): Promise<HistoryScreenEvent> {
   try {
     const eventList = historyApi.listActivityLog(signal);
     const taskList = taskApi.listTasks(signal);
+    const routineList = routineApi.listRoutines(signal);
     const versions = dayAndTimeApi.listDayAndTimeHistory(signal);
-    const [events, tasks, dayAndTimeHistory] = await Promise.all([eventList, taskList, versions]);
-    return { type: 'loaded', events, tasks, dayAndTimeHistory };
+    const lists = [eventList, taskList, routineList, versions] as const;
+    const [events, tasks, routines, dayAndTimeHistory] = await Promise.all(lists);
+    return { type: 'loaded', events, tasks, routines, dayAndTimeHistory };
   } catch {
     return { type: 'loadFailed' };
   }

@@ -95,6 +95,12 @@ with the decisions next to each screen.
   - `All` is always the first saved search.
 - Trophies use illustrated medals for goals and level shields for progressions.
   - An orange dot marks each new trophy.
+- The top bar shows the connection state left of the account button.
+  - While the app connects, the top bar shows `Connecting…` with a spinning icon.
+  - While the app is offline, the top bar shows an `Offline` pill with a crossed-out cloud icon.
+  - An orange dot on the `Offline` pill marks a reason the user has not seen yet.
+  - Pressing the pill opens a popover titled `Offline` with one line for each current reason.
+  - Online shows nothing.
 
 ## Open questions for KIV-349 and KIV-260
 

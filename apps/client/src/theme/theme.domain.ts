@@ -22,6 +22,7 @@ export interface ThemeColors {
   highlight: string;
   destructive: string;
   destructiveTint: string;
+  newBadge: string;
   border: string;
   input: string;
   keyHint: string;
@@ -72,6 +73,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     highlight: '#F1D4A3',
     destructive: '#A8321F',
     destructiveTint: 'rgba(168, 50, 31, 0.14)',
+    newBadge: '#E2731F',
     border: '#EADFC9',
     input: '#EADFC9',
     keyHint: '#F5EEDF',
@@ -95,6 +97,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     highlight: '#71664D',
     destructive: '#F6B0A0',
     destructiveTint: '#42413D',
+    newBadge: '#F29A4E',
     border: 'rgba(255, 248, 238, 0.08)',
     input: '#575651',
     keyHint: '#42413D',

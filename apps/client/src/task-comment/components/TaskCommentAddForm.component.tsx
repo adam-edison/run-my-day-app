@@ -29,6 +29,7 @@ export function TaskCommentAddForm({
         errorMessage={textError}
         multiline
         editable={canAdd}
+        focusable={canAdd}
         aria-busy={isSaving}
         onChangeText={onChangeText}
       />

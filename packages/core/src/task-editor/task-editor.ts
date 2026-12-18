@@ -1,7 +1,6 @@
 export type {
   CompletionPhase,
   CompleteTaskResult,
-  DeleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,

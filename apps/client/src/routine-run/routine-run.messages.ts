@@ -6,7 +6,7 @@ export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
   }
 
   if (reason === 'taskEnded') {
-    return `“${stepTitle}” was not saved, because its task is Done or Canceled.`;
+    return `“${stepTitle}” was not saved, because its task is Done, Canceled, or Archived.`;
   }
 
   if (reason === 'unconfirmed') {

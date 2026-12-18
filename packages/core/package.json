@@ -9,6 +9,7 @@
     "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
     "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
+    "./connection": "./src/connection/connection.ts",
     "./contract": "./src/contract/contract.ts",
     "./contract-version": "./src/contract-version/contract-version.ts",
     "./create-account": "./src/create-account/create-account.ts",
