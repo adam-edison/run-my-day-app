@@ -80,6 +80,15 @@ export interface MenuTriggerBox {
 }
 
 export interface MenuAnchor {
+  top: number;
+  bottom: number;
+  roomBelow: number;
+  roomAbove: number;
+  left?: number;
+  right?: number;
+}
+
+export interface MenuPosition {
   top?: number;
   bottom?: number;
   left?: number;
@@ -94,6 +103,8 @@ export type MenuProps = PropsWithChildren<{
   footer: ReactNode;
   onClose: () => void;
 }>;
+
+export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onClose'>;
 
 export type MenuFieldProps = PropsWithChildren<{
   label: string;
