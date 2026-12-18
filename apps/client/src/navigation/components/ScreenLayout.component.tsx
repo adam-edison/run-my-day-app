@@ -1,5 +1,11 @@
 import { type ReactNode, useContext, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, type NativeScrollEvent, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  type NativeScrollEvent,
+  ScrollView,
+  type ScrollViewProps,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
@@ -11,9 +17,16 @@ import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { BottomBarSpaceContext } from '../bottom-bar-space.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
+import { ScreenListContext } from '../screen-list.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: ScreenLayoutProps) {
+export function ScreenLayout({
+  title,
+  isWide = false,
+  breadcrumbs,
+  hasList = false,
+  children,
+}: ScreenLayoutProps) {
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { isKeyboardShown } = useKeyboardVisibility();
@@ -30,26 +43,38 @@ export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: S
   const bottomSpace = spacing.xxxl + coveredHeight;
   const scrollPadding: object = { scrollPaddingBottom: coveredHeight + spacing.md };
 
+  const contentStyle = [styles.content, { paddingBottom: bottomSpace }];
+  const columnStyle = [styles.column, isWide && styles.wideColumn];
+  const header = (
+    <ScreenHeader
+      title={shownTitle ?? title}
+      breadcrumbs={breadcrumbs}
+      count={count}
+      actions={headerActions}
+    />
+  );
+  const scrollProps: ScrollViewProps = {
+    style: scrollPadding,
+    keyboardShouldPersistTaps: 'handled',
+    scrollEventThrottle: 16,
+    onScroll: event => reportScroll(...toScrollPosition(event.nativeEvent)),
+  };
+
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <ScreenBackgroundGlow />
-      <ScrollView
-        style={scrollPadding}
-        contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
-        keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={event => reportScroll(...toScrollPosition(event.nativeEvent))}
-      >
-        <View style={[styles.column, isWide && styles.wideColumn]}>
-          <ScreenHeader
-            title={shownTitle ?? title}
-            breadcrumbs={breadcrumbs}
-            count={count}
-            actions={headerActions}
-          />
+      {hasList ? (
+        <ScreenListContext value={{ header, scrollProps, contentStyle, columnStyle }}>
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
-        </View>
-      </ScrollView>
+        </ScreenListContext>
+      ) : (
+        <ScrollView {...scrollProps} contentContainerStyle={contentStyle}>
+          <View style={columnStyle}>
+            {header}
+            <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
+          </View>
+        </ScrollView>
+      )}
       {hasFooter && (
         <View
           style={styles.footer}
@@ -82,7 +107,7 @@ function toScrollPosition({
 const useStyles = themedStyles(colors => ({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
-  column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
+  column: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: spacing.xxl },
   wideColumn: { maxWidth: 1000 },
   footer: {
     position: 'absolute',

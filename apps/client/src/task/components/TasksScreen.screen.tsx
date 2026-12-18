@@ -1,21 +1,20 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
-import { View } from 'react-native';
-
-import { Card } from '../../layout/components/Card.component';
+import { CardSection } from '../../layout/components/CardSection.component';
+import { PageList } from '../../navigation/components/PageList.component';
 import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
-import { TaskViewList } from '../../task-view/components/TaskViewList.component';
 import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
 import { TaskViewTools } from '../../task-view/components/TaskViewTools.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { spacing } from '../../theme/theme.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
-import type { TaskListView } from '../task.domain';
+import { type TaskListView, toTaskListIndent } from '../task.domain';
 import { QuickAddForm } from './QuickAddForm.component';
-import { TaskList } from './TaskList.component';
+import { TaskItem } from './TaskItem.component';
+import { TasksHeader } from './TasksHeader.component';
+import { TaskListFooter } from './TaskListFooter.component';
 import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 
 export function TasksScreen() {
@@ -39,7 +38,7 @@ export function TasksScreen() {
   useScreenCount(isLoaded ? picker.pickedTasks.length : null);
 
   const card = (
-    <Card style={styles.card}>
+    <CardSection position="top" style={styles.card}>
       {isPhone ? (
         <TaskViewTitle {...viewListProps} chosenName={chosenName} />
       ) : (
@@ -86,19 +85,24 @@ export function TasksScreen() {
       {!picker.isQueried && (
         <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
       )}
-      <TaskList view={taskListView} tasks={picker.pickedTasks} onRetry={refreshTasks} />
-    </Card>
+    </CardSection>
   );
 
+  const indent = toTaskListIndent(isPhone);
+
   return (
-    <View style={isPhone ? styles.stack : styles.columns}>
-      {!isPhone && (
-        <View style={styles.panel}>
-          <TaskViewList {...viewListProps} />
-        </View>
-      )}
-      {card}
-    </View>
+    <PageList
+      label="Tasks"
+      data={taskListView === 'tasks' ? picker.pickedTasks : []}
+      keyExtractor={task => task.id}
+      renderItem={(task, index) => <TaskItem task={task} isFirst={index === 0} indent={indent} />}
+      header={
+        <TasksHeader isPhone={isPhone} viewListProps={viewListProps}>
+          {card}
+        </TasksHeader>
+      }
+      footer={<TaskListFooter view={taskListView} indent={indent} onRetry={refreshTasks} />}
+    />
   );
 }
 
@@ -123,8 +127,5 @@ function toTaskListView(
 }
 
 const useStyles = themedStyles(() => ({
-  stack: { flex: 1 },
-  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxl },
-  panel: { width: 260, paddingTop: spacing.xxl },
   card: { flex: 1, minWidth: 0 },
 }));

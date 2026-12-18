@@ -5,7 +5,7 @@ import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { ScreenHeaderActions } from '../layout/layout.domain';
@@ -52,7 +52,24 @@ export type ScreenLayoutProps = PropsWithChildren<{
   title: string;
   isWide?: boolean;
   breadcrumbs?: ReactNode;
+  hasList?: boolean;
 }>;
+
+export interface ScreenListPage {
+  header: ReactNode;
+  scrollProps: ScrollViewProps;
+  contentStyle: StyleProp<ViewStyle>;
+  columnStyle: StyleProp<ViewStyle>;
+}
+
+export interface PageListProps<Item> {
+  label: string;
+  data: Item[];
+  header: ReactNode;
+  footer: ReactNode;
+  keyExtractor: (item: Item) => string;
+  renderItem: (item: Item, index: number) => ReactNode;
+}
 
 export interface ScreenHeaderProps {
   title: string;

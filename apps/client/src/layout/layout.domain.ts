@@ -1,5 +1,5 @@
 import type { ComponentRef, PropsWithChildren, ReactNode } from 'react';
-import type { GestureResponderEvent, View } from 'react-native';
+import type { GestureResponderEvent, StyleProp, View, ViewStyle } from 'react-native';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -12,6 +12,11 @@ export interface ScreenSlots {
   setCount: (count: number | null) => void;
   setTitle: (title: string | null) => void;
 }
+
+export type CardSectionProps = PropsWithChildren<{
+  position: 'top' | 'middle' | 'bottom';
+  style?: StyleProp<ViewStyle>;
+}>;
 
 export type ViewElement = ComponentRef<typeof View>;
 

@@ -2,9 +2,11 @@ import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/cor
 import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 import type { UndoControls } from '../form/editor.domain';
+import { spacing } from '../theme/theme.domain';
+import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
@@ -36,7 +38,6 @@ export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'n
 
 export interface TaskListProps {
   view: TaskListView;
-  tasks: TaskSummary[];
   onRetry: () => void;
 }
 
@@ -49,8 +50,21 @@ export interface TaskLoadFailureProps {
   onRetry: () => void;
 }
 
-export interface TaskItemsProps {
-  tasks: TaskSummary[];
+export type TasksHeaderProps = PropsWithChildren<{
+  isPhone: boolean;
+  viewListProps: TaskViewListProps;
+}>;
+
+export interface TaskListFooterProps {
+  view: TaskListView;
+  indent: number;
+  onRetry: () => void;
+}
+
+export interface TaskItemProps {
+  task: TaskSummary;
+  isFirst: boolean;
+  indent: number;
 }
 
 export interface TaskRowProps {
@@ -206,4 +220,10 @@ export interface CompleteTaskConfirmationProps {
 export interface TaskCaptureDialogProps {
   onClose: () => void;
   onCaptured: () => void;
+}
+
+export const TASK_VIEW_PANEL_WIDTH = 260;
+
+export function toTaskListIndent(isPhone: boolean): number {
+  return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;
 }
