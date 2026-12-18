@@ -26,6 +26,7 @@ const steps = [
     estimateSeconds: 300,
     loopCount: 1,
     waitForDone: false,
+    groupId: null,
     status: 'ready' as const,
     timeSpentSeconds: null,
   },
@@ -41,6 +42,7 @@ const recycling = {
   due: { date: '2026-12-14', time: null },
   repeat,
   title: 'Take out recycling',
+  groups: [],
   steps,
 };
 
@@ -57,6 +59,7 @@ describe('the last done date of a repeating task in the task list', () => {
         due: { date: '2026-12-21', time: null },
         repeat,
         title: 'Take out recycling',
+        groups: [],
         steps,
       },
       {
@@ -69,6 +72,7 @@ describe('the last done date of a repeating task in the task list', () => {
         due: { date: '2026-12-21', time: null },
         repeat,
         title: 'Clean the gutters',
+        groups: [],
         steps,
       },
       {
@@ -81,6 +85,7 @@ describe('the last done date of a repeating task in the task list', () => {
         due: { date: '2026-12-21', time: null },
         repeat: null,
         title: 'Buy stamps',
+        groups: [],
         steps,
       },
     ];

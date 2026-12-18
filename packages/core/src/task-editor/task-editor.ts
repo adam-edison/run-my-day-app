@@ -20,7 +20,9 @@ export type {
   DurationParts,
   StepDeletion,
   StepDraft,
+  StepGroupDraft,
   StepPastePosition,
+  StepSegment,
 } from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toStepRefusals } from './step-refusal.helpers';
@@ -46,6 +48,19 @@ export {
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
+export {
+  addGroupDraft,
+  changeGroupLoopCountDraft,
+  deleteGroupDrafts,
+  deleteSelectedDrafts,
+  groupStepDrafts,
+  renameGroupDraft,
+  toCleanedGroups,
+  ungroupDrafts,
+} from './step-group-draft.helpers';
+export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
+export { toStepSegments } from './step-segments.helpers';
+export { moveStepDraft } from './step-group-move.helpers';
 export { toDueDraft } from './task-changes.helpers';
 export { deleteLastDigit } from './digit-entry.helpers';
 export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

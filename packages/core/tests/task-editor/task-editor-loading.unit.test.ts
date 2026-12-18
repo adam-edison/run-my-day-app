@@ -9,6 +9,7 @@ describe('loading the task editor', () => {
       id: '8b1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f',
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
+      groups: [],
       due: null,
       title: 'Renew passport',
       steps: [
@@ -57,6 +58,7 @@ describe('loading the task editor', () => {
       status: 'ready' as const,
       due: null,
       title: 'Renew passport',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

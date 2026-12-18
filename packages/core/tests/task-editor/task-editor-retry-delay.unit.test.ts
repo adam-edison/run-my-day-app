@@ -20,6 +20,7 @@ describe('retry delays in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -29,6 +30,7 @@ describe('retry delays in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -43,6 +45,7 @@ describe('retry delays in the task editor machine', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -55,6 +58,7 @@ describe('retry delays in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps,
         due: { date: '2026-12-18', time: '' },
         repeat: null,

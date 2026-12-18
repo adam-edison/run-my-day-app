@@ -23,6 +23,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     estimateSeconds: 300,
     loopCount: 1,
     waitForDone: false,
+    groupId: null,
     status: 'ready' as const,
     timeSpentSeconds: null,
   };
@@ -33,6 +34,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     status: 'ready',
     priority: 'none',
     notes: '',
+    groups: [],
     steps: [step],
     due: null,
     repeat: null,

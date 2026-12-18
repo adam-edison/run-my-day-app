@@ -21,6 +21,7 @@ describe('undo steps across fields in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,6 +31,7 @@ describe('undo steps across fields in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -42,6 +44,7 @@ describe('undo steps across fields in the task editor machine', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -52,6 +55,7 @@ describe('undo steps across fields in the task editor machine', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -65,6 +69,7 @@ describe('undo steps across fields in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps,
         due,
         repeat: null,
@@ -77,6 +82,7 @@ describe('undo steps across fields in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: renamed,
         due,
         repeat: null,

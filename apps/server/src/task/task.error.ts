@@ -1,4 +1,4 @@
-import { taskTooLongMessage } from '@run-my-day/core/task';
+import { groupTooLongMessage, taskTooLongMessage } from '@run-my-day/core/task';
 
 export class TaskNotFoundError extends Error {
   constructor() {
@@ -46,5 +46,12 @@ export class TaskTooLongError extends Error {
   constructor() {
     super(taskTooLongMessage);
     this.name = 'TaskTooLongError';
+  }
+}
+
+export class GroupTooLongError extends Error {
+  constructor() {
+    super(groupTooLongMessage);
+    this.name = 'GroupTooLongError';
   }
 }

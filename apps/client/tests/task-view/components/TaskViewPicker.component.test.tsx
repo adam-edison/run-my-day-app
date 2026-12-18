@@ -20,6 +20,7 @@ describe('task view picker', () => {
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -27,6 +28,7 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
           },
@@ -42,6 +44,7 @@ describe('task view picker', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -49,6 +52,7 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
           },
@@ -99,6 +103,7 @@ describe('task view picker', () => {
         due: null,
         repeat: null,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -106,6 +111,7 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
           },
@@ -121,6 +127,7 @@ describe('task view picker', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -128,6 +135,7 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
           },

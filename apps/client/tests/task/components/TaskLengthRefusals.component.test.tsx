@@ -26,6 +26,7 @@ describe('task length refusals in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Road trip',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -33,6 +34,7 @@ describe('task length refusals in the task editor', () => {
           estimateSeconds: 72_000,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -42,6 +44,7 @@ describe('task length refusals in the task editor', () => {
           estimateSeconds: 1800,
           loopCount: 8,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -79,6 +82,7 @@ describe('task length refusals in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Road trip',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -86,6 +90,7 @@ describe('task length refusals in the task editor', () => {
           estimateSeconds: 72_000,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

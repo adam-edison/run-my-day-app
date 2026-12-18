@@ -28,6 +28,7 @@ describe('a recurring task at the end of its repeat', () => {
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
       },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -35,6 +36,7 @@ describe('a recurring task at the end of its repeat', () => {
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
         },

@@ -17,7 +17,8 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
     isDueKept && isRepeatUnchanged ? task.repeat : keepCompletions(savedRepeat, draft.repeat);
   const savedEntries = task.steps.map(step => [step.id, step.status] as const);
   const savedStatuses = new Map(savedEntries);
-  return { ...withStepStatuses(draft, savedStatuses), status, due, repeat };
+  const groups = task.groups.map(({ id, name, loopCount }) => ({ key: id, name, loopCount }));
+  return { ...withStepStatuses(draft, savedStatuses), groups, status, due, repeat };
 }
 
 export function keepCurrentProgress(restored: TaskDraft, current: TaskDraft): TaskDraft {

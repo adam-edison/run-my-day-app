@@ -33,6 +33,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
         ends: { type: 'never' as const },
       },
       title: 'Pay rent',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -40,6 +41,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

@@ -40,6 +40,7 @@ export function TaskEditorForm({
   calendarSettings,
   onChangeDue,
   steps,
+  groups,
   stepsError,
   stepMode,
   canMarkStepDone,
@@ -97,6 +98,7 @@ export function TaskEditorForm({
       <ReadOnlyFields isReadOnly={isReadOnly}>
         <StepList
           steps={steps}
+          groups={groups}
           stepsError={stepsError}
           canEdit={canEdit}
           stepMode={stepMode}

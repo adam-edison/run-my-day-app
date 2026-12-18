@@ -22,6 +22,7 @@ describe('leaving the task editor machine before the server confirms', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -31,6 +32,7 @@ describe('leaving the task editor machine before the server confirms', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -43,6 +45,7 @@ describe('leaving the task editor machine before the server confirms', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -56,6 +59,7 @@ describe('leaving the task editor machine before the server confirms', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps,
         due: { date: '', time: '' },
         repeat: null,

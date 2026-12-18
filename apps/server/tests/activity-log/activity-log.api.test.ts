@@ -159,7 +159,8 @@ describe('activity log API', () => {
       json: {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay rent',
-        steps: [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1 }],
+        groups: [],
+        steps: [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,

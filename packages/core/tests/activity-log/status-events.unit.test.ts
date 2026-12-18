@@ -17,6 +17,7 @@ describe('status events in the activity log', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -24,6 +25,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -54,6 +56,7 @@ describe('status events in the activity log', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -61,6 +64,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -69,6 +73,7 @@ describe('status events in the activity log', () => {
     const after = {
       ...before,
       status: 'done' as const,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -76,6 +81,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
         },
@@ -114,6 +120,7 @@ describe('status events in the activity log', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -121,6 +128,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -130,6 +138,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -137,6 +146,7 @@ describe('status events in the activity log', () => {
     };
     const after = {
       ...before,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -144,6 +154,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
         },
@@ -153,6 +164,7 @@ describe('status events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

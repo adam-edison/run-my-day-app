@@ -29,6 +29,7 @@ describe('the clear button of the date field in the date dialog', () => {
       },
       title: 'Water the plants',
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -36,6 +37,7 @@ describe('the clear button of the date field in the date dialog', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -73,6 +75,7 @@ describe('the clear button of the date field in the date dialog', () => {
       },
       title: 'Take out recycling',
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -80,6 +83,7 @@ describe('the clear button of the date field in the date dialog', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -118,6 +122,7 @@ describe('the clear button of the date field in the date dialog', () => {
       repeat: null,
       title: 'Call the bank',
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -125,6 +130,7 @@ describe('the clear button of the date field in the date dialog', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

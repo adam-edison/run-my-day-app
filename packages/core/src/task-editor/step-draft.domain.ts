@@ -7,6 +7,13 @@ export interface StepDraft {
   loopCount: number;
   waitForDone: boolean;
   status: StepStatus;
+  groupId: string | null;
+}
+
+export interface StepGroupDraft {
+  key: string;
+  name: string;
+  loopCount: number;
 }
 
 export interface DurationParts {
@@ -25,3 +32,9 @@ export interface StepPasteInput {
 }
 
 export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
+
+export interface StepSegment {
+  groupKey: string | null;
+  start: number;
+  steps: StepDraft[];
+}

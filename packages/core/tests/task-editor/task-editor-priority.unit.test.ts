@@ -21,6 +21,7 @@ describe('priority in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,6 +31,7 @@ describe('priority in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -44,6 +46,7 @@ describe('priority in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'urgent' as const,
         notes: '',
+        groups: [],
         steps: [
           {
             key: stepId,
@@ -51,6 +54,7 @@ describe('priority in the task editor machine', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
           },
         ],

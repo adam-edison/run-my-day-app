@@ -19,6 +19,7 @@ describe('priority on task list rows', () => {
         due: null,
         repeat: null,
         title: titles[index] ?? '',
+        groups: [],
         steps: [
           {
             id: `step-${index}`,
@@ -26,6 +27,7 @@ describe('priority on task list rows', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -71,6 +73,7 @@ describe('priority on task list rows', () => {
         due: { date: '2026-12-21', time: '08:00' },
         repeat: null,
         title: 'Call the bank',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -78,6 +81,7 @@ describe('priority on task list rows', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

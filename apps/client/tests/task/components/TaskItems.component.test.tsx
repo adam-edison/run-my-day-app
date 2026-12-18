@@ -17,6 +17,7 @@ describe('task list rows', () => {
         due: null,
         repeat: null,
         title: 'Paint the bedroom',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -24,6 +25,7 @@ describe('task list rows', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -39,6 +41,7 @@ describe('task list rows', () => {
         due: null,
         repeat: null,
         title: 'Buy stamps',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -46,6 +49,7 @@ describe('task list rows', () => {
             estimateSeconds: 1200,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'done' as const,
             timeSpentSeconds: 2100,
           },
@@ -61,6 +65,7 @@ describe('task list rows', () => {
         due: null,
         repeat: null,
         title: 'Book car service',
+        groups: [],
         steps: [
           {
             id: 's3',
@@ -68,6 +73,7 @@ describe('task list rows', () => {
             estimateSeconds: 900,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -109,6 +115,7 @@ describe('task list rows', () => {
         due: null,
         repeat: null,
         title: 'Buy stamps',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -116,6 +123,7 @@ describe('task list rows', () => {
             estimateSeconds: 1200,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'done' as const,
             timeSpentSeconds: 2100,
           },
@@ -140,6 +148,7 @@ describe('task list rows', () => {
         due: null,
         repeat: null,
         title: 'Old report',
+        groups: [],
         steps: [
           {
             id: 's3',
@@ -147,6 +156,7 @@ describe('task list rows', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

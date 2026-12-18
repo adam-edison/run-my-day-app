@@ -59,6 +59,7 @@ describe('the end time of a run', () => {
 
   it('shows the minute the clock reads at the end, so 7:52:59 reads 7:52', () => {
     const state = {
+      groups: [],
       steps: [
         {
           taskId: 't',
@@ -67,6 +68,7 @@ describe('the end time of a run', () => {
           stepTitle: 'Shower',
           estimateSeconds: 600,
           waitForDone: false,
+          groupId: null,
         },
       ],
       currentIndex: 0,
@@ -89,6 +91,7 @@ describe('the end time of a run', () => {
           stepTitle: 'Pack',
           estimateSeconds: 300,
           waitForDone: false,
+          groupId: null,
         },
         {
           taskId: 't2',
@@ -97,6 +100,7 @@ describe('the end time of a run', () => {
           stepTitle: 'Go',
           estimateSeconds: 600,
           waitForDone: false,
+          groupId: null,
         },
       ],
       currentIndex: 0,
@@ -119,6 +123,7 @@ describe('the end time of a run', () => {
           stepTitle: 'Read',
           estimateSeconds: 900,
           waitForDone: false,
+          groupId: null,
         },
       ],
       currentIndex: 0,

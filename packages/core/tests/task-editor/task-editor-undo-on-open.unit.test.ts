@@ -23,6 +23,7 @@ describe('undo when the task editor opens', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -32,6 +33,7 @@ describe('undo when the task editor opens', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -44,6 +46,7 @@ describe('undo when the task editor opens', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -57,6 +60,7 @@ describe('undo when the task editor opens', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps,
         due,
         repeat: null,

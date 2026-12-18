@@ -13,6 +13,7 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     estimateSeconds: minutes * 60,
     loopCount: 1,
     waitForDone: false,
+    groupId: null,
     status: 'ready' as const,
     timeSpentSeconds: null,
   }));
@@ -24,6 +25,7 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     status: 'ready',
     priority: 'none',
     notes: '',
+    groups: [],
     steps,
     due: null,
     repeat: null,

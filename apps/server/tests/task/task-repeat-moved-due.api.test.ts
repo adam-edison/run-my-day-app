@@ -25,7 +25,9 @@ describe('moving the due date of a recurring task through the API', () => {
       rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
       ends: { type: 'never' },
     };
-    const stepRequests = [{ id: steps[0].id, title: 'Take out recycling', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Take out recycling', estimateSeconds: 300, groupId: null },
+    ];
     await client.post('/rpc/tasks/update').send({
       json: {
         id,

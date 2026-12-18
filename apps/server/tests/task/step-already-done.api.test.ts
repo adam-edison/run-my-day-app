@@ -19,9 +19,10 @@ describe('marking a step that is already done through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-          { title: 'Counters', estimateSeconds: 300 },
+          { id: dishesId, title: 'Dishes', estimateSeconds: 600, groupId: null },
+          { title: 'Counters', estimateSeconds: 300, groupId: null },
         ],
         due: null,
         repeat: null,

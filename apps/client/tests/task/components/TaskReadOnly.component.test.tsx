@@ -25,6 +25,7 @@ describe('a Done or Canceled task in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Old report',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -32,6 +33,7 @@ describe('a Done or Canceled task in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -58,6 +60,7 @@ describe('a Done or Canceled task in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Pay rent',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -65,6 +68,7 @@ describe('a Done or Canceled task in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -109,6 +113,7 @@ describe('a Done or Canceled task in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Call the bank',
+      groups: [],
       steps: [
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -116,6 +121,7 @@ describe('a Done or Canceled task in the task editor', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -163,6 +169,7 @@ describe('a Done or Canceled task in the task editor', () => {
       due: null,
       repeat: null,
       title: 'Shower',
+      groups: [],
       steps: [
         {
           id: '9b3e7a8c-5d0f-4ec1-8b62-7d8e9fa0b1c2',
@@ -170,6 +177,7 @@ describe('a Done or Canceled task in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 290,
         },

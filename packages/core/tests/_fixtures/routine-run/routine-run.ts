@@ -100,7 +100,10 @@ interface RunFakes {
 }
 
 export function waitingForDone(task: Task): Task {
-  return { ...task, steps: task.steps.map(step => ({ ...step, waitForDone: true })) };
+  return {
+    ...task,
+    steps: task.steps.map(step => ({ ...step, waitForDone: true, groupId: null })),
+  };
 }
 
 export function startRunOf(routine: Routine, fakes: RunFakes) {

@@ -27,6 +27,7 @@ describe('notes changes on the History page', () => {
           status: 'ready' as const,
           priority: 'none' as const,
           notes: '## Parts\n\n- Washer',
+          groups: [],
           steps: [
             {
               id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -34,6 +35,7 @@ describe('notes changes on the History page', () => {
               estimateSeconds: 300,
               loopCount: 1,
               waitForDone: false,
+              groupId: null,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

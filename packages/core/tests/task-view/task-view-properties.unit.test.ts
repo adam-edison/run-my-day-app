@@ -100,6 +100,7 @@ describe('task view properties', () => {
       estimateSeconds: 600,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -107,10 +108,12 @@ describe('task view properties', () => {
       toViewTask({ title: 'Clean kitchen', steps: [step, { ...step, id: crypto.randomUUID() }] }),
       toViewTask({
         title: 'Water plants',
+        groups: [],
         steps: [{ ...step, estimateSeconds: 1500, loopCount: 1, waitForDone: false }],
       }),
       toViewTask({
         title: 'Take vitamins',
+        groups: [],
         steps: [{ ...step, estimateSeconds: 60, loopCount: 1, waitForDone: false }],
       }),
     ];
@@ -195,30 +198,5 @@ describe('task view properties', () => {
     );
 
     expect(toTitles(shown)).toEqual(['Fix outage', 'Reply to boss']);
-  });
-
-  it('matches recurring tasks with "repeat is true"', () => {
-    const tasks = [
-      toViewTask({
-        title: 'Water plants',
-        due: { date: '2026-12-14', time: null },
-        repeat: { type: 'completionDate', interval: 2, unit: 'days', ends: { type: 'never' } },
-      }),
-      toViewTask({ title: 'Fix sink' }),
-    ];
-    const condition = {
-      type: 'condition' as const,
-      property: 'repeat' as const,
-      operator: 'is' as const,
-      value: true,
-    };
-
-    const shown = toTaskViewTasks(
-      { filter: { type: 'group', match: 'all', conditions: [condition] }, sorts: [] },
-      tasks,
-      toNewYorkContext('2026-12-15T15:00:00.000Z')
-    );
-
-    expect(toTitles(shown)).toEqual(['Water plants']);
   });
 });

@@ -17,6 +17,7 @@ describe('a canceled recurring task', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -30,6 +31,7 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -55,6 +57,7 @@ describe('a canceled recurring task', () => {
       status: 'canceled',
       priority: 'none',
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates',
@@ -68,6 +71,7 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -84,6 +88,7 @@ describe('a canceled recurring task', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -97,6 +102,7 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

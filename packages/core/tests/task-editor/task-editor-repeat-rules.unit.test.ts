@@ -26,6 +26,7 @@ describe('a repeat in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null },
       repeat,
       steps: [
@@ -35,6 +36,7 @@ describe('a repeat in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -71,6 +73,7 @@ describe('a repeat in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: '19:00' },
       repeat,
       steps: [
@@ -80,6 +83,7 @@ describe('a repeat in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -125,6 +129,7 @@ describe('a repeat in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-11', time: null },
       repeat,
       steps: [
@@ -134,6 +139,7 @@ describe('a repeat in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -169,6 +175,7 @@ describe('a repeat in the task editor machine', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-11', time: null },
       repeat,
       steps: [
@@ -178,6 +185,7 @@ describe('a repeat in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

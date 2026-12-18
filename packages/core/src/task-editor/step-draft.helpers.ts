@@ -9,13 +9,14 @@ import type {
 } from './step-draft.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone, status }) => ({
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone, status, groupId }) => ({
     key: id,
     title,
     estimateSeconds,
     loopCount,
     waitForDone,
     status,
+    groupId,
   }));
 }
 
@@ -31,6 +32,7 @@ export function insertStepDraft(steps: StepDraft[], key: string, index: number):
     loopCount: defaultStepLoopCount,
     waitForDone: defaultStepWaitForDone,
     status: 'ready' as const,
+    ...toInsertedGroup(steps, index),
   };
   return [...steps.slice(0, index), step, ...steps.slice(index)];
 }
@@ -90,18 +92,20 @@ export function pasteStepDrafts(
 
   const pasted = copiedSteps.map((copied, index) => {
     const { key: _key, ...fields } = copied;
-    return { ...fields, key: toKey(index), status: 'ready' as const };
+    const group = toInsertedGroup(steps, insertIndex);
+    return { ...fields, key: toKey(index), status: 'ready' as const, ...group };
   });
   return [...steps.slice(0, insertIndex), ...pasted, ...steps.slice(insertIndex)];
 }
 
 export function toStepRequests(steps: StepDraft[]): StepEdit[] {
-  return steps.map(({ key, title, estimateSeconds, loopCount, waitForDone }) => ({
+  return steps.map(({ key, title, estimateSeconds, loopCount, waitForDone, groupId }) => ({
     id: key,
     title,
     estimateSeconds,
     loopCount,
     waitForDone,
+    groupId,
   }));
 }
 
@@ -117,4 +121,10 @@ function toPasteIndex(steps: StepDraft[], position: StepPastePosition): number {
   }
 
   return index + 1;
+}
+
+function toInsertedGroup(steps: StepDraft[], index: number): Pick<StepDraft, 'groupId'> {
+  const before = steps[index - 1]?.groupId ?? null;
+  const after = steps[index]?.groupId ?? null;
+  return { groupId: before === after ? before : null };
 }

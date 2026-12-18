@@ -19,6 +19,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
         timeSpentSeconds: 540,
       },
@@ -31,6 +32,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
       },
     ]);
@@ -44,6 +46,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -55,6 +58,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -63,6 +67,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -76,6 +81,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -84,6 +90,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -95,6 +102,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -103,6 +111,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -116,6 +125,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -124,6 +134,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -135,6 +146,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -143,6 +155,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 90,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -156,6 +169,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -167,6 +181,7 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);

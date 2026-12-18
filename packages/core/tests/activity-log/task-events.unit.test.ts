@@ -14,6 +14,7 @@ describe('task events in the activity log', () => {
       notes: '',
       due: null,
       repeat: null,
+      groups: [],
       title: 'Pay rent',
       steps: [
         {
@@ -22,6 +23,7 @@ describe('task events in the activity log', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -59,6 +61,7 @@ describe('task events in the activity log', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -73,6 +76,7 @@ describe('task events in the activity log', () => {
       due: null,
       repeat: null,
       title: 'Pay rent',
+      groups: [],
       steps,
     };
     const after = { ...before, title: 'Pay December rent' };
@@ -99,6 +103,7 @@ describe('task events in the activity log', () => {
       due: null,
       repeat: null,
       title: 'Clean kitchen',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -106,6 +111,7 @@ describe('task events in the activity log', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -113,6 +119,7 @@ describe('task events in the activity log', () => {
     };
     const after = {
       ...before,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -120,6 +127,7 @@ describe('task events in the activity log', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

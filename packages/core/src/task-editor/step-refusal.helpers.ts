@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  groupTooLongMessage,
   repeatedStepMessage,
   stepTooLongMessage,
   timeSpentTooLongMessage,
@@ -27,6 +28,10 @@ function toStepRefusal({ message, path }: z.infer<typeof issueSchema>): TaskEdit
 
   if (field === 'estimateSeconds' && message === stepTooLongMessage) {
     return ['stepTooLong'];
+  }
+
+  if (message === groupTooLongMessage) {
+    return ['groupTooLong'];
   }
 
   const isTimeSpentTooLong = field === 'timeSpentSeconds' && message === timeSpentTooLongMessage;

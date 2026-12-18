@@ -99,7 +99,10 @@ describe('routines with PostgreSQL', () => {
     const archived = await client.patch('/api/tasks/' + shower.body.id).send({
       title: 'Shower',
       status: 'archived',
-      steps: [{ id: shower.body.steps[0].id, title: 'Shower', estimateSeconds: 300 }],
+      groups: [],
+      steps: [
+        { id: shower.body.steps[0].id, title: 'Shower', estimateSeconds: 300, groupId: null },
+      ],
       due: null,
       repeat: null,
     });

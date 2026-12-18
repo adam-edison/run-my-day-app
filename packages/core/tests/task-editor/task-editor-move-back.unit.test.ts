@@ -22,6 +22,7 @@ describe('moving a Done task back in the task editor machine', () => {
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -31,6 +32,7 @@ describe('moving a Done task back in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 290,
         },
@@ -46,6 +48,7 @@ describe('moving a Done task back in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

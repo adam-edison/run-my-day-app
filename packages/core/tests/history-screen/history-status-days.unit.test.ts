@@ -35,6 +35,7 @@ describe('History days with status changes', () => {
         status: 'done' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         due: null,
         repeat: null,
         steps: [
@@ -44,6 +45,7 @@ describe('History days with status changes', () => {
             estimateSeconds: 1200,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'done' as const,
             timeSpentSeconds: 2100,
           },

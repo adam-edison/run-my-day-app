@@ -22,6 +22,7 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -29,8 +30,9 @@ describe('task repeat API', () => {
             estimateSeconds: 120,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
-          { title: 'Water', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          { title: 'Water', estimateSeconds: 300, loopCount: 1, waitForDone: false, groupId: null },
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: {
@@ -60,6 +62,7 @@ describe('task repeat API', () => {
       status: 'ready',
       due: { date: '2026-06-08', time: '08:00' },
       lastCompletedAt: '2026-06-04T16:00:00.000Z',
+      groups: [],
       steps: [
         {
           id: fillStep.id,
@@ -67,6 +70,7 @@ describe('task repeat API', () => {
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -76,6 +80,7 @@ describe('task repeat API', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -102,6 +107,7 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -109,6 +115,7 @@ describe('task repeat API', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
         due: { date: '2026-06-01', time: null },
@@ -151,6 +158,7 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -158,6 +166,7 @@ describe('task repeat API', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
         due: { date: '2026-06-01', time: null },

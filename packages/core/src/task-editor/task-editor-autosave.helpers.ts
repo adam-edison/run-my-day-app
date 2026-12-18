@@ -2,7 +2,7 @@ import { assertEvent } from 'xstate';
 
 import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
-import type { TaskIdRequest, UpdateTaskRequest } from '../task/task.domain';
+import type { TaskIdRequest, UpdateTaskRequest } from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
@@ -133,12 +133,13 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, priority, notes, steps, due, repeat } = event.task;
+  const { title, status, priority, notes, groups, steps, due, repeat } = event.task;
   const draft = {
     title,
     status,
     priority,
     notes,
+    groups: groups.map(({ id, name, loopCount }) => ({ key: id, name, loopCount })),
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
     repeat,

@@ -11,7 +11,8 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: {
           type: 'dueDates',
@@ -34,7 +35,8 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Pay rent',
-        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null }],
         due: { date: '2027-04-30', time: null },
         repeat: {
           type: 'dueDates',
@@ -64,7 +66,8 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Buy stamps',
-        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300, groupId: null }],
         due: { date: '2026-06-20', time: null },
         repeat: {
           type: 'dueDates',
@@ -106,7 +109,8 @@ describe('task repeat API edge cases', () => {
         id,
         title: 'Water plants',
         status: 'canceled',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
         due: { date: '2026-06-01', time: null },
         repeat: {
           type: 'dueDates',

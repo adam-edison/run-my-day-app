@@ -12,8 +12,8 @@ describe('locked done steps through the API', () => {
     const dishesId = create.body.json.steps[0].id;
     const countersId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
     const twoSteps = [
-      { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-      { id: countersId, title: 'Counters', estimateSeconds: 300 },
+      { id: dishesId, title: 'Dishes', estimateSeconds: 600, groupId: null },
+      { id: countersId, title: 'Counters', estimateSeconds: 300, groupId: null },
     ];
     await client.post('/rpc/tasks/update').send({
       json: {
@@ -33,6 +33,7 @@ describe('locked done steps through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [{ ...twoSteps[0], title: 'Wash dishes' }, twoSteps[1]],
         due: null,
         repeat: null,
@@ -43,6 +44,7 @@ describe('locked done steps through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [twoSteps[1]],
         due: null,
         repeat: null,
@@ -53,6 +55,7 @@ describe('locked done steps through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [twoSteps[0], { ...twoSteps[1], title: 'Wipe counters' }],
         due: null,
         repeat: null,

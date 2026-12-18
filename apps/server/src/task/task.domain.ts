@@ -5,6 +5,7 @@ import type {
   Repeat,
   RestoreProgressRequest,
   SavedTask,
+  StepGroup,
   StepUpdate,
   Task,
   TaskEdit,
@@ -16,6 +17,7 @@ import type {
 
 import type {
   ActivityLogRepositoryInterface,
+  GroupEditLogServiceInterface,
   StepEditLogServiceInterface,
   TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
@@ -31,7 +33,14 @@ export interface NewTask extends Pick<
   'title' | 'priority' | 'due' | 'repeat' | 'operationId'
 > {
   status: TaskStatus;
+  groups: StepGroup[];
   steps: StepUpdate[];
+  userId: string;
+}
+
+export interface StepGroupsInput {
+  taskId: string;
+  groups: StepGroup[];
   userId: string;
 }
 
@@ -45,6 +54,7 @@ export interface TaskUpdate extends TaskIdRequest {
   status: TaskStatus;
   priority: TaskPriority;
   notes: string;
+  groups: StepGroup[];
   steps: StepUpdate[];
   due: Due | null;
   repeat: Repeat | null;
@@ -86,8 +96,19 @@ export interface TaskProgressServiceInterface {
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }
 
+export interface StepGroupRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+}
+
+export interface StepGroupRepositoryInterface {
+  insertGroups(input: StepGroupsInput): Promise<StepGroup[]>;
+  deleteGroups(taskId: string, userId: string): Promise<void>;
+  findGroups(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>>;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
+  stepGroupRepository: StepGroupRepositoryInterface;
 }
 
 export interface TaskServiceInput {
@@ -95,6 +116,7 @@ export interface TaskServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  groupEditLogService: GroupEditLogServiceInterface;
   taskEditLogService: TaskEditLogServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;

@@ -13,6 +13,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -21,6 +22,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -29,6 +31,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -46,6 +49,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -54,6 +58,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -71,6 +76,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -79,6 +85,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -87,6 +94,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -100,6 +108,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
         },
       ],
@@ -114,6 +123,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -122,6 +132,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -137,6 +148,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -145,6 +157,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -153,6 +166,7 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];

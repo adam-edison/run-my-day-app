@@ -17,6 +17,7 @@ describe('app navigation back button', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -24,6 +25,7 @@ describe('app navigation back button', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

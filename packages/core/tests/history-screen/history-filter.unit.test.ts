@@ -11,6 +11,7 @@ describe('History search and filters', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const events = [
@@ -109,6 +110,7 @@ describe('History search and filters', () => {
           status: 'done' as const,
           priority: 'none' as const,
           notes: '',
+          groups: [],
           due: null,
           repeat: null,
           steps: [
@@ -118,6 +120,7 @@ describe('History search and filters', () => {
               estimateSeconds: 1200,
               loopCount: 1,
               waitForDone: false,
+              groupId: null,
               status: 'ready' as const,
               timeSpentSeconds: null,
             },

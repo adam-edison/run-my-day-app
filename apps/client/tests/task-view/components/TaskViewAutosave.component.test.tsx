@@ -28,6 +28,7 @@ describe('editing a saved task view', () => {
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [],
       },
       {
@@ -40,6 +41,7 @@ describe('editing a saved task view', () => {
         due: null,
         repeat: null,
         title: 'Reply to Ann',
+        groups: [],
         steps: [],
       },
     ]);

@@ -19,6 +19,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -32,6 +33,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
       {
@@ -40,6 +42,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -51,6 +54,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -59,6 +63,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -72,6 +77,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -82,6 +88,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 12,
         waitForDone: false,
+        groupId: null,
         status: 'done' as const,
       },
     ];
@@ -99,6 +106,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -107,6 +115,7 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 12,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -120,12 +129,20 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
 
     expect(toStepRequests(steps)).toEqual([
-      { id: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3, waitForDone: false },
+      {
+        id: 'plank',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+        waitForDone: false,
+        groupId: null,
+      },
     ]);
   });
 });

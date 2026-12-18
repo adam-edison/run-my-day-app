@@ -11,11 +11,13 @@ import { SelectAllToggle } from '../../form/components/SelectAllToggle.component
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../task.domain';
+import { StepGroupButton } from './StepGroupButton.component';
 import { PasteMenu } from './PasteMenu.component';
 
 export function StepSelectionBar({
   undoControls,
   selectedSteps,
+  selectedGroupCount,
   stepCount,
   copiedStepCount,
   canEdit,
@@ -24,10 +26,13 @@ export function StepSelectionBar({
   onCopy,
   onDelete,
   onPaste,
+  onGroup,
+  onUngroup,
   onDone,
 }: StepSelectionBarProps) {
   const [isPasteMenuOpen, setIsPasteMenuOpen] = useState(false);
   const isAllSelected = stepCount > 0 && selectedSteps.length === stepCount;
+  const selectedCount = selectedSteps.length + selectedGroupCount;
   const hasDoneStep = selectedSteps.some(step => step.status === 'done');
   const canPaste = canEdit && copiedStepCount > 0;
   const copiedText = copiedStepCount > 0 ? ` · ${toStepCount(copiedStepCount)} copied` : '';
@@ -35,7 +40,7 @@ export function StepSelectionBar({
   return (
     <View role="toolbar" aria-label="Selected steps" style={styles.bar}>
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
-        {`${selectedSteps.length} selected${copiedText}`}
+        {`${toSelectedText(selectedSteps.length, selectedGroupCount)}${copiedText}`}
       </ThemedText>
       <View style={styles.actions}>
         <SelectAllToggle
@@ -58,11 +63,18 @@ export function StepSelectionBar({
           disabled={!canPaste}
           onPress={() => setIsPasteMenuOpen(true)}
         />
+        <StepGroupButton
+          canEdit={canEdit}
+          selectedGroupCount={selectedGroupCount}
+          selectedStepCount={selectedSteps.length}
+          onGroup={onGroup}
+          onUngroup={onUngroup}
+        />
         <LabeledIconButton
           label="Delete selected steps"
           shortLabel="Delete"
           icon={Trash2}
-          disabled={!canEdit || selectedSteps.length === 0 || hasDoneStep}
+          disabled={!canEdit || selectedCount === 0 || hasDoneStep}
           onPress={onDelete}
         />
         <UndoRedoButtons {...undoControls} />
@@ -80,6 +92,16 @@ export function StepSelectionBar({
       />
     </View>
   );
+}
+
+function toSelectedText(stepCount: number, groupCount: number): string {
+  if (groupCount === 0) {
+    return `${stepCount} selected`;
+  }
+  const groups = groupCount === 1 ? '1 group' : `${groupCount} groups`;
+  return stepCount === 0
+    ? `${groups} selected`
+    : `${groups} and ${toStepCount(stepCount)} selected`;
 }
 
 function toStepCount(count: number): string {

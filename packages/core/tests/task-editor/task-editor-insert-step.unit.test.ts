@@ -20,6 +20,7 @@ describe('inserting a step in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -29,6 +30,7 @@ describe('inserting a step in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -39,6 +41,7 @@ describe('inserting a step in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [],
       due: { date: '', time: '' },
       repeat: null,
@@ -71,6 +74,7 @@ describe('inserting a step in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -80,6 +84,7 @@ describe('inserting a step in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -89,6 +94,7 @@ describe('inserting a step in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -100,6 +106,7 @@ describe('inserting a step in the task editor machine', () => {
       estimateSeconds: 600,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const floor = {
@@ -108,6 +115,7 @@ describe('inserting a step in the task editor machine', () => {
       estimateSeconds: 600,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const inserted = {
@@ -116,6 +124,7 @@ describe('inserting a step in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -128,6 +137,7 @@ describe('inserting a step in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [dishes, inserted, floor],
         due: { date: '', time: '' },
         repeat: null,
@@ -145,9 +155,24 @@ describe('inserting a step in the task editor machine', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
-          { id: newId, title: 'Step 2', estimateSeconds: 300, loopCount: 1, waitForDone: false },
-          { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+          {
+            id: newId,
+            title: 'Step 2',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
+          {
+            id: floorId,
+            title: 'Floor',
+            estimateSeconds: 600,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
         ],
       }),
       expect.any(AbortSignal)

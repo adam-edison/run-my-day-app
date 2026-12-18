@@ -172,6 +172,7 @@ describe('adding a task on the task screen', () => {
       due: null,
       repeat: null,
       title: 'Pay rent',
+      groups: [],
       steps: [
         {
           id: 's1',
@@ -179,6 +180,7 @@ describe('adding a task on the task screen', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

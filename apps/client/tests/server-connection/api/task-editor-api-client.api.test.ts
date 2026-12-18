@@ -19,6 +19,7 @@ describe('client RPC adapters for the task editor', () => {
       notes: '',
       due: null,
       title: 'Pay rent',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -26,6 +27,7 @@ describe('client RPC adapters for the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -37,6 +39,7 @@ describe('client RPC adapters for the task editor', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'done' as const,
       timeSpentSeconds: 2100,
     };
@@ -75,13 +78,14 @@ describe('client RPC adapters for the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
     const due = { date: '2026-12-18', time: '17:00' };
     await expect(
       taskApi.saveTask(
-        { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },
+        { id, title: 'Pay December rent', groups: [], steps, due, repeat: null, editEventId: null },
         signal
       )
     ).resolves.toEqual({
@@ -116,7 +120,15 @@ describe('client RPC adapters for the task editor', () => {
         '/rpc/tasks/update',
         'orpc',
         {
-          json: { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },
+          json: {
+            id,
+            title: 'Pay December rent',
+            groups: [],
+            steps,
+            due,
+            repeat: null,
+            editEventId: null,
+          },
         },
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
@@ -165,7 +177,7 @@ describe('client RPC adapters for the task editor', () => {
       const steps = [{ title: 'Pay rent', estimateSeconds: 300, loopCount: 1, waitForDone: false }];
       await expect(
         taskApi.saveTask(
-          { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null },
+          { id, title: 'Pay rent', groups: [], steps, due: null, repeat: null, editEventId: null },
           signal
         )
       ).resolves.toEqual({

@@ -25,6 +25,7 @@ describe('step loops dialog', () => {
       due: null,
       repeat: null,
       title: 'Push-ups',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -32,6 +33,7 @@ describe('step loops dialog', () => {
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -68,6 +70,7 @@ describe('step loops dialog', () => {
         estimateSeconds: 120,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
       },
     ]);
   });
@@ -83,6 +86,7 @@ describe('step loops dialog', () => {
       due: null,
       repeat: null,
       title: 'Push-ups',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -90,6 +94,7 @@ describe('step loops dialog', () => {
           estimateSeconds: 300,
           loopCount: 12,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -132,6 +137,7 @@ describe('step loops dialog', () => {
       due: null,
       repeat: null,
       title: 'Core',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -139,6 +145,7 @@ describe('step loops dialog', () => {
           estimateSeconds: 60,
           loopCount: 3,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 180,
         },
@@ -148,6 +155,7 @@ describe('step loops dialog', () => {
           estimateSeconds: 30,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

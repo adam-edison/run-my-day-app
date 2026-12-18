@@ -21,6 +21,7 @@ describe('undoing progress in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,6 +31,7 @@ describe('undoing progress in the task editor machine', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -46,6 +48,7 @@ describe('undoing progress in the task editor machine', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
         },

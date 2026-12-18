@@ -20,6 +20,7 @@ describe('task API', () => {
       priority: 'none',
       lastCompletedAt: null,
       notes: '',
+      groups: [],
       steps: [
         {
           id: expect.any(String),
@@ -27,6 +28,7 @@ describe('task API', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -80,7 +82,8 @@ describe('task API', () => {
     const save = {
       id,
       title: 'Pay rent',
-      steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null }],
       due: null,
       repeat: null,
     };
@@ -132,8 +135,9 @@ describe('task API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
-          { title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          { title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false, groupId: null },
           ...steps,
         ],
         due: null,
@@ -151,6 +155,7 @@ describe('task API', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -160,6 +165,7 @@ describe('task API', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
       },

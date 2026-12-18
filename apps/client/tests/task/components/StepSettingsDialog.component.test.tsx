@@ -45,6 +45,7 @@ describe('step settings dialog', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: true,
+        groupId: null,
       },
       {
         id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
@@ -52,6 +53,7 @@ describe('step settings dialog', () => {
         estimateSeconds: 60,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ]);
   });

@@ -11,7 +11,8 @@ import {
 } from '../task/repeat.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
-import { dueDateSchema, endBeforeDueMessage } from '../task/task.domain';
+import { dueDateSchema } from '../task/task.domain';
+import { endBeforeDueMessage } from '../task/task-request.domain';
 import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
 
 export const endlessDraft: RepeatEndsDraft = { choice: 'never', date: '', count: '' };

@@ -1,6 +1,6 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { TaskIdRequest } from '../task/task.domain';
+import type { TaskIdRequest } from '../task/task-request.domain';
 import type { TaskEditorApiInterface, TaskEditorEvent } from './task-editor.domain';
 import type { createTaskEditorMachine } from './task-editor.machine';
 

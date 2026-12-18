@@ -16,6 +16,8 @@ export type HistoryStepEvent = Exclude<
 
 export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }>;
 
+export type HistoryGroupEvent = Exclude<Extract<ActivityEvent, { itemType: 'group' }>, never>;
+
 export interface HistoryStepValue {
   title: string;
   estimateSeconds: number;
@@ -43,7 +45,7 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'routine' | 'task' | 'step' | 'comment';
+type HistoryItemKind = 'routine' | 'task' | 'step' | 'group' | 'comment';
 
 export type HistoryKindFilter = 'all' | 'routine' | 'step' | 'task' | 'metric';
 
@@ -74,6 +76,7 @@ export const historyKindLabels: Record<HistoryItemKind, string> = {
   routine: 'Routine',
   task: 'Task',
   step: 'Step',
+  group: 'Step group',
   comment: 'Comment',
 };
 

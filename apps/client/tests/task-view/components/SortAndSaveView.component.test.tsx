@@ -20,6 +20,7 @@ describe('sorting and saving a task view', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
       {
@@ -32,6 +33,7 @@ describe('sorting and saving a task view', () => {
         due: null,
         repeat: null,
         title: 'Book flight',
+        groups: [],
         steps: [],
       },
       {
@@ -44,6 +46,7 @@ describe('sorting and saving a task view', () => {
         due: null,
         repeat: null,
         title: 'Water plants',
+        groups: [],
         steps: [],
       },
     ]);
@@ -81,6 +84,7 @@ describe('sorting and saving a task view', () => {
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [],
       },
       {
@@ -93,6 +97,7 @@ describe('sorting and saving a task view', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
     ]);

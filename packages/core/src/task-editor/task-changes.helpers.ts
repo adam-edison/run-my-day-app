@@ -1,17 +1,20 @@
 import type { z } from 'zod';
 
-import { type Due, type DueDraft, taskDraftSchema } from '../task/task.domain';
+import { type Due, type DueDraft } from '../task/task.domain';
+import { taskDraftSchema } from '../task/task-request.domain';
 import { toStepRequests } from './step-draft.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function parseTaskChanges({ steps, ...fields }: TaskDraft) {
+export function parseTaskChanges({ steps, groups, ...fields }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.safeParse({ ...fields, steps: stepRequests });
+  const groupRequests = groups.map(({ key, name, loopCount }) => ({ id: key, name, loopCount }));
+  return taskDraftSchema.safeParse({ ...fields, groups: groupRequests, steps: stepRequests });
 }
 
-export function toTaskChanges({ steps, ...fields }: TaskDraft) {
+export function toTaskChanges({ steps, groups, ...fields }: TaskDraft) {
   const stepRequests = toStepRequests(steps);
-  return taskDraftSchema.parse({ ...fields, steps: stepRequests });
+  const groupRequests = groups.map(({ key, name, loopCount }) => ({ id: key, name, loopCount }));
+  return taskDraftSchema.parse({ ...fields, groups: groupRequests, steps: stepRequests });
 }
 
 export function toDueDraft(due: Due | null): DueDraft {

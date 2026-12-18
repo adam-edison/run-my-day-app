@@ -16,7 +16,7 @@ describe('a task save and a routine save at once with PostgreSQL', () => {
     const lock = await holdRoutineLock(routine.body.id);
     const longerRead = client
       .patch('/api/tasks/' + id)
-      .send({ ...save, steps: [{ title: 'Read', estimateSeconds: 3600 }] })
+      .send({ ...save, steps: [{ title: 'Read', estimateSeconds: 3600, groupId: null }] })
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(1);
     await lock.addTaskAndRelease(id);

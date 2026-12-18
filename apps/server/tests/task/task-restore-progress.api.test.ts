@@ -101,9 +101,10 @@ describe('restoring task progress through the API', () => {
       json: {
         id,
         title: 'Water plants',
+        groups: [],
         steps: [
-          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 },
-          { title: 'Water', estimateSeconds: 300 },
+          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null },
+          { title: 'Water', estimateSeconds: 300, groupId: null },
         ],
         due: { date: '2026-06-01', time: '08:00' },
         repeat: {
@@ -165,7 +166,8 @@ describe('restoring task progress through the API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null }],
         due: { date: '2026-06-01', time: null },
         repeat: {
           type: 'dueDates',

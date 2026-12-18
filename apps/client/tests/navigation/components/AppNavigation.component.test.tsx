@@ -43,6 +43,7 @@ describe('app navigation', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -50,6 +51,7 @@ describe('app navigation', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -89,6 +91,7 @@ describe('app navigation', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -96,6 +99,7 @@ describe('app navigation', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -111,6 +115,7 @@ describe('app navigation', () => {
         due: null,
         repeat: null,
         title: 'Call the dentist',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -118,6 +123,7 @@ describe('app navigation', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -143,6 +149,7 @@ describe('app navigation', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -150,6 +157,7 @@ describe('app navigation', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

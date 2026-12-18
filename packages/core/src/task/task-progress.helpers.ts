@@ -6,12 +6,11 @@ import type {
   CompletionMoment,
   NextDueTask,
   Step,
-  StepRequest,
   Task,
   TaskOutcome,
-  TaskProgress,
   TaskStatus,
 } from './task.domain';
+import type { StepRequest, TaskProgress } from './task-request.domain';
 
 export function markStepDone(
   steps: Step[],

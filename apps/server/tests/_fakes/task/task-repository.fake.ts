@@ -19,6 +19,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     title,
     status,
     priority,
+    groups,
     steps,
     due,
     repeat,
@@ -41,6 +42,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       priority,
       notes: '',
       createdAt,
+      groups,
       steps: toSteps(steps),
       due,
       repeat,
@@ -87,6 +89,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       status,
       priority,
       notes,
+      groups,
       steps,
       due,
       repeat,
@@ -104,6 +107,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.status = status;
     task.priority = priority;
     task.notes = notes;
+    task.groups = groups;
     task.steps = toSteps(steps);
     task.due = due;
     task.repeat = repeat;
@@ -122,5 +126,9 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 }
 
 function toSteps(steps: StepUpdate[]): Step[] {
-  return steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+  return steps.map(({ id, groupId = null, ...step }) => ({
+    id: id ?? randomUUID(),
+    groupId,
+    ...step,
+  }));
 }

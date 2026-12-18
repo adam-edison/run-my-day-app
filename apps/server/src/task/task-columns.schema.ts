@@ -1,5 +1,6 @@
 import type { NewTask } from './task.domain';
 import { step } from './step.schema';
+import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
 export const taskColumns = {
@@ -15,9 +16,17 @@ export const taskColumns = {
   lastCompletedAt: task.lastCompletedAt,
 };
 
+export const stepGroupColumns = {
+  id: stepGroup.id,
+  taskId: stepGroup.taskId,
+  name: stepGroup.name,
+  loopCount: stepGroup.loopCount,
+};
+
 export const stepColumns = {
   id: step.id,
   taskId: step.taskId,
+  groupId: step.groupId,
   position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,

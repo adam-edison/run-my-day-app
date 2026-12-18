@@ -17,6 +17,7 @@ describe('due dates in the task list', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Submit form',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -24,6 +25,7 @@ describe('due dates in the task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -39,6 +41,7 @@ describe('due dates in the task list', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -46,6 +49,7 @@ describe('due dates in the task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -61,6 +65,7 @@ describe('due dates in the task list', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Call the dentist',
+        groups: [],
         steps: [
           {
             id: 's3',
@@ -68,6 +73,7 @@ describe('due dates in the task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -108,6 +114,7 @@ describe('due dates in the task list', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -115,6 +122,7 @@ describe('due dates in the task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

@@ -42,6 +42,7 @@ const rejectionMessages: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, 
   alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
+  groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
   taskTooLong: `A task can be at most 24 hours. ${shortenTaskMessage}`,
 };
@@ -143,6 +144,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         calendarSettings={editor.calendarSettings}
         onChangeDue={editor.changeDue}
         steps={state.steps}
+        groups={state.groups}
         stepsError={state.stepsError}
         stepMode={state.stepMode}
         canMarkStepDone={access.canMarkStepDone}

@@ -68,6 +68,7 @@ export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: E
 
 export interface EstimatedTask {
   id: string;
+  groups?: { id: string; loopCount: number }[];
   steps: EstimatedStep[];
 }
 

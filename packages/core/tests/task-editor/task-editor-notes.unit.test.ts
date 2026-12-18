@@ -22,6 +22,7 @@ describe('notes in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -31,6 +32,7 @@ describe('notes in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -43,6 +45,7 @@ describe('notes in the task editor machine', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
       },
     ];
@@ -56,6 +59,7 @@ describe('notes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '- Wash',
+        groups: [],
         steps,
         due,
         repeat: null,
@@ -69,6 +73,7 @@ describe('notes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '- Washer',
+        groups: [],
         steps,
         due,
         repeat: null,
@@ -101,6 +106,7 @@ describe('notes in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -110,6 +116,7 @@ describe('notes in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -124,6 +131,7 @@ describe('notes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: 'Buy a\0washer',
+        groups: [],
         steps: [
           {
             key: stepId,
@@ -131,6 +139,7 @@ describe('notes in the task editor machine', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
           },
         ],

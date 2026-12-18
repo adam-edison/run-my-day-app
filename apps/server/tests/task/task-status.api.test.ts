@@ -14,6 +14,7 @@ describe('task status API', () => {
         repeat: null,
         title: 'Paint walls',
         status: 'inbox',
+        groups: [],
         steps: [
           {
             id: create.body.json.steps[0].id,
@@ -21,6 +22,7 @@ describe('task status API', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
       },
@@ -46,6 +48,7 @@ describe('task status API', () => {
         repeat: null,
         title: 'Paint walls',
         status: 'done',
+        groups: [],
         steps: [
           {
             id: create.body.json.steps[0].id,
@@ -53,6 +56,7 @@ describe('task status API', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
       },
@@ -81,6 +85,7 @@ describe('task status API', () => {
       ...create.body.json,
       status: 'done',
       lastCompletedAt: '2026-12-10T10:00:00.000Z',
+      groups: [],
       steps: [
         {
           id: steps[0].id,
@@ -88,6 +93,7 @@ describe('task status API', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done',
           timeSpentSeconds: 2100,
         },
@@ -107,6 +113,7 @@ describe('task status API', () => {
         due: null,
         repeat: null,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -114,8 +121,9 @@ describe('task status API', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
-          { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+          { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false, groupId: null },
         ],
       },
     });

@@ -12,6 +12,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
       },
       {
@@ -20,6 +21,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 900,
         loopCount: 2,
         waitForDone: true,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -31,6 +33,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
       },
       {
@@ -39,6 +42,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -47,6 +51,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 900,
         loopCount: 2,
         waitForDone: true,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -60,6 +65,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -71,6 +77,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -79,6 +86,7 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);

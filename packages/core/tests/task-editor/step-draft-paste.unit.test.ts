@@ -12,6 +12,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -20,6 +21,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -28,6 +30,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -38,6 +41,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
       },
       {
@@ -46,6 +50,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -63,6 +68,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -71,6 +77,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -79,6 +86,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -87,6 +95,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -95,6 +104,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ]);
@@ -108,6 +118,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
       {
@@ -116,6 +127,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];
@@ -126,6 +138,7 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
       },
     ];

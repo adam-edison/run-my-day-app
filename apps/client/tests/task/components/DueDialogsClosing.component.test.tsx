@@ -26,6 +26,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       due: { date: '2026-12-19', time: '17:00' },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -33,6 +34,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -59,6 +61,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       due: { date: '2026-12-19', time: '17:00' },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -66,6 +69,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -99,6 +103,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       due: { date: '2026-12-19', time: null },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -106,6 +111,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -141,6 +147,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       due: { date: '2026-12-19', time: null },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -148,6 +155,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

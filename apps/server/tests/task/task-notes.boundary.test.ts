@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
-import { TaskRepository } from '../../src/task/task.repository';
+import { createTaskRepository } from '../_repositories/create-task-repository';
 
 describe('task notes with PostgreSQL', () => {
   it('stores Markdown notes with their line breaks and reads them back', async () => {
@@ -13,7 +13,7 @@ describe('task notes with PostgreSQL', () => {
     const saved = await database.runAsUser({
       userId,
       run: async transaction => {
-        const tasks = new TaskRepository({ databaseTransaction: transaction });
+        const tasks = createTaskRepository(transaction);
         const { task } = await tasks.createTask({
           userId,
           due: null,
@@ -21,12 +21,14 @@ describe('task notes with PostgreSQL', () => {
           title: 'Fix sink',
           status: 'ready',
           priority: 'none',
+          groups: [],
           steps: [
             {
               title: 'Fix sink',
               estimateSeconds: 300,
               loopCount: 1,
               waitForDone: false,
+              groupId: null,
               status: 'ready',
               timeSpentSeconds: null,
             },

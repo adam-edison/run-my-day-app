@@ -36,6 +36,7 @@ describe('task screen', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -43,6 +44,7 @@ describe('task screen', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -58,6 +60,7 @@ describe('task screen', () => {
         due: null,
         repeat: null,
         title: 'Call the dentist',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -65,6 +68,7 @@ describe('task screen', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -94,6 +98,7 @@ describe('task screen', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -101,6 +106,7 @@ describe('task screen', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -126,6 +132,7 @@ describe('task screen', () => {
         due: null,
         repeat: null,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -133,6 +140,7 @@ describe('task screen', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -142,6 +150,7 @@ describe('task screen', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -151,6 +160,7 @@ describe('task screen', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

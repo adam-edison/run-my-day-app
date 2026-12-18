@@ -2,12 +2,16 @@ import { useLoopCountEntry } from '../hooks/use-loop-count-entry.hook';
 import type { StepLoopCountDialogProps } from '../step.domain';
 import { DigitEntryDialog } from './DigitEntryDialog.component';
 
-export function StepLoopCountDialog({ onChoose, onClose }: StepLoopCountDialogProps) {
+export function StepLoopCountDialog({
+  title = 'Step loops',
+  onChoose,
+  onClose,
+}: StepLoopCountDialogProps) {
   const entry = useLoopCountEntry(onChoose);
 
   return (
     <DigitEntryDialog
-      title="Step loops"
+      title={title}
       label="Loops"
       placeholder="Number of loops"
       entry={entry}

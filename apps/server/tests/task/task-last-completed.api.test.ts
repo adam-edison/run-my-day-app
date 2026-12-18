@@ -32,7 +32,10 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Water the plants',
-        steps: [{ id: steps[0].id, title: 'Water the plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
+        ],
         due: { date: '2026-12-16', time: null },
         repeat: weeklyOnWednesday,
       },
@@ -79,7 +82,10 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Water the plants',
-        steps: [{ id: steps[0].id, title: 'Water the plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
+        ],
         due: { date: '2026-12-16', time: null },
         repeat: weeklyOnWednesday,
       },
@@ -126,7 +132,15 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Buy stamps',
-        steps: [{ id: create.body.json.steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Buy stamps',
+            estimateSeconds: 300,
+            groupId: null,
+          },
+        ],
         due: null,
         repeat: null,
         status: 'ready',

@@ -40,7 +40,15 @@ describe('task images with PostgreSQL and Garage', () => {
     const archived = await client.patch(`/api/tasks/${task.body.id}`).send({
       title: 'Replace the battery',
       status: 'archived',
-      steps: [{ id: task.body.steps[0].id, title: 'Replace the battery', estimateSeconds: 300 }],
+      groups: [],
+      steps: [
+        {
+          id: task.body.steps[0].id,
+          title: 'Replace the battery',
+          estimateSeconds: 300,
+          groupId: null,
+        },
+      ],
       due: null,
       repeat: null,
     });

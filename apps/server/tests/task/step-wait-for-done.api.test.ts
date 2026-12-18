@@ -19,7 +19,10 @@ describe('step wait for done API', () => {
           due: null,
           repeat: null,
           title: 'Gym',
-          steps: [{ id: stepId, title: 'Pack gym bag', estimateSeconds: 300, waitForDone }],
+          groups: [],
+          steps: [
+            { id: stepId, title: 'Pack gym bag', estimateSeconds: 300, waitForDone, groupId: null },
+          ],
         },
       });
       statuses.push(update.status);
@@ -42,7 +45,16 @@ describe('step wait for done API', () => {
         due: null,
         repeat: null,
         title: 'Gym',
-        steps: [{ id: packId, title: 'Pack gym bag', estimateSeconds: 300, waitForDone: true }],
+        groups: [],
+        steps: [
+          {
+            id: packId,
+            title: 'Pack gym bag',
+            estimateSeconds: 300,
+            waitForDone: true,
+            groupId: null,
+          },
+        ],
       },
     });
 
@@ -52,16 +64,17 @@ describe('step wait for done API', () => {
         due: null,
         repeat: null,
         title: 'Gym',
+        groups: [],
         steps: [
-          { id: packId, title: 'Pack gym bag', estimateSeconds: 300 },
-          { title: 'Put on shoes', estimateSeconds: 60 },
+          { id: packId, title: 'Pack gym bag', estimateSeconds: 300, groupId: null },
+          { title: 'Put on shoes', estimateSeconds: 60, groupId: null },
         ],
       },
     });
 
     expect(update.body.json.task.steps).toMatchObject([
       { id: packId, title: 'Pack gym bag', waitForDone: true },
-      { title: 'Put on shoes', waitForDone: false },
+      { title: 'Put on shoes', waitForDone: false, groupId: null },
     ]);
   });
 
@@ -76,9 +89,10 @@ describe('step wait for done API', () => {
         due: null,
         repeat: null,
         title: 'Gym',
+        groups: [],
         steps: [
-          { id: packId, title: 'Pack gym bag', estimateSeconds: 300 },
-          { title: 'Put on shoes', estimateSeconds: 60 },
+          { id: packId, title: 'Pack gym bag', estimateSeconds: 300, groupId: null },
+          { title: 'Put on shoes', estimateSeconds: 60, groupId: null },
         ],
       },
     });
@@ -94,9 +108,16 @@ describe('step wait for done API', () => {
         due: null,
         repeat: null,
         title: 'Gym',
+        groups: [],
         steps: [
-          { id: packId, title: 'Pack gym bag', estimateSeconds: 300, waitForDone: true },
-          { id: shoesId, title: 'Put on shoes', estimateSeconds: 60 },
+          {
+            id: packId,
+            title: 'Pack gym bag',
+            estimateSeconds: 300,
+            waitForDone: true,
+            groupId: null,
+          },
+          { id: shoesId, title: 'Put on shoes', estimateSeconds: 60, groupId: null },
         ],
       },
     });
@@ -118,7 +139,10 @@ describe('step wait for done API', () => {
         due: null,
         repeat: null,
         title: 'Gym',
-        steps: [{ id: stepId, title: 'Gym', estimateSeconds: 300, waitForDone: true }],
+        groups: [],
+        steps: [
+          { id: stepId, title: 'Gym', estimateSeconds: 300, waitForDone: true, groupId: null },
+        ],
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });

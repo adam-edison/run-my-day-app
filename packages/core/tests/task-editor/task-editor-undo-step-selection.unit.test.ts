@@ -21,6 +21,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,6 +31,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -41,6 +43,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const pasted = {
@@ -49,6 +52,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const due = { date: '', time: '' };
@@ -62,6 +66,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [dishes, pasted],
         due,
         repeat: null,
@@ -91,6 +96,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -100,6 +106,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -109,6 +116,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -120,6 +128,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const floor = {
@@ -128,6 +137,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const due = { date: '', time: '' };
@@ -141,6 +151,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [floor],
         due,
         repeat: null,

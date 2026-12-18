@@ -16,6 +16,7 @@ describe('task status API after a step delete', () => {
         repeat: null,
         title: 'Clean kitchen',
         status: 'ready',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -23,8 +24,9 @@ describe('task status API after a step delete', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
-          { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+          { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false, groupId: null },
         ],
       },
     });
@@ -42,6 +44,7 @@ describe('task status API after a step delete', () => {
         repeat: null,
         title: 'Clean kitchen',
         status: 'ready',
+        groups: [],
         steps: [
           {
             id: steps[0].id,
@@ -49,6 +52,7 @@ describe('task status API after a step delete', () => {
             estimateSeconds: 600,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
       },

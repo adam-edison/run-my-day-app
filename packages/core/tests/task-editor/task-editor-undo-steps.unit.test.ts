@@ -22,6 +22,7 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -31,6 +32,7 @@ describe('undoing step changes in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,6 +42,7 @@ describe('undoing step changes in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -51,6 +54,7 @@ describe('undoing step changes in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
     const floor = {
@@ -59,9 +63,16 @@ describe('undoing step changes in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
     };
-    const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1, waitForDone: false };
+    const longerDishes = {
+      ...dishes,
+      estimateSeconds: 600,
+      loopCount: 1,
+      waitForDone: false,
+      groupId: null,
+    };
     const noDue = { date: '', time: '' };
     const due = { date: '2026-12-18', time: '' };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -73,6 +84,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [longerDishes, floor],
         due: noDue,
         repeat: null,
@@ -86,6 +98,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [floor, longerDishes],
         due: noDue,
         repeat: null,
@@ -100,6 +113,7 @@ describe('undoing step changes in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [floor, longerDishes],
         due,
         repeat: null,
@@ -114,6 +128,7 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps: [longerDishes, floor],
       due: noDue,
       repeat: null,
@@ -126,8 +141,22 @@ describe('undoing step changes in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 300, loopCount: 1, waitForDone: false },
-          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          {
+            id: dishesId,
+            title: 'Dishes',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
+          {
+            id: floorId,
+            title: 'Floor',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
         ],
       }),
       expect.any(AbortSignal)
@@ -142,6 +171,7 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps: [floor, longerDishes],
       due,
       repeat: null,

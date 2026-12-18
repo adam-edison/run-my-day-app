@@ -28,6 +28,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-18', time: null },
       steps: [
         {
@@ -36,6 +37,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -96,6 +98,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-16', time: null },
       steps: [
         {
@@ -104,6 +107,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

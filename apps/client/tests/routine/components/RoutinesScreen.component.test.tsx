@@ -35,6 +35,7 @@ describe('routines screen', () => {
               notes: '',
               due: null,
               repeat: null,
+              groups: [],
               steps: [
                 {
                   id: 's1',
@@ -42,6 +43,7 @@ describe('routines screen', () => {
                   estimateSeconds: 600,
                   loopCount: 1,
                   waitForDone: false,
+                  groupId: null,
                   status: 'ready',
                   timeSpentSeconds: null,
                 },
@@ -51,6 +53,7 @@ describe('routines screen', () => {
                   estimateSeconds: 300,
                   loopCount: 1,
                   waitForDone: false,
+                  groupId: null,
                   status: 'ready',
                   timeSpentSeconds: null,
                 },

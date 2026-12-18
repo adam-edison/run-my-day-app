@@ -3,6 +3,7 @@ import {
   type Repeat,
   repeatSchema,
   type Step,
+  type StepGroup,
   type StepUpdate,
   type Task,
   type TaskIdRequest,
@@ -14,6 +15,7 @@ import type {
   NewTask,
   TaskRepositoryInput,
   TaskCreation,
+  StepGroupRepositoryInterface,
   TaskRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
@@ -25,12 +27,21 @@ import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
+  private readonly stepGroups: StepGroupRepositoryInterface;
 
-  constructor({ databaseTransaction }: TaskRepositoryInput) {
+  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
+    this.stepGroups = stepGroupRepository;
   }
 
-  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<TaskCreation> {
+  async createTask({
+    groups,
+    steps,
+    due,
+    repeat,
+    userId,
+    ...fields
+  }: NewTask): Promise<TaskCreation> {
     const [row] = await this.transaction
       .insert(task)
       .values({ ...fields, ...toDueColumns(due), repeat, userId })
@@ -42,8 +53,9 @@ export class TaskRepository implements TaskRepositoryInterface {
       return { task: firstTask, isNew: false };
     }
 
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: row.id, groups, userId });
     const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return { task: this.toTask(row, savedSteps), isNew: true };
+    return { task: this.toTask(row, savedGroups, savedSteps), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -90,6 +102,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       status,
       priority,
       notes,
+      groups,
       steps,
       due,
       repeat,
@@ -121,8 +134,10 @@ export class TaskRepository implements TaskRepositoryInterface {
 
     const belongsToTask = ownedStepsOf(id, userId);
     await this.transaction.delete(step).where(belongsToTask);
+    await this.stepGroups.deleteGroups(id, userId);
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: id, groups, userId });
     const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedSteps);
+    return this.toTask(row, savedGroups, savedSteps);
   }
 
   private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
@@ -173,13 +188,15 @@ export class TaskRepository implements TaskRepositoryInterface {
       }
     }
 
-    const entries = [...found.values()];
-    return entries.map(({ row, steps }) => this.toTask(row, steps));
+    const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
+    return [...found].map(([id, { row, steps }]) =>
+      this.toTask(row, groupsByTask.get(id) ?? [], steps)
+    );
   }
 
   private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    const { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds } = row;
-    return { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds };
+    const { taskId: _taskId, position: _position, ...fields } = row;
+    return fields;
   }
 
   private toTask(
@@ -191,6 +208,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    groups: StepGroup[],
     steps: Step[]
   ): Task {
     const dueClockTime = dueTime?.slice(0, 5) ?? null;
@@ -199,6 +217,7 @@ export class TaskRepository implements TaskRepositoryInterface {
     return {
       ...fields,
       createdAt: createdAt.toISOString(),
+      groups,
       steps,
       due,
       repeat: savedRepeat,

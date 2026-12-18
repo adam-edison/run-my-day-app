@@ -12,7 +12,9 @@ describe('two writes to one task at once with PostgreSQL', () => {
     const client = await signUpAgent(app, '203.0.113.140');
     const create = await client.post('/api/tasks').send({ title: 'Pay rent' });
     const { id, steps } = create.body;
-    const stepRequests = [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null },
+    ];
     const save = { steps: stepRequests, due: null, repeat: null, editEventId: null };
 
     const lock = await holdTaskLock(id);
@@ -46,9 +48,10 @@ describe('two writes to one task at once with PostgreSQL', () => {
     const save = { title: 'Clean kitchen', due: null, repeat: null, editEventId: null };
     const twoSteps = await client.patch('/api/tasks/' + id).send({
       ...save,
+      groups: [],
       steps: [
-        { id: dishesId, title: 'Dishes', estimateSeconds: 300 },
-        { title: 'Counters', estimateSeconds: 300 },
+        { id: dishesId, title: 'Dishes', estimateSeconds: 300, groupId: null },
+        { title: 'Counters', estimateSeconds: 300, groupId: null },
       ],
     });
     const steps = toStepRequests(twoSteps.body.task.steps);
@@ -77,6 +80,7 @@ describe('two writes to one task at once with PostgreSQL', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
         timeSpentSeconds: 120,
       },
@@ -86,6 +90,7 @@ describe('two writes to one task at once with PostgreSQL', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
       },
@@ -97,7 +102,9 @@ describe('two writes to one task at once with PostgreSQL', () => {
     const client = await signUpAgent(app, '203.0.113.142');
     const create = await client.post('/api/tasks').send({ title: 'Call the bank' });
     const { id, steps } = create.body;
-    const stepRequests = [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null },
+    ];
 
     const lock = await holdTaskLock(id);
     const rename = client

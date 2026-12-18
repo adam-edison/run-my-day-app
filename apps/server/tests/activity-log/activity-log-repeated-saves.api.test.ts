@@ -20,10 +20,12 @@ describe('repeated task saves in the activity log', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const save = {
       id,
       title: 'Pay the rent',
+      groups: [],
       steps: [...steps, addedStep],
       due: null,
       repeat: null,

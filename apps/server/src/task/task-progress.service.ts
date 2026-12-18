@@ -83,6 +83,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       status,
       priority,
       notes,
+      groups: before.groups,
       steps: restoredSteps,
       due,
       repeat,
@@ -124,7 +125,18 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const { id, title, priority, notes, due, repeat } = before;
     const occurredAt = this.readTime();
     const lastCompletedAt = toLastCompletedAt(before, status, occurredAt);
-    const update = { id, title, status, priority, notes, steps, due, repeat, lastCompletedAt };
+    const update = {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      groups: before.groups,
+      steps,
+      due,
+      repeat,
+      lastCompletedAt,
+    };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const events = toStatusChangedEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);

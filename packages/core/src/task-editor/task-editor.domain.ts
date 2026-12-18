@@ -6,26 +6,29 @@ import type {
 import type {
   Due,
   DueDraft,
-  MarkStepDoneRequest,
-  RestoreProgressRequest,
   SavedTask,
   Task,
-  TaskIdRequest,
   TaskRejection,
-  TaskProgress,
   TaskStatus,
-  UpdateTaskRequest,
 } from '../task/task.domain';
+import type {
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
+  TaskIdRequest,
+  TaskProgress,
+  UpdateTaskRequest,
+} from '../task/task-request.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-import type { StepDraft } from './step-draft.domain';
+import type { StepDraft, StepGroupDraft } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
   notes: string;
+  groups: StepGroupDraft[];
   steps: StepDraft[];
   due: DueDraft;
   repeat: Repeat | null;

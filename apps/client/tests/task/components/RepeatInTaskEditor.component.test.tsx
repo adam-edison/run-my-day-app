@@ -16,6 +16,7 @@ describe('the repeat in the task editor', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Water plants',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -23,6 +24,7 @@ describe('the repeat in the task editor', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -52,6 +54,7 @@ describe('the repeat in the task editor', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Renew passport',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -59,6 +62,7 @@ describe('the repeat in the task editor', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -84,6 +88,7 @@ describe('the repeat in the task editor', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Take out recycling',
+        groups: [],
         steps: [
           {
             id: 's3',
@@ -91,6 +96,7 @@ describe('the repeat in the task editor', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

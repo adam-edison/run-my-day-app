@@ -12,6 +12,7 @@ describe('filter rows and groups', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -26,6 +27,7 @@ describe('filter rows and groups', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [{ ...step, id: 's1', title: 'Pay' }],
       },
       {
@@ -38,6 +40,7 @@ describe('filter rows and groups', () => {
         due: null,
         repeat: null,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           { ...step, id: 's2', title: 'Dishes' },
           { ...step, id: 's3', title: 'Counters' },
@@ -54,6 +57,7 @@ describe('filter rows and groups', () => {
         due: null,
         repeat: null,
         title: 'Water plants',
+        groups: [],
         steps: [
           { ...step, id: 's5', title: 'Fill can' },
           { ...step, id: 's6', title: 'Water' },
@@ -102,6 +106,7 @@ describe('filter rows and groups', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
     ]);
@@ -133,6 +138,7 @@ describe('filter rows and groups', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
     ]);

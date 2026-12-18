@@ -1,16 +1,4 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
-import { toDayText } from '../task/due-text.helpers';
-import { toRepeatText } from '../task/repeat-text.helpers';
-import type { Repeat } from '../task/repeat.domain';
-import { formatEstimate } from '../task/task-estimate.helpers';
-import {
-  type Due,
-  type StepStatus,
-  stepStatusLabels,
-  type TaskStatus,
-  taskStatusLabels,
-} from '../task/task.domain';
-import { type TaskPriority, taskPriorityLabels } from '../task/task-priority.domain';
 import {
   type HistoryCommentEvent,
   type HistoryDetailsMoment,
@@ -18,13 +6,24 @@ import {
   type HistoryField,
   type HistoryFieldMaker,
   historyKindLabels,
+  type HistoryGroupEvent,
   type HistoryStepEvent,
-  type HistoryStepValue,
   type HistoryTaskEvent,
-  type HistoryValue,
 } from './history-screen.domain';
-import { toList, toText, toTextOr, toYesNo } from './history-value.helpers';
+import { toText, toTextOr, toYesNo } from './history-value.helpers';
 import { toRunFields } from './history-run-text.helpers';
+import {
+  toDueFormat,
+  toLength,
+  toLoops,
+  toPriority,
+  toRepeat,
+  toStepGroupsFormat,
+  toStepOrderFormat,
+  toStepStatus,
+  toSteps,
+  toTaskStatus,
+} from './history-entry-format.helpers';
 
 export const historyEventTypeTexts = {
   added: 'Added',
@@ -79,6 +78,10 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
     return toField('Comment', event.changes.text, toComment);
   }
 
+  if (event.itemType === 'group') {
+    return toGroupFields(event, toField);
+  }
+
   return toField('Archived', event.changes.isArchived, toYesNo);
 }
 
@@ -96,19 +99,31 @@ function toTaskFields(
   const status = 'status' in changes ? changes.status : undefined;
   const notes = 'notes' in changes ? changes.notes : undefined;
   const stepOrder = 'stepOrder' in changes ? changes.stepOrder : undefined;
-  const toTitle = toTextOr('');
-  const toDue = toDueFormat(moment.today);
-  const toNotes = toTextOr('No notes');
+  const stepGroups = 'stepGroups' in changes ? changes.stepGroups : undefined;
   const toStepOrder = toStepOrderFormat(moment.relatedTitles);
+  const toStepGroups = toStepGroupsFormat(moment.relatedTitles);
+  const toTitle = toTextOr('');
+  const titleField = toField('Title', title, toTitle);
+  const statusField = toField('Status', status, toTaskStatus);
+  const priorityField = toField('Priority', changes.priority, toPriority);
+  const toDue = toDueFormat(moment.today);
+  const dueField = toField('Due', changes.due, toDue);
+  const repeatField = toField('Repeat', changes.repeat, toRepeat);
+  const toNotes = toTextOr('No notes');
+  const notesField = toField('Notes', notes, toNotes);
+  const stepsField = toField('Steps', changes.steps, toSteps);
+  const orderField = toField('Step order', stepOrder, toStepOrder);
+  const groupsField = toField('Step groups', stepGroups, toStepGroups);
   return [
-    toField('Title', title, toTitle),
-    toField('Status', status, toTaskStatus),
-    toField('Priority', changes.priority, toPriority),
-    toField('Due', changes.due, toDue),
-    toField('Repeat', changes.repeat, toRepeat),
-    toField('Notes', notes, toNotes),
-    toField('Steps', changes.steps, toSteps),
-    toField('Step order', stepOrder, toStepOrder),
+    titleField,
+    statusField,
+    priorityField,
+    dueField,
+    repeatField,
+    notesField,
+    stepsField,
+    orderField,
+    groupsField,
   ].flat();
 }
 
@@ -132,96 +147,24 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
   ].flat();
 }
 
+function toGroupFields(event: HistoryGroupEvent, toField: HistoryFieldMaker): HistoryField[] {
+  const name = event.eventType === 'edited' ? event.changes.name : undefined;
+  const { loopCount } = event.changes;
+  const toName = toTextOr('');
+  return [toField('Name', name, toName), toField('Loops', loopCount, toLoops)].flat();
+}
+
 function toFieldMaker(event: ActivityEvent): HistoryFieldMaker {
   return function toField(label, change, format) {
     if (change === undefined) {
       return [];
     }
-
     if (event.eventType === 'added') {
-      const value = format(change.new);
-      return [{ label, type: 'value', value }];
+      return [{ label, type: 'value', value: format(change.new) }];
     }
-
     if (event.eventType === 'deleted') {
-      const value = format(change.old);
-      return [{ label, type: 'value', value }];
+      return [{ label, type: 'value', value: format(change.old) }];
     }
-
-    const before = format(change.old);
-    const after = format(change.new);
-    return [{ label, type: 'change', before, after }];
+    return [{ label, type: 'change', before: format(change.old), after: format(change.new) }];
   };
-}
-
-function toDueFormat(today: string) {
-  return function toDue(due: Due | null): HistoryValue {
-    const text = toDueText(due, today);
-    return toText(text);
-  };
-}
-
-function toStepOrderFormat(titles: Map<string, string>) {
-  return function toStepOrder(order: string[] | null): HistoryValue {
-    const ids = order ?? [];
-    const items = ids.map(id => titles.get(id) ?? '');
-    const known = items.filter(item => item !== '');
-    return toList(known);
-  };
-}
-
-function toTaskStatus(status: TaskStatus | null): HistoryValue {
-  return toText(status === null ? '' : taskStatusLabels[status]);
-}
-
-function toStepStatus(status: StepStatus | null): HistoryValue {
-  return toText(status === null ? '' : stepStatusLabels[status]);
-}
-
-function toPriority(priority: TaskPriority | null): HistoryValue {
-  return toText(taskPriorityLabels[priority ?? 'none']);
-}
-
-function toRepeat(repeat: Repeat | null): HistoryValue {
-  if (repeat === null) {
-    return toText('No repeat');
-  }
-
-  const text = toRepeatText(repeat);
-  return toText(`Repeats ${text}`);
-}
-
-function toLength(seconds: number | null): HistoryValue {
-  if (seconds === null) {
-    return toText('None');
-  }
-
-  const text = formatEstimate(seconds);
-  return toText(text);
-}
-
-function toLoops(count: number | null): HistoryValue {
-  return toText(`${count ?? ''}`);
-}
-
-function toSteps(steps: HistoryStepValue[] | null): HistoryValue {
-  const values = steps ?? [];
-  const items = values.map(toStepText);
-  return toList(items);
-}
-
-function toStepText({ title, estimateSeconds, loopCount }: HistoryStepValue): string {
-  const loops = loopCount === 1 ? '' : ` × ${loopCount}`;
-  const length = formatEstimate(estimateSeconds);
-  return `${title} · ${length}${loops}`;
-}
-
-function toDueText(due: Due | null, today: string): string {
-  if (due === null) {
-    return 'No due date';
-  }
-
-  const time = due.time === null ? '' : ` ${due.time}`;
-  const day = toDayText(due.date, today);
-  return `${day}${time}`;
 }

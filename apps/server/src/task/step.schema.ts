@@ -7,6 +7,7 @@ import {
   createSharedColumns,
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
+import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
 export const step = pgTable(
@@ -16,6 +17,7 @@ export const step = pgTable(
     taskId: uuid('task_id')
       .notNull()
       .references(() => task.id, { onDelete: 'cascade' }),
+    groupId: uuid('group_id').references(() => stepGroup.id),
     position: integer('position').notNull(),
     title: text('title').notNull(),
     estimateSeconds: integer('estimate_seconds').notNull(),

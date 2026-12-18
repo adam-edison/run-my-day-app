@@ -1,10 +1,8 @@
-import { moveKeyedDraft } from '@run-my-day/core/editor';
 import {
   addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
-  deleteStepDrafts,
   insertStepDraft,
   pasteStepDrafts,
   renameStepDraft,
@@ -18,12 +16,15 @@ import {
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useGroupActions } from './use-group-actions.hook';
 
 export function useStepActions(actor: TaskEditorActor) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
   const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
+  const groupActions = useGroupActions(actor);
 
   return {
+    ...groupActions,
     copiedStepCount: copiedSteps.length,
     addStep(): void {
       const steps = readSteps(actor);
@@ -59,18 +60,14 @@ export function useStepActions(actor: TaskEditorActor) {
       changeSteps(actor, changed, 'tapped');
     },
     moveStep(key: string, toIndex: number): void {
-      const steps = readSteps(actor);
-      const moved = moveKeyedDraft(steps, key, toIndex);
-      changeSteps(actor, moved, 'tapped');
+      groupActions.moveStepInGroups(key, toIndex);
     },
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
     endDrag(key: string, toIndex: number): void {
       actor.send({ type: 'dragEnded' });
-      const steps = readSteps(actor);
-      const moved = moveKeyedDraft(steps, key, toIndex);
-      changeSteps(actor, moved, 'tapped');
+      groupActions.moveStepInGroups(key, toIndex);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
@@ -115,17 +112,7 @@ export function useStepActions(actor: TaskEditorActor) {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
     },
     deleteSelectedSteps(): void {
-      const { selectedKeys } = actor.getSnapshot().context;
-      const steps = readSteps(actor);
-      const deletion = deleteStepDrafts(steps, selectedKeys);
-
-      if (deletion.type === 'refused') {
-        actor.send({ type: 'stepDeleteRefused' });
-        return;
-      }
-
-      const draft = { ...actor.getSnapshot().context.draft, steps: deletion.steps };
-      actor.send({ type: 'stepsDeleted', draft });
+      groupActions.deleteSelectedStepsAndGroups();
     },
   };
 }

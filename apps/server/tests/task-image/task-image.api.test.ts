@@ -96,7 +96,8 @@ describe('task image API', () => {
     const save = await client.patch(`/api/tasks/${taskId}`).send({
       title: 'Fix the bike light',
       notes: 'Old light',
-      steps: [{ id: stepId, title: 'Fix the bike light', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ id: stepId, title: 'Fix the bike light', estimateSeconds: 300, groupId: null }],
       due: null,
       repeat: null,
     });

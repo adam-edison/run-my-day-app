@@ -16,6 +16,7 @@ describe('repeats in the task list', () => {
         priority: 'none' as const,
         notes: '',
         title: 'Call the bank',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -23,6 +24,7 @@ describe('repeats in the task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },

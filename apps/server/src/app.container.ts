@@ -6,6 +6,7 @@ import type {
   ActivityLogServiceInterface,
   DerivedIdClientInterface,
   ItemEditLogServiceInterface,
+  GroupEditLogServiceInterface,
   StepEditLogServiceInterface,
   TaskEditLogServiceInterface,
 } from './activity-log/activity-log.domain';
@@ -116,6 +117,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
+  groupEditLogService: GroupEditLogServiceInterface;
   taskEditLogService: TaskEditLogServiceInterface;
   itemEditLogService: ItemEditLogServiceInterface;
   derivedIdClient: DerivedIdClientInterface;

@@ -28,7 +28,8 @@ describe('task repeat last time API', () => {
     const saved = {
       id,
       title: 'Take antibiotics',
-      steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60 }],
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
       due: { date: '2026-12-16', time: null },
       repeat: daily,
     };
@@ -71,7 +72,8 @@ describe('task repeat last time API', () => {
     const saved = {
       id,
       title: 'Take antibiotics',
-      steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60 }],
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
       due: { date: '2026-12-16', time: null },
       repeat: {
         type: 'dueDates',

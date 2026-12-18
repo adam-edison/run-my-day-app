@@ -12,20 +12,40 @@ describe('loop counts on save', () => {
         estimateSeconds: 60,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
     const stepRequests = [
-      { id: plankId, title: 'Side plank', estimateSeconds: 60 },
-      { title: 'Rest', estimateSeconds: 30 },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2, waitForDone: false },
+      { id: plankId, title: 'Side plank', estimateSeconds: 60, groupId: null },
+      { title: 'Rest', estimateSeconds: 30, groupId: null },
+      {
+        title: '10 push-ups',
+        estimateSeconds: 120,
+        loopCount: 2,
+        waitForDone: false,
+        groupId: null,
+      },
     ];
 
     expect(keepStepSettings(savedSteps, stepRequests)).toEqual([
-      { id: plankId, title: 'Side plank', estimateSeconds: 60, loopCount: 3, waitForDone: false },
-      { title: 'Rest', estimateSeconds: 30, loopCount: 1, waitForDone: false },
-      { title: '10 push-ups', estimateSeconds: 120, loopCount: 2, waitForDone: false },
+      {
+        id: plankId,
+        title: 'Side plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+        waitForDone: false,
+        groupId: null,
+      },
+      { title: 'Rest', estimateSeconds: 30, loopCount: 1, waitForDone: false, groupId: null },
+      {
+        title: '10 push-ups',
+        estimateSeconds: 120,
+        loopCount: 2,
+        waitForDone: false,
+        groupId: null,
+      },
     ]);
   });
 });

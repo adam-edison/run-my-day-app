@@ -6,6 +6,7 @@ import type { TaskControllerInput } from './task.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
+  GroupTooLongError,
   StepAlreadyDoneError,
   StepNotFoundError,
   TaskLockedError,
@@ -64,7 +65,7 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('PRECONDITION_FAILED', { message: error.message });
   }
 
-  if (error instanceof TaskTooLongError) {
+  if (error instanceof TaskTooLongError || error instanceof GroupTooLongError) {
     return new ORPCError('TASK_TOO_LONG', { status: 422, message: error.message });
   }
 

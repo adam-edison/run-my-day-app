@@ -19,6 +19,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [],
       },
       {
@@ -31,6 +32,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Reply to Sam',
+        groups: [],
         steps: [],
       },
       {
@@ -43,6 +45,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
     ]);
@@ -92,6 +95,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [],
       },
       {
@@ -104,6 +108,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [],
       },
       {
@@ -116,6 +121,7 @@ describe('filter builder', () => {
         due: null,
         repeat: null,
         title: 'Water plants',
+        groups: [],
         steps: [],
       },
     ]);

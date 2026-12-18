@@ -13,6 +13,7 @@ describe('a task that does not restart', () => {
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-06-01', time: null },
       repeat: null,
       steps: [
@@ -22,6 +23,7 @@ describe('a task that does not restart', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
         },
@@ -49,6 +51,7 @@ describe('a task that does not restart', () => {
       status: 'started' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-06-01', time: null },
       repeat: {
         type: 'dueDates' as const,
@@ -62,6 +65,7 @@ describe('a task that does not restart', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

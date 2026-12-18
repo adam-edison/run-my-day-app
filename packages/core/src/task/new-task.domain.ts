@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import { optionalRepeatSchema } from './repeat.domain';
 import { taskPrioritySchema } from './task-priority.domain';
-import { dueDraftSchema, taskStatusSchema, taskTitleSchema, withRepeatRules } from './task.domain';
+import { dueDraftSchema, taskStatusSchema, taskTitleSchema } from './task.domain';
+import { withRepeatRules } from './task-request.domain';
 
 export const newTaskStatusSchema = taskStatusSchema.extract(['inbox', 'ready', 'started']);
 

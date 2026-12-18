@@ -11,6 +11,7 @@ export function toOneStepTask(id: string, title: string, status: TaskStatus): Ta
     due: null,
     repeat: null,
     title,
+    groups: [],
     steps: [
       {
         id: `${id}-step`,
@@ -18,6 +19,7 @@ export function toOneStepTask(id: string, title: string, status: TaskStatus): Ta
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
       },

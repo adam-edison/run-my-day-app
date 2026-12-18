@@ -93,6 +93,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
     const task = {
@@ -102,6 +103,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       priority,
       notes: '',
       createdAt,
+      groups: [],
       steps,
       due,
       repeat,
@@ -138,7 +140,12 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.priority = request.priority ?? task.priority;
     task.notes = request.notes ?? task.notes;
     task.due = request.due;
-    task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+    task.groups = request.groups;
+    task.steps = steps.map(({ id, groupId = null, ...step }) => ({
+      id: id ?? randomUUID(),
+      groupId,
+      ...step,
+    }));
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
     task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
     task.status = savedStatus;

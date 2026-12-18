@@ -11,6 +11,7 @@ const task = {
   status: 'ready' as const,
   priority: 'none' as const,
   notes: '',
+  groups: [],
   due: { date: '2026-12-17', time: null },
   repeat: {
     type: 'dueDates' as const,
@@ -24,6 +25,7 @@ const task = {
       estimateSeconds: 60,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     },

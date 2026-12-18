@@ -21,6 +21,7 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 120,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -30,6 +31,7 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -46,6 +48,7 @@ describe('completions that show no completion confirmation in the task editor ma
       },
       title: 'Water plants',
       status: 'ready' as const,
+      groups: [],
       due: { date: '2026-12-15', time: null },
       steps: [firstStep, secondStep],
     };
@@ -73,6 +76,7 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -86,11 +90,13 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Call the bank',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
+      groups: [],
       steps: [step],
     };
     const doneTask = {
       ...task,
       status: 'done' as const,
+      groups: [],
       steps: [{ ...step, status: 'done' as const, timeSpentSeconds: 300 }],
     };
     const completeTask = vi
@@ -112,6 +118,7 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 120,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
     };
@@ -129,12 +136,14 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Water plants',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
+      groups: [],
       steps: [step],
     };
     const endedTask = {
       ...task,
       repeat: null,
       status: 'done' as const,
+      groups: [],
       steps: [{ ...step, status: 'done' as const, timeSpentSeconds: 120 }],
     };
     const completeTask = vi

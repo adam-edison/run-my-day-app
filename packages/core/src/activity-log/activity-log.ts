@@ -11,3 +11,4 @@ export {
 export { toRoutineArchiveEvent } from './routine-events.helpers';
 export { toLastProgressEventIds } from './progress-events.helpers';
 export { toStepChanges, toStepEditAction } from './step-events.helpers';
+export { toGroupChanges, toGroupEditAction } from './group-events.helpers';

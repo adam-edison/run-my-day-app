@@ -7,7 +7,7 @@ import type {
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
 import type { TaskEditorApiInterface } from '../task-editor/task-editor.domain';
-import type { MarkStepDoneRequest } from '../task/task.domain';
+import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 

@@ -27,11 +27,14 @@ export function toTaskEditedEvents(
 ): NewActivityEvent[] {
   const oldOrder = toSharedStepOrder(before.steps, after.steps);
   const newOrder = toSharedStepOrder(after.steps, before.steps);
+  const oldGroups = toSharedStepGroups(before.steps, after.steps);
+  const newGroups = toSharedStepGroups(after.steps, before.steps);
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
     ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
+    ...toFieldChange('stepGroups', oldGroups, newGroups),
     ...toFieldChange('due', before.due, after.due),
     ...toFieldChange('repeat', before.repeat, after.repeat),
   };
@@ -59,6 +62,7 @@ export function mergeTaskEditedChanges(
   const [notes] = mergeFieldChange(earlier.notes, later.notes);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
+  const [stepGroups] = mergeFieldChange(earlier.stepGroups, later.stepGroups);
   const [due] = mergeFieldChange(earlier.due, later.due);
   const [repeat] = mergeFieldChange(earlier.repeat, later.repeat);
 
@@ -68,6 +72,7 @@ export function mergeTaskEditedChanges(
     ...(notes === undefined ? {} : { notes }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
+    ...(stepGroups === undefined ? {} : { stepGroups }),
     ...(due === undefined ? {} : { due }),
     ...(repeat === undefined ? {} : { repeat }),
   };
@@ -152,4 +157,12 @@ function toSharedStepOrder(steps: Step[], otherSteps: Step[]): string[] {
   const otherIds = new Set(otherStepIds);
   const shared = steps.filter(step => otherIds.has(step.id));
   return shared.map(step => step.id);
+}
+
+function toSharedStepGroups(steps: Step[], otherSteps: Step[]) {
+  const otherStepIds = otherSteps.map(step => step.id);
+  const otherIds = new Set(otherStepIds);
+  return steps
+    .filter(step => otherIds.has(step.id))
+    .map(step => ({ stepId: step.id, groupId: step.groupId }));
 }

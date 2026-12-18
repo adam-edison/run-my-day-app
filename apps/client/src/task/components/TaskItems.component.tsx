@@ -10,7 +10,7 @@ export function TaskItems({ tasks }: TaskItemsProps) {
     <View role="list" aria-label="Tasks" style={styles.list}>
       {tasks.map(task => (
         <View key={task.id} role="listitem">
-          <TaskRow task={task} caption={toTaskEstimateText(task.steps)} />
+          <TaskRow task={task} caption={toTaskEstimateText(task.steps, task.groups)} />
         </View>
       ))}
     </View>

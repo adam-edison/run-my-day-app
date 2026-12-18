@@ -67,7 +67,10 @@ describe('task comment events and locks in the API', () => {
         id: taskId,
         title: 'Fix sink',
         status: 'archived',
-        steps: [{ id: step.id, title: 'Fix sink', estimateSeconds: step.estimateSeconds }],
+        groups: [],
+        steps: [
+          { id: step.id, title: 'Fix sink', estimateSeconds: step.estimateSeconds, groupId: null },
+        ],
         due: null,
         repeat: null,
         editEventId: null,

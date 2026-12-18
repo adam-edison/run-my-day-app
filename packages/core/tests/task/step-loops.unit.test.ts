@@ -7,26 +7,26 @@ import {
   toTaskEstimateText,
   toTaskSummaryText,
 } from '../../src/task/task-estimate.helpers';
-import { stepRequestSchema } from '../../src/task/task.domain';
+import { stepRequestSchema } from '../../src/task/task-request.domain';
 
 describe('step loops', () => {
   it('counts "10 push-ups", 2 min, x 3 loops as 6 min', () => {
-    const steps = [{ estimateSeconds: 120, loopCount: 3, waitForDone: false }];
+    const steps = [{ estimateSeconds: 120, loopCount: 3, waitForDone: false, groupId: null }];
 
     expect(toTaskEstimateSeconds(steps)).toBe(360);
     expect(toTaskEstimateText(steps)).toBe('6 min');
   });
 
   it('counts a step with 1 loop as its own estimate', () => {
-    const steps = [{ estimateSeconds: 120, loopCount: 1, waitForDone: false }];
+    const steps = [{ estimateSeconds: 120, loopCount: 1, waitForDone: false, groupId: null }];
 
     expect(toTaskEstimateSeconds(steps)).toBe(120);
   });
 
   it('adds each looped step to the task summary', () => {
     const steps = [
-      { estimateSeconds: 300, loopCount: 12, waitForDone: false },
-      { estimateSeconds: 30, loopCount: 2, waitForDone: false },
+      { estimateSeconds: 300, loopCount: 12, waitForDone: false, groupId: null },
+      { estimateSeconds: 30, loopCount: 2, waitForDone: false, groupId: null },
     ];
 
     expect(toTaskSummaryText(steps)).toBe('2 steps · 1 h 1 min');
@@ -34,9 +34,11 @@ describe('step loops', () => {
 
   it('counts the loops of a task step in a routine estimate', () => {
     const pushUps = {
-      task: { steps: [{ estimateSeconds: 120, loopCount: 3, waitForDone: false }] },
+      task: { steps: [{ estimateSeconds: 120, loopCount: 3, waitForDone: false, groupId: null }] },
     };
-    const squats = { task: { steps: [{ estimateSeconds: 60, loopCount: 1, waitForDone: false }] } };
+    const squats = {
+      task: { steps: [{ estimateSeconds: 60, loopCount: 1, waitForDone: false, groupId: null }] },
+    };
 
     expect(toRoutineEstimateSeconds([pushUps, squats])).toBe(420);
   });
@@ -47,6 +49,7 @@ describe('step loops', () => {
       estimateSeconds: 120,
       loopCount: 999,
       waitForDone: false,
+      groupId: null,
     });
 
     expect(result.success).toBe(true);
@@ -73,7 +76,11 @@ describe('step loops', () => {
   });
 
   it('accepts a step request without a loop count', () => {
-    const result = stepRequestSchema.safeParse({ title: '10 push-ups', estimateSeconds: 120 });
+    const result = stepRequestSchema.safeParse({
+      title: '10 push-ups',
+      estimateSeconds: 120,
+      groupId: null,
+    });
 
     expect(result.success).toBe(true);
   });

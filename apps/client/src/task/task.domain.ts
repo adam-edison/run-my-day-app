@@ -1,9 +1,15 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
-import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
+import type {
+  StepDraft,
+  StepGroupDraft,
+  StepMode,
+  StepPastePosition,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
 import type { ReactNode } from 'react';
 
+import type { StepActions } from './step.domain';
 import type { UndoControls } from '../form/editor.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
@@ -21,6 +27,7 @@ export type TaskSummary = Pick<
   | 'status'
   | 'priority'
   | 'steps'
+  | 'groups'
   | 'dueStatus'
   | 'dueText'
   | 'repeatText'
@@ -92,30 +99,6 @@ export interface TaskEditorFormProps
   onChangeTitle: (title: string) => void;
 }
 
-interface StepActions {
-  copiedStepCount: number;
-  addStep: () => void;
-  insertStep: (index: number) => void;
-  renameStep: (key: string, title: string) => void;
-  changeStepEstimate: (key: string, estimateSeconds: number) => void;
-  changeStepLoopCount: (key: string, loopCount: number) => void;
-  changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
-  moveStep: (key: string, toIndex: number) => void;
-  startDrag: () => void;
-  endDrag: (key: string, toIndex: number) => void;
-  startSelecting: () => void;
-  stopSelecting: () => void;
-  startInserting: () => void;
-  stopInserting: () => void;
-  toggleStep: (key: string) => void;
-  selectAll: () => void;
-  selectNone: () => void;
-  copySteps: () => void;
-  pasteSteps: (position: StepPastePosition) => void;
-  deleteSelectedSteps: () => void;
-  markStepDone: (key: string, timeSpentSeconds: number | null) => void;
-}
-
 export interface CopiedStepsInterface {
   getSteps(): StepDraft[];
   subscribe(listener: () => void): () => void;
@@ -125,6 +108,7 @@ export interface CopiedStepsInterface {
 export interface StepSelectionBarProps {
   undoControls: UndoControls;
   selectedSteps: StepDraft[];
+  selectedGroupCount: number;
   stepCount: number;
   copiedStepCount: number;
   canEdit: boolean;
@@ -133,6 +117,8 @@ export interface StepSelectionBarProps {
   onCopy: () => void;
   onDelete: () => void;
   onPaste: (position: StepPastePosition) => void;
+  onGroup: () => void;
+  onUngroup: () => void;
   onDone: () => void;
 }
 
@@ -148,12 +134,14 @@ export interface TaskEditorBarProps {
   undoControls: UndoControls;
   canEdit: boolean;
   onAddStep: () => void;
+  onAddGroup: () => void;
   onInsert: () => void;
   onSelect: () => void;
 }
 
 export interface StepListProps {
   steps: StepDraft[];
+  groups: StepGroupDraft[];
   stepsError: string | null;
   canEdit: boolean;
   stepMode: StepMode | null;

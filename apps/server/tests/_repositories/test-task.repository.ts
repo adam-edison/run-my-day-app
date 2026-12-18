@@ -2,7 +2,7 @@ import type { Task } from '@run-my-day/core/task';
 import { eq, sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
-import { TaskRepository } from '../../src/task/task.repository';
+import { createTaskRepository } from './create-task-repository';
 import { task } from '../../src/task/task.schema';
 import type { ReadDuringDelete, TasksAtTheSameTime } from './test-task.domain';
 import { runAfterFirstQuery } from '../_fixtures/database/query-hook';
@@ -84,8 +84,7 @@ export class TestTaskRepository {
   findTasks(userId: string): Promise<Task[]> {
     return this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).findTasks(userId),
+      run: transaction => createTaskRepository(transaction).findTasks(userId),
     });
   }
 
@@ -96,6 +95,7 @@ export class TestTaskRepository {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -106,13 +106,13 @@ export class TestTaskRepository {
       priority: 'none' as const,
       due: null,
       repeat: null,
+      groups: [],
       steps,
       userId,
     };
     const { task } = await this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).createTask(newTask),
+      run: transaction => createTaskRepository(transaction).createTask(newTask),
     });
     return task;
   }
@@ -132,7 +132,7 @@ export class TestTaskRepository {
       run: transaction => {
         const hook = () => this.deleteTask(userId, deletedId);
         const hookedTransaction = runAfterFirstQuery(transaction, hook);
-        return new TaskRepository({ databaseTransaction: hookedTransaction }).findTasks(userId);
+        return createTaskRepository(hookedTransaction).findTasks(userId);
       },
     });
   }
@@ -140,8 +140,7 @@ export class TestTaskRepository {
   readTask(userId: string, id: string): Promise<Task> {
     return this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).getTask({ id }, userId),
+      run: transaction => createTaskRepository(transaction).getTask({ id }, userId),
     });
   }
 }

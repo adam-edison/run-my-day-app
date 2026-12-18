@@ -18,11 +18,13 @@ export const stepTooLongMessage = 'A step can be at most 24 hours.';
 
 export const taskTooLongMessage = 'A task can be at most 24 hours.';
 
+export const groupTooLongMessage = 'A group can be at most 24 hours.';
+
 export const timeSpentTooLongMessage = 'A time spent can be at most 2,147,483,647 seconds.';
 
 export const repeatedStepMessage = 'Each step can appear once.';
 
-export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'timeSpentTooLong';
+export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'groupTooLong' | 'timeSpentTooLong';
 
 export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLong';
 

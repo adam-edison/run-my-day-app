@@ -23,15 +23,24 @@ describe('step edits in the activity log', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
 
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           dishes,
-          { id: floorId, title: 'Floor', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+          {
+            id: floorId,
+            title: 'Floor',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+            groupId: null,
+          },
         ],
         due: null,
         repeat: null,
@@ -43,6 +52,7 @@ describe('step edits in the activity log', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           dishes,
           {
@@ -51,6 +61,7 @@ describe('step edits in the activity log', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
         due: null,
@@ -63,6 +74,7 @@ describe('step edits in the activity log', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           { ...dishes, title: 'Wash dishes' },
           {
@@ -71,6 +83,7 @@ describe('step edits in the activity log', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
           },
         ],
         due: null,
@@ -121,6 +134,7 @@ describe('step edits in the activity log', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const floor = {
       id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
@@ -128,6 +142,7 @@ describe('step edits in the activity log', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const editEventId = '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e';
 
@@ -135,6 +150,7 @@ describe('step edits in the activity log', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [dishes, floor],
         due: null,
         repeat: null,

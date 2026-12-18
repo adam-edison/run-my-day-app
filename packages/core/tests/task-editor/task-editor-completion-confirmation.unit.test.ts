@@ -27,6 +27,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       },
       title: 'Water plants',
       status: 'ready' as const,
+      groups: [],
       due: { date: '2026-12-18', time: null },
       steps: [
         {
@@ -35,6 +36,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -78,6 +80,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       title: 'Water plants',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: '09:30' },
+      groups: [],
       steps: [
         {
           id: stepId,
@@ -85,6 +88,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -118,6 +122,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       title: 'Water plants',
       status: 'ready' as const,
       due: { date: '2026-12-18', time: null },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -125,6 +130,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -177,6 +183,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       title: 'Feed the cat',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null },
+      groups: [],
       steps: [
         {
           id: '9b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
@@ -184,6 +191,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
