@@ -9,7 +9,10 @@ import type { Task } from '../task/task.domain';
 
 export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
 
-export type HistoryStepEvent = Extract<ActivityEvent, { itemType: 'step' }>;
+export type HistoryStepEvent = Exclude<
+  Extract<ActivityEvent, { itemType: 'step' }>,
+  { eventType: 'run' }
+>;
 
 export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }>;
 
@@ -91,6 +94,7 @@ export interface HistoryEntry {
   time: string;
   title: string;
   kind: HistoryItemKind;
+  routineName: string | null;
   change: string;
   details: HistoryEntryDetails;
 }
@@ -127,6 +131,7 @@ export interface HistoryDaysInput {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
+  stepRunCounts: Map<string, number>;
 }
 
 export interface HistoryScreenContext {

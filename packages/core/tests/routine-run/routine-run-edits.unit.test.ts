@@ -28,7 +28,7 @@ describe('a routine edited during its run', () => {
     markStepDone.mockResolvedValueOnce({ type: 'markedDone', task: doneVitamins });
     const getRoutine = vi.fn<RoutineRunApis['routineApi']['getRoutine']>();
     getRoutine.mockResolvedValueOnce({ type: 'loaded', routine: morning });
-    const firstRun = startRunOf(morning, getRoutine, markStepDone);
+    const firstRun = startRunOf(morning, { getRoutine, markStepDone });
     await vi.advanceTimersByTimeAsync(0);
 
     getRoutine.mockResolvedValue({ type: 'loaded', routine: edited });
@@ -40,7 +40,7 @@ describe('a routine edited during its run', () => {
     await vi.advanceTimersByTimeAsync(0);
     const firstRunEnd = toRoutineRunState(firstRun.getSnapshot());
     firstRun.stop();
-    const secondRun = startRunOf(morning, getRoutine, markStepDone);
+    const secondRun = startRunOf(morning, { getRoutine, markStepDone });
     await vi.advanceTimersByTimeAsync(0);
     const secondRunStart = toRoutineRunState(secondRun.getSnapshot());
     secondRun.stop();
