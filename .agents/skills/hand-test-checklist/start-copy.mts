@@ -38,7 +38,7 @@ async function startServer(): Promise<ChildProcess> {
     WEB_DIRECTORY: `${root}/apps/client/dist`,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '100',
     ...Object.fromEntries(
-      Object.entries(process.env).filter(([name]) => /^(GOOGLE_|CALENDAR_)/.test(name))
+      Object.entries(process.env).filter(([name]) => /^(GOOGLE_|CALENDAR_|TAILSCALE_)/.test(name))
     ),
   };
   const server = startServerChild(env, 'inherit');

@@ -80,7 +80,7 @@ test.describe('task notes', () => {
     await manual.close();
     await expect(field).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Edit notes' }).click();
+    await notes.click({ position: { x: 4, y: 4 } });
     await expect(field).toBeFocused();
     await field.press('ControlOrMeta+End');
     await field.pressSequentially(`\n\n${script}`);
