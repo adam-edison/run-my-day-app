@@ -12,15 +12,16 @@ import type { ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
+export function ScreenLayout({ title, isWide = false, breadcrumbs, children }: ScreenLayoutProps) {
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { isKeyboardShown } = useKeyboardVisibility();
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
+  const [shownTitle, setTitle] = useState<string | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
+  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount, setTitle }), []);
   const reportScroll = useContext(PageScrollContext);
   const barSpace = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
@@ -37,7 +38,12 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
         onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
       >
         <View style={[styles.column, isWide && styles.wideColumn]}>
-          <ScreenHeader title={title} count={count} actions={headerActions} />
+          <ScreenHeader
+            title={shownTitle ?? title}
+            breadcrumbs={breadcrumbs}
+            count={count}
+            actions={headerActions}
+          />
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
         </View>
       </ScrollView>
