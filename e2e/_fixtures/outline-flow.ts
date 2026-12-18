@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { addRoutineThroughApi, addThroughPicker } from './routines';
-import { readOutlineLayout } from './outline-layout';
+import { readOutlineLayout, readPageShift } from './outline-layout';
 
 export async function createOutlineFixture(page: Page): Promise<void> {
   await addRoutineThroughApi(page, 'Circuit', []);
@@ -45,6 +45,18 @@ export async function expectOutlineLayout(page: Page): Promise<void> {
   expect(isInside(layout.dialog, layout.width, layout.height)).toBe(true);
   expect(layout.barOverflow).toBeLessThanOrEqual(1);
   expect(layout.dialogOverflow).toBeLessThanOrEqual(1);
+}
+
+export async function expectPageNotShifted(page: Page, isAtTop: boolean): Promise<void> {
+  await page.waitForTimeout(600);
+  const shift = await readPageShift(page);
+  expect(shift.scrolls).toEqual([0, 0, 0]);
+  expect(shift.unexpectedScrolls).toEqual([]);
+  if (isAtTop) {
+    expect(shift.topBarTop).toBeGreaterThanOrEqual(0);
+  }
+
+  expect(shift.barBottom).toBe(shift.height);
 }
 
 function isInside(

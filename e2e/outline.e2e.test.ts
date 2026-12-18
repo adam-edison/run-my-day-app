@@ -1,5 +1,9 @@
 import { createAccount } from './_fixtures/account';
-import { createOutlineFixture, expectOutlineLayout } from './_fixtures/outline-flow';
+import {
+  createOutlineFixture,
+  expectOutlineLayout,
+  expectPageNotShifted,
+} from './_fixtures/outline-flow';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.setTimeout(90_000);
@@ -49,6 +53,7 @@ test('opens the outline from task and routine editors and follows each hand-test
     'Morning routine'
   );
   await expect(page.getByRole('navigation', { name: 'Breadcrumbs' })).toContainText('Circuit');
+  await expectPageNotShifted(page, false);
 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Outline', exact: true }).click();
@@ -59,6 +64,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
     'Morning routine'
   );
+  await expectPageNotShifted(page, true);
 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Outline', exact: true }).click();

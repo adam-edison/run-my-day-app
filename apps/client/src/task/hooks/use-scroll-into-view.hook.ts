@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
 import type { ComponentRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { View } from 'react-native';
 
 export function useScrollIntoView(isActive: boolean) {
@@ -11,9 +11,38 @@ export function useScrollIntoView(isActive: boolean) {
     }
 
     const element = ref.current as unknown as HTMLElement | null;
-    const frame = requestAnimationFrame(() => element?.scrollIntoView?.({ block: 'center' }));
+    const frame = requestAnimationFrame(() => centerInScroller(element));
     return () => cancelAnimationFrame(frame);
   }, [isActive]);
 
   return ref;
+}
+
+function centerInScroller(element: HTMLElement | null): void {
+  const scroller = findScroller(element);
+
+  if (element === null || scroller === null) {
+    return;
+  }
+
+  const row = element.getBoundingClientRect();
+  const area = scroller.getBoundingClientRect();
+  const offset = row.top - area.top - (area.height - row.height) / 2;
+  scroller.scrollTo({ top: scroller.scrollTop + offset });
+}
+
+function findScroller(element: HTMLElement | null): HTMLElement | null {
+  let parent = element?.parentElement ?? null;
+
+  while (parent !== null) {
+    const { overflowY } = globalThis.getComputedStyle(parent);
+
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      return parent;
+    }
+
+    parent = parent.parentElement;
+  }
+
+  return null;
 }
