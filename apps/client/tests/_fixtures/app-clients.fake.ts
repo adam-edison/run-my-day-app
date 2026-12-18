@@ -43,6 +43,8 @@ import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
+import { ThemeChoiceFake } from '../_fakes/theme/theme-choice.fake';
+import type { ThemeChoiceInterface } from '../../src/theme/theme.domain';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
   AppUpdateInterface,
@@ -71,6 +73,7 @@ interface AppClientFakes {
   contractVersionCheck?: ContractVersionCheckInterface;
   appUpdate?: AppUpdateInterface;
   passwordStrength?: PasswordStrengthInterface;
+  themeChoice?: ThemeChoiceInterface;
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -133,8 +136,9 @@ function createDeviceClientsFake({
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
+  themeChoice = new ThemeChoiceFake(),
 }: AppClientFakes) {
-  return { deviceTimeZone, clock, screenWakeLock, ids };
+  return { deviceTimeZone, clock, screenWakeLock, ids, themeChoice };
 }
 
 function createAuthenticationClientsFake({

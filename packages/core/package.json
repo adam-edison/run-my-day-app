@@ -36,7 +36,8 @@
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",
-    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts"
+    "./task-view-builder": "./src/task-view-builder/task-view-builder.ts",
+    "./theme": "./src/theme/theme.ts"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

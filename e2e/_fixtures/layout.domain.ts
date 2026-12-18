@@ -216,3 +216,11 @@ export interface PartsLayout {
   arePartsInsideFrame: boolean;
   isEachPartOnOneLine: boolean;
 }
+
+export interface ThemeChoiceLayout {
+  isGroupOnScreen: boolean;
+  areOptionsInsideGroup: boolean;
+  areOptionsApart: boolean;
+  isEachOptionOnOneLine: boolean;
+  isPageInsideScreenWidth: boolean;
+}
