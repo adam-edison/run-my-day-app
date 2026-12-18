@@ -14,6 +14,7 @@ import type {
 import { ServerRequestError } from '../server-connection.error';
 
 const UNAUTHORIZED_STATUS = 401;
+const UPLOAD_TIMEOUT_MILLISECONDS = 120_000;
 
 export class ServerConnectionClient implements ServerConnectionInterface {
   readonly serverOrigin: string;
@@ -91,7 +92,9 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   }
 
   private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
-    const deadline = AbortSignal.timeout(this.requestTimeoutMilliseconds);
+    const isUpload = init?.body instanceof FormData;
+    const timeout = isUpload ? UPLOAD_TIMEOUT_MILLISECONDS : this.requestTimeoutMilliseconds;
+    const deadline = AbortSignal.timeout(timeout);
 
     if (init?.signal) {
       return AbortSignal.any([init.signal, deadline]);

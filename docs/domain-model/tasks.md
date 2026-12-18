@@ -235,6 +235,19 @@ filter on "Garden" -> matches "Water plants"
 
 A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of Markdown entries, each of which can have links, embedded images, and collapsible sections, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task. Deleting a task records a deletion event for each of its comments.
 
+An image in notes or a comment belongs to its task. An image is a JPEG or PNG file of at most 20 MB. Only the task's owner can see its images. A Done or Canceled task shows its images, and no image can be added to it. Removing an image from the text keeps the image until its task is deleted, so undo, redo, and an old comment text in the activity log still show it. Deleting a task deletes its images.
+
+```text
+"Fix the bike light" has the image "bike-light" in its notes.
+
+you remove the image line from the notes   -> the notes no longer show it; the image is kept
+you undo                                   -> the notes show "bike-light" again
+you set the status to Done                 -> "bike-light" still shows; no image can be added
+you delete the task                        -> "bike-light" is deleted
+another user opens the image's address     -> not found
+you add a 25 MB photo                      -> refused, larger than 20 MB
+```
+
 A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
 Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you move its due date yourself.

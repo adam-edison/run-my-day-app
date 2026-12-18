@@ -30,6 +30,27 @@ services:
       interval: 2s
       retries: 15
 
+  image-storage:
+    image: dxflrs/garage:v2.6.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET is not set. Run npm run db:start, which reads the settings from Doppler.}
+      GARAGE_DEFAULT_ACCESS_KEY: ${IMAGE_STORAGE_ACCESS_KEY_ID:?IMAGE_STORAGE_ACCESS_KEY_ID is not set. Run npm run db:start, which reads the settings from Doppler.}
+      GARAGE_DEFAULT_SECRET_KEY: ${IMAGE_STORAGE_SECRET_ACCESS_KEY:?IMAGE_STORAGE_SECRET_ACCESS_KEY is not set. Run npm run db:start, which reads the settings from Doppler.}
+      GARAGE_DEFAULT_BUCKET: ${IMAGE_STORAGE_BUCKET:?IMAGE_STORAGE_BUCKET is not set. Run npm run db:start, which reads the settings from Doppler.}
+    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    ports:
+      - '127.0.0.1:${IMAGE_STORAGE_PORT:?IMAGE_STORAGE_PORT is not set. Run npm run db:start, which reads the settings from Doppler.}:3900'
+    volumes:
+      - images:/var/lib/garage
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', '/garage', 'status']
+      interval: 2s
+      retries: 15
+
 volumes:
   data:
     name: ${COMPOSE_PROJECT_NAME}-data
+  images:
+    name: ${COMPOSE_PROJECT_NAME}-images

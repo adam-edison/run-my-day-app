@@ -4,6 +4,7 @@ import { expect, test as base } from '@playwright/test';
 
 import { migrateTestDatabase } from '../../apps/server/tests/_fixtures/database/prepare-test-database';
 import { startTestPostgres } from '../../apps/server/tests/_fixtures/database/test-postgres';
+import { startTestImageStorage } from '../../apps/server/tests/_fixtures/image-storage/test-image-storage';
 import {
   checkServerHealth,
   createServerEnv,
@@ -39,10 +40,26 @@ export const test = base.extend<WebBuildFixtures, ServerFixtures>({
     { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
   ],
 
-  baseURL: async ({ testPostgres, webDirectory }, use) => {
+  testImageStorage: [
+    async ({ browser: _browser }, use) => {
+      const testImageStorage = await startTestImageStorage();
+      try {
+        await use(testImageStorage);
+      } finally {
+        await testImageStorage.stop();
+      }
+    },
+    { scope: 'worker', timeout: POSTGRES_START_TIMEOUT_MILLISECONDS },
+  ],
+
+  baseURL: async ({ testPostgres, testImageStorage, webDirectory }, use) => {
     const serverAddress = await findFreeServerAddress();
     const { baseUrl } = serverAddress;
-    const serverEnv = createServerEnv(testPostgres.settings, serverAddress);
+    const serverEnv = createServerEnv(
+      testPostgres.settings,
+      testImageStorage.settings,
+      serverAddress
+    );
     const env = { ...serverEnv, WEB_DIRECTORY: webDirectory };
     const child = startServerChild(env, ['ignore', 'ignore', 'inherit']);
     const closed = once(child, 'close');

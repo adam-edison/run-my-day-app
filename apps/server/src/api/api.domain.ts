@@ -16,6 +16,7 @@ import type {
   TaskServiceInterface,
 } from '../task/task.domain';
 import type { TaskCommentServiceInterface } from '../task-comment/task-comment.domain';
+import type { TaskImageServiceInterface } from '../task-image/task-image.domain';
 import type { TaskViewServiceInterface } from '../task-view/task-view.domain';
 
 interface ApiServices {
@@ -27,6 +28,7 @@ interface ApiServices {
   taskProgressService: TaskProgressServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   taskCommentService: TaskCommentServiceInterface;
+  taskImageService: TaskImageServiceInterface;
   routineService: RoutineServiceInterface;
   taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;
@@ -42,6 +44,7 @@ export interface ApiRouterInput {
   healthController: { route: Router<typeof contract.health, ApiContext> };
   taskController: { routes: Router<typeof contract.tasks, ApiContext> };
   taskCommentController: { routes: Router<typeof contract.taskComments, ApiContext> };
+  taskImageController: { routes: Router<typeof contract.taskImages, ApiContext> };
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };

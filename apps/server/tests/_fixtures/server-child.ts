@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 
 import type { DatabaseTestSettings } from './database/database.domain';
+import type { ImageStorageTestSettings } from './image-storage/image-storage.domain';
 import type { ServerAddress } from './server-process.domain';
 
 const SERVER_FOLDER = resolve(import.meta.dirname, '../..');
@@ -17,11 +18,13 @@ export function startServerChild(env: NodeJS.ProcessEnv, stdio: StdioOptions): C
 
 export function createServerEnv(
   databaseSettings: DatabaseTestSettings,
+  imageStorageSettings: ImageStorageTestSettings,
   { port, baseUrl }: ServerAddress
 ): NodeJS.ProcessEnv {
   return {
     PATH: process.env.PATH,
     ...databaseSettings,
+    ...imageStorageSettings,
     DATABASE_PORT: String(databaseSettings.DATABASE_PORT),
     PORT: String(port),
     BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',

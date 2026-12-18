@@ -4,6 +4,7 @@ import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
+import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -34,6 +35,9 @@ import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
+import { ImagePickerFake } from '../_fakes/task-image/image-picker.fake';
+import { TaskImageApiFake } from '../_fakes/task-image/task-image-api.fake';
+import type { ImagePickerInterface } from '../../src/task-image/task-image.domain';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
 import { ContractVersionCheckClient } from '../../src/app-update/api/contract-version-check.client';
 import type {
@@ -46,6 +50,8 @@ interface AppClientFakes {
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   taskCommentApi?: TaskCommentApiInterface;
+  taskImageApi?: TaskImageApiInterface;
+  imagePicker?: ImagePickerInterface;
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
@@ -78,8 +84,16 @@ function createAppUpdateClientsFake({
 function createDataClientsFake(fakes: AppClientFakes) {
   const itemClients = createItemClientsFake(fakes);
   const settingClients = createSettingClientsFake(fakes);
+  const imageClients = createImageClientsFake(fakes);
   const copiedSteps = new CopiedStepsClient();
-  return { ...itemClients, ...settingClients, copiedSteps };
+  return { ...itemClients, ...settingClients, ...imageClients, copiedSteps };
+}
+
+function createImageClientsFake({
+  taskImageApi = new TaskImageApiFake(),
+  imagePicker = new ImagePickerFake(),
+}: AppClientFakes) {
+  return { taskImageApi, imagePicker };
 }
 
 function createItemClientsFake({

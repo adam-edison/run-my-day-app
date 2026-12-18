@@ -12,7 +12,7 @@ import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
-import type { TaskRepositoryInterface } from '../task/task.domain';
+import type { OpenTaskLockServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
 
 export interface NewTaskComment extends Omit<AddTaskCommentRequest, 'editEventId'> {
   userId: string;
@@ -53,6 +53,7 @@ export interface TaskCommentRepositoryInput {
 export interface TaskCommentServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
+  openTaskLockService: OpenTaskLockServiceInterface;
   taskCommentRepository: TaskCommentRepositoryInterface;
   itemEditLogService: ItemEditLogServiceInterface;
   clockClient: ClockClientInterface;

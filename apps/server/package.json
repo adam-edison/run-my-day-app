@@ -16,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1193.0",
     "@better-auth/drizzle-adapter": "^1.7.30",
     "@orpc/openapi": "^1.17.3",
     "@orpc/server": "^1.17.3",
@@ -40,6 +41,7 @@
     "@types/proxy-addr": "^2.0.3",
     "@types/supertest": "^7.2.1",
     "drizzle-kit": "^0.31.11",
-    "supertest": "^7.3.2"
+    "supertest": "^7.3.2",
+    "testcontainers": "^12.2.3"
   }
 }

@@ -105,6 +105,15 @@ export interface TaskServiceInput {
   taskEditRefusalService: TaskEditRefusalServiceInterface;
 }
 
+export interface OpenTaskLockServiceInterface {
+  lockOpenTask(taskId: string): Promise<void>;
+}
+
+export interface OpenTaskLockServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+}
+
 export interface TaskEditRefusalServiceInterface {
   refuseEdit(before: Task, edit: TaskEdit): Promise<void>;
 }
