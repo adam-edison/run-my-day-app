@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { hasNoOverlaps, isBoxWithin, isInsideScreen, isPageInsideScreenWidth } from './boxes';
-import type { ArchiveDialogLayout, RoutineEditorErrorLayout } from './routine-archive.domain';
+import type { ConfirmationDialogLayout, RoutineEditorErrorLayout } from './routine-archive.domain';
 
 export function readVisibleName(page: Page): Locator {
   return page.getByLabel('Name', { exact: true }).filter({ visible: true });
@@ -16,14 +16,15 @@ export async function archiveOpenRoutine(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
 }
 
-export async function readArchiveDialogLayout(
+export async function readConfirmationDialogLayout(
   page: Page,
-  title: string
-): Promise<ArchiveDialogLayout> {
+  title: string,
+  confirmLabel: string
+): Promise<ConfirmationDialogLayout> {
   const dialog = page.getByRole('dialog', { name: title });
   const parts = [
     dialog.getByText(title, { exact: true }),
-    dialog.getByRole('button', { name: 'Archive', exact: true }),
+    dialog.getByRole('button', { name: confirmLabel, exact: true }),
     dialog.getByRole('button', { name: 'Cancel', exact: true }),
   ];
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
