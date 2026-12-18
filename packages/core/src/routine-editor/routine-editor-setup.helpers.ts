@@ -24,8 +24,10 @@ import {
   toResaveAfterMissingTask,
   toRemovalChange,
   toRestoredChange,
+  toSettledUnconfirmedTask,
   toTaskAddProblemContents,
   toToggledSelection,
+  toUnconfirmedTaskContents,
 } from './routine-editor-changes.helpers';
 import {
   hasRedo,
@@ -102,6 +104,8 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
         resaves.forEach(resave => enqueue.raise(resave));
       }),
       recordTaskAddProblem: assign(toTaskAddProblemContents),
+      recordUnconfirmedTask: assign(toUnconfirmedTaskContents),
+      settleUnconfirmedTask: assign(toSettledUnconfirmedTask),
       recordInvalidTaskTitle: assign(toInvalidTaskTitleContents),
       markTaskPending: assign({ isTaskPending: true }),
       clearTaskAddProblem: assign({ taskTitleError: null, taskAddProblem: null }),

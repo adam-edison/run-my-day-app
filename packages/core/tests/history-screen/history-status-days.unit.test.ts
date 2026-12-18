@@ -75,6 +75,7 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Errands',
         kind: 'task',
+        routineName: null,
         change: 'Status changed',
         details: {
           title: 'Errands',
@@ -94,6 +95,7 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Buy stamps',
         kind: 'step',
+        routineName: null,
         change: 'Status changed',
         details: {
           title: 'Buy stamps',

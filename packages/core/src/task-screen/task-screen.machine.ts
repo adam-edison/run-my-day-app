@@ -17,9 +17,11 @@ import {
 import {
   createTaskSaveRequest,
   isNewTaskInvalid,
+  mergeTask,
   noNewTaskErrors,
   readNewTaskErrors,
   toCreateTaskRequest,
+  toRetryRequest,
 } from '../task/task-save.helpers';
 
 export function createTaskScreenMachine(
@@ -112,9 +114,7 @@ function toDraftErrorContents({ event }: TaskScreenPieceInput) {
 function toRequestContents({ context, event }: TaskScreenPieceInput) {
   assertEvent(event, 'submitted');
   const request = toCreateTaskRequest(event.draft, event.operationId);
-  const { unconfirmedRequest } = context;
-  const isRetry = unconfirmedRequest?.title === request.title;
-  return { request: isRetry ? unconfirmedRequest : request, saveRejection: null };
+  return { request: toRetryRequest(context.unconfirmedRequest, request), saveRejection: null };
 }
 
 function toSavedContents({ context, event }: TaskScreenPieceInput) {
@@ -162,14 +162,4 @@ async function attemptTaskLoad(
 
 function toLoadedEvent(tasks: Task[], dayAndTimeHistory: DayAndTimeVersion[]): TaskScreenEvent {
   return { type: 'loaded', tasks, dayAndTimeHistory };
-}
-
-function mergeTask(tasks: Task[], savedTask: Task): Task[] {
-  const alreadySaved = tasks.some(task => task.id === savedTask.id);
-
-  if (alreadySaved) {
-    return tasks.map(task => (task.id === savedTask.id ? savedTask : task));
-  }
-
-  return [...tasks, savedTask];
 }
