@@ -9,7 +9,7 @@ import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
 import { TaskRepository } from './task/task.repository';
-import { EditEventIdClient } from './activity-log/edit-event-id.client';
+import { DerivedIdClient } from './activity-log/derived-id.client';
 import { ItemEditLogService } from './activity-log/item-edit-log.service';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskEditLogService } from './activity-log/task-edit-log.service';
@@ -36,7 +36,7 @@ export function addRequestServices(container: AppContainer): void {
     stepEditLogService: asClass(StepEditLogService).scoped(),
     taskEditLogService: asClass(TaskEditLogService).scoped(),
     itemEditLogService: asClass(ItemEditLogService).scoped(),
-    editEventIdClient: asClass(EditEventIdClient).singleton(),
+    derivedIdClient: asClass(DerivedIdClient).singleton(),
     taskRepository: asClass(TaskRepository).scoped(),
     taskImageService: asClass(TaskImageService).scoped(),
     taskImageRepository: asClass(TaskImageRepository).scoped(),

@@ -41,6 +41,7 @@ describe('routine archives and restores in History', () => {
         time: '15:05',
         title: 'Cleaning routine',
         kind: 'routine',
+        routineName: null,
         change: 'Restored',
         details: {
           title: 'Cleaning routine',
@@ -60,6 +61,7 @@ describe('routine archives and restores in History', () => {
         time: '15:00',
         title: 'Cleaning routine',
         kind: 'routine',
+        routineName: null,
         change: 'Archived',
         details: {
           title: 'Cleaning routine',

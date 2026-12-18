@@ -10,12 +10,14 @@ import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 const TICK_MILLISECONDS = 250;
 
 export function useRoutineRun(id: string) {
-  const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { routineApi, taskApi, dayAndTimeApi, runLogApi, deviceTimeZone, clock, ids } =
+    useAppClients();
   const [machine] = useState(() =>
-    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi }, clock)
+    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi }, clock)
   );
+  const [runId] = useState(() => ids.createId());
   const [snapshot, send] = useMachine(machine, {
-    input: { routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
+    input: { runId, routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);

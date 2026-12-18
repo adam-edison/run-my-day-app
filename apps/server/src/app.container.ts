@@ -4,7 +4,7 @@ import { ActivityLogController } from './activity-log/activity-log.controller';
 import type {
   ActivityLogRepositoryInterface,
   ActivityLogServiceInterface,
-  EditEventIdClientInterface,
+  DerivedIdClientInterface,
   ItemEditLogServiceInterface,
   StepEditLogServiceInterface,
   TaskEditLogServiceInterface,
@@ -124,7 +124,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   stepEditLogService: StepEditLogServiceInterface;
   taskEditLogService: TaskEditLogServiceInterface;
   itemEditLogService: ItemEditLogServiceInterface;
-  editEventIdClient: EditEventIdClientInterface;
+  derivedIdClient: DerivedIdClientInterface;
   taskRepository: TaskRepositoryInterface;
   taskImageController: TaskImageController;
   taskImageService: TaskImageServiceInterface;

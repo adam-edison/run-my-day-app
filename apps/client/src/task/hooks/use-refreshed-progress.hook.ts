@@ -2,7 +2,7 @@ import type { Task } from '@run-my-day/core/task';
 import { useEffect } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { RefreshedTaskRead } from '../task.domain';
+import type { RefreshedTaskRead } from '../task-refresh.domain';
 
 export function useRefreshedProgress(
   id: string,

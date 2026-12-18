@@ -1,15 +1,15 @@
 import { createHash } from 'node:crypto';
 
-import type { EditEventIdClientInterface } from './activity-log.domain';
+import type { DerivedIdClientInterface } from './activity-log.domain';
 
 const UUID_VERSION_5 = 0x50;
 const UUID_VARIANT_RFC_4122 = 0x80;
 
-export class EditEventIdClient implements EditEventIdClientInterface {
-  toItemEventId(editEventId: string, itemId: string): string {
-    const namespaceHex = editEventId.replaceAll('-', '');
+export class DerivedIdClient implements DerivedIdClientInterface {
+  toDerivedId(namespaceId: string, name: string): string {
+    const namespaceHex = namespaceId.replaceAll('-', '');
     const namespace = Buffer.from(namespaceHex, 'hex');
-    const hash = createHash('sha1').update(namespace).update(itemId, 'utf8').digest();
+    const hash = createHash('sha1').update(namespace).update(name, 'utf8').digest();
     const bytes = hash.subarray(0, 16);
     bytes[6] = ((bytes[6] ?? 0) & 0x0f) | UUID_VERSION_5;
     bytes[8] = ((bytes[8] ?? 0) & 0x3f) | UUID_VARIANT_RFC_4122;

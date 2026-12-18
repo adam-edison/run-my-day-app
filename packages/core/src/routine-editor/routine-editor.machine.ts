@@ -84,6 +84,7 @@ export function createRoutineEditorMachine(
       unconfirmedChange: null,
       taskTitleError: null,
       taskAddProblem: null,
+      unconfirmedTaskRequest: null,
       selectedKeys: [],
       undoEntries: [],
       redoEntries: [],
@@ -133,7 +134,10 @@ export function createRoutineEditorMachine(
               idle: {
                 on: {
                   taskTitleChanged: { actions: 'clearTaskAddProblem' },
-                  taskChosen: { guard: not('isArchived'), actions: addedEntry },
+                  taskChosen: {
+                    guard: not('isArchived'),
+                    actions: ['settleUnconfirmedTask', ...addedEntry],
+                  },
                   routineChosen: { guard: not('isArchived'), actions: addedEntry },
                   newTaskRequested: [
                     { guard: 'isArchived' },
@@ -147,7 +151,7 @@ export function createRoutineEditorMachine(
                 on: {
                   taskCreated: { target: 'idle', actions: ['recordCreatedTask', ...addedEntry] },
                   taskCreateRefused: { target: 'idle', actions: 'recordTaskAddProblem' },
-                  taskCreateUnconfirmed: { target: 'idle', actions: 'recordTaskAddProblem' },
+                  taskCreateUnconfirmed: { target: 'idle', actions: 'recordUnconfirmedTask' },
                 },
               },
             },
