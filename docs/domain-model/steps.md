@@ -33,7 +33,7 @@ copy Floor and Dishes, paste after Counters
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
 
-Each step has a "wait for done" setting. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
+Each step has a "wait for done" setting, off for a new step. With it off, the next step starts when the step's time runs out. With it on, the step counts into overtime until you confirm it is done. Confirming sets the step's real end time. The last step of a task follows its own setting too. When the last step has wait for done off, the task completes when that step's time runs out.
 
 ```text
 Pack gym bag, estimate 5 min, wait for done
