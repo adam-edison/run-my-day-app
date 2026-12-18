@@ -92,10 +92,10 @@ Weight, one day, latest, at most 175 lb
 
 Each metric on a step has one recording mode:
 
-| Mode      | When the step is done                                       |
-| --------- | ----------------------------------------------------------- |
-| Automatic | records a fixed value with no question, such as 10 push-ups |
-| Prompt    | asks for the value; the next step starts after you answer   |
+| Mode   | When the step is done                                       |
+| ------ | ----------------------------------------------------------- |
+| Fixed  | records a fixed value with no question, such as 10 push-ups |
+| Prompt | asks for the value; the next step starts after you answer   |
 
 ```text
 Step "Push-ups", metric "push-ups", mode Prompt
@@ -114,7 +114,7 @@ Push-ups, nagging on, every 30 s
 07:02:40  you answer 12 -> records 12, nagging stops, next step starts
 ```
 
-Steps record metrics. Loops do not. A step records its metrics every time it ends. Looping repeats the step, and each repetition ends the step, so each repetition records. With an Automatic metric, every repetition records the same fixed value. With a Prompt metric, each repetition can record a different value.
+Steps record metrics. Loops do not. A step records its metrics every time it ends. Looping repeats the step, and each repetition ends the step, so each repetition records. With a Fixed metric, every repetition records the same fixed value. With a Prompt metric, each repetition can record a different value.
 
 ```text
 Step "10 push-ups", x 3 loops, metric "push-ups", mode Prompt

@@ -52,12 +52,6 @@ An appointments calendar is a connected calendar with events that are appointmen
 
 Example: The calendar with the Dentist event is an appointments calendar.
 
-### Automatic
-
-Automatic is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
-
-Example: The step "10 push-ups" with an Automatic metric records 10 push-ups each time the step ends.
-
 ### Automatic metric
 
 An automatic metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
@@ -207,6 +201,12 @@ Example: "Meditate" is due tomorrow, and you complete it in an evening session t
 A filter is the set of conditions in a task view that selects tasks.
 
 Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows every task tagged "writing" and also "Prep slides".
+
+### Fixed
+
+Fixed is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
+
+Example: The step "10 push-ups" with a Fixed metric records 10 push-ups each time the step ends.
 
 ### Free entry
 
@@ -468,7 +468,7 @@ Example: You quick capture "Call the dentist" during the Housework block, and it
 
 ### Recording mode
 
-A recording mode is the setting that sets how a metric on a step is recorded: Automatic or Prompt.
+A recording mode is the setting that sets how a metric on a step is recorded: Fixed or Prompt.
 
 Example: The step "10 push-ups" has the metric "push-ups" with recording mode Prompt.
 
