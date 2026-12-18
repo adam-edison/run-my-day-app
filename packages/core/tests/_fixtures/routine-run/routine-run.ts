@@ -44,7 +44,7 @@ export function completeAt(task: Task, now: string): Task {
 export function startRun(tasks: Task[], markStepDoneRequest: MarkStepDone) {
   const routine = toRoutine('Morning routine', tasks);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
-  return startRunOf(routine, toApis(getRoutine, markStepDoneRequest));
+  return startRunOf(routine, getRoutine, markStepDoneRequest);
 }
 
 export function startRunWithSettings(tasks: Task[], versions: DayAndTimeVersion[]) {
@@ -52,13 +52,13 @@ export function startRunWithSettings(tasks: Task[], versions: DayAndTimeVersion[
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
   const apis = toApis(getRoutine, vi.fn());
   const listDayAndTimeHistory = vi.fn().mockResolvedValue(versions);
-  return startRunOf(routine, { ...apis, dayAndTimeApi: { listDayAndTimeHistory } });
+  return startRunWith(routine, { ...apis, dayAndTimeApi: { listDayAndTimeHistory } });
 }
 
 export function startMissingRun() {
   const routine = toRoutine('Morning routine', []);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
-  return startRunOf(routine, toApis(getRoutine, vi.fn()));
+  return startRunOf(routine, getRoutine, vi.fn());
 }
 
 export function toSentTimes(markStepDoneRequest: MarkStepDone): number[] {
@@ -68,6 +68,14 @@ export function toSentTimes(markStepDoneRequest: MarkStepDone): number[] {
 
 export function toMarkedDone(task: Task) {
   return vi.fn<MarkStepDone>().mockResolvedValue({ type: 'markedDone', task });
+}
+
+export function startRunOf(
+  routine: Routine,
+  getRoutine: RoutineRunApis['routineApi']['getRoutine'],
+  markStepDoneRequest: MarkStepDone
+) {
+  return startRunWith(routine, toApis(getRoutine, markStepDoneRequest));
 }
 
 function toApis(
@@ -81,7 +89,7 @@ function toApis(
   };
 }
 
-function startRunOf(routine: Routine, apis: RoutineRunApis) {
+function startRunWith(routine: Routine, apis: RoutineRunApis) {
   const machine = createRoutineRunMachine(apis, { now: () => new Date() });
   const input = { routineId: routine.id, deviceTimeZone: 'America/New_York' };
   const actor = createActor(machine, { input });

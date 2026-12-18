@@ -53,7 +53,8 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
   const label = toRowLabel(task.title, task.priority);
   const link = (
     <RowLink
-      href={{ pathname: '/tasks/[id]', params: { id: task.id } }}
+      pathname="/tasks/[id]"
+      id={task.id}
       label={label}
       isDisabled={isLinkDisabled}
       style={contentStyle}
