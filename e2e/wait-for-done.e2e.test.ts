@@ -89,7 +89,7 @@ test.describe('wait for done', () => {
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const overtime = page.getByRole('timer', { name: /over time$/ });
+    const overtime = page.getByRole('timer', { name: /overtime$/ });
     const timeLeft = page.getByRole('timer', { name: 'Time left' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await page.clock.install();
@@ -97,10 +97,17 @@ test.describe('wait for done', () => {
     const task = await addTask(page, {
       title: 'Get ready for the gym',
       steps: [
-        { title: 'Pack gym bag', estimateSeconds: 30, waitForDone: true },
+        { title: 'Pack gym bag', estimateSeconds: 30 },
         { title: 'Put on shoes', estimateSeconds: 30 },
       ],
     });
+    await page.goto(`/tasks/${task.id}`);
+    await page.getByRole('button', { name: 'Step settings of Pack gym bag' }).click();
+    await page.getByRole('switch', { name: 'Wait for done' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect
+      .poll(async () => (await readTask(page, task)).steps.map(step => step.waitForDone))
+      .toEqual([true, false]);
     await addRoutine(page, 'Gym routine', [task]);
     await startRoutine(page, 'Gym routine');
 
@@ -117,7 +124,7 @@ test.describe('wait for done', () => {
     await page.clock.fastForward('02:14');
 
     await expect(overtime).toHaveText('+2:15');
-    await expect(overtime).toHaveAccessibleName('2 minutes 15 seconds over time');
+    await expect(overtime).toHaveAccessibleName('2 minutes 15 seconds overtime');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
 
     await done.click();
@@ -142,7 +149,7 @@ test.describe('wait for done', () => {
   test('keeps a last step with wait for done in overtime until Done, then completes the run', async ({
     page,
   }) => {
-    const overtime = page.getByRole('timer', { name: /over time$/ });
+    const overtime = page.getByRole('timer', { name: /overtime$/ });
     await page.clock.install();
     await createAccount(page, 'wait-for-done-last@example.com');
     const task = await addTask(page, {
@@ -185,7 +192,7 @@ test.describe('wait for done', () => {
 
     await page.clock.fastForward('01:00:31');
 
-    await expect(page.getByRole('timer', { name: /over time$/ })).toHaveText(/^\+1:00:0\d$/);
+    await expect(page.getByRole('timer', { name: /overtime$/ })).toHaveText(/^\+1:00:0\d$/);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
     await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeInViewport({
       ratio: 1,

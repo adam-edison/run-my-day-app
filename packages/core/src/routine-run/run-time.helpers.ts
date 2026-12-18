@@ -39,7 +39,7 @@ export function toOvertimeLabel(overMilliseconds: number): string {
     toUnitText(seconds, 'second'),
   ].filter(part => part !== '');
   const amount = parts.length === 0 ? '0 seconds' : parts.join(' ');
-  return `${amount} over time`;
+  return `${amount} overtime`;
 }
 
 function toOvertimeSeconds(overMilliseconds: number): number {

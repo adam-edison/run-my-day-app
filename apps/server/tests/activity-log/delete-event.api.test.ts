@@ -50,6 +50,7 @@ describe('task delete event API', () => {
               title: 'Renew passport',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
             },
           ],
           new: null,

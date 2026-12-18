@@ -101,17 +101,17 @@ describe('a step with wait for done', () => {
 });
 
 describe('the overtime text', () => {
-  it('shows +2:15 at 2 min 15.9 s over, and reads it as 2 minutes 15 seconds over time', () => {
+  it('shows +2:15 at 2 min 15.9 s over, and reads it as 2 minutes 15 seconds overtime', () => {
     const over = 2 * MINUTE + 15 * SECOND + 900;
 
     expect(toOvertimeText(over)).toBe('+2:15');
-    expect(toOvertimeLabel(over)).toBe('2 minutes 15 seconds over time');
+    expect(toOvertimeLabel(over)).toBe('2 minutes 15 seconds overtime');
   });
 
   it('shows +0:00 at the moment overtime starts, and +1:00:01 after an hour', () => {
     expect(toOvertimeText(0)).toBe('+0:00');
-    expect(toOvertimeLabel(0)).toBe('0 seconds over time');
+    expect(toOvertimeLabel(0)).toBe('0 seconds overtime');
     expect(toOvertimeText(60 * MINUTE + SECOND)).toBe('+1:00:01');
-    expect(toOvertimeLabel(60 * MINUTE + SECOND)).toBe('1 hour 1 second over time');
+    expect(toOvertimeLabel(60 * MINUTE + SECOND)).toBe('1 hour 1 second overtime');
   });
 });

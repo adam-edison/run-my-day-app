@@ -79,17 +79,17 @@ describe('step loop count migration', () => {
           eventType: 'added',
           changes: {
             title: { old: null, new: 'Core' },
-            steps: { old: null, new: [{ ...plank, loopCount: 1 }] },
+            steps: { old: null, new: [{ ...plank, loopCount: 1, waitForDone: false }] },
           },
         },
         {
           eventType: 'edited',
           changes: {
             steps: {
-              old: [{ ...plank, loopCount: 1 }],
+              old: [{ ...plank, loopCount: 1, waitForDone: false }],
               new: [
-                { ...plank, loopCount: 1 },
-                { ...squat, loopCount: 1 },
+                { ...plank, loopCount: 1, waitForDone: false },
+                { ...squat, loopCount: 1, waitForDone: false },
               ],
             },
           },

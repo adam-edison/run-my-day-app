@@ -36,5 +36,5 @@ export interface RunScreenLayout {
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null }[];
+  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

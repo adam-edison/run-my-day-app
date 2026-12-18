@@ -49,6 +49,7 @@ describe('task delete events in the activity log', () => {
               title: 'Pay rent',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
             },
           ],
           new: null,

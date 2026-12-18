@@ -3,7 +3,6 @@ import {
   type ActivityEvent,
   editEventWindowMilliseconds,
   type EditEventAction,
-  type FieldChange,
   type PresentStepState,
   type StepChange,
   type StepChangeEvent,
@@ -11,6 +10,7 @@ import {
   type StepEventFields,
   type StepState,
 } from './activity-log.domain';
+import { toFieldChange } from './field-change.helpers';
 
 export function toStepChanges(before: Task, after: Task): StepChange[] {
   const stepIds = [...after.steps, ...before.steps].map(step => step.id);
@@ -136,12 +136,6 @@ function toFieldChanges(before: PresentStepState, after: PresentStepState) {
     ...toFieldChange('loopCount', before.loopCount, after.loopCount),
     ...toFieldChange('waitForDone', before.waitForDone, after.waitForDone),
   };
-}
-
-function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
-  return old === value
-    ? {}
-    : ({ [field]: { old, new: value } } as Record<Field, FieldChange<Value>>);
 }
 
 function toStepState(task: Task, stepId: string): StepState {

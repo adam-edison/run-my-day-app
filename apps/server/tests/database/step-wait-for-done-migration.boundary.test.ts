@@ -11,7 +11,7 @@ import { TestTaskRepository } from '../_repositories/test-task.repository';
 import { TestUserRepository } from '../_repositories/test-user.repository';
 
 describe('step wait for done migration', () => {
-  it('turns wait for done off for each saved step and in the step events of History', async () => {
+  it('turns wait for done off for each saved step and in the step and task events of History', async () => {
     const settings = await createEmptyTestDatabase();
     await migrateBefore(settings, '0025_step_wait_for_done');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
@@ -31,6 +31,8 @@ describe('step wait for done migration', () => {
       estimateSeconds: { old: 300, new: null },
       loopCount: { old: 1, new: null },
     };
+    const taskStep = { id: stepId, title: 'Pack gym bag', estimateSeconds: 300, loopCount: 1 };
+    const taskAdded = { title: { old: null, new: 'Gym' }, steps: { old: null, new: [taskStep] } };
 
     try {
       const userId = await users.createUser({ name: 'Test user', email: 'old@example.com' });
@@ -57,10 +59,18 @@ describe('step wait for done migration', () => {
         eventType: 'edited',
         changes: { loopCount: { old: 1, new: 3 } },
       });
+      await migratedTasks.insertEvent({
+        userId,
+        itemType: 'task',
+        itemId: taskId,
+        eventType: 'added',
+        changes: taskAdded,
+      });
       await migrateTestDatabase(settings);
 
       const saved = await tasks.findTasks(userId);
       const stepChanges = await migratedTasks.findEventChanges(stepId);
+      const taskChanges = await migratedTasks.findEventChanges(taskId);
 
       expect(saved.flatMap(({ steps }) => steps.map(({ waitForDone }) => waitForDone))).toEqual([
         false,
@@ -69,6 +79,15 @@ describe('step wait for done migration', () => {
         { eventType: 'added', changes: { ...added, waitForDone: { old: null, new: false } } },
         { eventType: 'deleted', changes: { ...deleted, waitForDone: { old: false, new: null } } },
         { eventType: 'edited', changes: { loopCount: { old: 1, new: 3 } } },
+      ]);
+      expect(taskChanges).toEqual([
+        {
+          eventType: 'added',
+          changes: {
+            ...taskAdded,
+            steps: { old: null, new: [{ ...taskStep, waitForDone: false }] },
+          },
+        },
       ]);
     } finally {
       await databaseClient.close();

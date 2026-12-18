@@ -9,18 +9,16 @@ import {
 describe('task estimate', () => {
   it('is the sum of the estimates of the steps of Clean kitchen', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, waitForDone: false },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1, waitForDone: false },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
     ];
 
     expect(toTaskEstimateSeconds(steps)).toBe(1500);
   });
 
   it('is the estimate of the only step of a new task', () => {
-    const steps = [
-      { title: 'Call the dentist', estimateSeconds: 300, loopCount: 1, waitForDone: false },
-    ];
+    const steps = [{ title: 'Call the dentist', estimateSeconds: 300, loopCount: 1 }];
 
     expect(toTaskEstimateSeconds(steps)).toBe(300);
   });
@@ -29,9 +27,9 @@ describe('task estimate', () => {
 describe('estimate text', () => {
   it('shows the estimate of Clean kitchen in minutes', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, waitForDone: false },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1, waitForDone: false },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
     ];
 
     expect(toTaskEstimateText(steps)).toBe('25 min');
