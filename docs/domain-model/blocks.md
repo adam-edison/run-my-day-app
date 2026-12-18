@@ -174,6 +174,15 @@ run:  E1  P1  E2  E3   (Paperwork is passed over the second time)
 
 You can start a block by hand, with a length, without a calendar event. An on-demand run of a routine, task, or session is also a block, with its estimate as its length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.
 
+Only one run goes at a time, whether it is a block from the calendar or a block, routine, task, session, or step started by hand. Starting a run by hand while another run goes pauses that whole run, with the same kind of pause as your own. Its current step keeps its elapsed time, and the time it stays paused counts as a pause. Both runs are listed, and only one of them runs.
+
+```text
+07:00  Morning routine runs; Shower current, estimate 10 min
+07:04  you start the step "Buy stamps" by hand
+       -> Morning routine is paused; Shower keeps 4 min elapsed
+       -> Buy stamps is current; both runs are listed
+```
+
 A block started by hand may overlap an event on either calendar. The calendar problem rules apply to it, the same as to a block event.
 
 ```text

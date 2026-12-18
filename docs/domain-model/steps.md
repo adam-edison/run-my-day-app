@@ -253,6 +253,15 @@ You can start a step by hand, outside a run. It runs on demand, as a block with 
 14:41  you confirm done -> the step is Done with 35 min real time
 ```
 
+Starting a step by hand while another run goes pauses that whole run, as blocks.md describes. Its current step keeps its elapsed time, and the paused time does not count toward that step's real time.
+
+```text
+07:00  Morning routine runs; Shower current, estimate 10 min
+07:04  you start the step "Buy stamps" by hand
+       -> Morning routine is paused; Shower keeps 4 min elapsed, 6 min left
+       -> Buy stamps is current
+```
+
 "Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. It runs on demand, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.
 
 ```text
