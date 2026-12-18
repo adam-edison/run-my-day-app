@@ -24,6 +24,7 @@ Chosen option: "Google push notifications, with a regular backup check", because
 - Good, because each check reads the whole read window, and Google expands repeating events into single events, so the server keeps no repeat rules of its own.
 - Bad, because each check reads every event in the read window, not only the changes since the last check.
 - Good, because the server also checks a user's calendars when the app is opened.
+- Good, because push notifications and the backup check read only for users with a live session, so signing out everywhere stops every read.
 - Good, because the interval of the backup check is a server setting, so an operator can shorten it.
 - Bad, because Google has no automatic renewal, so the server renews each watch before it expires.
 - Bad, because the push address must use HTTPS, so a self-hosted server needs a public HTTPS address (DR-0025).
