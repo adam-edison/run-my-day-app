@@ -80,7 +80,7 @@ test.describe('task notes', () => {
     await manual.close();
     await expect(field).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Edit notes' }).click();
+    await notes.click({ position: { x: 4, y: 4 } });
     await expect(field).toBeFocused();
     await field.press('ControlOrMeta+End');
     await field.pressSequentially(`\n\n${script}`);
@@ -103,7 +103,7 @@ test.describe('task notes', () => {
     ).toBeVisible();
   });
 
-  test('keeps the notes of a Done task formatted without the Edit notes button, and records them when the task is deleted', async ({
+  test('keeps the notes of a Done task formatted without the Edit notes button, and keeps them when the task is archived', async ({
     page,
   }) => {
     const account = {
@@ -134,17 +134,19 @@ test.describe('task notes', () => {
     await notes.click();
     await expect(field).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Delete task' }).click();
-    await page.getByRole('button', { name: 'Delete', exact: true }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
     const log = await page.request.get('/api/activity-log', { headers: csrf });
     const events = await log.json();
+    const tasks = await page.request.get('/api/tasks', { headers: csrf });
 
     expect(events.at(-1)).toMatchObject({
-      eventType: 'deleted',
-      changes: { notes: { old: '- Washer', new: null } },
+      eventType: 'statusChanged',
+      changes: { status: { old: 'done', new: 'archived' } },
     });
+    expect((await tasks.json()).map((task: { notes: string }) => task.notes)).toEqual(['- Washer']);
   });
 
   test('keeps notes typed after the session expired, and saves them after signing in again', async ({

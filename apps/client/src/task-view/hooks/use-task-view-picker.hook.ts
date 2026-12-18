@@ -1,7 +1,11 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import { toUnarchivedTasks } from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/task-view-builder';
 import {
+  builtInTaskViews,
   createTaskViewPickerMachine,
   isCreatingTaskView,
   isNewViewEdited,
@@ -9,6 +13,8 @@ import {
   isViewChangedSinceOpened,
   toDraftQuery,
   toFoundChoices,
+  toKnownViews,
+  toNewTaskValues,
   toPickedTasks,
   toShownQuery,
   type ShownTaskViewQuery,
@@ -59,7 +65,7 @@ export function useTaskViewPicker(
 
   const { context } = snapshot;
   const { taskViews, routineTaskIds, chosenViewId, search, find } = context;
-  const chosenView = taskViews.find(view => view.id === chosenViewId) ?? null;
+  const chosenView = toKnownViews(taskViews).find(view => view.id === chosenViewId) ?? null;
   const shownQuery = toShownQuery(context);
   const { isQueried } = shownQuery;
   const input = {
@@ -71,10 +77,12 @@ export function useTaskViewPicker(
     now: clock.now().toISOString(),
   };
   const choices = toTaskViewChoices(taskViews, { ...input, tasks: allTasks });
+  const builtInChoices = toTaskViewChoices(builtInTaskViews, { ...input, tasks: allTasks });
 
   const viewListProps: TaskViewListProps = {
     phase: toTaskViewPickerPhase(snapshot),
-    allTasksCount: shownTasks.length,
+    allTasksCount: toUnarchivedTasks(shownTasks).length,
+    builtInChoices,
     choices: toFoundChoices(choices, find),
     chosenViewId: chosenView?.id ?? null,
     focusReturnViewId: manage.focusReturnViewId,
@@ -87,6 +95,9 @@ export function useTaskViewPicker(
     onRetry: refresh,
   };
 
+  const { today } = toDueCalendarSettings(input);
+  const newTaskQuery = { filter: shownQuery.query.filter, defaults: emptyNewTaskDraft, today };
+  const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const pickedTasks = toPickedTasks(input);
   const { filter, sorts } = toDraftQuery(context);
   const filterBuilderProps: FilterBuilderProps = {
@@ -108,6 +119,7 @@ export function useTaskViewPicker(
     isQueried,
     conditionCount: toConditionCount(shownQuery.query.filter),
     chosenName: chosenView?.name ?? allTasksName,
+    newTaskValues,
     isNarrowed: isQueried || search.trim() !== '',
     search,
     pickedTasks,

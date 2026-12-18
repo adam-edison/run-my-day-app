@@ -54,9 +54,9 @@ describe('two writes to one task at once with PostgreSQL', () => {
     const steps = toStepRequests(twoSteps.body.task.steps);
 
     const lock = await holdTaskLock(id);
-    const backlog = client
+    const inboxSave = client
       .patch('/api/tasks/' + id)
-      .send({ ...save, status: 'backlog', steps })
+      .send({ ...save, status: 'inbox', steps })
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(1);
     const dishesDone = client
@@ -65,11 +65,11 @@ describe('two writes to one task at once with PostgreSQL', () => {
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(2);
     await lock.release();
-    const writes = await Promise.all([backlog, dishesDone]);
+    const writes = await Promise.all([inboxSave, dishesDone]);
     const get = await client.get('/api/tasks/' + id);
 
     expect(writes.map(response => response.status)).toEqual([200, 200]);
-    expect(get.body.status).toBe('backlog');
+    expect(get.body.status).toBe('inbox');
     expect(get.body.steps).toEqual([
       {
         id: dishesId,
@@ -90,7 +90,7 @@ describe('two writes to one task at once with PostgreSQL', () => {
     ]);
   });
 
-  it('records a delete with the title that a rename just before it saved', async () => {
+  it('archives a task with the title that a rename just before it saved', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.142');
     const create = await client.post('/api/tasks').send({ title: 'Call the bank' });
@@ -109,18 +109,28 @@ describe('two writes to one task at once with PostgreSQL', () => {
       })
       .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(1);
-    const deleted = client.delete('/api/tasks/' + id).then(response => response);
+    const archived = client
+      .patch('/api/tasks/' + id)
+      .send({
+        title: 'Call the credit union',
+        status: 'archived',
+        steps: stepRequests,
+        due: null,
+        repeat: null,
+        editEventId: null,
+      })
+      .then(response => response);
     await expect.poll(() => lock.countWaiters()).toBe(2);
     await lock.release();
-    const writes = await Promise.all([rename, deleted]);
+    const writes = await Promise.all([rename, archived]);
     const list = await client.get('/api/tasks');
     const log = await client.get('/api/activity-log');
 
     expect(writes.map(response => response.status)).toEqual([200, 200]);
-    expect(list.body).toEqual([]);
+    expect(list.body).toMatchObject([{ title: 'Call the credit union', status: 'archived' }]);
     expect(log.body.at(-1)).toMatchObject({
-      eventType: 'deleted',
-      changes: { title: { old: 'Call the credit union', new: null } },
+      eventType: 'statusChanged',
+      changes: { status: { old: 'ready', new: 'archived' } },
     });
   });
 });

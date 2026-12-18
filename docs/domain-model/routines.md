@@ -1,12 +1,28 @@
 # Routine
 
-A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused. Any routine entry can loop a set number of times, such as 4 rounds of a circuit routine.
+A routine is an ordered list of entries that repeats. Each entry is a task, a progression, or another routine. A routine has no steps of its own. A routine inside a routine works as a section, such as a morning cleaning routine inside the morning routine. A routine can belong to many blocks and many routines. A routine can never contain itself, directly or through other routines, and saving one that would is refused.
 
-Routines nest at most 3 levels deep, counting the outer routine. Saving a routine that would make any routine deeper is refused, including a routine that holds it.
+A routine can include routines, but an included routine cannot include another routine. Saving a routine that would break this is refused, including a save to a routine that holds it.
 
 ```text
-Morning routine > Cleaning routine > Kitchen routine   -> saved, 3 deep
-put Counters routine inside Kitchen routine            -> refused, Morning routine would be 4 deep
+Morning routine > Cleaning routine                     -> saved
+put Kitchen routine inside Cleaning routine            -> refused, Cleaning routine is included in Morning routine
+put Morning routine inside Day routine                 -> refused, Morning routine includes Cleaning routine
+```
+
+A routine entry never loops. To repeat work, you loop a step or a group inside a task, as steps.md describes. A whole workout fits in one task, and the task completes once.
+
+```text
+Workout routine
+  Push-up workout task
+    Group "Set"  x 3 loops
+      Group "Rep"  x 10 loops
+        Step "Down"  2 s
+        Step "Up"    2 s
+      Step "Rest"  60 s
+
+run: 10 x (Down, Up), then Rest, three times -> Push-up workout completes once
+loop the Push-up workout entry 3 times       -> not possible, a routine entry has no loop count
 ```
 
 ```text
@@ -14,7 +30,7 @@ Morning routine contains Cleaning routine
 put Morning routine inside Cleaning routine            -> refused, Cleaning routine would contain itself
 ```
 
-A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. The estimate counts every loop and every routine inside the routine. Saving a routine that would be longer is refused. A save to a task or a routine inside a routine is also refused when it would make that routine longer than 24 hours.
+A routine's estimate is the sum of its entries' estimates, and it is at most 24 hours. The estimate counts every routine inside the routine and every loop inside its tasks. It counts every entry, whether or not the entry plays on a given day. Saving a routine that would be longer is refused. A save to a task or a routine inside a routine is also refused when it would make that routine longer than 24 hours.
 
 ```text
 Evening routine
@@ -28,24 +44,30 @@ add Journal task, Step "Write" 1 h 0 min 1 s:
   to Reading routine   -> refused, Evening routine would be longer than 24 hours
 ```
 
-Deleting a task removes its entries from every routine. The other entries keep their order.
+Nothing about a task or a routine is ever deleted. Archiving a task keeps its entries in every routine, and a run passes over them while it is archived. Restoring the task makes its entries play again, in the same places.
 
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins
 Evening routine: Shower, Read
-delete the task Shower
-Morning routine: Pack gym bag, Vitamins
-Evening routine: Read
+archive the task Shower
+Morning routine: Shower, Pack gym bag, Vitamins
+Morning run: Pack gym bag, then Vitamins
+Evening run: Read
+restore the task Shower
+Morning run: Shower, Pack gym bag, then Vitamins
 ```
 
-Deleting a routine removes it from every routine that contains it, the same way. Its own entries stay as tasks and routines of their own.
+A routine can be archived and restored. An archive can be undone right away by restoring the routine. An archived routine cannot be edited until it is restored, the same as an archived task. An archived routine stays in every routine that contains it, and a run passes over it while it is archived. Its own entries stay as tasks and routines of their own.
 
 ```text
 Cleaning routine: Wipe counter
 Morning routine: Shower, Cleaning routine, Vitamins
-delete the routine Cleaning routine
-Morning routine: Shower, Vitamins
+archive the routine Cleaning routine
+Morning routine: Shower, Cleaning routine, Vitamins
+Morning run: Shower, then Vitamins
 Wipe counter is still a task
+restore the routine Cleaning routine
+Morning run: Shower, Wipe counter, then Vitamins
 ```
 
 A routine takes no limit. Each run of a routine in a block's list runs the routine from its start to its end.
@@ -65,6 +87,7 @@ An entry plays only under these conditions:
 
 | Entry                                       | Plays when                                             |
 | ------------------------------------------- | ------------------------------------------------------ |
+| Task with extra completions on              | every time, whether or not it is due                   |
 | Task with a due date, one-time or recurring | its due date is today or earlier                       |
 | Task without a due date                     | every time, until you complete it                      |
 | Progression                                 | the active level's rotation has a session due          |
@@ -90,7 +113,15 @@ Dec 16  Stretch plays; you complete it -> next due Dec 17
 Dec 17  Stretch plays again
 ```
 
-A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Inbox, Backlog, or Canceled, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
+Undoing the add of a task you created as you added it takes its entry out of the routine and archives the task. Redoing the add restores the task to the status it had and puts its entry back in the same place. Nothing is deleted.
+
+```text
+add the new task "Stretch" to Morning routine   -> Stretch: Ready; Morning routine: Shower, Stretch
+undo                                            -> Stretch: Archived; Morning routine: Shower
+redo                                            -> Stretch: Ready; Morning routine: Shower, Stretch
+```
+
+A task entry that cannot run is passed over, with no announcement. A task cannot run when its status is Canceled or Archived, is complete, has an unlock condition that is not met, or is a project task with an earlier task in the project that is not complete.
 
 ```text
 Morning routine: Shower, Fix bike, Vitamins
@@ -98,18 +129,19 @@ Fix bike has the unlock condition "Buy tube" complete, which is not met
 run: Shower, then Vitamins, with nothing said about Fix bike
 ```
 
-Loops nest. Each loop of a routine entry runs every one of its entries in order, with their own loops, all the way down to the steps. Estimates multiply the same way.
+The plan view and a block's overbooked check count only the entries that play that day. The 24-hour limit still counts every entry.
 
 ```text
-Workout routine
-  Circuit routine            x 3 loops
-    Push-up task
-      Step "10 push-ups"     x 2 loops
+Weekday cleaning routine
+  Vacuum      10 min   repeats Mon
+  Dust        10 min   repeats Tue
+  Mop         10 min   repeats Wed
+  Bathroom    10 min   repeats Thu
+  Windows     10 min   repeats Fri
 
-run order:  round 1: push-ups, push-ups
-            round 2: push-ups, push-ups
-            round 3: push-ups, push-ups   -> step runs 6 times
-estimate:   step estimate x 2 x 3
+estimate for the 24-hour limit: 50 min
+Monday in the plan view:        10 min, Vacuum only
+Monday's overbooked check:      10 min
 ```
 
 A routine has zero or more playlists as its background music. With two or more playlists, a mode sets how they play on each run:

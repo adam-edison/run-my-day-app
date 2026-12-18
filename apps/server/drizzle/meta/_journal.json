@@ -173,15 +173,29 @@
     {
       "idx": 24,
       "version": "7",
-      "when": 1798568209000,
-      "tag": "0026_google_calendar_connection",
+      "when": 1798654609000,
+      "tag": "0027_task_status_without_backlog",
       "breakpoints": true
     },
     {
       "idx": 25,
       "version": "7",
       "when": 1798741009000,
-      "tag": "0028_blocks_calendar",
+      "tag": "0028_archive_tasks_and_routines",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798827409000,
+      "tag": "0029_google_calendar_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798913809000,
+      "tag": "0030_blocks_calendar",
       "breakpoints": true
     }
   ]

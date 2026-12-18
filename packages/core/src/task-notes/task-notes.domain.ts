@@ -1,6 +1,6 @@
 import type { Token } from 'markdown-it';
 
-export interface NoteSpan {
+export interface StyledText {
   text: string;
   isBold: boolean;
   isItalic: boolean;
@@ -8,12 +8,19 @@ export interface NoteSpan {
   href: string | null;
 }
 
+export interface NoteSource {
+  sourceOffset: number;
+  isSourceExact: boolean;
+}
+
+export type NoteSpan = StyledText & NoteSource;
+
 export type NoteBlock =
   | { type: 'heading'; level: number; spans: NoteSpan[] }
   | { type: 'paragraph'; spans: NoteSpan[] }
   | { type: 'list'; isOrdered: boolean; start: number; items: NoteBlock[][] }
   | { type: 'quote'; blocks: NoteBlock[] }
-  | { type: 'code'; text: string }
+  | ({ type: 'code'; text: string } & NoteSource)
   | { type: 'rule' }
   | { type: 'section'; summary: string; blocks: NoteBlock[] };
 
@@ -28,6 +35,25 @@ export interface NoteSpanStyle {
   hrefs: (string | null)[];
 }
 
-export type NoteTokenHandler = (stack: NoteContainer[], token: Token, previous?: Token) => void;
+export interface NoteParse {
+  notes: string;
+  lineStarts: number[];
+  previous?: Token;
+}
 
-export type NoteInlineHandler = (style: NoteSpanStyle, token: Token) => NoteSpan[];
+export interface TextSearch {
+  line: number;
+  end: number;
+  text: string;
+}
+
+export interface NoteLocator {
+  notes: string;
+  start: number;
+  end: number;
+  cursor: number;
+}
+
+export type NoteTokenHandler = (stack: NoteContainer[], token: Token, parse: NoteParse) => void;
+
+export type NoteInlineHandler = (style: NoteSpanStyle, token: Token) => StyledText[];

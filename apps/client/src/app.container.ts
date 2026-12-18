@@ -15,6 +15,7 @@ import { RememberedSignInClient } from './authentication/api/remembered-sign-in.
 import { AuthorizationPageClient } from './calendar/api/authorization-page.client';
 import { CalendarApiClient } from './calendar/api/calendar-api.client';
 import { ClockClient } from './clock/api/clock.client';
+import { ConnectionEventsClient } from './connection/api/connection-events.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
 import { HealthApiClient } from './health/api/health-api.client';
@@ -59,6 +60,7 @@ export function createAppClients(): AppClients {
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
+    connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
     calendarApi: new CalendarApiClient({ serverConnection }),
     authorizationPage: new AuthorizationPageClient(),

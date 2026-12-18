@@ -23,6 +23,7 @@ import type {
   ContractVersionCheckInterface,
 } from './app-update/app-update.domain';
 import type { AuthorizationPageInterface } from './calendar/calendar.domain';
+import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { IdClientInterface } from './id/id.domain';
@@ -36,6 +37,7 @@ export interface AppClients {
   taskCommentApi: TaskCommentApiInterface;
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
+  connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   calendarApi: CalendarApiInterface;
   authorizationPage: AuthorizationPageInterface;

@@ -2,6 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import {
+  toClockText,
   toDayAndTimeHistory,
   toShortDayName,
   toTimeZoneAt,
@@ -11,9 +12,10 @@ import { toDayText } from '../task/due-text.helpers';
 import { toEndCountText, toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import { type Due, stepStatusLabels, type Task, taskStatusLabels } from '../task/task.domain';
+import { type Due, stepStatusLabels, taskStatusLabels } from '../task/task.domain';
 import { taskPriorityLabels } from '../task/task-priority.domain';
 import { isShown } from './history-filter.helpers';
+import { toEventTitles } from './history-titles.helpers';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -21,9 +23,17 @@ import type {
   HistoryMoment,
 } from './history-screen.domain';
 
+const eventTypeTexts = {
+  added: 'Added',
+  deleted: 'Deleted',
+  archived: 'Archived',
+  restored: 'Restored',
+} as const;
+
 export function toHistoryDays({
   events,
   tasks,
+  routines,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
@@ -32,7 +42,7 @@ export function toHistoryDays({
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
-  const titles = toEventTitles(newestFirst, tasks);
+  const titles = toEventTitles(newestFirst, tasks, routines);
   const statusMoments = toStatusMoments(events);
   const moment = { history, today, statusMoments };
   const days: HistoryDay[] = [];
@@ -67,75 +77,11 @@ function toMomentKey(event: ActivityEvent): string {
   return `${event.itemId} ${event.occurredAt}`;
 }
 
-function toEventTitles(newestFirst: ActivityEvent[], tasks: Task[]): Map<string, string> {
-  const taskEntries = tasks.map(task => [task.id, task.title] as const);
-  const stepEntries = tasks.flatMap(task => task.steps.map(step => [step.id, step.title] as const));
-  const currentTitles = new Map([...taskEntries, ...stepEntries]);
-  const titles = new Map<string, string>();
-
-  for (const event of newestFirst) {
-    addStepTitles(event, currentTitles);
-
-    const laterTitle = currentTitles.get(event.itemId) ?? '';
-    const titleAfter = toTitleAfter(event, laterTitle);
-    titles.set(event.id, titleAfter);
-    const titleBefore = toTitleBefore(event, titleAfter);
-    currentTitles.set(event.itemId, titleBefore);
-  }
-
-  return titles;
-}
-
-function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void {
-  if (event.itemType !== 'task' || event.eventType === 'statusChanged') {
-    return;
-  }
-
-  const { steps: stepChange } = event.changes;
-  const steps = [...(stepChange?.old ?? []), ...(stepChange?.new ?? [])];
-
-  for (const step of steps) {
-    if (!titles.has(step.id)) {
-      titles.set(step.id, step.title);
-    }
-  }
-}
-
-function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
-  if (event.eventType === 'statusChanged') {
-    return laterTitle;
-  }
-
-  if (event.itemType === 'comment') {
-    return event.changes.text.new ?? event.changes.text.old;
-  }
-
-  if (event.eventType === 'deleted') {
-    return event.changes.title.old;
-  }
-
-  return event.changes.title?.new ?? laterTitle;
-}
-
-function toTitleBefore(event: ActivityEvent, titleAfter: string): string {
-  if (event.eventType !== 'edited') {
-    return titleAfter;
-  }
-
-  if (event.itemType === 'comment') {
-    return event.changes.text.old;
-  }
-
-  return event.changes.title?.old ?? titleAfter;
-}
-
 function toEntry(event: ActivityEvent, title: string, moment: HistoryMoment): HistoryEntry {
   const instant = Temporal.Instant.from(event.occurredAt);
   const timeZone = toTimeZoneAt(moment.history, event.occurredAt);
-  const clock = instant.toZonedDateTimeISO(timeZone).toPlainTime();
-  const minute = String(clock.minute).padStart(2, '0');
   const change = toChangeText(event, moment);
-  const time = `${clock.hour}:${minute}`;
+  const time = toClockText(instant, timeZone);
   return { id: event.id, time, title, kind: event.itemType, change };
 }
 
@@ -145,7 +91,7 @@ function toChangeText(event: ActivityEvent, moment: HistoryMoment): string {
   }
 
   if (event.eventType !== 'edited') {
-    return event.eventType === 'added' ? 'Added' : 'Deleted';
+    return eventTypeTexts[event.eventType];
   }
 
   if (event.itemType === 'comment') {

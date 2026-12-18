@@ -12,7 +12,7 @@ describe('a custom repeat after the due date moves', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'position' });
@@ -43,7 +43,7 @@ describe('a custom repeat after the due date moves', () => {
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'lastPosition' });
@@ -76,7 +76,7 @@ describe('a custom repeat after the due date moves', () => {
       today: '2026-12-15',
     });
     actor.send({ type: 'draftChanged', draft: '2027-01-25' });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toMatchObject({
       type: 'specificDates',

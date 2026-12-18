@@ -40,7 +40,7 @@ describe('task view filter', () => {
     const tasks = [
       toViewTask({ title: 'Pay rent', status: 'ready', due: { date: '2026-12-14', time: null } }),
       toViewTask({ title: 'Book flight', status: 'started', due: null }),
-      toViewTask({ title: 'Fix sink', status: 'backlog', due: { date: '2026-12-10', time: null } }),
+      toViewTask({ title: 'Fix sink', status: 'inbox', due: { date: '2026-12-10', time: null } }),
     ];
     const filter = {
       type: 'group' as const,
@@ -50,7 +50,7 @@ describe('task view filter', () => {
           type: 'condition' as const,
           property: 'status' as const,
           operator: 'isNoneOf' as const,
-          value: ['backlog'],
+          value: ['inbox'],
         },
         {
           type: 'group' as const,

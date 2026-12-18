@@ -36,8 +36,7 @@ test.describe('menus by keyboard', () => {
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(laidOut);
 
     await page.keyboard.press('ArrowDown');
-    await expect(statusMenu.getByRole('menuitem', { name: 'Backlog', exact: true })).toBeFocused();
-    await page.keyboard.press('ArrowDown');
+    await expect(statusMenu.getByRole('menuitem', { name: 'Ready', exact: true })).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
     await page.keyboard.press('ArrowDown');

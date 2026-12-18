@@ -1,10 +1,11 @@
+import { toRunEndText } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
 
@@ -26,9 +27,14 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
   return (
     <Card role="region" aria-label="Current step" style={styles.panel}>
       <View style={styles.progress}>
-        <ThemedText variant="label">
-          Step {stepNumber} of {steps.length}
-        </ThemedText>
+        <View style={styles.progressLine}>
+          <ThemedText variant="label">
+            Step {stepNumber} of {steps.length}
+          </ThemedText>
+          <ThemedText variant="muted" style={styles.endTime}>
+            ends {toRunEndText(state, now)}
+          </ThemedText>
+        </View>
         <View
           role="progressbar"
           aria-label="Run progress"
@@ -69,6 +75,13 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
 const useStyles = themedStyles(colors => ({
   panel: { flex: 1, minWidth: 0 },
   progress: { gap: spacing.sm },
+  progressLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  endTime: { fontSize: fontSize.caption, fontVariant: ['tabular-nums'] },
   track: {
     height: 4,
     overflow: 'hidden',
