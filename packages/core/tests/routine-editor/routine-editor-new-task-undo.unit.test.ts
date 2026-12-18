@@ -37,7 +37,11 @@ describe('undo and redo of a new task added in the routine editor', () => {
       saveRoutine,
     });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(1));
     actor.send({ type: 'undoRequested' });
     await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(2));
@@ -91,7 +95,11 @@ describe('undo and redo of a new task added in the routine editor', () => {
       saveTask,
       restoreProgress,
     });
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).entries).toHaveLength(1)
     );
@@ -129,7 +137,11 @@ describe('undo and redo of a new task added in the routine editor', () => {
       .mockResolvedValue({ type: 'rejected', rejection: 'taskLocked' });
     const { actor } = await startReadyRoutineEditor({ routine, createTask, saveTask });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).entries).toHaveLength(1)
     );
@@ -155,7 +167,11 @@ describe('undo and redo of a new task added in the routine editor', () => {
       .mockRejectedValue(new Error('offline'));
     const { actor } = await startReadyRoutineEditor({ routine, createTask, saveTask });
 
-    actor.send({ type: 'newTaskRequested', title: 'Stretch' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Stretch',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).entries).toHaveLength(1)
     );
