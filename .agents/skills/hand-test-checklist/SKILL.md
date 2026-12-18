@@ -31,6 +31,7 @@ The developer runs each hand test from a checklist page at http://localhost:3099
 - Choose the next free port of 3200, 3300, 3400, and so on, from `/tmp/test-copy/copies.json`.
 - From the worktree, run `node_modules/.bin/tsx <main checkout>/.agents/skills/hand-test-checklist/start-copy.mts <worktree> <port>` in the background, with its output in `/tmp/copy-<number>.log`. It starts a fresh database, the server, and the account hand-test@example.com with the password a-long-test-password.
 - Wait for `COPY READY http://localhost:<port>` in the log, after `COPY SIGN-UP http://localhost:<port> 200`.
+- When the copy needs a secret, such as the Google settings, the developer starts it, because Claude cannot run Doppler. The first test cases then give each setup task the developer does, with every command to run in a code block, ending with the `doppler run --` command that starts the copy. Put the checklist on the page without waiting for `COPY READY`.
 - Every minute, the checklist server merges main into each copy's branch. When a copy's branch has a new commit, from that merge or from its builder, it rebuilds the web app, restarts the copy with its data kept, and pushes its own merge. Act on `COPY CONFLICTS`, `COPY MERGE NEEDS A FIX`, `COPY SKIPPED`, `COPY UPDATE FAILED`, and `COPY RESET` lines at once: send a conflict or a failed check to the branch's builder, and tell the developer when a copy lost its data.
 - Put the copy's address in the preconditions, then run the format check again.
 
@@ -60,6 +61,7 @@ Each `RESULTS <number>` line means the developer submitted `~/run-my-day-hand-te
 Every question for the developer, including a build plan to confirm, goes on the checklist page, never only in chat.
 
 - Write `~/run-my-day-hand-tests/decisions/<ticket>-<short-name>.md`. Its first line is `# <the question>`. Then give the background, the current code with file and lines, and the proposed change, in short paragraphs. Write each option as a list item that starts `- **A. <option>**`, with its cost, and mark the recommended one.
+- Write each link to a local page with the Mac's network address from `ipconfig getifaddr en0`, such as `http://192.168.1.153:3091/`, never `localhost`, so the developer can open it on the phone. Serve design files with `python3 -m http.server <port> --bind 0.0.0.0`.
 - The page lists each decision without a newer answer under "Decisions waiting for you", with a choice for each option letter and a notes field.
 - Each `RESULTS decision-<file name>` line means the developer answered in `~/run-my-day-hand-tests/results/decision-<file name>-<time>.md`. Read it at once and act on it.
 - In chat, say only that a decision is waiting on the page, with its title.
