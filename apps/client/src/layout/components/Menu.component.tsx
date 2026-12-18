@@ -24,20 +24,19 @@ function MenuPopup({ label, anchor, footer, children }: MenuPopupProps) {
   const styles = useStyles();
   const [height, setHeight] = useState<number | null>(null);
   const position = anchor === null || height === null ? null : toMenuPosition(anchor, height);
-  const { menuRef, chosenItemRef } = useMenuFocus(true, position !== null);
+  const { menuRef, chosenItemRef } = useMenuFocus(position !== null);
 
   return (
     <View
-      ref={menuRef}
-      role="menu"
-      aria-label={label}
       style={[styles.popup, position ?? styles.unmeasured]}
       onLayout={event => setHeight(current => current ?? event.nativeEvent.layout.height)}
     >
-      <ChosenMenuItemContext value={chosenItemRef}>
-        <ScrollView style={styles.items}>{children}</ScrollView>
-      </ChosenMenuItemContext>
-      {footer}
+      <View ref={menuRef} role="menu" aria-label={label} style={styles.menu}>
+        <ChosenMenuItemContext value={chosenItemRef}>
+          <ScrollView>{children}</ScrollView>
+        </ChosenMenuItemContext>
+      </View>
+      <View style={styles.footer}>{footer}</View>
     </View>
   );
 }
@@ -45,15 +44,12 @@ function MenuPopup({ label, anchor, footer, children }: MenuPopupProps) {
 const useStyles = themedStyles(colors => ({
   popup: {
     position: 'absolute',
-    gap: spacing.xs,
     minWidth: 180,
-    padding: spacing.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.row,
     backgroundColor: colors.popover,
-    boxShadow: colors.cardShadow,
+    boxShadow: `0 0 0 1px ${colors.border}, ${colors.cardShadow}`,
   },
   unmeasured: { top: 0, left: 0, opacity: 0 },
-  items: { flexShrink: 1 },
+  menu: { flexShrink: 1, padding: spacing.xs },
+  footer: { paddingHorizontal: spacing.md },
 }));

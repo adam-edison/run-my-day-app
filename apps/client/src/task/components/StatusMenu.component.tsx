@@ -94,5 +94,5 @@ export function StatusMenu({
 }
 
 const styles = StyleSheet.create({
-  hint: { maxWidth: 260, paddingHorizontal: spacing.md, fontSize: fontSize.caption },
+  hint: { maxWidth: 236, paddingBottom: spacing.sm, fontSize: fontSize.caption },
 });
