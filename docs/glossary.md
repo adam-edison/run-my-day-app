@@ -448,12 +448,6 @@ A progression level is a level of a progression, with a set of sessions and one 
 
 Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-### Project
-
-A project is an ordered list of one-time tasks.
-
-Example: The "Move house" project has the tasks Book movers, Pack kitchen, and Return keys, in that order. Pack kitchen runs only after Book movers is complete.
-
 ### Prompt
 
 Prompt is a recording mode under which a step asks for the metric value when it ends.
