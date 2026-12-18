@@ -111,13 +111,6 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return { ...task };
   }
 
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    this.requireTask(id, userId);
-    const tasks = this.tasksByUser.get(userId) ?? [];
-    const remaining = tasks.filter(task => task.id !== id);
-    this.tasksByUser.set(userId, remaining);
-  }
-
   private requireTask(id: string, userId: string): Task {
     const task = this.tasksByUser.get(userId)?.find(task => task.id === id);
     if (task === undefined) {

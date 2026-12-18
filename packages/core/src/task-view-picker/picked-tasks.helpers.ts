@@ -8,7 +8,7 @@ import {
   type TaskViewQuery,
 } from '../task-view/task-view.domain';
 import { toFinishedFilter } from '../task-view-builder/finished-filter.helpers';
-import { toTaskViewTasks } from '../task-view/task-view-tasks.helpers';
+import { toTaskViewTasks, toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
 import {
   type BuiltInTaskView,
   builtInTaskViews,
@@ -93,7 +93,7 @@ function toViewTasks<PickedTask extends Task>({
   now,
 }: PickedTasksInput<PickedTask>): PickedTask[] {
   if (view === null) {
-    return tasks;
+    return toUnarchivedTasks(tasks);
   }
 
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);

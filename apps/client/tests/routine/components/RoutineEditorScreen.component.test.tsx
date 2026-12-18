@@ -29,21 +29,32 @@ describe('routine editor', () => {
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
   });
 
-  it('drops a task deleted from the task editor when the routine shows again, without saving', async () => {
+  it('keeps a task archived from the task editor in the routine when it shows again, without saving', async () => {
     const shower = toTask('shower', 'Shower', [10]);
-    const vitamins = toTask('vitamins', 'Vitamins', [1]);
+    const vitaminsStep = {
+      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+      title: 'Take vitamins',
+      estimateSeconds: 60,
+      loopCount: 1,
+      status: 'ready' as const,
+      timeSpentSeconds: null,
+    };
+    const vitamins = { ...toTask('vitamins', 'Vitamins', []), steps: [vitaminsStep] };
     const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
     const { clients, routineApi } = createRoutineClients([routine], [shower, vitamins]);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('link', { name: 'Vitamins' }));
-    await user.press(await screen.findByRole('button', { name: 'Delete task' }));
-    await user.press(await screen.findByRole('button', { name: 'Delete' }));
+    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
+    await user.press(await screen.findByRole('button', { name: 'Archive' }));
+    await screen.findByRole('button', { name: 'Status, Archived' });
+    await screen.findByText('All changes saved');
+    await user.press(screen.getByRole('button', { name: 'Back' }));
 
-    expect(await screen.findByText('1 task · 1 step · 10 min')).toBeOnTheScreen();
-    const list = screen.getByLabelText('Tasks and routines in this routine');
-    expect(within(list).queryByText('Vitamins')).not.toBeOnTheScreen();
+    const list = await screen.findByLabelText('Tasks and routines in this routine');
+    expect(within(list).getByText('Shower')).toBeOnTheScreen();
+    expect(within(list).getByText('Vitamins')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toEqual([]);
   });
 

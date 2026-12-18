@@ -35,7 +35,8 @@ export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
     draft: event.draft,
     ...errors,
     rejection: null,
-    isDeleteUnconfirmed: false,
+    unconfirmedChange: null,
+    createdTaskProblem: null,
     retryCount: 0,
     isTaskPending: false,
   };
@@ -43,14 +44,24 @@ export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
 
 export function toLoadedContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { name, entries } = event.routine;
+  const { name, entries, isArchived } = event.routine;
   const draft = { name, entries: toEntryDrafts(entries) };
   const { tasks, routines, dayAndTimeHistory } = event;
-  return { draft, tasks, routines, dayAndTimeHistory };
+  return { draft, isArchived, tasks, routines, dayAndTimeHistory };
+}
+
+export function toArchiveSavedContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'archiveSaved');
+  return { isArchived: event.routine.isArchived };
+}
+
+export function toArchiveUnconfirmedContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'archiveUnconfirmed');
+  return { unconfirmedChange: event.change };
 }
 
 export function toRefusalContents({ event }: RoutineEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused', 'deleteRefused']);
+  assertEvent(event, ['loadRefused', 'saveRefused', 'archiveRefused']);
   return { rejection: event.rejection };
 }
 

@@ -121,6 +121,38 @@ Time zone changes to Pacific: it is now Tuesday 19:00 Pacific.
 -> Tuesday ends at 04:00 Wednesday Pacific, 3 hours longer
 ```
 
+A due time has a "keep the moment" setting, off by default. Each task chooses. With the setting off, a due time keeps its clock time when the time zone in your settings changes. With the setting on, the due time keeps its moment instead. The task stores the time zone its due time was set in, and the due time is that clock time in that time zone.
+
+Only a due time can keep its moment. A due date with no due time always stays a plain date. It lasts until your day ends in the time zone in your settings, wherever the due date was set.
+
+```text
+Time zone New York. Both tasks are due Tuesday, December 22 at 9:00.
+"Call the bank" has keep the moment off.
+"Call the New York office" has keep the moment on, set in New York.
+You fly to London, and the time zone changes to London.
+
+"Call the bank"             -> due Tuesday 9:00 London time
+"Call the New York office"  -> due Tuesday 14:00 London time, which is 9:00 in New York
+
+"File tax form", due April 15 with no due time, set in New York.
+You fly to London on April 14.
+-> due until 04:00 April 16 London time; a date with no due time cannot keep its moment
+```
+
+Due today and overdue compare a kept moment with your day, in the time zone in your settings. Task view filters and the sort by due date use the date the kept moment falls on in the time zone in your settings, so a filter agrees with due today.
+
+```text
+Time zone New York. "Call Tokyo office" is due Wednesday, December 23 at 1:00,
+set in Tokyo with keep the moment on. In New York, that moment is Tuesday, December 22 at 11:00.
+
+on Tuesday                   -> due today
+filter "due is December 22"  -> matches "Call Tokyo office"
+filter "due is December 23"  -> does not match
+sort by due date             -> sorts as due December 22
+```
+
+The TickTick import leaves keep the moment off, so every imported task keeps its clock time.
+
 A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
 
 A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
@@ -150,7 +182,15 @@ Completing a recurring task keeps the same task: no copy is made, its steps go b
 - **By completion date:** N days, weeks, months, or years after the day you complete the task.
 - **By specific dates:** to the next listed date after the old due date.
 
-A move to the next due date keeps the due time. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
+A move to the next due date keeps the due time. Every repeat of a task that keeps its moment keeps the time zone the task was set in: each next due date has the same clock time in that time zone. A repeat by completion date in months ends on the last day of a month that is too short: completing on January 31 with 1 month after gives February 28, or February 29 in a leap year. A repeat by completion date in years that lands on February 29 in a year without one comes due on February 28: completing on February 29, 2028 with 1 year after gives February 28, 2029.
+
+```text
+"Standup call", daily at 9:00, set in New York with keep the moment on.
+You are in London, and the time zone in your settings is London.
+
+each day                      -> due 14:00 London time, 9:00 in New York
+March 14 to March 27, 2027    -> due 13:00 London time; the US changes clocks 2 weeks before the UK
+```
 
 Moving the due date moves only this due date; the chosen days and the gap count on from the new due date.
 
@@ -215,9 +255,9 @@ Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
 Dec 18 19:00  Evening routine -> Stretch does not play
 ```
 
-A task has one status. There are four fixed statuses, in this order: Ready, Started, Done, and Canceled. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
+A task has one status. There are five fixed statuses, in this order: Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Deleting a task with a terminal status stays possible, because deleting is not an edit.
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
 
 ```text
 "Pay rent", Done
@@ -235,6 +275,22 @@ Every new task starts with the Ready status and can run right away. This include
 
 Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine pauses while you capture and resumes when you add the task, as steps.md describes.
 
+Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status. A status condition names Archived only when it asks for Archived, as "is Archived" or "is any of" a list with Archived. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
+
+The built-in Archived view shows only archived tasks. Like All tasks, it cannot be deleted, renamed, or have its filter edited.
+
+```text
+"Prep slides" is Ready. "Old report" is Archived.
+
+All tasks                            -> Prep slides
+Archived view                        -> Old report
+no conditions                        -> Prep slides
+status is any of (Ready, Archived)   -> Prep slides, Old report
+ID in ["Old report"]                 -> no tasks; no status condition names Archived
+
+you set "Old report" to Ready        -> All tasks shows Prep slides, Old report
+```
+
 A task has one priority from a fixed set: no priority, low, medium, high, or urgent. A new task has no priority, unless you choose one when you quick add it.
 
 A task has at most one category and any number of tags. Categories have an order you set. Tags have an order you set. Tags can nest up to three levels deep. A filter on a parent tag also matches tasks tagged with any tag nested under it.
@@ -249,7 +305,7 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
-A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of Markdown entries, each of which can have links, embedded images, and collapsible sections, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task. Deleting a task records a deletion event for each of its comments.
+A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of Markdown entries, each of which can have links, embedded images, and collapsible sections, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
 
 A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 

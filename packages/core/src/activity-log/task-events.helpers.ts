@@ -19,24 +19,6 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
   };
 }
 
-export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityEvent {
-  return {
-    occurredAt,
-    itemType: 'task',
-    itemId: task.id,
-    eventType: 'deleted',
-    changes: {
-      title: { old: task.title, new: null },
-      steps: { old: toStepDefinitions(task.steps), new: null },
-      status: { old: task.status, new: null },
-      priority: { old: task.priority, new: null },
-      notes: { old: task.notes, new: null },
-      due: { old: task.due, new: null },
-      repeat: { old: task.repeat, new: null },
-    },
-  };
-}
-
 export function toTaskEditedEvents(
   before: Task,
   after: Task,

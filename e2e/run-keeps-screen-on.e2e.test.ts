@@ -2,7 +2,7 @@ import { isInsideScreen, isOnTop, readBox } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
-  deleteTask,
+  archiveTask,
   readRunScreenLayout,
   startRoutine,
 } from './_fixtures/routine-run';
@@ -195,7 +195,7 @@ test.describe('keep the screen on while a routine runs', () => {
 
     await startRoutine(page, 'Long routine');
     await expect(page.getByRole('heading', { name: 'Smooth the sheet' })).toBeVisible();
-    await deleteTask(page, bed);
+    await archiveTask(page, bed);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByText('“Smooth the sheet” was not saved')).toBeVisible();
     await expect(page.getByRole('heading', { name: longStep })).toBeVisible();
