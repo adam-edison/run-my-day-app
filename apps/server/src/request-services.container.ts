@@ -9,6 +9,7 @@ import { RoutineService } from './routine/routine.service';
 import { TaskRepository } from './task/task.repository';
 import { EditEventIdClient } from './activity-log/edit-event-id.client';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
+import { TaskEditRefusalService } from './task/task-edit-refusal.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { TaskService } from './task/task.service';
@@ -19,6 +20,7 @@ import type { AppContainer } from './app.container';
 export function addRequestServices(container: AppContainer): void {
   container.register({
     taskService: asClass(TaskService).scoped(),
+    taskEditRefusalService: asClass(TaskEditRefusalService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),

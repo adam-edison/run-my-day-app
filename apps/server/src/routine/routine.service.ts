@@ -2,8 +2,11 @@ import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
   type EstimatedRoutine,
+  type EstimatedTask,
+  findRoutinesTooLongWithTask,
   findSaveProblems,
   type Routine,
+  toContainerTooLongMessage,
   type RoutineEntryRequest,
   type RoutineIdRequest,
   type RoutineSaveProblem,
@@ -26,6 +29,7 @@ import {
   RoutineEntryMissingError,
   RoutineNotFoundError,
   RoutineTooDeepError,
+  RoutinesWithTaskTooLongError,
   RoutineTooLongError,
 } from './routine.error';
 
@@ -93,6 +97,17 @@ export class RoutineService implements RoutineServiceInterface {
     }
 
     return this.getRoutine(request);
+  }
+
+  async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
+    await this.routineRepository.lockRoutines(this.userId);
+    const routines = await this.findRoutines();
+    const routineNames = findRoutinesTooLongWithTask(routines, task);
+
+    if (routineNames.length > 0) {
+      const message = toContainerTooLongMessage(routineNames);
+      throw new RoutinesWithTaskTooLongError(message, routineNames);
+    }
   }
 
   private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
