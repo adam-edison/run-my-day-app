@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { SelectAndUndoButtons } from '../../form/components/SelectAndUndoButtons.component';
+import { OutlineButton } from '../../outline/components/OutlineButton.component';
 import type { TaskEditorBarProps } from '../task.domain';
 
 export function TaskEditorBar({
@@ -44,6 +45,7 @@ export function TaskEditorBar({
         onSelect={onSelect}
         undoControls={undoControls}
       />
+      <OutlineButton />
     </View>
   );
 }
