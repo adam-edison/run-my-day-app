@@ -8,6 +8,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { FormField } from '../../form/components/FormField.component';
 import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -24,6 +25,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const { phase, saveStatus, rejection } = state;
   const saveStatusText = useSaveStatusText(saveStatus);
   useScreenTitle(state.name);
+  useScreenSaveStatus(saveStatus);
   const header = (
     <EditorHeaderActions
       phase={phase}
