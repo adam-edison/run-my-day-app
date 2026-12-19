@@ -1,3 +1,4 @@
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { ComponentRef, PropsWithChildren, ReactNode } from 'react';
 import type { GestureResponderEvent, StyleProp, View, ViewStyle } from 'react-native';
 
@@ -11,6 +12,7 @@ export interface ScreenSlots {
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
   setTitle: (title: string | null) => void;
+  setSaveStatus: (status: SaveStatus | null) => void;
 }
 
 export type CardSectionProps = PropsWithChildren<{

@@ -1,3 +1,4 @@
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 import { type ReactNode, useContext, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -13,6 +14,7 @@ import { ScreenBackgroundGlow } from '../../layout/components/ScreenBackgroundGl
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
+import { SaveStatusContext } from '../../layout/save-status.context';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { BottomBarSpaceContext } from '../bottom-bar-space.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
@@ -34,8 +36,12 @@ export function ScreenLayout({
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [shownTitle, setTitle] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount, setTitle }), []);
+  const slots = useMemo(
+    () => ({ setFooter, setHeaderActions, setCount, setTitle, setSaveStatus }),
+    []
+  );
   const reportScroll = useContext(PageScrollContext);
   const bottomBarSpace = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
@@ -88,7 +94,7 @@ export function ScreenLayout({
               { paddingBottom: isKeyboardShown ? 0 : bottom },
             ]}
           >
-            {footer}
+            <SaveStatusContext value={saveStatus}>{footer}</SaveStatusContext>
           </View>
         </View>
       )}
