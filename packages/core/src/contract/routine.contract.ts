@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createRoutineRequestSchema,
+  routineChangeRequestSchema,
   routineIdRequestSchema,
   routineListSchema,
   routineSchema,
@@ -32,7 +33,7 @@ export const routineContract = {
     .output(routineSchema),
   archive: oc
     .route({ method: 'POST', path: '/routines/{id}/archive', summary: 'Archive a routine' })
-    .input(routineIdRequestSchema)
+    .input(routineChangeRequestSchema)
     .output(routineSchema),
   restore: oc
     .route({
@@ -40,6 +41,6 @@ export const routineContract = {
       path: '/routines/{id}/restore',
       summary: 'Restore an archived routine',
     })
-    .input(routineIdRequestSchema)
+    .input(routineChangeRequestSchema)
     .output(routineSchema),
 };

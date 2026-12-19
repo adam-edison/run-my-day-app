@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { createRequiredTextSchemas } from '../task/task.domain';
+import { createRequiredTextSchemas } from '../task/required-text.domain';
 
 const textSchemas = createRequiredTextSchemas('comment');
 

@@ -1,6 +1,6 @@
 {
-  "id": "3f6a2c18-5d4e-4b97-a1c3-8e0b7d9f2a64",
-  "prevId": "d04332a6-19da-4a03-825d-468f09b1d039",
+  "id": "3e7bd58b-e6ce-4899-9972-31f25cb0b2e2",
+  "prevId": "3f6a2c18-5d4e-4b97-a1c3-8e0b7d9f2a64",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2111,6 +2111,86 @@
           "value": "case\n        when \"calendar_event\".\"kind\" = 'timed' then \"calendar_event\".\"starts_at\" is not null and \"calendar_event\".\"ends_at\" is not null and \"calendar_event\".\"start_date\" is null and \"calendar_event\".\"end_date\" is null\n        when \"calendar_event\".\"kind\" = 'allDay' then \"calendar_event\".\"start_date\" is not null and \"calendar_event\".\"end_date\" is not null and \"calendar_event\".\"starts_at\" is null and \"calendar_event\".\"ends_at\" is null\n        else false\n      end"
         }
       },
+      "isRLSEnabled": true
+    },
+    "public.applied_change": {
+      "name": "applied_change",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "change_id": {
+          "name": "change_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "applied_change_user_id_user_id_fk": {
+          "name": "applied_change_user_id_user_id_fk",
+          "tableFrom": "applied_change",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "applied_change_user_id_change_id_unique": {
+          "name": "applied_change_user_id_change_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "change_id"
+          ]
+        }
+      },
+      "policies": {
+        "row_of_signed_in_user": {
+          "name": "row_of_signed_in_user",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"applied_change\".\"user_id\" = signed_in_user_id()",
+          "withCheck": "\"applied_change\".\"user_id\" = signed_in_user_id()"
+        }
+      },
+      "checkConstraints": {},
       "isRLSEnabled": true
     }
   },

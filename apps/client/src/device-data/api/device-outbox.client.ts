@@ -1,0 +1,82 @@
+import {
+  findAllRefusedEntryIds,
+  findItemRefusals,
+  findRemovedOnAcceptance,
+  type OutboxEntry,
+  type StoredOutboxEntry,
+  toSendableEntries,
+} from '@run-my-day/core/sync';
+import { asc, eq, inArray } from 'drizzle-orm';
+
+import type {
+  DeviceDatabase,
+  DeviceOutboxInterface,
+  DeviceTransaction,
+} from '../device-data.domain';
+import { deviceAppVersion, outboxEntry } from '../device-data.schema';
+
+export class DeviceOutboxClient implements DeviceOutboxInterface {
+  private readonly database: DeviceDatabase;
+
+  constructor(database: DeviceDatabase) {
+    this.database = database;
+  }
+
+  readQueuedEntries(): OutboxEntry[] {
+    const entries = readStoredEntries(this.database);
+    return toSendableEntries(entries);
+  }
+
+  removeEntry(entry: OutboxEntry): void {
+    this.database.transaction(transaction => {
+      const entries = readStoredEntries(transaction);
+      const removed = findRemovedOnAcceptance(entries, entry);
+      const isRemoved = inArray(outboxEntry.id, removed);
+      transaction.delete(outboxEntry).where(isRemoved).run();
+    });
+  }
+
+  refuseEntry({ id }: OutboxEntry, rejection: string): void {
+    const matchesEntry = eq(outboxEntry.id, id);
+    this.database.update(outboxEntry).set({ refusal: rejection }).where(matchesEntry).run();
+  }
+
+  readRefusals(itemId: string): string[] {
+    const entries = readStoredEntries(this.database);
+    return findItemRefusals(entries, itemId);
+  }
+
+  readRefusedEntries(): StoredOutboxEntry[] {
+    const entries = readStoredEntries(this.database);
+    return entries.filter(entry => entry.refusal !== null);
+  }
+
+  startVersion(version: string): void {
+    this.database.transaction(transaction => {
+      const stored = transaction.select().from(deviceAppVersion).get();
+
+      if (stored?.version === version) {
+        return;
+      }
+
+      const entries = readStoredEntries(transaction);
+      const requeued = findAllRefusedEntryIds(entries);
+      const isRequeued = inArray(outboxEntry.id, requeued);
+      transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
+      const update = { set: { version }, target: deviceAppVersion.id };
+      transaction
+        .insert(deviceAppVersion)
+        .values({ id: 1, version })
+        .onConflictDoUpdate(update)
+        .run();
+    });
+  }
+}
+
+export function readStoredEntries(
+  database: DeviceDatabase | DeviceTransaction
+): StoredOutboxEntry[] {
+  const bySequence = asc(outboxEntry.sequence);
+  const rows = database.select().from(outboxEntry).orderBy(bySequence).all();
+  return rows.map(({ id, change, refusal }) => ({ id, change, refusal }));
+}

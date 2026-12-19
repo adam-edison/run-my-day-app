@@ -10,6 +10,7 @@ import { createAppClients } from '../app.container';
 import { AppClientsContext } from '../app.context';
 import { UpdateBar } from '../app-update/components/UpdateBar.component';
 import { ProtectedStack } from '../authentication/components/ProtectedStack.component';
+import { TabLockGate } from '../device-data/components/TabLockGate.component';
 import { ThemeChoiceProvider } from '../theme/components/ThemeChoiceProvider.component';
 
 export { ErrorBoundary } from 'expo-router';
@@ -31,8 +32,10 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <AppClientsContext value={clients}>
         <ThemeChoiceProvider>
-          <UpdateBar />
-          <ProtectedStack />
+          <TabLockGate>
+            <UpdateBar />
+            <ProtectedStack />
+          </TabLockGate>
         </ThemeChoiceProvider>
       </AppClientsContext>
     </GestureHandlerRootView>

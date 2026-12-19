@@ -2,10 +2,11 @@ import { Stack } from 'expo-router';
 
 import { useAppClients } from '../../app.context';
 import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-status.hook';
+import { useCalendarReadOnOpen } from '../../calendar/hooks/use-calendar-read-on-open.hook';
 import { ConnectionContext } from '../../connection/connection.context';
 import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
-import { useCalendarReadOnOpen } from '../../calendar/hooks/use-calendar-read-on-open.hook';
+import { useDeviceSync } from '../../device-data/hooks/use-device-sync.hook';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useReturnAddress } from '../hooks/use-return-address.hook';
@@ -19,6 +20,7 @@ export function ProtectedStack() {
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
   useCalendarReadOnOpen(isAppShown);
+  useDeviceSync(isAppShown);
   const connection = useConnection(isAppShown);
   const colors = useThemeColors();
 

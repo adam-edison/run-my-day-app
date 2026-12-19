@@ -1,8 +1,4 @@
-import {
-  archiveOpenRoutine,
-  readRoutineEditorErrorLayout,
-  readVisibleName,
-} from './_fixtures/routine-archive';
+import { archiveOpenRoutine, readVisibleName } from './_fixtures/routine-archive';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -10,12 +6,6 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
-
-const editorLaidOut = {
-  isPageInsideScreenWidth: true,
-  arePartsInsideScreenWidth: true,
-  arePartsApart: true,
-};
 
 test.describe('archive a routine after changes from elsewhere', () => {
   test('saves a waiting name change and archives the routine', async ({ page }) => {
@@ -71,41 +61,35 @@ test.describe('archive a routine after changes from elsewhere', () => {
     expect({ name, isArchived }).toEqual({ name: 'Evening routine', isArchived: true });
   });
 
-  test('keeps the routine open and says how to check after a server error on archive and on restore', async ({
+  test('archives and restores a routine while the server fails, and sends both changes once it answers', async ({
     page,
   }) => {
-    const longName = 'Flaky routine '.repeat(15).trim().slice(0, 200);
     await createAccount(page, 'archive-routine-error@example.com');
-    const flaky = await addRoutineThroughApi(page, longName, []);
+    const flaky = await addRoutineThroughApi(page, 'Flaky routine', []);
     await page.goto('/routines/' + flaky);
-    await expect(readVisibleName(page)).toHaveValue(longName);
+    await expect(readVisibleName(page)).toHaveValue('Flaky routine');
     await page.route('**/rpc/routines/archive', route => route.abort('failed'));
 
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server did not confirm the archive. Open the routine again to check.'
-    );
-    await expect(page.getByRole('dialog', { name: 'Archive this routine?' })).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Archive routine' })).toBeVisible();
-    await expect(readVisibleName(page)).toHaveValue(longName);
+    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    const waiting = await page.request.get('/api/routines/' + flaky, { headers: csrf });
+    expect((await waiting.json()).isArchived).toBe(false);
 
     await page.unroute('**/rpc/routines/archive');
-    await archiveOpenRoutine(page);
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
-    await page.route('**/rpc/routines/restore', route => route.abort('failed'));
-    await page.getByRole('button', { name: 'Restore routine' }).click();
 
-    await expect(page.getByRole('alert')).toHaveText(
-      'The server did not confirm the restore. Open the routine again to check.'
-    );
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
-    await expect.poll(() => readRoutineEditorErrorLayout(page)).toEqual(editorLaidOut);
+    await expect
+      .poll(async () => {
+        const archived = await page.request.get('/api/routines/' + flaky, { headers: csrf });
+        return (await archived.json()).isArchived;
+      })
+      .toBe(true);
   });
 
-  test('keeps the included routine when the outer routine is saved in another tab after it was archived', async ({
+  test('keeps the included routine when the outer routine is saved after it was archived on another device', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' }).filter({
       visible: true,
@@ -119,12 +103,13 @@ test.describe('archive a routine after changes from elsewhere', () => {
     ]);
     await page.goto('/routines/' + morning);
     await expect(entries.getByRole('listitem')).toHaveText([/^Shower/, /^Kitchen routine/]);
-    const otherTab = await context.newPage();
+    const otherTab = await openOtherDevice();
     await otherTab.goto('/routines/' + kitchen);
     await expect(readVisibleName(otherTab)).toHaveValue('Kitchen routine');
     await archiveOpenRoutine(otherTab);
     await expect(otherTab.getByRole('button', { name: 'Restore routine' })).toBeVisible();
     await page.bringToFront();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
     await readVisibleName(page).fill('Morning start');
 

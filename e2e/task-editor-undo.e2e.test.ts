@@ -18,6 +18,7 @@ test.describe('undo and redo in the task editor', () => {
     await expect(undo).toBeDisabled();
     await expect(redo).toBeDisabled();
 
+    await title.focus();
     await title.press('End');
     await title.pressSequentially(' the');
     await expect(saved).toBeVisible();
@@ -35,6 +36,7 @@ test.describe('undo and redo in the task editor', () => {
     await expect(title).toHaveValue('Call the');
     await expect(redo).toBeEnabled();
 
+    await title.focus();
     await title.press('End');
     await title.pressSequentially(' office');
     await expect(title).toHaveValue('Call the office');

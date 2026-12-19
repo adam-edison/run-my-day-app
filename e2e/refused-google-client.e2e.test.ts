@@ -44,7 +44,7 @@ calendarTest.describe('A Google client that Google refuses', () => {
 
       for (const viewport of [PHONE, DESKTOP]) {
         await page.setViewportSize(viewport);
-        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
       }
 
       await card.getByRole('button', { name: 'Disconnect Google Calendar' }).click();
@@ -76,7 +76,7 @@ calendarTest.describe('A Google client that Google refuses', () => {
 
       for (const viewport of [PHONE, DESKTOP]) {
         await page.setViewportSize(viewport);
-        expect(await readCalendarCardLayout(page)).toEqual(CARD_FITS);
+        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
       }
     }
   );

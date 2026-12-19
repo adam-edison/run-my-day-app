@@ -115,6 +115,7 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toHaveCount(0);
 
+    await page.mouse.wheel(0, -500);
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
     await expect(capture.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();

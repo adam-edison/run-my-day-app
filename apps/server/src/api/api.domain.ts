@@ -5,6 +5,7 @@ import { contract, RPC_PATH } from '@run-my-day/core/contract';
 import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
+import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type {
   CalendarEventsReadServiceInterface,
@@ -24,6 +25,7 @@ import type { TaskImageServiceInterface } from '../task-image/task-image.domain'
 import type { TaskViewServiceInterface } from '../task-view/task-view.domain';
 
 interface ApiServices {
+  appliedChangeService: AppliedChangeServiceInterface;
   signedInUser: SignedInUser;
   databaseClient: DatabaseClientInterface;
   databaseTransaction: DatabaseTransaction;

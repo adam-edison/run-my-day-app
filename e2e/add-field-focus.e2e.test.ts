@@ -1,5 +1,4 @@
 import { createAccount, fillNewAccount } from './_fixtures/account';
-import { holdNextRequest } from './_fixtures/held-request';
 import {
   addRoutineThroughApi,
   addTasksAndOpenRoutine,
@@ -79,24 +78,18 @@ test.describe('add field focus', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('closes the picker while a new task saves, shows Adding task under the add field, then lists the task and clears the add field', async ({
+  test('closes the picker when a new task is added, lists the task, and focuses the add button', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await addTasksAndOpenRoutine(page, 'add-focus-held@example.com', ['Brush teeth']);
-    const releaseCreate = await holdNextRequest(page, '**/rpc/tasks/create');
 
     await openAddPicker(page);
     await page.keyboard.type('Shower');
     await page.keyboard.press('Enter');
 
     await expect(field).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Add a task or routine, Shower' })).toBeFocused();
-    await expect(page.getByText('Adding task…')).toBeVisible();
-
-    await releaseCreate();
-
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
     await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
   });

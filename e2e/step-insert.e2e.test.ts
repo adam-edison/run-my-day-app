@@ -173,6 +173,7 @@ test.describe('insert a step', () => {
     await page.goto('/tasks');
     await page.getByRole('link', { name: 'Fill water bottle', exact: true }).click();
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Fill water bottle');
+    await expect.poll(() => readStepTitles(page)).toEqual(['Fill water bottle', 'Step 2']);
     const editorAddress = new URL(page.url()).pathname;
     await context.clearCookies();
     const refusedSave = page.waitForResponse('**/rpc/tasks/update');
@@ -184,6 +185,8 @@ test.describe('insert a step', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(editorAddress);
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Fill water bottle');
-    await expect.poll(() => readStepTitles(page)).toEqual(['Fill water bottle', 'Step 2']);
+    await expect
+      .poll(() => readStepTitles(page))
+      .toEqual(['Fill water bottle', 'Step 2', 'Step 3']);
   });
 });
