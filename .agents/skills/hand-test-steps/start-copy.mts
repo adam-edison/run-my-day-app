@@ -1,12 +1,11 @@
 import type { ChildProcess } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const [worktree, portText] = process.argv.slice(2);
 const port = Number(portText);
 if (!worktree || !port) {
-  throw new Error('Usage: tsx start-copy.ts <worktree folder> <port>');
+  throw new Error('Usage: tsx start-copy.mts <worktree folder> <port>');
 }
 
 const root = resolve(worktree);
@@ -17,20 +16,16 @@ const { createServerEnv, startServerChild } = await import(`${fixtures}/server-c
 const { startTestImageStorage } = await import(`${fixtures}/image-storage/test-image-storage.ts`);
 
 const baseUrl = `http://localhost:${port}`;
-const copiesFolder = '/tmp/test-copy/copies';
-const copyFile = `${copiesFolder}/${port}.json`;
 
 interface TestContainer {
   settings: unknown;
   stop: () => Promise<void>;
 }
 
-let postgres: TestContainer = await startTestPostgres();
-let imageStorage: TestContainer = await startTestImageStorage();
-let child: ChildProcess = await startServer();
+const postgres: TestContainer = await startTestPostgres();
+const imageStorage: TestContainer = await startTestImageStorage();
+const child: ChildProcess = await startServer();
 await signUp();
-mkdirSync(copiesFolder, { recursive: true });
-writeFileSync(copyFile, JSON.stringify({ pid: process.pid, worktree: root, port }));
 console.log(`COPY READY ${baseUrl}`);
 
 function passedSettings(): Record<string, string | undefined> {
@@ -71,37 +66,12 @@ async function signUp(): Promise<void> {
   console.log(`COPY SIGN-UP ${baseUrl} ${response.status}`);
 }
 
-async function stopServer(): Promise<void> {
-  const exited = new Promise(done => child.once('exit', done));
-  child.kill('SIGTERM');
-  await exited;
-}
-
-async function restart(): Promise<void> {
-  await stopServer();
-  try {
-    child = await startServer();
-    console.log(`COPY UPDATED ${baseUrl}, data kept`);
-  } catch (error) {
-    console.log(`COPY RESET ${baseUrl}: ${String(error)}`);
-    await postgres.stop();
-    await imageStorage.stop();
-    postgres = await startTestPostgres();
-    imageStorage = await startTestImageStorage();
-    child = await startServer();
-    await signUp();
-    console.log(`COPY UPDATED ${baseUrl}, fresh database`);
-  }
-}
-
 async function stop(): Promise<void> {
-  rmSync(copyFile, { force: true });
   child.kill('SIGTERM');
   await postgres.stop();
   await imageStorage.stop();
   process.exit(0);
 }
 
-process.on('SIGUSR2', () => void restart());
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);

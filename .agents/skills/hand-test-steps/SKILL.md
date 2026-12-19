@@ -38,6 +38,14 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 - An `[assumption]` goes in the Expected list as its own bullet.
 - A step that undoes a test setting, such as turning off network throttling or clearing a time zone override, goes in its own test case at the end of the file. It is never a note inside another case.
 
+## Before the developer tests
+
+- In the branch's worktree, run `npm install` and `npm run build:web`.
+- Start a test copy from the repository root with `node_modules/.bin/tsx .agents/skills/hand-test-steps/start-copy.mts <worktree> <port>`, as a background command. It has a fresh database and the account hand-test@example.com. It is ready when it prints `COPY READY`.
+- When the copy needs a secret, such as the Google settings, give the developer the `doppler run --` command that starts it.
+- Follow the hand test in a browser against the copy. Check every quoted text and every expected result, and fix the steps or the code until they match.
+- Stop the copy after the developer finishes the hand test. Stopping it deletes its database.
+
 ## Example
 
 ```markdown
