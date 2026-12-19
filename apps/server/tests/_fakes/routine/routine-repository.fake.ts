@@ -1,21 +1,25 @@
 import { randomUUID } from 'node:crypto';
 
-import type { RoutineIdRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
+import type {
+  RoutineIdRequest,
+  SavedRoutine,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
 
 import type {
   ArchiveChange,
   NewRoutine,
   RoutineRepositoryInterface,
-  SavedRoutine,
 } from '../../../src/routine/routine.domain';
 import { RoutineNotFoundError } from '../../../src/routine/routine.error';
 
 export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   private readonly routinesByUser = new Map<string, SavedRoutine[]>();
 
-  async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
     const createdAt = new Date().toISOString();
-    const routine = { id: randomUUID(), createdAt, name, isArchived: false, entries: [] };
+    const id = operationId ?? randomUUID();
+    const routine = { id, createdAt, name, isArchived: false, entries: [] };
     const routines = this.routinesByUser.get(userId) ?? [];
     this.routinesByUser.set(userId, [...routines, routine]);
     return structuredClone(routine);

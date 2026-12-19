@@ -1,17 +1,13 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import { isLockedStatus } from '@run-my-day/core/task';
-import type {
-  TaskEditorRejection,
-  TaskEditorState,
-  UnconfirmedTaskChange,
-} from '@run-my-day/core/task-editor';
+import type { TaskEditorState, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
@@ -19,32 +15,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
+import { SHORTEN_TASK_MESSAGE, TASK_EDITOR_ERRORS } from '../task.messages';
 import { CompletionToast } from './CompletionToast.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
-
-const repeatedStepMessage =
-  'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
-
-const shortenTaskMessage = 'Shorten the task to save again.';
-
-const rejectionMessages: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
-  invalidTitle: 'The server rejected this title. Edit it to save again.',
-  unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
-  forbidden: 'You do not have permission to edit this task.',
-  notFound: 'This task could not be found.',
-  doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
-  endCountBelowCompletions:
-    'This task was completed elsewhere, so the number of times is now too low. ' +
-    'Choose a higher number to save.',
-  taskLocked:
-    'This task was made Done, Canceled, or Archived elsewhere, so it cannot be edited. ' +
-    'Your changes are not saved.',
-  alreadyDone: 'This step is already done, so it was not marked done again.',
-  repeatedStep: repeatedStepMessage,
-  stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
-  timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
-  taskTooLong: `A task can be at most 24 hours. ${shortenTaskMessage}`,
-};
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
@@ -56,6 +29,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection } = state;
+  const saveStatusText = useSaveStatusText(saveStatus);
   useScreenTitle(state.title);
   const header = (
     <EditorHeaderActions
@@ -119,7 +93,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         taskId={id}
         title={state.title}
         titleError={state.titleError}
-        saveStatusText={SAVE_STATUS_TEXTS[saveStatus]}
+        saveStatusText={saveStatusText}
         errorMessage={errorMessage}
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
@@ -161,7 +135,6 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
       <EditorConfirmations
         archiveTitle="Archive this task?"
         phase={phase}
-        saveStatus={saveStatus}
         onConfirmArchive={editor.confirmArchive}
         onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}
@@ -204,10 +177,10 @@ function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState)
       tooLongRoutineNames.length === 0
         ? routineTooLongMessage
         : toContainerTooLongMessage(tooLongRoutineNames);
-    return `${routineMessage} ${shortenTaskMessage}`;
+    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
   }
 
-  return rejection === null ? null : rejectionMessages[rejection];
+  return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }
 
 const styles = StyleSheet.create({

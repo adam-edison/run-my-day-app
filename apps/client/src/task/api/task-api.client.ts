@@ -5,6 +5,7 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   Task,
+  TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
   UpdateTaskRequest,
@@ -120,7 +121,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };

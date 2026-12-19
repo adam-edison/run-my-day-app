@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { createRequiredTextSchemas, type Task } from '../task/task.domain';
+import { createRequiredTextSchemas } from '../task/required-text.domain';
+import type { Task } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
 import {
   dateOperators,

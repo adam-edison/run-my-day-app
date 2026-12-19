@@ -5,6 +5,7 @@ import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-
 import { ConnectionContext } from '../../connection/connection.context';
 import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
+import { useDeviceSync } from '../../device-data/hooks/use-device-sync.hook';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useReturnAddress } from '../hooks/use-return-address.hook';
@@ -17,6 +18,7 @@ export function ProtectedStack() {
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
+  useDeviceSync(isAppShown);
   const connection = useConnection(isAppShown);
   const colors = useThemeColors();
 

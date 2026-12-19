@@ -168,30 +168,34 @@ test.describe('undo and redo in the routine editor', () => {
     await expect(rows).toHaveText([/Shower/]);
   });
 
-  test('reports an archive of the new task that the server failed, and clears it on the next edit', async ({
+  test('keeps an archived new task on the device while the server fails, and archives it on the server once it answers', async ({
     page,
   }) => {
     const rows = page
       .getByRole('list', { name: 'Tasks and routines in this routine' })
       .getByRole('listitem');
-    const problem = page.getByText(
-      'The server did not confirm that "Shower" is archived. Check it on the Tasks page.'
-    );
+    let failed = true;
     await openRoutineWithTasks(page, 'routine-undo-archive-error@example.com', ['Shower']);
-    await page.route('**/rpc/tasks/update', route => route.fulfill({ status: 500, body: '{}' }));
+    await page.route('**/rpc/tasks/update', async route => {
+      if (failed) {
+        await route.fulfill({ status: 500, body: '{}' });
+        return;
+      }
+      await route.fallback();
+    });
 
     await page
       .getByRole('toolbar', { name: 'Routine actions' })
       .getByRole('button', { name: 'Undo' })
       .click();
 
-    await expect(problem).toBeVisible();
     await expect(rows).toHaveCount(0);
-    await expect.poll(() => readTaskStatusesThroughApi(page)).toEqual({ Shower: 'ready' });
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
+    failed = false;
     await page.getByLabel('Name', { exact: true }).fill('Early routine');
 
-    await expect(problem).toHaveCount(0);
+    await expect.poll(() => readTaskStatusesThroughApi(page)).toEqual({ Shower: 'archived' });
   });
 
   test('keeps both bars at the bottom with every button inside the screen, for one entry and for many long entries', async ({
