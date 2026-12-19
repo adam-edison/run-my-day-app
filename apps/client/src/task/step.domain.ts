@@ -1,7 +1,101 @@
+import type { StepDraft, StepMode, StepPastePosition } from '@run-my-day/core/task-editor';
 import type { ReactNode, RefObject } from 'react';
 import type { TextInputInstance } from 'react-native';
 
-import type { StepRowProps } from './task.domain';
+import type { UndoControls } from '../form/editor.domain';
+
+export interface StepActions {
+  copiedStepCount: number;
+  addStep: () => void;
+  insertStep: (index: number) => void;
+  renameStep: (key: string, title: string) => void;
+  changeStepEstimate: (key: string, estimateSeconds: number) => void;
+  changeStepLoopCount: (key: string, loopCount: number) => void;
+  changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
+  moveStep: (key: string, toIndex: number) => void;
+  startDrag: () => void;
+  endDrag: (key: string, toIndex: number) => void;
+  startSelecting: () => void;
+  stopSelecting: () => void;
+  startInserting: () => void;
+  stopInserting: () => void;
+  toggleStep: (key: string) => void;
+  selectAll: () => void;
+  selectNone: () => void;
+  copySteps: () => void;
+  pasteSteps: (position: StepPastePosition) => void;
+  deleteSelectedSteps: () => void;
+  markStepDone: (key: string, timeSpentSeconds: number | null) => void;
+}
+
+export interface CopiedStepsInterface {
+  getSteps(): StepDraft[];
+  subscribe(listener: () => void): () => void;
+  copy(steps: StepDraft[]): void;
+}
+
+export interface StepSelectionBarProps {
+  undoControls: UndoControls;
+  selectedSteps: StepDraft[];
+  stepCount: number;
+  copiedStepCount: number;
+  canEdit: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
+  onCopy: () => void;
+  onDelete: () => void;
+  onPaste: (position: StepPastePosition) => void;
+  onDone: () => void;
+}
+
+export interface PasteMenuProps {
+  isOpen: boolean;
+  firstStep: StepDraft | undefined;
+  lastStep: StepDraft | undefined;
+  onPaste: (position: StepPastePosition) => void;
+  onClose: () => void;
+}
+
+export interface TaskEditorBarProps {
+  undoControls: UndoControls;
+  canEdit: boolean;
+  onAddStep: () => void;
+  onInsert: () => void;
+  onSelect: () => void;
+}
+
+export interface StepListProps {
+  steps: StepDraft[];
+  stepsError: string | null;
+  canEdit: boolean;
+  stepMode: StepMode | null;
+  canMarkStepDone: boolean;
+  selectedKeys: string[];
+  stepActions: StepActions;
+  undoControls: UndoControls;
+  toast: ReactNode;
+}
+
+export interface StepRowProps {
+  onRenameStep: (key: string, title: string) => void;
+  onMoveStep: (key: string, toIndex: number) => void;
+  onOpenEstimate: (key: string) => void;
+  onOpenLoopCount: (key: string) => void;
+  onOpenSettings: (key: string) => void;
+  onOpenTimeSpent: (key: string) => void;
+  onToggleSelected: ((key: string) => void) | null;
+  isSelected: boolean;
+  step: StepDraft;
+  index: number;
+  stepCount: number;
+  canEdit: boolean;
+  canMarkDone: boolean;
+  isSortable?: boolean;
+}
+
+export interface StepInsertBarProps {
+  onCancel: () => void;
+}
 
 export interface StepRowLeadProps extends Pick<
   StepRowProps,
