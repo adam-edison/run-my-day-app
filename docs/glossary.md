@@ -150,7 +150,7 @@ Example: In the Laundry task, Load dryer becomes the current step after "Wipe co
 
 ### Custom unit
 
-A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension.
+A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension. It is only for entering a value, which is converted to the standard unit before it is stored. It is never a display unit.
 
 Example: "bottle of water" = 16 fl oz, so 2 bottles are recorded as 32 fl oz.
 

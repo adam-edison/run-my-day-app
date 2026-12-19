@@ -46,13 +46,20 @@ Rename "Cardio" to "Endurance", past runs keep the old name
   -> Cardio 30 min; later runs count for Endurance
 ```
 
-A metric has a measurement dimension, such as volume or mass. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. You define a custom unit once in your settings, and every metric with the same dimension can use it. An entry in a custom unit is converted to its standard unit when it is recorded, so a later change to the custom unit does not change past entries.
+A metric has a measurement dimension, such as volume or mass. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. You define a custom unit once in your settings, and every metric with the same dimension can use it.
+
+A custom unit is only for entering a value. Run My Day converts the value to the standard unit before it stores the entry, and it stores only the standard unit's value. A custom unit is never a display unit: totals, entries, and conditions always show a standard unit. Changing or deleting a custom unit changes no entry.
 
 ```text
 "bottle of water" = 16 fl oz
 Mon  you log 2 bottles -> recorded as 32 fl oz
 Fri  you change "bottle of water" to 20 fl oz
      Monday stays 32 fl oz; 2 bottles logged now -> 40 fl oz
+Sat  you delete "bottle of water"
+     Monday stays 32 fl oz; Friday stays 40 fl oz
+
+Display unit of "Water": fl oz, ml, or any other standard volume unit
+  "bottle of water" -> not offered
 ```
 
 An **interval** metric records a stretch of time, such as sleep or fasting. Each entry has a start and an end, and its duration is computed from them. A step records an interval entry from its start time and its done time. You can also enter one directly. Conditions, habits, and goals can use the average start time, the average end time, or the average duration over a window.
