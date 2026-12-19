@@ -45,7 +45,7 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
           <PriorityMark priority={task.priority} />
         </View>
       </View>
-      <ThemedText variant="muted" style={styles.caption}>
+      <ThemedText variant="muted" numberOfLines={1} style={styles.caption}>
         {caption}
       </ThemedText>
     </>
@@ -81,7 +81,7 @@ function toRowLabel(title: string, priority: TaskPriority): string {
 
 const useStyles = themedStyles(colors => ({
   frame: {
-    minHeight: rowMinHeight,
+    height: rowMinHeight,
     borderWidth: rowBorderWidth,
     borderColor: colors.border,
     borderRadius: radius.row,

@@ -9,7 +9,7 @@ import { InsertLine } from '../../form/components/InsertLine.component';
 import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { StepListProps } from '../task.domain';
+import type { StepListProps } from '../step.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepInsertBar } from './StepInsertBar.component';
 import { StepLoopCountDialog } from './StepLoopCountDialog.component';

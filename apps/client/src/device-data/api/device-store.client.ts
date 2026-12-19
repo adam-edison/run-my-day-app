@@ -7,7 +7,7 @@ import {
   toKeptCopy,
 } from '@run-my-day/core/sync';
 import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
-import { asc, eq, inArray, max } from 'drizzle-orm';
+import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
@@ -142,9 +142,15 @@ function toNextPosition(
 
 function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {
   transaction.delete(deviceTask).run();
-  tasks.forEach((task, position) =>
-    transaction.insert(deviceTask).values({ id: task.id, position, task }).run()
-  );
+
+  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
+    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
+      id: task.id,
+      position: start + offset,
+      task,
+    }));
+    transaction.insert(deviceTask).values(rows).run();
+  }
 }
 
 function writeRoutines(transaction: DeviceTransaction, saved: SavedRoutine[]): void {
@@ -170,9 +176,32 @@ function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
   return { ...routine, entries: savedEntries };
 }
 
+const READ_PAGE_SIZE = 100;
+const WRITE_PAGE_SIZE = 100;
+
 function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
+  const rows: (typeof deviceTask.$inferSelect)[] = [];
   const byPosition = asc(deviceTask.position);
-  return database.select().from(deviceTask).orderBy(byPosition).all();
+  let lastPosition = -1;
+
+  for (;;) {
+    const afterPosition = gt(deviceTask.position, lastPosition);
+    const page = database
+      .select()
+      .from(deviceTask)
+      .where(afterPosition)
+      .orderBy(byPosition)
+      .limit(READ_PAGE_SIZE)
+      .all();
+    rows.push(...page);
+    const lastRow = page.at(-1);
+
+    if (page.length < READ_PAGE_SIZE || lastRow === undefined) {
+      return rows;
+    }
+
+    lastPosition = lastRow.position;
+  }
 }
 
 function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
