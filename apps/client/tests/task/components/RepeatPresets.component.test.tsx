@@ -22,7 +22,7 @@ describe('the Repeat control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
       steps: [
@@ -61,6 +61,7 @@ describe('the Repeat control in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'yearly', interval: 1, month: 12, day: 14 },
         ends: { type: 'never' },
       },
@@ -75,9 +76,10 @@ describe('the Repeat control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -112,7 +114,7 @@ describe('the Repeat control in the due date dialog', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(taskApi.savedRequests.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
-      { due: { date: '2026-12-14', time: null }, repeat: null },
+      { due: { date: '2026-12-14', time: null, isOptional: false }, repeat: null },
     ]);
   });
 
@@ -124,7 +126,7 @@ describe('the Repeat control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
       steps: [

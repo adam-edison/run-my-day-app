@@ -5,6 +5,8 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
+const byDueDates = { type: 'dueDates' as const, ifMissed: 'oweAll' as const };
+
 describe('short repeat rules in the task list', () => {
   it('gives each repeat rule its short text, and a one-time task no repeat', async () => {
     const steps = [
@@ -23,7 +25,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every 3 days',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'daily' as const, interval: 3, skipWeekends: false },
           ends: never,
         },
@@ -31,7 +33,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Weekly on Wednesday',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
           ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
         },
@@ -39,7 +41,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Weekly on Monday and Thursday',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: {
             frequency: 'weekly' as const,
             interval: 1,
@@ -51,7 +53,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every 2 weeks',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: {
             frequency: 'weekly' as const,
             interval: 2,
@@ -63,7 +65,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Monthly',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: {
             frequency: 'monthly' as const,
             interval: 1,
@@ -75,7 +77,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Yearly',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'yearly' as const, interval: 1, month: 3, day: 9 },
           ends: never,
         },
@@ -83,7 +85,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every weekday',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: {
             frequency: 'weekly' as const,
             interval: 1,
@@ -101,7 +103,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Daily, skipping weekends',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'daily' as const, interval: 1, skipWeekends: true },
           ends: never,
         },
@@ -109,7 +111,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every day of the week',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: {
             frequency: 'weekly' as const,
             interval: 1,
@@ -129,7 +131,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every 2 months',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'monthly' as const, interval: 2, on: { type: 'lastDay' as const } },
           ends: never,
         },
@@ -137,7 +139,7 @@ describe('short repeat rules in the task list', () => {
       {
         title: 'Every 2 years',
         repeat: {
-          type: 'dueDates' as const,
+          ...byDueDates,
           rule: { frequency: 'yearly' as const, interval: 2, month: 3, day: 9 },
           ends: never,
         },
@@ -167,7 +169,7 @@ describe('short repeat rules in the task list', () => {
         notes: '',
         title,
         steps,
-        due: { date: '2026-12-21', time: null },
+        due: { date: '2026-12-21', time: null, isOptional: false },
         repeat,
       }))
     );

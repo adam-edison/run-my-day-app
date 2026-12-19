@@ -4,6 +4,7 @@ import { completeAntibioticsOnce } from '../_fixtures/task/repeat-removal';
 
 const repeat = {
   type: 'dueDates',
+  ifMissed: 'oweAll',
   rule: { frequency: 'daily', interval: 1, skipWeekends: false },
   ends: { type: 'afterCount', count: 3, completedCount: 0 },
 };
@@ -18,7 +19,7 @@ describe('removing a repeat after one completion', () => {
     'brings back 1 done when undoing $removal, keeps it when the undo is sent again, and starts at 0 done when the repeat is added again',
     async ({ clearDue }) => {
       const { client, edit } = await completeAntibioticsOnce(repeat);
-      const due = { date: '2026-12-17', time: null };
+      const due = { date: '2026-12-17', time: null, isOptional: false };
       const editEventId = '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e';
       const removal = { ...edit, editEventId, due: clearDue ? null : due, repeat: null };
       const removed = await client.post('/rpc/tasks/update').send({ json: removal });
@@ -67,7 +68,7 @@ describe('undoing a repeat removal after other repeat edits in one visit', () =>
     'brings back $restoredCount done after $edits',
     async ({ before, sentCount, restoredCount }) => {
       const { client, edit } = await completeAntibioticsOnce(repeat);
-      const due = { date: '2026-12-17', time: null };
+      const due = { date: '2026-12-17', time: null, isOptional: false };
       const editEventId = '8a2b4c6d-1e3f-4a5b-9c7d-0e1f2a3b4c5d';
       for (const edited of before) {
         const undoRepeatRemoval = edited === null ? {} : { undoRepeatRemoval: true };
@@ -90,7 +91,7 @@ describe('undoing a repeat removal after other repeat edits in one visit', () =>
 
   it('brings back 0 done when a repeat added and removed in a later visit is undone', async () => {
     const { client, edit } = await completeAntibioticsOnce(repeat);
-    const due = { date: '2026-12-17', time: null };
+    const due = { date: '2026-12-17', time: null, isOptional: false };
     await client.post('/rpc/tasks/update').send({
       json: { ...edit, editEventId: '1b3d5f7a-9c2e-4d6f-8a0b-2c4e6a8b0d1f', due, repeat: null },
     });
@@ -111,7 +112,7 @@ describe('undoing a repeat removal after other repeat edits in one visit', () =>
 
   it('brings back 1 done when another device completes the task between the end changes and the removal', async () => {
     const { client, edit } = await completeAntibioticsOnce(repeat);
-    const due = { date: '2026-12-17', time: null };
+    const due = { date: '2026-12-17', time: null, isOptional: false };
     const editEventId = '4d6f8a0b-2c4e-4f6a-8b0d-1e3f5a7b9c2d';
     await client
       .post('/rpc/tasks/update')

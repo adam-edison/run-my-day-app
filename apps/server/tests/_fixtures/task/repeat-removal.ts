@@ -22,7 +22,7 @@ export async function completeAntibioticsOnce(repeat: object) {
   const { id, steps } = create.body.json;
   const edit = { id, title: 'Antibiotics', steps: toStepRequests(steps) };
   await client.post('/rpc/tasks/update').send({
-    json: { ...edit, due: { date: '2026-12-16', time: null }, repeat },
+    json: { ...edit, due: { date: '2026-12-16', time: null, isOptional: false }, repeat },
   });
   const completion = await client.post('/rpc/tasks/complete').send({ json: { id } });
   expect(completion.body.json.repeat.ends.completedCount).toBe(1);

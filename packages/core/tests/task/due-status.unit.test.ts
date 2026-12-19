@@ -16,7 +16,7 @@ describe('due status', () => {
     ];
 
     const status = toDueStatus({
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       history,
       now: '2026-12-18T06:00:00.000Z',
     });
@@ -36,7 +36,7 @@ describe('due status', () => {
     ];
 
     const status = toDueStatus({
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       history,
       now: '2026-12-18T06:00:00.000Z',
     });
@@ -56,7 +56,7 @@ describe('due status', () => {
     ];
 
     const status = toDueStatus({
-      due: { date: '2026-12-18', time: '02:00' },
+      due: { date: '2026-12-18', time: '02:00', isOptional: false },
       history,
       now: '2026-12-18T06:00:00.000Z',
     });
@@ -76,7 +76,7 @@ describe('due status', () => {
     ];
 
     const status = toDueStatus({
-      due: { date: '2026-12-18', time: '02:00' },
+      due: { date: '2026-12-18', time: '02:00', isOptional: false },
       history,
       now: '2026-12-18T07:00:00.000Z',
     });
@@ -96,12 +96,12 @@ describe('due status', () => {
     ];
 
     const before = toDueStatus({
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       history,
       now: '2026-12-18T08:59:59.000Z',
     });
     const after = toDueStatus({
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       history,
       now: '2026-12-18T09:00:00.000Z',
     });
@@ -121,7 +121,7 @@ describe('due status', () => {
     ];
 
     const status = toDueStatus({
-      due: { date: '2026-12-19', time: '10:00' },
+      due: { date: '2026-12-19', time: '10:00', isOptional: false },
       history,
       now: '2026-12-18T20:00:00.000Z',
     });

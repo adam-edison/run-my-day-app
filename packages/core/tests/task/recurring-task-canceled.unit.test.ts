@@ -17,9 +17,10 @@ describe('a canceled recurring task', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
@@ -55,9 +56,10 @@ describe('a canceled recurring task', () => {
       status: 'canceled',
       priority: 'none',
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -84,9 +86,10 @@ describe('a canceled recurring task', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
@@ -124,9 +127,10 @@ describe('a canceled recurring task', () => {
     expect(status).toBe('done');
     expect([restarted.status, restarted.due, restarted.repeat]).toEqual([
       'ready',
-      { date: '2026-12-15', time: null },
+      { date: '2026-12-15', time: null, isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },

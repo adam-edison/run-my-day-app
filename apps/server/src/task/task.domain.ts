@@ -72,6 +72,8 @@ export interface TaskServiceInterface {
 
 export interface TaskRecurrenceServiceInterface {
   restartIfRecurring(completed: Task, occurredAt: string): Promise<Task>;
+  toCurrentTasks(tasks: Task[]): Promise<Task[]>;
+  toCurrentTask(task: Task): Promise<Task>;
 }
 
 export interface TaskRecurrenceServiceInput {
@@ -79,6 +81,7 @@ export interface TaskRecurrenceServiceInput {
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
+  clockClient: ClockClientInterface;
 }
 
 export interface TaskProgressServiceInterface {

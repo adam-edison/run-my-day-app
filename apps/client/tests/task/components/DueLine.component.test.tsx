@@ -28,7 +28,7 @@ describe('due dates in the task list', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-18', time: '02:00' },
+        due: { date: '2026-12-18', time: '02:00', isOptional: false },
         repeat: null,
       },
       {
@@ -50,7 +50,7 @@ describe('due dates in the task list', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-16', time: null },
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: null,
       },
       {
@@ -119,7 +119,7 @@ describe('due dates in the task list', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-17', time: null },
+        due: { date: '2026-12-17', time: null, isOptional: false },
         repeat: null,
       },
     ]);

@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 import { changeIdShape } from '../change/change-id.domain';
-import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
+import { createRequiredTextSchemas } from './required-text.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
@@ -12,7 +13,6 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
-import { createRequiredTextSchemas } from './required-text.domain';
 
 const titleSchemas = createRequiredTextSchemas('title');
 
@@ -69,17 +69,23 @@ export const defaultStepEstimateSeconds = 300;
 
 export const taskTitleSchema = titleSchemas.request;
 
-export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
+export const dueSchema = z.strictObject({
+  date: dueDateSchema,
+  time: dueTimeSchema.nullable(),
+  isOptional: z.boolean().catch(false),
+});
 
 export const optionalDueSchema = dueSchema.nullable();
 
 export const dueDraftSchema = z
-  .strictObject({ date: z.string().trim(), time: z.string().trim() })
+  .strictObject({ date: z.string().trim(), time: z.string().trim(), isOptional: z.boolean() })
   .refine(({ date, time }) => date !== '' || time === '', {
     error: 'Set the due date first.',
     path: ['time'],
   })
-  .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
+  .transform(({ date, time, isOptional }): z.input<typeof optionalDueSchema> =>
+    date === '' ? null : { date, time: time || null, isOptional }
+  )
   .pipe(optionalDueSchema);
 
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
@@ -235,13 +241,6 @@ export interface DueStatusInput {
   due: Due;
   history: DayAndTimeHistory;
   now: string;
-}
-
-export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
-
-export interface WeekdayHeader {
-  day: DayOfTheWeek;
-  letter: string;
 }
 
 export type CompletionMoment = Omit<DueStatusInput, 'due'>;

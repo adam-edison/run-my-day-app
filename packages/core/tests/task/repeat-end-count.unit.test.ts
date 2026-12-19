@@ -26,9 +26,10 @@ describe('a repeat that ends after a number of times', () => {
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-16', time: null },
+      due: { date: '2026-12-16', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
@@ -48,7 +49,7 @@ describe('a repeat that ends after a number of times', () => {
     const restarted = restartRecurringTask(task, { history, now: '2026-12-16T15:00:00.000Z' });
 
     expect(toRepeatText(task.repeat)).toBe('daily, 3 times · 0 done, 3 left');
-    expect(restarted.due).toEqual({ date: '2026-12-17', time: null });
+    expect(restarted.due).toEqual({ date: '2026-12-17', time: null, isOptional: false });
     expect(restarted.repeat && toRepeatText(restarted.repeat)).toBe(
       'daily, 3 times · 1 done, 2 left'
     );
@@ -58,10 +59,11 @@ describe('a repeat that ends after a number of times', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'afterCount' as const, count: 3, completedCount: 1 },
     };
-    const due = { date: '2026-12-17', time: '' };
+    const due = { date: '2026-12-17', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-17' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-17' });
@@ -81,10 +83,11 @@ describe('a repeat that ends after a number of times', () => {
     const { actor } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'afterCount' as const, count: 3, completedCount: 1 },
     };
-    const due = { date: '2026-12-17', time: '' };
+    const due = { date: '2026-12-17', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-17' });
     actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-17' });
@@ -101,10 +104,11 @@ describe('a repeat that ends after a number of times', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'afterCount' as const, count: 10, completedCount: 1 },
     };
-    const due = { date: '2026-12-17', time: '' };
+    const due = { date: '2026-12-17', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-17' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
@@ -126,10 +130,16 @@ describe('a repeat that ends after a number of times', () => {
     const rule = { frequency: 'daily' as const, interval: 1, skipWeekends: false };
     const counted = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule,
       ends: { type: 'afterCount' as const, count: 10, completedCount: 1 },
     };
-    const endless = { type: 'dueDates' as const, rule, ends: { type: 'never' as const } };
+    const endless = {
+      type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
+      rule,
+      ends: { type: 'never' as const },
+    };
 
     const savedEndless = keepCompletions(counted, endless);
     const countedAgain = keepCompletions(savedEndless, counted);

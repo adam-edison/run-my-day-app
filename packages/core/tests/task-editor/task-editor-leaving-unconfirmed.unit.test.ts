@@ -56,7 +56,7 @@ describe('leaving the task editor machine before the server confirms', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

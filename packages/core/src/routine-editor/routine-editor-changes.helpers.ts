@@ -127,7 +127,7 @@ export function toNewTaskRequest(
   const now = effects.readNow();
   const today = toUserDate(history, now);
   const { repeat } = toPresetRepeat({ preset: 'daily', dueDate: today, repeat: null });
-  const due = { date: today, time: null };
+  const due = { date: today, time: null, isOptional: false };
   const title = taskTitleSchema.parse(event.title);
   const request = { title, due, repeat, operationId: event.operationId };
   return toRetryRequest(context.unconfirmedTaskRequest, request);

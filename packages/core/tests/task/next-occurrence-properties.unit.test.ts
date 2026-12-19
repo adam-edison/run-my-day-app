@@ -49,6 +49,7 @@ describe('next occurrence properties', () => {
         const next = toNextOccurrence({
           repeat: {
             type: 'dueDates',
+            ifMissed: 'oweAll',
             rule: { frequency: 'weekly', interval, days: [toDayOfTheWeek(dueDate)] },
             ends: { type: 'never' },
           },
@@ -70,6 +71,7 @@ describe('next occurrence properties', () => {
         const next = toNextOccurrence({
           repeat: {
             type: 'dueDates',
+            ifMissed: 'oweAll',
             rule: { frequency: 'weekly', interval: 1, days: chosenDays },
             ends: { type: 'never' },
           },
@@ -100,6 +102,7 @@ describe('next occurrence properties', () => {
         const next = toNextOccurrence({
           repeat: {
             type: 'dueDates',
+            ifMissed: 'oweAll',
             rule: { frequency: 'daily', interval, skipWeekends: true },
             ends: { type: 'never' },
           },
@@ -120,6 +123,7 @@ describe('next occurrence properties', () => {
         const next = toNextOccurrence({
           repeat: {
             type: 'dueDates',
+            ifMissed: 'oweAll',
             rule: {
               frequency: 'monthly',
               interval: 1,
@@ -157,7 +161,12 @@ describe('next occurrence properties', () => {
 
     fc.assert(
       fc.property(lateMonthRules, dates, (rule, dueDate) => {
-        const repeat = { type: 'dueDates' as const, rule, ends: { type: 'never' as const } };
+        const repeat = {
+          type: 'dueDates' as const,
+          ifMissed: 'oweAll' as const,
+          rule,
+          ends: { type: 'never' as const },
+        };
         const isComingDue = isRepeatComingDue({ due: { date: dueDate }, repeat });
         const input = { repeat, dueDate, today: dueDate, firstDayOfWeek: 'monday' as const };
 

@@ -5,6 +5,7 @@ import { readNewTaskErrors, toCreateTaskRequest } from '../../src/task/task-save
 
 const weeklyRepeat = {
   type: 'dueDates' as const,
+  ifMissed: 'oweAll' as const,
   rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
   ends: { type: 'never' as const },
 };
@@ -15,7 +16,7 @@ describe('a new task draft', () => {
       title: '  ',
       status: 'inbox' as const,
       priority: 'none' as const,
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
 
@@ -27,7 +28,7 @@ describe('a new task draft', () => {
       title: 'Take out recycling',
       status: 'inbox' as const,
       priority: 'none' as const,
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: weeklyRepeat,
     };
 
@@ -42,7 +43,7 @@ describe('a new task draft', () => {
       title: ' Confirm catering ',
       status: 'started' as const,
       priority: 'low' as const,
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: null,
     };
 
@@ -50,7 +51,7 @@ describe('a new task draft', () => {
       title: 'Confirm catering',
       status: 'started',
       priority: 'low',
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: null,
     });
   });

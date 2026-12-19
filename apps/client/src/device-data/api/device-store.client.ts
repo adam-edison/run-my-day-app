@@ -6,7 +6,7 @@ import {
   toSendableEntries,
   toKeptCopy,
 } from '@run-my-day/core/sync';
-import type { Task } from '@run-my-day/core/task';
+import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
 import { asc, eq, inArray, max } from 'drizzle-orm';
 
 import type {
@@ -40,13 +40,13 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   readTasks(): Task[] {
     const rows = readTaskRows(this.database);
-    return rows.map(row => row.task);
+    return rows.map(row => readTaskFields(row.task));
   }
 
   readTask(id: string): Task | null {
     const matchesTask = eq(deviceTask.id, id);
     const row = this.database.select().from(deviceTask).where(matchesTask).get();
-    return row?.task ?? null;
+    return row === undefined ? null : readTaskFields(row.task);
   }
 
   readSavedEntries(): SavedEntries {
@@ -113,6 +113,14 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       return 'replaced';
     });
   }
+}
+
+function readTaskFields(task: Task): Task {
+  return {
+    ...task,
+    due: optionalDueSchema.parse(task.due),
+    repeat: optionalRepeatSchema.parse(task.repeat),
+  };
 }
 
 function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {

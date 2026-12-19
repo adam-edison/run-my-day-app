@@ -237,7 +237,37 @@ Choosing a repeat for a task with no due date makes the task due today, so the r
   you choose monthly         -> due Dec 24, repeats monthly on the 24th
 ```
 
-A repeat by due dates has an "if missed" setting. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today. **Move on** never makes the task overdue: when the day ends without a completion, the due date moves to the next occurrence.
+A repeat by due dates has an "if missed" setting, which decides where the due date moves after a late completion. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today, so the missed dates are not owed. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
+
+```text
+"Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, completed on Friday
+
+Owe all       -> due Wednesday, still overdue
+Stay overdue  -> due next Monday
+```
+
+A due date can be optional. An optional task is never overdue. When the date of an optional task passes without a completion, the task moves on:
+
+- A one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
+- A task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready. An Inbox task keeps its status.
+- When the repeat has no next date, because its end date or its last specific date has passed, the task becomes Canceled. It keeps the last date it reached, and its repeat stays as set.
+
+Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The "if missed" setting has no effect on an optional task. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.
+
+```text
+"Stretch", optional, weekly on Monday, Wednesday, and Friday, due Monday, Started, 1 of 3 steps done
+
+Tuesday   -> due Wednesday, Ready, 0 of 3 steps done
+Thursday  -> due Friday, Ready, 0 of 3 steps done
+
+"Call the bank", optional, one-time, due Monday 18:00, Started, 1 of 2 steps done
+
+Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
+
+"Watch the lecture", optional, by specific dates Dec 16 and Dec 18, due Dec 16
+
+Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
+```
 
 A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the skip count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
 

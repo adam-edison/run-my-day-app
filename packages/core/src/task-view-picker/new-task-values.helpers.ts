@@ -78,7 +78,7 @@ export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput)
   const status = newTaskStatusSchema.options.find(option => option === statusValue);
   const priority = taskPrioritySchema.options.find(option => option === priorityValue);
   const isDueKept = dueValue === dueDate || typeof dueValue !== 'string';
-  const due = isDueKept ? defaults.due : { date: dueValue, time: '' };
+  const due = isDueKept ? defaults.due : { date: dueValue, time: '', isOptional: false };
   const isRepeatKept = isRepeated === (defaults.repeat !== null);
   const repeatValues = isRepeatKept
     ? { due, repeat: defaults.repeat }
