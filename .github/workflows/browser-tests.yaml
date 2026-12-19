@@ -41,7 +41,10 @@ jobs:
     needs: select-branches
     if: needs.select-branches.outputs.branches != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    concurrency:
+      group: browser-tests-${{ matrix.branch }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
