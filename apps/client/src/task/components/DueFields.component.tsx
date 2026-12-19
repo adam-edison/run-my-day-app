@@ -44,7 +44,6 @@ export function DueFields({
         valueStyle={valueStyle}
         errorMessage={dueError}
         canEdit={canEdit}
-        onFocus={() => canEdit && dialog.focusField()}
         onOpen={() => canEdit && dialog.open()}
         onClear={() => onChangeDue({ date: '', time: '' }, 'tapped')}
       />

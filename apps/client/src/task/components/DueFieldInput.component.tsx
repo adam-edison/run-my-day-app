@@ -13,7 +13,6 @@ export function DueFieldInput({
   valueStyle,
   errorMessage,
   canEdit,
-  onFocus,
   onOpen,
   onClear,
 }: DueFieldInputProps) {
@@ -33,7 +32,6 @@ export function DueFieldInput({
       focusable={canEdit}
       inputMode="none"
       showSoftInputOnFocus={false}
-      onFocus={onFocus}
       {...enterProps}
       {...pressProps}
       trailing={

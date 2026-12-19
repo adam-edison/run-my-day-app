@@ -160,7 +160,6 @@ export interface DueFieldInputProps {
   valueStyle: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
   errorMessage: string | null;
   canEdit: boolean;
-  onFocus: () => void;
   onOpen: () => void;
   onClear: () => void;
 }

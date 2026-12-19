@@ -3,22 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
 describe('due dialog machine', () => {
-  it('opens the date dialog with the current due date when the date field gets focus', () => {
-    const { actor } = startDueDialog();
-
-    actor.send({
-      type: 'fieldFocused',
-      due: { date: '2026-12-20', time: '' },
-      today: '2026-12-13',
-      repeat: null,
-    });
-
-    expect(actor.getSnapshot()).toMatchObject({
-      value: { open: 'date' },
-      context: { draft: '2026-12-20', error: null },
-    });
-  });
-
   it('opens the date dialog with the current due date and due time when its icon is pressed', () => {
     const { actor } = startDueDialog();
 
