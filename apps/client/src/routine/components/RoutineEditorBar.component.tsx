@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { SelectAndUndoButtons } from '../../form/components/SelectAndUndoButtons.component';
+import { OutlineButton } from '../../outline/components/OutlineButton.component';
 import type { RoutineEditorBarProps } from '../routine.domain';
 
 export function RoutineEditorBar({ undoControls, canEdit, onSelect }: RoutineEditorBarProps) {
@@ -12,6 +13,7 @@ export function RoutineEditorBar({ undoControls, canEdit, onSelect }: RoutineEdi
         onSelect={onSelect}
         undoControls={undoControls}
       />
+      <OutlineButton />
     </View>
   );
 }

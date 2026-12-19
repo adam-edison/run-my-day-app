@@ -1,4 +1,6 @@
 export * from './routine.domain';
+export * from './routine-outline.domain';
+export { toRoutineOutline, toTaskOutline } from './routine-outline.helpers';
 export { isRoutineTooLong, toRoutineEstimateSeconds } from './routine-estimate.helpers';
 export {
   findRoutinesTooLongWithTask,
