@@ -7,7 +7,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
+import { useScrollIntoView } from '../hooks/use-scroll-into-view.hook';
 import type { StepRowProps } from '../task.domain';
+import { useHighlightedStep } from '../context/highlighted-step.context';
 import { StepLoopButton } from './StepLoopButton.component';
 import { StepRowLead } from './StepRowLead.component';
 import { StepSettingsButton } from './StepSettingsButton.component';
@@ -35,13 +37,21 @@ export function StepRow({
   const ignoreEnter = useEnterIgnored();
   const styles = useStyles();
   const colors = useThemeColors();
+  const highlightedStep = useHighlightedStep();
+  const isHighlighted = highlightedStep === step.key;
+  const rowRef = useScrollIntoView(isHighlighted);
   const position = index + 1;
   const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
   const estimate = formatEstimate(step.estimateSeconds);
   const canChangeStep = canEdit && step.status !== 'done';
 
   return (
-    <View role="listitem" style={styles.row}>
+    <View
+      ref={rowRef}
+      role="listitem"
+      aria-current={isHighlighted ? 'step' : undefined}
+      style={[styles.row, isHighlighted && styles.highlightedRow]}
+    >
       <View style={styles.mainLine}>
         <StepRowLead
           name={name}
@@ -141,6 +151,10 @@ const useStyles = themedStyles(colors => ({
     lineHeight: TITLE_LINE_HEIGHT,
   },
   titleBox: { flex: 1, minWidth: 0 },
+  highlightedRow: {
+    backgroundColor: colors.accent,
+    borderColor: colors.primary,
+  },
   title: {
     margin: 0,
     paddingHorizontal: 0,
