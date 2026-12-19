@@ -4,7 +4,7 @@ A metric is a measured value. A step can record a metric value. You can also add
 
 A metric has one of three kinds: count, balance, or interval.
 
-- A **count** metric adds up its entries over a window, such as water drunk or push-ups done.
+- A **count** metric adds up its entries over a window, such as water drunk or push-ups done. Each entry is a number from 0 to 999,999.999, with up to 3 decimal places. Any further decimal places are cut off, not rounded, so 1.2349 becomes 1.234.
 - A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
 
 Every task, step, and routine also has automatic metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, completions, and misses. Conditions, habits, and goals can use them like any other metric.
