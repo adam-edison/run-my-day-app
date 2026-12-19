@@ -4,7 +4,7 @@ import type { TextInputInstance } from 'react-native';
 
 import type { UndoControls } from '../form/editor.domain';
 
-export interface StepActions {
+interface StepActions {
   copiedStepCount: number;
   addStep: () => void;
   insertStep: (index: number) => void;

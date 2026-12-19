@@ -11,30 +11,6 @@ import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 import type { StepListProps } from './step.domain';
 
-export type {
-  CopiedStepsInterface,
-  DigitEntry,
-  DigitEntryDialogProps,
-  DigitEntryRules,
-  DigitKeypadProps,
-  PasteMenuProps,
-  StepActionButtonProps,
-  StepActions,
-  StepDoneCheckboxProps,
-  StepEstimateDialogProps,
-  StepInsertBarProps,
-  StepListProps,
-  StepLoopButtonProps,
-  StepLoopCountDialogProps,
-  StepRowLeadProps,
-  StepRowProps,
-  StepSelectionBarProps,
-  StepSettingsButtonProps,
-  StepSettingsDialogProps,
-  StepTimeSpentDialogProps,
-  TaskEditorBarProps,
-} from './step.domain';
-
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }

@@ -7,7 +7,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
-import type { StepRowProps } from '../task.domain';
+import type { StepRowProps } from '../step.domain';
 import { StepLoopButton } from './StepLoopButton.component';
 import { StepRowLead } from './StepRowLead.component';
 import { StepSettingsButton } from './StepSettingsButton.component';
