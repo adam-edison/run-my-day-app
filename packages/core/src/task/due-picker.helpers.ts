@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { type DayOfTheWeek, daysOfTheWeek } from '../day-and-time/day-and-time.domain';
-import type { DateShortcut, WeekdayHeader } from './task.domain';
+import type { DateShortcut, WeekdayHeader } from './due-picker.domain';
 
 const daysPerWeek = 7;
 

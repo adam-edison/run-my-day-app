@@ -15,6 +15,7 @@ describe('task repeat API edge cases', () => {
         due: null,
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           ends: { type: 'never' },
         },
@@ -35,9 +36,10 @@ describe('task repeat API edge cases', () => {
         id,
         title: 'Pay rent',
         steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
-        due: { date: '2027-04-30', time: null },
+        due: { date: '2027-04-30', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'monthly', interval: 12, on: { type: 'day', day: 31 } },
           ends: { type: 'never' },
         },
@@ -65,9 +67,10 @@ describe('task repeat API edge cases', () => {
         id,
         title: 'Buy stamps',
         steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
-        due: { date: '2026-06-20', time: null },
+        due: { date: '2026-06-20', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['saturday'] },
           ends: { type: 'never' },
         },
@@ -107,9 +110,10 @@ describe('task repeat API edge cases', () => {
         title: 'Water plants',
         status: 'canceled',
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-        due: { date: '2026-06-01', time: null },
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -120,9 +124,10 @@ describe('task repeat API edge cases', () => {
     expect(update.status).toBe(200);
     expect(get.body.json).toMatchObject({
       status: 'canceled',
-      due: { date: '2026-06-01', time: null },
+      due: { date: '2026-06-01', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },

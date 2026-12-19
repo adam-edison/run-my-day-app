@@ -7,6 +7,7 @@ describe('details of an added task in the activity log', () => {
   it('records the status, priority, due date, and repeat chosen when a task is added', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
       ends: { type: 'never' as const },
     };
@@ -17,7 +18,7 @@ describe('details of an added task in the activity log', () => {
       status: 'started' as const,
       priority: 'high' as const,
       notes: '',
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat,
       title: 'Confirm catering',
       steps: [
@@ -38,7 +39,7 @@ describe('details of an added task in the activity log', () => {
     expect(event.changes).toMatchObject({
       status: { old: null, new: 'started' },
       priority: { old: null, new: 'high' },
-      due: { old: null, new: { date: '2026-12-18', time: '12:00' } },
+      due: { old: null, new: { date: '2026-12-18', time: '12:00', isOptional: false } },
       repeat: { old: null, new: repeat },
     });
     expect(newActivityEventSchema.safeParse(event).success).toBe(true);

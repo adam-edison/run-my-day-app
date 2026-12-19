@@ -7,7 +7,7 @@ import { toAllFilter } from '../_fixtures/task-view/view-filters';
 const defaults = {
   status: 'inbox' as const,
   priority: 'none' as const,
-  due: { date: '', time: '' },
+  due: { date: '', time: '', isOptional: false },
   repeat: null,
 };
 
@@ -151,7 +151,7 @@ describe('the due date a new task takes from each due condition, with today Dece
   ])('for "due %s" with %j takes "%s"', (_name, conditions, expected) => {
     const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
 
-    expect(values.due).toEqual({ date: expected, time: '' });
+    expect(values.due).toEqual({ date: expected, time: '', isOptional: false });
   });
 });
 

@@ -78,7 +78,7 @@ describe('client RPC adapters for the task editor', () => {
       },
     ];
     const stepDone = { id, stepId: doneStep.id, timeSpentSeconds: 2100 };
-    const due = { date: '2026-12-18', time: '17:00' };
+    const due = { date: '2026-12-18', time: '17:00', isOptional: false };
     await expect(
       taskApi.saveTask(
         { id, title: 'Pay December rent', steps, due, repeat: null, editEventId: null },

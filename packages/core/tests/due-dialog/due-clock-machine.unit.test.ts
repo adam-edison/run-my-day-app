@@ -8,7 +8,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -25,7 +25,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -43,7 +43,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -62,7 +62,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -80,7 +80,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '17:00' },
+      due: { date: '2026-12-20', time: '17:00', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -101,7 +101,10 @@ describe('due dialog clock', () => {
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '09:00' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-20', time: '09:00', isOptional: false },
+      null
+    );
   });
 
   it('keeps the time from before the clock opened when the clock is closed', () => {
@@ -109,7 +112,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '17:00' },
+      due: { date: '2026-12-20', time: '17:00', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -130,7 +133,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '17:00' },
+      due: { date: '2026-12-20', time: '17:00', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -148,7 +151,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '17:15' },
+      due: { date: '2026-12-20', time: '17:15', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -168,7 +171,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -183,7 +186,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '17:15' },
+      due: { date: '2026-12-20', time: '17:15', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -200,7 +203,7 @@ describe('due dialog clock', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });

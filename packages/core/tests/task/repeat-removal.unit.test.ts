@@ -6,6 +6,7 @@ import { toRepeatText } from '../../src/task/repeat-text.helpers';
 
 const repeat = {
   type: 'dueDates' as const,
+  ifMissed: 'oweAll' as const,
   rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
   ends: { type: 'afterCount' as const, count: 3, completedCount: 1 },
 };

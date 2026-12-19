@@ -139,6 +139,7 @@ test.describe('due time inside the date dialog', () => {
     await openClock.click();
     await expect.poll(() => readDueClockLayout(page)).toEqual(clockLaidOut);
     await setTime.click();
+    await expect(clock).toBeHidden();
 
     await setDate.click();
     await expect(due).toHaveValue('2099-01-15 08:00');

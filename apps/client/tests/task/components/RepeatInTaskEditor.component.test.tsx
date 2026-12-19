@@ -27,9 +27,10 @@ describe('the repeat in the task editor', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-14', time: null },
+        due: { date: '2026-12-14', time: null, isOptional: false },
         repeat: {
           type: 'dueDates' as const,
+          ifMissed: 'oweAll' as const,
           rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
           ends: { type: 'never' as const },
         },
@@ -63,7 +64,7 @@ describe('the repeat in the task editor', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-19', time: null },
+        due: { date: '2026-12-19', time: null, isOptional: false },
         repeat: null,
       },
     ]);
@@ -95,7 +96,7 @@ describe('the repeat in the task editor', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-14', time: null },
+        due: { date: '2026-12-14', time: null, isOptional: false },
         repeat: null,
       },
     ]);

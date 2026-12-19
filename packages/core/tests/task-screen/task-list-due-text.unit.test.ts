@@ -16,13 +16,13 @@ describe('due text in task list items', () => {
       },
     ];
     const dueDates = [
-      { date: '2026-12-11', time: null },
-      { date: '2026-12-12', time: '17:00' },
-      { date: '2026-12-18', time: null },
-      { date: '2026-12-24', time: '08:30' },
-      { date: '2026-12-25', time: null },
-      { date: '2027-01-04', time: null },
-      { date: '2025-12-18', time: null },
+      { date: '2026-12-11', time: null, isOptional: false },
+      { date: '2026-12-12', time: '17:00', isOptional: false },
+      { date: '2026-12-18', time: null, isOptional: false },
+      { date: '2026-12-24', time: '08:30', isOptional: false },
+      { date: '2026-12-25', time: null, isOptional: false },
+      { date: '2027-01-04', time: null, isOptional: false },
+      { date: '2025-12-18', time: null, isOptional: false },
     ];
     const tasks = dueDates.map((due, index) => ({
       id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c1${index}`,
@@ -111,7 +111,7 @@ describe('due text in task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-12', time: '01:01' },
+      due: { date: '2026-12-12', time: '01:01', isOptional: false },
       repeat: null,
     };
 
@@ -155,7 +155,7 @@ describe('due text in task list items', () => {
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-19', time: '08:00' },
+      due: { date: '2026-12-19', time: '08:00', isOptional: false },
       repeat: null,
     };
 

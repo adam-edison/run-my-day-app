@@ -59,7 +59,7 @@ describe('retried saves in the task editor machine', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });

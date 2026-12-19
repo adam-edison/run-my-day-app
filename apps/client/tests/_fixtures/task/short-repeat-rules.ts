@@ -16,6 +16,7 @@ export const rows = [
     label: 'Repeats 3 days',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 3, skipWeekends: false },
       ends: never,
     },
@@ -25,6 +26,7 @@ export const rows = [
     label: 'Repeats Wed',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
       ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
     },
@@ -34,6 +36,7 @@ export const rows = [
     label: 'Repeats Mon, Thu',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'weekly' as const,
         interval: 1,
@@ -47,6 +50,7 @@ export const rows = [
     label: 'Repeats 2 wks',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'weekly' as const,
         interval: 2,
@@ -60,6 +64,7 @@ export const rows = [
     label: 'Repeats monthly',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'monthly' as const,
         interval: 1,
@@ -73,6 +78,7 @@ export const rows = [
     label: 'Repeats yearly',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'yearly' as const, interval: 1, month: 3, day: 9 },
       ends: never,
     },
@@ -82,6 +88,7 @@ export const rows = [
     label: 'Repeats weekdays',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'weekly' as const,
         interval: 1,
@@ -101,6 +108,7 @@ export const rows = [
     label: 'Repeats weekdays',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: true },
       ends: never,
     },
@@ -110,6 +118,7 @@ export const rows = [
     label: 'Repeats daily',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'weekly' as const,
         interval: 1,
@@ -131,6 +140,7 @@ export const rows = [
     label: 'Repeats 2 mos',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'monthly' as const, interval: 2, on: { type: 'lastDay' as const } },
       ends: never,
     },
@@ -140,6 +150,7 @@ export const rows = [
     label: 'Repeats 2 yrs',
     repeat: {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'yearly' as const, interval: 2, month: 3, day: 9 },
       ends: never,
     },

@@ -101,12 +101,11 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
     return { ...task, repeat: null };
   }
 
-  const steps = task.steps.map(step => ({
-    ...step,
-    status: 'ready' as const,
-    timeSpentSeconds: null,
-  }));
-  return { ...next.task, status: 'ready', steps };
+  return { ...next.task, status: 'ready', steps: toFreshSteps(task.steps) };
+}
+
+export function toFreshSteps(steps: Step[]): Step[] {
+  return steps.map(step => ({ ...step, status: 'ready', timeSpentSeconds: null }));
 }
 
 export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]): StepEdit[] {
