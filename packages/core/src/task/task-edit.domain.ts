@@ -19,3 +19,23 @@ export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repe
   groups: StepGroupRequest[];
   steps: StepEdit[];
 };
+
+export type TaskUpdate = Pick<
+  Task,
+  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat' | 'lastCompletedAt'
+> & {
+  groups: StepGroupRequest[];
+  steps: StepUpdate[];
+  removedRepeat?: Task['repeat'];
+};
+
+export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
+
+export type TaskUpdateResult =
+  | { type: 'update'; update: TaskUpdate; edit: TaskEdit }
+  | { type: 'refused'; refusal: TaskEditRefusal };
+
+export interface TaskUpdateMoment {
+  previousRepeat: Task['repeat'];
+  now: string;
+}

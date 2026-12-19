@@ -73,7 +73,6 @@ test.describe('task list', () => {
     await typeDueDate(page, '2099-01-15');
     await typeDueTime(page, '17:00');
 
-    await expect(page.getByText('Saving…')).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();

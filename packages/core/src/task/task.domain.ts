@@ -2,25 +2,13 @@ import { z } from 'zod';
 
 import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import { optionalRepeatSchema } from './repeat.domain';
+import { createRequiredTextSchemas } from './required-text.domain';
 import {
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
 import { taskPrioritySchema } from './task-priority.domain';
-
-export function createRequiredTextSchemas(fieldWord: string) {
-  const canonical = z
-    .string()
-    .min(1, `Enter a ${fieldWord}.`)
-    .refine(
-      text => !text.includes('\0'),
-      `Remove the unsupported character from the ${fieldWord}.`
-    );
-  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
-  const request = z.string().trim().pipe(canonical);
-  return { stored, request };
-}
 
 const titleSchemas = createRequiredTextSchemas('title');
 

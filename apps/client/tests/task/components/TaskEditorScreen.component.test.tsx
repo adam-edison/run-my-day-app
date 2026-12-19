@@ -162,7 +162,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server rejected this title. Edit it to save again.'
+      'This title cannot be saved. Edit it to save again.'
     );
     expect(screen.getByText('Not saved.')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');

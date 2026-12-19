@@ -20,7 +20,7 @@ function toEditedFields({ title, priority, notes, groups, steps, due, repeat }: 
     estimateSeconds: step.estimateSeconds,
     loopCount: step.loopCount,
     waitForDone: step.waitForDone,
-    groupId: step.groupId,
+    groupId: step.groupId ?? null,
   }));
   const groupFields = groups.map(group => ({
     id: group.id,

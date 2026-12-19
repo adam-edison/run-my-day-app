@@ -79,7 +79,7 @@ describe('how leaving ends in the task editor machine', () => {
     expect(actor.getSnapshot().status).toBe('done');
   });
 
-  it('asks before leaving when the server refuses the save that leaving waited for', async () => {
+  it('leaves once the server refuses the save that leaving waited for', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -135,13 +135,10 @@ describe('how leaving ends in the task editor machine', () => {
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'confirmingLeave',
-      saveStatus: 'refused',
-    });
+    expect(actor.getSnapshot().status).toBe('done');
   });
 
-  it('leaves without asking further once a retry saves the change behind the leave question', async () => {
+  it('leaves after an unconfirmed save is retried while the editor is open', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -197,13 +194,19 @@ describe('how leaving ends in the task editor machine', () => {
         repeat: null,
       },
     });
-    actor.send({ type: 'leaveRequested' });
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(1000);
 
-    expect(toTaskEditorStatus(actor.getSnapshot()).phase).toBe('confirmingLeave');
+    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
+      phase: 'ready',
+      saveStatus: 'retrying',
+    });
+    expect(saveTask).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(1000);
 
+    expect(saveTask).toHaveBeenCalledTimes(2);
+    expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('saved');
+    actor.send({ type: 'leaveRequested' });
     expect(actor.getSnapshot().status).toBe('done');
   });
 });

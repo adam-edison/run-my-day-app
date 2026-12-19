@@ -37,6 +37,7 @@ test.describe('renaming and deleting task views at the edges', () => {
     await createTaskView(page, 'Errands', emptyFilter);
     await createTaskView(page, 'Reading', emptyFilter);
     await page.reload();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await viewTitle.focus();
     await page.keyboard.press('Enter');

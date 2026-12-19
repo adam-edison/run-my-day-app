@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 
 beforeEach(() => {
@@ -12,7 +11,7 @@ afterEach(() => {
 });
 
 describe('leaving the task editor machine before the server confirms', () => {
-  it('asks before leaving when the server has not confirmed the last change', async () => {
+  it('leaves once the server has not confirmed the last change', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -68,9 +67,6 @@ describe('leaving the task editor machine before the server confirms', () => {
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'confirmingLeave',
-      saveStatus: 'retrying',
-    });
+    expect(actor.getSnapshot().status).toBe('done');
   });
 });

@@ -122,6 +122,10 @@ export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   return problem.type === 'refused' ? toTaskSaveError(problem.rejection) : TASK_ADD_UNCONFIRMED;
 }
 
+export function isRoutineEditorRejection(refusal: string): refusal is RoutineEditorRejection {
+  return Object.hasOwn(ROUTINE_EDITOR_ERRORS, refusal);
+}
+
 export function toAddOptionId(option: AddOption): string {
   return toAddOptionText(option).id;
 }

@@ -13,6 +13,7 @@ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
+import type { SyncApis } from '@run-my-day/core/sync';
 
 import type {
   KeptInputInterface,
@@ -28,6 +29,7 @@ import type { AuthorizationPageInterface } from './calendar/calendar.domain';
 import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
+import type { DeviceDataInterface, TabLockInterface } from './device-data/device-data.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/task.domain';
@@ -50,6 +52,9 @@ export interface AppClients {
   calendarApi: CalendarApiInterface;
   authorizationPage: AuthorizationPageInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
+  deviceData: DeviceDataInterface;
+  tabLock: TabLockInterface;
+  syncApis: SyncApis;
   clock: ClockClientInterface;
   screenWakeLock: ScreenWakeLockInterface;
   ids: IdClientInterface;

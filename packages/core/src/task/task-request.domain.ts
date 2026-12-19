@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { changeIdShape } from '../change/change-id.domain';
+
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
@@ -80,6 +82,7 @@ const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...changeIdShape,
 });
 const updateWithGroups = withTaskGroupRules(updateTaskShape);
 export const updateTaskRequestSchema = withRepeatRules(updateWithGroups);
@@ -104,11 +107,13 @@ export const taskProgressSchema = z.strictObject(taskProgressShape);
 
 export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(taskProgressShape)
+  .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  ...changeIdShape,
 });
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
