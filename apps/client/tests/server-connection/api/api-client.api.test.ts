@@ -83,6 +83,7 @@ describe('client RPC adapters', () => {
                   estimateSeconds: 300,
                   loopCount: 1,
                   waitForDone: false,
+                  groupId: null,
                   status: 'ready',
                   timeSpentSeconds: null,
                 },
