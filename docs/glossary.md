@@ -52,12 +52,6 @@ An appointments calendar is a connected calendar with events that are appointmen
 
 Example: The calendar with the Dentist event is an appointments calendar.
 
-### Automatic metric
-
-An automatic metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
-
-Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
-
 ### Background
 
 Background is where a task sits while another task runs in the foreground.
@@ -611,6 +605,12 @@ Example: Partway through the Laundry task, Load washer is Done, Wash is Backgrou
 A habit's streak is the number of passing days in a row.
 
 Example: The water habit met "60 oz or more in any 1 day" on each of the last 12 days, so its streak is 12.
+
+### System metric
+
+A system metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
+
+Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
 
 ### Tag
 

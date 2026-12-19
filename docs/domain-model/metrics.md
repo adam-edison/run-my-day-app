@@ -7,7 +7,7 @@ A metric has one of three kinds: count, balance, or interval.
 - A **count** metric adds up its entries over a window, such as water drunk or push-ups done. Each entry is a number from 0 to 999,999.999, with up to 3 decimal places. Any further decimal places are cut off, not rounded, so 1.2349 becomes 1.234.
 - A **balance** metric tracks a running amount, such as pills left. Each entry is a change, positive or negative, or a set entry with an absolute value. The current value is the latest set entry plus every change after it. A new balance metric starts from a set entry that you record. You correct a balance with another set entry.
 
-Every task, step, and routine also has automatic metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, completions, and misses. Conditions, habits, and goals can use them like any other metric.
+Every task, step, and routine also has system metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, completions, and misses. Conditions, habits, and goals can use them like any other metric.
 
 A step is missed for a day when its task was due that day, the step's unlock conditions were met, and the day ended with the step neither done nor skipped. A miss is judged only at the end of the day. A step done later the same day is not missed. A step done on a later day records a miss on its due day and the completion on the day it is done. A task is missed for a day when any of its steps is missed that day, and it counts at most one miss a day. A routine is missed for a day when any of its tasks is missed that day. A miss is recorded for one-time and recurring tasks alike, whatever a repeat's "if missed" setting.
 
@@ -24,7 +24,7 @@ Thu 08:00  you take Wednesday's iron -> Wed: miss; Thu: completion
 
 ```text
 Habit "meditate at least 10 min a day"
-  uses the automatic metric: time spent on the task "Meditate"
+  uses the system metric: time spent on the task "Meditate"
 Mon  Meditate ran 12 min -> passed
 Tue  Meditate ran 6 min  -> missed
 ```
@@ -85,7 +85,7 @@ Mar 9    new bottle arrives: +90      -> 117
 
 A metric condition has four parts:
 
-- **Metric:** any metric. An automatic metric can be filtered by category, tag, task, routine, or step.
+- **Metric:** any metric. A system metric can be filtered by category, tag, task, routine, or step.
 - **Window:** one day, any N days, or a calendar week or month.
 - **Combination:** how the entries in the window combine: total, count, average, latest, highest, lowest, or spread. Spread is the highest value minus the lowest value, and it works on every value type, including a time of day.
 - **Range:** a minimum, a maximum, or both.
