@@ -8,16 +8,12 @@ import {
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
   defaultStepWaitForDone,
-  keepCompletions,
-  keepStepSettings,
-  keepStepProgress,
   type SavedTask,
   type Task,
+  type TaskEditRefusal,
   type TaskIdRequest,
-  toLastCompletedAt,
-  toRemovedRepeatChange,
   toRepeatBeforeEdit,
-  toStatusAfterSteps,
+  toTaskUpdate,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -34,6 +30,7 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
+import { DoneStepChangedError, EndCountBelowCompletionsError, TaskLockedError } from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -66,8 +63,10 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async createTask(request: CreateTaskRequest): Promise<Task> {
+    const { stepId, ...fields } = request;
     const steps = [
       {
+        id: stepId,
         title: request.title,
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
@@ -77,7 +76,7 @@ export class TaskService implements TaskServiceInterface {
       },
     ];
     const { task, isNew } = await this.taskRepository.createTask({
-      ...request,
+      ...fields,
       steps,
       userId: this.userId,
     });
@@ -103,38 +102,24 @@ export class TaskService implements TaskServiceInterface {
   }
 
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
-    const { id, title, status, priority, notes, steps, due, repeat } = request;
-    const saved = await this.taskRepository.lockTask({ id }, this.userId);
+    const saved = await this.taskRepository.lockTask({ id: request.id }, this.userId);
     const before = await this.taskRecurrenceService.toCurrentTask(saved);
-    const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
     const removedRepeats = request.undoRepeatRemoval
-      ? await this.taskRepository.findRemovedRepeats({ id }, this.userId)
+      ? await this.taskRepository.findRemovedRepeats({ id: request.id }, this.userId)
       : [];
     const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
-    const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
-    const stepEdits = keepStepSettings(before.steps, steps);
-    const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
-
-    await this.taskEditRefusalService.refuseEdit(before, edit);
-
-    const requestedStatus = status ?? before.status;
-    const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
-    const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
     const occurredAt = this.readTime();
-    const update = {
-      id,
-      title,
-      status: savedStatus,
-      ...keptFields,
-      steps: savedSteps,
-      due,
-      repeat: savedRepeat,
-      ...toRemovedRepeatChange(before.repeat, savedRepeat),
-      lastCompletedAt: toLastCompletedAt(before, savedStatus, occurredAt),
-    };
-    const task = await this.taskRepository.updateTask(update, this.userId);
+    const result = toTaskUpdate(before, request, { previousRepeat, now: occurredAt });
+
+    if (result.type === 'refused') {
+      throw toEditRefusalError(result.refusal);
+    }
+
+    await this.taskEditRefusalService.refuseEdit(before, result.edit);
+
+    const task = await this.taskRepository.updateTask(result.update, this.userId);
     const edits = toTaskEditedEvents(before, task, occurredAt);
-    const editRecord = { taskId: id, editEventId: request.editEventId, edits, occurredAt };
+    const editRecord = { taskId: request.id, editEventId: request.editEventId, edits, occurredAt };
     const editEventIds = await this.taskEditLogService.recordTaskEdits(editRecord);
     const [taskEditEventId = null] = editEventIds;
     const visitId = request.editEventId ?? taskEditEventId;
@@ -152,4 +137,14 @@ export class TaskService implements TaskServiceInterface {
   private readTime(): string {
     return this.clockClient.now().toISOString();
   }
+}
+
+function toEditRefusalError(refusal: TaskEditRefusal): Error {
+  if (refusal === 'taskLocked') {
+    return new TaskLockedError();
+  }
+
+  return refusal === 'doneStepLocked'
+    ? new DoneStepChangedError()
+    : new EndCountBelowCompletionsError();
 }

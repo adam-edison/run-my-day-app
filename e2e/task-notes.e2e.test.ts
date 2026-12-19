@@ -135,14 +135,18 @@ test.describe('task notes', () => {
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    const log = await page.request.get('/api/activity-log', { headers: csrf });
-    const events = await log.json();
+    await expect
+      .poll(async () => {
+        const log = await page.request.get('/api/activity-log', { headers: csrf });
+        const events = await log.json();
+        return events.at(-1);
+      })
+      .toMatchObject({
+        eventType: 'statusChanged',
+        changes: { status: { old: 'done', new: 'archived' } },
+      });
     const tasks = await page.request.get('/api/tasks', { headers: csrf });
 
-    expect(events.at(-1)).toMatchObject({
-      eventType: 'statusChanged',
-      changes: { status: { old: 'done', new: 'archived' } },
-    });
     expect((await tasks.json()).map((task: { notes: string }) => task.notes)).toEqual(['- Washer']);
   });
 

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { changeIdShape } from '../change/change-id.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
+import { createRequiredTextSchemas } from './required-text.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
@@ -11,19 +13,6 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
-
-export function createRequiredTextSchemas(fieldWord: string) {
-  const canonical = z
-    .string()
-    .min(1, `Enter a ${fieldWord}.`)
-    .refine(
-      text => !text.includes('\0'),
-      `Remove the unsupported character from the ${fieldWord}.`
-    );
-  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
-  const request = z.string().trim().pipe(canonical);
-  return { stored, request };
-}
 
 const titleSchemas = createRequiredTextSchemas('title');
 
@@ -83,7 +72,7 @@ export const taskTitleSchema = titleSchemas.request;
 export const dueSchema = z.strictObject({
   date: dueDateSchema,
   time: dueTimeSchema.nullable(),
-  isOptional: z.boolean(),
+  isOptional: z.boolean().catch(false),
 });
 
 export const optionalDueSchema = dueSchema.nullable();
@@ -94,7 +83,7 @@ export const dueDraftSchema = z
     error: 'Set the due date first.',
     path: ['time'],
   })
-  .transform(({ date, time, isOptional }) =>
+  .transform(({ date, time, isOptional }): z.input<typeof optionalDueSchema> =>
     date === '' ? null : { date, time: time || null, isOptional }
   )
   .pipe(optionalDueSchema);
@@ -146,6 +135,7 @@ const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...changeIdShape,
 });
 
 export const updateTaskRequestSchema = withRepeatRules(updateTaskShape);
@@ -170,11 +160,13 @@ export const taskProgressSchema = z.strictObject(taskProgressShape);
 
 export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(taskProgressShape)
+  .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  ...changeIdShape,
 });
 
 export const stepSchema = z.strictObject({

@@ -35,7 +35,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 
     const createdAt = new Date().toISOString();
     const task = {
-      id: randomUUID(),
+      id: operationId ?? randomUUID(),
       title,
       status,
       priority,

@@ -32,15 +32,30 @@ export class RoutineController {
         return resolveApiResult(result, toRoutineApiError);
       }),
       update: routines.update.handler(({ context, input }) => {
-        const result = context.scope.cradle.routineService.updateRoutine(input);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.updateRoutine(input),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
         return resolveApiResult(result, toRoutineApiError);
       }),
       archive: routines.archive.handler(({ context, input }) => {
-        const result = context.scope.cradle.routineService.setArchived(input, true);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.setArchived(input, true),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
         return resolveApiResult(result, toRoutineApiError);
       }),
       restore: routines.restore.handler(({ context, input }) => {
-        const result = context.scope.cradle.routineService.setArchived(input, false);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.setArchived(input, false),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
         return resolveApiResult(result, toRoutineApiError);
       }),
     };

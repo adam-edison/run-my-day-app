@@ -13,7 +13,7 @@ import { TestUserRepository } from '../_repositories/test-user.repository';
 describe('optional due and if missed migration', () => {
   it('makes a saved due date not optional and gives a repeat by due dates Owe all, in tasks and in History', async () => {
     const settings = await createEmptyTestDatabase();
-    await migrateBefore(settings, '0018_optional_due_and_if_missed');
+    await migrateBefore(settings, '0036_optional_due_and_if_missed');
     const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
     const config = toOwnerTestConfig(settings);
     const databaseClient = new DatabaseClient({ config, databasePoolClient });

@@ -133,7 +133,7 @@ export const repeatSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('dueDates'),
     rule: calendarRuleSchema,
-    ifMissed: ifMissedSchema,
+    ifMissed: ifMissedSchema.catch('oweAll'),
     ends: repeatEndsSchema,
   }),
   z.strictObject({

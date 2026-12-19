@@ -113,6 +113,26 @@ describe('a routine run', () => {
     actor.stop();
   });
 
+  it('notes a step done that the server refuses after the device saved it, and keeps running', async () => {
+    const makeBed = toTask('Make bed', 60);
+    const shower = toTask('Shower', 60);
+    const markStepDone = vi
+      .fn<RoutineRunApis['taskApi']['markStepDone']>()
+      .mockResolvedValue({ type: 'markedDone', task: makeBed });
+    const actor = startRun([makeBed, shower], markStepDone);
+    await vi.advanceTimersByTimeAsync(0);
+    const [firstStep] = toRoutineRunState(actor.getSnapshot()).steps;
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    actor.send({ type: 'stepRefused', stepId: firstStep?.stepId ?? '', rejection: 'taskLocked' });
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(state.notes).toEqual([{ stepTitle: 'Do it', reason: 'taskEnded' }]);
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Shower');
+    actor.stop();
+  });
+
   it('shows the not found phase when the routine does not exist', async () => {
     const actor = startMissingRun();
     await vi.advanceTimersByTimeAsync(0);

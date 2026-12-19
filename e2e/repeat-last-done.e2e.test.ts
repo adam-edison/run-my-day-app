@@ -91,9 +91,15 @@ test.describe('the last done date of a repeating task', () => {
     const startedAt = Date.now();
     await completeAllSteps(page, 'Ready');
     await expect(completedToast).toBeVisible();
-    const list = await page.request.get('/api/tasks', { headers: { 'X-CSRF-Token': 'orpc' } });
-    const [{ lastCompletedAt }] = await list.json();
-    expect(Math.abs(Date.parse(lastCompletedAt) - startedAt)).toBeLessThan(60_000);
+    await expect
+      .poll(async () => {
+        const list = await page.request.get('/api/tasks', {
+          headers: { 'X-CSRF-Token': 'orpc' },
+        });
+        const [{ lastCompletedAt }] = await list.json();
+        return Math.abs(Date.parse(lastCompletedAt) - startedAt) < 60_000;
+      })
+      .toBe(true);
 
     await backToTasks.click();
     await expect(plantsLastDone).toHaveText(lastDoneText);
