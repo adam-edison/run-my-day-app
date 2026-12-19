@@ -13,7 +13,21 @@ import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-
 
 const change = { actions: 'raiseChange' } as const;
 
-const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+const savingRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+
+const autosaveRegion = {
+  ...savingRegion,
+  states: {
+    ...savingRegion.states,
+    saved: {
+      ...savingRegion.states.saved,
+      on: {
+        ...savingRegion.states.saved.on,
+        progressRefreshed: { actions: 'recordRefreshedProgress' },
+      },
+    },
+  },
+} as const;
 
 const dialogRegion = {
   initial: 'closed',

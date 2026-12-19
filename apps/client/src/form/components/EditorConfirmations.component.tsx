@@ -1,12 +1,11 @@
 import { DeleteConfirmation } from './DeleteConfirmation.component';
 import { LeaveConfirmation } from './LeaveConfirmation.component';
-import { UNSAVED_REASONS } from '../autosave.messages';
+import { FIELD_ERROR_LEAVE_REASON } from '../autosave.messages';
 import type { EditorConfirmationsProps } from '../editor.domain';
 
 export function EditorConfirmations({
   archiveTitle,
   phase,
-  saveStatus,
   onConfirmArchive,
   onCancelArchive,
   onLeave,
@@ -27,7 +26,7 @@ export function EditorConfirmations({
       />
       <LeaveConfirmation
         isOpen={phase === 'confirmingLeave'}
-        reason={UNSAVED_REASONS[saveStatus]}
+        reason={FIELD_ERROR_LEAVE_REASON}
         onLeave={onLeave}
         onCancel={onCancelLeave}
       />

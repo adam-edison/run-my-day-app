@@ -13,6 +13,7 @@ import { AuthenticationEffectsClient } from '../../src/authentication/api/authen
 import { KeptInputClient } from '../../src/authentication/api/kept-input.client';
 import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
+import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
 import type {
   PasswordStrengthInterface,
   RememberedSignInInterface,
@@ -35,6 +36,8 @@ import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
+import { DeviceDataFake } from '../_fakes/device-data/device-data.fake';
+import { createSyncApisFake } from '../_fakes/device-data/sync-apis.fake';
 import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
@@ -157,7 +160,16 @@ function createDeviceClientsFake({
   ids = new IdClientFake(),
   themeChoice = new ThemeChoiceFake(),
 }: AppClientFakes) {
-  return { deviceTimeZone, clock, screenWakeLock, ids, themeChoice };
+  return {
+    deviceData: new DeviceDataFake(),
+    tabLock: new TabLockClient(),
+    syncApis: createSyncApisFake(),
+    deviceTimeZone,
+    clock,
+    screenWakeLock,
+    ids,
+    themeChoice,
+  };
 }
 
 function createAuthenticationClientsFake({

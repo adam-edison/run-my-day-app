@@ -1,0 +1,88 @@
+import type {
+  CreateRoutineRequest,
+  RoutineIdRequest,
+  UpdateRoutineRequest,
+} from '../routine/routine.domain';
+import type { CreateTaskRequest } from '../task/task-create.domain';
+import type {
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '../task/task.domain';
+
+export type OutboxChange =
+  | { type: 'createTask'; request: CreateTaskRequest }
+  | { type: 'updateTask'; request: UpdateTaskRequest }
+  | { type: 'markStepDone'; request: MarkStepDoneRequest }
+  | { type: 'completeTask'; request: TaskIdRequest }
+  | { type: 'restoreProgress'; request: RestoreProgressRequest }
+  | { type: 'createRoutine'; request: CreateRoutineRequest }
+  | { type: 'updateRoutine'; request: UpdateRoutineRequest }
+  | { type: 'archiveRoutine'; request: RoutineIdRequest }
+  | { type: 'restoreRoutine'; request: RoutineIdRequest };
+
+export interface OutboxEntry {
+  id: string;
+  change: OutboxChange;
+}
+
+export interface StoredOutboxEntry extends OutboxEntry {
+  refusal: string | null;
+}
+
+export type SendResult =
+  { type: 'sent' } | { type: 'refused'; rejection: string } | { type: 'sessionRejected' };
+
+export type SendOutcome = 'sent' | 'refused' | 'sessionRejected' | 'empty';
+
+export interface OutboxInterface {
+  readQueuedEntries(): Promise<OutboxEntry[]>;
+  removeEntry(entry: OutboxEntry): Promise<void>;
+  refuseEntry(entry: OutboxEntry, rejection: string): Promise<void>;
+}
+
+export interface SyncServerInterface {
+  sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult>;
+  refresh(signal: AbortSignal): Promise<void>;
+}
+
+export interface SyncApis {
+  outbox: OutboxInterface;
+  syncServer: SyncServerInterface;
+}
+
+export interface SyncContext {
+  retryCount: number;
+  isOffline: boolean;
+  hasQueuedChange: boolean;
+}
+
+export type SyncEvent =
+  | { type: 'changeQueued' }
+  | { type: 'refreshRequested' }
+  | { type: 'wentOnline' }
+  | { type: 'wentOffline' };
+
+export interface SyncMachineTypes {
+  context: SyncContext;
+  events: SyncEvent;
+}
+
+export interface SyncPieceInput {
+  context: SyncContext;
+  event: SyncEvent;
+}
+
+export type SyncPhase = 'sending' | 'refreshing' | 'waiting' | 'signedOut' | 'idle';
+
+export interface SyncState {
+  phase: SyncPhase;
+  isOffline: boolean;
+}
+
+export const initialSyncContext: SyncContext = {
+  retryCount: 0,
+  isOffline: false,
+  hasQueuedChange: false,
+};

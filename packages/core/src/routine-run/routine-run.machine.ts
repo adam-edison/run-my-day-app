@@ -9,7 +9,7 @@ import type {
   RoutineRunPieceInput,
   StepSave,
 } from './routine-run.domain';
-import { createRoutineRunRequests } from './routine-run-requests.helpers';
+import { createRoutineRunRequests, toStepRefusalContents } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
 import type { RunEndRecord, RunStartRecord, StepRunRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
@@ -55,6 +55,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       }),
       dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1) })),
       recordSaveRefusal: assign(toSaveRefusalContents),
+      recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
     context: ({ input }) => ({
@@ -83,6 +84,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       notFound: {},
       active: {
         type: 'parallel',
+        on: { stepRefused: { actions: 'recordStepRefusal' } },
         states: {
           run: {
             initial: 'advancing',
