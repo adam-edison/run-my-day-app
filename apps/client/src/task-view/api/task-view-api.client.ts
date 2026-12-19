@@ -24,9 +24,11 @@ const REFUSAL_CODES = new Set([
 
 export class TaskViewApiClient implements TaskViewApiInterface {
   private readonly serverConnection: ServerConnectionInterface;
+  private readonly routineApi: TaskViewApiClientInput['routineApi'];
 
-  constructor({ serverConnection }: TaskViewApiClientInput) {
+  constructor({ serverConnection, routineApi }: TaskViewApiClientInput) {
     this.serverConnection = serverConnection;
+    this.routineApi = routineApi;
   }
 
   listTaskViews(signal: AbortSignal): Promise<TaskView[]> {
@@ -82,7 +84,7 @@ export class TaskViewApiClient implements TaskViewApiInterface {
   }
 
   async listRoutineTaskIds(signal: AbortSignal): Promise<string[]> {
-    const routines = await this.serverConnection.rpc.routines.list({}, { signal });
+    const routines = await this.routineApi.listRoutines(signal);
     const entries = routines.flatMap(routine => routine.entries);
     return entries.flatMap(entry => ('task' in entry ? [entry.task.id] : []));
   }

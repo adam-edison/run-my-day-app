@@ -1,10 +1,11 @@
 import { createRoutineRunMachine, toRoutineRunState } from '@run-my-day/core/routine-run';
 import { useMachine } from '@xstate/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 
 const TICK_MILLISECONDS = 250;
 
@@ -19,6 +20,8 @@ export function useRoutineRun(id: string) {
     input: { runId, routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
+  const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
+  useRefusedRunSteps(stepIds, send);
   const isRunning = state.phase === 'running';
   const now = useTicker(clock, isRunning);
   const screenOn = useKeptScreenOn(isRunning);

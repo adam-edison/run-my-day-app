@@ -25,6 +25,7 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
+import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -120,4 +121,9 @@ export interface TaskEditRefusalServiceInput {
 
 export interface TaskControllerInput {
   userTransactionMiddleware: { signedInApi: ReturnType<typeof api.use> };
+}
+
+export interface TaskChangeServices {
+  appliedChangeService: AppliedChangeServiceInterface;
+  taskService: TaskServiceInterface;
 }

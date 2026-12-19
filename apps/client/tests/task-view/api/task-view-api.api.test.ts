@@ -3,6 +3,7 @@ import { json } from 'node:stream/consumers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
+import { RoutineApiClient } from '../../../src/routine/api/routine-api.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { TaskViewApiClient } from '../../../src/task-view/api/task-view-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
@@ -68,13 +69,13 @@ describe('task view RPC adapter', () => {
       const isTaskViewList = request.url === '/rpc/taskViews/list';
       response.end(JSON.stringify({ json: isTaskViewList ? [taskView] : routines }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const { signal } = new AbortController();
 
     await expect(taskViewApi.listTaskViews(signal)).resolves.toEqual([taskView]);
@@ -105,13 +106,13 @@ describe('task view RPC adapter', () => {
       const isCreate = request.url === '/rpc/taskViews/create';
       response.end(JSON.stringify({ json: isCreate ? created : saved }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const { signal } = new AbortController();
     const request = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
@@ -137,13 +138,13 @@ describe('task view RPC adapter', () => {
       const error = { defined: false, code: 'NOT_FOUND', status: 404, message: 'Not found' };
       response.end(JSON.stringify({ json: error }));
     });
-    const taskViewApi = new TaskViewApiClient({
-      serverConnection: new ServerConnectionClient({
-        serverOrigin: origin,
-        requestTimeoutMilliseconds: 10_000,
-        contractVersionCheck: new ContractVersionCheckClient(),
-      }),
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin: origin,
+      requestTimeoutMilliseconds: 10_000,
+      contractVersionCheck: new ContractVersionCheckClient(),
     });
+    const routineApi = new RoutineApiClient({ serverConnection });
+    const taskViewApi = new TaskViewApiClient({ serverConnection, routineApi });
     const request = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },

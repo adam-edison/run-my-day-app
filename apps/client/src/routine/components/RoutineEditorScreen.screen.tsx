@@ -1,12 +1,12 @@
 import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
@@ -23,6 +23,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const editor = useRoutineEditor(id, onDone);
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
+  const saveStatusText = useSaveStatusText(saveStatus);
   useScreenTitle(state.name);
   useScreenSaveStatus(saveStatus);
   const header = (
@@ -71,7 +72,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       {header}
       <View style={styles.form}>
         <ThemedText variant="muted" aria-live="polite">
-          {SAVE_STATUS_TEXTS[saveStatus]}
+          {saveStatusText}
         </ThemedText>
         <FormField
           label="Name"
@@ -113,7 +114,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <EditorConfirmations
         archiveTitle="Archive this routine?"
         phase={phase}
-        saveStatus={saveStatus}
         onConfirmArchive={editor.confirmArchive}
         onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}

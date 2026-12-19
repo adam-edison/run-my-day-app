@@ -118,7 +118,15 @@ test.describe('keep the screen on while a routine runs', () => {
     await expect(page.getByRole('tooltip')).toHaveText(MESSAGE);
     expect(await isInsideScreen(page, page.getByRole('tooltip'))).toBe(true);
 
-    const infoBox = await readBox(info);
+    let infoBox = await readBox(info);
+    await expect
+      .poll(async () => {
+        const latest = await readBox(info);
+        const isStable = latest.x === infoBox.x && latest.y === infoBox.y;
+        infoBox = latest;
+        return isStable;
+      })
+      .toBe(true);
     await page.mouse.click(infoBox.x + infoBox.width / 2, infoBox.y + infoBox.height / 2);
 
     await expect(page.getByText(MESSAGE)).toHaveCount(0);

@@ -70,10 +70,7 @@ test.describe('the dialog for leaving an editor with unsaved changes', () => {
     );
   });
 
-  test('fits the dialog with the field error reason and with the server reason at 393 by 659', async ({
-    page,
-    context,
-  }) => {
+  test('fits the dialog with the field error reason at 393 by 659', async ({ page }) => {
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
     const dialog = page.getByRole('dialog', { name: 'Leave without your unsaved changes?' });
     await page.setViewportSize({ width: 393, height: 659 });
@@ -84,18 +81,5 @@ test.describe('the dialog for leaving an editor with unsaved changes', () => {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(dialog).toBeVisible();
     await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
-    await dialog.getByRole('button', { name: 'Keep editing' }).click();
-
-    await context.setOffline(true);
-    await title.fill('Call the bank about the cracked windshield claim');
-    await expect(
-      page.getByText('Not saved yet. The app keeps trying to reach the server.')
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
-    await expect(
-      dialog.getByText('The app could not reach the server, so your changes are not saved.')
-    ).toBeVisible();
-    await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
-    await context.setOffline(false);
   });
 });

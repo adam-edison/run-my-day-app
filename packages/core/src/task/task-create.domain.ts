@@ -18,6 +18,7 @@ const createTaskShape = z.strictObject({
   due: optionalDueSchema.default(null),
   repeat: optionalRepeatSchema.default(null),
   operationId: z.uuid().optional(),
+  stepId: z.uuid().optional(),
 });
 
 export const createTaskRequestSchema = withRepeatRules(createTaskShape);
