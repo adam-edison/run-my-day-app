@@ -10,6 +10,13 @@ export const steps = [
   },
 ];
 const never = { type: 'never' as const };
+const weekdays = [
+  'monday' as const,
+  'tuesday' as const,
+  'wednesday' as const,
+  'thursday' as const,
+  'friday' as const,
+];
 export const rows = [
   {
     title: 'Every 3 days',
@@ -92,13 +99,7 @@ export const rows = [
       rule: {
         frequency: 'weekly' as const,
         interval: 1,
-        days: [
-          'monday' as const,
-          'tuesday' as const,
-          'wednesday' as const,
-          'thursday' as const,
-          'friday' as const,
-        ],
+        days: weekdays,
       },
       ends: never,
     },
@@ -122,15 +123,7 @@ export const rows = [
       rule: {
         frequency: 'weekly' as const,
         interval: 1,
-        days: [
-          'monday' as const,
-          'tuesday' as const,
-          'wednesday' as const,
-          'thursday' as const,
-          'friday' as const,
-          'saturday' as const,
-          'sunday' as const,
-        ],
+        days: [...weekdays, 'saturday' as const, 'sunday' as const],
       },
       ends: never,
     },
