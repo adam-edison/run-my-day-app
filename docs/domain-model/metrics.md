@@ -46,7 +46,7 @@ Rename "Cardio" to "Endurance", past runs keep the old name
   -> Cardio 30 min; later runs count for Endurance
 ```
 
-A metric has a measurement dimension, such as volume or mass. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. You define a custom unit once in your settings, and every metric with the same dimension can use it.
+A metric has a measurement dimension, such as volume or weight. An entry in a standard unit is stored as you entered it, such as 16 fl oz, and is converted when a rule or a display needs another unit of the same dimension, such as ml. A custom unit is a named amount of a standard unit, such as "bottle of water" = 16 fl oz. You define a custom unit once in your settings, and every metric with the same dimension can use it.
 
 A custom unit is only for entering a value. Run My Day converts the value to the standard unit before it stores the entry, and it stores only the standard unit's value. A custom unit is never a display unit: totals, entries, and conditions always show a standard unit. Changing or deleting a custom unit changes no entry.
 
