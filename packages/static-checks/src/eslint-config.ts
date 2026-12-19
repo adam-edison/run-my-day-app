@@ -117,7 +117,7 @@ const projectConfigs = defineConfig(
 export default defineConfig(
   gitIgnoreConfig,
   {
-    ignores: ['apps/server/settings.d.ts'],
+    ignores: ['apps/server/settings.d.ts', 'apps/client/drizzle/migrations.js'],
   },
   {
     files: ['**/*'],

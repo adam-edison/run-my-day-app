@@ -1,11 +1,13 @@
 import { Pressable, Text } from 'react-native';
 
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ButtonProps } from '../form.domain';
 
 export function Button({
   title,
+  icon: Icon,
   variant = 'secondary',
   disabled,
   'aria-busy': isBusy,
@@ -13,7 +15,13 @@ export function Button({
   onPress,
 }: ButtonProps) {
   const styles = useStyles();
-  const buttonStyle = [styles.button, styles[variant], disabled && styles.disabledButton];
+  const colors = useThemeColors();
+  const buttonStyle = [
+    styles.button,
+    Icon !== undefined && styles.iconRow,
+    styles[variant],
+    disabled && styles.disabledButton,
+  ];
   const titleStyle = styles[`${variant}Title`];
 
   return (
@@ -25,6 +33,14 @@ export function Button({
       style={buttonStyle}
       onPress={onPress}
     >
+      {Icon !== undefined && (
+        <Icon
+          size={16}
+          color={variant === 'primary' ? colors.primaryForeground : colors.foreground}
+          strokeWidth={iconStrokeWidth}
+          aria-hidden
+        />
+      )}
       <Text style={titleStyle}>{title}</Text>
     </Pressable>
   );
@@ -38,6 +54,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     paddingHorizontal: spacing.xl,
     borderRadius: radius.pill,
   },
+  iconRow: { flexDirection: 'row', gap: spacing.sm },
   primary: { backgroundColor: colors.primary },
   secondary: { borderWidth: 1, borderColor: colors.input, backgroundColor: colors.card },
   destructive: { borderWidth: 1, borderColor: colors.destructive, backgroundColor: 'transparent' },

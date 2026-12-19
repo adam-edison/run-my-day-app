@@ -2,6 +2,10 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
+import type {
+  MusicCatalogInterface,
+  MusicFolderAccessInterface,
+} from '@run-my-day/core/music-library-screen';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { SignInEffects } from '@run-my-day/core/authentication';
@@ -31,6 +35,8 @@ export interface AppClients {
   historyApi: HistoryApiInterface;
   healthApi: HealthApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  musicCatalog: MusicCatalogInterface;
+  musicFolderAccess: MusicFolderAccessInterface;
   deviceTimeZone: DeviceTimeZoneInterface;
   clock: ClockClientInterface;
   ids: IdClientInterface;

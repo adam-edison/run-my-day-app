@@ -2,6 +2,10 @@ import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
+import type {
+  MusicCatalogInterface,
+  MusicFolderAccessInterface,
+} from '@run-my-day/core/music-library-screen';
 
 import type { AppClients } from '../../src/app.domain';
 import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
@@ -28,6 +32,8 @@ import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
+import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
+import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
 import { AppUpdateFake } from '../_fakes/app-update/app-update.fake';
@@ -43,6 +49,8 @@ interface AppClientFakes {
   healthApi?: HealthApiInterface;
   historyApi?: HistoryApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
+  musicCatalog?: MusicCatalogInterface;
+  musicFolderAccess?: MusicFolderAccessInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
   ids?: IdClientInterface;
@@ -59,7 +67,15 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  return { ...dataClients, ...authenticationClients, ...appUpdateClients };
+  const musicClients = createMusicClientsFake(fakes);
+  return { ...dataClients, ...authenticationClients, ...appUpdateClients, ...musicClients };
+}
+
+function createMusicClientsFake({
+  musicCatalog = new MusicCatalogFake(),
+  musicFolderAccess = new MusicFolderAccessFake([]),
+}: AppClientFakes) {
+  return { musicCatalog, musicFolderAccess };
 }
 
 function createAppUpdateClientsFake({

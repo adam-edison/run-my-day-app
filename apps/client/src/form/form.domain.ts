@@ -43,6 +43,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 
 export interface ButtonProps {
   title: string;
+  icon?: ComponentType<IconProps>;
   variant?: ButtonVariant;
   disabled?: boolean;
   'aria-busy'?: boolean;

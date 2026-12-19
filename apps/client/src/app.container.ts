@@ -15,9 +15,12 @@ import { RememberedSignInClient } from './authentication/api/remembered-sign-in.
 import { ClockClient } from './clock/api/clock.client';
 import { DayAndTimeApiClient } from './day-and-time/api/day-and-time-api.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
+import { DeviceDatabaseClient } from './device-database/api/device-database.client';
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
+import { MusicCatalogClient } from './music-library/api/music-catalog.client';
+import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
@@ -33,6 +36,7 @@ export function createAppClients(): AppClients {
     contractVersionCheck,
   });
   const betterAuth = new BetterAuthClient({ serverConnection });
+  const deviceDatabase = new DeviceDatabaseClient();
 
   const authentication = new AuthenticationClient({ betterAuth });
   const rememberedSignIn = new RememberedSignInClient();
@@ -54,6 +58,8 @@ export function createAppClients(): AppClients {
     historyApi: new HistoryApiClient({ serverConnection }),
     healthApi: new HealthApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    musicCatalog: new MusicCatalogClient({ deviceDatabase }),
+    musicFolderAccess: new MusicFolderAccessClient(),
     deviceTimeZone: new DeviceTimeZoneClient(),
     clock: new ClockClient(),
     ids: new IdClient(),
