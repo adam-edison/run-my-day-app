@@ -65,4 +65,17 @@ describe('device store on SQLite', () => {
     expect(outbox.readQueuedEntries().map(queued => queued.id)).toEqual([refused.id, next.id]);
     expect(outbox.readRefusals(rentId)).toEqual(['taskLocked']);
   });
+
+  it('reads every task after more rows than one page', async () => {
+    const database = await openDeviceDatabase();
+    const store = new DeviceStoreClient(database);
+    const count = 250;
+    const tasks = Array.from({ length: count }, (_, index) =>
+      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
+    );
+
+    store.replaceWithServerCopy({ tasks, routines: [], history: [], loadedAt });
+
+    expect(store.readTasks().map(task => task.title)).toEqual(tasks.map(task => task.title));
+  });
 });

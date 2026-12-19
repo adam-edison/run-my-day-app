@@ -7,7 +7,7 @@ import {
   toKeptCopy,
 } from '@run-my-day/core/sync';
 import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
-import { asc, eq, inArray, max } from 'drizzle-orm';
+import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
@@ -170,9 +170,31 @@ function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
   return { ...routine, entries: savedEntries };
 }
 
+const READ_PAGE_SIZE = 100;
+
 function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
+  const rows: (typeof deviceTask.$inferSelect)[] = [];
   const byPosition = asc(deviceTask.position);
-  return database.select().from(deviceTask).orderBy(byPosition).all();
+  let lastPosition = -1;
+
+  for (;;) {
+    const afterPosition = gt(deviceTask.position, lastPosition);
+    const page = database
+      .select()
+      .from(deviceTask)
+      .where(afterPosition)
+      .orderBy(byPosition)
+      .limit(READ_PAGE_SIZE)
+      .all();
+    rows.push(...page);
+    const lastRow = page.at(-1);
+
+    if (page.length < READ_PAGE_SIZE || lastRow === undefined) {
+      return rows;
+    }
+
+    lastPosition = lastRow.position;
+  }
 }
 
 function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
