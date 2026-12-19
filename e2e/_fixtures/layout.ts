@@ -70,6 +70,11 @@ export async function readTaskRowLayout(
   };
 }
 
+export async function isLevelWithRow(row: Locator, part: Locator): Promise<boolean> {
+  const boxes = await Promise.all([row.boundingBox(), part.boundingBox()]);
+  return hasLevelCenters(boxes);
+}
+
 export async function readEditorRepeatLayout(
   page: Page,
   { card, repeat, dueFields, steps }: EditorRepeatParts

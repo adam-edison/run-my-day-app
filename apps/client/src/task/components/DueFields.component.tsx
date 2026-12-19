@@ -15,6 +15,7 @@ import { RepeatLabel } from './RepeatLabel.component';
 export function DueFields({
   due,
   completedDue,
+  isOverdue,
   isSlidingIn,
   repeat,
   dueError,
@@ -34,7 +35,11 @@ export function DueFields({
     }),
     color: slide.interpolate({ inputRange: [0, 1], outputRange: [colors.card, colors.foreground] }),
   };
-  const valueStyle = [completedDue !== null && styles.completed, isSlidingIn && slideStyle];
+  const valueStyle = [
+    completedDue !== null && styles.completed,
+    isOverdue && styles.underBadge,
+    isSlidingIn && slideStyle,
+  ];
 
   return (
     <View style={styles.fields}>
@@ -42,6 +47,7 @@ export function DueFields({
         fieldRef={dialog.fieldRef}
         value={dueText}
         valueStyle={valueStyle}
+        isOverdue={isOverdue}
         errorMessage={dueError}
         canEdit={canEdit}
         onFocus={() => canEdit && dialog.focusField()}
@@ -75,5 +81,6 @@ export function DueFields({
 const styles = StyleSheet.create({
   fields: { gap: spacing.md },
   completed: { textDecorationLine: 'line-through' },
+  underBadge: { color: 'transparent' },
   repeat: { flexDirection: 'row' },
 });

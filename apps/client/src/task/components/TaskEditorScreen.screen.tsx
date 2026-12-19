@@ -133,6 +133,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onChangePriority={editor.changePriority}
         due={state.due}
         completedDue={completion.completedDue}
+        isOverdue={editor.isOverdue}
         repeat={state.repeat}
         dueError={state.dueDateError ?? state.dueTimeError}
         calendarSettings={editor.calendarSettings}

@@ -19,6 +19,12 @@ export interface FormFieldProps extends TextInputProps {
   aboveInput?: ReactNode;
   isRequired?: boolean;
   valueStyle?: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
+  valueBadge?: ValueBadge;
+}
+
+interface ValueBadge {
+  content: ReactNode;
+  description: string;
 }
 
 export interface FormFieldMessageProps {
@@ -35,6 +41,8 @@ export interface FieldMessageInput {
 
 export interface FieldDescriptionInput extends FieldMessageInput {
   isRequired: boolean;
+  badge: ValueBadge | undefined;
+  badgeId: string;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'destructive';

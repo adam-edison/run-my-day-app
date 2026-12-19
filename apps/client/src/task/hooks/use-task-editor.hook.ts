@@ -1,4 +1,4 @@
-import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { isDraftOverdue, toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   type ChosenTaskStatus,
   type DueDraft,
@@ -41,11 +41,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const { draft, titleError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue } = snapshot.context;
-  const calendarSettings = toDueCalendarSettings({
+  const moment = {
     dayAndTimeHistory,
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),
-  });
+  };
+  const calendarSettings = toDueCalendarSettings(moment);
   const stepActions = useStepActions(actor);
   const blockedLeave = useRef<(() => void) | null>(null);
   const isOpen = snapshot.matches('open');
@@ -80,11 +81,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     (repeatLeave ?? onDone)();
   }, [status.phase, onDone]);
 
+  const completion = toCompletionView(state, calendarSettings.today);
+
   return {
     stepActions,
     state,
     calendarSettings,
-    completion: toCompletionView(state, calendarSettings.today),
+    completion,
+    isOverdue: completion.completedDue === null && isDraftOverdue(draft.due, moment),
     retryLoad(): void {
       send({ type: 'retried' });
     },

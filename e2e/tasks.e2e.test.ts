@@ -173,7 +173,9 @@ test.describe('task list', () => {
 
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to tasks' }).click();
 
@@ -191,7 +193,9 @@ test.describe('task list', () => {
     await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue(
       'Counters'
     );
-    await expect(page.getByText('3 steps · 11 min 30 s')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+    ).toBeVisible();
   });
 
   test('selects two steps, copies them from the pinned bar, pastes them at the end, and sees all four after reloading', async ({
@@ -249,7 +253,9 @@ test.describe('task list', () => {
     await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
       'Counters'
     );
-    await expect(page.getByText('4 steps · 20 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('4 steps · 20 min')
+    ).toBeVisible();
   });
 
   test('marks the only step of a task done, enters a time, and finds the task Done', async ({

@@ -14,6 +14,8 @@ import {
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { FormFieldMessage } from './FormFieldMessage.component';
 
+const badgeInset = 10;
+
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 export function FormField({
@@ -26,14 +28,23 @@ export function FormField({
   aboveInput,
   isRequired = true,
   valueStyle,
+  valueBadge,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   const messageId = useId();
+  const badgeId = useId();
   const [trailingWidth, setTrailingWidth] = useState(trailingButtonWidth);
-  const description = describeField({ hint, errorMessage, id: messageId, isRequired });
+  const description = describeField({
+    hint,
+    errorMessage,
+    id: messageId,
+    isRequired,
+    badge: valueBadge,
+    badgeId,
+  });
   const inputStyle = [
     styles.input,
     leading !== undefined && styles.inputWithLeading,
@@ -56,6 +67,17 @@ export function FormField({
           placeholderTextColor={colors.mutedForeground}
           style={inputStyle}
         />
+        {valueBadge !== undefined && (
+          <View
+            nativeID={badgeId}
+            aria-label={valueBadge.description}
+            aria-hidden
+            pointerEvents="none"
+            style={styles.badge}
+          >
+            {valueBadge.content}
+          </View>
+        )}
         {trailing !== undefined && (
           <View
             style={styles.trailing}
@@ -80,20 +102,32 @@ function toMessageSlots({ hint, errorMessage, id }: FieldMessageInput) {
   return { aboveInput: message, belowInput: null };
 }
 
-function describeField({ hint, errorMessage, id, isRequired }: FieldDescriptionInput) {
+function describeField({
+  hint,
+  errorMessage,
+  id,
+  isRequired,
+  badge,
+  badgeId,
+}: FieldDescriptionInput) {
   const message = errorMessage ?? hint ?? null;
+  const parts = [
+    { id, text: message },
+    { id: badgeId, text: badge?.description ?? null },
+  ].filter(part => part.text !== null);
 
   if (Platform.OS === 'web') {
-    const described = message === null ? {} : { 'aria-describedby': id };
+    const ids = parts.map(part => part.id).join(' ');
+    const described = ids === '' ? {} : { 'aria-describedby': ids };
     const invalid = errorMessage === null ? {} : { 'aria-invalid': true };
     return { 'aria-required': isRequired, ...described, ...invalid };
   }
 
-  if (message === null) {
+  if (parts.length === 0) {
     return {};
   }
 
-  return { accessibilityHint: message };
+  return { accessibilityHint: parts.map(part => part.text).join(' ') };
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
@@ -113,6 +147,7 @@ const useStyles = themedStyles((colors, sizes) => ({
   inputWithLeading: { paddingLeft: 46 },
   leading: { position: 'absolute', left: inputPaddingHorizontal, zIndex: 1 },
   trailing: { position: 'absolute', right: 4, zIndex: 1, flexDirection: 'row' },
+  badge: { position: 'absolute', left: inputPaddingHorizontal - badgeInset, zIndex: 1 },
 }));
 
 const trailingButtonWidth = 32;

@@ -4,6 +4,8 @@ import {
   formatEstimate,
   toTaskEstimateSeconds,
   toTaskEstimateText,
+  toStepCountText,
+  toTaskSummaryText,
 } from '../../src/task/task-estimate.helpers';
 
 describe('task estimate', () => {
@@ -49,5 +51,29 @@ describe('estimate text', () => {
 
   it('shows minutes and seconds for an estimate with both', () => {
     expect(formatEstimate(90)).toBe('1 min 30 s');
+  });
+});
+
+describe('task summary text', () => {
+  it('shows the step count and the estimate of Clean kitchen', () => {
+    const steps = [
+      { title: 'Dishes', estimateSeconds: 600 },
+      { title: 'Counters', estimateSeconds: 300 },
+      { title: 'Floor', estimateSeconds: 600 },
+    ];
+
+    expect(toTaskSummaryText(steps)).toBe('3 steps · 25 min');
+  });
+
+  it('shows one step for a new task', () => {
+    const steps = [{ title: 'Call the dentist', estimateSeconds: 300 }];
+
+    expect(toTaskSummaryText(steps)).toBe('1 step · 5 min');
+  });
+
+  it('counts the steps of Clean kitchen for the task list row', () => {
+    const steps = [{ title: 'Dishes' }, { title: 'Counters' }, { title: 'Floor' }];
+
+    expect(toStepCountText(steps)).toBe('3 steps');
   });
 });

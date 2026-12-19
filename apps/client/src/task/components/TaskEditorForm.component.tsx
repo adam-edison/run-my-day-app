@@ -27,6 +27,7 @@ export function TaskEditorForm({
   onChangePriority,
   due,
   completedDue,
+  isOverdue,
   repeat,
   dueError,
   calendarSettings,
@@ -65,6 +66,7 @@ export function TaskEditorForm({
       <DueFields
         due={due}
         completedDue={completedDue}
+        isOverdue={isOverdue}
         isSlidingIn={isSlidingIn}
         repeat={repeat}
         dueError={dueError}

@@ -5,6 +5,7 @@ import {
   toDayAndTimeHistory,
   toFirstDayOfWeekAt,
 } from '../day-and-time/user-date.helpers';
+import { toDueStatus } from '../task/due-status.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
@@ -30,6 +31,17 @@ export function toDueCalendarSettings({
   const today = toCalendarDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
   return { today, firstDayOfWeek };
+}
+
+export function isDraftOverdue(due: DueDraft, moment: DueCalendarSettingsInput): boolean {
+  const parsed = dueDraftSchema.safeParse(due);
+
+  if (!parsed.success || parsed.data === null) {
+    return false;
+  }
+
+  const history = toDayAndTimeHistory(moment.dayAndTimeHistory, moment.deviceTimeZone);
+  return toDueStatus({ due: parsed.data, history, now: moment.now }) === 'overdue';
 }
 
 export function toDraftMonth(draft: string, shownMonth: string): string {

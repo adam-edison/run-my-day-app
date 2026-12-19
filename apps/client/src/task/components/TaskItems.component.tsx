@@ -1,4 +1,9 @@
-import { type TaskPriority, taskStatusLabels, toTaskEstimateText } from '@run-my-day/core/task';
+import {
+  type TaskPriority,
+  taskStatusLabels,
+  toStepCountText,
+  toTaskEstimateText,
+} from '@run-my-day/core/task';
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -34,20 +39,27 @@ export function TaskItems({ tasks }: TaskItemsProps) {
               </View>
               <View style={styles.details}>
                 <ThemedText style={styles.title}>{task.title}</ThemedText>
-                <View style={styles.secondLine}>
-                  {task.dueText !== null && (
-                    <DueLine
-                      dueText={task.dueText}
-                      isOverdue={task.dueStatus === 'overdue'}
-                      repeatText={task.repeatText}
-                    />
-                  )}
-                  <PriorityMark priority={task.priority} />
-                </View>
+                {(task.dueText !== null || task.priority !== 'none') && (
+                  <View style={styles.secondLine}>
+                    {task.dueText !== null && (
+                      <DueLine
+                        dueText={task.dueText}
+                        isOverdue={task.dueStatus === 'overdue'}
+                        repeatText={task.repeatText}
+                      />
+                    )}
+                    {task.priority !== 'none' && <PriorityMark priority={task.priority} />}
+                  </View>
+                )}
               </View>
-              <ThemedText variant="muted" style={styles.caption}>
-                {toTaskEstimateText(task.steps)}
-              </ThemedText>
+              <View style={styles.summary}>
+                <ThemedText variant="muted" style={styles.caption}>
+                  {toStepCountText(task.steps)}
+                </ThemedText>
+                <ThemedText variant="muted" style={styles.caption}>
+                  {toTaskEstimateText(task.steps)}
+                </ThemedText>
+              </View>
             </Pressable>
           </Link>
         </View>
@@ -92,5 +104,6 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
   },
+  summary: { alignItems: 'flex-end', flexShrink: 0 },
   caption: { fontSize: fontSize.caption },
 }));

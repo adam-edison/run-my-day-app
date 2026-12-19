@@ -102,7 +102,7 @@ describe('task screen', () => {
     expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
   });
 
-  it("shows each task's estimate as the sum of its steps' estimates", async () => {
+  it("shows each task's step count and its estimate as the sum of its steps' estimates", async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -141,7 +141,8 @@ describe('task screen', () => {
 
     await openTasks(clients);
 
-    expect(await screen.findByText('25 min')).toBeOnTheScreen();
+    expect(await screen.findByText('3 steps')).toBeOnTheScreen();
+    expect(screen.getByText('25 min')).toBeOnTheScreen();
   });
 
   it('reloads the task list when the user retries after a loading error', async () => {

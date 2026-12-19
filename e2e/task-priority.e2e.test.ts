@@ -37,9 +37,7 @@ test.describe('task priority', () => {
     await expect(bank).toBeVisible();
     await expect(bank).toHaveAccessibleName('Call the bank');
     await expect(bank.getByRole('img', { name: /^Priority / })).toHaveCount(0);
-    await expect(
-      bank.getByRole('img', { name: 'No priority', exact: true }).locator('svg path').first()
-    ).toHaveCSS('fill', 'none');
+    await expect(bank.getByRole('img', { name: 'No priority', exact: true })).toHaveCount(0);
 
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, No priority' })).toBeVisible();

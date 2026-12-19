@@ -19,6 +19,7 @@ type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => 
 export interface DueFieldsProps {
   due: DueDraft;
   completedDue: Due | null;
+  isOverdue: boolean;
   isSlidingIn: boolean;
   repeat: Repeat | null;
   dueError: string | null;
@@ -148,10 +149,15 @@ export interface DueClockHeaderProps {
   onChangeMode: (mode: ClockMode) => void;
 }
 
+export interface OverduePillProps {
+  text: string;
+}
+
 export interface DueFieldInputProps {
   fieldRef: DueFieldRef;
   value: string;
   valueStyle: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
+  isOverdue: boolean;
   errorMessage: string | null;
   canEdit: boolean;
   onFocus: () => void;

@@ -6,11 +6,13 @@ import { FormField } from '../../form/components/FormField.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import type { DueFieldInputProps } from '../due.domain';
+import { OverduePill } from './OverduePill.component';
 
 export function DueFieldInput({
   fieldRef,
   value,
   valueStyle,
+  isOverdue,
   errorMessage,
   canEdit,
   onFocus,
@@ -24,6 +26,9 @@ export function DueFieldInput({
     <FormField
       ref={fieldRef}
       label="Due"
+      valueBadge={
+        isOverdue ? { content: <OverduePill text={value} />, description: 'Overdue' } : undefined
+      }
       placeholder="No due date"
       value={value}
       valueStyle={valueStyle}

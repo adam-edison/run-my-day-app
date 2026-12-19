@@ -5,7 +5,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('priority on task list rows', () => {
-  it('shows P1 to P4, names each row with its spoken priority, and shows no P text for No priority', async () => {
+  it('shows P1 to P4, names each row with its spoken priority, and shows no flag for No priority', async () => {
     const priorities = ['urgent', 'high', 'medium', 'low', 'none'] as const;
     const titles = ['Call the bank', 'Pay rent', 'Water plants', 'Read a book', 'Buy stamps'];
     const taskApi = new TaskApiFake(
@@ -35,7 +35,7 @@ describe('priority on task list rows', () => {
     const rowNames = rows.map(row => row.props.accessibilityLabel);
     const texts = rows.map(row => within(row).queryByText(/^P\d$/)?.props.children ?? null);
     const marks = rows.map(
-      row => within(row).getByLabelText(/^(Priority \d|No priority)/).props['aria-label']
+      row => within(row).queryByLabelText(/^(Priority \d|No priority)/)?.props['aria-label'] ?? null
     );
 
     expect(rowNames).toEqual([
@@ -51,7 +51,7 @@ describe('priority on task list rows', () => {
       'Priority 2, High',
       'Priority 3, Medium',
       'Priority 4, Low',
-      'No priority',
+      null,
     ]);
   });
 
