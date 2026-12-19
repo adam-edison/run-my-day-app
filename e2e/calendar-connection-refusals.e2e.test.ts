@@ -129,13 +129,13 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
 
   calendarTest(
     'replaces the connection from an old tab, and revokes nothing at Google',
-    async ({ page, context, google }) => {
+    async ({ page, openOtherDevice, google }) => {
       await openSettingsAsNewUser(page, {
         name: 'Ada',
         email: 'calendar-old-tab@example.com',
         password: 'a-long-test-password',
       });
-      const oldTab = await context.newPage();
+      const oldTab = await openOtherDevice();
       await oldTab.goto('/settings');
       await expect(calendarCard(oldTab)).toContainText('Google Calendar is not connected.');
 

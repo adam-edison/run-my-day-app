@@ -76,6 +76,10 @@ import { UserTransactionMiddleware } from './transactions/user-transaction.middl
 import { WebHostingMiddleware } from './web-hosting/web-hosting.middleware';
 import { addAppClients } from './app-clients.container';
 import { addRequestServices } from './request-services.container';
+import type {
+  AppliedChangeRepositoryInterface,
+  AppliedChangeServiceInterface,
+} from './applied-change/applied-change.domain';
 
 interface AppServices extends CalendarServices, TaskCommentServices {
   appContainer: AppContainer;
@@ -110,6 +114,8 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   databaseTransaction: DatabaseTransaction;
   healthController: HealthController;
   taskController: TaskController;
+  appliedChangeService: AppliedChangeServiceInterface;
+  appliedChangeRepository: AppliedChangeRepositoryInterface;
   taskService: TaskServiceInterface;
   openTaskLockService: OpenTaskLockServiceInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;

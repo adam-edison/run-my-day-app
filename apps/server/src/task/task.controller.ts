@@ -1,8 +1,9 @@
 import { ORPCError } from '@orpc/server';
+import type { SavedTask, Task, TaskChangeRequest, UpdateTaskRequest } from '@run-my-day/core/task';
 
 import { resolveApiResult } from '../api/api.domain';
 import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
-import type { TaskControllerInput } from './task.domain';
+import type { TaskChangeServices, TaskControllerInput, TaskServiceInterface } from './task.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
@@ -32,27 +33,57 @@ export class TaskController {
         return resolveApiResult(result, toTaskApiError);
       }),
       update: tasks.update.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskService.updateTask(input);
+        const { appliedChangeService, taskService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => taskService.updateTask(input),
+          readApplied: () => readSavedTask(taskService, input),
+        });
         return resolveApiResult(result, toTaskApiError);
       }),
-      markStepDone: tasks.markStepDone.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.markStepDone(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      interruptStep: tasks.interruptStep.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.interruptStep(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.restoreProgress(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      complete: tasks.complete.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.completeTask(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
+      markStepDone: tasks.markStepDone.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.markStepDone(input)
+        )
+      ),
+      interruptStep: tasks.interruptStep.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.interruptStep(input)
+        )
+      ),
+      restoreProgress: tasks.restoreProgress.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.restoreProgress(input)
+        )
+      ),
+      complete: tasks.complete.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.completeTask(input)
+        )
+      ),
     };
   }
+}
+
+function applyTaskChangeOnce(
+  { appliedChangeService, taskService }: TaskChangeServices,
+  input: TaskChangeRequest,
+  apply: () => Promise<Task>
+): Promise<Task> {
+  const result = appliedChangeService.applyOnce({
+    changeId: input.changeId,
+    apply,
+    readApplied: () => taskService.getTask({ id: input.id }),
+  });
+  return resolveApiResult(result, toTaskApiError);
+}
+
+async function readSavedTask(
+  taskService: TaskServiceInterface,
+  { id, editEventId }: UpdateTaskRequest
+): Promise<SavedTask> {
+  const task = await taskService.getTask({ id });
+  return { task, editEventId };
 }
 
 function toTaskApiError(error: unknown): unknown {

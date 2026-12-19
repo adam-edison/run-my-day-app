@@ -40,7 +40,7 @@ export function interruptStep(steps: Step[], stepId: string, timeSpentSeconds: n
     }
 
     const elapsed = (step.timeSpentSeconds ?? 0) + Math.max(0, timeSpentSeconds);
-    return { ...step, status: 'interrupted', timeSpentSeconds: elapsed };
+    return { ...step, status: 'interrupted', timeSpentSeconds: elapsed || null };
   });
 }
 

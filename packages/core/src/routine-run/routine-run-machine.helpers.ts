@@ -108,10 +108,11 @@ export function toStopContents(context: RoutineRunContext, clock: RoutineRunCloc
     return {};
   }
 
+  const elapsedSeconds = toElapsedSeconds(context, clock);
   const request = {
     id: step.taskId,
     stepId: step.stepId,
-    timeSpentSeconds: toElapsedSeconds(context, clock),
+    timeSpentSeconds: elapsedSeconds || null,
     routineId: context.routineId,
     runId: context.runId,
     routineName: context.routineName,

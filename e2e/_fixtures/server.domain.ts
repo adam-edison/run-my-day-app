@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import type { TestPostgres } from '../../apps/server/tests/_fixtures/database/database.domain';
 import type { TestImageStorage } from '../../apps/server/tests/_fixtures/image-storage/image-storage.domain';
 
@@ -14,4 +16,8 @@ export interface WebBuildFixtures {
 export interface ServerOptions {
   serverEnv: Record<string, string>;
   serverScript: string;
+}
+
+export interface OtherDeviceFixtures {
+  openOtherDevice: () => Promise<Page>;
 }

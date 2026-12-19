@@ -6,8 +6,11 @@ import type {
 } from '../day-and-time/day-and-time.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
-import type { TaskEditorApiInterface } from '../task-editor/task-editor.domain';
-import type { MarkStepDoneRequest } from '../task/task.domain';
+import type {
+  TaskEditorApiInterface,
+  TaskEditorRejection,
+} from '../task-editor/task-editor.domain';
+import type { InterruptStepRequest, MarkStepDoneRequest } from '../task/task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
@@ -27,18 +30,8 @@ export interface StepSave {
   stepTitle: string;
 }
 
-interface InterruptRequest {
-  id: string;
-  stepId: string;
-  timeSpentSeconds: number;
-  routineId: string;
-  runId: string;
-  routineName: string;
-  completedSteps: number;
-}
-
 export interface StepInterrupt {
-  request: InterruptRequest;
+  request: InterruptStepRequest;
   stepTitle: string;
 }
 
@@ -94,7 +87,8 @@ export type RoutineRunEvent =
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason }
   | { type: 'interrupted' }
-  | { type: 'interruptRefused'; reason: SaveNoteReason };
+  | { type: 'interruptRefused'; reason: SaveNoteReason }
+  | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;

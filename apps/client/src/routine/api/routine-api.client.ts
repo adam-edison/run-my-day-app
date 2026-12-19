@@ -2,6 +2,7 @@ import type {
   CreateRoutineRequest,
   CreateRoutineResult,
   Routine,
+  RoutineChangeRequest,
   RoutineIdRequest,
   RoutineRejection,
   UpdateRoutineRequest,
@@ -86,7 +87,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   }
 
   async archiveRoutine(
-    request: RoutineIdRequest,
+    request: RoutineChangeRequest,
     signal: AbortSignal
   ): Promise<ArchiveRoutineResult> {
     try {
@@ -98,7 +99,7 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
   }
 
   async restoreRoutine(
-    request: RoutineIdRequest,
+    request: RoutineChangeRequest,
     signal: AbortSignal
   ): Promise<ArchiveRoutineResult> {
     try {

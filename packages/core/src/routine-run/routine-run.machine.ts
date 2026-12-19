@@ -15,7 +15,7 @@ import {
   toStopContents,
   toTimeLeft,
 } from './routine-run-machine.helpers';
-import { createRoutineRunRequests } from './routine-run-requests.helpers';
+import { createRoutineRunRequests, toStepRefusalContents } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
@@ -75,6 +75,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       dropSentInterrupt: assign(({ context }) => ({ interrupts: context.interrupts.slice(1) })),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordInterruptRefusal: assign(toInterruptRefusalContents),
+      recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
     context: ({ input }) => ({
@@ -105,6 +106,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       notFound: {},
       active: {
         type: 'parallel',
+        on: { stepRefused: { actions: 'recordStepRefusal' } },
         states: {
           run: {
             initial: 'advancing',
@@ -136,7 +138,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                   input: ({ context }) => readFirstInterrupt(context),
                 },
                 on: {
-                  interrupted: 'stopped',
+                  interrupted: { target: 'stopped', actions: 'dropSentInterrupt' },
                   interruptRefused: {
                     target: 'stopped',
                     actions: ['recordInterruptRefusal', 'dropSentInterrupt'],

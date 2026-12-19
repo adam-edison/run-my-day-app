@@ -28,6 +28,7 @@ test.describe('menus by keyboard', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     const quickStatus = form.getByRole('button', { name: 'Status, Inbox' });
     await quickStatus.focus();

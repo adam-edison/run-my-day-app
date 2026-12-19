@@ -13,6 +13,7 @@ import {
   toDraftContents,
   toLoadedContents,
   toRefusalContents,
+  toRefreshedProgressContents,
   toSavedContents,
 } from './task-editor-autosave.helpers';
 import {
@@ -102,6 +103,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordLoadedDraft: assign(toLoadedContents),
       recordSaving: assign({ hasPendingChange: false }),
       recordSaved: assign(toSavedContents),
+      recordRefreshedProgress: assign(toRefreshedProgressContents),
       markPendingChange: assign({ hasPendingChange: true }),
       markLeaving: assign({ isLeaving: true }),
       clearLeaving: assign({ isLeaving: false }),
