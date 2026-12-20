@@ -111,11 +111,11 @@ test.describe('session expiry', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
-    await expect(dayStartsAt).toHaveText('4:00');
+    await expect(dayStartsAt).toHaveText('04:00');
 
     await context.clearCookies();
     await dayStartsAt.click();
-    await page.getByRole('radio', { name: '6:00', exact: true }).click();
+    await page.getByRole('radio', { name: '06:00', exact: true }).click();
 
     await expect(page).toHaveURL('/sign-in');
 
@@ -123,12 +123,12 @@ test.describe('session expiry', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/settings');
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
     await expect(page.getByText('Saving…')).toHaveCount(0);
 
     await page.reload();
 
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
   });
 
   test('sends the task captured before the session expired after signing in', async ({

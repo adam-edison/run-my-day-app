@@ -185,6 +185,19 @@ describe('calendar settings', () => {
 });
 
 describe('last read line', () => {
+  it('shows midnight with two-digit hours', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      lastReadAt: '2026-12-18T05:40:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(await screen.findByText('Last read at 00:40')).toBeOnTheScreen();
+  });
+
   it('shows not read yet when there is no read', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',

@@ -57,7 +57,7 @@ describe('History entry details', () => {
 
     expect(days[0]?.entries[0]?.details).toEqual({
       title: 'Clean kitchen',
-      heading: 'Task · Added · Today · Fri 18 Dec · 8:15',
+      heading: 'Task · Added · Today · Fri 18 Dec · 08:15',
       fields: [
         { label: 'Priority', type: 'value', value: { type: 'text', text: 'P2 High' } },
         { label: 'Due', type: 'value', value: { type: 'text', text: '18 Dec 09:30' } },

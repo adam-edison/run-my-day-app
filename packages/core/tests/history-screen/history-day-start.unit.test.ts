@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toHistoryDays } from '../../src/history-screen/history-screen';
 describe('History days and the day start', () => {
-  it('puts an event before the day starts at 4:00 on the day before', () => {
+  it('puts an event before the day starts at 04:00 on the day before', () => {
     const days = toHistoryDays({
       events: [
         {
@@ -62,14 +62,14 @@ describe('History days and the day start', () => {
         entries: [
           {
             id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
-            time: '2:00',
+            time: '02:00',
             title: 'Pay rent',
             kind: 'task',
             routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay rent',
-              heading: 'Task · Edited · Yesterday · Fri 11 Dec · 2:00',
+              heading: 'Task · Edited · Yesterday · Fri 11 Dec · 02:00',
               fields: [
                 {
                   label: 'Due',

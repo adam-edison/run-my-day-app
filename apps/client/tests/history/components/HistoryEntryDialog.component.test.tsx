@@ -26,13 +26,15 @@ describe('History entry dialog', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(
-      await screen.findByRole('button', { name: '9:00, Pay December rent, Edited, Task' })
+      await screen.findByRole('button', { name: '09:00, Pay December rent, Edited, Task' })
     );
 
     const dialog = screen.getByLabelText('Pay December rent');
     const title = within(dialog).getByLabelText('Title');
     const notes = within(dialog).getByLabelText('Notes');
-    expect(within(dialog).getByText('Task · Edited · Today · Fri 18 Dec · 9:00')).toBeOnTheScreen();
+    expect(
+      within(dialog).getByText('Task · Edited · Today · Fri 18 Dec · 09:00')
+    ).toBeOnTheScreen();
     expect(within(title).getByText('Pay rent')).toBeOnTheScreen();
     expect(within(title).getByText('Pay December rent')).toBeOnTheScreen();
     expect(within(notes).getByText('No notes')).toBeOnTheScreen();
@@ -80,7 +82,7 @@ describe('History entry dialog', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(
-      await screen.findByRole('button', { name: '8:15, Clean kitchen, Added, Task' })
+      await screen.findByRole('button', { name: '08:15, Clean kitchen, Added, Task' })
     );
 
     const steps = within(screen.getByLabelText('Clean kitchen')).getByLabelText('Steps');
