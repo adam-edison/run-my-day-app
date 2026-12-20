@@ -27,6 +27,13 @@ const stepDoneEntry: OutboxEntry = {
     request: { id: taskId, stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 300 },
   },
 };
+const stepInterruptEntry: OutboxEntry = {
+  id: 'a1b2c3d4-0000-4000-8000-000000000003',
+  change: {
+    type: 'interruptStep',
+    request: { id: taskId, stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 180 },
+  },
+};
 
 describe('sync server RPC adapter', () => {
   it('sends a change with its outbox entry ID as the change ID', async () => {
@@ -89,6 +96,14 @@ describe('sync server RPC adapter', () => {
     const syncServer = await startSyncServer(async () => toError(409, 'CONFLICT'));
 
     const result = await syncServer.sendEntry(stepDoneEntry, new AbortController().signal);
+
+    expect(result).toEqual({ type: 'sent' });
+  });
+
+  it('counts an interrupted step that another device marked done as sent, so the done step stays', async () => {
+    const syncServer = await startSyncServer(async () => toError(409, 'CONFLICT'));
+
+    const result = await syncServer.sendEntry(stepInterruptEntry, new AbortController().signal);
 
     expect(result).toEqual({ type: 'sent' });
   });

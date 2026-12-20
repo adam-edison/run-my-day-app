@@ -9,6 +9,8 @@ export const taskStatusSchema = z.enum([
   'archived',
 ]);
 
+export const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
+
 export const stepStatusSchema = z.enum([
   'ready',
   'current',
@@ -37,5 +39,5 @@ export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> 
 };
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
-export type ChosenTaskStatus = Exclude<TaskStatus, 'done'>;
+export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
 export type StepStatus = z.infer<typeof stepStatusSchema>;

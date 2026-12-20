@@ -10,11 +10,14 @@ import {
   toResumedContents,
   toRunEndRecord,
   toRunStartRecord,
-  toSaveRefusalContents,
   toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
-import { createRoutineRunRequests, toStepRefusalContents } from './routine-run-requests.helpers';
+import {
+  createRoutineRunRequests,
+  toSaveRefusalContents,
+  toStepRefusalContents,
+} from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
 import { toCurrentEndsAt, toSecondsLeft } from './run-time.helpers';
 
@@ -29,6 +32,9 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
       hasSaveWaiting: ({ context }) => context.saves.length > 0,
       isWaitingForDone: ({ context }) => context.steps[context.currentIndex]?.waitForDone === true,
+      isTimeUp: ({ context }) =>
+        context.steps[context.currentIndex]?.waitForDone === false &&
+        toTimeLeft(context, clock) === 0,
     },
     actions: {
       startRun: assign(({ context, event }) => {
@@ -118,7 +124,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
-                  paused: { target: 'paused', actions: 'pauseStep' },
+                  paused: [
+                    { guard: 'isTimeUp', target: 'advancing', actions: 'endStepAtTimeUp' },
+                    { target: 'paused', actions: 'pauseStep' },
+                  ],
                 },
               },
               overtime: {
@@ -150,21 +159,12 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               },
               waitingForEnd: {
                 always: [
-                  { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingComplete' },
-                  { guard: stateIn({ active: { run: 'stopped' } }), target: 'recordingIncomplete' },
+                  { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingEnd' },
+                  { guard: stateIn({ active: { run: 'stopped' } }), target: 'recordingEnd' },
                 ],
               },
-              recordingComplete: {
-                invoke: {
-                  src: 'recordRunEnd',
-                  input: ({ context }) => toRunEndRecord(context, 'complete'),
-                },
-              },
-              recordingIncomplete: {
-                invoke: {
-                  src: 'recordRunEnd',
-                  input: ({ context }) => toRunEndRecord(context, 'incomplete'),
-                },
+              recordingEnd: {
+                invoke: { src: 'recordRunEnd', input: ({ context }) => toRunEndRecord(context) },
               },
             },
           },

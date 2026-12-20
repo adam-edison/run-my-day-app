@@ -1,9 +1,6 @@
-import { assertEvent } from 'xstate';
-
 import type {
   RoutineRunClock,
   RoutineRunContext,
-  RoutineRunPieceInput,
   StepSave,
   StepStretch,
 } from './routine-run.domain';
@@ -50,19 +47,11 @@ export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
   return { runId, routineId, routineName, startedAt: runStartedAt };
 }
 
-export function toRunEndRecord(
-  context: RoutineRunContext,
-  outcome: RunEndRecord['outcome']
-): RunEndRecord {
-  const { runId, routineId, routineName, stepRuns } = context;
+export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
+  const { runId, routineId, routineName, steps, currentIndex, stepRuns } = context;
+  const outcome = currentIndex < steps.length ? 'incomplete' : 'complete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
   return { runId, routineId, routineName, endedAt, outcome, stepRuns };
-}
-
-export function toSaveRefusalContents({ context, event }: RoutineRunPieceInput) {
-  assertEvent(event, 'saveRefused');
-  const { stepTitle } = readFirstSave(context);
-  return { notes: [...context.notes, { stepTitle, reason: event.reason }] };
 }
 
 export function readFirstSave(context: RoutineRunContext): StepSave {

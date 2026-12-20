@@ -18,6 +18,7 @@ const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const REPEATED_REJECTIONS: Partial<Record<OutboxChange['type'], string>> = {
   markStepDone: 'alreadyDone',
+  interruptStep: 'alreadyDone',
 };
 
 export class SyncServerClient implements SyncServerInterface {

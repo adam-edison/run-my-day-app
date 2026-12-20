@@ -13,7 +13,7 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
-import { stepStatusSchema, taskStatusSchema } from './task-status.domain';
+import { chosenTaskStatusSchema, stepStatusSchema, taskStatusSchema } from './task-status.domain';
 
 const titleSchemas = createRequiredTextSchemas('title');
 
@@ -101,8 +101,6 @@ export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T):
 const taskDraftShape = z.strictObject({ ...taskChangesShape, due: dueDraftSchema });
 
 export const taskDraftSchema = withRepeatRules(taskDraftShape);
-
-const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
 const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),

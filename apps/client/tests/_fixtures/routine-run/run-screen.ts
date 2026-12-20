@@ -18,8 +18,8 @@ export async function openShowerRun(screenWakeLock: ScreenWakeLockFake): Promise
 
 export async function openMorningRun(task: Task) {
   const routine = toRoutine('morning', 'Morning routine', [task]);
-  const { clients, taskApi, routineApi } = createRoutineClients([routine], [task]);
+  const { clients, taskApi } = createRoutineClients([routine], [task]);
   await openTasks(clients, '/routines/morning/run');
   await screen.findByRole('button', { name: 'Done' });
-  return { clients, taskApi, routineApi, routine, task };
+  return { taskApi };
 }

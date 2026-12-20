@@ -39,23 +39,42 @@ describe('pausing a run', () => {
     actor.stop();
   });
 
-  it('never ends the Laundry run while it is paused for 30 min, and completes it after its full 40 min of work', async () => {
-    const { actor } = startStoppableRun([toTask('Load washer', 10 * 60), toTask('Fold', 30 * 60)]);
-    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+  it('completes Laundry, 40 min, at 15:10 when it starts at 14:00 and pauses from 14:10 to 14:40', async () => {
+    vi.setSystemTime(new Date('2026-12-16T14:00:00.000Z'));
+    const { actor, runLogApi } = startStoppableRun([
+      toTask('Load washer', 15 * 60),
+      toTask('Fold', 25 * 60),
+    ]);
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
 
     actor.send({ type: 'paused' });
     await vi.advanceTimersByTimeAsync(30 * MINUTE);
     const paused = toRoutineRunState(actor.getSnapshot());
     actor.send({ type: 'resumed' });
-    await vi.advanceTimersByTimeAsync(35 * MINUTE - SECOND);
-    const almostDone = toRoutineRunState(actor.getSnapshot());
-    await vi.advanceTimersByTimeAsync(SECOND);
-    const ended = toRoutineRunState(actor.getSnapshot());
+    await vi.advanceTimersByTimeAsync(40 * MINUTE);
 
     expect(paused.phase).toBe('paused');
-    expect(paused.currentIndex).toBe(0);
-    expect(almostDone.phase).toBe('running');
-    expect(ended.phase).toBe('complete');
+    expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('complete');
+    expect(runLogApi.recordRunEnd.mock.calls[0]?.[0]).toMatchObject({
+      endedAt: '2026-12-16T15:10:00.000Z',
+      outcome: 'complete',
+    });
+    actor.stop();
+  });
+
+  it('ends Shower with its 5 min when Pause is pressed 20 min in, before its late timer fires', async () => {
+    const tasks = [toTask('Shower', 5 * 60), toTask('Dress', 60 * 60)];
+    const { actor, markStepDone } = startStoppableRun(tasks);
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(new Date('2026-12-16T12:20:00.000Z'));
+
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(5 * 60);
+    expect(state.phase).toBe('running');
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dress');
     actor.stop();
   });
 
