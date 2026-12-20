@@ -23,7 +23,6 @@ ALTER TABLE "calendar_event" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "google_calendar_connection" ADD COLUMN "last_read_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "calendar_event" ADD CONSTRAINT "calendar_event_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "calendar_event_user_id_google_event_id_index" ON "calendar_event" USING btree ("user_id","google_event_id");--> statement-breakpoint
-CREATE INDEX "calendar_event_user_id_index" ON "calendar_event" USING btree ("user_id");--> statement-breakpoint
 CREATE POLICY "row_of_signed_in_user" ON "calendar_event" AS PERMISSIVE FOR ALL TO public USING ("calendar_event"."user_id" = signed_in_user_id()) WITH CHECK ("calendar_event"."user_id" = signed_in_user_id());
 --> statement-breakpoint
 CREATE FUNCTION list_calendar_read_user_ids()

@@ -42,11 +42,13 @@ export interface CalendarScreenState {
 
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
+  lastReadAt: string | null;
   message: CalendarMessage | null;
 }
 
 export type CalendarScreenEvent =
   | { type: 'retried' }
+  | { type: 'eventsRead'; lastReadAt: string | null }
   | { type: 'connectPressed' }
   | { type: 'disconnectPressed' }
   | { type: 'chosen'; calendarId: string };

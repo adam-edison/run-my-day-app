@@ -41,7 +41,6 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
       .select({
         googleEventId: calendarEvent.googleEventId,
         title: calendarEvent.title,
-        kind: calendarEvent.kind,
         startsAt: calendarEvent.startsAt,
         endsAt: calendarEvent.endsAt,
         startDate: calendarEvent.startDate,
@@ -62,27 +61,26 @@ export class CalendarEventRepository implements CalendarEventRepositoryInterface
 function toCalendarEvent(row: {
   googleEventId: string;
   title: string;
-  kind: string;
   startsAt: Date | null;
   endsAt: Date | null;
   startDate: string | null;
   endDate: string | null;
 }): CalendarEvent {
-  if (row.kind === 'allDay') {
-    return {
-      kind: 'allDay',
-      googleEventId: row.googleEventId,
-      title: row.title,
-      startDate: row.startDate ?? '',
-      endDate: row.endDate ?? '',
-    };
+  const { googleEventId, title, startsAt, endsAt, startDate, endDate } = row;
+
+  if (startDate !== null && endDate !== null) {
+    return { kind: 'allDay', googleEventId, title, startDate, endDate };
+  }
+
+  if (startsAt === null || endsAt === null) {
+    throw new Error('A stored calendar event has no start or end');
   }
 
   return {
     kind: 'timed',
-    googleEventId: row.googleEventId,
-    title: row.title,
-    startsAt: (row.startsAt ?? new Date(0)).toISOString(),
-    endsAt: (row.endsAt ?? new Date(0)).toISOString(),
+    googleEventId,
+    title,
+    startsAt: startsAt.toISOString(),
+    endsAt: endsAt.toISOString(),
   };
 }

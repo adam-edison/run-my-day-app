@@ -1,3 +1,4 @@
+import { EventEmitter, once } from 'node:events';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { sendJson } from './google-calendar-list.fake';
@@ -25,12 +26,34 @@ export interface CalendarEventsRequest {
   pageToken: string | null;
 }
 
+export interface HeldAnswers {
+  arrived: Promise<unknown>;
+  release: () => void;
+}
+
+interface AnswerHold {
+  waitingFor: number;
+  signals: EventEmitter;
+}
+
+interface FakeAnswer {
+  status: number;
+  body: Record<string, unknown>;
+}
+
 export class GoogleCalendarEventsFake {
   fails = false;
   pageSize = 2500;
   calendars: FakeCalendarEvents[] = [];
   readonly requests: CalendarEventsRequest[] = [];
   private readonly accessTokens = new Set<string>();
+  private hold: AnswerHold | null = null;
+
+  holdAnswers(count: number): HeldAnswers {
+    const signals = new EventEmitter();
+    this.hold = { waitingFor: count, signals };
+    return { arrived: once(signals, 'arrived'), release: () => signals.emit('released') };
+  }
 
   issueAccessToken(
     accessToken = `fake-access-token-${Math.random().toString(16).slice(2)}`
@@ -39,27 +62,45 @@ export class GoogleCalendarEventsFake {
     return accessToken;
   }
 
-  handle(request: IncomingMessage, url: URL, response: ServerResponse): void {
+  async handle(request: IncomingMessage, url: URL, response: ServerResponse): Promise<void> {
     const match = /^\/calendar\/v3\/calendars\/([^/]+)\/events$/.exec(url.pathname);
     const calendarIdMatch = match?.[1] ?? '';
-    this.writeEventsResponse({ request, url, response, calendarIdMatch });
+    const { status, body } = this.createAnswer({ request, url, calendarIdMatch });
+    await this.waitForRelease();
+    sendJson(response, status, body);
+  }
+
+  private async waitForRelease(): Promise<void> {
+    const { hold } = this;
+
+    if (hold === null) {
+      return;
+    }
+
+    const released = once(hold.signals, 'released');
+    hold.waitingFor -= 1;
+
+    if (hold.waitingFor === 0) {
+      this.hold = null;
+      hold.signals.emit('arrived');
+    }
+
+    await released;
   }
 
   private hasAccessToken(accessToken: string): boolean {
     return this.accessTokens.has(accessToken);
   }
 
-  private writeEventsResponse({
+  private createAnswer({
     request,
     url,
-    response,
     calendarIdMatch,
   }: {
     request: IncomingMessage;
     url: URL;
-    response: ServerResponse;
     calendarIdMatch: string;
-  }): void {
+  }): FakeAnswer {
     const authorization = request.headers.authorization ?? '';
     const accessToken = authorization.replace(/^Bearer /, '');
     const calendarId = decodeURIComponent(calendarIdMatch);
@@ -74,13 +115,11 @@ export class GoogleCalendarEventsFake {
     });
 
     if (this.fails) {
-      sendJson(response, 503, { error: { code: 503, message: 'Backend Error' } });
-      return;
+      return { status: 503, body: { error: { code: 503, message: 'Backend Error' } } };
     }
 
     if (!this.hasAccessToken(accessToken)) {
-      sendJson(response, 401, { error: { code: 401, message: 'Invalid Credentials' } });
-      return;
+      return { status: 401, body: { error: { code: 401, message: 'Invalid Credentials' } } };
     }
 
     const calendar = this.calendars.find(entry => entry.calendarId === calendarId);
@@ -88,11 +127,10 @@ export class GoogleCalendarEventsFake {
     const start = Number(url.searchParams.get('pageToken') ?? '0');
     const end = start + this.pageSize;
     const nextPage = end < items.length ? { nextPageToken: String(end) } : {};
-    sendJson(response, 200, {
-      kind: 'calendar#events',
-      items: items.slice(start, end),
-      ...nextPage,
-    });
+    return {
+      status: 200,
+      body: { kind: 'calendar#events', items: items.slice(start, end), ...nextPage },
+    };
   }
 
   private isInWindow(event: FakeGoogleEvent, url: URL): boolean {

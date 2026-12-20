@@ -16,7 +16,7 @@ export class CalendarBackupCheckService implements CalendarBackupCheckServiceInt
   }
 
   start(): void {
-    setInterval(() => void this.checkCalendars(), this.intervalMilliseconds).unref();
+    setTimeout(() => void this.checkAndContinue(), this.intervalMilliseconds).unref();
   }
 
   async checkCalendars(): Promise<void> {
@@ -25,6 +25,11 @@ export class CalendarBackupCheckService implements CalendarBackupCheckServiceInt
     } catch (error) {
       this.loggerClient.error(error, 'The calendar backup check failed');
     }
+  }
+
+  private async checkAndContinue(): Promise<void> {
+    await this.checkCalendars();
+    this.start();
   }
 
   private async readCalendars(): Promise<void> {

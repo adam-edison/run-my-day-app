@@ -87,10 +87,14 @@ export class CalendarService implements CalendarServiceInterface {
       throw new BlocksCalendarMissingError();
     }
 
-    await this.repository.saveBlocksCalendar({ userId: this.userId, blocksCalendar });
-    await this.calendarEventsReadService.readEvents();
+    await this.calendarEventsReadService.chooseBlocksCalendar(blocksCalendar);
     const [connection] = await this.repository.findConnections(this.userId);
-    return { ...status, blocksCalendar, lastReadAt: connection?.lastReadAt?.toISOString() ?? null };
+
+    if (connection === undefined) {
+      return this.toUnconnectedStatus();
+    }
+
+    return { ...status, blocksCalendar, lastReadAt: connection.lastReadAt?.toISOString() ?? null };
   }
 
   startConnection(): CalendarConnectionStart {

@@ -40,16 +40,18 @@ export class GoogleCalendarEventsClient implements GoogleCalendarEventsClientInt
   }
 
   async listEvents(request: CalendarEventsReadRequest): Promise<CalendarEvent[]> {
-    const events: CalendarEvent[] = [];
+    const events = new Map<string, CalendarEvent>();
     let pageToken: string | undefined;
 
     do {
       const page = await this.readPage(request, pageToken);
-      events.push(...toCalendarEvents(page.items));
+      for (const event of page.items.flatMap(toCalendarEvent)) {
+        events.set(event.googleEventId, event);
+      }
       pageToken = page.nextPageToken;
     } while (pageToken !== undefined);
 
-    return events;
+    return [...events.values()];
   }
 
   private async readPage(
@@ -109,19 +111,15 @@ export class GoogleCalendarEventsClient implements GoogleCalendarEventsClientInt
   }
 }
 
-function toCalendarEvents(items: GoogleEvent[]): CalendarEvent[] {
-  return items.flatMap(toCalendarEvent);
-}
-
 function toCalendarEvent(item: GoogleEvent): CalendarEvent[] {
   if (item.status === 'cancelled' || item.id === undefined) {
     return [];
   }
 
-  return toTimedEvent(item.id, item.summary ?? '', item);
+  return toDatedEvent(item.id, item.summary ?? '', item);
 }
 
-function toTimedEvent(googleEventId: string, title: string, item: GoogleEvent): CalendarEvent[] {
+function toDatedEvent(googleEventId: string, title: string, item: GoogleEvent): CalendarEvent[] {
   const startDate = item.start?.date;
   const endDate = item.end?.date;
   if (startDate !== undefined && endDate !== undefined) {

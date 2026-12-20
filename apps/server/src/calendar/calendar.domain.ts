@@ -66,9 +66,10 @@ export interface CodeExchange {
 
 export interface CalendarConnectionRepositoryInterface {
   findConnections(userId: string): Promise<StoredCalendarConnection[]>;
+  lockConnections(userId: string): Promise<StoredCalendarConnection[]>;
   saveConnection(connection: CalendarConnection): Promise<void>;
   saveBlocksCalendar(choice: BlocksCalendarChoice): Promise<void>;
-  saveLastReadAt(userId: string, lastReadAt: Date): Promise<void>;
+  saveLastReadAt(userId: string, lastReadAt: Date | null): Promise<void>;
   deleteConnections(userId: string): Promise<CalendarConnection[]>;
 }
 
@@ -137,21 +138,35 @@ export interface CalendarListServiceInterface {
 export interface CalendarListServiceInput {
   signedInUser: SignedInUser;
   loggerClient: LoggerClientInterface;
+  calendarAccessTokenService: CalendarAccessTokenServiceInterface;
+  googleCalendarListClient: GoogleCalendarListClientInterface;
+}
+
+export interface CalendarAccessTokenServiceInterface {
+  createAccessToken(encryptedRefreshToken: string): Promise<string>;
+}
+
+export interface CalendarAccessTokenServiceInput {
+  signedInUser: SignedInUser;
   calendarCryptoClient: CalendarCryptoClientInterface;
   googleOAuthClient: GoogleOAuthClientInterface;
-  googleCalendarListClient: GoogleCalendarListClientInterface;
+}
+
+export interface GoogleEventsRead {
+  events: CalendarEvent[];
+  readAt: Date;
 }
 
 export interface CalendarEventsReadServiceInterface {
   readEvents(): Promise<CalendarEventsRead>;
+  chooseBlocksCalendar(blocksCalendar: GoogleCalendar): Promise<void>;
 }
 
 export interface CalendarEventsReadServiceInput {
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
-  calendarCryptoClient: CalendarCryptoClientInterface;
-  googleOAuthClient: GoogleOAuthClientInterface;
+  calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarEventsClient: GoogleCalendarEventsClientInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
   clockClient: ClockClientInterface;

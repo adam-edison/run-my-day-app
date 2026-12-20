@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, date, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, date, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
@@ -30,7 +30,6 @@ export const calendarEvent = pgTable(
       table.userId,
       table.googleEventId
     ),
-    index('calendar_event_user_id_index').on(table.userId),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

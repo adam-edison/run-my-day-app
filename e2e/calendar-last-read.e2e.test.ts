@@ -1,5 +1,12 @@
 import { calendarCard, calendarTest, openSettingsAsNewUser } from './_fixtures/calendar';
-import { dateAfterHours, HOUR, readEvents, timed, toIds } from './_fixtures/calendar-events';
+import {
+  type CalendarReadBody,
+  dateAfterHours,
+  HOUR,
+  readEvents,
+  timed,
+  toIds,
+} from './_fixtures/calendar-events';
 import { expect } from './_fixtures/test-with-server';
 
 const PHONE = { width: 393, height: 659 };
@@ -64,8 +71,11 @@ calendarTest.describe('Calendar last read with a fake Google service', () => {
       google.calendarEvents.calendars[0]?.events.push(
         timed({ id: 'evening', summary: 'Evening', startHours: 20, endHours: 21 })
       );
+      const openingRead = page.waitForResponse('**/rpc/calendar/readEvents');
       await page.reload();
-      expect(toIds(await readEvents(page))).toContain('evening');
+      const openingResponse = await openingRead;
+      const openingAnswer = (await openingResponse.json()) as { json: CalendarReadBody };
+      expect(toIds(openingAnswer.json)).toContain('evening');
 
       const remaining = google.calendarEvents.calendars[0]?.events ?? [];
       google.calendarEvents.calendars[0] = {

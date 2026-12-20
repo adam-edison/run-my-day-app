@@ -92,7 +92,7 @@ export class GoogleServiceFake {
     }
 
     if (/^\/calendar\/v3\/calendars\/[^/]+\/events$/.test(url.pathname)) {
-      this.calendarEvents.handle(request, url, response);
+      await this.calendarEvents.handle(request, url, response);
       return;
     }
 

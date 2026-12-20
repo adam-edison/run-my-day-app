@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createOwnerDatabaseClient } from '../_fixtures/database/test-database';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
+import { sendSignOut } from '../_fixtures/authentication/authentication-app';
 import { toGoogleCalendarTestConfig } from '../_fixtures/server-config';
 import {
   FAKE_GOOGLE_CLIENT_ID,
@@ -48,10 +49,15 @@ describe('Calendar backup check with PostgreSQL and a fake Google service', () =
       await user.agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId });
     }
 
-    await signedOut.agent.post('/api/authentication/signed-out-users').send({});
+    const signOut = await sendSignOut({
+      app,
+      cookie: signedOut.cookie,
+      origin: 'http://localhost:3100',
+    });
+    expect(signOut.status).toBe(200);
     const owner = createOwnerDatabaseClient();
     await owner.database.execute(
-      sql`delete from "session" where user_id = ${signedOut.userId} or user_id = ${expired.userId}`
+      sql`update "session" set expires_at = now() - interval '1 minute' where user_id = ${expired.userId}`
     );
     google.calendarEvents.requests.length = 0;
 

@@ -1,9 +1,11 @@
 import { asClass } from 'awilix';
 
 import type { AppContainer } from '../app.container';
+import { CalendarAccessTokenService } from './calendar-access-token.service';
 import { CalendarBackupCheckService } from './calendar-backup-check.service';
 import { CalendarController } from './calendar.controller';
 import type {
+  CalendarAccessTokenServiceInterface,
   CalendarConnectionRepositoryInterface,
   CalendarCryptoClientInterface,
   CalendarEventRepositoryInterface,
@@ -33,6 +35,7 @@ export interface CalendarServices {
   calendarBackupCheckService: CalendarBackupCheckService;
   calendarReadRunner: CalendarReadRunnerInterface;
   calendarService: CalendarServiceInterface;
+  calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   calendarListService: CalendarListServiceInterface;
   calendarEventsReadService: CalendarEventsReadServiceInterface;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
@@ -50,6 +53,7 @@ export function addCalendarServices(container: AppContainer): void {
     calendarBackupCheckService: asClass(CalendarBackupCheckService).singleton(),
     calendarReadRunner: asClass(CalendarReadRunnerClient).singleton(),
     calendarService: asClass(CalendarService).scoped(),
+    calendarAccessTokenService: asClass(CalendarAccessTokenService).scoped(),
     calendarListService: asClass(CalendarListService).scoped(),
     calendarEventsReadService: asClass(CalendarEventsReadService).scoped(),
     calendarConnectionRepository: asClass(CalendarConnectionRepository).scoped(),

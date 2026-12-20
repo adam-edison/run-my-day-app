@@ -18,6 +18,8 @@ export class CalendarApiFake implements CalendarApiInterface {
   failsChoose = false;
   disconnectCount = 0;
   readCount = 0;
+  private heldRead: Promise<CalendarEventsRead> | null = null;
+  private readonly heldReadAnswers: ((read: CalendarEventsRead) => void)[] = [];
   readonly chosenCalendarIds: string[] = [];
 
   constructor(status: CalendarStatus = { state: 'notConnected' }) {
@@ -68,8 +70,25 @@ export class CalendarApiFake implements CalendarApiInterface {
     return { type: 'chosen', status: this.status };
   }
 
+  holdRead(): void {
+    this.heldRead = new Promise(resolve => {
+      this.heldReadAnswers.push(resolve);
+    });
+  }
+
+  finishHeldRead(read: CalendarEventsRead): void {
+    for (const answer of this.heldReadAnswers) {
+      answer(read);
+    }
+  }
+
   async readEvents(): Promise<CalendarEventsRead> {
     this.readCount += 1;
+
+    if (this.heldRead !== null) {
+      return this.heldRead;
+    }
+
     return {
       events: [],
       lastReadAt: this.status.state === 'connected' ? this.status.lastReadAt : null,

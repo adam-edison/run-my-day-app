@@ -39,6 +39,16 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
     return rows.map(toStoredConnection);
   }
 
+  async lockConnections(userId: string): Promise<StoredCalendarConnection[]> {
+    const ownedByUser = eq(googleCalendarConnection.userId, userId);
+    const rows = await this.transaction
+      .select(storedConnectionColumns)
+      .from(googleCalendarConnection)
+      .where(ownedByUser)
+      .for('update');
+    return rows.map(toStoredConnection);
+  }
+
   async saveConnection(connection: CalendarConnection): Promise<void> {
     await this.transaction
       .insert(googleCalendarConnection)
@@ -57,7 +67,7 @@ export class CalendarConnectionRepository implements CalendarConnectionRepositor
       .where(ownedByUser);
   }
 
-  async saveLastReadAt(userId: string, lastReadAt: Date): Promise<void> {
+  async saveLastReadAt(userId: string, lastReadAt: Date | null): Promise<void> {
     const ownedByUser = eq(googleCalendarConnection.userId, userId);
     await this.transaction.update(googleCalendarConnection).set({ lastReadAt }).where(ownedByUser);
   }

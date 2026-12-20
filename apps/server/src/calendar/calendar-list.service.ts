@@ -3,16 +3,13 @@ import type { CalendarStatus, GoogleCalendar } from '@run-my-day/core/calendar';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 
 import type {
-  CalendarCryptoClientInterface,
+  CalendarAccessTokenServiceInterface,
   CalendarListServiceInput,
   CalendarListServiceInterface,
   GoogleCalendarListClientInterface,
-  GoogleOAuthClientInterface,
   StoredCalendarConnection,
 } from './calendar.domain';
-import { toTokenData } from './calendar.domain';
 import {
-  CalendarNotConfiguredError,
   GoogleClientRefusedError,
   GoogleGrantRejectedError,
   GoogleRequestError,
@@ -20,16 +17,12 @@ import {
 } from './calendar.error';
 
 export class CalendarListService implements CalendarListServiceInterface {
-  private readonly userId: string;
-  private readonly cryptoClient: CalendarCryptoClientInterface;
-  private readonly googleOAuthClient: GoogleOAuthClientInterface;
+  private readonly calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   private readonly googleCalendarListClient: GoogleCalendarListClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
   constructor(input: CalendarListServiceInput) {
-    this.userId = input.signedInUser.id;
-    this.cryptoClient = input.calendarCryptoClient;
-    this.googleOAuthClient = input.googleOAuthClient;
+    this.calendarAccessTokenService = input.calendarAccessTokenService;
     this.googleCalendarListClient = input.googleCalendarListClient;
     this.loggerClient = input.loggerClient;
   }
@@ -53,8 +46,8 @@ export class CalendarListService implements CalendarListServiceInterface {
   }
 
   private async listCalendars(encryptedRefreshToken: string): Promise<GoogleCalendar[]> {
-    const refreshToken = this.readStoredToken(encryptedRefreshToken);
-    const accessToken = await this.googleOAuthClient.refreshAccessToken(refreshToken);
+    const accessToken =
+      await this.calendarAccessTokenService.createAccessToken(encryptedRefreshToken);
     return this.googleCalendarListClient.listCalendars(accessToken);
   }
 
@@ -80,19 +73,5 @@ export class CalendarListService implements CalendarListServiceInterface {
     }
 
     throw error;
-  }
-
-  private readStoredToken(encryptedRefreshToken: string): string {
-    const tokenData = toTokenData(this.userId);
-
-    try {
-      return this.cryptoClient.decrypt(encryptedRefreshToken, tokenData);
-    } catch (error) {
-      if (error instanceof CalendarNotConfiguredError) {
-        throw error;
-      }
-
-      throw new StoredTokenUnreadableError({ cause: error });
-    }
   }
 }
