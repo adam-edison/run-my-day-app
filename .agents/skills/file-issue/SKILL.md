@@ -38,10 +38,10 @@ gh api "repos/{owner}/{repo}/milestones" --jq '.[] | {title, description}'
 The order of the "Run My Day build order" project is the order in which tickets are built. Read its open tickets in order:
 
 ```bash
-gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.status != "Done") | {id, status, number: .content.number, title: .content.title}'
+gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.status != "Done") | "\(.content.number) | \(.status) | \(.milestone.title) | \(.content.title)"'
 ```
 
-Choose the Todo ticket that the new issue goes after. Put it behind the tickets it depends on, and among the tickets of the same milestone and feature.
+Choose the open ticket that the new issue goes after. Put it behind the tickets it depends on, and among the tickets of the same milestone and feature.
 
 ## 4. Ask for approval
 
@@ -67,10 +67,16 @@ Show the developer the title, the body, the milestone, and the place, such as "a
    gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id f75ad846
    ```
 
-4. Move it to the approved place. `<id of the item before>` is the item id of the ticket it goes after:
+4. Find the item id of the ticket it goes after:
+
+   ```bash
+   gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.content.number == <number>) | .id'
+   ```
+
+5. Move the new issue to the approved place:
 
    ```bash
    gh api graphql -f query='mutation($item: ID!, $after: ID!) { updateProjectV2ItemPosition(input: {projectId: "PVT_kwHOAO7hjM4BvTw9", itemId: $item, afterId: $after}) { clientMutationId } }' -f item=<item id> -f after=<id of the item before>
    ```
 
-5. Give the developer the issue address.
+6. Give the developer the issue address.
