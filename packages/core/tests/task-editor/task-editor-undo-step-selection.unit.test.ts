@@ -29,6 +29,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           title: 'Dishes',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -39,6 +40,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Dishes',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const pasted = {
@@ -46,9 +48,10 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Dishes',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({ type: 'selectStarted' });
@@ -96,6 +99,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           title: 'Dishes',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -104,6 +108,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           title: 'Floor',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -114,6 +119,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Dishes',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
     const floor = {
@@ -121,9 +127,10 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       title: 'Floor',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
       status: 'ready' as const,
     };
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({ type: 'selectStarted' });

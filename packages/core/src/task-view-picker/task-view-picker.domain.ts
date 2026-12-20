@@ -167,7 +167,18 @@ export const inboxTaskView: BuiltInTaskView = {
   sorts: [],
 };
 
-export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView];
+export const archivedTaskView: BuiltInTaskView = {
+  id: 'archived',
+  name: 'Archived',
+  filter: {
+    type: 'group',
+    match: 'all',
+    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'archived' }],
+  },
+  sorts: [],
+};
+
+export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView, archivedTaskView];
 
 export interface TaskViewChoice {
   id: string;

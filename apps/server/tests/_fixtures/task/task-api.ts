@@ -16,6 +16,12 @@ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T1
 }
 
 export function openTaskApiWithClock(userId: string, clockClient: ClockClientFake) {
+  const appContainer = createTaskApiContainer(userId, clockClient);
+  const app = appContainer.cradle.appRouter.createApp();
+  return request.agent(app);
+}
+
+export function createTaskApiContainer(userId: string, clockClient: ClockClientFake) {
   const { appContainer } = createTestAppContainer();
   appContainer.register({
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
@@ -27,8 +33,7 @@ export function openTaskApiWithClock(userId: string, clockClient: ClockClientFak
     dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),
     clockClient: asValue(clockClient),
   });
-  const app = appContainer.cradle.appRouter.createApp();
-  return request.agent(app);
+  return appContainer;
 }
 
 export async function createTaskThroughApi(userId: string, title: string) {

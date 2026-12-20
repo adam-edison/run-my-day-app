@@ -31,6 +31,7 @@ describe('undo when the task editor opens', () => {
           title: 'Dishes',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -42,10 +43,11 @@ describe('undo when the task editor opens', () => {
         title: 'Dishes',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({

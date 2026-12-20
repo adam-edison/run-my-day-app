@@ -30,6 +30,7 @@ describe('how leaving ends in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -46,6 +47,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -59,7 +61,7 @@ describe('how leaving ends in the task editor machine', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -73,7 +75,7 @@ describe('how leaving ends in the task editor machine', () => {
     expect(actor.getSnapshot().status).toBe('done');
   });
 
-  it('asks before leaving when the server refuses the save that leaving waited for', async () => {
+  it('leaves once the server refuses the save that leaving waited for', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -91,6 +93,7 @@ describe('how leaving ends in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -104,6 +107,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -116,20 +120,17 @@ describe('how leaving ends in the task editor machine', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
     actor.send({ type: 'leaveRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(toTaskEditorStatus(actor.getSnapshot())).toMatchObject({
-      phase: 'confirmingLeave',
-      saveStatus: 'refused',
-    });
+    expect(actor.getSnapshot().status).toBe('done');
   });
 
-  it('leaves without asking further once a retry saves the change behind the leave question', async () => {
+  it('retries an unconfirmed save while the editor stays open and leaves after saving', async () => {
     const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -147,6 +148,7 @@ describe('how leaving ends in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -163,6 +165,7 @@ describe('how leaving ends in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -175,17 +178,19 @@ describe('how leaving ends in the task editor machine', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
-    actor.send({ type: 'leaveRequested' });
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(1000);
 
-    expect(toTaskEditorStatus(actor.getSnapshot()).phase).toBe('confirmingLeave');
+    expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('retrying');
 
     await vi.advanceTimersByTimeAsync(1000);
 
+    expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('saved');
+    expect(saveTask).toHaveBeenCalledTimes(2);
+    actor.send({ type: 'leaveRequested' });
     expect(actor.getSnapshot().status).toBe('done');
   });
 });

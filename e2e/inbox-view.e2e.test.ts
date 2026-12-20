@@ -48,7 +48,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
 
     await viewTitle.click();
     await expect(dialog).toBeVisible();
-    await expect(viewRows).toHaveText(['All tasks1', 'Inbox1']);
+    await expect(viewRows).toHaveText(['All tasks1', 'Inbox1', 'Archived0']);
     await expect(views.getByRole('button', { name: 'More for Inbox' })).toHaveCount(0);
     await expect
       .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
@@ -66,7 +66,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await page.reload();
     await expect(viewTitle).toHaveAccessibleName('View, All tasks');
     await viewTitle.click();
-    await expect(viewRows).toHaveText(['All tasks2', 'Inbox2', `${longName}2`]);
+    await expect(viewRows).toHaveText(['All tasks2', 'Inbox2', 'Archived0', `${longName}2`]);
     await expect
       .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
       .toEqual(laidOut);
@@ -81,7 +81,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await viewTitle.click();
-    await expect(viewRows).toHaveText(['All tasks2', 'Inbox1', `${longName}2`]);
+    await expect(viewRows).toHaveText(['All tasks2', 'Inbox1', 'Archived0', `${longName}2`]);
   });
 
   test('starts a new task with the values of the chosen view, keeps a status chosen before adding, and goes back to Inbox on All tasks', async ({

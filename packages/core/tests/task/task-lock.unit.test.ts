@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLockedTaskEdited, isTerminalStatus } from '../../src/task/task-lock.helpers';
+import {
+  isLockedStatus,
+  isLockedTaskEdited,
+  isTerminalStatus,
+} from '../../src/task/task-lock.helpers';
 
 describe('a Done or Canceled task cannot be edited, except its status', () => {
   it('refuses renaming the Done "Pay rent", and allows it once its status is back to Ready', () => {
@@ -18,6 +22,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: 300,
         },
@@ -35,6 +40,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
         },
       ],
       due: null,
@@ -60,6 +66,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           title: 'Call the bank',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -77,16 +84,25 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           title: 'Call the bank',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
         },
       ],
       due: null,
       repeat: null,
     };
-    const dueFriday = { ...unchanged, due: { date: '2026-12-18', time: null } };
+    const dueFriday = { ...unchanged, due: { date: '2026-12-18', time: null, isOptional: false } };
 
     expect(isLockedTaskEdited(callTheBank, dueFriday)).toBe(true);
     expect(isLockedTaskEdited(callTheBank, unchanged)).toBe(false);
     expect(isLockedTaskEdited({ ...callTheBank, status: 'ready' }, dueFriday)).toBe(false);
+  });
+
+  it('locks an Archived task the same way as a Done task, but not a Ready one', () => {
+    expect(isLockedStatus('archived')).toBe(true);
+    expect(isLockedStatus('done')).toBe(true);
+    expect(isLockedStatus('canceled')).toBe(true);
+    expect(isLockedStatus('ready')).toBe(false);
+    expect(isTerminalStatus('archived')).toBe(false);
   });
 
   it('counts only Done and Canceled as terminal statuses', () => {

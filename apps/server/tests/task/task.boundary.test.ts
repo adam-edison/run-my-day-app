@@ -70,6 +70,7 @@ describe('tasks with PostgreSQL', () => {
                 title: 'Pay rent',
                 estimateSeconds: 300,
                 loopCount: 1,
+                waitForDone: false,
                 status: 'ready',
                 timeSpentSeconds: null,
               },
@@ -79,7 +80,7 @@ describe('tasks with PostgreSQL', () => {
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('refuses to read, rename, or delete another user’s task and leaves it unchanged', async () => {
+  it('refuses to read or rename another user’s task and leaves it unchanged', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const ownerSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.63' } });
     const otherSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.64' } });
@@ -99,21 +100,14 @@ describe('tasks with PostgreSQL', () => {
       due: null,
       repeat: null,
     });
-    const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
 
-    expect([create.status, get.status, update.status, deleted.status, list.status]).toEqual([
-      200, 404, 404, 404, 200,
-    ]);
-    expect([get.body.code, update.body.code, deleted.body.code]).toEqual([
-      'NOT_FOUND',
-      'NOT_FOUND',
-      'NOT_FOUND',
-    ]);
+    expect([create.status, get.status, update.status, list.status]).toEqual([200, 404, 404, 200]);
+    expect([get.body.code, update.body.code]).toEqual(['NOT_FOUND', 'NOT_FOUND']);
     expect(list.body).toEqual([{ ...create.body, title: 'Pay rent' }]);
   });
 
-  it('lets the owner rename and delete a task', async () => {
+  it('lets the owner rename and archive a task, and keeps the archived task', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.65' } });
     const client = request
@@ -129,14 +123,20 @@ describe('tasks with PostgreSQL', () => {
       repeat: null,
     });
     const get = await client.get(path);
-    const deleted = await client.delete(path);
+    const archived = await client.patch(path).send({
+      title: 'Pay December rent',
+      status: 'archived',
+      steps: toStepRequests(create.body.steps),
+      due: null,
+      repeat: null,
+    });
     const list = await client.get('/api/tasks');
 
-    expect([create.status, update.status, get.status, deleted.status, list.status]).toEqual([
+    expect([create.status, update.status, get.status, archived.status, list.status]).toEqual([
       200, 200, 200, 200, 200,
     ]);
     expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
-    expect(list.body).toEqual([]);
+    expect(list.body).toEqual([{ ...create.body, title: 'Pay December rent', status: 'archived' }]);
   });
 
   it('rejects a step insert for another user', async () => {
@@ -158,6 +158,7 @@ describe('tasks with PostgreSQL', () => {
               title: 'Pay rent',
               estimateSeconds: 300,
               loopCount: 1,
+              waitForDone: false,
               status: 'ready',
               timeSpentSeconds: null,
             },
@@ -191,6 +192,7 @@ describe('tasks with PostgreSQL', () => {
                 title: 'Pay rent',
                 estimateSeconds: 300,
                 loopCount: 1,
+                waitForDone: false,
                 status: 'ready',
                 timeSpentSeconds: null,
               },

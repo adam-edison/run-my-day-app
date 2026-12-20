@@ -24,6 +24,7 @@ const repeatedStepRefusal =
 
 const dailyThreeTimes = {
   type: 'dueDates',
+  ifMissed: 'oweAll',
   rule: { frequency: 'daily', interval: 1, skipWeekends: false },
   ends: { type: 'afterCount', count: 3, completedCount: 0 },
 };
@@ -37,7 +38,7 @@ test.describe('task editor refusal placement', () => {
   test('shows the reason for a refused repeat count right under "Not saved." on a phone, for a short task and a long task', async ({
     page,
   }) => {
-    const due = { date: toIsoDate(dayFromToday(0)), time: null };
+    const due = { date: toIsoDate(dayFromToday(0)), time: null, isOptional: false };
     await createAccount(page, 'refusal-placement@example.com');
     const shortTask = await addTask(page, { title: 'Vitamins', due, repeat: dailyThreeTimes });
     const longTask = await addTask(page, {

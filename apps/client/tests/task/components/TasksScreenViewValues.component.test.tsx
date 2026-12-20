@@ -78,8 +78,8 @@ describe('adding a task on the Tasks page with a view chosen', () => {
 
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
-      ['Pay rent', 'ready', { date: '2026-12-18', time: null }],
-      ['Call bank', 'inbox', { date: '2026-12-18', time: null }],
+      ['Pay rent', 'ready', { date: '2026-12-18', time: null, isOptional: false }],
+      ['Call bank', 'inbox', { date: '2026-12-18', time: null, isOptional: false }],
     ]);
   });
 });

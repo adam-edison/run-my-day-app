@@ -5,6 +5,7 @@ export function toHistoryEntryRows(events: ActivityEvent[], kind: HistoryKindFil
   const days = toHistoryDays({
     events,
     tasks: [],
+    routines: [],
     dayAndTimeHistory: [
       {
         effectiveFrom: '2026-01-01T00:00:00.000Z',

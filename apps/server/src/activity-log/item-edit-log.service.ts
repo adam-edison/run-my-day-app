@@ -2,7 +2,7 @@ import { type EditEventAction, toOpenItemEvents } from '@run-my-day/core/activit
 
 import type {
   ActivityLogRepositoryInterface,
-  EditEventIdClientInterface,
+  DerivedIdClientInterface,
   ItemEdit,
   ItemEditLogServiceInput,
   ItemEditLogServiceInterface,
@@ -10,13 +10,13 @@ import type {
 
 export class ItemEditLogService implements ItemEditLogServiceInterface {
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
-  private readonly editEventIdClient: EditEventIdClientInterface;
+  private readonly derivedIdClient: DerivedIdClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, activityLogRepository, editEventIdClient }: ItemEditLogServiceInput) {
+  constructor({ signedInUser, activityLogRepository, derivedIdClient }: ItemEditLogServiceInput) {
     this.userId = signedInUser.id;
     this.activityLogRepository = activityLogRepository;
-    this.editEventIdClient = editEventIdClient;
+    this.derivedIdClient = derivedIdClient;
   }
 
   async recordItemEdit({ itemId, editEventId, occurredAt, toAction }: ItemEdit): Promise<void> {
@@ -26,7 +26,7 @@ export class ItemEditLogService implements ItemEditLogServiceInterface {
       return;
     }
 
-    const eventId = this.editEventIdClient.toItemEventId(editEventId, itemId);
+    const eventId = this.derivedIdClient.toDerivedId(editEventId, itemId);
     const latestEvents = await this.activityLogRepository.findLatestEvents(itemId, this.userId);
     const openEvents = toOpenItemEvents(latestEvents, eventId, occurredAt);
     const action = toAction(openEvents);

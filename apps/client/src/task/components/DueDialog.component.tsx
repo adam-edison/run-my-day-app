@@ -11,16 +11,18 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../due.domain';
 import { DueDatePicker } from './DueDatePicker.component';
+import { DueOptionalSwitch } from './DueOptionalSwitch.component';
+import { DueRepeatSettings } from './DueRepeatSettings.component';
 import { DueTimeField } from './DueTimeField.component';
 import { RepeatCustomHeader } from './RepeatCustomHeader.component';
 import { RepeatCustomPage } from './RepeatCustomPage.component';
-import { RepeatEndsField } from './RepeatEndsField.component';
-import { RepeatField } from './RepeatField.component';
 
 export function DueDialog({
   draft,
   error,
   canEdit,
+  optional,
+  ifMissed,
   calendar,
   time,
   repeat,
@@ -116,9 +118,15 @@ export function DueDialog({
             <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
           </View>
         </View>
+        <DueOptionalSwitch {...optional} canEdit={canEdit} />
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        <RepeatField {...repeat} buttonRef={repeatRef} canEdit={canEdit} />
-        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
+        <DueRepeatSettings
+          repeat={repeat}
+          ifMissed={ifMissed}
+          repeatEnds={repeatEnds}
+          buttonRef={repeatRef}
+          canEdit={canEdit}
+        />
       </View>
     </Dialog>
   );

@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readCommentsLayout } from './_fixtures/comment-layout';
-import { readDeleteDialogLayout } from './_fixtures/routine-delete';
+import { readConfirmationDialogLayout } from './_fixtures/routine-archive';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -58,7 +58,7 @@ test.describe('task comment layout', () => {
     await comments.getByRole('button', { name: 'Delete comment' }).first().click();
 
     await expect
-      .poll(() => readDeleteDialogLayout(page, 'Delete this comment?'))
+      .poll(() => readConfirmationDialogLayout(page, 'Delete this comment?', 'Delete'))
       .toEqual(dialogLaidOut);
   });
 });

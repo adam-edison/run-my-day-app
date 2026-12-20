@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 import type { EstimatedStep } from '../task/task-edit.domain';
-import { createRequiredTextSchemas, taskSchema } from '../task/task.domain';
+import { createRequiredTextSchemas } from '../task/required-text.domain';
+import { type Task, taskSchema } from '../task/task.domain';
+import { changeIdShape } from '../change/change-id.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -17,7 +19,10 @@ export const routineContainsItselfMessage = 'A routine cannot contain itself';
 
 export const routineNameSchema = nameSchemas.request;
 
-export const createRoutineRequestSchema = z.strictObject({ name: routineNameSchema });
+export const createRoutineRequestSchema = z.strictObject({
+  name: routineNameSchema,
+  operationId: z.uuid().optional(),
+});
 
 export const routineIdRequestSchema = z.strictObject({ id: z.uuid() });
 
@@ -29,7 +34,10 @@ export const routineEntryRequestSchema = z.union([
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
   name: routineNameSchema,
   entries: z.array(routineEntryRequestSchema),
+  ...changeIdShape,
 });
+
+export const routineChangeRequestSchema = routineIdRequestSchema.extend(changeIdShape);
 
 const taskEntrySchema = z.strictObject({ id: z.uuid(), task: taskSchema });
 
@@ -46,6 +54,7 @@ export const routineSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
+  isArchived: z.boolean(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
     return z.array(routineEntrySchema);
   },
@@ -56,6 +65,8 @@ export const routineListSchema = z.array(routineSchema);
 export type CreateRoutineRequest = z.infer<typeof createRoutineRequestSchema>;
 
 export type RoutineIdRequest = z.infer<typeof routineIdRequestSchema>;
+
+export type RoutineChangeRequest = z.infer<typeof routineChangeRequestSchema>;
 
 export type RoutineEntryRequest = z.infer<typeof routineEntryRequestSchema>;
 
@@ -107,3 +118,17 @@ export type RoutineSaveEvent =
   | { type: 'saved'; routine: Routine }
   | { type: 'saveRefused'; rejection: RoutineRejection }
   | { type: 'saveUnconfirmed' };
+
+export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
+
+export interface SavedRoutine extends Omit<Routine, 'entries'> {
+  entries: SavedRoutineEntry[];
+}
+
+export interface SavedEntries {
+  tasksById: Map<string, Task>;
+  routinesById: Map<string, SavedRoutine>;
+}
+
+export type RoutineUpdateRefusal =
+  { rejection: 'notFound' | 'routineLocked' | 'entryMissing'; message: null } | RoutineSaveProblem;

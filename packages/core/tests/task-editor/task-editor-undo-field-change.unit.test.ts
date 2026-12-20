@@ -29,6 +29,7 @@ describe('undo steps across fields in the task editor machine', () => {
           title: 'Pay',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,6 +41,7 @@ describe('undo steps across fields in the task editor machine', () => {
         title: 'Pay',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
@@ -49,10 +51,11 @@ describe('undo steps across fields in the task editor machine', () => {
         title: 'Pay online',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({

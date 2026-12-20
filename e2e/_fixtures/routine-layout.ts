@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { hasNoOverlaps, isPlaceholderWhole } from './boxes';
+import { hasNoOverlaps, isTextWholeOnOneLine } from './boxes';
 import type { RoutineHeaderLayout, RoutineHeaderParts } from './routine-layout.domain';
 
 export async function readRoutineHeaderLayout(
@@ -16,6 +16,6 @@ export async function readRoutineHeaderLayout(
       box => box !== null && box.x >= 0 && box.x + box.width <= width
     ),
     arePartsApart: hasNoOverlaps(boxes),
-    isHintWhole: await isPlaceholderWhole(field),
+    isHintWhole: await isTextWholeOnOneLine(field),
   };
 }

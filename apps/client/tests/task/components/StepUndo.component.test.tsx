@@ -32,6 +32,7 @@ describe('undoing and redoing step changes in the task editor', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -40,6 +41,7 @@ describe('undoing and redoing step changes in the task editor', () => {
           title: 'Floor',
           estimateSeconds: 900,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -69,12 +71,14 @@ describe('undoing and redoing step changes in the task editor', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Floor',
         estimateSeconds: 900,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
 
@@ -87,18 +91,21 @@ describe('undoing and redoing step changes in the task editor', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Floor',
         estimateSeconds: 900,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });
@@ -120,6 +127,7 @@ describe('undoing and redoing step changes in the task editor', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -128,6 +136,7 @@ describe('undoing and redoing step changes in the task editor', () => {
           title: 'Floor',
           estimateSeconds: 900,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -151,12 +160,14 @@ describe('undoing and redoing step changes in the task editor', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Floor',
         estimateSeconds: 900,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
 
@@ -169,6 +180,7 @@ describe('undoing and redoing step changes in the task editor', () => {
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });

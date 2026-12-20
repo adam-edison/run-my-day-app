@@ -22,9 +22,10 @@ describe('a due date move that leaves a repeat with no later date', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2027-03-31', time: null },
+      due: { date: '2027-03-31', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'monthly' as const,
           interval: 12,
@@ -39,6 +40,7 @@ describe('a due date move that leaves a repeat with no later date', () => {
           title: 'Pay rent',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

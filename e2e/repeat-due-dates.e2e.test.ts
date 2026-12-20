@@ -7,7 +7,14 @@ import {
   repeatByBox,
   unitBox,
 } from './_fixtures/custom-repeat';
-import { dayFromToday, toHistoryDayText, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
+import {
+  dayFromToday,
+  dayFromUserToday,
+  toHistoryDayText,
+  toIsoDate,
+  toShortWeekdayName,
+} from './_fixtures/dates';
+import { historyField, historyRow } from './_fixtures/history';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -43,12 +50,12 @@ test.describe('due dates of a repeating task', () => {
       .getByRole('tablist', { name: 'Areas' })
       .getByRole('tab', { name: 'Progress' })
       .click();
-    await expect(
-      page
-        .getByRole('listitem')
-        .filter({ hasText: `Due ${toHistoryDayText(threeDaysAgo)}` })
-        .filter({ hasText: 'Repeats daily' })
-    ).toHaveCount(1);
+    await historyRow(page, { title: 'Take vitamins', change: 'Edited' }).last().click();
+    const entry = page.getByRole('dialog', { name: 'Take vitamins' });
+    await expect(historyField(entry, 'Due')).toContainText(
+      `After${toHistoryDayText(threeDaysAgo)}`
+    );
+    await expect(historyField(entry, 'Repeat')).toContainText('AfterRepeats daily');
   });
 
   test('keeps a saved Monthly on the 31st when the due date moves to April 30 and completes it to May 31, lists the presets of April 30, and moves Monthly on the 30th to May 30 when completed', async ({
@@ -100,7 +107,7 @@ test.describe('due dates of a repeating task', () => {
     await createAccount(page, 'repeat-after-completion@example.com');
     await addAndOpenTask(page, 'Clean the fridge');
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromToday(-1)));
+    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromUserToday(-1)));
     await dialog.getByLabel('Date', { exact: true }).blur();
     await chooseCustom(page, 'Does not repeat');
     await everyField(page).fill('7');
@@ -114,6 +121,6 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue(toIsoDate(dayFromToday(7)));
+    await expect(due).toHaveValue(toIsoDate(dayFromUserToday(7)));
   });
 });

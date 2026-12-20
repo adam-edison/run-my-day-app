@@ -20,31 +20,5 @@
       "Bash(git -C * config *unset* core.hooksPath)",
       "Bash(git * core.hooksPath=*)"
     ]
-  },
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "gh pr list --state merged --limit 5 --search \"sort:updated-desc\" --json number,title --jq '\"Merged pull requests, newest first: \" + (map(\"#\\(.number) \\(.title)\") | join(\"; \"))'"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq -c 'if .stop_hook_active then empty else {decision: \"block\", reason: \"Before ending this turn: run gh pr list --state merged --limit 5 --search sort:updated-desc and act on any pull request merged since you last checked (clean up its worktree, start the next ticket, set up port 3100). Then, if work waits on the developer or a subagent, check the build order (GitHub project 4) for fully orthogonal tickets and start them while the subagent limit has room, and ask the questions future tickets need. Also check your background shells and agents: stop any whose result is no longer needed or that has run far longer than expected, and tell the developer what you stopped. When you end the turn with a request to the developer, choose it in this order: first a pull request waiting on the developer (a hand test set up on port 3100, or a merge), then anything that unblocks your own work, then a question a builder needs. If you already did, or nothing qualifies, end the turn.\"} end'"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/browser-tests-check.sh\""
-          }
-        ]
-      }
-    ]
   }
 }

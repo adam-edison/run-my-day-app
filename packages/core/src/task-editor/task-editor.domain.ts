@@ -43,8 +43,6 @@ export type SaveTaskResult =
   | TaskEditorRefusal
   | { type: 'routinesTooLong'; routineNames: string[] };
 
-export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
-
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
@@ -60,7 +58,6 @@ export interface TaskEditorApiInterface {
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult>;
-  deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
 export interface TaskEditorEffects {
@@ -75,9 +72,9 @@ export type SaveTiming = 'typed' | 'tapped';
 
 type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
-export type StepMode = 'editing' | 'dragging' | 'selecting';
+export type StepMode = 'editing' | 'dragging' | 'selecting' | 'inserting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -155,22 +152,26 @@ export type TaskEditorEvent =
   | { type: 'dragEnded' }
   | { type: 'selectStarted' }
   | { type: 'selectEnded' }
+  | { type: 'insertStarted' }
+  | { type: 'insertEnded' }
+  | { type: 'stepInserted'; draft: TaskDraft }
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
   | { type: 'copied'; steps: StepDraft[] }
   | { type: 'pasted'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
-  | { type: 'deleteRequested' }
+  | { type: 'archiveRequested' }
   | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
-  | { type: 'deleteCanceled' }
-  | { type: 'deleteConfirmed' }
+  | { type: 'archiveCanceled' }
+  | { type: 'archiveConfirmed' }
   | { type: 'loaded'; task: Task; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
+  | { type: 'progressRefreshed'; task: Task }
   | { type: 'saveRefused'; rejection: TaskEditorRejection; tooLongRoutineNames: string[] }
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
@@ -186,10 +187,7 @@ export type TaskEditorEvent =
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }
-  | { type: 'restoreUnconfirmed' }
-  | { type: 'deleted' }
-  | { type: 'deleteRefused'; rejection: TaskEditorRejection }
-  | { type: 'deleteUnconfirmed' };
+  | { type: 'restoreUnconfirmed' };
 
 interface DraftChangedEvent {
   type: 'draftChanged';
@@ -225,9 +223,3 @@ export const noFieldErrors: TaskEditorFieldErrors = {
   dueDateError: null,
   dueTimeError: null,
 };
-
-export const typedChangeSaveDelayMilliseconds = 1000;
-
-export const completionMoveDelayMilliseconds = 1000;
-
-export const longestRetryDelayMilliseconds = 30_000;

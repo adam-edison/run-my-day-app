@@ -6,9 +6,13 @@ import type {
 } from '../day-and-time/day-and-time.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor.domain';
-import type { TaskEditorApiInterface } from '../task-editor/task-editor.domain';
+import type {
+  TaskEditorApiInterface,
+  TaskEditorRejection,
+} from '../task-editor/task-editor.domain';
 import type { MarkStepDoneRequest } from '../task/task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
+import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
 export interface RunStep {
   taskId: string;
@@ -16,6 +20,7 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
+  waitForDone: boolean;
 }
 
 export interface StepSave {
@@ -34,6 +39,7 @@ export interface RoutineRunApis {
   routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
   taskApi: Pick<TaskEditorApiInterface, 'markStepDone'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
+  runLogApi: RunLogApiInterface;
 }
 
 export interface RoutineRunClock {
@@ -41,6 +47,7 @@ export interface RoutineRunClock {
 }
 
 interface RoutineRunInput {
+  runId: string;
   routineId: string;
   deviceTimeZone: string;
 }
@@ -51,6 +58,8 @@ export interface RoutineRunContext extends RoutineRunInput {
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
+  runStartedAt: string;
+  stepRuns: StepRunRecord[];
   saves: StepSave[];
   notes: SaveNote[];
 }
@@ -62,7 +71,8 @@ export type RoutineRunEvent =
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
   | { type: 'saved' }
-  | { type: 'saveRefused'; reason: SaveNoteReason };
+  | { type: 'saveRefused'; reason: SaveNoteReason }
+  | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -83,6 +93,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];
 }

@@ -22,7 +22,7 @@ describe('the Repeat ends control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take antibiotics',
       steps: [
@@ -31,6 +31,7 @@ describe('the Repeat ends control in the due date dialog', () => {
           title: 'Take antibiotics',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -63,6 +64,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 2, completedCount: 0 },
       },
@@ -77,9 +79,10 @@ describe('the Repeat ends control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
@@ -90,6 +93,7 @@ describe('the Repeat ends control in the due date dialog', () => {
           title: 'Take antibiotics',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -112,6 +116,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -126,9 +131,10 @@ describe('the Repeat ends control in the due date dialog', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
@@ -139,6 +145,7 @@ describe('the Repeat ends control in the due date dialog', () => {
           title: 'Water the garden',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -168,6 +175,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'onDate', date: '2026-12-15' },
       },

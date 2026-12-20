@@ -1,4 +1,11 @@
-import type { RoutineRunState, RunStep, SaveNote } from '@run-my-day/core/routine-run';
+import type {
+  RoutineRunEvent,
+  RoutineRunState,
+  RunStep,
+  SaveNote,
+} from '@run-my-day/core/routine-run';
+
+import type { DeviceDataInterface } from '../device-data/device-data.domain';
 
 export interface RoutineRunScreenProps {
   id: string;
@@ -43,4 +50,12 @@ export interface RunSaveNotesProps {
 export interface CountdownProps {
   leftMilliseconds: number;
   totalMilliseconds: number;
+  isOvertime: boolean;
+}
+
+export interface RefusedStepRead {
+  deviceData: DeviceDataInterface;
+  stepIds: string[];
+  notedEntryIds: Set<string>;
+  onRefusal: (event: RoutineRunEvent) => void;
 }

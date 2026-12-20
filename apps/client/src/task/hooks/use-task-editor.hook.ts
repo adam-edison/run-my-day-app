@@ -3,6 +3,7 @@ import {
   type ChosenTaskStatus,
   type DueDraft,
   type Repeat,
+  type Task,
   type TaskPriority,
   toNextDueText,
 } from '@run-my-day/core/task';
@@ -16,7 +17,7 @@ import {
 } from '@run-my-day/core/task-editor';
 import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
@@ -24,8 +25,11 @@ import {
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import type { CompletionView } from '../completion.domain';
+import { isTaskEditorRejection } from '../task.messages';
+import { useRefreshedProgress } from './use-refreshed-progress.hook';
 import { useStepActions } from './use-step-actions.hook';
 
 export function useTaskEditor(id: string, onDone: () => void) {
@@ -51,6 +55,20 @@ export function useTaskEditor(id: string, onDone: () => void) {
   });
   const stepActions = useStepActions(actor);
   const isOpen = snapshot.matches('open');
+  const showRefusal = useCallback(
+    (refusal: string) => {
+      if (isTaskEditorRejection(refusal)) {
+        send({ type: 'saveRefused', rejection: refusal, tooLongRoutineNames: [] });
+      }
+    },
+    [send]
+  );
+  useRecordedRefusal(id, isOpen, showRefusal);
+  const refreshProgress = useCallback(
+    (task: Task) => send({ type: 'progressRefreshed', task }),
+    [send]
+  );
+  useRefreshedProgress(id, isOpen, refreshProgress);
   const keptInputKey = useAddressKey('task-draft');
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
@@ -118,14 +136,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     redo(): void {
       send({ type: 'redoRequested' });
     },
-    requestDelete(): void {
-      send({ type: 'deleteRequested' });
+    requestArchive(): void {
+      send({ type: 'archiveRequested' });
     },
-    cancelDelete(): void {
-      send({ type: 'deleteCanceled' });
+    cancelArchive(): void {
+      send({ type: 'archiveCanceled' });
     },
-    confirmDelete(): void {
-      send({ type: 'deleteConfirmed' });
+    confirmArchive(): void {
+      send({ type: 'archiveConfirmed' });
     },
   };
 }
@@ -133,7 +151,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
 function toCompletionView(state: TaskEditorState, calendarToday: string): CompletionView {
   const { completionPhase, due } = state;
   const isMoving = completionPhase === 'moving';
-  const nextDue = { date: due.date, time: due.time === '' ? null : due.time };
+  const nextDue = { ...due, time: due.time === '' ? null : due.time };
   const nextDueText =
     completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, calendarToday });
   return {

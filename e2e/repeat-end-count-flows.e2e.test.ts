@@ -5,6 +5,7 @@ import {
   pressTabUntilFocused,
   repeatIcon,
 } from './_fixtures/repeat-count';
+import { readHistoryFieldTexts } from './_fixtures/history';
 import { completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -64,23 +65,25 @@ test.describe('repeat end count flows', () => {
     await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
 
     await openHistory(page);
-    const vitamins = page.getByRole('listitem').filter({ hasText: 'Vitamins' });
-    await expect(vitamins.filter({ hasText: 'Status changed to Done' })).toHaveCount(2);
-    await expect(vitamins.filter({ hasText: '3 times · 2 done, 1 left' })).toHaveCount(1);
+    const statusRow = { title: 'Vitamins', change: 'Status changed', kind: 'Task' };
+    const editRow = { title: 'Vitamins', change: 'Edited' };
+    const statuses = await readHistoryFieldTexts(page, statusRow, 'Status');
+    const repeats = await readHistoryFieldTexts(page, editRow, 'Repeat');
+    expect(statuses.filter(text => text.endsWith('AfterDone'))).toHaveLength(2);
+    expect(repeats.filter(text => text.endsWith('3 times · 2 done, 1 left'))).toHaveLength(1);
   });
 
-  test('refuses a number not above the completions made in another tab with its own message, and shows those completions after the other tab saves', async ({
+  test('refuses a number not above the completions made on another device with its own message, and shows those completions after the other device saves', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const refusal =
       'This task was completed elsewhere, so the number of times is now too low. ' +
       'Choose a higher number to save.';
     await createAccountWithDailyTask(page, 'repeat-count-stale-tab@example.com');
-    const staleTab = await context.newPage();
-    await staleTab.setViewportSize({ width: 393, height: 659 });
-    await staleTab.goto(page.url());
-    await expect(repeatIcon(staleTab)).toHaveAccessibleName(
+    const staleDevice = await openOtherDevice();
+    await staleDevice.goto(page.url());
+    await expect(repeatIcon(staleDevice)).toHaveAccessibleName(
       'Repeats daily, 3 times · 0 done, 3 left'
     );
 
@@ -88,21 +91,21 @@ test.describe('repeat end count flows', () => {
     await completeAllSteps(page, 'Ready');
     await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
 
-    await staleTab.bringToFront();
-    await staleTab.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await setRepeatCount(staleTab, 'Ends after 3 times', '1');
-    await dueDateDialog(staleTab).getByRole('button', { name: 'Set date' }).click();
-    await expect(staleTab.getByRole('alert').filter({ hasText: refusal })).toBeVisible();
-    await expect(staleTab.getByText('Not saved.', { exact: true })).toBeVisible();
+    await staleDevice.bringToFront();
+    await staleDevice.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await setRepeatCount(staleDevice, 'Ends after 3 times', '1');
+    await dueDateDialog(staleDevice).getByRole('button', { name: 'Set date' }).click();
+    await expect(staleDevice.getByRole('alert').filter({ hasText: refusal })).toBeVisible();
+    await expect(staleDevice.getByText('Not saved.', { exact: true })).toBeVisible();
 
-    await staleTab.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await setRepeatCount(staleTab, 'Ends after 1 time', '5');
-    await dueDateDialog(staleTab).getByRole('button', { name: 'Set date' }).click();
-    await expect(staleTab.getByText('All changes saved')).toBeVisible();
-    await expect(repeatIcon(staleTab)).toHaveAccessibleName(
+    await staleDevice.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await setRepeatCount(staleDevice, 'Ends after 1 time', '5');
+    await dueDateDialog(staleDevice).getByRole('button', { name: 'Set date' }).click();
+    await expect(staleDevice.getByText('All changes saved')).toBeVisible();
+    await expect(repeatIcon(staleDevice)).toHaveAccessibleName(
       'Repeats daily, 5 times · 1 done, 4 left'
     );
-    await expect(staleTab.getByRole('alert').filter({ hasText: refusal })).toHaveCount(0);
+    await expect(staleDevice.getByRole('alert').filter({ hasText: refusal })).toHaveCount(0);
 
     await page.bringToFront();
     await page.reload();
