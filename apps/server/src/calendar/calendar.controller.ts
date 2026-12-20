@@ -29,6 +29,9 @@ export class CalendarController {
           throw toCalendarApiError(error);
         }
       }),
+      readEvents: calendar.readEvents.handler(({ context }) =>
+        context.scope.cradle.calendarEventsReadService.readEvents()
+      ),
     };
   }
 }

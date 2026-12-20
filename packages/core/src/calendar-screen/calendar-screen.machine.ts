@@ -37,9 +37,13 @@ export function createCalendarScreenMachine(
   }).createMachine({
     context: {
       status: null,
+      lastReadAt: null,
       message: connectionResult === 'connected' ? null : connectionResult,
     },
     initial: 'loading',
+    on: {
+      eventsRead: { actions: assign({ lastReadAt: ({ event }) => event.lastReadAt }) },
+    },
     states: {
       loading: {
         invoke: {
@@ -76,7 +80,10 @@ export function createCalendarScreenMachine(
       disconnecting: {
         invoke: {
           src: 'disconnect',
-          onDone: { target: 'ready', actions: assign({ status: ({ event }) => event.output }) },
+          onDone: {
+            target: 'ready',
+            actions: assign({ status: ({ event }) => event.output, lastReadAt: null }),
+          },
           onError: { target: 'ready', actions: assign({ message: 'disconnectFailed' }) },
         },
       },
@@ -96,6 +103,7 @@ export function createCalendarScreenMachine(
             {
               target: 'ready',
               actions: assign({
+                lastReadAt: null,
                 status: ({ context, event }) =>
                   event.output.type === 'chosen' ? event.output.status : context.status,
               }),

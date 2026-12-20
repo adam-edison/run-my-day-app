@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe('the end time of a run', () => {
-  it('ends 7:50, then 7:48 after Make bed is done 2 min early, and still 7:48 when Shower runs out', async () => {
+  it('ends 07:50, then 07:48 after Make bed is done 2 min early, and still 07:48 when Shower runs out', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-16T12:30:00.000Z') });
     const makeBed = toTask('Make bed', 5 * 60);
     const shower = toTask('Shower', 10 * 60);
@@ -29,7 +29,7 @@ describe('the end time of a run', () => {
     const state = toRoutineRunState(actor.getSnapshot());
     const afterShower = toRunEndText(state, Date.now());
 
-    expect([atStart, afterDone, afterShower]).toEqual(['7:50', '7:48', '7:48']);
+    expect([atStart, afterDone, afterShower]).toEqual(['07:50', '07:48', '07:48']);
     expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dress');
     actor.stop();
   });
@@ -53,11 +53,11 @@ describe('the end time of a run', () => {
 
     const text = toRunEndText(toRoutineRunState(actor.getSnapshot()), Date.now());
 
-    expect(text).toBe('4:35');
+    expect(text).toBe('04:35');
     actor.stop();
   });
 
-  it('shows the minute the clock reads at the end, so 7:52:59 reads 7:52', () => {
+  it('shows the minute the clock reads at the end, so 07:52:59 reads 07:52', () => {
     const state = {
       steps: [
         {
@@ -76,7 +76,7 @@ describe('the end time of a run', () => {
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:45:00.000Z'));
 
-    expect(text).toBe('7:52');
+    expect(text).toBe('07:52');
   });
 
   it('counts a step past its countdown as 0 time left, so the end time moves with the clock', () => {
@@ -106,7 +106,7 @@ describe('the end time of a run', () => {
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:07:00.000Z'));
 
-    expect(text).toBe('7:17');
+    expect(text).toBe('07:17');
   });
 
   it('shows an end time after midnight as the clock time, with no day', () => {
@@ -128,6 +128,6 @@ describe('the end time of a run', () => {
 
     const text = toRunEndText(state, Date.parse('2026-12-17T04:50:00.000Z'));
 
-    expect(text).toBe('0:05');
+    expect(text).toBe('00:05');
   });
 });

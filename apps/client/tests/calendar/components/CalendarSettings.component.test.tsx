@@ -80,6 +80,7 @@ describe('calendar settings', () => {
     await withWebPlatform(async () => {
       const calendarApi = new CalendarApiFake({
         state: 'connected',
+        lastReadAt: null,
         calendars: [{ id: 'primary', name: 'ada@example.com' }],
         blocksCalendar: null,
       });
@@ -98,6 +99,7 @@ describe('calendar settings', () => {
   it('keeps the connection and shows a message when the server does not disconnect', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
     });
@@ -128,6 +130,7 @@ describe('calendar settings', () => {
   it('shows no message after Google sends the browser back connected', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
     });
@@ -178,5 +181,59 @@ describe('calendar settings', () => {
           'server settings.'
       )
     ).toBeOnTheScreen();
+  });
+});
+
+describe('last read line', () => {
+  it('shows midnight with two-digit hours', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      lastReadAt: '2026-12-18T05:40:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(await screen.findByText('Last read at 00:40')).toBeOnTheScreen();
+  });
+
+  it('shows not read yet when there is no read', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      lastReadAt: null,
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(await screen.findByText('Not read yet')).toBeOnTheScreen();
+  });
+
+  it('shows the time for a read today', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      lastReadAt: '2026-12-18T15:42:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(await screen.findByText('Last read at 10:42')).toBeOnTheScreen();
+  });
+
+  it('shows the date and time for a read on an earlier day', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      lastReadAt: '2026-12-17T15:42:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+
+    expect(await screen.findByText('Last read Dec 17 at 10:42')).toBeOnTheScreen();
   });
 });

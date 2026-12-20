@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 import { createSharedColumns, createSignedInUserPolicy } from '../database/user-data-table.schema';
 
@@ -10,6 +10,7 @@ export const googleCalendarConnection = pgTable(
     encryptedRefreshToken: text('encrypted_refresh_token').notNull(),
     blocksCalendarId: text('blocks_calendar_id'),
     blocksCalendarName: text('blocks_calendar_name'),
+    lastReadAt: timestamp('last_read_at', { withTimezone: true }),
   },
   table => [
     check(

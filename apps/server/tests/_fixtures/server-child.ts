@@ -34,6 +34,7 @@ export function createServerEnv(
     BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters',
     BETTER_AUTH_URL: baseUrl,
     AUTHENTICATION_SIGN_UPS_PER_HOUR: '10',
+    CALENDAR_CHECK_MINUTES: '5',
     LOG_FORMAT: 'json',
     LOG_LEVEL: 'info',
   };
