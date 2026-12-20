@@ -1,6 +1,6 @@
 {
   "id": "3f6a2c18-5d4e-4b97-a1c3-8e0b7d9f2a64",
-  "prevId": "3e7bd58b-e6ce-4899-9972-31f25cb0b2e2",
+  "prevId": "d04332a6-19da-4a03-825d-468f09b1d039",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1558,6 +1558,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "is_due_optional": {
+          "name": "is_due_optional",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "repeat": {
           "name": "repeat",
           "type": "jsonb",
@@ -1679,6 +1686,10 @@
         "task_due_time_has_a_due_date": {
           "name": "task_due_time_has_a_due_date",
           "value": "\"task\".\"due_time\" is null or \"task\".\"due_date\" is not null"
+        },
+        "task_optional_due_has_a_due_date": {
+          "name": "task_optional_due_has_a_due_date",
+          "value": "not \"task\".\"is_due_optional\" or \"task\".\"due_date\" is not null"
         },
         "task_repeat_has_a_due_date": {
           "name": "task_repeat_has_a_due_date",

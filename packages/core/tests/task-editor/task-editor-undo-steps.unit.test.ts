@@ -62,8 +62,8 @@ describe('undoing step changes in the task editor machine', () => {
       status: 'ready' as const,
     };
     const longerDishes = { ...dishes, estimateSeconds: 600, loopCount: 1, waitForDone: false };
-    const noDue = { date: '', time: '' };
-    const due = { date: '2026-12-18', time: '' };
+    const noDue = { date: '', time: '', isOptional: false };
+    const due = { date: '2026-12-18', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({

@@ -193,14 +193,15 @@ export class TaskRepository implements TaskRepositoryInterface {
       createdAt,
       dueDate,
       dueTime,
+      isDueOptional,
       repeat,
       lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
-    const dueClockTime = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
+    const time = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
     return {
       ...fields,

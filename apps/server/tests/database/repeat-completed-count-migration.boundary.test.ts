@@ -27,14 +27,19 @@ describe('repeat completed count migration', () => {
       const taskId = await migratedTasks.insertRepeatingTask({
         userId,
         title: 'Antibiotics',
-        repeat: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3 } },
+        repeat: {
+          type: 'dueDates',
+          ifMissed: 'oweAll',
+          rule,
+          ends: { type: 'afterCount', count: 3 },
+        },
       });
       await migratedTasks.insertRepeatEdit({
         userId,
         taskId,
         title: 'Antibiotics',
-        old: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3 } },
-        new: { type: 'dueDates', rule, ends: { type: 'afterCount', count: 2 } },
+        old: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 3 } },
+        new: { type: 'dueDates', ifMissed: 'oweAll', rule, ends: { type: 'afterCount', count: 2 } },
       });
       await migrateTestDatabase(settings);
 
@@ -42,18 +47,25 @@ describe('repeat completed count migration', () => {
       const changes = await migratedTasks.findRepeatChanges(taskId);
 
       expect(saved.map(({ repeat }) => repeat)).toEqual([
-        { type: 'dueDates', rule, ends: { type: 'afterCount', count: 3, completedCount: 0 } },
+        {
+          type: 'dueDates',
+          ifMissed: 'oweAll',
+          rule,
+          ends: { type: 'afterCount', count: 3, completedCount: 0 },
+        },
       ]);
       expect(changes).toEqual([
         {
           repeat: {
             old: {
               type: 'dueDates',
+              ifMissed: 'oweAll',
               rule,
               ends: { type: 'afterCount', count: 3, completedCount: 0 },
             },
             new: {
               type: 'dueDates',
+              ifMissed: 'oweAll',
               rule,
               ends: { type: 'afterCount', count: 2, completedCount: 0 },
             },

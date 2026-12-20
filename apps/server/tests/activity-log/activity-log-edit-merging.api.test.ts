@@ -24,7 +24,7 @@ describe('merging task edits in the activity log', () => {
         id,
         title: 'Pay December rent',
         steps,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         editEventId: first.body.json.editEventId,
       },
@@ -42,7 +42,7 @@ describe('merging task edits in the activity log', () => {
         eventType: 'edited',
         changes: {
           title: { old: 'Pay rent', new: 'Pay December rent' },
-          due: { old: null, new: { date: '2026-12-18', time: null } },
+          due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } },
         },
       },
     ]);

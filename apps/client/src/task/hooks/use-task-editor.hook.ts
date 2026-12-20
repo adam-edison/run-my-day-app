@@ -151,7 +151,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
 function toCompletionView(state: TaskEditorState, calendarToday: string): CompletionView {
   const { completionPhase, due } = state;
   const isMoving = completionPhase === 'moving';
-  const nextDue = { date: due.date, time: due.time === '' ? null : due.time };
+  const nextDue = { ...due, time: due.time === '' ? null : due.time };
   const nextDueText =
     completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, calendarToday });
   return {

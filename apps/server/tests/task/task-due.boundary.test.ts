@@ -22,14 +22,14 @@ describe('task due dates with PostgreSQL', () => {
     const withTime = await client.patch(path).send({
       title: 'Submit form',
       steps,
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
     });
     const readWithTime = await client.get(path);
     const withoutTime = await client.patch(path).send({
       title: 'Submit form',
       steps,
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: null,
     });
     const list = await client.get('/api/tasks');
@@ -37,8 +37,8 @@ describe('task due dates with PostgreSQL', () => {
     expect([withTime.status, readWithTime.status, withoutTime.status, list.status]).toEqual([
       200, 200, 200, 200,
     ]);
-    expect(readWithTime.body.due).toEqual({ date: '2026-12-18', time: '17:00' });
-    expect(list.body[0].due).toEqual({ date: '2026-12-18', time: null });
+    expect(readWithTime.body.due).toEqual({ date: '2026-12-18', time: '17:00', isOptional: false });
+    expect(list.body[0].due).toEqual({ date: '2026-12-18', time: null, isOptional: false });
   });
 
   it('rejects a stored due time without a due date', async () => {

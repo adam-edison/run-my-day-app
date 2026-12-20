@@ -1,10 +1,9 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
 
 import type { TaskListProps } from '../task.domain';
-import { TaskItems } from './TaskItems.component';
 import { TaskLoadFailure } from './TaskLoadFailure.component';
 
-export function TaskList({ view, tasks, onRetry }: TaskListProps) {
+export function TaskList({ view, onRetry }: TaskListProps) {
   if (view === 'loading') {
     return <ThemedText aria-live="polite">Loading your tasks…</ThemedText>;
   }
@@ -25,5 +24,5 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
     return <ThemedText aria-live="polite">No tasks match.</ThemedText>;
   }
 
-  return <TaskItems tasks={tasks} />;
+  return null;
 }

@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; color: #2A2116; background: #F3EDE1; }
+.gallery { padding: 24px 32px 48px; }
+.gallery h1 { font-size: 26px; font-weight: 600; margin: 8px 0 20px; }
+.back a { color: #875100; }
+.flow { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.state { margin: 0; }
+.state figcaption { font-size: 15px; font-weight: 500; color: #6B5C47; margin-bottom: 8px; max-width: 393px; }
+
+.phone { position: relative; width: 393px; height: 659px; overflow: hidden; background: #FBF7EF; border: 1px solid #EADFC9; font-size: 16px; }
+.scroll { position: absolute; inset: 0 0 0 0; padding: 0 16px; }
+.card { margin-top: -28px; padding: 52px 20px 140px; background: #FFFDF8; border: 1px solid #EADFC9; border-radius: 28px; }
+.section-head { display: flex; justify-content: space-between; margin-bottom: 18px; }
+.label { font-weight: 500; font-size: 15px; }
+.muted { color: #6B5C47; font-size: 15px; }
+.list { display: flex; flex-direction: column; gap: 9px; }
+
+.row { padding: 8px; border: 1px solid #EADFC9; border-radius: 12px; background: #FFFDF8; min-height: 87px; }
+.main { display: flex; align-items: center; gap: 4px; height: 34px; }
+.grip { width: 28px; display: flex; justify-content: center; color: #6B5C47; }
+.done-circle { width: 28px; display: flex; justify-content: center; }
+.done-circle::before { content: ''; width: 18px; height: 18px; border: 1.5px solid #6B5C47; border-radius: 50%; }
+.select-circle { width: 28px; display: flex; justify-content: center; }
+.select-circle::before { content: ''; width: 18px; height: 18px; border: 1.5px solid #6B5C47; border-radius: 50%; }
+.select-circle.on::before { background: #E2A33B; border-color: #E2A33B; }
+.num { color: #6B5C47; padding-left: 4px; }
+.title { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title.placeholder { color: #6B5C47; font-weight: 500; display: flex; align-items: center; }
+.caret { display: inline-block; width: 2px; height: 20px; background: #2A2116; margin-right: 1px; }
+.pill { font-size: 13px; padding: 7px 10px; border: 1px solid #EADFC9; border-radius: 999px; color: #6B5C47; }
+.actions { display: flex; justify-content: space-between; align-items: center; height: 36px; padding: 0 6px; color: #6B5C47; }
+.chev { display: flex; gap: 16px; color: #2A2116; }
+.muted-controls .actions, .muted-controls .chev, .muted-controls .pill { color: #C9BBA3; }
+.muted-controls .main { padding-left: 6px; }
+.row.target { background: #F7E8CF; border-color: #E2A33B; }
+.row.new { border-color: #E2A33B; box-shadow: inset 0 0 0 1px #E2A33B; }
+.row.focused .title { box-shadow: inset 0 -2px 0 #E2A33B; }
+.row.focused .title::after { content: ''; display: inline-block; width: 2px; height: 18px; background: #2A2116; vertical-align: -3px; margin-left: 1px; }
+.row.picked { background: #F7E8CF; border-color: #E2A33B; }
+
+.drop-line { display: flex; align-items: center; height: 10px; margin: 0 -6px; }
+.drop-line .bar-line { flex: 1; height: 3px; background: #E2A33B; border-radius: 2px; }
+.drop-line .dot { width: 10px; height: 10px; border: 3px solid #E2A33B; border-radius: 50%; background: #FFFDF8; }
+.drag-gap { height: 50px; display: flex; align-items: center; }
+.drag-gap .drop-line { width: calc(100% + 12px); }
+
+.slot { display: flex; align-items: center; gap: 8px; height: 44px; margin: -9px 0; }
+.slot-line { flex: 1; border-top: 1.5px dashed #E2A33B; }
+.slot-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #E2A33B; color: #875100; display: flex; align-items: center; justify-content: center; background: #FFFDF8; }
+.slot.pressed .slot-line { border-top: 3px solid #E2A33B; }
+.slot.pressed .slot-plus { background: #E2A33B; color: #2A2116; }
+
+.task-row { display: flex; align-items: center; gap: 6px; min-height: 64px; padding: 10px 14px 10px 8px; border: 1px solid #EADFC9; border-radius: 12px; background: #FFFDF8; }
+.task-row .task-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.task-row .caption { color: #6B5C47; font-size: 13px; }
+.task-row.muted-controls { padding-left: 14px; }
+.add-field { display: flex; align-items: center; height: 52px; padding: 0 20px; border: 1px solid #EADFC9; border-radius: 999px; background: #FFFDF8; margin-top: 6px; }
+.add-field.inline { margin: 0; border-color: #E2A33B; box-shadow: inset 0 0 0 1px #E2A33B; }
+.placeholder-text { color: #6B5C47; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bar { position: absolute; left: 16px; right: 16px; bottom: 0; background: #FFFDF8; border: 1px solid #EADFC9; border-bottom: none; border-radius: 28px 28px 0 0; padding: 12px 8px 8px; }
+.status { color: #6B5C47; padding: 4px 12px 2px; font-size: 16px; }
+.bar-actions { display: flex; align-items: center; }
+.btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 0; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.btn.disabled { opacity: 0.4; }
+.btn.active { background: #F7E8CF; }
+.segmented { flex: 2; display: flex; margin: 0 6px; padding: 3px; border: 1px solid #EADFC9; border-radius: 999px; }
+.seg { flex: 1; text-align: center; padding: 10px 0; border-radius: 999px; font-size: 15px; font-weight: 500; color: #6B5C47; }
+.seg.on { background: #E2A33B; color: #2A2116; }
+
+.touch { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(42, 33, 22, 0.18); border: 2px solid rgba(42, 33, 22, 0.35); }
+.floating-add { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: #E2A33B; color: #2A2116; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(42, 33, 22, 0.25); }
+
+.doc { max-width: 860px; padding: 24px 32px 48px; line-height: 1.5; }
+.doc h1 { font-size: 28px; font-weight: 600; }
+.doc h2 { font-size: 21px; font-weight: 600; margin-top: 32px; }
+.doc a { color: #875100; }
+.doc table { border-collapse: collapse; width: 100%; }
+.doc td, .doc th { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #EADFC9; }

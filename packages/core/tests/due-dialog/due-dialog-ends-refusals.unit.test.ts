@@ -5,7 +5,7 @@ import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 describe('repeat ends that the due date dialog refuses', () => {
   it('refuses an end date before the due date', () => {
     const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
@@ -22,10 +22,11 @@ describe('repeat ends that the due date dialog refuses', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'onDate' as const, date: '2026-12-18' },
     };
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
     actor.send({ type: 'draftChanged', draft: '2026-12-19' });
@@ -37,7 +38,7 @@ describe('repeat ends that the due date dialog refuses', () => {
 
   it('clears the end date error when a date shortcut is chosen', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });

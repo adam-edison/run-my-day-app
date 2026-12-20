@@ -50,6 +50,8 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
     dialog.getByRole('group', { name: 'Calendar' }),
     dialog.getByText('Repeat', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat, / }),
+    dialog.getByText('If missed', { exact: true }),
+    dialog.getByRole('button', { name: /^If missed, / }),
     dialog.getByText('Repeat ends', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat ends, / }),
   ];

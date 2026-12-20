@@ -45,7 +45,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({
@@ -70,7 +70,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         priority: 'none' as const,
         notes: '',
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -115,7 +115,7 @@ describe('limits on undo and redo in the task editor machine', () => {
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({

@@ -22,9 +22,10 @@ describe('a recurring task marked done in the task editor', () => {
       status: 'started' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -70,9 +71,10 @@ describe('a recurring task marked done in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -108,6 +110,8 @@ describe('a recurring task marked done in the task editor', () => {
     ).toBeOnTheScreen();
     await act(() => jest.advanceTimersByTimeAsync(1000));
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-28');
-    expect(taskApi.tasks.map(saved => saved.due)).toEqual([{ date: '2026-12-28', time: null }]);
+    expect(taskApi.tasks.map(saved => saved.due)).toEqual([
+      { date: '2026-12-28', time: null, isOptional: false },
+    ]);
   });
 });

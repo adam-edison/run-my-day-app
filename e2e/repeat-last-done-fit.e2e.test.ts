@@ -57,9 +57,10 @@ test.describe('the last done date in a crowded task row', () => {
         title: longTitle,
         priority: 'urgent',
         steps: [{ id: steps[0].id, title: longTitle, estimateSeconds: 300 }],
-        due: { date: toIsoDate(threeDaysAgo), time: '08:00' },
+        due: { date: toIsoDate(threeDaysAgo), time: '08:00', isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: {
             frequency: 'weekly',
             interval: 1,

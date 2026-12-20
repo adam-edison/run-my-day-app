@@ -7,6 +7,7 @@ describe('ends', () => {
     const first = toNextOccurrence({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 2, completedCount: 0 },
       },
@@ -17,6 +18,7 @@ describe('ends', () => {
     const second = toNextOccurrence({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },
@@ -31,6 +33,7 @@ describe('ends', () => {
         dueDate: '2026-12-17',
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
           ends: { type: 'afterCount', count: 2, completedCount: 1 },
         },
@@ -42,6 +45,7 @@ describe('ends', () => {
   it('moves daily ending on Dec 17 from Dec 16 to Dec 17, then ends', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'onDate' as const, date: '2026-12-17' },
     };

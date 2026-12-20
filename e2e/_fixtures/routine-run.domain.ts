@@ -7,7 +7,7 @@ interface StepSetup {
 export interface TaskSetup {
   title: string;
   steps?: StepSetup[];
-  due?: { date: string; time: string | null } | null;
+  due?: { date: string; time: string | null; isOptional: boolean } | null;
   repeat?: unknown;
   status?: string;
 }

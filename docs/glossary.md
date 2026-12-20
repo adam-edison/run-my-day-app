@@ -58,18 +58,6 @@ Archived is the status of a task that is put away without being deleted. An arch
 
 Example: You archive "Old report". It leaves All tasks, shows in the Archived view, and comes back when you set it to Ready.
 
-### Automatic
-
-Automatic is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
-
-Example: The step "10 push-ups" with an Automatic metric records 10 push-ups each time the step ends.
-
-### Automatic metric
-
-An automatic metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
-
-Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
-
 ### Background
 
 Background is where a task sits while another task runs in the foreground.
@@ -162,7 +150,7 @@ Example: In the Laundry task, Load dryer becomes the current step after "Wipe co
 
 ### Custom unit
 
-A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension.
+A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension. It is only for entering a value, which is converted to the standard unit before it is stored. It is never a display unit.
 
 Example: "bottle of water" = 16 fl oz, so 2 bottles are recorded as 32 fl oz.
 
@@ -213,6 +201,12 @@ Example: "Meditate" is due tomorrow, and you complete it in an evening session t
 A filter is the set of conditions in a task view that selects tasks.
 
 Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows every task tagged "writing" and also "Prep slides".
+
+### Fixed
+
+Fixed is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
+
+Example: The step "10 push-ups" with a Fixed metric records 10 push-ups each time the step ends.
 
 ### Free entry
 
@@ -352,12 +346,6 @@ Move-up conditions are conditions on a level that move a progression or habit up
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
-### Move on
-
-Move on is an if missed choice under which a missed date passes and the task is never overdue.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
-
 ### Nagging
 
 Nagging is a repeated announcement that plays while a step needs your input.
@@ -400,6 +388,12 @@ A one-time task is a task without a repeat.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
+### Optional due date
+
+An optional due date is a due date that never makes its task overdue. When the date passes without a completion, the task moves on.
+
+Example: "Stretch" is optional and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
+
 ### Overtime
 
 Overtime is the time a step with wait for done runs past its estimate until you confirm it done.
@@ -408,7 +402,7 @@ Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15
 
 ### Owe all
 
-Owe all is an if missed choice under which every missed date of a repeat is owed.
+Owe all is the default if missed choice under which every missed date of a repeat is owed.
 
 Example: Rent is owed for March and April, so each missed month stays overdue until it is paid.
 
@@ -474,7 +468,7 @@ Example: You quick capture "Call the dentist" during the Housework block, and it
 
 ### Recording mode
 
-A recording mode is the setting that sets how a metric on a step is recorded: Automatic or Prompt.
+A recording mode is the setting that sets how a metric on a step is recorded: Fixed or Prompt.
 
 Example: The step "10 push-ups" has the metric "push-ups" with recording mode Prompt.
 
@@ -596,7 +590,7 @@ Example: You set "Fix sink" to Started when you start on it.
 
 ### Stay overdue
 
-Stay overdue is the default if missed choice under which a missed task stays overdue until you complete it once.
+Stay overdue is an if missed choice under which a missed task stays overdue until you complete it once.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
 
@@ -617,6 +611,12 @@ Example: Partway through the Laundry task, Load washer is Done, Wash is Backgrou
 A habit's streak is the number of passing days in a row.
 
 Example: The water habit met "60 oz or more in any 1 day" on each of the last 12 days, so its streak is 12.
+
+### System metric
+
+A system metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
+
+Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
 
 ### Tag
 

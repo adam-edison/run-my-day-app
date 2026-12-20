@@ -34,11 +34,12 @@ describe('History entry details', () => {
               ],
             },
             priority: { old: null, new: 'high' },
-            due: { old: null, new: { date: '2026-12-18', time: '09:30' } },
+            due: { old: null, new: { date: '2026-12-18', time: '09:30', isOptional: false } },
             repeat: {
               old: null,
               new: {
                 type: 'dueDates',
+                ifMissed: 'oweAll',
                 rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
                 ends: { type: 'never' },
               },

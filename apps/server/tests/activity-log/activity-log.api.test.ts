@@ -88,7 +88,7 @@ describe('activity log API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -98,7 +98,7 @@ describe('activity log API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-19', time: '17:00' },
+        due: { date: '2026-12-19', time: '17:00', isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -113,7 +113,7 @@ describe('activity log API', () => {
         itemType: 'task',
         itemId: id,
         eventType: 'edited',
-        changes: { due: { old: null, new: { date: '2026-12-18', time: null } } },
+        changes: { due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } } },
       },
       {
         id: expect.any(String),
@@ -123,8 +123,8 @@ describe('activity log API', () => {
         eventType: 'edited',
         changes: {
           due: {
-            old: { date: '2026-12-18', time: null },
-            new: { date: '2026-12-19', time: '17:00' },
+            old: { date: '2026-12-18', time: null, isOptional: false },
+            new: { date: '2026-12-19', time: '17:00', isOptional: false },
           },
         },
       },

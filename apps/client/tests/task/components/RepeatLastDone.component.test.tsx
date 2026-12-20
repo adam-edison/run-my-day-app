@@ -15,6 +15,7 @@ afterEach(() => {
 
 const repeat = {
   type: 'dueDates' as const,
+  ifMissed: 'oweAll' as const,
   rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
   ends: { type: 'never' as const },
 };
@@ -38,7 +39,7 @@ const recycling = {
   status: 'ready' as const,
   priority: 'none' as const,
   notes: '',
-  due: { date: '2026-12-14', time: null },
+  due: { date: '2026-12-14', time: null, isOptional: false },
   repeat,
   title: 'Take out recycling',
   steps,
@@ -54,7 +55,7 @@ describe('the last done date of a repeating task in the task list', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
-        due: { date: '2026-12-21', time: null },
+        due: { date: '2026-12-21', time: null, isOptional: false },
         repeat,
         title: 'Take out recycling',
         steps,
@@ -66,7 +67,7 @@ describe('the last done date of a repeating task in the task list', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
-        due: { date: '2026-12-21', time: null },
+        due: { date: '2026-12-21', time: null, isOptional: false },
         repeat,
         title: 'Clean the gutters',
         steps,
@@ -78,7 +79,7 @@ describe('the last done date of a repeating task in the task list', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
-        due: { date: '2026-12-21', time: null },
+        due: { date: '2026-12-21', time: null, isOptional: false },
         repeat: null,
         title: 'Buy stamps',
         steps,
