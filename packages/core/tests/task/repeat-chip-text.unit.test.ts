@@ -6,6 +6,7 @@ describe('the repeat on the quick add Repeat chip', () => {
   it('shows Daily for a repeat every day', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
@@ -16,6 +17,7 @@ describe('the repeat on the quick add Repeat chip', () => {
   it('shows Weekdays for a repeat every weekday', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: {
         frequency: 'weekly' as const,
         interval: 1,

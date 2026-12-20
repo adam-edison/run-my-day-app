@@ -57,7 +57,11 @@ test.describe('task view picker', () => {
     await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
     await expect
       .poll(() =>
-        readTaskViewsLayout(page, { parts: [views, search, taskList], list: views, rows: viewRows })
+        readTaskViewsLayout(page, {
+          parts: [views, search, taskLinks.first()],
+          list: views,
+          rows: viewRows,
+        })
       )
       .toEqual(laidOut);
 

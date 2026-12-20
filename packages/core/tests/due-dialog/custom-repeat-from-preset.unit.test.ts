@@ -35,7 +35,7 @@ describe('the custom repeat page opened after a preset', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -54,9 +54,10 @@ describe('the custom repeat page opened after a preset', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },
@@ -80,7 +81,7 @@ describe('the custom repeat page opened after a preset', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -106,9 +107,10 @@ describe('the custom repeat page opened after a preset', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 14 } },
         ends: { type: 'never' },
       },

@@ -8,6 +8,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { useCalendarLastReadText } from '../hooks/use-calendar-last-read-text.hook';
 import { useCalendarScreen } from '../hooks/use-calendar-screen.hook';
 import { BlocksCalendarField } from './BlocksCalendarField.component';
 
@@ -63,6 +64,9 @@ export function CalendarSettings() {
           onChoose={chooseBlocksCalendar}
         />
       )}
+      {status.state === 'connected' && status.blocksCalendar !== null && (
+        <LastReadLine lastReadAt={status.lastReadAt} />
+      )}
       {status.state === 'calendarsUnavailable' && (
         <View style={styles.actions}>
           <FormErrorMessage message="Your Google calendars could not be loaded. Try again." />
@@ -82,6 +86,15 @@ export function CalendarSettings() {
       )}
       <FormErrorMessage message={cardMessage} />
     </CalendarCard>
+  );
+}
+
+function LastReadLine({ lastReadAt }: { lastReadAt: string | null }) {
+  const text = useCalendarLastReadText(lastReadAt);
+  return (
+    <ThemedText variant="muted" style={styles.lastRead}>
+      {text}
+    </ThemedText>
   );
 }
 
@@ -200,4 +213,5 @@ function toListText(settings: GoogleCalendarSetting[]): string {
 
 const styles = StyleSheet.create({
   actions: { alignItems: 'flex-start', gap: spacing.md },
+  lastRead: { paddingLeft: 4, fontSize: 14.5 },
 });

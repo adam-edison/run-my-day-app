@@ -35,19 +35,6 @@ const projectConfigs = defineConfig(
     ...reactHooks.configs.flat.recommended,
   },
   {
-    files: ['.agents/skills/**/*.js'],
-    languageOptions: {
-      globals: {
-        document: 'readonly',
-        localStorage: 'readonly',
-        fetch: 'readonly',
-        ResizeObserver: 'readonly',
-        navigator: 'readonly',
-        setTimeout: 'readonly',
-      },
-    },
-  },
-  {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       parserOptions: { projectService: true },

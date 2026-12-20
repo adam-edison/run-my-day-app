@@ -22,6 +22,7 @@ import {
   type RestoreProgressRequest,
   type Task,
   type TaskIdRequest,
+  toCurrentTask,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
@@ -55,7 +56,8 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
 
   async listTasks(signal: AbortSignal): Promise<Task[]> {
     const { store } = await this.deviceLoader.whenLoaded(signal);
-    return store.readTasks();
+    const moment = this.readTaskMoment(store);
+    return store.readTasks().map(task => currentTask(task, moment));
   }
 
   async createTask(input: CreateTaskInput): Promise<CreateTaskResult> {
@@ -78,7 +80,10 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
   async getTask({ id }: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult> {
     const { store } = await this.deviceLoader.whenLoaded(signal);
     const task = store.readTask(id);
-    return task === null ? { type: 'rejected', rejection: 'notFound' } : { type: 'loaded', task };
+    if (task === null) return { type: 'rejected', rejection: 'notFound' };
+    const taskMoment = this.readTaskMoment(store);
+    const current = currentTask(task, taskMoment);
+    return { type: 'loaded', task: current };
   }
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
@@ -145,7 +150,8 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     }
 
     const moment = this.readMoment(store);
-    const result = apply(before, moment);
+    const current = currentTask(before, moment);
+    const result = apply(current, moment);
 
     if (result.type === 'changed') {
       const entry = { id: this.ids.createId(), change };
@@ -159,6 +165,15 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
   private readMoment(store: DeviceStoreInterface): DeviceMoment {
     const saved = store.readSavedEntries();
     const routines = toRoutines(saved);
-    return { history: store.readHistory(), now: this.clock.now().toISOString(), routines };
+    return { ...this.readTaskMoment(store), routines };
   }
+
+  private readTaskMoment(store: DeviceStoreInterface): Pick<DeviceMoment, 'history' | 'now'> {
+    return { history: store.readHistory(), now: this.clock.now().toISOString() };
+  }
+}
+
+function currentTask(task: Task, { history, now }: Pick<DeviceMoment, 'history' | 'now'>): Task {
+  const [first, ...later] = history;
+  return first === undefined ? task : toCurrentTask(task, { history: [first, ...later], now });
 }

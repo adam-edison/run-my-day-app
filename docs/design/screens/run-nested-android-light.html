@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run My Day · Nested run, run screen · Android · light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="nesting.css">
+<style>
+.kind.k-step{border:1px solid #EADFC9;padding:0 7px;color:#6B5C47}
+
+.path{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:0;list-style:none;font-size:14px;color:#6B5C47;white-space:nowrap}
+.path li{display:inline-flex;align-items:center;gap:4px}
+.path li+li::before{content:"›";padding-right:2px;color:#9C8C70}
+.path .p{font-variant-numeric:tabular-nums;color:#875100;font-weight:600}
+.path li.k-routine svg{color:#875100}
+.groups{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;color:#6B5C47}
+.groups b{font-weight:600;color:#2A2116;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:5px;justify-content:center}
+.pips i{width:22px;height:6px;border-radius:999px;background:#F5EEDF}.pips i.d{background:#9C8C70}.pips i.n{background:#E2A33B}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="top">
+<button type="button" class="icon-btn" aria-label="Minimize routine"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+<div class="meta"><div class="line"><span class="step num">Step 22 of 52</span><span class="ends">ends 7:47</span></div><div class="track" role="progressbar" aria-label="Routine progress" aria-valuemin="0" aria-valuemax="210" aria-valuenow="56"><i style="width:40%"></i></div></div>
+</div>
+<main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px 20px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<ol class="path" aria-label="Where you are">
+<li class="k-task"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Tabata</li>
+<li class="k-group"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Set <span class="p">2/3</span></li>
+</ol>
+<h1 style="margin:0;font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.1">Work</h1>
+<div class="groups"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Round <b>3 of 8</b></div>
+<div class="pips" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="timer" role="timer" aria-label="12 seconds left of 20 seconds" style="width:168px;height:136px"><div class="water" style="height:60%"></div><span style="font-size:56px">0:12</span></div>
+<div class="controls">
+<div class="full"><button type="button" class="btn primary" style="height:52px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Done</button></div>
+<button type="button" class="btn" style="height:44px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12"/><path d="M15 6v12"/></svg>Pause</button>
+<button type="button" class="btn" style="height:44px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6v12l8-6z"/><path d="M17 6v12"/></svg>Skip</button>
+<div class="full split" style="height:44px"><button type="button">+1 min</button><button type="button" aria-label="Add more time" aria-haspopup="menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></div>
+</div>
+</main>
+<div class="bar"><button type="button" aria-haspopup="dialog"><span class="texts"><span class="name">Morning routine</span><span class="sub">Previous: Rest</span><span class="sub">Up next: Rest</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button></div>
+</div>
+</body>
+</html>

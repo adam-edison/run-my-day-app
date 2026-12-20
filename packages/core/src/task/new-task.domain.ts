@@ -29,6 +29,6 @@ export const emptyNewTaskDraft: NewTaskDraft = {
   title: '',
   status: 'inbox',
   priority: 'none',
-  due: { date: '', time: '' },
+  due: { date: '', time: '', isOptional: false },
   repeat: null,
 };

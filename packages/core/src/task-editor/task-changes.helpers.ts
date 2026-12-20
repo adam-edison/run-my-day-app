@@ -15,7 +15,7 @@ export function toTaskChanges({ steps, ...fields }: TaskDraft) {
 }
 
 export function toDueDraft(due: Due | null): DueDraft {
-  return { date: due?.date ?? '', time: due?.time ?? '' };
+  return { date: due?.date ?? '', time: due?.time ?? '', isOptional: due?.isOptional ?? false };
 }
 
 export function toTaskChangeErrors(issues: z.core.$ZodIssue[]) {

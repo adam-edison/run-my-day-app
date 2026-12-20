@@ -58,7 +58,7 @@ describe('Google Calendar connections that do not finish', () => {
 
     expect(address).toBe('/settings?calendar=permissionMissing');
     expect(google.revokedTokens).toEqual([]);
-    expect(status.body).toMatchObject({ state: 'connected' });
+    expect(status.body).toMatchObject({ state: 'connected', lastReadAt: null });
   });
 
   it('refuses a state value with one changed character', async () => {

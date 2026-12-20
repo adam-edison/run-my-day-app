@@ -13,12 +13,7 @@ import {
   toRepeatDateErrorForgotten,
 } from './due-dialog-clear-context.helpers';
 import { toCustomDoneContents, toCustomInput } from './due-dialog-custom-context.helpers';
-import {
-  isDraftInvalid,
-  toDialogDue,
-  toDialogRepeat,
-  toDraftErrorContents,
-} from './due-dialog.helpers';
+import { isDraftInvalid, setDialogDue, toDraftErrorContents } from './due-dialog.helpers';
 import {
   isEndCountChosen,
   isEndCountInvalid,
@@ -37,7 +32,9 @@ import {
 import {
   isReturningFocus,
   toDraftContents,
+  toIfMissedContents,
   toOpenContents,
+  toOptionalContents,
   toPresetContents,
   toShiftedMonthContents,
   toShortcutContents,
@@ -74,6 +71,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordRepeatDateError: assign(toRepeatDateErrorContents),
       forgetRepeatDateError: assign(toRepeatDateErrorForgotten),
       recordTime: assign(toTimeContents),
+      recordOptional: assign(toOptionalContents),
+      recordIfMissed: assign(toIfMissedContents),
       openClock: assign(toClockOpenContents),
       restoreTime: assign(toRestoredTimeContents),
       recordShortcutDate: assign(toShortcutContents),
@@ -92,11 +91,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordEndsError: assign(toEndsErrorContents),
       recordCountError: assign(toCountErrorContents),
       restoreEnds: assign(toRestoredEndsContents),
-      setDue: piece => {
-        const dialogDue = toDialogDue(piece.context);
-        const { repeat } = toDialogRepeat(piece, dialogDue);
-        effects.setDue(dialogDue, repeat);
-      },
+      setDue: piece => setDialogDue(piece, effects),
       returnFocus: () => effects.returnFocus(),
       recordReturningFocus: assign({ isReturningFocus: true }),
     },
@@ -188,6 +183,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           draftChanged: { actions: 'recordDraft' },
           dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },
+          optionalSwitched: { actions: 'recordOptional' },
+          ifMissedChosen: { actions: 'recordIfMissed' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
             { guard: 'isRepeatDateMissing', actions: 'recordRepeatDateError' },

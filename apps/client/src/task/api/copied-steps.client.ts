@@ -1,6 +1,6 @@
 import type { StepDraft } from '@run-my-day/core/task-editor';
 
-import type { CopiedStepsInterface } from '../task.domain';
+import type { CopiedStepsInterface } from '../step.domain';
 
 export class CopiedStepsClient implements CopiedStepsInterface {
   private steps: StepDraft[] = [];

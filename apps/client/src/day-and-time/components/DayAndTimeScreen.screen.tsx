@@ -129,17 +129,12 @@ function toSelectedTimeZone(
 function toDayStartChoices(dayStartsAt: string): Choice[] {
   const hours = Array.from({ length: HOURS_PER_DAY }, (_, hour) => toClockTime(hour));
   const times = hours.includes(dayStartsAt) ? hours : [...hours, dayStartsAt].sort();
-  return times.map(time => ({ value: time, label: toTimeLabel(time) }));
+  return times.map(time => ({ value: time, label: time }));
 }
 
 function toClockTime(hour: number): string {
   const hourText = String(hour).padStart(2, '0');
   return `${hourText}:00`;
-}
-
-function toTimeLabel(time: string): string {
-  const [hours = '', minutes = ''] = time.split(':');
-  return `${Number(hours)}:${minutes}`;
 }
 
 function toDayOfTheWeek(value: string): DayOfTheWeek {

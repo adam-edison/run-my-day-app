@@ -23,7 +23,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: '17:00' },
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -56,7 +56,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: '17:00' },
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -96,7 +96,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: null },
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -138,7 +138,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: null },
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [

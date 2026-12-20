@@ -4,6 +4,7 @@ import { createTaskRequestSchema } from '../../src/task/task-create.domain';
 
 const weeklyRepeat = {
   type: 'dueDates',
+  ifMissed: 'oweAll',
   rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
   ends: { type: 'never' },
 };
@@ -24,7 +25,7 @@ describe('a new task request', () => {
       title: 'Confirm catering',
       status: 'started',
       priority: 'high',
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: weeklyRepeat,
     });
 
@@ -32,7 +33,7 @@ describe('a new task request', () => {
       title: 'Confirm catering',
       status: 'started',
       priority: 'high',
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: weeklyRepeat,
     });
   });

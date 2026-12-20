@@ -218,6 +218,20 @@
       "when": 1799000300000,
       "tag": "0035_applied_change",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1799000300001,
+      "tag": "0036_optional_due_and_if_missed",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1799000300002,
+      "tag": "0037_calendar_events",
+      "breakpoints": true
     }
   ]
 }

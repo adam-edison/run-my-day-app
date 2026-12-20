@@ -17,6 +17,7 @@ export type AppSettings = Required<
     | 'BETTER_AUTH_SECRET'
     | 'BETTER_AUTH_URL'
     | 'AUTHENTICATION_SIGN_UPS_PER_HOUR'
+    | 'CALENDAR_CHECK_MINUTES'
     | 'LOG_FORMAT'
     | 'LOG_LEVEL'
     | ImageStorageSettingName
@@ -120,6 +121,7 @@ export interface GoogleCalendarConfig {
   missingSettings: GoogleCalendarSetting[];
   redirectUri: string;
   endpoints: GoogleEndpoints;
+  checkIntervalMilliseconds: number;
 }
 
 export interface AppConfig {

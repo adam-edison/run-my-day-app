@@ -10,25 +10,26 @@ import type { DeviceDatabase } from '../../../src/device-data/device-data.domain
 
 const migrationUrl = new URL('../../../drizzle/0000_device_data.sql', import.meta.url);
 
-export async function openDeviceDatabase(): Promise<DeviceDatabase> {
+export async function openDeviceDatabase(onStatement?: () => void): Promise<DeviceDatabase> {
   const sqlite = new DatabaseSync(':memory:');
-  const database = drizzle(toExpoClient(sqlite));
+  const database = drizzle(toExpoClient(sqlite, onStatement));
   const m0000 = readFileSync(migrationUrl, 'utf8');
   await migrate(database, { journal, migrations: { m0000 } });
   return database;
 }
 
-function toExpoClient(sqlite: DatabaseSync): SQLiteDatabase {
+function toExpoClient(sqlite: DatabaseSync, onStatement?: () => void): SQLiteDatabase {
   const client = {
-    prepareSync: (sql: string) => toExpoStatement(sqlite.prepare(sql)),
+    prepareSync: (sql: string) => toExpoStatement(sqlite.prepare(sql), onStatement),
     execSync: (sql: string) => sqlite.exec(sql),
   };
   return client as unknown as SQLiteDatabase;
 }
 
-function toExpoStatement(statement: StatementSync) {
+function toExpoStatement(statement: StatementSync, onStatement?: () => void) {
   return {
     executeSync(params: SQLInputValue[]) {
+      onStatement?.();
       statement.setReturnArrays(false);
       const isReader = statement.columns().length > 0;
       const rows = isReader ? statement.all(...params) : [];
@@ -41,6 +42,7 @@ function toExpoStatement(statement: StatementSync) {
       };
     },
     executeForRawResultSync(params: SQLInputValue[]) {
+      onStatement?.();
       statement.setReturnArrays(true);
       const rows = statement.all(...params);
       return { getAllSync: () => rows };

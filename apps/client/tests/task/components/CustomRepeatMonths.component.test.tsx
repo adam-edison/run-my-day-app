@@ -49,6 +49,7 @@ describe('the month choices on the custom repeat page', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on },
         ends: { type: 'never' },
       },
@@ -70,6 +71,7 @@ describe('the month choices on the custom repeat page', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'yearly', interval: 1, month: 1, day: 25 },
         ends: { type: 'never' },
       },

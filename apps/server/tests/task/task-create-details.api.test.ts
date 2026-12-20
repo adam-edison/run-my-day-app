@@ -4,6 +4,7 @@ import { openTaskApi } from '../_fixtures/task/task-api';
 
 const weeklyRepeat = {
   type: 'dueDates',
+  ifMissed: 'oweAll',
   rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
   ends: { type: 'never' },
 };
@@ -31,7 +32,7 @@ describe('task creation with details API', () => {
         title: 'Confirm catering',
         status: 'started',
         priority: 'high',
-        due: { date: '2026-12-18', time: '12:00' },
+        due: { date: '2026-12-18', time: '12:00', isOptional: false },
         repeat: weeklyRepeat,
       },
     });
@@ -42,7 +43,7 @@ describe('task creation with details API', () => {
       title: 'Confirm catering',
       status: 'started',
       priority: 'high',
-      due: { date: '2026-12-18', time: '12:00' },
+      due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: weeklyRepeat,
     });
   });

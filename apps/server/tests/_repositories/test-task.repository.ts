@@ -31,6 +31,7 @@ export class TestTaskRepository {
   async createTaskWithRepeatOnly(userId: string): Promise<void> {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };

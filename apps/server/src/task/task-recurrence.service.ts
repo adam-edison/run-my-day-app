@@ -1,8 +1,9 @@
 import { toStatusChangedEvents, toTaskEditedEvents } from '@run-my-day/core/activity-log';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
-import { restartRecurringTask, type Task } from '@run-my-day/core/task';
+import { restartRecurringTask, type Task, toCurrentTask } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type {
   TaskRecurrenceServiceInput,
@@ -14,6 +15,7 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly dayAndTimeRepository: DayAndTimeRepositoryInterface;
+  private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
   constructor(input: TaskRecurrenceServiceInput) {
@@ -21,6 +23,24 @@ export class TaskRecurrenceService implements TaskRecurrenceServiceInterface {
     this.taskRepository = input.taskRepository;
     this.activityLogRepository = input.activityLogRepository;
     this.dayAndTimeRepository = input.dayAndTimeRepository;
+    this.clockClient = input.clockClient;
+  }
+
+  async toCurrentTasks(tasks: Task[]): Promise<Task[]> {
+    const [first, ...later] = await this.dayAndTimeRepository.findHistory(this.userId);
+
+    if (first === undefined) {
+      return tasks;
+    }
+
+    const history: DayAndTimeHistory = [first, ...later];
+    const now = this.clockClient.now().toISOString();
+    return tasks.map(task => toCurrentTask(task, { history, now }));
+  }
+
+  async toCurrentTask(task: Task): Promise<Task> {
+    const [current = task] = await this.toCurrentTasks([task]);
+    return current;
   }
 
   async restartIfRecurring(completed: Task, occurredAt: string): Promise<Task> {

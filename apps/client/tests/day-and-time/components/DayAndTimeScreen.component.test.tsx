@@ -8,13 +8,13 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('day and time settings screen', () => {
-  it('shows 4:00, Automatic with the device time zone, and Monday before any settings are saved', async () => {
+  it('shows 04:00, Automatic with the device time zone, and Monday before any settings are saved', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 4:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 04:00' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', {
         name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
@@ -138,23 +138,23 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 5:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 05:00' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Time zone, (GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'First day of the week, Sunday' })).toBeOnTheScreen();
   });
 
-  it('saves 6:00 with the shown time zone and first day of the week when 6:00 is chosen', async () => {
+  it('saves 06:00 with the shown time zone and first day of the week when 06:00 is chosen', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Day starts at, 4:00' }));
-    await user.press(screen.getByRole('radio', { name: '6:00' }));
+    await user.press(await screen.findByRole('button', { name: 'Day starts at, 04:00' }));
+    await user.press(screen.getByRole('radio', { name: '06:00' }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 06:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([
       {
         dayStartsAt: '06:00',
@@ -214,11 +214,11 @@ describe('day and time settings screen', () => {
     expect(
       await screen.findByRole('button', { name: 'Time zone, Choose a time zone' })
     ).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Day starts at, 4:00' }));
-    await user.press(screen.getByRole('radio', { name: '6:00' }));
+    await user.press(screen.getByRole('button', { name: 'Day starts at, 04:00' }));
+    await user.press(screen.getByRole('radio', { name: '06:00' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a time zone.');
-    expect(screen.getByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Day starts at, 06:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 });

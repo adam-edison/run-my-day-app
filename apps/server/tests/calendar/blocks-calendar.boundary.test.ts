@@ -33,6 +33,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toEqual({
       state: 'connected',
+      lastReadAt: null,
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'errands-id', name: 'Errands' },
@@ -63,6 +64,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     expect(choice.status).toBe(200);
     expect(status.body).toEqual({
       state: 'connected',
+      lastReadAt: expect.any(String),
       calendars: [
         { id: 'ada@example.com', name: 'ada@example.com' },
         { id: 'workouts-id', name: 'Workouts' },
@@ -109,6 +111,7 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
 
     expect(status.body).toEqual({
       state: 'connected',
+      lastReadAt: expect.any(String),
       calendars: [{ id: 'ada@example.com', name: 'ada@example.com' }],
       blocksCalendar: { id: 'workouts-id', name: 'Workouts' },
     });
@@ -170,7 +173,11 @@ describe('Blocks calendar choice with PostgreSQL and a fake Google service', () 
     await connectCalendar(agent);
     const status = await agent.get('/api/settings/calendar');
 
-    expect(status.body).toMatchObject({ state: 'connected', blocksCalendar: null });
+    expect(status.body).toMatchObject({
+      state: 'connected',
+      blocksCalendar: null,
+      lastReadAt: null,
+    });
   });
 
   it('asks to connect again when the stored token was encrypted with another key', async () => {

@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
 
 test.describe('default day and time settings', () => {
-  test('shows Monday, 4:00, and the automatic time zone on a new account, follows the device again after a fixed time zone, and fits the First day of the week dialog at 393 by 659', async ({
+  test('shows Monday, 04:00, and the automatic time zone on a new account, follows the device again after a fixed time zone, and fits the First day of the week dialog at 393 by 659', async ({
     page,
   }) => {
     const firstDay = page.getByRole('button', { name: /^First day of the week, / });
@@ -23,7 +23,7 @@ test.describe('default day and time settings', () => {
     await chooseFromAccountMenu(page, 'Settings');
 
     await expect(firstDay).toHaveText('Monday');
-    await expect(page.getByRole('button', { name: /^Day starts at, / })).toHaveText('4:00');
+    await expect(page.getByRole('button', { name: /^Day starts at, / })).toHaveText('04:00');
     await expect(timeZone).toHaveText(automatic);
 
     await timeZone.click();

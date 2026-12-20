@@ -119,4 +119,34 @@ describe('device store on SQLite', () => {
     expect(outbox.readQueuedEntries().map(queued => queued.id)).toEqual([refused.id, next.id]);
     expect(outbox.readRefusals(rentId)).toEqual(['taskLocked']);
   });
+
+  it('writes a large server copy in batches instead of one statement for each task', async () => {
+    let executed = 0;
+    const database = await openDeviceDatabase(() => {
+      executed += 1;
+    });
+    const store = new DeviceStoreClient(database);
+    const tasks = Array.from({ length: 3000 }, (_, index) =>
+      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
+    );
+    executed = 0;
+
+    store.replaceWithServerCopy({ tasks, routines: [], history: [], loadedAt });
+
+    expect(executed).toBeLessThan(100);
+    expect(store.readTasks()).toHaveLength(tasks.length);
+  });
+
+  it('reads every task after more rows than one page', async () => {
+    const database = await openDeviceDatabase();
+    const store = new DeviceStoreClient(database);
+    const count = 250;
+    const tasks = Array.from({ length: count }, (_, index) =>
+      toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
+    );
+
+    store.replaceWithServerCopy({ tasks, routines: [], history: [], loadedAt });
+
+    expect(store.readTasks().map(task => task.title)).toEqual(tasks.map(task => task.title));
+  });
 });

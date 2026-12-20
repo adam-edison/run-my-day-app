@@ -87,6 +87,7 @@ describe('the custom repeat page in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 2, days: ['tuesday', 'thursday'] },
         ends: { type: 'never' },
       },

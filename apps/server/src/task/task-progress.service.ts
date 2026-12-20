@@ -98,7 +98,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const before = await this.lockCurrentTask(id);
     const steps = completeAllSteps(before.steps);
     const status = toStatusAfterSteps(steps, before.status);
     return this.saveProgress(before, steps, status);
@@ -106,7 +106,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
     const { id, status, steps, due, repeat, lastCompletedAt } = request;
-    const before = await this.taskRepository.lockTask({ id }, this.userId);
+    const before = await this.lockCurrentTask(id);
 
     if (isLockedStatus(before.status) && status === before.status) {
       throw new TaskLockedError();
@@ -146,8 +146,13 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return after;
   }
 
+  private async lockCurrentTask(id: string): Promise<Task> {
+    const saved = await this.taskRepository.lockTask({ id }, this.userId);
+    return this.taskRecurrenceService.toCurrentTask(saved);
+  }
+
   private async loadEditableStep(id: string, stepId: string): Promise<Task> {
-    const task = await this.taskRepository.lockTask({ id }, this.userId);
+    const task = await this.lockCurrentTask(id);
     const hasStep = task.steps.some(step => step.id === stepId);
 
     if (!hasStep) {

@@ -139,7 +139,7 @@ describe('resumed run scenarios', () => {
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:00:00.000Z'));
 
-    expect(text).toBe('7:02');
+    expect(text).toBe('07:02');
   });
 
   it('can pause and stop a run with no end time', async () => {

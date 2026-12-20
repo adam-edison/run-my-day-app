@@ -101,6 +101,7 @@ describe('quick add', () => {
     expect(taskApi.tasks.map(task => task.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },

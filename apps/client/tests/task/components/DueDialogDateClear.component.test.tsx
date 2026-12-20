@@ -21,9 +21,10 @@ describe('the clear button of the date field in the date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-16', time: '09:30' },
+      due: { date: '2026-12-16', time: '09:30', isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'onDate' as const, date: '2026-12-31' },
       },
@@ -65,9 +66,10 @@ describe('the clear button of the date field in the date dialog', () => {
       lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },

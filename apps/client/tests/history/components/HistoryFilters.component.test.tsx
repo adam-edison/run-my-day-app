@@ -109,11 +109,12 @@ describe('History search and filters', () => {
         itemId: taskId,
         eventType: 'edited',
         changes: {
-          due: { old: null, new: { date: '2026-12-14', time: null } },
+          due: { old: null, new: { date: '2026-12-14', time: null, isOptional: false } },
           repeat: {
             old: null,
             new: {
               type: 'dueDates',
+              ifMissed: 'oweAll',
               rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
               ends: { type: 'never' },
             },

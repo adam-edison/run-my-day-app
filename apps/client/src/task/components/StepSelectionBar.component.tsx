@@ -10,7 +10,7 @@ import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component
 import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { StepSelectionBarProps } from '../task.domain';
+import type { StepSelectionBarProps } from '../step.domain';
 import { PasteMenu } from './PasteMenu.component';
 
 export function StepSelectionBar({
