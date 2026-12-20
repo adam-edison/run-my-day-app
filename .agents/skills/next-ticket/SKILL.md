@@ -26,6 +26,7 @@ Build one ticket at a time.
 
 4. Read the ticket with `gh issue view <number>`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
    - Before any plan or design, read every `docs/domain-model` file the feature touches. Read the developer's answers in the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
+   - Do the same before every later question, answer, or behavior change on the ticket, such as after a failed hand test. Read the whole section of each `docs/domain-model` file it touches, the ticket's recorded answers, and the matching files in `docs/design/screens`. Quote the rule that settles it and follow that rule. Ask the developer only what those files leave open, and say which files you read.
    - Find the design file in `docs/design/screens` for every screen the ticket adds or changes, and follow it exactly. When a screen has no design file, the plan names it as a question.
    - Build the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450.
 5. Write the hand test and the automated steps before the code, in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`.
