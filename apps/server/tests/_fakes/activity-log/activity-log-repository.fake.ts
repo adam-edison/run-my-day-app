@@ -9,9 +9,7 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
 
   async addEvents(events: NewActivityEvent[], userId: string): Promise<string[]> {
     const savedEvents = this.eventsByUser.get(userId) ?? [];
-    const newEvents: ActivityEvent[] = events.map(
-      event => ({ ...event, id: randomUUID() }) as ActivityEvent
-    );
+    const newEvents = events.map(event => ({ ...event, id: randomUUID() }));
     this.eventsByUser.set(userId, [...savedEvents, ...newEvents]);
     return newEvents.map(({ id }) => id);
   }
@@ -25,7 +23,7 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     }
 
     const savedEvents = this.eventsByUser.get(userId) ?? [];
-    this.eventsByUser.set(userId, [...savedEvents, { ...event, id } as ActivityEvent]);
+    this.eventsByUser.set(userId, [...savedEvents, { ...event, id }]);
     return [id];
   }
 

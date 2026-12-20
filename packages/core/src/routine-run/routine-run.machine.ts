@@ -3,21 +3,20 @@ import { assertEvent, assign, setup, stateIn } from 'xstate';
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
 import {
-  readFirstInterrupt,
   readFirstSave,
   readNow,
-  toCurrentStepEstimate,
+  toCurrentStretchSeconds,
   toEndedStepContents,
-  toInterruptRefusalContents,
+  toResumedContents,
   toRunEndRecord,
   toRunStartRecord,
   toSaveRefusalContents,
-  toStopContents,
+  toStoppedStepContents,
   toTimeLeft,
-} from './routine-run-machine.helpers';
+} from './routine-run-steps.helpers';
 import { createRoutineRunRequests, toStepRefusalContents } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
-import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
+import { toCurrentEndsAt, toSecondsLeft } from './run-time.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
   return setup({
@@ -29,10 +28,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     guards: {
       isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
       hasSaveWaiting: ({ context }) => context.saves.length > 0,
-      isWaitingForDone: ({ context }) => {
-        const step = context.steps[context.currentIndex];
-        return step?.waitForDone === true || step?.estimateSeconds === 0;
-      },
+      isWaitingForDone: ({ context }) => context.steps[context.currentIndex]?.waitForDone === true,
     },
     actions: {
       startRun: assign(({ context, event }) => {
@@ -48,33 +44,32 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
           steps,
           currentStartedAt: now.getTime(),
           runStartedAt: moment,
-          pausedLeft: null,
         };
       }),
       endStepAtTimeUp: assign(({ context }) => {
         const step = context.steps[context.currentIndex];
-        const realSeconds = step?.estimateSeconds ?? 0;
+        const leftSeconds = step === undefined ? 0 : toSecondsLeft(step);
+        const realSeconds = Math.max(1, leftSeconds);
         const endsAt = toCurrentEndsAt(context);
-        return toEndedStepContents(context, realSeconds, endsAt);
+        const endedAt = Math.max(context.currentStartedAt, endsAt);
+        return toEndedStepContents(context, realSeconds, endedAt);
       }),
       endStepByDone: assign(({ context }) => {
         const now = readNow(clock);
-        const realSeconds = toRealSeconds(now - context.currentStartedAt);
+        const realSeconds = toCurrentStretchSeconds(context, now);
         return toEndedStepContents(context, realSeconds, now);
       }),
-      pauseRun: assign(({ context }) => ({
-        pausedLeft: Math.max(0, toCurrentEndsAt(context) - readNow(clock)),
-      })),
-      resumeRun: assign(({ context }) => {
-        const left = context.pausedLeft ?? 0;
-        const startedAt = readNow(clock) - (toCurrentStepEstimate(context) * 1000 - left);
-        return { pausedLeft: null, currentStartedAt: startedAt };
+      pauseStep: assign(() => ({ pausedAt: readNow(clock) })),
+      resumeStep: assign(({ context }) => {
+        const now = readNow(clock);
+        return toResumedContents(context, now);
       }),
-      stopRun: assign(({ context }) => toStopContents(context, clock)),
+      stopStep: assign(({ context }) => {
+        const now = readNow(clock);
+        return toStoppedStepContents(context, now);
+      }),
       dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1) })),
-      dropSentInterrupt: assign(({ context }) => ({ interrupts: context.interrupts.slice(1) })),
       recordSaveRefusal: assign(toSaveRefusalContents),
-      recordInterruptRefusal: assign(toInterruptRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
@@ -85,11 +80,11 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       steps: [],
       currentIndex: 0,
       currentStartedAt: 0,
+      pausedAt: null,
+      pausedMilliseconds: 0,
       runStartedAt: '',
       stepRuns: [],
-      pausedLeft: null,
       saves: [],
-      interrupts: [],
       notes: [],
     }),
     initial: 'loading',
@@ -123,35 +118,23 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
-                  pauseToggled: { target: 'paused', actions: 'pauseRun' },
+                  paused: { target: 'paused', actions: 'pauseStep' },
+                },
+              },
+              overtime: {
+                on: {
+                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
+                  paused: { target: 'paused', actions: 'pauseStep' },
                 },
               },
               paused: {
                 on: {
-                  pauseToggled: { target: 'running', actions: 'resumeRun' },
-                  stopConfirmed: { target: 'stopping', actions: 'stopRun' },
-                },
-              },
-              stopping: {
-                invoke: {
-                  src: 'interruptStep',
-                  input: ({ context }) => readFirstInterrupt(context),
-                },
-                on: {
-                  interrupted: { target: 'stopped', actions: 'dropSentInterrupt' },
-                  interruptRefused: {
-                    target: 'stopped',
-                    actions: ['recordInterruptRefusal', 'dropSentInterrupt'],
-                  },
+                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
+                  resumed: { target: 'running', actions: 'resumeStep' },
+                  stopConfirmed: { target: 'stopped', actions: 'stopStep' },
                 },
               },
               stopped: {},
-              overtime: {
-                on: {
-                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
-                  pauseToggled: { target: 'paused', actions: 'pauseRun' },
-                },
-              },
               complete: {},
             },
           },
@@ -166,10 +149,22 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               waitingForEnd: {
-                always: { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingEnd' },
+                always: [
+                  { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingComplete' },
+                  { guard: stateIn({ active: { run: 'stopped' } }), target: 'recordingIncomplete' },
+                ],
               },
-              recordingEnd: {
-                invoke: { src: 'recordRunEnd', input: ({ context }) => toRunEndRecord(context) },
+              recordingComplete: {
+                invoke: {
+                  src: 'recordRunEnd',
+                  input: ({ context }) => toRunEndRecord(context, 'complete'),
+                },
+              },
+              recordingIncomplete: {
+                invoke: {
+                  src: 'recordRunEnd',
+                  input: ({ context }) => toRunEndRecord(context, 'incomplete'),
+                },
               },
             },
           },

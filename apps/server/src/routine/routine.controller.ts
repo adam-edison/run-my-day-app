@@ -58,14 +58,6 @@ export class RoutineController {
         });
         return resolveApiResult(result, toRoutineApiError);
       }),
-      pauseRun: routines.pauseRun.handler(async ({ context, input }) => {
-        await context.scope.cradle.routineService.pauseRun(input);
-        return {};
-      }),
-      resumeRun: routines.resumeRun.handler(async ({ context, input }) => {
-        await context.scope.cradle.routineService.resumeRun(input);
-        return {};
-      }),
     };
   }
 }

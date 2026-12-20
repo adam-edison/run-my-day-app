@@ -40,8 +40,6 @@ export interface RoutineServiceInterface {
   getRoutine(request: RoutineIdRequest): Promise<Routine>;
   updateRoutine(request: UpdateRoutineRequest): Promise<Routine>;
   setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine>;
-  pauseRun(request: RoutineIdRequest): Promise<void>;
-  resumeRun(request: RoutineIdRequest): Promise<void>;
   refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void>;
 }
 

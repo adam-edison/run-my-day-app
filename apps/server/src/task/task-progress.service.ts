@@ -53,48 +53,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, steps, status);
   }
 
-  async interruptStep({
-    id,
-    stepId,
-    timeSpentSeconds,
-    routineId,
-    runId,
-    routineName,
-    completedSteps,
-  }: InterruptStepRequest): Promise<Task> {
+  async interruptStep({ id, stepId, timeSpentSeconds }: InterruptStepRequest): Promise<Task> {
     const before = await this.loadEditableStep(id, stepId);
-    const steps = interruptStep(before.steps, stepId, timeSpentSeconds ?? 0);
-    const task = await this.saveProgress(before, steps, before.status);
-    const occurredAt = this.readTime();
-    const estimateSeconds = before.steps.find(step => step.id === stepId)?.estimateSeconds ?? 0;
-    await this.activityLogRepository.addEvents(
-      [
-        {
-          occurredAt,
-          itemType: 'step',
-          itemId: stepId,
-          eventType: 'run',
-          changes: {
-            runId,
-            routineId,
-            routineName,
-            taskId: id,
-            estimateSeconds,
-            realSeconds: timeSpentSeconds ?? 0,
-            outcome: 'interrupted',
-          },
-        },
-        {
-          occurredAt,
-          itemType: 'routine',
-          itemId: routineId,
-          eventType: 'runEnded',
-          changes: { runId, routineName, outcome: 'incomplete', completedSteps },
-        },
-      ],
-      this.userId
-    );
-    return task;
+    const steps = interruptStep(before.steps, stepId, timeSpentSeconds);
+    return this.saveProgress(before, steps, before.status);
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {

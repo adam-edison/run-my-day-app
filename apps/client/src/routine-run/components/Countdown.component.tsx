@@ -2,7 +2,7 @@ import { toCountdownText, toOvertimeLabel, toOvertimeText } from '@run-my-day/co
 import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, radius } from '../../theme/theme.domain';
+import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import type { CountdownProps } from '../routine-run.domain';
 
 const OVERTIME_BORDER_WIDTH = 2;
@@ -14,15 +14,17 @@ export function Countdown({
   isPaused,
 }: CountdownProps) {
   const styles = useStyles();
+  const pausedLabel = isPaused && <Text style={styles.pausedLabel}>Paused</Text>;
 
   if (isOvertime) {
     const overMilliseconds = -leftMilliseconds;
     return (
       <View style={[styles.box, styles.overtimeBox]}>
+        {pausedLabel}
         <Text
           role="timer"
           aria-label={toOvertimeLabel(overMilliseconds)}
-          style={[styles.time, styles.overtimeTime]}
+          style={[styles.time, styles.overtimeTime, isPaused && styles.pausedTime]}
         >
           {toOvertimeText(overMilliseconds)}
         </Text>
@@ -37,7 +39,7 @@ export function Countdown({
   return (
     <View style={styles.box}>
       <View style={[styles.fill, { height: `${fillPercent}%` }]} />
-      {isPaused && <Text style={styles.label}>Paused</Text>}
+      {pausedLabel}
       <Text
         role="timer"
         aria-label="Time left"
@@ -75,15 +77,13 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontSize: sizes.pageTitle * 2.2,
     fontVariant: ['tabular-nums'],
   },
-  pausedTime: { color: colors.mutedForeground },
   overtimeTime: { color: colors.accentForeground },
-  label: {
-    position: 'absolute',
-    top: 18,
+  pausedTime: { color: colors.mutedForeground },
+  pausedLabel: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.semibold,
-    fontSize: 13.5,
-    letterSpacing: 0.6,
+    fontSize: fontSize.caption,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
 }));

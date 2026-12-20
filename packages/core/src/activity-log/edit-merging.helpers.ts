@@ -67,7 +67,7 @@ export function toMergedEditAction(
 
   return event === undefined
     ? { type: 'delete', id: open.id }
-    : { type: 'replace', event: { ...event, id: open.id } as ActivityEvent };
+    : { type: 'replace', event: { ...event, id: open.id } };
 }
 
 function isEditedEvent(

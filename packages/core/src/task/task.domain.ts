@@ -143,10 +143,7 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
 });
 
 export const interruptStepRequestSchema = markStepDoneRequestSchema.extend({
-  routineId: z.uuid(),
-  runId: z.uuid(),
-  routineName: z.string().min(1),
-  completedSteps: z.int().min(0),
+  timeSpentSeconds: timeSpentSecondsSchema.unwrap(),
 });
 
 export const stepSchema = z.strictObject({

@@ -20,15 +20,11 @@ import { applyRoutineArchive, applyRoutineSave } from '@run-my-day/core/sync';
 
 import type { DeviceClientInput } from '../device-data.domain';
 
-type RunApi = Pick<RoutineEditorApiInterface, 'pauseRun' | 'resumeRun'>;
-
 export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorApiInterface {
   private readonly device: DeviceClientInput;
-  private readonly runApi: RunApi;
 
-  constructor(device: DeviceClientInput, runApi: RunApi) {
+  constructor(device: DeviceClientInput) {
     this.device = device;
-    this.runApi = runApi;
   }
 
   async listRoutines(signal: AbortSignal): Promise<Routine[]> {
@@ -65,14 +61,6 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
     }
 
     return { type: 'loaded', routine: toRoutine(routine, saved) };
-  }
-
-  pauseRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void> {
-    return this.runApi.pauseRun(request, signal);
-  }
-
-  resumeRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void> {
-    return this.runApi.resumeRun(request, signal);
   }
 
   async saveRoutine(

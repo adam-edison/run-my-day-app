@@ -109,12 +109,4 @@ export class RoutineApiClient implements RoutineApiInterface, RoutineEditorApiIn
       return toRejection(error, LOAD_REJECTION_BY_CODE);
     }
   }
-
-  async pauseRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void> {
-    await this.serverConnection.rpc.routines.pauseRun(request, { signal });
-  }
-
-  async resumeRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void> {
-    await this.serverConnection.rpc.routines.resumeRun(request, { signal });
-  }
 }

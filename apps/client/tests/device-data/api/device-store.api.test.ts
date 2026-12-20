@@ -20,11 +20,7 @@ describe('device store on SQLite', () => {
     const request: InterruptStepRequest = {
       id: task.id,
       stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      timeSpentSeconds: 120,
-      routineId: 'a1b2c3d4-0000-4000-8000-000000000001',
-      runId: 'a1b2c3d4-0000-4000-8000-000000000002',
-      routineName: 'Morning routine',
-      completedSteps: 0,
+      timeSpentSeconds: 180,
     };
     task.steps = [
       {

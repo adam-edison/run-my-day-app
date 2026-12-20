@@ -13,10 +13,11 @@ export interface RoutineRunScreenProps {
 }
 
 export interface RunStepPanelProps {
-  state: RoutineRunState & { routineName: string };
+  state: RoutineRunState;
   now: number;
   onDone: () => void;
   onPause: () => void;
+  onResume: () => void;
   onStop: () => void;
 }
 
@@ -54,6 +55,14 @@ export interface CountdownProps {
   totalMilliseconds: number;
   isOvertime: boolean;
   isPaused: boolean;
+}
+
+export interface RunControlsProps {
+  routineName: string;
+  isPaused: boolean;
+  onPause: () => void;
+  onResume: () => void;
+  onStop: () => void;
 }
 
 export interface RunStoppedProps {

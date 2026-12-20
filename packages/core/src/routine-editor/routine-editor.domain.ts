@@ -61,8 +61,6 @@ export interface RoutineEditorApiInterface {
   saveRoutine(request: UpdateRoutineRequest, signal: AbortSignal): Promise<SaveRoutineResult>;
   archiveRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
   restoreRoutine(request: RoutineIdRequest, signal: AbortSignal): Promise<ArchiveRoutineResult>;
-  pauseRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void>;
-  resumeRun(request: RoutineIdRequest, signal: AbortSignal): Promise<void>;
 }
 
 type RoutineEditorTaskApiInterface = TaskApiInterface &
@@ -216,3 +214,9 @@ export interface RoutineEditorState
       | 'selectedKeys'
       | 'createdTaskProblem'
     > {}
+
+export interface MatchingEntriesInput {
+  tasks: Task[];
+  routines: Routine[];
+  text: string;
+}

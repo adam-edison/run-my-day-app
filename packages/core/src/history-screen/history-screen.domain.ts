@@ -131,7 +131,7 @@ export interface HistoryDaysInput {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
-  stepRunCounts: Map<string, number>;
+  doneStepCounts: Map<string, number>;
 }
 
 export interface HistoryScreenContext {

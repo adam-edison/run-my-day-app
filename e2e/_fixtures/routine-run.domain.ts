@@ -49,5 +49,5 @@ export interface RunStepSheetLayout {
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
+  steps: { status: string; timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

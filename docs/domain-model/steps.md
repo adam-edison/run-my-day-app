@@ -308,6 +308,16 @@ Clean kitchen
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
 ```
 
+An Interrupted step can be changed like a Ready step, and it keeps its elapsed time. When its new estimate is at or under its elapsed time, it has no time left when it resumes. It then ends at once, or goes into overtime with wait for done on.
+
+```text
+Clean kitchen, stopped during Counters
+  Counters, estimate 5 min, Interrupted with 1 min elapsed
+  you change its estimate to 30 s   -> saved, Counters keeps 1 min elapsed
+  next run, wait for done off       -> Counters ends at once, and Floor starts
+  next run, wait for done on        -> Counters starts in overtime at +0:30
+```
+
 A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
 
 ```text

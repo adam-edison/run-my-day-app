@@ -18,30 +18,21 @@ export function markStepDone(
   stepId: string,
   timeSpentSeconds: number | null
 ): Step[] {
-  return steps.map(step => {
-    if (step.id !== stepId || isStepEnded(step)) {
-      return step;
-    }
+  return steps.map(step =>
+    step.id === stepId && !isStepEnded(step) ? { ...step, status: 'done', timeSpentSeconds } : step
+  );
+}
 
-    const prior = step.status === 'interrupted' ? (step.timeSpentSeconds ?? 0) : 0;
-    const total = timeSpentSeconds === null ? null : prior + timeSpentSeconds;
-    return { ...step, status: 'done', timeSpentSeconds: total };
-  });
+export function interruptStep(steps: Step[], stepId: string, timeSpentSeconds: number): Step[] {
+  return steps.map(step =>
+    step.id === stepId && !isStepEnded(step)
+      ? { ...step, status: 'interrupted', timeSpentSeconds }
+      : step
+  );
 }
 
 export function isStepDone(steps: Step[], stepId: string): boolean {
   return steps.some(step => step.id === stepId && step.status === 'done');
-}
-
-export function interruptStep(steps: Step[], stepId: string, timeSpentSeconds: number): Step[] {
-  return steps.map(step => {
-    if (step.id !== stepId || isStepEnded(step)) {
-      return step;
-    }
-
-    const elapsed = (step.timeSpentSeconds ?? 0) + Math.max(0, timeSpentSeconds);
-    return { ...step, status: 'interrupted', timeSpentSeconds: elapsed || null };
-  });
 }
 
 export function completeAllSteps(steps: Step[]): Step[] {

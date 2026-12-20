@@ -106,10 +106,6 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     return this.setArchived(request, false);
   }
 
-  async pauseRun(): Promise<void> {}
-
-  async resumeRun(): Promise<void> {}
-
   protected async setArchived(
     { id }: RoutineIdRequest,
     isArchived: boolean

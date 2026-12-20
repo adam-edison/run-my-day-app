@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { openMorningRun } from '../../_fixtures/routine-run/run-screen';
 import { toTask } from '../../_fixtures/routine/routine-editor';
@@ -24,15 +24,15 @@ describe('run controls', () => {
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeOnTheScreen();
   });
 
-  it('pauses and keeps the countdown value', async () => {
+  it('shows Paused in place of the end time and above the countdown', async () => {
     const user = userEvent.setup();
     await openMorningRun(toTask('shower', 'Shower', [5]));
-    const before = screen.getByRole('timer', { name: 'Time left' }).props.children;
 
     await user.press(screen.getByRole('button', { name: 'Pause' }));
 
-    expect(screen.getAllByText('Paused').length).toBeGreaterThan(0);
-    expect(screen.getByRole('timer', { name: 'Time left' }).props.children).toBe(before);
+    expect(screen.getAllByText('Paused')).toHaveLength(2);
+    expect(screen.queryByText(/^ends /)).not.toBeOnTheScreen();
+    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent('5:00');
   });
 
   it('resumes running', async () => {
@@ -46,39 +46,44 @@ describe('run controls', () => {
     expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeOnTheScreen();
   });
 
-  it('opens stop confirmation and keeps running on Keep running', async () => {
+  it('asks "Stop Morning routine?", and leaves the run paused on Keep running', async () => {
     const user = userEvent.setup();
-    await openMorningRun(toTask('shower', 'Shower', [5]));
+    const { taskApi } = await openMorningRun(toTask('shower', 'Shower', [5]));
     await user.press(screen.getByRole('button', { name: 'Pause' }));
 
     await user.press(screen.getByRole('button', { name: 'Stop' }));
-
-    expect(screen.getByText('Stop Morning routine?')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Keep running' }));
+    const dialog = screen.getByLabelText('Stop Morning routine?');
+    await user.press(within(dialog).getByRole('button', { name: 'Keep running' }));
 
     expect(screen.queryByText('Stop Morning routine?')).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+    expect(taskApi.tasks[0]?.steps[0]?.status).toBe('ready');
   });
 
-  it('shows the stopped screen after confirming stop', async () => {
+  it('shows "Morning routine stopped" after Stop is confirmed, and saves the step as Interrupted', async () => {
     const user = userEvent.setup();
-    await openMorningRun(toTask('shower', 'Shower', [5]));
+    const { taskApi } = await openMorningRun(toTask('shower', 'Shower', [5]));
     await user.press(screen.getByRole('button', { name: 'Pause' }));
     await user.press(screen.getByRole('button', { name: 'Stop' }));
 
-    const stopButtons = screen.getAllByRole('button', { name: 'Stop' });
-    await user.press(stopButtons[stopButtons.length - 1]!);
+    const dialog = screen.getByLabelText('Stop Morning routine?');
+    await user.press(within(dialog).getByRole('button', { name: 'Stop' }));
 
     expect(await screen.findByText('Morning routine stopped')).toBeOnTheScreen();
-    expect(screen.getAllByRole('button', { name: 'Back to routines' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeOnTheScreen();
+    expect(taskApi.tasks[0]?.steps[0]?.status).toBe('interrupted');
   });
 
-  it('starts again with the resumed countdown', async () => {
+  it('starts an interrupted step of 5 min with 3 min elapsed at 2:00', async () => {
     const task = toTask('bag', 'Pack gym bag', [5]);
-    task.steps[0] = { ...task.steps[0]!, status: 'interrupted', timeSpentSeconds: 180 };
-    task.status = 'started';
-    await openMorningRun(task);
+    const steps = task.steps.map(step => ({
+      ...step,
+      status: 'interrupted' as const,
+      timeSpentSeconds: 180,
+    }));
 
-    expect(screen.getByRole('timer', { name: 'Time left' }).props.children).toBe('2:00');
+    await openMorningRun({ ...task, steps });
+
+    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent('2:00');
   });
 });

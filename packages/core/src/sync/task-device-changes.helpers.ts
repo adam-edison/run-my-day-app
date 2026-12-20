@@ -2,7 +2,7 @@ import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { StepUpdate } from '../task/task-edit.domain';
-import { isLockedStatus, isTerminalStatus } from '../task/task-lock.helpers';
+import { isTerminalStatus } from '../task/task-lock.helpers';
 import {
   applyStepProgress,
   completeAllSteps,
@@ -85,26 +85,13 @@ export function applyStepDone(
   { stepId, timeSpentSeconds }: MarkStepDoneRequest,
   moment: DeviceMoment
 ): DeviceTaskChange {
-  const hasStep = before.steps.some(step => step.id === stepId);
+  const [rejection] = findStepRejections(before, stepId);
 
-  if (!hasStep) {
-    return { type: 'rejected', rejection: 'notFound' };
-  }
-
-  if (isTerminalStatus(before.status)) {
-    return { type: 'rejected', rejection: 'taskLocked' };
-  }
-
-  if (isStepDone(before.steps, stepId)) {
-    return { type: 'rejected', rejection: 'alreadyDone' };
+  if (rejection !== undefined) {
+    return { type: 'rejected', rejection };
   }
 
   const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
-  return applyProgress(before, steps, moment);
-}
-
-export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
-  const steps = completeAllSteps(before.steps);
   return applyProgress(before, steps, moment);
 }
 
@@ -112,22 +99,19 @@ export function applyStepInterrupt(
   before: Task,
   { stepId, timeSpentSeconds }: InterruptStepRequest
 ): DeviceTaskChange {
-  const step = before.steps.find(candidate => candidate.id === stepId);
+  const [rejection] = findStepRejections(before, stepId);
 
-  if (step === undefined) {
-    return { type: 'rejected', rejection: 'notFound' };
+  if (rejection !== undefined) {
+    return { type: 'rejected', rejection };
   }
 
-  if (isLockedStatus(before.status)) {
-    return { type: 'rejected', rejection: 'taskLocked' };
-  }
-
-  if (step.status === 'done') {
-    return { type: 'rejected', rejection: 'alreadyDone' };
-  }
-
-  const steps = interruptStep(before.steps, stepId, timeSpentSeconds ?? 0);
+  const steps = interruptStep(before.steps, stepId, timeSpentSeconds);
   return { type: 'changed', task: { ...before, steps } };
+}
+
+export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
+  const steps = completeAllSteps(before.steps);
+  return applyProgress(before, steps, moment);
 }
 
 export function applyProgressRestore(
@@ -154,6 +138,21 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
     operationId: request.operationId ?? createId(),
     stepId: request.stepId ?? createId(),
   };
+}
+
+function findStepRejections(
+  { status, steps }: Task,
+  stepId: string
+): ('notFound' | 'taskLocked' | 'alreadyDone')[] {
+  if (!steps.some(step => step.id === stepId)) {
+    return ['notFound'];
+  }
+
+  if (isTerminalStatus(status)) {
+    return ['taskLocked'];
+  }
+
+  return isStepDone(steps, stepId) ? ['alreadyDone'] : [];
 }
 
 function applyProgress(before: Task, steps: Step[], moment: DeviceMoment): DeviceTaskChange {

@@ -20,19 +20,18 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
-  totalEstimateSeconds: number;
-  timeSpentSeconds: number;
+  elapsedSeconds: number;
   waitForDone: boolean;
 }
 
-export interface StepSave {
-  request: MarkStepDoneRequest;
-  stepTitle: string;
-}
+export type StepSave =
+  | { type: 'markStepDone'; request: MarkStepDoneRequest; stepTitle: string }
+  | { type: 'interruptStep'; request: InterruptStepRequest; stepTitle: string };
 
-export interface StepInterrupt {
-  request: InterruptStepRequest;
-  stepTitle: string;
+export interface StepStretch {
+  outcome: StepRunRecord['outcome'];
+  realSeconds: number;
+  endedAt: number;
 }
 
 export type SaveNoteReason = 'deleted' | 'taskEnded' | 'refused' | 'unconfirmed';
@@ -43,10 +42,7 @@ export interface SaveNote {
 }
 
 export interface RoutineRunApis {
-  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'> & {
-    pauseRun(request: { id: string }, signal: AbortSignal): Promise<unknown>;
-    resumeRun(request: { id: string }, signal: AbortSignal): Promise<unknown>;
-  };
+  routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
   taskApi: Pick<TaskEditorApiInterface, 'markStepDone' | 'interruptStep'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
@@ -68,11 +64,11 @@ export interface RoutineRunContext extends RoutineRunInput {
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
+  pausedAt: number | null;
+  pausedMilliseconds: number;
   runStartedAt: string;
   stepRuns: StepRunRecord[];
-  pausedLeft: number | null;
   saves: StepSave[];
-  interrupts: StepInterrupt[];
   notes: SaveNote[];
 }
 
@@ -82,12 +78,11 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
-  | { type: 'pauseToggled' }
+  | { type: 'paused' }
+  | { type: 'resumed' }
   | { type: 'stopConfirmed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason }
-  | { type: 'interrupted' }
-  | { type: 'interruptRefused'; reason: SaveNoteReason }
   | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
 
 export interface RoutineRunMachineTypes {
@@ -110,7 +105,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
-  pausedLeft: number | null;
+  pausedAt: number | null;
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];

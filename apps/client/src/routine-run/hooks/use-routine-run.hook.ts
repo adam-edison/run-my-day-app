@@ -23,7 +23,7 @@ export function useRoutineRun(id: string) {
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
   const isRunning = state.phase === 'running';
-  const now = useTicker(clock, isRunning);
+  const now = useTicker(clock, isRunning || state.phase === 'paused');
   const screenOn = useKeptScreenOn(isRunning);
 
   return {
@@ -34,14 +34,10 @@ export function useRoutineRun(id: string) {
       send({ type: 'doneConfirmed' });
     },
     pause(): void {
-      const request = { id };
-      const { signal } = new AbortController();
-      const recording =
-        state.phase === 'paused'
-          ? routineApi.resumeRun(request, signal)
-          : routineApi.pauseRun(request, signal);
-      void recording.catch(() => undefined);
-      send({ type: 'pauseToggled' });
+      send({ type: 'paused' });
+    },
+    resume(): void {
+      send({ type: 'resumed' });
     },
     stop(): void {
       send({ type: 'stopConfirmed' });

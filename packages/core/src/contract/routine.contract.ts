@@ -43,20 +43,4 @@ export const routineContract = {
     })
     .input(routineChangeRequestSchema)
     .output(routineSchema),
-  pauseRun: oc
-    .route({
-      method: 'POST',
-      path: '/routines/{id}/run/pause',
-      summary: 'Record that a routine run was paused',
-    })
-    .input(routineIdRequestSchema)
-    .output(z.strictObject({})),
-  resumeRun: oc
-    .route({
-      method: 'POST',
-      path: '/routines/{id}/run/resume',
-      summary: 'Record that a routine run was resumed',
-    })
-    .input(routineIdRequestSchema)
-    .output(z.strictObject({})),
 };

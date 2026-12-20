@@ -98,22 +98,6 @@ export class RoutineService implements RoutineServiceInterface {
     return this.getRoutine(request);
   }
 
-  async pauseRun({ id }: RoutineIdRequest): Promise<void> {
-    const occurredAt = this.clockClient.now().toISOString();
-    await this.activityLogRepository.addEvents(
-      [{ occurredAt, itemType: 'routine', itemId: id, eventType: 'runPaused', changes: {} }],
-      this.userId
-    );
-  }
-
-  async resumeRun({ id }: RoutineIdRequest): Promise<void> {
-    const occurredAt = this.clockClient.now().toISOString();
-    await this.activityLogRepository.addEvents(
-      [{ occurredAt, itemType: 'routine', itemId: id, eventType: 'runResumed', changes: {} }],
-      this.userId
-    );
-  }
-
   async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
     await this.routineRepository.lockRoutines(this.userId);
     const routines = await this.findRoutines();

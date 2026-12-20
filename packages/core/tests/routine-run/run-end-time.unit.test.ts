@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { toRoutineRunState, toRunEndText } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { startRun, startRunWithSettings, toMarkedDone } from '../_fixtures/routine-run/routine-run';
+import {
+  startRun,
+  startRunWithSettings,
+  toInterruptedTask,
+  toMarkedDone,
+} from '../_fixtures/routine-run/routine-run';
 
 const MINUTE = 60 * 1000;
 
@@ -32,6 +37,23 @@ describe('the end time of a run', () => {
     expect([atStart, afterDone, afterShower]).toEqual(['07:50', '07:48', '07:48']);
     expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dress');
     actor.stop();
+  });
+
+  it('ends 2 min from now for a step of 5 min resumed at 3 min, and 7 min from now with a 5 min step after it', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-16T12:00:00.000Z') });
+    const packGymBag = toInterruptedTask(toTask('Pack gym bag', 5 * 60), 3 * 60);
+    const vitamins = toTask('Vitamins', 5 * 60);
+    const alone = startRun([packGymBag], toMarkedDone(packGymBag));
+    const withVitamins = startRun([packGymBag, vitamins], toMarkedDone(packGymBag));
+    await vi.advanceTimersByTimeAsync(0);
+
+    const aloneText = toRunEndText(toRoutineRunState(alone.getSnapshot()), Date.now());
+    const withVitaminsState = toRoutineRunState(withVitamins.getSnapshot());
+
+    expect(aloneText).toBe('07:02');
+    expect(toRunEndText(withVitaminsState, Date.now())).toBe('07:07');
+    alone.stop();
+    withVitamins.stop();
   });
 
   it('shows the time in the stored time zone, not the device time zone', async () => {
@@ -66,15 +88,13 @@ describe('the end time of a run', () => {
           stepId: 's',
           stepTitle: 'Shower',
           estimateSeconds: 600,
-          totalEstimateSeconds: 600,
-          timeSpentSeconds: 0,
+          elapsedSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:52:59.000Z'),
       timeZone: 'America/New_York',
-      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:45:00.000Z'));
@@ -91,8 +111,7 @@ describe('the end time of a run', () => {
           stepId: 's1',
           stepTitle: 'Pack',
           estimateSeconds: 300,
-          totalEstimateSeconds: 300,
-          timeSpentSeconds: 0,
+          elapsedSeconds: 0,
           waitForDone: false,
         },
         {
@@ -101,15 +120,13 @@ describe('the end time of a run', () => {
           stepId: 's2',
           stepTitle: 'Go',
           estimateSeconds: 600,
-          totalEstimateSeconds: 600,
-          timeSpentSeconds: 0,
+          elapsedSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:05:00.000Z'),
       timeZone: 'America/New_York',
-      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-16T12:07:00.000Z'));
@@ -126,15 +143,13 @@ describe('the end time of a run', () => {
           stepId: 's',
           stepTitle: 'Read',
           estimateSeconds: 900,
-          totalEstimateSeconds: 900,
-          timeSpentSeconds: 0,
+          elapsedSeconds: 0,
           waitForDone: false,
         },
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-17T05:05:00.000Z'),
       timeZone: 'America/New_York',
-      pausedLeft: null,
     };
 
     const text = toRunEndText(state, Date.parse('2026-12-17T04:50:00.000Z'));
