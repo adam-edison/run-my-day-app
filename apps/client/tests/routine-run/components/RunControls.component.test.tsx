@@ -60,7 +60,7 @@ describe('run controls', () => {
     expect(taskApi.tasks[0]?.steps[0]?.status).toBe('ready');
   });
 
-  it('shows "Morning routine stopped" after Stop is confirmed, and saves the step as Interrupted', async () => {
+  it('shows "Morning routine stopped" after Stop is confirmed, and leaves the step Ready', async () => {
     const user = userEvent.setup();
     const { taskApi } = await openMorningRun(toTask('shower', 'Shower', [5]));
     await user.press(screen.getByRole('button', { name: 'Pause' }));
@@ -71,19 +71,6 @@ describe('run controls', () => {
 
     expect(await screen.findByText('Morning routine stopped')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Done' })).not.toBeOnTheScreen();
-    expect(taskApi.tasks[0]?.steps[0]?.status).toBe('interrupted');
-  });
-
-  it('starts an interrupted step of 5 min with 3 min elapsed at 2:00', async () => {
-    const task = toTask('bag', 'Pack gym bag', [5]);
-    const steps = task.steps.map(step => ({
-      ...step,
-      status: 'interrupted' as const,
-      timeSpentSeconds: 180,
-    }));
-
-    await openMorningRun({ ...task, steps });
-
-    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent('2:00');
+    expect(taskApi.tasks[0]?.steps[0]?.status).toBe('ready');
   });
 });

@@ -10,7 +10,7 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor.domain';
-import type { InterruptStepRequest, MarkStepDoneRequest } from '../task/task.domain';
+import type { MarkStepDoneRequest } from '../task/task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
@@ -20,15 +20,15 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
-  elapsedSeconds: number;
   waitForDone: boolean;
 }
 
-export type StepSave =
-  | { type: 'markStepDone'; request: MarkStepDoneRequest; stepTitle: string }
-  | { type: 'interruptStep'; request: InterruptStepRequest; stepTitle: string };
+export interface StepSave {
+  request: MarkStepDoneRequest;
+  stepTitle: string;
+}
 
-export interface StepStretch {
+export interface StepEnd {
   outcome: StepRunRecord['outcome'];
   realSeconds: number;
   endedAt: number;
@@ -43,7 +43,7 @@ export interface SaveNote {
 
 export interface RoutineRunApis {
   routineApi: Pick<RoutineEditorApiInterface, 'getRoutine'>;
-  taskApi: Pick<TaskEditorApiInterface, 'markStepDone' | 'interruptStep'>;
+  taskApi: Pick<TaskEditorApiInterface, 'markStepDone'>;
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
 }

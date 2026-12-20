@@ -23,9 +23,18 @@ A step that stops partway and resumes later has one step run for each stretch, i
 
 ```text
 Stretch, estimate 60 s
-07:00  the run stops at 15 s           -> step run: 15 s, Interrupted
-08:00  resumes, and stops at 30 s      -> step run: 15 s, Interrupted
+07:00  its block ends at 15 s          -> step run: 15 s, Interrupted
+08:00  resumes; block ends at 30 s     -> step run: 15 s, Interrupted
 09:00  resumes, and its time runs out  -> step run: 30 s, Done
+       Stretch's real time: 60 s
+```
+
+When you stop a run yourself, the step you were on also gets a step run that ended Interrupted. The step starts over at its next run, so that time does not count toward its later real time.
+
+```text
+Stretch, estimate 60 s
+07:00  you stop the run at 15 s           -> step run: 15 s, Interrupted
+08:00  starts over, and its time runs out -> step run: 60 s, Done
        Stretch's real time: 60 s
 ```
 

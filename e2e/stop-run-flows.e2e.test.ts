@@ -73,9 +73,7 @@ test.describe('pausing and stopping a run in each way', () => {
     await page.keyboard.press('Enter');
 
     await expect(page.getByRole('heading', { name: `${longName} stopped` })).toBeVisible();
-    await expect
-      .poll(async () => (await readTask(page, task)).steps[0]?.status)
-      .toBe('interrupted');
+    expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
   });
 
   test('leaves a paused run with the back arrow without stopping it, so the step stays Ready', async ({
@@ -96,7 +94,7 @@ test.describe('pausing and stopping a run in each way', () => {
     await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   });
 
-  test('stops a run offline, and sends the interrupted step once the app is back online', async ({
+  test('stops a run offline, and starts the step over once the app is back online', async ({
     page,
     context,
   }) => {
@@ -114,10 +112,11 @@ test.describe('pausing and stopping a run in each way', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     await context.setOffline(false);
+    await page.getByRole('button', { name: 'Back to routines' }).last().click();
+    await page.getByRole('button', { name: 'Start Morning routine' }).click();
 
-    await expect
-      .poll(async () => (await readTask(page, task)).steps[0]?.status)
-      .toBe('interrupted');
+    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(/^5:00$|^4:5\d$/);
+    expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
   });
 
   test('keeps Counters done when another device marked it done before the run stops in it', async ({
@@ -145,49 +144,5 @@ test.describe('pausing and stopping a run in each way', () => {
     await expect(current.getByText('Step 1 of 1')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
     expect((await readTask(page, task)).steps.map(step => step.status)).toEqual(['done', 'ready']);
-  });
-
-  test('renames an interrupted step and shortens it under its elapsed time, and the next run goes straight to Floor', async ({
-    page,
-  }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
-    await page.clock.install();
-    await createAccount(page, 'stop-run-edit@example.com');
-    const task = await addTask(page, {
-      title: 'Clean kitchen',
-      steps: [
-        { title: 'Counters', estimateSeconds: 300 },
-        { title: 'Floor', estimateSeconds: 600 },
-      ],
-    });
-    await addRoutine(page, 'Cleaning', [task]);
-    await startRoutine(page, 'Cleaning');
-    await expect(current.getByRole('heading', { name: 'Counters' })).toBeVisible();
-    await page.clock.fastForward('02:05');
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
-    await page.getByRole('button', { name: 'Stop', exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
-    await expect(page.getByRole('heading', { name: 'Cleaning stopped' })).toBeVisible();
-
-    await page.goto(`/tasks/${task.id}`);
-    await expect(page.getByRole('button', { name: /^Step settings of Counters/ })).toBeVisible();
-    const [counters, floor] = task.steps;
-    await page.request.patch(`/api/tasks/${task.id}`, {
-      data: {
-        title: 'Clean kitchen',
-        steps: [
-          { id: counters?.id, title: 'Wipe counters', estimateSeconds: 60 },
-          { id: floor?.id, title: 'Floor', estimateSeconds: 600 },
-        ],
-        due: null,
-        repeat: null,
-      },
-      headers: { 'x-csrf-token': 'orpc' },
-      failOnStatusCode: true,
-    });
-    await startRoutine(page, 'Cleaning');
-
-    await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
-    await expect.poll(async () => (await readTask(page, task)).steps[0]?.status).toBe('done');
   });
 });

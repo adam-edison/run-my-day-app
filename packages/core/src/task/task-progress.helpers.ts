@@ -23,14 +23,6 @@ export function markStepDone(
   );
 }
 
-export function interruptStep(steps: Step[], stepId: string, timeSpentSeconds: number): Step[] {
-  return steps.map(step =>
-    step.id === stepId && !isStepEnded(step)
-      ? { ...step, status: 'interrupted', timeSpentSeconds }
-      : step
-  );
-}
-
 export function isStepDone(steps: Step[], stepId: string): boolean {
   return steps.some(step => step.id === stepId && step.status === 'done');
 }

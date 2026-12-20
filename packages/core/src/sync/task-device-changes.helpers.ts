@@ -6,7 +6,6 @@ import { isTerminalStatus } from '../task/task-lock.helpers';
 import {
   applyStepProgress,
   completeAllSteps,
-  interruptStep,
   isStepDone,
   markStepDone,
   restartRecurringTask,
@@ -16,7 +15,6 @@ import {
 import { toTaskUpdate } from '../task/task-update.helpers';
 import {
   defaultStepEstimateSeconds,
-  type InterruptStepRequest,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type Step,
@@ -85,28 +83,22 @@ export function applyStepDone(
   { stepId, timeSpentSeconds }: MarkStepDoneRequest,
   moment: DeviceMoment
 ): DeviceTaskChange {
-  const [rejection] = findStepRejections(before, stepId);
+  const hasStep = before.steps.some(step => step.id === stepId);
 
-  if (rejection !== undefined) {
-    return { type: 'rejected', rejection };
+  if (!hasStep) {
+    return { type: 'rejected', rejection: 'notFound' };
+  }
+
+  if (isTerminalStatus(before.status)) {
+    return { type: 'rejected', rejection: 'taskLocked' };
+  }
+
+  if (isStepDone(before.steps, stepId)) {
+    return { type: 'rejected', rejection: 'alreadyDone' };
   }
 
   const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
   return applyProgress(before, steps, moment);
-}
-
-export function applyStepInterrupt(
-  before: Task,
-  { stepId, timeSpentSeconds }: InterruptStepRequest
-): DeviceTaskChange {
-  const [rejection] = findStepRejections(before, stepId);
-
-  if (rejection !== undefined) {
-    return { type: 'rejected', rejection };
-  }
-
-  const steps = interruptStep(before.steps, stepId, timeSpentSeconds);
-  return { type: 'changed', task: { ...before, steps } };
 }
 
 export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
@@ -138,21 +130,6 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
     operationId: request.operationId ?? createId(),
     stepId: request.stepId ?? createId(),
   };
-}
-
-function findStepRejections(
-  { status, steps }: Task,
-  stepId: string
-): ('notFound' | 'taskLocked' | 'alreadyDone')[] {
-  if (!steps.some(step => step.id === stepId)) {
-    return ['notFound'];
-  }
-
-  if (isTerminalStatus(status)) {
-    return ['taskLocked'];
-  }
-
-  return isStepDone(steps, stepId) ? ['alreadyDone'] : [];
 }
 
 function applyProgress(before: Task, steps: Step[], moment: DeviceMoment): DeviceTaskChange {

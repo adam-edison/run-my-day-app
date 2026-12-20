@@ -1,7 +1,6 @@
 import type {
   CreateTaskRequest,
   Due,
-  InterruptStepRequest,
   MarkStepDoneRequest,
   Repeat,
   RestoreProgressRequest,
@@ -87,7 +86,6 @@ export interface TaskRecurrenceServiceInput {
 
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
-  interruptStep(request: InterruptStepRequest): Promise<Task>;
   completeTask(request: TaskIdRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }

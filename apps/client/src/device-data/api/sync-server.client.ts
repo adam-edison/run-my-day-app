@@ -18,7 +18,6 @@ const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const REPEATED_REJECTIONS: Partial<Record<OutboxChange['type'], string>> = {
   markStepDone: 'alreadyDone',
-  interruptStep: 'alreadyDone',
 };
 
 export class SyncServerClient implements SyncServerInterface {
@@ -83,7 +82,6 @@ function sendChange(
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
     markStepDone: request => taskApi.markStepDone(request, signal),
-    interruptStep: request => taskApi.interruptStep(request, signal),
     completeTask: request => taskApi.completeTask(request, signal),
     restoreProgress: request => taskApi.restoreProgress(request, signal),
     createRoutine: request => routineApi.createRoutine(request, signal),

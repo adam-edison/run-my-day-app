@@ -50,9 +50,7 @@ function sendStepRefusal(
   stepIds: string[],
   onRefusal: (event: RoutineRunEvent) => void
 ): void {
-  const isStepChange = change.type === 'markStepDone' || change.type === 'interruptStep';
-
-  if (!isStepChange || refusal === null || !isTaskEditorRejection(refusal)) {
+  if (change.type !== 'markStepDone' || refusal === null || !isTaskEditorRejection(refusal)) {
     return;
   }
 

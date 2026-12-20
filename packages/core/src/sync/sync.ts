@@ -6,7 +6,6 @@ export { toSyncState } from './sync-state.helpers';
 export {
   applyProgressRestore,
   applyStepDone,
-  applyStepInterrupt,
   applyTaskCompletion,
   applyTaskSave,
   toCreateTaskRequest,

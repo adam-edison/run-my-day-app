@@ -13,7 +13,6 @@ import {
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
-import { chosenTaskStatusSchema, stepStatusSchema, taskStatusSchema } from './task-status.domain';
 
 const titleSchemas = createRequiredTextSchemas('title');
 
@@ -30,13 +29,41 @@ export const dueTimeSchema = z.iso.time({
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
 
-export {
-  stepStatusLabels,
-  stepStatusSchema,
-  taskStatusLabels,
-  taskStatusSchema,
-} from './task-status.domain';
-export type { ChosenTaskStatus, StepStatus, TaskStatus } from './task-status.domain';
+export const taskStatusSchema = z.enum([
+  'inbox',
+  'ready',
+  'started',
+  'done',
+  'canceled',
+  'archived',
+]);
+
+export const stepStatusSchema = z.enum([
+  'ready',
+  'current',
+  'background',
+  'interrupted',
+  'done',
+  'skipped',
+]);
+
+export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
+  inbox: 'Inbox',
+  ready: 'Ready',
+  started: 'Started',
+  done: 'Done',
+  canceled: 'Canceled',
+  archived: 'Archived',
+};
+
+export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
+  ready: 'Ready',
+  current: 'Current',
+  background: 'Background',
+  interrupted: 'Interrupted',
+  done: 'Done',
+  skipped: 'Skipped',
+};
 
 export const defaultStepEstimateSeconds = 300;
 
@@ -102,6 +129,8 @@ const taskDraftShape = z.strictObject({ ...taskChangesShape, due: dueDraftSchema
 
 export const taskDraftSchema = withRepeatRules(taskDraftShape);
 
+const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
+
 const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
@@ -140,10 +169,6 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   ...changeIdShape,
 });
 
-export const interruptStepRequestSchema = markStepDoneRequestSchema.extend({
-  timeSpentSeconds: timeSpentSecondsSchema.unwrap(),
-});
-
 export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
@@ -178,13 +203,17 @@ export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
+export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
+
+export type StepStatus = z.infer<typeof stepStatusSchema>;
+
 export type TaskOutcome = 'complete' | 'skipped' | 'open';
 
 export type StepRequest = z.infer<typeof stepRequestSchema>;
 
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
-
-export type InterruptStepRequest = z.infer<typeof interruptStepRequestSchema>;
 
 export type TaskProgress = z.infer<typeof taskProgressSchema>;
 

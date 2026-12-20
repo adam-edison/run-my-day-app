@@ -13,7 +13,6 @@ import {
 } from '../../../src/routine-run/routine-run';
 import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
 import {
-  interruptStep,
   markStepDone,
   restartRecurringTask,
   type Task,
@@ -22,7 +21,6 @@ import {
 import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 
 type MarkStepDone = RoutineRunApis['taskApi']['markStepDone'];
-type InterruptStep = RoutineRunApis['taskApi']['interruptStep'];
 
 export const newYorkHistory: DayAndTimeHistory = [
   {
@@ -62,15 +60,9 @@ export function startStoppableRun(tasks: Task[]) {
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
   const [task = toTask('Shower', 60)] = tasks;
   const markStepDone = toMarkedDone(task);
-  const interruptStep = vi.fn<InterruptStep>().mockResolvedValue({ type: 'interrupted', task });
   const runLogApi = toRunLogApi();
-  const actor = startRunOf(routine, { getRoutine, markStepDone, interruptStep, runLogApi });
-  return { actor, markStepDone, interruptStep, runLogApi };
-}
-
-export function toInterruptedTask(task: Task, timeSpentSeconds: number): Task {
-  const steps = interruptStep(task.steps, task.steps[0]?.id ?? '', timeSpentSeconds);
-  return { ...task, steps };
+  const actor = startRunOf(routine, { getRoutine, markStepDone, runLogApi });
+  return { actor, markStepDone, runLogApi };
 }
 
 export function toHeldAnswer() {
@@ -114,7 +106,6 @@ export function toMarkedDone(task: Task) {
 interface RunFakes {
   getRoutine: RoutineRunApis['routineApi']['getRoutine'];
   markStepDone: MarkStepDone;
-  interruptStep?: InterruptStep;
   runLogApi?: RunLogApiInterface;
 }
 
@@ -126,15 +117,10 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
   return startRunWith(routine, toApis(fakes));
 }
 
-function toApis({
-  getRoutine,
-  markStepDone,
-  interruptStep: interruptStepRequest = vi.fn(),
-  runLogApi = toRunLogApi(),
-}: RunFakes): RoutineRunApis {
+function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
     routineApi: { getRoutine },
-    taskApi: { markStepDone, interruptStep: interruptStepRequest },
+    taskApi: { markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
   };

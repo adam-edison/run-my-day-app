@@ -1,9 +1,7 @@
-import type { InterruptStepRequest } from '@run-my-day/core/task';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
-import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { toDeviceTask, toSaveEntry } from '../../_fixtures/device-data/device-entries';
 
@@ -12,54 +10,6 @@ const rentId = '6e9d7c1f-9e4b-4b54-9f3a-1b2a5a8b0d22';
 const loadedAt = '2026-12-17T08:00:00.000Z';
 
 describe('device store on SQLite', () => {
-  it('saves the interrupted stretch on the device and queues it for the server', async () => {
-    const database = await openDeviceDatabase();
-    const store = new DeviceStoreClient(database);
-    const outbox = new DeviceOutboxClient(database);
-    const task = toDeviceTask(vitaminsId, 'Vitamins');
-    const request: InterruptStepRequest = {
-      id: task.id,
-      stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      timeSpentSeconds: 180,
-    };
-    task.steps = [
-      {
-        id: request.stepId,
-        title: task.title,
-        estimateSeconds: 300,
-        loopCount: 1,
-        waitForDone: false,
-        status: 'interrupted',
-        timeSpentSeconds: 60,
-      },
-    ];
-    store.replaceWithServerCopy({ tasks: [task], routines: [], history: [], loadedAt });
-    const stores = { store, outbox };
-    const queueChange = vi.fn();
-    const entryId = 'a1b2c3d4-0000-4000-8000-000000000003';
-    const taskApi = new DeviceTaskClient({
-      deviceLoader: {
-        whenLoaded: async () => stores,
-        whenOpen: async () => stores,
-        queueChange,
-      },
-      ids: { createId: () => entryId },
-      clock: { now: () => new Date(loadedAt) },
-    });
-
-    const result = await taskApi.interruptStep(request, new AbortController().signal);
-
-    expect(result.type).toBe('interrupted');
-    expect(store.readTask(task.id)?.steps[0]).toMatchObject({
-      status: 'interrupted',
-      timeSpentSeconds: 180,
-    });
-    expect(outbox.readQueuedEntries()).toEqual([
-      { id: entryId, change: { type: 'interruptStep', request } },
-    ]);
-    expect(queueChange).toHaveBeenCalledOnce();
-  });
-
   it('keeps the device copy while a saved change waits to be sent', async () => {
     const database = await openDeviceDatabase();
     const store = new DeviceStoreClient(database);

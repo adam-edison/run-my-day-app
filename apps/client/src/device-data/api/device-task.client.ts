@@ -1,7 +1,6 @@
 import {
   applyProgressRestore,
   applyStepDone,
-  applyStepInterrupt,
   applyTaskCompletion,
   applyTaskSave,
   type DeviceMoment,
@@ -17,7 +16,6 @@ import {
   type CreateTaskInput,
   type CreateTaskResult,
   createTaskRequestSchema,
-  type InterruptStepRequest,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type Task,
@@ -113,17 +111,6 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     const change = { type: 'completeTask' as const, request };
     const result = await this.changeTask(change, signal, applyTaskCompletion);
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
-  }
-
-  async interruptStep(
-    request: InterruptStepRequest,
-    signal: AbortSignal
-  ): ReturnType<TaskEditorApiInterface['interruptStep']> {
-    const change = { type: 'interruptStep' as const, request };
-    const result = await this.changeTask(change, signal, before =>
-      applyStepInterrupt(before, request)
-    );
-    return result.type === 'changed' ? { type: 'interrupted', task: result.task } : result;
   }
 
   async restoreProgress(

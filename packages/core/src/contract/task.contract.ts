@@ -3,7 +3,6 @@ import { z } from 'zod';
 
 import {
   markStepDoneRequestSchema,
-  interruptStepRequestSchema,
   restoreProgressRequestSchema,
   savedTaskSchema,
   taskIdRequestSchema,
@@ -42,14 +41,6 @@ export const taskContract = {
       summary: 'Mark a step done by hand with its time spent',
     })
     .input(markStepDoneRequestSchema)
-    .output(taskSchema),
-  interruptStep: oc
-    .route({
-      method: 'POST',
-      path: '/tasks/{id}/steps/{stepId}/interrupt',
-      summary: 'Mark a step interrupted with its elapsed time',
-    })
-    .input(interruptStepRequestSchema)
     .output(taskSchema),
   restoreProgress: oc
     .route({

@@ -91,10 +91,7 @@ async function attemptStepSave(
   signal: AbortSignal
 ): Promise<RoutineRunEvent> {
   try {
-    const result =
-      save.type === 'markStepDone'
-        ? await taskApi.markStepDone(save.request, signal)
-        : await taskApi.interruptStep(save.request, signal);
+    const result = await taskApi.markStepDone(save.request, signal);
     return result.type === 'rejected'
       ? { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) }
       : { type: 'saved' };

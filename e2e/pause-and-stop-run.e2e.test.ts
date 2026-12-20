@@ -19,8 +19,8 @@ const runLaidOut = {
   areTextsInsideTheirCards: true,
 };
 
-test.describe('stopping and resuming a run', () => {
-  test('stops Morning routine in Pack gym bag, starts it again at the time left, stops and resumes once more, and shows each stretch in History', async ({
+test.describe('pausing and stopping a run', () => {
+  test('keeps the time left through a pause, starts Pack gym bag over after a stop without playing Shower again, and shows both runs in History', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -70,33 +70,23 @@ test.describe('stopping and resuming a run', () => {
     await stop.click();
     await dialog.getByRole('button', { name: 'Stop' }).click();
     await expect(stopped).toBeVisible();
-    await expect
-      .poll(async () => (await readTask(page, packGymBag)).steps[0]?.status)
-      .toBe('interrupted');
-    expect((await readTask(page, vitamins)).steps[0]?.status).toBe('ready');
-    const [firstElapsed] = toTimesSpent(await readTask(page, packGymBag));
-    expect(firstElapsed).toBeGreaterThanOrEqual(180);
-    expect(firstElapsed).toBeLessThan(190);
+    await expect.poll(async () => (await readTask(page, shower)).status).toBe('done');
+    const [stoppedStep] = (await readTask(page, packGymBag)).steps;
+    expect(stoppedStep?.status).toBe('ready');
+    expect(stoppedStep?.timeSpentSeconds).toBeNull();
 
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
 
     await expect(current.getByText('Step 1 of 2')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
-    await expect(timeLeft).toHaveText(/^1:[45]\d$/);
+    await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
 
     await page.clock.fastForward('00:30');
     await pause.click();
-    await stop.click();
-    await dialog.getByRole('button', { name: 'Stop' }).click();
-    await expect(stopped).toBeVisible();
-    await page.getByRole('button', { name: 'Back to routines' }).last().click();
-    await page.getByRole('button', { name: 'Start Morning routine' }).click();
-    await expect(timeLeft).toHaveText(/^1:[12]\d$/);
-
-    await pause.click();
+    await page.clock.fastForward('05:00');
     await resume.click();
-    await expect(pause).toBeVisible();
+    await expect(timeLeft).toHaveText(/^4:[12]\d$/);
     await pause.click();
     await done.click();
     await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
@@ -106,8 +96,8 @@ test.describe('stopping and resuming a run', () => {
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await expect.poll(async () => (await readTask(page, packGymBag)).status).toBe('done');
     const [total] = toTimesSpent(await readTask(page, packGymBag));
-    expect(total).toBeGreaterThanOrEqual(210);
-    expect(total).toBeLessThan(230);
+    expect(total).toBeGreaterThanOrEqual(30);
+    expect(total).toBeLessThan(50);
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     await page.goto('/history');
@@ -121,8 +111,6 @@ test.describe('stopping and resuming a run', () => {
       'Done · 2 steps',
       'Vitamins',
       'Pack gym bag',
-      'Incomplete · 0 steps',
-      'Pack gym bag',
       'Incomplete · 1 step',
       'Pack gym bag',
       'Shower',
@@ -130,8 +118,5 @@ test.describe('stopping and resuming a run', () => {
     await expect(
       entries.filter({ hasText: /est 5 min · real 3 min( \d s)? · Interrupted/ })
     ).toHaveCount(1);
-    await expect(entries.filter({ hasText: /est 5 min · real 3\d s · Interrupted/ })).toHaveCount(
-      1
-    );
   });
 });

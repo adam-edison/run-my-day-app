@@ -5,7 +5,6 @@ import type {
 } from '../routine/routine.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
-  InterruptStepRequest,
   MarkStepDoneRequest,
   RestoreProgressRequest,
   TaskIdRequest,
@@ -16,7 +15,6 @@ export type OutboxChange =
   | { type: 'createTask'; request: CreateTaskRequest }
   | { type: 'updateTask'; request: UpdateTaskRequest }
   | { type: 'markStepDone'; request: MarkStepDoneRequest }
-  | { type: 'interruptStep'; request: InterruptStepRequest }
   | { type: 'completeTask'; request: TaskIdRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
   | { type: 'createRoutine'; request: CreateRoutineRequest }

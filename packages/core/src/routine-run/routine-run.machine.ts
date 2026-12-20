@@ -5,7 +5,7 @@ import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './
 import {
   readFirstSave,
   readNow,
-  toCurrentStretchSeconds,
+  toCurrentRealSeconds,
   toEndedStepContents,
   toResumedContents,
   toRunEndRecord,
@@ -19,7 +19,7 @@ import {
   toStepRefusalContents,
 } from './routine-run-requests.helpers';
 import { toRunSteps } from './run-plan.helpers';
-import { toCurrentEndsAt, toSecondsLeft } from './run-time.helpers';
+import { toCurrentEndsAt } from './run-time.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
   return setup({
@@ -53,16 +53,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         };
       }),
       endStepAtTimeUp: assign(({ context }) => {
-        const step = context.steps[context.currentIndex];
-        const leftSeconds = step === undefined ? 0 : toSecondsLeft(step);
-        const realSeconds = Math.max(1, leftSeconds);
-        const endsAt = toCurrentEndsAt(context);
-        const endedAt = Math.max(context.currentStartedAt, endsAt);
+        const endedAt = toCurrentEndsAt(context);
+        const realSeconds = toCurrentRealSeconds(context, endedAt);
         return toEndedStepContents(context, realSeconds, endedAt);
       }),
       endStepByDone: assign(({ context }) => {
         const now = readNow(clock);
-        const realSeconds = toCurrentStretchSeconds(context, now);
+        const realSeconds = toCurrentRealSeconds(context, now);
         return toEndedStepContents(context, realSeconds, now);
       }),
       pauseStep: assign(() => ({ pausedAt: readNow(clock) })),

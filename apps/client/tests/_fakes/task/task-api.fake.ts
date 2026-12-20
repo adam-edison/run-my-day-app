@@ -5,8 +5,6 @@ import {
   completeAllSteps,
   type CreateTaskInput,
   type CreateTaskResult,
-  interruptStep,
-  type InterruptStepRequest,
   isStepDone,
   keepStepSettings,
   keepStepProgress,
@@ -161,11 +159,6 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       markStepDone(steps, request.stepId, request.timeSpentSeconds)
     );
     return task === null ? notFound : { type: 'markedDone', task };
-  }
-
-  async interruptStep({ id, stepId, timeSpentSeconds }: InterruptStepRequest) {
-    const task = this.changeProgress(id, steps => interruptStep(steps, stepId, timeSpentSeconds));
-    return task === null ? notFound : { type: 'interrupted' as const, task };
   }
 
   async completeTask(request: TaskIdRequest): Promise<CompleteTaskResult> {

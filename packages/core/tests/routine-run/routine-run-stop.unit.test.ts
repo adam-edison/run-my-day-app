@@ -2,11 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toRoutineRunState } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import {
-  startStoppableRun,
-  toInterruptedTask,
-  waitingForDone,
-} from '../_fixtures/routine-run/routine-run';
+import { startStoppableRun } from '../_fixtures/routine-run/routine-run';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -20,7 +16,7 @@ afterEach(() => {
 });
 
 describe('stopping a run', () => {
-  it('stops Morning routine in Pack gym bag at 3 of 5 min: Shower done, Pack gym bag interrupted, Vitamins not reached, run incomplete', async () => {
+  it('stops Morning routine in Pack gym bag at 3 of 5 min: Shower saved as done, nothing saved for Pack gym bag, run incomplete', async () => {
     const shower = toTask('Shower', 10 * 60);
     const packGymBag = toTask('Pack gym bag', 5 * 60);
     const vitamins = toTask('Vitamins', 2 * 60);
@@ -35,9 +31,6 @@ describe('stopping a run', () => {
     expect(toRoutineRunState(run.actor.getSnapshot()).phase).toBe('stopped');
     expect(run.markStepDone.mock.calls.map(([request]) => request)).toEqual([
       { id: shower.id, stepId: shower.steps[0]?.id, timeSpentSeconds: 600 },
-    ]);
-    expect(run.interruptStep.mock.calls.map(([request]) => request)).toEqual([
-      { id: packGymBag.id, stepId: packGymBag.steps[0]?.id, timeSpentSeconds: 180 },
     ]);
     expect(run.runLogApi.recordRunEnd.mock.calls.map(([record]) => record)).toEqual([
       {
@@ -69,97 +62,25 @@ describe('stopping a run', () => {
     run.actor.stop();
   });
 
-  it('notes the step on the stopped run when its interruption cannot be saved', async () => {
-    const { actor, interruptStep } = startStoppableRun([toTask('Shower', 10 * 60)]);
-    interruptStep.mockRejectedValue(new Error('offline'));
-    await vi.advanceTimersByTimeAsync(MINUTE);
-
-    actor.send({ type: 'paused' });
-    actor.send({ type: 'stopConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(actor.getSnapshot());
-
-    expect(state.phase).toBe('stopped');
-    expect(state.notes).toEqual([{ stepTitle: 'Do it', reason: 'unconfirmed' }]);
-    actor.stop();
-  });
-});
-
-describe('resuming an interrupted step', () => {
-  it('resumes Draft, 30 min, at 12 min elapsed with 18 min left, and records 31 min when done 1 min over', async () => {
-    const draft = waitingForDone(toInterruptedTask(toTask('Write report', 30 * 60), 12 * 60));
-    const { actor, markStepDone } = startStoppableRun([draft]);
-    await vi.advanceTimersByTimeAsync(0);
-    const resumed = toRoutineRunState(actor.getSnapshot());
-    const leftAtResume = resumed.currentEndsAt - Date.now();
-
-    await vi.advanceTimersByTimeAsync(19 * MINUTE);
-    actor.send({ type: 'doneConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(leftAtResume).toBe(18 * MINUTE);
-    expect(markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(31 * 60);
-    actor.stop();
-  });
-
-  it('logs a 60 s Stretch stopped at 15 s and at 30 s as three stretches: 15 s, 15 s, and 30 s done', async () => {
+  it('logs a 60 s Stretch stopped at 15 s as 15 s interrupted, then its full 60 s done in the next run', async () => {
     const stretch = toTask('Stretch', 60);
     const first = startStoppableRun([stretch]);
     await vi.advanceTimersByTimeAsync(15 * SECOND);
     first.actor.send({ type: 'paused' });
     first.actor.send({ type: 'stopConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
-    const second = startStoppableRun([toInterruptedTask(stretch, 15)]);
-    await vi.advanceTimersByTimeAsync(15 * SECOND);
-    second.actor.send({ type: 'paused' });
-    second.actor.send({ type: 'stopConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-    const third = startStoppableRun([toInterruptedTask(stretch, 30)]);
-    await vi.advanceTimersByTimeAsync(30 * SECOND);
+    const second = startStoppableRun([stretch]);
+    await vi.advanceTimersByTimeAsync(60 * SECOND);
 
-    const stretches = [first, second, third].flatMap(run =>
+    const stepRuns = [first, second].flatMap(run =>
       run.runLogApi.recordRunEnd.mock.calls.flatMap(([record]) => record.stepRuns)
     );
 
-    expect(
-      stretches.map(({ estimateSeconds, realSeconds, outcome }) => [
-        estimateSeconds,
-        realSeconds,
-        outcome,
-      ])
-    ).toEqual([
-      [60, 15, 'interrupted'],
-      [60, 15, 'interrupted'],
-      [60, 30, 'done'],
+    expect(stepRuns.map(({ realSeconds, outcome }) => [realSeconds, outcome])).toEqual([
+      [15, 'interrupted'],
+      [60, 'done'],
     ]);
-    expect(second.interruptStep.mock.calls[0]?.[0].timeSpentSeconds).toBe(30);
-    expect(third.markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(60);
-    expect(toRoutineRunState(third.actor.getSnapshot()).phase).toBe('complete');
-  });
-
-  it('ends Counters at once and starts Floor when its new estimate, 30 s, is under its 1 min elapsed', async () => {
-    const counters = toInterruptedTask(toTask('Counters', 30), 60);
-    const { actor } = startStoppableRun([counters, toTask('Floor', 10 * 60)]);
-
-    await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(actor.getSnapshot());
-
-    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Floor');
-    expect(state.currentEndsAt - Date.now()).toBe(10 * MINUTE);
-    actor.stop();
-  });
-
-  it('starts Counters in overtime at +0:30 when it waits for done with 30 s estimated and 1 min elapsed', async () => {
-    const counters = waitingForDone(toInterruptedTask(toTask('Counters', 30), 60));
-    const { actor } = startStoppableRun([counters]);
-
-    await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(actor.getSnapshot());
-
-    expect(state.isOvertime).toBe(true);
-    expect(Date.now() - state.currentEndsAt).toBe(30 * SECOND);
-    actor.stop();
+    expect(first.markStepDone).not.toHaveBeenCalled();
+    expect(second.markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(60);
   });
 });

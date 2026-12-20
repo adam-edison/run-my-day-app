@@ -29,7 +29,6 @@ export {
   isStepDone,
   keepStepSettings,
   keepStepProgress,
-  interruptStep,
   markStepDone,
   restartRecurringTask,
   toLastCompletedAt,

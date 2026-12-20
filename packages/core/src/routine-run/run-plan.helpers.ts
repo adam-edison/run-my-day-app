@@ -44,7 +44,6 @@ function toOpenRunSteps(task: Task): RunStep[] {
       stepId: step.id,
       stepTitle: step.title,
       estimateSeconds: step.estimateSeconds,
-      elapsedSeconds: step.timeSpentSeconds ?? 0,
       waitForDone: step.waitForDone,
     }));
 }

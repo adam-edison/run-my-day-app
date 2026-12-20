@@ -6,10 +6,8 @@ import {
 import {
   applyStepProgress,
   completeAllSteps,
-  interruptStep,
   markStepDone,
   isStepDone,
-  type InterruptStepRequest,
   isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
@@ -47,16 +45,19 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
-    const before = await this.loadEditableStep(id, stepId);
+    const before = await this.lockTaskWithStep(id, stepId);
+
+    if (isLockedStatus(before.status)) {
+      throw new TaskLockedError();
+    }
+
+    if (isStepDone(before.steps, stepId)) {
+      throw new StepAlreadyDoneError();
+    }
+
     const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
     const status = toStatusAfterSteps(steps, before.status);
     return this.saveProgress(before, steps, status);
-  }
-
-  async interruptStep({ id, stepId, timeSpentSeconds }: InterruptStepRequest): Promise<Task> {
-    const before = await this.loadEditableStep(id, stepId);
-    const steps = interruptStep(before.steps, stepId, timeSpentSeconds);
-    return this.saveProgress(before, steps, before.status);
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
@@ -113,20 +114,12 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.taskRecurrenceService.toCurrentTask(saved);
   }
 
-  private async loadEditableStep(id: string, stepId: string): Promise<Task> {
+  private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
     const task = await this.lockCurrentTask(id);
     const hasStep = task.steps.some(step => step.id === stepId);
 
     if (!hasStep) {
       throw new StepNotFoundError();
-    }
-
-    if (isLockedStatus(task.status)) {
-      throw new TaskLockedError();
-    }
-
-    if (isStepDone(task.steps, stepId)) {
-      throw new StepAlreadyDoneError();
     }
 
     return task;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toRunSteps } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { newYorkHistory, toInterruptedTask } from '../_fixtures/routine-run/routine-run';
+import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
 
 describe('the next run after a stopped run', () => {
   it('starts Clean kitchen at Floor once Dishes and Counters are done', () => {
@@ -26,22 +26,19 @@ describe('the next run after a stopped run', () => {
     ]);
   });
 
-  it('starts Morning routine at the interrupted Pack gym bag with 3 of 5 min elapsed, then Vitamins', () => {
-    const shower = { ...toTask('Shower', 600), status: 'done' as const };
-    const packGymBag = toInterruptedTask(toTask('Pack gym bag', 300), 180);
-    const routine = toRoutine('Morning routine', [shower, packGymBag, toTask('Vitamins', 120)]);
+  it('starts Morning routine at Pack gym bag with its full 5 min, then Vitamins, when Shower is done and due tomorrow', () => {
+    const today = { due: { date: '2026-12-16', time: null, isOptional: false } };
+    const tomorrow = { due: { date: '2026-12-17', time: null, isOptional: false } };
+    const shower = { ...toTask('Shower', 300), ...tomorrow };
+    const packGymBag = { ...toTask('Pack gym bag', 300), ...today };
+    const vitamins = { ...toTask('Vitamins', 300), ...today };
+    const routine = toRoutine('Morning routine', [shower, packGymBag, vitamins]);
 
-    const runSteps = toRunSteps(routine, newYorkHistory, '2026-12-16T12:00:00.000Z');
+    const runSteps = toRunSteps(routine, newYorkHistory, '2026-12-16T12:20:00.000Z');
 
-    expect(
-      runSteps.map(({ taskTitle, estimateSeconds, elapsedSeconds }) => [
-        taskTitle,
-        estimateSeconds,
-        elapsedSeconds,
-      ])
-    ).toEqual([
-      ['Pack gym bag', 300, 180],
-      ['Vitamins', 120, 0],
+    expect(runSteps.map(runStep => [runStep.taskTitle, runStep.estimateSeconds])).toEqual([
+      ['Pack gym bag', 300],
+      ['Vitamins', 300],
     ]);
   });
 });

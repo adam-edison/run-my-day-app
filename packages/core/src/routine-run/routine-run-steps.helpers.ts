@@ -1,10 +1,5 @@
-import type {
-  RoutineRunClock,
-  RoutineRunContext,
-  StepSave,
-  StepStretch,
-} from './routine-run.domain';
-import type { RunEndRecord, RunStartRecord, StepRunRecord } from './run-record.domain';
+import type { RoutineRunClock, RoutineRunContext, StepSave, StepEnd } from './routine-run.domain';
+import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
 export function readNow(clock: RoutineRunClock): number {
@@ -17,7 +12,7 @@ export function toTimeLeft(context: RoutineRunContext, clock: RoutineRunClock): 
   return Math.max(0, endsAt - readNow(clock));
 }
 
-export function toCurrentStretchSeconds(context: RoutineRunContext, now: number): number {
+export function toCurrentRealSeconds(context: RoutineRunContext, now: number): number {
   const { currentStartedAt, pausedAt, pausedMilliseconds } = context;
   const playedUntil = pausedAt ?? now;
   return toRealSeconds(playedUntil - currentStartedAt - pausedMilliseconds);
@@ -33,13 +28,25 @@ export function toEndedStepContents(
   realSeconds: number,
   endedAt: number
 ) {
-  const ended = toStretchContents(context, { outcome: 'done', realSeconds, endedAt });
-  return { ...ended, currentIndex: context.currentIndex + 1 };
+  const { steps, currentIndex, saves } = context;
+  const [step] = steps.slice(currentIndex);
+
+  if (step === undefined) {
+    return {};
+  }
+
+  const { taskId, stepId, stepTitle } = step;
+  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds };
+  return {
+    ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
+    currentIndex: currentIndex + 1,
+    saves: [...saves, { request, stepTitle }],
+  };
 }
 
 export function toStoppedStepContents(context: RoutineRunContext, now: number) {
-  const realSeconds = toCurrentStretchSeconds(context, now);
-  return toStretchContents(context, { outcome: 'interrupted', realSeconds, endedAt: now });
+  const realSeconds = toCurrentRealSeconds(context, now);
+  return toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt: now });
 }
 
 export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
@@ -64,36 +71,20 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
   return save;
 }
 
-function toStretchContents(
-  context: RoutineRunContext,
-  { outcome, realSeconds, endedAt }: StepStretch
-) {
+function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, endedAt }: StepEnd) {
   const step = context.steps[context.currentIndex];
 
   if (step === undefined) {
     return {};
   }
 
-  const { taskId, stepId, stepTitle, estimateSeconds, elapsedSeconds } = step;
-  const save: StepSave = {
-    type: outcome === 'done' ? 'markStepDone' : 'interruptStep',
-    request: { id: taskId, stepId, timeSpentSeconds: elapsedSeconds + realSeconds },
-    stepTitle,
-  };
+  const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
-  const stepRun: StepRunRecord = {
-    taskId,
-    stepId,
-    startedAt,
-    estimateSeconds,
-    realSeconds,
-    outcome,
-  };
+  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome };
   return {
     currentStartedAt: endedAt,
     pausedAt: null,
     pausedMilliseconds: 0,
     stepRuns: [...context.stepRuns, stepRun],
-    saves: [...context.saves, save],
   };
 }
