@@ -5,6 +5,8 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
+const csrf = { 'X-CSRF-Token': 'orpc' };
+
 const boxLaidOut = {
   isFormOnScreen: true,
   arePartsInsideForm: true,
@@ -116,7 +118,7 @@ test.describe('Routine quick add', () => {
     await expect(list.getByText(longName, { exact: true })).toBeVisible();
   });
 
-  test('keeps the typed routine name through an expired session, then adds it once', async ({
+  test('saves the routine on the device through an expired session, and sends it once after signing in', async ({
     page,
     context,
   }) => {
@@ -143,10 +145,14 @@ test.describe('Routine quick add', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/routines');
-    await expect(field).toHaveValue('Weekly review');
-    await expect(page.getByText('No routines yet.')).toBeVisible();
-    await field.press('Enter');
     await expect(list.getByText('Weekly review', { exact: true })).toHaveCount(1);
     await expect(field).toHaveValue('');
+    await expect
+      .poll(async () => {
+        const response = await page.request.get('/api/routines', { headers: csrf });
+        const routines: { name: string }[] = await response.json();
+        return routines.map(routine => routine.name);
+      })
+      .toEqual(['Weekly review']);
   });
 });

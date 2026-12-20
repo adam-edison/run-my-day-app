@@ -60,14 +60,15 @@ function hasRequestSchema(operation: OpenAPI.OperationObject): boolean {
 function hasResponseSchema(operation: OpenAPI.OperationObject): boolean {
   const responses = Object.entries({ ...operation.responses });
   const successResponses = responses.filter(([status]) => status.startsWith('2'));
-  const schemas = successResponses.map(([, response]) => readJsonSchema(response));
-  const presentSchemas = schemas.filter(schema => schema !== undefined);
-  return presentSchemas.some(isConstrainedSchema);
+  const schemas = successResponses.flatMap(([, response]) => readContentSchemas(response));
+  return schemas.some(isConstrainedSchema);
 }
 
-function readJsonSchema(response: DocumentResponse): JSONSchema | undefined {
+function readContentSchemas(response: DocumentResponse): JSONSchema[] {
   assert(!('$ref' in response), 'Expected an inline response');
-  return response.content?.['application/json']?.schema as JSONSchema | undefined;
+  const mediaTypes = Object.values({ ...response.content });
+  const schemas = mediaTypes.map(mediaType => mediaType.schema as JSONSchema | undefined);
+  return schemas.filter(schema => schema !== undefined);
 }
 
 function isConstrainedSchema(schema: JSONSchema): boolean {

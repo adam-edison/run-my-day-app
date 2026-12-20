@@ -4,7 +4,7 @@ import {
   addTask,
   readTask,
   toTimesSpent,
-  deleteTask,
+  archiveTask,
   markFirstStepDone,
   startRoutine,
 } from './_fixtures/routine-run';
@@ -24,12 +24,16 @@ test.describe('which entries a run plays, and changes during a run', () => {
     const today = toIsoDate(dayFromToday(0));
     await createAccount(page, 'run-routine-plays@example.com');
     const vitamins = await addTask(page, { title: 'Vitamins', status: 'inbox' });
-    const stretch = await addTask(page, { title: 'Stretch', due: { date: inTwoDays, time: null } });
+    const stretch = await addTask(page, {
+      title: 'Stretch',
+      due: { date: inTwoDays, time: null, isOptional: false },
+    });
     const waterPlants = await addTask(page, {
       title: 'Water plants',
-      due: { date: yesterday, time: null },
+      due: { date: yesterday, time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 7, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -57,11 +61,11 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page.getByText('No task in this routine plays now.')).toBeVisible();
   });
 
-  test('plays the tasks of a routine inside the routine in their place, and lists the next three steps under Up next', async ({
+  test('plays the tasks of a routine inside the routine in their place, and names the next step in the step bar', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const upNext = page.getByRole('region', { name: 'Up next' });
+    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'run-routine-inside@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
@@ -75,29 +79,25 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await expect(current.getByText('Step 1 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText(
-      'Up next: Dishes, Wipe counter, Shower'
-    );
+    await expect(stepBar).toContainText('Up next: Dishes');
 
     await done.click();
 
     await expect(current.getByText('Step 2 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Dishes' })).toBeVisible();
-    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText(
-      'Up next: Wipe counter, Shower'
-    );
+    await expect(stepBar).toContainText('Up next: Wipe counter');
 
     await done.click();
 
     await expect(current.getByText('Step 3 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Wipe counter' })).toBeVisible();
-    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText('Up next: Shower');
+    await expect(stepBar).toContainText('Up next: Shower');
 
     await done.click();
 
     await expect(current.getByText('Step 4 of 4')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(upNext.getByText(/^Up next|^Last step/)).toHaveText('Last step');
+    await expect(stepBar).toContainText('Last step');
   });
 
   test('moves a task that the run marked Done back to Ready, and resets both of its steps to Ready with no time spent', async ({
@@ -172,7 +172,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(timer).toHaveText(/^9:5\d$|^10:00$/);
   });
 
-  test('keeps running when a task is deleted elsewhere or a save cannot reach the server, and says which step may not be saved', async ({
+  test('keeps running when a task is archived elsewhere or a save cannot reach the server, says which step was not saved, and sends the other step later', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -185,22 +185,20 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await startRoutine(page, 'Morning routine');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await deleteTask(page, makeBed);
+    await archiveTask(page, makeBed);
     await done.click();
 
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
     await expect(
-      page.getByText('“Make bed” was not saved, because it or its task was deleted.')
+      page.getByText('“Make bed” was not saved, because its task is Done, Canceled, or Archived.')
     ).toBeVisible();
 
     await failNextRequest(page, '**/rpc/tasks/markStepDone');
     await done.click();
 
     await expect(current.getByRole('heading', { name: 'Stretch' })).toBeVisible();
-    await expect(
-      page.getByText('“Shower” may not be saved, because the app could not reach the server.')
-    ).toBeVisible();
-    expect((await readTask(page, shower)).status).toBe('ready');
+    await expect(page.getByText('“Shower”', { exact: false })).toBeHidden();
+    await expect.poll(async () => (await readTask(page, shower)).status).toBe('done');
 
     await done.click();
 
@@ -208,8 +206,9 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect.poll(async () => (await readTask(page, stretch)).status).toBe('done');
   });
 
-  test('says a routine that does not exist could not be found, and tries a failed load again', async ({
+  test('says a routine that does not exist could not be found, and tries a failed first load on another device again', async ({
     page,
+    openOtherDevice,
   }) => {
     await createAccount(page, 'run-routine-missing@example.com');
     const shower = await addTask(page, { title: 'Shower' });
@@ -222,13 +221,14 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await expect(page).toHaveURL('/routines');
 
-    await failNextRequest(page, '**/rpc/routines/get');
-    await page.goto(`/routines/${routineId}/run`);
+    const otherDevice = await openOtherDevice();
+    await failNextRequest(otherDevice, '**/rpc/routines/list');
+    await otherDevice.goto(`/routines/${routineId}/run`);
 
-    await expect(page.getByText('The routine could not be loaded.')).toBeVisible();
+    await expect(otherDevice.getByText('The routine could not be loaded.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Try again' }).click();
+    await otherDevice.getByRole('button', { name: 'Try again' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Shower' })).toBeVisible();
+    await expect(otherDevice.getByRole('heading', { name: 'Shower' })).toBeVisible();
   });
 });

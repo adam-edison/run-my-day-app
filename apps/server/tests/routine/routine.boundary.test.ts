@@ -32,6 +32,7 @@ describe('routines with PostgreSQL', () => {
         id: create.body.id,
         createdAt: create.body.createdAt,
         name: 'Morning routine',
+        isArchived: false,
         entries: [
           { id: expect.any(String), task: vitamins.body },
           { id: expect.any(String), task: shower.body },
@@ -77,7 +78,7 @@ describe('routines with PostgreSQL', () => {
     expect(get.body.entries).toEqual([]);
   });
 
-  it('removes a deleted task from every routine and saves the rest afterwards', async () => {
+  it('keeps an archived task in every routine and saves the routine afterwards', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.125');
     const shower = await client.post('/api/tasks').send({ title: 'Shower' });
@@ -95,17 +96,26 @@ describe('routines with PostgreSQL', () => {
       entries: [{ taskId: shower.body.id }],
     });
 
-    const deleted = await client.delete('/api/tasks/' + shower.body.id);
+    const archived = await client.patch('/api/tasks/' + shower.body.id).send({
+      title: 'Shower',
+      status: 'archived',
+      steps: [{ id: shower.body.steps[0].id, title: 'Shower', estimateSeconds: 300 }],
+      due: null,
+      repeat: null,
+    });
     const morningGet = await client.get(morningPath);
     const eveningGet = await client.get(eveningPath);
     const resaved = await client.patch(morningPath).send({
       name: 'Morning routine',
-      entries: [{ taskId: vitamins.body.id }, { taskId: vitamins.body.id }],
+      entries: [{ taskId: vitamins.body.id }, { taskId: shower.body.id }],
     });
 
-    expect(deleted.status).toBe(200);
-    expect(morningGet.body.entries).toEqual([{ id: expect.any(String), task: vitamins.body }]);
-    expect(eveningGet.body.entries).toEqual([]);
+    expect(archived.status).toBe(200);
+    expect(morningGet.body.entries).toEqual([
+      { id: expect.any(String), task: archived.body.task },
+      { id: expect.any(String), task: vitamins.body },
+    ]);
+    expect(eveningGet.body.entries).toEqual([{ id: expect.any(String), task: archived.body.task }]);
     expect(resaved.status).toBe(200);
     expect(resaved.body.entries).toHaveLength(2);
   });

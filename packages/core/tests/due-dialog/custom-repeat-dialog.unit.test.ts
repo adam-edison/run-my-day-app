@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { isEndsShown, toCustomBoxText } from '../../src/due-dialog/due-dialog';
 import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 
+const byDueDates = { type: 'dueDates' as const, ifMissed: 'oweAll' as const };
+
 describe('custom repeat page in the due date dialog', () => {
   it('opens the custom page at every 1 day by due dates when the task has no repeat', () => {
     const { actor } = startDueDialog();
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -32,7 +34,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -47,9 +49,9 @@ describe('custom repeat page in the due date dialog', () => {
 
     expect(boxText).toBe('Every 2 weeks on Tuesday and Thursday');
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-14', time: '' },
+      { date: '2027-01-14', time: '', isOptional: false },
       {
-        type: 'dueDates',
+        ...byDueDates,
         rule: { frequency: 'weekly', interval: 2, days: ['tuesday', 'thursday'] },
         ends: { type: 'never' },
       }
@@ -65,7 +67,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -77,8 +79,12 @@ describe('custom repeat page in the due date dialog', () => {
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-14', time: '' },
-      { type: 'dueDates', rule: { frequency: 'monthly', interval: 1, on }, ends: { type: 'never' } }
+      { date: '2027-01-14', time: '', isOptional: false },
+      {
+        ...byDueDates,
+        rule: { frequency: 'monthly', interval: 1, on },
+        ends: { type: 'never' },
+      }
     );
   });
 
@@ -87,7 +93,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -98,9 +104,9 @@ describe('custom repeat page in the due date dialog', () => {
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-14', time: '' },
+      { date: '2027-01-14', time: '', isOptional: false },
       {
-        type: 'dueDates',
+        ...byDueDates,
         rule: { frequency: 'yearly', interval: 1, month: 1, day: 14 },
         ends: { type: 'never' },
       }
@@ -110,14 +116,14 @@ describe('custom repeat page in the due date dialog', () => {
   it('keeps the stored end on a repeat by completion date', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
-      type: 'dueDates' as const,
+      ...byDueDates,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'afterCount' as const, count: 10, completedCount: 0 },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-15',
     });
@@ -129,7 +135,7 @@ describe('custom repeat page in the due date dialog', () => {
     actor.send({ type: 'setPressed', repeat, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-14', time: '' },
+      { date: '2027-01-14', time: '', isOptional: false },
       {
         type: 'completionDate',
         interval: 3,
@@ -144,7 +150,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -159,7 +165,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     expect(isEndsBoxShown).toBe(false);
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-14', time: '' },
+      { date: '2027-01-14', time: '', isOptional: false },
       { type: 'specificDates', dates: ['2027-01-20', '2027-02-03'] }
     );
   });
@@ -167,14 +173,14 @@ describe('custom repeat page in the due date dialog', () => {
   it('starts the custom page from a stored repeat that matches no preset', () => {
     const { actor } = startDueDialog();
     const repeat = {
-      type: 'dueDates' as const,
+      ...byDueDates,
       rule: { frequency: 'weekly' as const, interval: 2, days: ['friday' as const] },
       ends: { type: 'never' as const },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-15',
     });
@@ -192,7 +198,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
@@ -201,7 +207,7 @@ describe('custom repeat page in the due date dialog', () => {
     actor.send({ type: 'draftChanged', draft: '' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
   });
 
   it('sets nothing when the dialog closes after a custom repeat', () => {
@@ -209,7 +215,7 @@ describe('custom repeat page in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });

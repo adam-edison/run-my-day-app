@@ -1,9 +1,8 @@
 import { readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
 import {
+  toArchiveDialogStates,
   toAutosaveRegion,
-  toDeleteDialogRegion,
   toLoadingStates,
-  withDeleteStops,
 } from '../editor/editor-regions.helpers';
 import { setupTaskEditor } from './task-editor-setup.helpers';
 import { historyRegion } from './task-editor-history.helpers';
@@ -16,7 +15,32 @@ const change = { actions: 'raiseChange' } as const;
 
 const savingRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
 
-const autosaveRegion = withDeleteStops(savingRegion);
+const autosaveRegion = {
+  ...savingRegion,
+  states: {
+    ...savingRegion.states,
+    saved: {
+      ...savingRegion.states.saved,
+      on: {
+        ...savingRegion.states.saved.on,
+        progressRefreshed: { actions: 'recordRefreshedProgress' },
+      },
+    },
+  },
+} as const;
+
+const dialogRegion = {
+  initial: 'closed',
+  states: {
+    ...toArchiveDialogStates('taskEditor'),
+    confirmingArchive: {
+      on: {
+        archiveCanceled: 'closed',
+        archiveConfirmed: { target: 'closed', actions: 'raiseArchive' },
+      },
+    },
+  },
+} as const;
 
 export function createTaskEditorMachine(
   apis: TaskEditorApis,
@@ -47,6 +71,13 @@ export function createTaskEditorMachine(
                   stepsChanged: { actions: 'raiseChange' },
                   dragStarted: 'dragging',
                   selectStarted: { target: 'selecting', actions: 'clearSelection' },
+                  insertStarted: 'inserting',
+                },
+              },
+              inserting: {
+                on: {
+                  stepInserted: { target: 'editing', actions: 'raiseChange' },
+                  insertEnded: 'editing',
                 },
               },
               dragging: { on: { dragEnded: 'editing' } },
@@ -68,7 +99,7 @@ export function createTaskEditorMachine(
           progress: progressRegion,
           completion: completionRegion,
           history: historyRegion,
-          dialog: toDeleteDialogRegion('taskEditor', 'deleteTask', readTaskIdRequest),
+          dialog: dialogRegion,
         },
       },
       done: { type: 'final' },

@@ -1,8 +1,7 @@
 import { toNoteBlocks } from '@run-my-day/core/task-notes';
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import { useNotesCaret } from '../hooks/use-notes-caret.hook';
@@ -16,29 +15,25 @@ export function FormattedNotes({ notes, canEdit, onEdit }: FormattedNotesProps) 
   const { sources, findCaret } = useNotesCaret(notes);
 
   return (
-    <View style={styles.field}>
-      <ThemedText variant="label">Notes</ThemedText>
-      <Pressable
-        role="region"
-        aria-label="Notes"
-        tabIndex={canEdit ? 0 : -1}
-        disabled={!canEdit}
-        style={styles.notes}
-        onPress={event => {
-          const caret = findCaret(event);
-          onEdit(caret);
-        }}
-      >
-        <NotesSourceContext value={sources}>
-          <NoteBlocks blocks={blocks} />
-        </NotesSourceContext>
-      </Pressable>
-    </View>
+    <Pressable
+      role="region"
+      aria-label="Notes"
+      tabIndex={canEdit ? 0 : -1}
+      disabled={!canEdit}
+      style={styles.notes}
+      onPress={event => {
+        const caret = findCaret(event);
+        onEdit(caret);
+      }}
+    >
+      <NotesSourceContext value={sources}>
+        <NoteBlocks blocks={blocks} />
+      </NotesSourceContext>
+    </Pressable>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  field: { gap: spacing.sm },
   notes: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,

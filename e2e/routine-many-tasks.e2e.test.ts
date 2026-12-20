@@ -10,10 +10,12 @@ test.describe('routine with many tasks', () => {
   }) => {
     const titles = Array.from({ length: 16 }, (_, index) => `Task ${index + 1}`);
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const field = page.getByRole('button', { name: 'Add a task or routine' });
     await openRoutineWithTasks(page, 'routine-many-tasks@example.com', titles);
 
-    await expect(page.getByText('16 tasks · 16 steps · 1 h 20 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit routine' }).getByText('16 tasks · 16 steps · 1 h 20 min')
+    ).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveCount(16);
 
     await field.scrollIntoViewIfNeeded();

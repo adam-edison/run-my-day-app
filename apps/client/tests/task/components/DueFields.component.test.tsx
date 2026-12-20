@@ -31,6 +31,7 @@ describe('the due date dialog in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -51,7 +52,7 @@ describe('the due date dialog in the task editor', () => {
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: null },
+      { date: '2026-12-19', time: null, isOptional: false },
     ]);
     await user.press(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('Tomorrow')).toBeOnTheScreen();
@@ -74,6 +75,7 @@ describe('the due date dialog in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -94,7 +96,7 @@ describe('the due date dialog in the task editor', () => {
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 08:00');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: '08:00' },
+      { date: '2026-12-19', time: '08:00', isOptional: false },
     ]);
   });
 
@@ -106,7 +108,7 @@ describe('the due date dialog in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: null },
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -115,6 +117,7 @@ describe('the due date dialog in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -146,7 +149,7 @@ describe('the due date dialog in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: null },
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
       steps: [
@@ -155,6 +158,7 @@ describe('the due date dialog in the task editor', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

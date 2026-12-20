@@ -1,26 +1,35 @@
 import { createRoutineRunMachine, toRoutineRunState } from '@run-my-day/core/routine-run';
 import { useMachine } from '@xstate/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type { ClockClientInterface } from '../../clock/clock.domain';
+import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 
 const TICK_MILLISECONDS = 250;
 
 export function useRoutineRun(id: string) {
-  const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { routineApi, taskApi, dayAndTimeApi, runLogApi, deviceTimeZone, clock, ids } =
+    useAppClients();
   const [machine] = useState(() =>
-    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi }, clock)
+    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi }, clock)
   );
+  const [runId] = useState(() => ids.createId());
   const [snapshot, send] = useMachine(machine, {
-    input: { routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
+    input: { runId, routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
   const state = toRoutineRunState(snapshot);
-  const now = useTicker(clock, state.phase === 'running');
+  const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
+  useRefusedRunSteps(stepIds, send);
+  const isRunning = state.phase === 'running';
+  const now = useTicker(clock, isRunning);
+  const screenOn = useKeptScreenOn(isRunning);
 
   return {
     state,
     now,
+    screenOn,
     confirmDone(): void {
       send({ type: 'doneConfirmed' });
     },

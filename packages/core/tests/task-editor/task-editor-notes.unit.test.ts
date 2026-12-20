@@ -30,6 +30,7 @@ describe('notes in the task editor machine', () => {
           title: 'Fix sink',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -41,10 +42,11 @@ describe('notes in the task editor machine', () => {
         title: 'Fix sink',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
@@ -107,6 +109,7 @@ describe('notes in the task editor machine', () => {
           title: 'Fix sink',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -127,10 +130,11 @@ describe('notes in the task editor machine', () => {
             title: 'Fix sink',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
           },
         ],
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

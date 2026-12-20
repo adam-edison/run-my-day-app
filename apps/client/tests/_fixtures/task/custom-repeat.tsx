@@ -13,7 +13,7 @@ export async function openCustomRepeatPage(dueDate: string) {
     status: 'ready' as const,
     priority: 'none' as const,
     notes: '',
-    due: { date: dueDate, time: null },
+    due: { date: dueDate, time: null, isOptional: false },
     repeat: null,
     title: 'Water plants',
     steps: [
@@ -22,6 +22,7 @@ export async function openCustomRepeatPage(dueDate: string) {
         title: 'Water plants',
         estimateSeconds: 300,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

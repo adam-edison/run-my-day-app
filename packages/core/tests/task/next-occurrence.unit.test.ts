@@ -6,6 +6,7 @@ describe('"Water plants", due Monday the 1st, by due dates or by completion date
   it('moves weekly on Monday to Monday the 8th, whether finished on time, late, or early', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -45,6 +46,7 @@ describe('finishing late by due dates', () => {
   it('moves "Stretch", daily, due Thursday Dec 10 and completed Sunday Dec 13, to Friday Dec 11', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
@@ -62,6 +64,7 @@ describe('finishing late by due dates', () => {
   it('moves "Rent", monthly on the 1st, due December 1 and completed December 3, to January 1', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'monthly' as const, interval: 1, on: { type: 'day' as const, day: 1 } },
       ends: { type: 'never' as const },
     };
@@ -81,6 +84,7 @@ describe('moving the due date', () => {
   it('moves "Take out recycling", weekly on Thursday, from Friday the 12th to Thursday the 18th', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
       ends: { type: 'never' as const },
     };
@@ -98,6 +102,7 @@ describe('moving the due date', () => {
   it('moves "Sprint review", every 2 weeks on Monday, from Monday Jan 4 to Monday Jan 18', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 2, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };

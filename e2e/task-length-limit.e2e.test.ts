@@ -121,12 +121,6 @@ test.describe('task length limit', () => {
     await expect(notSaved).toBeVisible();
     await expect(page.getByText('2 steps · 24 h', { exact: true })).toBeVisible();
 
-    const reading = await addRoutineThroughApi(page, 'Reading routine', [{ taskId: roadTrip }]);
-    await saveRoutineThroughApi(page, {
-      id: evening,
-      name: 'Evening routine',
-      entries: [{ taskId: dishes }, { routineId: reading }],
-    });
     const weekend = await addRoutineThroughApi(page, 'Weekend routine', [{ routineId: evening }]);
     await page.reload();
     await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 8 });

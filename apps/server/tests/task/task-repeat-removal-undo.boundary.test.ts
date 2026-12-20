@@ -26,10 +26,11 @@ describe('undoing a repeat removal with PostgreSQL', () => {
     const create = await client.post('/api/tasks').send({ title: 'Antibiotics' });
     const path = '/api/tasks/' + create.body.id;
     const edit = { title: 'Antibiotics', steps: toStepRequests(create.body.steps) };
-    const due = { date: '2026-12-16', time: null };
+    const due = { date: '2026-12-16', time: null, isOptional: false };
     const rule = { frequency: 'daily', interval: 1, skipWeekends: false };
     const repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule,
       ends: { type: 'afterCount', count: 3, completedCount: 0 },
     };

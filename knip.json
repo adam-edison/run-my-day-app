@@ -5,8 +5,12 @@
     ".": {
       "entry": ["tools/**/run-*.ts", ".agents/skills/*/*.mts"]
     },
+    "apps/client": {
+      "ignoreDependencies": ["babel-preset-expo"],
+      "ignoreFiles": ["drizzle/migrations.d.ts"]
+    },
     "apps/server": {
-      "entry": ["drizzle.config.ts", "bin/*.script.ts"],
+      "entry": ["drizzle.config.ts", "bin/*.script.ts", "tests/_fixtures/*.script.ts"],
       "drizzle": { "config": [] }
     },
     "packages/static-checks": {

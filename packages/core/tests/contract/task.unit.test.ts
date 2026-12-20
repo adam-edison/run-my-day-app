@@ -89,6 +89,7 @@ describe('task definition', () => {
           title: 'Call the dentist',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -112,6 +113,7 @@ describe('task definition', () => {
           title: 'Call the dentist',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -135,6 +137,7 @@ describe('task definition', () => {
           title: 'Call the dentist',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -173,7 +176,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Submit form',
       steps: [{ title: 'Submit form', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
       editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     };
@@ -186,7 +189,7 @@ describe('task definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Submit form',
       steps: [{ title: 'Submit form', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: '17:00:30' },
+      due: { date: '2026-12-18', time: '17:00:30', isOptional: false },
       repeat: null,
     });
 

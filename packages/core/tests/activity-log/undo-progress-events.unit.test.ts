@@ -42,8 +42,8 @@ describe('events removed by an undo of progress', () => {
         eventType: 'edited' as const,
         changes: {
           due: {
-            old: { date: '2026-12-18', time: null },
-            new: { date: '2026-12-25', time: null },
+            old: { date: '2026-12-18', time: null, isOptional: false },
+            new: { date: '2026-12-25', time: null, isOptional: false },
           },
         },
       },
@@ -55,6 +55,7 @@ describe('events removed by an undo of progress', () => {
         title: 'Fill the can',
         estimateSeconds: 120,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -105,6 +106,7 @@ describe('events removed by an undo of progress', () => {
         title: 'Mop the floor',
         estimateSeconds: 600,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -134,6 +136,7 @@ describe('events removed by an undo of progress', () => {
         title: 'Fill the can',
         estimateSeconds: 120,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -170,8 +173,8 @@ describe('events removed by an undo of progress', () => {
         eventType: 'edited' as const,
         changes: {
           due: {
-            old: { date: '2026-12-18', time: null },
-            new: { date: '2026-12-25', time: null },
+            old: { date: '2026-12-18', time: null, isOptional: false },
+            new: { date: '2026-12-25', time: null, isOptional: false },
           },
         },
       },
@@ -182,6 +185,7 @@ describe('events removed by an undo of progress', () => {
         title: 'Fill the can',
         estimateSeconds: 120,
         loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },

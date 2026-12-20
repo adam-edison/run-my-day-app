@@ -5,13 +5,13 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   Task,
+  TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import {
   type CompleteTaskResult,
-  type DeleteTaskResult,
   type LoadTaskResult,
   type MarkStepDoneResult,
   type RestoreProgressResult,
@@ -121,19 +121,10 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };
-    } catch (error) {
-      return toRejection(error, TASK_REJECTION_BY_CODE);
-    }
-  }
-
-  async deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
-    try {
-      await this.serverConnection.rpc.tasks.delete(request, { signal });
-      return { type: 'deleted' };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
     }

@@ -21,6 +21,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       lastCompletedAt: '2026-12-11T15:00:00.000Z',
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
         ends: { type: 'never' as const },
       },
@@ -28,13 +29,14 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       steps: [
         {
           id: stepId,
           title: 'Fill the can',
           estimateSeconds: 120,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -42,7 +44,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
     };
     const restartedTask = {
       ...task,
-      due: { date: '2026-12-25', time: null },
+      due: { date: '2026-12-25', time: null, isOptional: false },
       lastCompletedAt: '2026-12-18T15:00:00.000Z',
     };
     const completeTask = vi
@@ -56,7 +58,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-25', time: '' });
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-25',
+      time: '',
+      isOptional: false,
+    });
 
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
@@ -66,9 +72,10 @@ describe('undoing the completion of a recurring task in the task editor machine'
         id: task.id,
         status: 'ready',
         steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           ends: { type: 'never' },
         },
@@ -76,7 +83,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
       },
       expect.any(AbortSignal)
     );
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-18', time: '' });
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-18',
+      time: '',
+      isOptional: false,
+    });
   });
 
   it('sends 0 done when the completion of "Vitamins", daily ending after 3 times, is undone, and shows 1 done after completing again', async () => {
@@ -88,6 +99,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       lastCompletedAt: null,
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule,
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
@@ -95,13 +107,14 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-16', time: null },
+      due: { date: '2026-12-16', time: null, isOptional: false },
       steps: [
         {
           id: stepId,
           title: 'Take a pill',
           estimateSeconds: 60,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -109,7 +122,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
     };
     const restartedTask = {
       ...task,
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       repeat: {
         ...task.repeat,
         ends: { type: 'afterCount' as const, count: 3, completedCount: 1 },
@@ -136,6 +149,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       expect.objectContaining({
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },

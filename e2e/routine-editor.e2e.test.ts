@@ -1,3 +1,4 @@
+import { addThroughPicker } from './_fixtures/routines';
 import { fillNewAccount } from './_fixtures/account';
 import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
@@ -15,9 +16,8 @@ test.describe('routine editor', () => {
       password: 'a-long-test-password',
     };
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-    const taskField = page.getByRole('combobox', { name: 'Task or routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const laidOut = {
@@ -39,13 +39,12 @@ test.describe('routine editor', () => {
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
     await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-    await taskField.fill('Shower');
-    await taskField.press('Enter');
+    await addThroughPicker(page, 'Shower');
     await expect(entries.getByText('Shower')).toBeVisible();
-    await taskField.fill('Vitamins');
-    await taskField.press('Enter');
+    await addThroughPicker(page, 'Vitamins');
     await expect(entries.getByText('Vitamins')).toBeVisible();
-    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    const editor = page.getByRole('form', { name: 'Edit routine' });
+    await expect(editor.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
     await expect.poll(() => isAbove(parts.rows.last(), parts.form)).toBe(true);
 
     await page
@@ -90,10 +89,9 @@ test.describe('routine editor', () => {
     };
     const longPart = 'before the early train on the days with a gym class and a long meeting';
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-    const taskField = page.getByRole('combobox', { name: 'Task or routine' });
     const nameField = page.getByLabel('Name', { exact: true });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const laidOut = {
@@ -115,8 +113,7 @@ test.describe('routine editor', () => {
     await expect(nameField).toHaveValue('Morning');
 
     for (const title of titles) {
-      await taskField.fill(`${title} ${longPart}`);
-      await taskField.press('Enter');
+      await addThroughPicker(page, `${title} ${longPart}`);
       await expect(entries.getByText(`${title} ${longPart}`)).toBeVisible();
     }
     await nameField.fill(`Morning routine ${longPart}`);

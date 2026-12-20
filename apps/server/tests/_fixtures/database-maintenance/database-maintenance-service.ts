@@ -10,6 +10,7 @@ import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { ReadyFileClientFake } from '../../_fakes/database-maintenance/ready-file-client.fake';
 import { DatabaseMigrationClientFake } from '../../_fakes/database/database-migration-client.fake';
 import { DatabaseReadinessClientFake } from '../../_fakes/database/database-readiness-client.fake';
+import { ImageSweepServiceFake } from '../../_fakes/image-storage/image-sweep-service.fake';
 import { LoggerClientFake } from '../../_fakes/logging/logger-client.fake';
 import type { LoggedLine } from '../../_fakes/logging/logging.domain';
 
@@ -18,6 +19,7 @@ export interface DatabaseMaintenanceRun {
   backupService?: BackupServiceInterface & { backupAttemptCount: number };
   databaseMigrationClient?: DatabaseMigrationClientFake;
   readyFileClient?: ReadyFileClientInterface & { writeCount: number };
+  imageSweepService?: ImageSweepServiceFake;
   passingHourCount?: number;
 }
 
@@ -43,7 +45,7 @@ export function toSavedBackupLine(backupTime: string): LoggedLine {
     level: 'info',
     message: 'Saved the backup',
     details: {
-      backupName: `run-my-day-${backupTime}-51c07f6a-47ff-4ef5-bc9b-8f114473f713.dump.age`,
+      backupName: `run-my-day-${backupTime}-51c07f6a-47ff-4ef5-bc9b-8f114473f713.tar.age`,
     },
   };
 }
@@ -81,6 +83,7 @@ async function startDatabaseMaintenance({
   backupService = new BackupServiceFake(),
   databaseMigrationClient = new DatabaseMigrationClientFake(),
   readyFileClient = new ReadyFileClientFake(),
+  imageSweepService = new ImageSweepServiceFake(),
   passingHourCount = 0,
 }: DatabaseMaintenanceRun) {
   const backupStatusRepository = new BackupStatusRepositoryFake();
@@ -92,6 +95,7 @@ async function startDatabaseMaintenance({
     databaseReadinessClient,
     backupService,
     backupStatusRepository,
+    imageSweepService,
     databaseMigrationClient,
     readyFileClient,
     clockClient,

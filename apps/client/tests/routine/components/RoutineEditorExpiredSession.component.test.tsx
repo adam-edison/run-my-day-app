@@ -1,10 +1,15 @@
-import { act, userEvent } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
-import { createRoutineClients, toRoutine } from '../../_fixtures/routine/routine-editor';
+import {
+  createRoutineClients,
+  getAddOpener,
+  openAddPicker,
+  toRoutine,
+} from '../../_fixtures/routine/routine-editor';
 
 describe('the routine editor after an expired session', () => {
   it('restores the typed name and task title after signing in again, and saves the name', async () => {
@@ -19,7 +24,7 @@ describe('the routine editor after an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
-    await user.type(screen.getByLabelText('Task or routine'), 'Vitamins');
+    await user.type(await openAddPicker(user), 'Vitamins');
     expect(routineApi.savedRequests).toEqual([]);
 
     await act(async () => session.publish('signed-out'));
@@ -29,7 +34,8 @@ describe('the routine editor after an expired session', () => {
     await act(async () => session.publish('signed-in'));
 
     expect(await screen.findByDisplayValue('Morning stretch')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('Vitamins');
+    expect(within(getAddOpener()).getByText('Vitamins')).toBeOnTheScreen();
+    expect(await openAddPicker(user)).toHaveDisplayValue('Vitamins');
     expect(screen).toHavePathname('/routines/morning');
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(routineApi.savedRequests.at(-1)?.name).toBe('Morning stretch');
@@ -44,7 +50,7 @@ describe('the routine editor after an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
-    await user.type(screen.getByLabelText('Task or routine'), 'Vitamins');
+    await user.type(await openAddPicker(user), 'Vitamins');
 
     clients.rememberedSignIn.remove();
     await act(async () => session.publish('signed-out'));
@@ -58,6 +64,8 @@ describe('the routine editor after an expired session', () => {
     await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
     await user.press(await screen.findByLabelText('Morning'));
     expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task or routine')).toHaveDisplayValue('');
+    expect(
+      within(getAddOpener()).getByText('Add a task or routine, press Enter')
+    ).toBeOnTheScreen();
   });
 });

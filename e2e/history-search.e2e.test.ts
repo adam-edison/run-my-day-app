@@ -16,8 +16,12 @@ test.describe('History search', () => {
     };
     const search = page.getByLabel('Search history');
     const entries = page.getByRole('listitem');
-    const statusEntry = entries.filter({ hasText: 'Status changed to Done' });
-    const stepEntry = entries.filter({ hasText: 'Done · 5 min' });
+    const statusEntry = entries
+      .filter({ hasText: 'Status changed' })
+      .filter({ has: page.getByText('Task', { exact: true }) });
+    const stepEntry = entries
+      .filter({ hasText: 'Status changed' })
+      .filter({ has: page.getByText('Step', { exact: true }) });
     const addedEntry = entries.filter({ hasText: 'Added' });
     const taskEntries = entries.filter({ has: page.getByText('Task', { exact: true }) });
     const noMatch = page.getByText('Nothing matches the search and filters.');
@@ -56,8 +60,8 @@ test.describe('History search', () => {
     await expect(addedEntry.getByText('Task', { exact: true })).toBeVisible();
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
 
-    await search.fill('status changed to done');
-    await expect(entries).toHaveCount(1);
+    await search.fill('status changed');
+    await expect(entries).toHaveCount(2);
     await expect(statusEntry).toBeVisible();
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
 
@@ -86,8 +90,8 @@ test.describe('History search', () => {
     await expect(entries).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await search.fill('status changed to done');
-    await expect(entries).toHaveCount(1);
+    await search.fill('status changed');
+    await expect(entries).toHaveCount(2);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
 
     await search.fill('');

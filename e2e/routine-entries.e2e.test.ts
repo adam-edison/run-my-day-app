@@ -18,7 +18,7 @@ test.describe('routine entries', () => {
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
@@ -34,7 +34,9 @@ test.describe('routine entries', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await expect(entries.getByText('Shower', { exact: true })).toBeHidden();
-    await expect(page.getByText('1 task · 1 step · 5 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit routine' }).getByText('1 task · 1 step · 5 min')
+    ).toBeVisible();
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
     await page.reload();
 
@@ -47,7 +49,7 @@ test.describe('routine entries', () => {
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const parts = {
-      form: page.getByRole('form', { name: 'Add a task or routine' }),
+      form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -68,7 +70,9 @@ test.describe('routine entries', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await expect(entries.getByText('Shower', { exact: true })).toBeHidden();
-    await expect(page.getByText('1 task · 1 step · 5 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit routine' }).getByText('1 task · 1 step · 5 min')
+    ).toBeVisible();
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
     await page.reload();
 

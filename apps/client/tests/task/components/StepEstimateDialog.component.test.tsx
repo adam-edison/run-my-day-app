@@ -31,6 +31,7 @@ describe('step length dialog', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -61,6 +62,7 @@ describe('step length dialog', () => {
         title: 'Dishes',
         estimateSeconds: 90,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });
@@ -82,6 +84,7 @@ describe('step length dialog', () => {
           title: 'Dishes',
           estimateSeconds: 600,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -122,6 +125,7 @@ describe('step length dialog', () => {
           title: 'Write the report',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -164,6 +168,7 @@ describe('step length dialog', () => {
         title: 'Write the report',
         estimateSeconds: 86_400,
         loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });

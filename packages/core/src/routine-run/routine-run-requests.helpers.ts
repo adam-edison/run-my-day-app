@@ -1,12 +1,14 @@
-import { fromCallback } from 'xstate';
+import { assertEvent, fromCallback, fromPromise } from 'xstate';
 
 import type { TaskEditorRejection } from '../task-editor/task-editor.domain';
 import type {
   RoutineRunApis,
   RoutineRunEvent,
+  RoutineRunPieceInput,
   SaveNoteReason,
   StepSave,
 } from './routine-run.domain';
+import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
@@ -22,7 +24,38 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
       const answer = attemptStepSave(apis.taskApi, input, signal);
       void answer.then(sendBack);
     }),
+    recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
+      attemptRecord(() => apis.runLogApi.recordRunStart(input))
+    ),
+    recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
+      attemptRecord(() => apis.runLogApi.recordRunEnd(input))
+    ),
   };
+}
+
+export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) {
+  assertEvent(event, 'stepRefused');
+  const step = context.steps.find(runStep => runStep.stepId === event.stepId);
+  const reason = toSaveNoteReason(event.rejection);
+  return step === undefined
+    ? {}
+    : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
+}
+
+function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
+  if (rejection === 'notFound') {
+    return 'deleted';
+  }
+
+  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
+}
+
+async function attemptRecord(record: () => Promise<void>): Promise<void> {
+  try {
+    await record();
+  } catch {
+    return;
+  }
 }
 
 async function attemptRoutineLoad(
@@ -58,12 +91,4 @@ async function attemptStepSave(
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
   }
-}
-
-function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
-  if (rejection === 'notFound') {
-    return 'deleted';
-  }
-
-  return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
 }

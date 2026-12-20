@@ -72,6 +72,13 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   };
 }
 
+export function toRefreshedProgressContents({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, 'progressRefreshed');
+  const draft = toDraftWithSavedProgress(context, event.task);
+  const savedProgress = toTaskProgress(event.task);
+  return { draft, savedStatus: event.task.status, savedProgress };
+}
+
 export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
   const { status, ...changes } = toTaskChanges(context.draft);
   const isUnchosen = status === context.savedStatus || status === 'done';
@@ -90,6 +97,13 @@ export function toClearedContents() {
   return { ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
 
+export function toArchiveChangeEvent({ context }: TaskEditorPieceInput) {
+  return {
+    type: 'statusChanged' as const,
+    draft: { ...context.draft, status: 'archived' as const },
+  };
+}
+
 export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, [
     'titleChanged',
@@ -100,6 +114,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'stepsChanged',
     'pasted',
     'stepsDeleted',
+    'stepInserted',
   ]);
   const timing = toSaveTiming(event);
   return {
@@ -118,7 +133,6 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'markRefused',
     'completeRefused',
     'restoreRefused',
-    'deleteRefused',
   ]);
   const tooLongRoutineNames = event.type === 'saveRefused' ? event.tooLongRoutineNames : [];
   return { rejection: event.rejection, tooLongRoutineNames };

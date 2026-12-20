@@ -1,3 +1,4 @@
+import type { GoogleCalendarSetting } from '@run-my-day/core/calendar';
 import type { TypedEnvSchema } from 'varlock/env';
 
 import type { DatabaseConnection } from './database/database.domain';
@@ -18,9 +19,28 @@ export type AppSettings = Required<
     | 'AUTHENTICATION_SIGN_UPS_PER_HOUR'
     | 'LOG_FORMAT'
     | 'LOG_LEVEL'
+    | ImageStorageSettingName
   >
 > &
-  Pick<TypedEnvSchema, 'SENTRY_DSN' | 'WEB_DIRECTORY' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT'>;
+  Pick<
+    TypedEnvSchema,
+    | 'SENTRY_DSN'
+    | 'WEB_DIRECTORY'
+    | 'TAILSCALE_HOST'
+    | 'TAILSCALE_HTTPS_PORT'
+    | 'GOOGLE_CLIENT_ID'
+    | 'GOOGLE_CLIENT_SECRET'
+    | 'CALENDAR_TOKEN_ENCRYPTION_KEY'
+  >;
+
+type ImageStorageSettingName =
+  | 'IMAGE_STORAGE_ENDPOINT'
+  | 'IMAGE_STORAGE_REGION'
+  | 'IMAGE_STORAGE_BUCKET'
+  | 'IMAGE_STORAGE_ACCESS_KEY_ID'
+  | 'IMAGE_STORAGE_SECRET_ACCESS_KEY';
+
+export type ImageStorageSettings = Required<Pick<TypedEnvSchema, ImageStorageSettingName>>;
 
 export type OwnerSettings = Required<
   Pick<
@@ -37,6 +57,7 @@ export type MigrationSettings = OwnerSettings &
   Required<Pick<TypedEnvSchema, 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER'>>;
 
 export type RestoreSettings = OwnerSettings &
+  ImageStorageSettings &
   Required<Pick<TypedEnvSchema, 'LOG_LEVEL' | 'LOG_FORMAT' | 'BACKUP_DIRECTORY'>>;
 
 export type MaintenanceSettings = RestoreSettings &
@@ -73,6 +94,34 @@ interface AuthenticationConfig {
   signUpsPerHour: number;
 }
 
+export interface ImageStorageConfig {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+}
+
+export interface GoogleEndpoints {
+  authorization: string;
+  token: string;
+  revoke: string;
+  calendar: string;
+}
+
+export interface GoogleCalendarCredentials {
+  clientId: string;
+  clientSecret: string;
+  tokenEncryptionKey: Buffer;
+}
+
+export interface GoogleCalendarConfig {
+  credentials: GoogleCalendarCredentials | null;
+  missingSettings: GoogleCalendarSetting[];
+  redirectUri: string;
+  endpoints: GoogleEndpoints;
+}
+
 export interface AppConfig {
   version: string;
   port: number;
@@ -81,6 +130,8 @@ export interface AppConfig {
   rateLimit: RateLimitConfig;
   database: AppDatabaseConfig;
   authentication: AuthenticationConfig;
+  imageStorage: ImageStorageConfig;
+  googleCalendar: GoogleCalendarConfig;
   webDirectory?: string;
 }
 
@@ -88,6 +139,7 @@ export interface RestoreConfig {
   log: LogConfig;
   database: { owner: DatabaseConnection };
   backup: { directory: string };
+  imageStorage: ImageStorageConfig;
 }
 
 export interface DatabaseMaintenanceConfig extends RestoreConfig {

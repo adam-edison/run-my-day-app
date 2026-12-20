@@ -35,7 +35,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 
     const createdAt = new Date().toISOString();
     const task = {
-      id: randomUUID(),
+      id: operationId ?? randomUUID(),
       title,
       status,
       priority,
@@ -109,13 +109,6 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.repeat = repeat;
     task.lastCompletedAt = lastCompletedAt;
     return { ...task };
-  }
-
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    this.requireTask(id, userId);
-    const tasks = this.tasksByUser.get(userId) ?? [];
-    const remaining = tasks.filter(task => task.id !== id);
-    this.tasksByUser.set(userId, remaining);
   }
 
   private requireTask(id: string, userId: string): Task {

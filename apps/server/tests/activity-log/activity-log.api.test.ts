@@ -6,7 +6,7 @@ import { createTestApp } from '../_fixtures/test-app.container';
 import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('activity log API', () => {
-  it('lists the events after a task is added, renamed, and deleted', async () => {
+  it('lists the events after a task is added, renamed, and archived', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-12-10T10:00:00.000Z')
@@ -17,10 +17,20 @@ describe('activity log API', () => {
     const update = await client.post('/rpc/tasks/update').send({
       json: { id, title: 'Pay December rent', steps, due: null, repeat: null, editEventId: null },
     });
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
+    const archived = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Pay December rent',
+        status: 'archived',
+        steps,
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
+    });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
 
-    expect([create.status, update.status, deleted.status, list.status]).toEqual([
+    expect([create.status, update.status, archived.status, list.status]).toEqual([
       200, 200, 200, 200,
     ]);
     expect(list.body.json).toEqual([
@@ -40,6 +50,7 @@ describe('activity log API', () => {
                 title: 'Pay rent',
                 estimateSeconds: 300,
                 loopCount: 1,
+                waitForDone: false,
               },
             ],
           },
@@ -58,26 +69,8 @@ describe('activity log API', () => {
         occurredAt: '2026-12-10T10:00:00.000Z',
         itemType: 'task',
         itemId: id,
-        eventType: 'deleted',
-        changes: {
-          title: { old: 'Pay December rent', new: null },
-          steps: {
-            old: [
-              {
-                id: create.body.json.steps[0].id,
-                title: 'Pay rent',
-                estimateSeconds: 300,
-                loopCount: 1,
-              },
-            ],
-            new: null,
-          },
-          status: { old: 'ready', new: null },
-          priority: { old: 'none', new: null },
-          notes: { old: '', new: null },
-          due: { old: null, new: null },
-          repeat: { old: null, new: null },
-        },
+        eventType: 'statusChanged',
+        changes: { status: { old: 'ready', new: 'archived' } },
       },
     ]);
   });
@@ -95,7 +88,7 @@ describe('activity log API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -105,7 +98,7 @@ describe('activity log API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-19', time: '17:00' },
+        due: { date: '2026-12-19', time: '17:00', isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -120,7 +113,7 @@ describe('activity log API', () => {
         itemType: 'task',
         itemId: id,
         eventType: 'edited',
-        changes: { due: { old: null, new: { date: '2026-12-18', time: null } } },
+        changes: { due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } } },
       },
       {
         id: expect.any(String),
@@ -130,8 +123,8 @@ describe('activity log API', () => {
         eventType: 'edited',
         changes: {
           due: {
-            old: { date: '2026-12-18', time: null },
-            new: { date: '2026-12-19', time: '17:00' },
+            old: { date: '2026-12-18', time: null, isOptional: false },
+            new: { date: '2026-12-19', time: '17:00', isOptional: false },
           },
         },
       },

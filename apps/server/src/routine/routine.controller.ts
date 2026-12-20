@@ -3,6 +3,7 @@ import { ORPCError } from '@orpc/server';
 import { resolveApiResult } from '../api/api.domain';
 import type { RoutineControllerInput } from './routine.domain';
 import {
+  RoutineArchivedError,
   RoutineContainsItselfError,
   RoutineEntryMissingError,
   RoutineNotFoundError,
@@ -31,13 +32,31 @@ export class RoutineController {
         return resolveApiResult(result, toRoutineApiError);
       }),
       update: routines.update.handler(({ context, input }) => {
-        const result = context.scope.cradle.routineService.updateRoutine(input);
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.updateRoutine(input),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
         return resolveApiResult(result, toRoutineApiError);
       }),
-      delete: routines.delete.handler(async ({ context, input }) => {
-        const result = context.scope.cradle.routineService.deleteRoutine(input);
-        await resolveApiResult(result, toRoutineApiError);
-        return {};
+      archive: routines.archive.handler(({ context, input }) => {
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.setArchived(input, true),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
+        return resolveApiResult(result, toRoutineApiError);
+      }),
+      restore: routines.restore.handler(({ context, input }) => {
+        const { appliedChangeService, routineService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => routineService.setArchived(input, false),
+          readApplied: () => routineService.getRoutine({ id: input.id }),
+        });
+        return resolveApiResult(result, toRoutineApiError);
       }),
     };
   }
@@ -46,6 +65,10 @@ export class RoutineController {
 function toRoutineApiError(error: unknown): unknown {
   if (error instanceof RoutineNotFoundError) {
     return new ORPCError('NOT_FOUND');
+  }
+
+  if (error instanceof RoutineArchivedError) {
+    return new ORPCError('LOCKED', { status: 423, message: error.message });
   }
 
   if (error instanceof RoutineEntryMissingError) {

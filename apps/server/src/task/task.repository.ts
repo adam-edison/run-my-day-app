@@ -30,15 +30,13 @@ export class TaskRepository implements TaskRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTask({ steps, due, repeat, userId, ...fields }: NewTask): Promise<TaskCreation> {
-    const [row] = await this.transaction
-      .insert(task)
-      .values({ ...fields, ...toDueColumns(due), repeat, userId })
-      .onConflictDoNothing({ target: [task.userId, task.operationId] })
-      .returning(taskColumns);
+  async createTask(newTask: NewTask): Promise<TaskCreation> {
+    const { steps, userId, operationId } = newTask;
+    const rows = await this.insertTask(newTask, operationId);
+    const [row] = rows.length > 0 ? rows : await this.insertTask(newTask, undefined);
 
     if (row === undefined) {
-      const firstTask = await this.findOperationTask(fields.operationId, userId);
+      const firstTask = await this.findOperationTask(operationId, userId);
       return { task: firstTask, isNew: false };
     }
 
@@ -125,13 +123,12 @@ export class TaskRepository implements TaskRepositoryInterface {
     return this.toTask(row, savedSteps);
   }
 
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    const matchesTask = ownedTask(id, userId);
-    const [row] = await this.transaction.delete(task).where(matchesTask).returning({ id: task.id });
-
-    if (row === undefined) {
-      throw new TaskNotFoundError();
-    }
+  private insertTask({ steps: _steps, due, repeat, ...fields }: NewTask, id: string | undefined) {
+    return this.transaction
+      .insert(task)
+      .values({ ...fields, id, ...toDueColumns(due), repeat })
+      .onConflictDoNothing()
+      .returning(taskColumns);
   }
 
   private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
@@ -187,8 +184,8 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    const { id, title, estimateSeconds, loopCount, status, timeSpentSeconds } = row;
-    return { id, title, estimateSeconds, loopCount, status, timeSpentSeconds };
+    const { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds } = row;
+    return { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds };
   }
 
   private toTask(
@@ -196,14 +193,15 @@ export class TaskRepository implements TaskRepositoryInterface {
       createdAt,
       dueDate,
       dueTime,
+      isDueOptional,
       repeat,
       lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     steps: Step[]
   ): Task {
-    const dueClockTime = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
+    const time = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
     const savedRepeat = optionalRepeatSchema.parse(repeat);
     return {
       ...fields,

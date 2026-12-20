@@ -1,6 +1,8 @@
 import type {
   RoutineEntryRequest,
   RoutineIdRequest,
+  SavedRoutine,
+  SavedRoutineEntry,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -8,10 +10,9 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewRoutine,
+  ArchiveChange,
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
-  SavedRoutine,
-  SavedRoutineEntry,
 } from './routine.domain';
 import { RoutineEntryMissingError, RoutineNotFoundError } from './routine.error';
 import { routineEntry } from './routine-entry.schema';
@@ -21,6 +22,7 @@ const routineColumns = {
   id: routine.id,
   createdAt: routine.createdAt,
   name: routine.name,
+  isArchived: routine.isArchived,
 };
 
 const entryColumns = {
@@ -44,17 +46,20 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
     const [row] = await this.transaction
       .insert(routine)
-      .values({ name, userId })
+      .values({ id: operationId, name, userId })
+      .onConflictDoNothing({ target: routine.id })
       .returning(routineColumns);
 
-    if (row === undefined) {
-      throw new Error('PostgreSQL returned no routine after inserting it');
+    if (row !== undefined) {
+      return toSavedRoutine(row, []);
     }
 
-    return toSavedRoutine(row, []);
+    const routines = await this.findRoutines(userId);
+    const firstRoutine = routines.find(saved => saved.id === operationId);
+    return firstRoutine ?? this.insertRoutine(name, userId);
   }
 
   async findRoutines(userId: string): Promise<SavedRoutine[]> {
@@ -101,16 +106,37 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return toSavedRoutine(row, savedEntries);
   }
 
-  async deleteRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
+  async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    userId: string
+  ): Promise<ArchiveChange> {
     const matchesRoutine = ownedRoutine(id, userId);
-    const [row] = await this.transaction
-      .delete(routine)
+    const [before] = await this.transaction
+      .select({ isArchived: routine.isArchived })
+      .from(routine)
       .where(matchesRoutine)
-      .returning({ id: routine.id });
+      .for('update');
 
-    if (row === undefined) {
+    if (before === undefined) {
       throw new RoutineNotFoundError();
     }
+
+    await this.transaction.update(routine).set({ isArchived }).where(matchesRoutine);
+    return { isChanged: before.isArchived !== isArchived };
+  }
+
+  private async insertRoutine(name: string, userId: string): Promise<SavedRoutine> {
+    const [row] = await this.transaction
+      .insert(routine)
+      .values({ name, userId })
+      .returning(routineColumns);
+
+    if (row === undefined) {
+      throw new Error('PostgreSQL returned no routine after the insert');
+    }
+
+    return toSavedRoutine(row, []);
   }
 
   private async insertEntries(
@@ -181,8 +207,11 @@ function toSavedEntry({ id, taskId, innerRoutineId }: EntryRow): SavedRoutineEnt
   throw new Error('PostgreSQL returned a routine entry with neither a task nor a routine');
 }
 
-function toSavedRoutine({ id, createdAt, name }: RoutineRow, entries: SavedRoutineEntry[]) {
-  return { id, createdAt: createdAt.toISOString(), name, entries };
+function toSavedRoutine(
+  { id, createdAt, name, isArchived }: RoutineRow,
+  entries: SavedRoutineEntry[]
+) {
+  return { id, createdAt: createdAt.toISOString(), name, isArchived, entries };
 }
 
 function ownedRoutine(id: string, userId: string) {

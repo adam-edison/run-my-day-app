@@ -3,9 +3,9 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step loop saves', () => {
-  test('saves a loop count on the retry after a server error, and shows a loop count set in another tab after a reload', async ({
+  test('saves a loop count on the retry after a server error, and shows a loop count set on another device after a reload', async ({
     page,
-    context,
+    openOtherDevice,
   }) => {
     const account = {
       name: 'Ada',
@@ -37,13 +37,12 @@ test.describe('step loop saves', () => {
     await expect(loopButton).toHaveAccessibleName('Change the loop count of Plank, 8 loops');
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    const otherTab = await context.newPage();
-    await otherTab.setViewportSize({ width: 393, height: 659 });
-    await otherTab.goto(page.url());
-    await otherTab.getByRole('button', { name: /^Change the loop count of / }).click();
-    await otherTab.keyboard.type('4');
-    await otherTab.keyboard.press('Enter');
-    await expect(otherTab.getByText('All changes saved')).toBeVisible();
+    const otherDevice = await openOtherDevice();
+    await otherDevice.goto(page.url());
+    await otherDevice.getByRole('button', { name: /^Change the loop count of / }).click();
+    await otherDevice.keyboard.type('4');
+    await otherDevice.keyboard.press('Enter');
+    await expect(otherDevice.getByText('All changes saved')).toBeVisible();
     await page.bringToFront();
     await page.reload();
 

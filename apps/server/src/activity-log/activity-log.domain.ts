@@ -3,6 +3,7 @@ import type {
   EditEventAction,
   NewActivityEvent,
 } from '@run-my-day/core/activity-log';
+import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
@@ -19,8 +20,8 @@ export interface ActivityLogRepositoryInterface {
   deleteEvent(id: string, userId: string): Promise<void>;
 }
 
-export interface EditEventIdClientInterface {
-  toItemEventId(editEventId: string, itemId: string): string;
+export interface DerivedIdClientInterface {
+  toDerivedId(namespaceId: string, name: string): string;
 }
 
 export interface StepEditRecord {
@@ -68,11 +69,13 @@ export interface ItemEditLogServiceInterface {
 export interface ItemEditLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
-  editEventIdClient: EditEventIdClientInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogServiceInterface {
   findEvents(): Promise<ActivityEvent[]>;
+  recordRunStart(record: RunStartRecord): Promise<void>;
+  recordRunEnd(record: RunEndRecord): Promise<void>;
 }
 
 export interface ActivityLogRepositoryInput {
@@ -82,6 +85,7 @@ export interface ActivityLogRepositoryInput {
 export interface ActivityLogServiceInput {
   signedInUser: SignedInUser;
   activityLogRepository: ActivityLogRepositoryInterface;
+  derivedIdClient: DerivedIdClientInterface;
 }
 
 export interface ActivityLogControllerInput {

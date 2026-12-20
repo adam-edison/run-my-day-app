@@ -1,7 +1,6 @@
 export type {
   CompletionPhase,
   CompleteTaskResult,
-  DeleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -37,8 +36,10 @@ export {
 } from './duration-entry.helpers';
 export {
   addStepDraft,
+  insertStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   toSelectedStepDrafts,
   deleteStepDrafts,
   pasteStepDrafts,

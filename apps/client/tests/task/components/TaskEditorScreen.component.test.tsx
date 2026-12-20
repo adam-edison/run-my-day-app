@@ -33,6 +33,7 @@ describe('task editor screen', () => {
           title: 'Transfer money',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -66,6 +67,7 @@ describe('task editor screen', () => {
             title: 'Transfer money',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
           },
         ],
         due: null,
@@ -98,6 +100,7 @@ describe('task editor screen', () => {
           title: 'Transfer money',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -135,6 +138,7 @@ describe('task editor screen', () => {
           title: 'Transfer money',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -150,7 +154,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server rejected this title. Edit it to save again.'
+      'This title cannot be saved. Edit it to save again.'
     );
     expect(screen.getByText('Not saved.')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
@@ -173,6 +177,7 @@ describe('task editor screen', () => {
           title: 'Transfer money',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

@@ -1,3 +1,4 @@
+import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { ReactNode } from 'react';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { TaskViewCondition, TaskViewGroup, TaskViewSort } from '@run-my-day/core/task-view';
@@ -15,6 +16,7 @@ export const allTasksName = 'All tasks';
 
 export interface TaskViewApiClientInput {
   serverConnection: ServerConnectionInterface;
+  routineApi: Pick<RoutineApiInterface, 'listRoutines'>;
 }
 
 export interface TaskViewListProps {

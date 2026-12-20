@@ -24,7 +24,7 @@ describe('the due date dialog at phone width', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
-        due: { date: '2026-12-19', time: '17:00' },
+        due: { date: '2026-12-19', time: '17:00', isOptional: false },
         repeat: null,
         title: 'Submit form',
         steps: [
@@ -33,6 +33,7 @@ describe('the due date dialog at phone width', () => {
             title: 'Submit form',
             estimateSeconds: 300,
             loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
@@ -61,7 +62,7 @@ describe('the due date dialog at phone width', () => {
       expect(screen.queryByLabelText('Choose the due date')).toBeNull();
       expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-24 17:00');
       expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-        { date: '2026-12-24', time: '17:00' },
+        { date: '2026-12-24', time: '17:00', isOptional: false },
       ]);
     });
   });
@@ -83,6 +84,7 @@ describe('the due date dialog at phone width', () => {
           title: 'Submit form',
           estimateSeconds: 300,
           loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

@@ -76,14 +76,14 @@ describe('choosing what a task edit does to the activity log', () => {
       itemType: 'task' as const,
       itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       eventType: 'edited' as const,
-      changes: { due: { old: null, new: { time: null, date: '2026-12-18' } } },
+      changes: { due: { old: null, new: { time: null, date: '2026-12-18', isOptional: false } } },
     };
     const edit = {
       occurredAt: '2026-12-10T10:03:00.000Z',
       itemType: 'task' as const,
       itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       eventType: 'edited' as const,
-      changes: { due: { old: { date: '2026-12-18', time: null }, new: null } },
+      changes: { due: { old: { date: '2026-12-18', time: null, isOptional: false }, new: null } },
     };
 
     expect(toEditEventAction([openEvent], [edit])).toEqual({
@@ -112,7 +112,7 @@ describe('choosing what a task edit does to the activity log', () => {
       eventType: 'edited' as const,
       changes: {
         title: { old: 'Pay the rent', new: 'Pay December rent' },
-        due: { old: null, new: { date: '2026-12-18', time: null } },
+        due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } },
       },
     };
     const openEvents = toOpenEditEvents({
@@ -128,7 +128,7 @@ describe('choosing what a task edit does to the activity log', () => {
         occurredAt: '2026-12-10T10:03:00.000Z',
         changes: {
           title: { old: 'Pay rent', new: 'Pay December rent' },
-          due: { old: null, new: { date: '2026-12-18', time: null } },
+          due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } },
         },
       },
     });

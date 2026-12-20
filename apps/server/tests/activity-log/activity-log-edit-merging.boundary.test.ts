@@ -15,12 +15,12 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     const create = await client.post('/api/tasks').send({ title: 'Submit form' });
     const path = '/api/tasks/' + create.body.id;
     const steps = toStepRequests(create.body.steps);
-    const longer = [{ ...steps[0], estimateSeconds: 600, loopCount: 1 }];
+    const longer = [{ ...steps[0], estimateSeconds: 600, loopCount: 1, waitForDone: false }];
 
     const first = await client.patch(path).send({
       title: 'Submit form',
       steps: longer,
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
       editEventId: null,
     });
@@ -53,6 +53,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       title: 'Attach the receipt',
       estimateSeconds: 300,
       loopCount: 1,
+      waitForDone: false,
     };
     const save = {
       title: 'Submit form',
@@ -81,6 +82,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
         title: { old: null, new: 'Attach the receipt' },
         estimateSeconds: { old: null, new: 300 },
         loopCount: { old: null, new: 1 },
+        waitForDone: { old: null, new: false },
       },
     });
   });
