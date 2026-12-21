@@ -3,7 +3,7 @@ import { globSync } from 'node:fs';
 
 import { screenshotAddresses, screenshotSection, withSection } from './body-section.mts';
 
-const PICTURES = 'test-results/*/pr-screenshots/*.png';
+const SCREENSHOTS = 'test-results/*/pr-screenshots/*.png';
 
 const [pullRequest = ''] = process.argv.slice(2);
 if (!/^\d+$/.test(pullRequest)) {
@@ -12,9 +12,9 @@ if (!/^\d+$/.test(pullRequest)) {
   );
 }
 
-const paths = globSync(PICTURES).sort();
+const paths = globSync(SCREENSHOTS).sort();
 if (!paths.length) {
-  throw new Error(`No pictures match ${PICTURES}. Run the branch's end-to-end tests first.`);
+  throw new Error(`No screenshots match ${SCREENSHOTS}. Run the branch's end-to-end tests first.`);
 }
 
 const newBody = withSection(readBody(), screenshotSection(paths));
@@ -24,7 +24,9 @@ gh(['pr', 'edit', pullRequest, '--body-file', '-', ...attachments], newBody);
 const addresses = screenshotAddresses(readBody());
 addresses.forEach(address => console.log(`SCREENSHOT ${address}`));
 if (addresses.length !== paths.length) {
-  throw new Error(`The description shows ${addresses.length} of ${paths.length} pictures.`);
+  throw new Error(
+    `The description shows ${addresses.length} of ${paths.length} screenshots. Run this command again.`
+  );
 }
 console.log(`SCREENSHOTS PUBLISHED ${pullRequest}`);
 

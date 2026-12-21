@@ -20,7 +20,7 @@ Follow the `ask` skill whenever a question about the ticket comes up, in every p
 
 ## Keep working files in the repository folder
 
-Every working file, such as the flow audit, a screenshot, or a draft of a pull request, goes in `working-files/` at the root of the branch's worktree. Create the folder with `mkdir -p working-files` when it is missing. Git ignores it. Never use the system's temporary folder, because a restart empties it.
+Every working file, such as the flow audit, its screenshots, or a draft of a pull request, goes in `working-files/` at the root of the branch's worktree. Create the folder with `mkdir -p working-files` when it is missing. Git ignores it. Never use the system's temporary folder, because a restart empties it.
 
 ## Keep one working comment on the ticket
 

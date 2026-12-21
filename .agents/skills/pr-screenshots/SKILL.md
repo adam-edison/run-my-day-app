@@ -9,11 +9,11 @@ The developer sees each screen a hand test checks in the pull request descriptio
 
 ## 1. Take the screenshots
 
-- Check that the branch's own end-to-end tests call `savePullRequestScreenshot` from `e2e/_fixtures/screenshots.ts` once at each screen the hand test checks, as `e2e/pause-and-stop-run.e2e.test.ts` does. Add each missing call to the test and commit it. Never write a separate test for the screenshots.
+- Check that the branch's own end-to-end tests call `savePullRequestScreenshot` from `e2e/_fixtures/screenshots.ts` once at each screen the hand test checks, as `e2e/pause-and-stop-run.e2e.test.ts` does. Add each missing call to the test, then commit and push it. Never write a separate test for the screenshots.
 - Make each call after the checks that show the screen is ready, at a viewport of 393 by 659 pixels.
-- Name each screenshot for its order and what it shows, such as `01-run-screen-with-previous-and-next-step`, because the name becomes its caption. The order number is dropped from the caption.
+- Name each screenshot for its order and what it shows, such as `01-run-screen-with-previous-and-next-step`, because the name becomes its caption. The order number is dropped from the caption. The numbers count within one test, because the pull request groups the screenshots by test.
 - Run all of those test files in one command, such as `npm run test:e2e -- e2e/pause-and-stop-run.e2e.test.ts e2e/stop-run-flows.e2e.test.ts`. Each run empties `test-results/`, so a second command removes the screenshots of the first. Use only the project's Playwright setup, never the Mac's own Chrome or a `channel` option.
-- Open every file that matches `test-results/*/pr-screenshots/*.png`, and check that it shows what its name says.
+- Open every file that matches `test-results/*/pr-screenshots/*.png`, and check that it shows what its name says. Delete each file that shows a screen the hand test does not check, because every remaining file is published.
 
 ## 2. Publish them
 
