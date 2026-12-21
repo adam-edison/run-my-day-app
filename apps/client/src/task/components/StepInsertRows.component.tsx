@@ -2,15 +2,18 @@ import { type StepListGapRow, toStepInsertRows } from '@run-my-day/core/task-edi
 import { StyleSheet, View } from 'react-native';
 
 import { InsertLine } from '../../form/components/InsertLine.component';
-import { spacing } from '../../theme/theme.domain';
+import { INSERT_LINE_HEIGHT } from '../../form/row-controls.domain';
 import {
   GROUP_BORDER_WIDTH,
+  GROUP_RIGHT_INSET,
+  GROUP_ROW_GAP,
+  GROUP_RULE_GAP,
+  GROUP_RULE_INSET,
+  ROW_GAP,
   type StepRowsContext,
   type StepRowsProps,
 } from '../step-list-row.domain';
 import { StepListRowView } from './StepListRowView.component';
-
-const LINE_HEIGHT = 44;
 
 export function StepInsertRows({ list }: StepRowsProps) {
   const { groups, steps, openGroupKeys } = list;
@@ -44,10 +47,10 @@ function GapLine({ row, list }: { row: StepListGapRow; list: StepRowsContext }) 
 const styles = StyleSheet.create({
   gap: { height: 0, zIndex: 1 },
   line: { position: 'absolute' },
-  outerLine: { top: -(spacing.sm + LINE_HEIGHT) / 2, left: 0, right: 0 },
+  outerLine: { top: -(ROW_GAP + INSERT_LINE_HEIGHT) / 2, left: 0, right: 0 },
   groupLine: {
-    top: -(spacing.xs + LINE_HEIGHT) / 2,
-    left: GROUP_BORDER_WIDTH * 2 + spacing.md + spacing.sm,
-    right: GROUP_BORDER_WIDTH + spacing.xs,
+    top: -(GROUP_ROW_GAP + INSERT_LINE_HEIGHT) / 2,
+    left: GROUP_BORDER_WIDTH * 2 + GROUP_RULE_INSET + GROUP_RULE_GAP,
+    right: GROUP_BORDER_WIDTH + GROUP_RIGHT_INSET,
   },
 });

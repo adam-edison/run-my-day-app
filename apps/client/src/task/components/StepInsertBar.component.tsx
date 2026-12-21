@@ -25,5 +25,5 @@ export function StepInsertBar({ onCancel }: StepInsertBarProps) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center' },
   status: { flex: 1, paddingHorizontal: spacing.md },
-  cancel: { flexDirection: 'row', width: 72 },
+  cancel: { flexDirection: 'row', width: spacing.xxxl * 2 },
 });

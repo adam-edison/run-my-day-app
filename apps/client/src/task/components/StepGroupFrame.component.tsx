@@ -2,7 +2,15 @@ import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import { GROUP_BORDER_WIDTH, type StepGroupFrameProps } from '../step-list-row.domain';
+import {
+  GROUP_BORDER_WIDTH,
+  GROUP_END_ROOM,
+  GROUP_RIGHT_INSET,
+  GROUP_ROW_GAP,
+  GROUP_RULE_GAP,
+  GROUP_RULE_INSET,
+  type StepGroupFrameProps,
+} from '../step-list-row.domain';
 
 export function StepGroupFrame({ part, isSelected, children }: StepGroupFrameProps) {
   const styles = useStyles();
@@ -15,6 +23,7 @@ export function StepGroupFrame({ part, isSelected, children }: StepGroupFramePro
         styles.frame,
         hasTop && styles.top,
         hasBottom && styles.bottom,
+        part === 'bottom' && styles.room,
         isSelected && styles.selected,
       ]}
     >
@@ -43,17 +52,23 @@ const useStyles = themedStyles(colors => ({
     borderTopRightRadius: radius.row,
   },
   bottom: {
-    minHeight: spacing.xxxl + spacing.sm,
+    minHeight: spacing.sm,
     borderBottomWidth: GROUP_BORDER_WIDTH,
     borderBottomLeftRadius: radius.row,
     borderBottomRightRadius: radius.row,
   },
+  room: { minHeight: GROUP_END_ROOM },
   selected: {
     borderStyle: 'solid',
     borderColor: colors.primary,
     backgroundColor: colors.accent,
   },
-  inside: { flexDirection: 'row', gap: spacing.sm, paddingLeft: spacing.md },
+  inside: { flexDirection: 'row', gap: GROUP_RULE_GAP, paddingLeft: GROUP_RULE_INSET },
   rule: { width: GROUP_BORDER_WIDTH, backgroundColor: colors.border },
-  content: { flex: 1, minWidth: 0, paddingRight: spacing.xs, paddingBottom: spacing.xs },
+  content: {
+    flex: 1,
+    minWidth: 0,
+    paddingRight: GROUP_RIGHT_INSET,
+    paddingBottom: GROUP_ROW_GAP,
+  },
 }));
