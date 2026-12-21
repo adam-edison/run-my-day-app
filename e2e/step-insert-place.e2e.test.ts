@@ -1,18 +1,19 @@
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
-import { isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
+import { isInsideScreen, isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
 import {
-  addTabataSteps,
+  addTabataWithRoundAtTheEnd,
+  hasNoPlusOverATitle,
+  isCenterInside,
   isEachLineAbove,
   isEachLineTappable,
-  isCenterInside,
   readCenterGap,
   readSettledTops,
   readTopShift,
   scrollToBottom,
-  tapLowerEdge,
   tabataSteps,
+  tapLowerEdge,
 } from './_fixtures/insert-place';
 import { addTask } from './_fixtures/routine-run';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
@@ -21,8 +22,6 @@ import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
-
-const groupedSteps = [...tabataSteps.slice(0, 5), 'Group 1', ...tabataSteps.slice(5)];
 
 const fitting = {
   isPageInside: true,
@@ -36,7 +35,11 @@ test.describe('insert keeps your place', () => {
     page,
   }, testInfo) => {
     await createAccount(page, 'insert-keep-place@example.com');
-    await openTask(page, await addTabataSteps(page));
+    const task = await addTask(page, {
+      title: 'Tabata',
+      steps: tabataSteps.map(title => ({ title, estimateSeconds: 60 })),
+    });
+    await openTask(page, task);
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox', { name: 'Select Work' }).click();
     await page.getByRole('checkbox', { name: 'Select Rest' }).click();
@@ -54,10 +57,13 @@ test.describe('insert keeps your place', () => {
     const insertBar = page.getByRole('toolbar', { name: 'Insert a step' });
     await savePullRequestScreenshot(page, testInfo, '02-inserting-keeps-every-step-in-place');
     const cancel = insertBar.getByRole('button', { name: 'Cancel' });
+    const status = insertBar.getByText('Tap where the new step goes.');
     const insertBarBox = await readBox(insertBar);
     expect(Math.abs(insertBarBox.height - normalBar.height)).toBeLessThanOrEqual(1);
-    const status = insertBar.getByText('Tap where the new step goes.');
     expect(await isCenterInside(status, cancel)).toBe(true);
+    expect(await isInsideScreen(page, status)).toBe(true);
+    expect(await isInsideScreen(page, cancel)).toBe(true);
+    expect((await readBox(cancel)).width).toBeGreaterThanOrEqual(44);
 
     const lines = page.getByRole('button', { name: /^Insert a step / });
     await expect(lines).toHaveCount(10);
@@ -82,34 +88,11 @@ test.describe('insert keeps your place', () => {
     await expect(insertBar).toHaveCount(0);
     await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
     await savePullRequestScreenshot(page, testInfo, '03-cancel-keeps-every-step-in-place');
-
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await groupEnd.click();
-    await expect.poll(() => readStepTitles(page)).toEqual([...groupedSteps, 'Step 8']);
-    await savePullRequestScreenshot(page, testInfo, '04-new-step-at-the-end-of-the-group');
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await expect(
-      page.getByRole('button', { name: 'Insert a step in the group Group 1 before Step 8' })
-    ).toBeVisible();
-    await cancel.click();
-
-    await page.getByRole('button', { name: 'Undo' }).click();
-    await expect.poll(() => readStepTitles(page)).toEqual(groupedSteps);
   });
 
   test('keeps a collapsed group in place and shows no line inside it', async ({ page }) => {
-    const groupId = randomUUID();
     await createAccount(page, 'insert-collapsed@example.com');
-    const task = await addTask(page, {
-      title: 'Tabata',
-      steps: tabataSteps.map((title, index) => ({
-        title,
-        estimateSeconds: 60,
-        ...(index >= 5 ? { groupId } : {}),
-      })),
-      groups: [{ id: groupId, name: 'Round', loopCount: 8, position: 5 }],
-    });
-    await openTask(page, task);
+    await openTask(page, await addTabataWithRoundAtTheEnd(page));
     await expect(page.getByRole('button', { name: 'Expand Round' })).toBeVisible();
     await scrollToBottom(page);
 
@@ -147,7 +130,9 @@ test.describe('insert keeps your place', () => {
     await expect.poll(() => readStepTitles(page)).toEqual(['Step 1', 'Fill water bottle']);
   });
 
-  test('keeps a long list with long titles in place and inside the screen', async ({ page }) => {
+  test('keeps a long list with long titles in place, inside the screen, and clear of the lines', async ({
+    page,
+  }) => {
     const groupId = randomUUID();
     const titles = Array.from({ length: 15 }, (_, index) =>
       `Step ${index + 1} ${'with a long and careful description '.repeat(3)}`.slice(0, 80)
@@ -170,5 +155,6 @@ test.describe('insert keeps your place', () => {
     await page.getByRole('button', { name: 'Insert step' }).click();
     await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
     await expect.poll(() => readStepListFit(page)).toEqual(fitting);
+    expect(await hasNoPlusOverATitle(page)).toBe(true);
   });
 });

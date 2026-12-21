@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { readBox } from './boxes';
+import { hasNoOverlaps, readBox } from './boxes';
 import { addTask } from './routine-run';
 import type { CreatedTask } from './routine-run.domain';
 
@@ -14,10 +16,16 @@ export const tabataSteps = [
   'Rest',
 ];
 
-export function addTabataSteps(page: Page): Promise<CreatedTask> {
+export function addTabataWithRoundAtTheEnd(page: Page): Promise<CreatedTask> {
+  const groupId = randomUUID();
   return addTask(page, {
     title: 'Tabata',
-    steps: tabataSteps.map(title => ({ title, estimateSeconds: 60 })),
+    steps: tabataSteps.map((title, index) => ({
+      title,
+      estimateSeconds: 60,
+      ...(index >= 5 ? { groupId } : {}),
+    })),
+    groups: [{ id: groupId, name: 'Round', loopCount: 8, position: 5 }],
   });
 }
 
@@ -48,6 +56,11 @@ export async function readTopShift(page: Page, before: number[]): Promise<number
   return Math.max(...after.map((top, index) => Math.abs(top - (before[index] ?? Number.NaN))));
 }
 
+export async function readRemainingTopShift(page: Page, before: number[]): Promise<number> {
+  const after = await readStepRowTops(page);
+  return Math.max(...after.map((top, index) => Math.abs(top - (before[index] ?? Number.NaN))));
+}
+
 export async function readCenterGap(upper: Locator, lower: Locator): Promise<number> {
   const upperBox = await readBox(upper);
   const lowerBox = await readBox(lower);
@@ -62,14 +75,31 @@ export async function isCenterInside(inner: Locator, outer: Locator): Promise<bo
 }
 
 export async function isEachLineTappable(lines: Locator): Promise<boolean> {
-  const boxes = await Promise.all((await lines.all()).map(line => readBox(line)));
-  return boxes.every(box => box.height >= 44 && box.width > 250);
+  const sizes = await Promise.all(
+    (await lines.all()).map(async line => ({
+      box: await readBox(line),
+      isInGroup: /the group .* before |at the end of the group /.test(
+        (await line.getAttribute('aria-label')) ?? ''
+      ),
+    }))
+  );
+  return sizes.every(
+    ({ box, isInGroup }) => box.height >= 44 && box.width > (isInGroup ? 250 : 300)
+  );
 }
 
 export async function isEachLineAbove(lines: Locator, bar: Locator): Promise<boolean> {
   const barBox = await readBox(bar);
   const boxes = await Promise.all((await lines.all()).map(line => readBox(line)));
   return boxes.every(box => box.y >= 0 && box.y + box.height <= barBox.y);
+}
+
+export async function hasNoPlusOverATitle(page: Page): Promise<boolean> {
+  const list = page.getByRole('list', { name: 'Steps' });
+  const pluses = list.getByRole('button', { name: /^Insert a step / }).locator('svg');
+  const parts = await pluses.or(list.getByRole('textbox')).all();
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  return hasNoOverlaps(boxes.filter(box => box !== null));
 }
 
 export async function tapLowerEdge(page: Page, line: Locator): Promise<void> {
