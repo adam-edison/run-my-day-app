@@ -6,7 +6,7 @@ import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTimeSpentEntry } from '../hooks/use-time-spent-entry.hook';
-import type { StepTimeSpentDialogProps } from '../step.domain';
+import type { StepTimeSpentDialogProps } from '../step-dialog.domain';
 import { DigitKeypad } from './DigitKeypad.component';
 
 export function StepTimeSpentDialog({

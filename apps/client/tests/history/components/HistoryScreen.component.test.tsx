@@ -62,7 +62,7 @@ describe('History screen', () => {
     const earlier = screen.getByLabelText('Wed 16 Dec');
     const todayTimes = within(today).getAllByText(/^\d+:\d\d$/);
 
-    expect(todayTimes.map(time => time.props.children)).toEqual(['9:30', '9:00']);
+    expect(todayTimes.map(time => time.props.children)).toEqual(['09:30', '09:00']);
     expect(within(today).getAllByText('Pay December rent')).toHaveLength(2);
     expect(within(today).getByText('Deleted')).toBeOnTheScreen();
     expect(within(today).getByText('Edited')).toBeOnTheScreen();
@@ -112,11 +112,11 @@ describe('History screen', () => {
 
     expect(texts).toEqual([
       'Today · Fri 18 Dec',
-      '9:30',
+      '09:30',
       'Cleaning routine',
       'Restored',
       'Routine',
-      '9:00',
+      '09:00',
       'Cleaning routine',
       'Archived',
       'Routine',

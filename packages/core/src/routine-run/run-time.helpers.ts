@@ -8,11 +8,15 @@ const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 
 export function toCurrentEndsAt(
-  context: Pick<RoutineRunContext, 'steps' | 'currentIndex' | 'currentStartedAt'>
+  context: Pick<
+    RoutineRunContext,
+    'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedMilliseconds'
+  >
 ): number {
   const step = context.steps[context.currentIndex];
   const estimateSeconds = step?.estimateSeconds ?? 0;
-  return context.currentStartedAt + estimateSeconds * MILLISECONDS_PER_SECOND;
+  const startedAt = context.currentStartedAt + context.pausedMilliseconds;
+  return startedAt + estimateSeconds * MILLISECONDS_PER_SECOND;
 }
 
 export function toRunEndText(

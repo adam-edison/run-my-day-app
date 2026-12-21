@@ -22,7 +22,7 @@ describe('due time clearing in the task editor', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-19', time: '17:00' },
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
       groups: [],
@@ -52,7 +52,7 @@ describe('due time clearing in the task editor', () => {
 
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: null },
+      { date: '2026-12-19', time: null, isOptional: false },
     ]);
   });
 });

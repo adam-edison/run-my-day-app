@@ -24,12 +24,16 @@ test.describe('which entries a run plays, and changes during a run', () => {
     const today = toIsoDate(dayFromToday(0));
     await createAccount(page, 'run-routine-plays@example.com');
     const vitamins = await addTask(page, { title: 'Vitamins', status: 'inbox' });
-    const stretch = await addTask(page, { title: 'Stretch', due: { date: inTwoDays, time: null } });
+    const stretch = await addTask(page, {
+      title: 'Stretch',
+      due: { date: inTwoDays, time: null, isOptional: false },
+    });
     const waterPlants = await addTask(page, {
       title: 'Water plants',
-      due: { date: yesterday, time: null },
+      due: { date: yesterday, time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 7, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -125,8 +129,8 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeEnabled();
     await expect(page.getByRole('checkbox', { name: 'Mark Counters done' })).toBeEnabled();
+    await expect.poll(async () => (await readTask(page, cleanKitchen)).status).toBe('ready');
     const movedBack = await readTask(page, cleanKitchen);
-    expect(movedBack.status).toBe('ready');
     expect(movedBack.steps.map(step => step.timeSpentSeconds)).toEqual([null, null]);
   });
 

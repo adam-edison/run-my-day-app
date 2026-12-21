@@ -1,6 +1,6 @@
 import { asValue } from 'awilix';
 import type { Express } from 'express';
-import request from 'supertest';
+import request, { type Response } from 'supertest';
 import type TestAgent from 'supertest/lib/agent';
 import { onTestFinished } from 'vitest';
 
@@ -74,4 +74,12 @@ export async function connectCalendar(agent: TestAgent): Promise<string> {
   const authorizationUrl = await startConnection(agent);
   const callbackPath = await answerConsent(authorizationUrl);
   return finishConnection(agent, callbackPath);
+}
+
+export async function startEventsRead(agent: TestAgent): Promise<Response> {
+  return agent.post('/api/calendar/events/reads').send({});
+}
+
+export function toEventIds(response: Response | undefined): string[] {
+  return response?.body.events.map((event: { googleEventId: string }) => event.googleEventId);
 }

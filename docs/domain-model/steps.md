@@ -308,6 +308,16 @@ Clean kitchen
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
 ```
 
+An Interrupted step can be changed like a Ready step, and it keeps its elapsed time. When its new estimate is at or under its elapsed time, it has no time left when it resumes. It then ends at once, or goes into overtime with wait for done on.
+
+```text
+Clean kitchen, whose block ended during Counters
+  Counters, estimate 5 min, Interrupted with 1 min elapsed
+  you change its estimate to 30 s   -> saved, Counters keeps 1 min elapsed
+  next run, wait for done off       -> Counters ends at once, and Floor starts
+  next run, wait for done on        -> Counters starts in overtime at +0:30
+```
+
 A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
 
 ```text
@@ -539,7 +549,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 ## Interruptions
 
-Each step has an elapsed time. A block end, an appointment, the start of another run, your own stop, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
+Each step has an elapsed time. A block end, an appointment, the start of another run, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
@@ -547,6 +557,17 @@ Write report, step "Draft" (estimate 30 min)
 Mon  Work block ends at 12 min   -> Draft stops, 12 min elapsed, 18 min left
 Tue  Work block starts           -> Draft resumes at 12 min
      done at 31 min total        -> real time for learning: 31 min
+```
+
+Pausing keeps your place, and stopping does not. When you stop a run yourself, the step you were on goes back to the Ready status with no elapsed time, so it starts over with its full estimate. Steps that were already done stay done. The next run of the routine then plays its entries by the rules in routines.md.
+
+```text
+Morning routine: Shower, Pack gym bag, Vitamins, each 5 min, repeating daily
+07:05  Shower done -> next due tomorrow
+07:08  you pause during Pack gym bag, 3 min elapsed
+07:10  you resume -> Pack gym bag continues with 2 min left
+07:11  you stop   -> Pack gym bag is Ready again, with no elapsed time
+07:20  you start Morning routine -> Pack gym bag, 5 min, then Vitamins
 ```
 
 ## Groups

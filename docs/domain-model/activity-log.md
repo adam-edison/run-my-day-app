@@ -2,7 +2,7 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done or Skipped, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
@@ -18,6 +18,25 @@ Edits to one item in one editing session are recorded as one edit event. The ses
 10:03  you rename it "Pay December rent" and set it due Dec 18
 10:04  you leave the task
     -> one edit event at 10:03: title "Pay rent" -> "Pay December rent", due none -> Dec 18
+```
+
+A step that stops partway and resumes later has one step run for each stretch, in time order. Each step run holds only the real time of its own stretch. The step's real time is the sum of its stretches.
+
+```text
+Stretch, estimate 60 s
+07:00  its block ends at 15 s          -> step run: 15 s, Interrupted
+08:00  resumes; block ends at 30 s     -> step run: 15 s, Interrupted
+09:00  resumes, and its time runs out  -> step run: 30 s, Done
+       Stretch's real time: 60 s
+```
+
+When you stop a run yourself, the step you were on also gets a step run that ended Interrupted. The step starts over at its next run, so that time does not count toward its later real time.
+
+```text
+Stretch, estimate 60 s
+07:00  you stop the run at 15 s           -> step run: 15 s, Interrupted
+08:00  starts over, and its time runs out -> step run: 60 s, Done
+       Stretch's real time: 60 s
 ```
 
 A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, or the wait for done setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.

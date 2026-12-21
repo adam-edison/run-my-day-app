@@ -59,7 +59,7 @@ describe('undo steps across fields in the task editor machine', () => {
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({

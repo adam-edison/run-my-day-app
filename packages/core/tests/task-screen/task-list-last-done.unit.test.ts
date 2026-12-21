@@ -4,6 +4,7 @@ import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
 
 const weekly = {
   type: 'dueDates' as const,
+  ifMissed: 'oweAll' as const,
   rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
   ends: { type: 'never' as const },
 };
@@ -33,7 +34,7 @@ describe('the last done text in task list items', () => {
         priority: 'none' as const,
         notes: '',
         groups: [],
-        due: { date: '2026-12-23', time: null },
+        due: { date: '2026-12-23', time: null, isOptional: false },
         repeat: weekly,
         steps,
       },
@@ -46,7 +47,7 @@ describe('the last done text in task list items', () => {
         priority: 'none' as const,
         notes: '',
         groups: [],
-        due: { date: '2025-11-12', time: null },
+        due: { date: '2025-11-12', time: null, isOptional: false },
         repeat: weekly,
         steps,
       },
@@ -59,7 +60,7 @@ describe('the last done text in task list items', () => {
         priority: 'none' as const,
         notes: '',
         groups: [],
-        due: { date: '2026-12-23', time: null },
+        due: { date: '2026-12-23', time: null, isOptional: false },
         repeat: weekly,
         steps,
       },

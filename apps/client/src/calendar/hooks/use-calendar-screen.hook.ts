@@ -2,12 +2,14 @@ import { CALENDAR_RESULT_PARAMETER, calendarConnectionResults } from '@run-my-da
 import {
   type CalendarScreenState,
   createCalendarScreenMachine,
+  toStatusWithLastRead,
 } from '@run-my-day/core/calendar-screen';
 import { useMachine } from '@xstate/react';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { CalendarReadContext } from '../calendar.context';
 import type { ParamsNavigation } from '../calendar.domain';
 
 export function useCalendarScreen() {
@@ -21,7 +23,21 @@ export function useCalendarScreen() {
     return createCalendarScreenMachine(calendarApi, authorizationPage, result);
   });
   const [snapshot, send] = useMachine(machine);
-  const state: CalendarScreenState = { phase: snapshot.value, ...snapshot.context };
+  const { status, lastReadAt, message } = snapshot.context;
+  const state: CalendarScreenState = {
+    phase: snapshot.value,
+    status: status === null ? null : toStatusWithLastRead(status, lastReadAt),
+    message,
+  };
+
+  const calendarRead = useContext(CalendarReadContext);
+  const [readBeforeOpening] = useState(calendarRead);
+
+  useEffect(() => {
+    if (calendarRead !== null && calendarRead !== readBeforeOpening) {
+      send({ type: 'eventsRead', lastReadAt: calendarRead.lastReadAt });
+    }
+  }, [calendarRead, readBeforeOpening, send]);
 
   useEffect(() => {
     if (resultParameter !== undefined) {

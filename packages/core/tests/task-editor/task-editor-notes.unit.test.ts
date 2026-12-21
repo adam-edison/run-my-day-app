@@ -49,7 +49,7 @@ describe('notes in the task editor machine', () => {
         status: 'ready' as const,
       },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
@@ -143,7 +143,7 @@ describe('notes in the task editor machine', () => {
             status: 'ready' as const,
           },
         ],
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

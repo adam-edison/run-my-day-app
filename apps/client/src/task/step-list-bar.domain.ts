@@ -1,6 +1,6 @@
 import type { StepDraft } from '@run-my-day/core/task-editor';
 
-import type { StepListProps } from './task.domain';
+import type { StepListProps } from './step.domain';
 
 export interface StepListBarProps {
   isSelecting: boolean;

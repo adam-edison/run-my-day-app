@@ -4,7 +4,7 @@ import type { TextInputInstance } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Dialog } from '../../layout/components/Dialog.component';
-import type { DigitEntryDialogProps } from '../step.domain';
+import type { DigitEntryDialogProps } from '../step-dialog.domain';
 import { DigitKeypad } from './DigitKeypad.component';
 
 export function DigitEntryDialog({

@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 
 import { useAppClients } from '../../app.context';
 import { useBuildSupportStatus } from '../../app-update/hooks/use-build-support-status.hook';
+import { CalendarReadContext } from '../../calendar/calendar.context';
+import { useCalendarReadOnOpen } from '../../calendar/hooks/use-calendar-read-on-open.hook';
 import { ConnectionContext } from '../../connection/connection.context';
 import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
@@ -18,38 +20,41 @@ export function ProtectedStack() {
   const isSupportedBuild = useBuildSupportStatus() === 'supported';
   const isAppShown = isSignedIn && isSupportedBuild;
   useAutomaticTimeZone(isAppShown);
+  const calendarRead = useCalendarReadOnOpen(isAppShown);
   useDeviceSync(isAppShown);
   const connection = useConnection(isAppShown);
   const colors = useThemeColors();
 
   return (
     <ConnectionContext value={connection}>
-      <AppNavigation isShown={isAppShown} isExpired={isExpired}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
-          <Stack.Protected guard={isAppShown}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="routines/index" />
-            <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
-            <Stack.Screen name="routines/[id]/run" />
-            <Stack.Screen name="tasks/index" />
-            <Stack.Screen name="tasks/[id]" />
-            <Stack.Screen name="history/index" />
-            <Stack.Screen name="settings" />
-          </Stack.Protected>
-          <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
-            <Stack.Screen name="sign-in" />
-            <Stack.Screen name="create-account" />
-          </Stack.Protected>
-          <Stack.Protected guard={!isSupportedBuild}>
-            <Stack.Screen name="unsupported-build" />
-          </Stack.Protected>
-        </Stack>
-      </AppNavigation>
+      <CalendarReadContext value={calendarRead}>
+        <AppNavigation isShown={isAppShown} isExpired={isExpired}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          >
+            <Stack.Protected guard={isAppShown}>
+              <Stack.Screen name="index" />
+              <Stack.Screen name="routines/index" />
+              <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
+              <Stack.Screen name="routines/[id]/run" />
+              <Stack.Screen name="tasks/index" />
+              <Stack.Screen name="tasks/[id]" />
+              <Stack.Screen name="history/index" />
+              <Stack.Screen name="settings" />
+            </Stack.Protected>
+            <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
+              <Stack.Screen name="sign-in" />
+              <Stack.Screen name="create-account" />
+            </Stack.Protected>
+            <Stack.Protected guard={!isSupportedBuild}>
+              <Stack.Screen name="unsupported-build" />
+            </Stack.Protected>
+          </Stack>
+        </AppNavigation>
+      </CalendarReadContext>
     </ConnectionContext>
   );
 }

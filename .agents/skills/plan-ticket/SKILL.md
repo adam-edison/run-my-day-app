@@ -1,0 +1,20 @@
+---
+name: plan-ticket
+description: Plan a ticket with the developer, from reading its rules and designs to saving the confirmed plan on the ticket. Use as the second piece of the next-ticket skill, or when the developer asks for a plan for a ticket.
+---
+
+# Plan a ticket
+
+Write no code in this piece.
+
+1. Read the ticket and its comments with `gh issue view <number> --json title,body,comments`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+2. Before any plan or design, read every `docs/domain-model` file the feature touches. Read the developer's answers in the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
+3. Find the design file in `docs/design/screens` for every screen the ticket adds or changes, and follow it exactly. When a screen has no design file, name it as a question.
+4. Plan the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450. Propose the small tickets from step 1 that could join this ticket as one testable unit.
+   - When the ticket's behavior shows only on a screen that another ticket adds, plan the two tickets together.
+   - When the ticket needs work from an unmerged ticket, the plan says whether to wait for that pull request or to build the missing work on this branch.
+5. Follow the `ask` skill for every question from steps 2 to 4, one decision at a time, and wait for every answer. A plan written before its questions are settled comes back to be redone.
+6. With those answers, write the hand test and the automated steps in `/tmp/test-steps-<number>.md` and `/tmp/automated-steps-<number>.md`, by following the `hand-test-steps` skill.
+7. Show the developer the plan: the steps files, each screen with its design file, each domain rule it follows, and each answer it uses. The plan has no open question.
+8. Wait for the developer's own confirmation of the plan before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
+9. Save the confirmed plan, the developer's answers, and both steps files as one comment on the ticket with `gh issue comment <number> --body-file <file>`. Start the comment with the heading "Confirmed plan". The repository is public, so leave out secrets and local network addresses.

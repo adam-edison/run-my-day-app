@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { spacing } from '../../theme/theme.domain';
-import type { PasteMenuProps } from '../task.domain';
+import type { PasteMenuProps } from '../step.domain';
 
 export function PasteMenu({ isOpen, firstStep, lastStep, onPaste, onClose }: PasteMenuProps) {
   return (

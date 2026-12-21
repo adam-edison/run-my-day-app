@@ -34,11 +34,12 @@ describe('History entry details', () => {
               ],
             },
             priority: { old: null, new: 'high' },
-            due: { old: null, new: { date: '2026-12-18', time: '09:30' } },
+            due: { old: null, new: { date: '2026-12-18', time: '09:30', isOptional: false } },
             repeat: {
               old: null,
               new: {
                 type: 'dueDates',
+                ifMissed: 'oweAll',
                 rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
                 ends: { type: 'never' },
               },
@@ -56,7 +57,7 @@ describe('History entry details', () => {
 
     expect(days[0]?.entries[0]?.details).toEqual({
       title: 'Clean kitchen',
-      heading: 'Task · Added · Today · Fri 18 Dec · 8:15',
+      heading: 'Task · Added · Today · Fri 18 Dec · 08:15',
       fields: [
         { label: 'Priority', type: 'value', value: { type: 'text', text: 'P2 High' } },
         { label: 'Due', type: 'value', value: { type: 'text', text: '18 Dec 09:30' } },

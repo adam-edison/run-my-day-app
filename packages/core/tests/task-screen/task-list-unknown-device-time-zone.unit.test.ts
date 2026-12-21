@@ -13,7 +13,7 @@ describe('task list due status on a device time zone outside the list', () => {
       title: 'Pay rent',
       groups: [],
       steps: [],
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       repeat: null,
       notes: '',
     };
@@ -38,7 +38,7 @@ describe('task list due status on a device time zone outside the list', () => {
       title: 'Pay rent',
       groups: [],
       steps: [],
-      due: { date: '2026-12-17', time: null },
+      due: { date: '2026-12-17', time: null, isOptional: false },
       repeat: null,
       notes: '',
     };
@@ -63,7 +63,7 @@ describe('task list due status on a device time zone outside the list', () => {
       title: 'Pay rent',
       groups: [],
       steps: [],
-      due: { date: '2026-12-18', time: '09:00' },
+      due: { date: '2026-12-18', time: '09:00', isOptional: false },
       repeat: null,
       notes: '',
     };

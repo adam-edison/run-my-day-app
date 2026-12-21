@@ -39,7 +39,7 @@ describe('step group drafts', () => {
           groupId: null,
         },
       ],
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
 
@@ -84,7 +84,7 @@ describe('step group drafts', () => {
           groupId: null,
         },
       ],
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
 

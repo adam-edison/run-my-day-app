@@ -170,6 +170,7 @@ function toGoogleCalendarConfig(settings: AppSettings): GoogleCalendarConfig {
     missingSettings,
     redirectUri,
     endpoints: GOOGLE_ENDPOINTS,
+    checkIntervalMilliseconds: settings.CALENDAR_CHECK_MINUTES * 60_000,
   };
 }
 

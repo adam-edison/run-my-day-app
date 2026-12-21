@@ -12,9 +12,10 @@ const task = {
   priority: 'none' as const,
   notes: '',
   groups: [],
-  due: { date: '2026-12-17', time: null },
+  due: { date: '2026-12-17', time: null, isOptional: false },
   repeat: {
     type: 'dueDates' as const,
+    ifMissed: 'oweAll' as const,
     rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
     ends: { type: 'afterCount' as const, count: 3, completedCount: 1 },
   },
@@ -45,7 +46,7 @@ describe('undoing a repeat removal in the task editor', () => {
 
     actor.send({
       type: 'dueChanged',
-      draft: { ...draft, due: { date: '', time: '' } },
+      draft: { ...draft, due: { date: '', time: '', isOptional: false } },
       timing: 'tapped',
     });
     actor.send({ type: 'undoRequested' });

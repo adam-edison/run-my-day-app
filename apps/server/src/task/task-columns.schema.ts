@@ -12,6 +12,7 @@ export const taskColumns = {
   createdAt: task.createdAt,
   dueDate: task.dueDate,
   dueTime: task.dueTime,
+  isDueOptional: task.isDueOptional,
   repeat: task.repeat,
   lastCompletedAt: task.lastCompletedAt,
 };
@@ -37,5 +38,9 @@ export const stepColumns = {
 };
 
 export function toDueColumns(due: NewTask['due']) {
-  return { dueDate: due?.date ?? null, dueTime: due?.time ?? null };
+  return {
+    dueDate: due?.date ?? null,
+    dueTime: due?.time ?? null,
+    isDueOptional: due?.isOptional ?? false,
+  };
 }

@@ -7,7 +7,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { StepListProps } from '../task.domain';
+import type { StepListProps } from '../step.domain';
 import { GroupDeleteConfirmation } from './GroupDeleteConfirmation.component';
 import { StepInsertRows } from './StepInsertRows.component';
 import { StepListBar } from './StepListBar.component';

@@ -38,7 +38,11 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
 
     expect(status.body).toEqual({ state: 'clientRefused' });
     expect(choice.body).toEqual({ state: 'clientRefused' });
-    expect(statusWithRightSecret.body).toMatchObject({ state: 'connected', blocksCalendar: null });
+    expect(statusWithRightSecret.body).toMatchObject({
+      state: 'connected',
+      blocksCalendar: null,
+      lastReadAt: null,
+    });
   });
 
   it.each(['invalid_client', 'deleted_client'] as const)(

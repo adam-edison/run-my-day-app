@@ -2,7 +2,7 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-27  
-**Revised:** 2026-12-05
+**Revised:** 2026-12-18
 
 ## Context and Problem Statement
 
@@ -21,6 +21,7 @@ Chosen option: "The server", because the server keeps reading the calendar while
 ### Consequences
 
 - Good, because calendar events reach each device through sync, like any other change.
+- Good, because the server reads a user's calendar only while that user has a live session, and signing out everywhere stops every read.
 - Good, because each user connects Google Calendar once, on Google's consent screen.
 - Good, because a self-hoster's own Google Cloud project counts requests only against that self-hoster's limits.
 - Good, because a self-hoster's project in Personal mode needs no verification.

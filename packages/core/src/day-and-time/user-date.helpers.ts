@@ -77,8 +77,8 @@ export function toDayOfTheWeek(date: string): DayOfTheWeek {
 
 export function toClockText(instant: Temporal.Instant, timeZone: string): string {
   const { hour, minute } = instant.toZonedDateTimeISO(timeZone);
-  const minuteText = String(minute);
-  return `${hour}:${minuteText.padStart(2, '0')}`;
+  const [hourText, minuteText] = [hour, minute].map(part => String(part).padStart(2, '0'));
+  return `${hourText}:${minuteText}`;
 }
 
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {

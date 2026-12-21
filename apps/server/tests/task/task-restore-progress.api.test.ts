@@ -106,9 +106,10 @@ describe('restoring task progress through the API', () => {
           { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null },
           { title: 'Water', estimateSeconds: 300, groupId: null },
         ],
-        due: { date: '2026-06-01', time: '08:00' },
+        due: { date: '2026-06-01', time: '08:00', isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -134,9 +135,10 @@ describe('restoring task progress through the API', () => {
           { id: fillStep.id, status: 'done', timeSpentSeconds: 180 },
           { id: waterStep.id, status: 'ready', timeSpentSeconds: null },
         ],
-        due: { date: '2026-06-01', time: '08:00' },
+        due: { date: '2026-06-01', time: '08:00', isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -146,10 +148,14 @@ describe('restoring task progress through the API', () => {
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
 
     expect([completed.status, restored.status]).toEqual([200, 200]);
-    expect(completed.body.json.due).toEqual({ date: '2026-06-08', time: '08:00' });
+    expect(completed.body.json.due).toEqual({
+      date: '2026-06-08',
+      time: '08:00',
+      isOptional: false,
+    });
     expect(restored.body.json).toMatchObject({
       status: 'started',
-      due: { date: '2026-06-01', time: '08:00' },
+      due: { date: '2026-06-01', time: '08:00', isOptional: false },
       steps: [
         { id: fillStep.id, status: 'done', timeSpentSeconds: 180 },
         { id: waterStep.id, status: 'ready', timeSpentSeconds: null },
@@ -168,9 +174,10 @@ describe('restoring task progress through the API', () => {
         title: 'Water plants',
         groups: [],
         steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null }],
-        due: { date: '2026-06-01', time: null },
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -185,6 +192,7 @@ describe('restoring task progress through the API', () => {
         due: null,
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -194,6 +202,6 @@ describe('restoring task progress through the API', () => {
     const task = await client.post('/rpc/tasks/get').send({ json: { id } });
 
     expect(restored.status).toBe(400);
-    expect(task.body.json.due).toEqual({ date: '2026-06-01', time: null });
+    expect(task.body.json.due).toEqual({ date: '2026-06-01', time: null, isOptional: false });
   });
 });

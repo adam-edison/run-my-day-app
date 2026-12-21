@@ -32,7 +32,7 @@ import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain
 import type { DeviceDataInterface, TabLockInterface } from './device-data/device-data.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
-import type { CopiedStepsInterface } from './task/task.domain';
+import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
 import type { ThemeChoiceInterface } from './theme/theme.domain';
 

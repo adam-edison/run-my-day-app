@@ -46,10 +46,11 @@ interface StepRunSetup {
   startedAt: string;
   estimateSeconds: number;
   realSeconds: number;
+  outcome?: 'done' | 'interrupted';
 }
 
 export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEvent {
-  const { stepId, routineName, startedAt, estimateSeconds, realSeconds } = setup;
+  const { stepId, routineName, startedAt, estimateSeconds, realSeconds, outcome = 'done' } = setup;
   return {
     id: crypto.randomUUID(),
     occurredAt: startedAt,
@@ -63,7 +64,7 @@ export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEven
       taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
       estimateSeconds,
       realSeconds,
-      outcome: 'done',
+      outcome,
     },
   };
 }
@@ -79,15 +80,12 @@ export function toRunStartedEvent(runId: string, routineName: string, at: string
   };
 }
 
+export function toRunStoppedEvent(runId: string, routineName: string, at: string): ActivityEvent {
+  return toRunEndEvent({ runId, routineName, outcome: 'incomplete' }, at);
+}
+
 export function toRunEndedEvent(runId: string, routineName: string, at: string): ActivityEvent {
-  return {
-    id: crypto.randomUUID(),
-    occurredAt: at,
-    itemType: 'routine',
-    itemId: routineId,
-    eventType: 'runEnded',
-    changes: { runId, routineName, outcome: 'complete' },
-  };
+  return toRunEndEvent({ runId, routineName, outcome: 'complete' }, at);
 }
 
 export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
@@ -125,4 +123,12 @@ function toRunHistoryDays({ events, tasks, kind, search }: RunHistoryInput) {
     now: '2026-03-03T12:00:00.000Z',
     filter: { search, kind, range: 'allTime' },
   });
+}
+
+function toRunEndEvent(
+  changes: { runId: string; routineName: string; outcome: 'complete' | 'incomplete' },
+  occurredAt: string
+): ActivityEvent {
+  const id = crypto.randomUUID();
+  return { id, occurredAt, itemType: 'routine', itemId: routineId, eventType: 'runEnded', changes };
 }

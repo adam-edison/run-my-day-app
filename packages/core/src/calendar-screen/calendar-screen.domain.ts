@@ -1,6 +1,7 @@
 import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
+  CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
 } from '../calendar/calendar.domain';
@@ -16,6 +17,7 @@ export interface CalendarApiInterface {
     request: ChooseBlocksCalendarRequest,
     signal: AbortSignal
   ): Promise<ChooseBlocksCalendarResult>;
+  readEvents(): Promise<CalendarEventsRead>;
 }
 
 export interface CalendarScreenEffects {
@@ -40,11 +42,13 @@ export interface CalendarScreenState {
 
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
+  lastReadAt: string | null;
   message: CalendarMessage | null;
 }
 
 export type CalendarScreenEvent =
   | { type: 'retried' }
+  | { type: 'eventsRead'; lastReadAt: string | null }
   | { type: 'connectPressed' }
   | { type: 'disconnectPressed' }
   | { type: 'chosen'; calendarId: string };

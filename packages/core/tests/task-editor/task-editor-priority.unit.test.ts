@@ -58,7 +58,7 @@ describe('priority in the task editor machine', () => {
             status: 'ready' as const,
           },
         ],
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

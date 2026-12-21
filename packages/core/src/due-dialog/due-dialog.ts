@@ -20,6 +20,7 @@ export {
 } from './due-clock.helpers';
 export {
   isEndsShown,
+  isIfMissedShown,
   isLastTimeChosen,
   toDueCalendarSettings,
   toCustomBoxText,

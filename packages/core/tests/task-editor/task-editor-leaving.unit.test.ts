@@ -93,7 +93,7 @@ describe('leaving and deleting in the task editor machine', () => {
         notes: '',
         groups: [],
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -154,7 +154,7 @@ describe('leaving and deleting in the task editor machine', () => {
         notes: '',
         groups: [],
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

@@ -67,7 +67,7 @@ describe('task saves on the device', () => {
       priority: 'none' as const,
       notes: '',
       groups: [group],
-      due: { date: '2099-01-15', time: null },
+      due: { date: '2099-01-15', time: null, isOptional: true },
       repeat: null,
       editEventId: null,
       steps: [

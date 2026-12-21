@@ -31,6 +31,7 @@ describe('task repeats with PostgreSQL', () => {
     const steps = toStepRequests(create.body.steps);
     const repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['tuesday'] },
       ends: { type: 'never' },
     };
@@ -38,7 +39,7 @@ describe('task repeats with PostgreSQL', () => {
     const save = await client.patch(path).send({
       title: 'Take out recycling',
       steps,
-      due: { date: '2026-06-02', time: null },
+      due: { date: '2026-06-02', time: null, isOptional: false },
       repeat,
     });
     const done = await client
@@ -49,7 +50,7 @@ describe('task repeats with PostgreSQL', () => {
     expect([settings.status, save.status, done.status, read.status]).toEqual([200, 200, 200, 200]);
     expect(read.body).toMatchObject({
       status: 'ready',
-      due: { date: '2026-06-09', time: null },
+      due: { date: '2026-06-09', time: null, isOptional: false },
       repeat,
       steps: [{ status: 'ready', timeSpentSeconds: null }],
     });
@@ -72,6 +73,7 @@ describe('task repeats with PostgreSQL', () => {
       ends: { type: 'never' },
       rule: { days: ['monday'], interval: 1, frequency: 'weekly' },
       type: 'dueDates',
+      ifMissed: 'oweAll',
     });
     const brokenId = await tasks.createTaskWithStoredRepeat(userId, { type: 'everyFullMoon' });
 
@@ -79,6 +81,7 @@ describe('task repeats with PostgreSQL', () => {
 
     expect(weekly.repeat).toEqual({
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
       ends: { type: 'never' },
     });

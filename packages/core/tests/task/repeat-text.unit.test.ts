@@ -7,11 +7,13 @@ describe('repeat text', () => {
     const texts = [
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 3, skipWeekends: true },
         ends: { type: 'never' },
       }),
@@ -24,16 +26,19 @@ describe('repeat text', () => {
     const texts = [
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
         ends: { type: 'never' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 2, days: ['monday', 'friday'] },
         ends: { type: 'never' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'weekly',
           interval: 1,
@@ -43,16 +48,19 @@ describe('repeat text', () => {
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 17 } },
         ends: { type: 'never' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 3, on: { type: 'lastDay' } },
         ends: { type: 'never' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'monthly',
           interval: 1,
@@ -62,6 +70,7 @@ describe('repeat text', () => {
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'yearly', interval: 1, month: 12, day: 17 },
         ends: { type: 'never' },
       }),
@@ -103,11 +112,13 @@ describe('repeat text', () => {
     const texts = [
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'onDate', date: '2027-01-31' },
       }),
       toRepeatText({
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 1, completedCount: 0 },
       }),

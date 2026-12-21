@@ -60,7 +60,7 @@ describe('retry delays in the task editor machine', () => {
         notes: '',
         groups: [],
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });

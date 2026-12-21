@@ -1,13 +1,87 @@
 import type {
   StepDraft,
   StepGroupDraft,
+  StepMode,
   StepPastePosition,
   StepSegment,
 } from '@run-my-day/core/task-editor';
-import type { ReactNode, RefObject } from 'react';
-import type { TextInputInstance } from 'react-native';
+import type { ReactNode } from 'react';
 
-import type { StepListProps, StepRowProps } from './task.domain';
+import type { UndoControls } from '../form/editor.domain';
+
+export interface CopiedStepsInterface {
+  getSteps(): StepDraft[];
+  subscribe(listener: () => void): () => void;
+  copy(steps: StepDraft[]): void;
+}
+
+export interface StepSelectionBarProps {
+  undoControls: UndoControls;
+  selectedSteps: StepDraft[];
+  selectedGroupCount: number;
+  stepCount: number;
+  copiedStepCount: number;
+  canEdit: boolean;
+  onSelectAll: () => void;
+  onSelectNone: () => void;
+  onCopy: () => void;
+  onDelete: () => void;
+  onPaste: (position: StepPastePosition) => void;
+  onGroup: () => void;
+  onUngroup: () => void;
+  onDone: () => void;
+}
+
+export interface PasteMenuProps {
+  isOpen: boolean;
+  firstStep: StepDraft | undefined;
+  lastStep: StepDraft | undefined;
+  onPaste: (position: StepPastePosition) => void;
+  onClose: () => void;
+}
+
+export interface TaskEditorBarProps {
+  undoControls: UndoControls;
+  canEdit: boolean;
+  onAddStep: () => void;
+  onAddGroup: () => void;
+  onInsert: () => void;
+  onSelect: () => void;
+}
+
+export interface StepListProps {
+  steps: StepDraft[];
+  groups: StepGroupDraft[];
+  stepsError: string | null;
+  canEdit: boolean;
+  stepMode: StepMode | null;
+  canMarkStepDone: boolean;
+  selectedKeys: string[];
+  stepActions: StepActions;
+  undoControls: UndoControls;
+  toast: ReactNode;
+}
+
+export interface StepRowProps {
+  onRenameStep: (key: string, title: string) => void;
+  onMoveStep: (key: string, toIndex: number) => void;
+  onOpenEstimate: (key: string) => void;
+  onOpenLoopCount: (key: string) => void;
+  onOpenSettings: (key: string) => void;
+  onOpenTimeSpent: (key: string) => void;
+  onToggleSelected: ((key: string) => void) | null;
+  isSelected: boolean;
+  step: StepDraft;
+  index: number;
+  stepCount: number;
+  canEdit: boolean;
+  canMarkDone: boolean;
+  isSortable?: boolean;
+}
+
+export interface StepInsertBarProps {
+  onCancel: () => void;
+}
 
 export interface StepRowLeadProps extends Pick<
   StepRowProps,
@@ -26,36 +100,6 @@ export interface StepDoneCheckboxProps {
   onPress: () => void;
 }
 
-export interface StepTimeSpentDialogProps {
-  stepTitle: string;
-  estimateSeconds: number;
-  onChoose: (timeSpentSeconds: number | null) => void;
-  onClose: () => void;
-}
-
-export interface DigitKeypadProps {
-  label: string;
-  display: string;
-  placeholder?: string;
-  deleteLabel?: string;
-  hasDigits: boolean;
-  onTypeDigit: (digit: string) => void;
-  onDeleteDigit: () => void;
-  onChoose: () => void;
-  inputRef: RefObject<TextInputInstance | null>;
-}
-
-export interface StepEstimateDialogProps {
-  onChoose: (estimateSeconds: number) => void;
-  onClose: () => void;
-}
-
-export interface StepLoopCountDialogProps {
-  title?: string;
-  onChoose: (loopCount: number) => void;
-  onClose: () => void;
-}
-
 export interface StepLoopButtonProps {
   name: string;
   loopCount: number;
@@ -63,45 +107,11 @@ export interface StepLoopButtonProps {
   onPress: () => void;
 }
 
-export interface DigitEntry {
-  display: string;
-  hasDigits: boolean;
-  error: string | null;
-  typeDigit: (digit: string) => void;
-  deleteDigit: () => void;
-  choose: () => void;
-}
-
-export interface DigitEntryRules {
-  appendDigit: (digits: string, digit: string) => string;
-  toDisplay: (digits: string) => string;
-  toValue: (digits: string) => number;
-  schema: { safeParse: (value: number) => DigitEntryParse };
-}
-
-type DigitEntryParse =
-  { success: true; data: number } | { success: false; error: { issues: { message: string }[] } };
-
-export interface DigitEntryDialogProps {
-  title: string;
-  label: string;
-  placeholder?: string;
-  entry: DigitEntry;
-  onClose: () => void;
-}
-
 export interface StepSettingsButtonProps {
   name: string;
   waitForDone: boolean;
   canEdit: boolean;
   onPress: () => void;
-}
-
-export interface StepSettingsDialogProps {
-  name: string;
-  waitForDone: boolean;
-  onChangeWaitForDone: (waitForDone: boolean) => void;
-  onClose: () => void;
 }
 
 export interface StepActionButtonProps {
@@ -169,12 +179,6 @@ export interface StepListDialogsProps {
   onClose: () => void;
 }
 
-export interface GroupDeleteConfirmationProps {
-  message: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
 export interface StepGroupButtonProps {
   canEdit: boolean;
   selectedGroupCount: number;
@@ -183,7 +187,7 @@ export interface StepGroupButtonProps {
   onUngroup: () => void;
 }
 
-export interface StepActions {
+interface StepActions {
   copiedStepCount: number;
   addStep: () => void;
   insertStep: (index: number) => void;

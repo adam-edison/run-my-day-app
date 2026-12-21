@@ -23,7 +23,7 @@ describe('due statuses while the task list stays open', () => {
         title: 'Call the bank',
         groups: [],
         steps: [],
-        due: { date: '2026-12-18', time: '10:00' },
+        due: { date: '2026-12-18', time: '10:00', isOptional: false },
         repeat: null,
       },
     ]);
@@ -58,7 +58,7 @@ describe('due statuses while the task list stays open', () => {
         title: 'Pay rent',
         groups: [],
         steps: [],
-        due: { date: '2026-12-19', time: null },
+        due: { date: '2026-12-19', time: null, isOptional: false },
         repeat: null,
       },
       {
@@ -71,7 +71,7 @@ describe('due statuses while the task list stays open', () => {
         title: 'Water the plants',
         groups: [],
         steps: [],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
       },
     ]);

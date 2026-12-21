@@ -78,14 +78,14 @@ describe('History days', () => {
         entries: [
           {
             id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-            time: '9:30',
+            time: '09:30',
             title: 'Pay December rent',
             kind: 'task',
             routineName: null,
             change: 'Deleted',
             details: {
               title: 'Pay December rent',
-              heading: 'Task · Deleted · Today · Sat 12 Dec · 9:30',
+              heading: 'Task · Deleted · Today · Sat 12 Dec · 09:30',
               fields: [
                 { label: 'Status', type: 'value', value: { type: 'text', text: 'Ready' } },
                 { label: 'Priority', type: 'value', value: { type: 'text', text: 'No priority' } },
@@ -98,14 +98,14 @@ describe('History days', () => {
           },
           {
             id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
-            time: '9:00',
+            time: '09:00',
             title: 'Pay December rent',
             kind: 'task',
             routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay December rent',
-              heading: 'Task · Edited · Today · Sat 12 Dec · 9:00',
+              heading: 'Task · Edited · Today · Sat 12 Dec · 09:00',
               fields: [
                 {
                   label: 'Title',

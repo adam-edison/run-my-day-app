@@ -6,8 +6,11 @@ import { toNewYorkContext, toTitles, toViewTask } from '../_fixtures/task-view/v
 describe('task view properties', () => {
   it('matches "due today" by your day at 1:00 on calendar Friday, a 02:00 Friday due time included', () => {
     const tasks = [
-      toViewTask({ title: 'Pay rent', due: { date: '2026-12-17', time: null } }),
-      toViewTask({ title: 'Book flight', due: { date: '2026-12-18', time: '02:00' } }),
+      toViewTask({ title: 'Pay rent', due: { date: '2026-12-17', time: null, isOptional: false } }),
+      toViewTask({
+        title: 'Book flight',
+        due: { date: '2026-12-18', time: '02:00', isOptional: false },
+      }),
       toViewTask({ title: 'Fix sink', due: null }),
     ];
     const condition = {
@@ -28,7 +31,7 @@ describe('task view properties', () => {
 
   it('matches tasks without a due date with "is empty"', () => {
     const tasks = [
-      toViewTask({ title: 'Pay rent', due: { date: '2026-12-17', time: null } }),
+      toViewTask({ title: 'Pay rent', due: { date: '2026-12-17', time: null, isOptional: false } }),
       toViewTask({ title: 'Fix sink', due: null }),
     ];
     const condition = {

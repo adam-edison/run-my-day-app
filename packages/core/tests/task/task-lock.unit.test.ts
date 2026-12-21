@@ -98,7 +98,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       repeat: null,
       groups: [],
     };
-    const dueFriday = { ...unchanged, due: { date: '2026-12-18', time: null } };
+    const dueFriday = { ...unchanged, due: { date: '2026-12-18', time: null, isOptional: false } };
 
     expect(isLockedTaskEdited(callTheBank, dueFriday)).toBe(true);
     expect(isLockedTaskEdited(callTheBank, unchanged)).toBe(false);

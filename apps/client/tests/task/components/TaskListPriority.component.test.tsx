@@ -70,7 +70,7 @@ describe('priority on task list rows', () => {
         status: 'ready' as const,
         priority: 'urgent' as const,
         notes: '',
-        due: { date: '2026-12-21', time: '08:00' },
+        due: { date: '2026-12-21', time: '08:00', isOptional: false },
         repeat: null,
         title: 'Call the bank',
         groups: [],

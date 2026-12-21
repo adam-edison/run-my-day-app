@@ -1,20 +1,15 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
-import type {
-  StepDraft,
-  StepGroupDraft,
-  StepMode,
-  StepPastePosition,
-} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
-import type { StepActions } from './step.domain';
-import type { UndoControls } from '../form/editor.domain';
+import { rowMinHeight, spacing } from '../theme/theme.domain';
+import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
+import type { StepListProps } from './step.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -43,7 +38,6 @@ export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'n
 
 export interface TaskListProps {
   view: TaskListView;
-  tasks: TaskSummary[];
   onRetry: () => void;
 }
 
@@ -56,8 +50,20 @@ export interface TaskLoadFailureProps {
   onRetry: () => void;
 }
 
-export interface TaskItemsProps {
-  tasks: TaskSummary[];
+export type TasksHeaderProps = PropsWithChildren<{
+  isPhone: boolean;
+  viewListProps: TaskViewListProps;
+}>;
+
+export interface TaskListFooterProps {
+  view: TaskListView;
+  indent: number;
+  onRetry: () => void;
+}
+
+export interface TaskItemProps {
+  task: TaskSummary;
+  indent: number;
 }
 
 export interface TaskRowProps {
@@ -99,76 +105,6 @@ export interface TaskEditorFormProps
   onChangeTitle: (title: string) => void;
 }
 
-export interface CopiedStepsInterface {
-  getSteps(): StepDraft[];
-  subscribe(listener: () => void): () => void;
-  copy(steps: StepDraft[]): void;
-}
-
-export interface StepSelectionBarProps {
-  undoControls: UndoControls;
-  selectedSteps: StepDraft[];
-  selectedGroupCount: number;
-  stepCount: number;
-  copiedStepCount: number;
-  canEdit: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
-  onCopy: () => void;
-  onDelete: () => void;
-  onPaste: (position: StepPastePosition) => void;
-  onGroup: () => void;
-  onUngroup: () => void;
-  onDone: () => void;
-}
-
-export interface PasteMenuProps {
-  isOpen: boolean;
-  firstStep: StepDraft | undefined;
-  lastStep: StepDraft | undefined;
-  onPaste: (position: StepPastePosition) => void;
-  onClose: () => void;
-}
-
-export interface TaskEditorBarProps {
-  undoControls: UndoControls;
-  canEdit: boolean;
-  onAddStep: () => void;
-  onAddGroup: () => void;
-  onInsert: () => void;
-  onSelect: () => void;
-}
-
-export interface StepListProps {
-  steps: StepDraft[];
-  groups: StepGroupDraft[];
-  stepsError: string | null;
-  canEdit: boolean;
-  stepMode: StepMode | null;
-  canMarkStepDone: boolean;
-  selectedKeys: string[];
-  stepActions: StepActions;
-  undoControls: UndoControls;
-  toast: ReactNode;
-}
-
-export interface StepRowProps {
-  onRenameStep: (key: string, title: string) => void;
-  onMoveStep: (key: string, toIndex: number) => void;
-  onOpenEstimate: (key: string) => void;
-  onOpenLoopCount: (key: string) => void;
-  onOpenSettings: (key: string) => void;
-  onOpenTimeSpent: (key: string) => void;
-  onToggleSelected: ((key: string) => void) | null;
-  isSelected: boolean;
-  step: StepDraft;
-  index: number;
-  stepCount: number;
-  canEdit: boolean;
-  canMarkDone: boolean;
-  isSortable?: boolean;
-}
-
 export interface TaskStatusIconProps {
   status: TaskStatus;
   size?: number;
@@ -196,11 +132,15 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface StepInsertBarProps {
-  onCancel: () => void;
-}
-
 export interface TaskCaptureDialogProps {
   onClose: () => void;
   onCaptured: () => void;
+}
+
+export const TASK_VIEW_PANEL_WIDTH = 260;
+
+export const TASK_ITEM_HEIGHT = rowMinHeight + spacing.sm;
+
+export function toTaskListIndent(isPhone: boolean): number {
+  return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;
 }

@@ -43,7 +43,7 @@ describe('inserting a step in the task editor machine', () => {
       notes: '',
       groups: [],
       steps: [],
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
     const { actor, taskApi } = await startReadyEditor({ task });
@@ -139,7 +139,7 @@ describe('inserting a step in the task editor machine', () => {
         notes: '',
         groups: [],
         steps: [dishes, inserted, floor],
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

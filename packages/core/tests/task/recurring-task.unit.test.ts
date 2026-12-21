@@ -14,9 +14,10 @@ describe('a completed recurring task', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-06-01', time: '08:00' },
+      due: { date: '2026-06-01', time: '08:00', isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -58,7 +59,7 @@ describe('a completed recurring task', () => {
     expect(restarted).toEqual({
       ...task,
       status: 'ready',
-      due: { date: '2026-06-08', time: '08:00' },
+      due: { date: '2026-06-08', time: '08:00', isOptional: false },
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -94,7 +95,7 @@ describe('a completed recurring task', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-06-01', time: null },
+      due: { date: '2026-06-01', time: null, isOptional: false },
       repeat: {
         type: 'completionDate' as const,
         interval: 7,
@@ -126,7 +127,7 @@ describe('a completed recurring task', () => {
 
     const restarted = restartRecurringTask(task, { history, now: '2026-06-05T05:00:00.000Z' });
 
-    expect(restarted.due).toEqual({ date: '2026-06-11', time: null });
+    expect(restarted.due).toEqual({ date: '2026-06-11', time: null, isOptional: false });
   });
 
   it('keeps the due time: "Vitamins", daily, due Monday 08:00 and completed Monday, is next due Tuesday 08:00', () => {
@@ -139,9 +140,10 @@ describe('a completed recurring task', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-12-14', time: '08:00' },
+      due: { date: '2026-12-14', time: '08:00', isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
@@ -170,6 +172,6 @@ describe('a completed recurring task', () => {
 
     const restarted = restartRecurringTask(task, { history, now: '2026-12-14T14:00:00.000Z' });
 
-    expect(restarted.due).toEqual({ date: '2026-12-15', time: '08:00' });
+    expect(restarted.due).toEqual({ date: '2026-12-15', time: '08:00', isOptional: false });
   });
 });

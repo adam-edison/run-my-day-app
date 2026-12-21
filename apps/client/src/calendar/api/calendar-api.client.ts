@@ -1,6 +1,7 @@
 import { ORPCError } from '@orpc/client';
 import type {
   CalendarConnectionStart,
+  CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
 } from '@run-my-day/core/calendar';
@@ -47,5 +48,9 @@ export class CalendarApiClient implements CalendarApiInterface {
 
       throw error;
     }
+  }
+
+  readEvents(): Promise<CalendarEventsRead> {
+    return this.serverConnection.rpc.calendar.readEvents({});
   }
 }

@@ -5,7 +5,7 @@ import { LabeledIconButton } from '../../form/components/LabeledIconButton.compo
 import { useCloseRequest } from '../../layout/hooks/use-close-request.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { StepInsertBarProps } from '../task.domain';
+import type { StepInsertBarProps } from '../step.domain';
 
 export function StepInsertBar({ onCancel }: StepInsertBarProps) {
   useCloseRequest(true, onCancel);

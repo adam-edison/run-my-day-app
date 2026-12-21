@@ -42,10 +42,10 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'all', search: '' });
 
     expect(rows).toEqual([
-      ['7:24', 'Morning routine', 'routine', null, 'Done · 2 steps'],
-      ['7:12', 'Shower', 'step', 'Morning routine', 'est 10 min · real 45 s · Done'],
-      ['7:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
-      ['7:00', 'Morning routine', 'routine', null, 'Run started'],
+      ['07:24', 'Morning routine', 'routine', null, 'Done · 2 steps'],
+      ['07:12', 'Shower', 'step', 'Morning routine', 'est 10 min · real 45 s · Done'],
+      ['07:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
+      ['07:00', 'Morning routine', 'routine', null, 'Run started'],
     ]);
   });
 
@@ -68,8 +68,8 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'routine', search: '' });
 
     expect(rows).toEqual([
-      ['8:02', 'Evening', 'routine', null, 'Done · 1 step'],
-      ['8:00', 'Evening', 'routine', null, 'Run started'],
+      ['08:02', 'Evening', 'routine', null, 'Done · 1 step'],
+      ['08:00', 'Evening', 'routine', null, 'Run started'],
     ]);
   });
 
@@ -103,7 +103,7 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'step', search: 'stretch' });
 
     expect(rows).toEqual([
-      ['7:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
+      ['07:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
     ]);
   });
 
@@ -138,7 +138,7 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'step', search: 'evening' });
 
     expect(rows).toEqual([
-      ['9:00', 'Brush teeth', 'step', 'Evening', 'est 2 min · real 1 min 30 s · Done'],
+      ['09:00', 'Brush teeth', 'step', 'Evening', 'est 2 min · real 1 min 30 s · Done'],
     ]);
   });
 
@@ -162,14 +162,14 @@ describe('History days with a routine run', () => {
 
     expect(details).toEqual([
       [
-        'Routine · Run ended · Today · Tue 3 Mar · 8:02',
+        'Routine · Run ended · Today · Tue 3 Mar · 08:02',
         [
           { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
           { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Complete' } },
         ],
       ],
       [
-        'Step · Run · Today · Tue 3 Mar · 8:00',
+        'Step · Run · Today · Tue 3 Mar · 08:00',
         [
           { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
           { label: 'Estimate', type: 'value', value: { type: 'text', text: '2 min' } },
@@ -178,7 +178,7 @@ describe('History days with a routine run', () => {
         ],
       ],
       [
-        'Routine · Run started · Today · Tue 3 Mar · 8:00',
+        'Routine · Run started · Today · Tue 3 Mar · 08:00',
         [{ label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } }],
       ],
     ]);

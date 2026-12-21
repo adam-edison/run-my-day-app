@@ -18,6 +18,7 @@ test.describe('task archive event', () => {
     const passport = page.getByRole('link', { name: /^Renew passport/ });
     const repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
       ends: { type: 'never' },
     };
@@ -46,7 +47,7 @@ test.describe('task archive event', () => {
         status: 'inbox',
         priority: 'high',
         steps,
-        due: { date: '2026-12-18', time: '17:00' },
+        due: { date: '2026-12-18', time: '17:00', isOptional: false },
         repeat,
         editEventId: null,
       },
@@ -82,7 +83,7 @@ test.describe('task archive event', () => {
       title: 'Renew passport',
       status: 'archived',
       priority: 'high',
-      due: { date: '2026-12-18', time: '17:00' },
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat,
     });
 

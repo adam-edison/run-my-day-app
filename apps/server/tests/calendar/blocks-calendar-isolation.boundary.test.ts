@@ -28,7 +28,11 @@ describe('Blocks calendar choices kept apart between users', () => {
       .send({ calendarId: 'workouts-id' });
     const bobStatus = await bob.agent.get('/api/settings/calendar');
 
-    expect(bobStatus.body).toMatchObject({ state: 'connected', blocksCalendar: null });
+    expect(bobStatus.body).toMatchObject({
+      state: 'connected',
+      blocksCalendar: null,
+      lastReadAt: null,
+    });
   });
 
   it("finds no blocks calendar when one user's query reads another's choice", async () => {

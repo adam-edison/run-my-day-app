@@ -29,9 +29,10 @@ describe('repeats in the task list', () => {
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-19', time: '13:55' },
+        due: { date: '2026-12-19', time: '13:55', isOptional: false },
         repeat: {
           type: 'dueDates' as const,
+          ifMissed: 'oweAll' as const,
           rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
           ends: { type: 'onDate' as const, date: '2026-12-20' },
         },

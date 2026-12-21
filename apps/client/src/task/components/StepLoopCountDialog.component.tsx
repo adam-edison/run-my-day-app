@@ -1,5 +1,5 @@
 import { useLoopCountEntry } from '../hooks/use-loop-count-entry.hook';
-import type { StepLoopCountDialogProps } from '../step.domain';
+import type { StepLoopCountDialogProps } from '../step-dialog.domain';
 import { DigitEntryDialog } from './DigitEntryDialog.component';
 
 export function StepLoopCountDialog({

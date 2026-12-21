@@ -9,7 +9,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-14',
     });
@@ -32,9 +32,10 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 14 } },
         ends: { type: 'never' },
       },
@@ -52,7 +53,7 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-14',
     });
@@ -72,9 +73,10 @@ describe('shaded repeat dates in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },

@@ -1,14 +1,17 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import type { RunEvent, StepRunEvent } from '../activity-log/run-event.domain';
+import type { RunEndRecord } from '../routine-run/run-record.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { stepStatusLabels } from '../task/task.domain';
 import type { HistoryField } from './history-screen.domain';
 
-export function toStepRunCounts(events: ActivityEvent[]): Map<string, number> {
+const runOutcomeLabels = { complete: 'Complete', incomplete: 'Incomplete' };
+
+export function toDoneStepCounts(events: ActivityEvent[]): Map<string, number> {
   const counts = new Map<string, number>();
 
   for (const event of events) {
-    if (event.eventType === 'run') {
+    if (event.eventType === 'run' && event.changes.outcome === 'done') {
       const { runId } = event.changes;
       counts.set(runId, (counts.get(runId) ?? 0) + 1);
     }
@@ -17,9 +20,9 @@ export function toStepRunCounts(events: ActivityEvent[]): Map<string, number> {
   return counts;
 }
 
-export function toRunEndedText(stepCount: number): string {
+export function toRunEndedText(stepCount: number, outcome: RunEndRecord['outcome']): string {
   const steps = stepCount === 1 ? '1 step' : `${stepCount} steps`;
-  return `Done · ${steps}`;
+  return outcome === 'complete' ? `Done · ${steps}` : `Incomplete · ${steps}`;
 }
 
 export function toStepRunText({ changes }: StepRunEvent): string {
@@ -37,7 +40,7 @@ export function toRunFields(event: RunEvent): HistoryField[] {
   }
 
   if (event.eventType === 'runEnded') {
-    return [routine, toTextField('Outcome', 'Complete')];
+    return [routine, toTextField('Outcome', runOutcomeLabels[event.changes.outcome])];
   }
 
   const { estimateSeconds, realSeconds, outcome } = event.changes;

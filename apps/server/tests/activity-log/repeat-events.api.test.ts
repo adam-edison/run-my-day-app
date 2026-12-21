@@ -24,9 +24,10 @@ describe('recurring task events in the activity log API', () => {
         title: 'Water plants',
         groups: [],
         steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
-        due: { date: '2026-06-01', time: null },
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -84,7 +85,10 @@ describe('recurring task events in the activity log API', () => {
         itemId: id,
         eventType: 'edited',
         changes: {
-          due: { old: { date: '2026-06-01', time: null }, new: { date: '2026-06-08', time: null } },
+          due: {
+            old: { date: '2026-06-01', time: null, isOptional: false },
+            new: { date: '2026-06-08', time: null, isOptional: false },
+          },
         },
       },
     ]);

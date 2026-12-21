@@ -60,7 +60,7 @@ describe('saving after an empty title in the task editor machine', () => {
         notes: '',
         groups: [],
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -79,7 +79,7 @@ describe('saving after an empty title in the task editor machine', () => {
         notes: '',
         groups: [],
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });

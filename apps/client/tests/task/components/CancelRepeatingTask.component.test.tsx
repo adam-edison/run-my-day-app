@@ -22,9 +22,10 @@ describe('canceling a repeating task from the status menu', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
@@ -67,9 +68,10 @@ describe('canceling a repeating task from the status menu', () => {
     expect(await screen.findByRole('button', { name: 'Status, Canceled' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({
       status: 'canceled',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -79,6 +81,7 @@ describe('canceling a repeating task from the status menu', () => {
   it('sets a canceled repeating task back to Ready at once, with its repeat', async () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
@@ -89,7 +92,7 @@ describe('canceling a repeating task from the status menu', () => {
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       title: 'Stretch',
       groups: [],
@@ -118,7 +121,7 @@ describe('canceling a repeating task from the status menu', () => {
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({
       status: 'ready',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
     });
   });

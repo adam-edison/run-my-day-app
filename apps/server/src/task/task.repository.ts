@@ -86,36 +86,15 @@ export class TaskRepository implements TaskRepositoryInterface {
     return rows.map(row => repeatSchema.parse(row.removedRepeat));
   }
 
-  async updateTask(
-    {
-      id,
-      title,
-      status,
-      priority,
-      notes,
-      groups,
-      steps,
-      due,
-      repeat,
-      removedRepeat,
-      lastCompletedAt,
-    }: TaskUpdate,
-    userId: string
-  ): Promise<Task> {
+  async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
+    const { id, groups, steps, due, lastCompletedAt } = update;
+    const { title, status, priority, notes, repeat, removedRepeat } = update;
     const matchesTask = ownedTask(id, userId);
     const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
+    const fields = { title, status, priority, notes, repeat, removedRepeat };
     const [row] = await this.transaction
       .update(task)
-      .set({
-        title,
-        status,
-        priority,
-        notes,
-        ...toDueColumns(due),
-        repeat,
-        removedRepeat,
-        lastCompletedAt: completedAt,
-      })
+      .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -206,6 +185,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       createdAt,
       dueDate,
       dueTime,
+      isDueOptional,
       repeat,
       lastCompletedAt,
       ...fields
@@ -213,8 +193,8 @@ export class TaskRepository implements TaskRepositoryInterface {
     groups: StepGroup[],
     steps: Step[]
   ): Task {
-    const dueClockTime = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
+    const time = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
     return {
       ...fields,
       createdAt: createdAt.toISOString(),

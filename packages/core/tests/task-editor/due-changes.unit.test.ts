@@ -23,11 +23,11 @@ describe('due date and time in the task editor', () => {
       notes: '',
       groups: [],
       steps,
-      due: { date: ' 2026-12-18 ', time: '17:00' },
+      due: { date: ' 2026-12-18 ', time: '17:00', isOptional: false },
       repeat: null,
     });
 
-    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: '17:00' });
+    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: '17:00', isOptional: false });
   });
 
   it('saves a due date without a time when the time is blank', () => {
@@ -51,11 +51,11 @@ describe('due date and time in the task editor', () => {
       notes: '',
       groups: [],
       steps,
-      due: { date: '2026-12-18', time: '' },
+      due: { date: '2026-12-18', time: '', isOptional: false },
       repeat: null,
     });
 
-    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: null });
+    expect(changes.data?.due).toEqual({ date: '2026-12-18', time: null, isOptional: false });
   });
 
   it('clears the due date when both fields are blank', () => {
@@ -79,7 +79,7 @@ describe('due date and time in the task editor', () => {
       notes: '',
       groups: [],
       steps,
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
     });
 
@@ -107,7 +107,7 @@ describe('due date and time in the task editor', () => {
       notes: '',
       groups: [],
       steps,
-      due: { date: '', time: '17:00' },
+      due: { date: '', time: '17:00', isOptional: false },
       repeat: null,
     });
 
@@ -141,7 +141,7 @@ describe('due date and time in the task editor', () => {
       notes: '',
       groups: [],
       steps,
-      due: { date: '18/12/2026', time: '5pm' },
+      due: { date: '18/12/2026', time: '5pm', isOptional: false },
       repeat: null,
     });
 

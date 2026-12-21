@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   calendarConnectionStartSchema,
+  calendarEventsReadSchema,
   calendarStatusSchema,
   chooseBlocksCalendarSchema,
 } from '../calendar/calendar.domain';
@@ -40,4 +41,12 @@ export const calendarContract = {
     })
     .input(chooseBlocksCalendarSchema)
     .output(calendarStatusSchema),
+  readEvents: oc
+    .route({
+      method: 'POST',
+      path: '/calendar/events/reads',
+      summary: "Read the signed-in user's blocks calendar events",
+    })
+    .input(z.strictObject({}))
+    .output(calendarEventsReadSchema),
 };

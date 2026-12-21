@@ -12,9 +12,10 @@ describe('which routine entries play', () => {
     const friday = '2026-12-18T12:00:00.000Z';
     const waterPlants = {
       ...toTask('Water plants', 300),
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'weekly' as const,
           interval: 1,
@@ -23,7 +24,10 @@ describe('which routine entries play', () => {
         ends: { type: 'never' as const },
       },
     };
-    const payRent = { ...toTask('Pay rent', 300), due: { date: '2026-12-01', time: null } };
+    const payRent = {
+      ...toTask('Pay rent', 300),
+      due: { date: '2026-12-01', time: null, isOptional: false },
+    };
 
     const onMonday = toPlayingTitles([waterPlants, payRent], monday);
     const movedWaterPlants = completeAt(waterPlants, monday);
@@ -34,11 +38,11 @@ describe('which routine entries play', () => {
     const onDecemberFirst = toPlayingTitles([payRent], '2026-12-01T12:00:00.000Z');
     const afterRentPaid = toPlayingTitles([completeAt(payRent, wednesday)], wednesday);
 
-    expect(movedWaterPlants.due).toEqual({ date: '2026-12-16', time: null });
+    expect(movedWaterPlants.due).toEqual({ date: '2026-12-16', time: null, isOptional: false });
     expect(onMonday).toEqual(['Water plants', 'Pay rent']);
     expect(onTuesday).toEqual(['Pay rent']);
     expect(onWednesday).toEqual(['Water plants', 'Pay rent']);
-    expect(fridayWaterPlants.due).toEqual({ date: '2026-12-18', time: null });
+    expect(fridayWaterPlants.due).toEqual({ date: '2026-12-18', time: null, isOptional: false });
     expect(onFriday).toEqual(['Water plants']);
     expect(onDecemberFirst).toEqual(['Pay rent']);
     expect(afterRentPaid).toEqual([]);
@@ -99,9 +103,9 @@ describe('which routine entries play', () => {
 
   it('passes over a task due tomorrow and plays a task without a due date', () => {
     const tasks = [
-      { ...toTask('Stretch', 60), due: { date: '2026-12-17', time: null } },
+      { ...toTask('Stretch', 60), due: { date: '2026-12-17', time: null, isOptional: false } },
       toTask('Shower', 60),
-      { ...toTask('Call mom', 60), due: { date: '2026-12-16', time: '23:00' } },
+      { ...toTask('Call mom', 60), due: { date: '2026-12-16', time: '23:00', isOptional: false } },
     ];
 
     const titles = toPlayingTitles(tasks, '2026-12-16T12:00:00.000Z');

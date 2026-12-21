@@ -5,7 +5,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { StepSettingsDialogProps } from '../step.domain';
+import type { StepSettingsDialogProps } from '../step-dialog.domain';
 
 const WAIT_FOR_DONE = 'Wait for done';
 

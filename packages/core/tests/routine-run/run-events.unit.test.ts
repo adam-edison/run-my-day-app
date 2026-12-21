@@ -26,6 +26,7 @@ describe('routine run events', () => {
       routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
       routineName: 'Morning routine',
       endedAt: '2026-03-03T07:24:00.000Z',
+      outcome: 'complete',
       stepRuns: [
         {
           taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
@@ -33,6 +34,7 @@ describe('routine run events', () => {
           startedAt: '2026-03-03T07:00:00.000Z',
           estimateSeconds: 600,
           realSeconds: 720,
+          outcome: 'done',
         },
         {
           taskId: '6e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8a9b',
@@ -40,6 +42,7 @@ describe('routine run events', () => {
           startedAt: '2026-03-03T07:12:00.000Z',
           estimateSeconds: 600,
           realSeconds: 720,
+          outcome: 'done',
         },
       ],
     });
@@ -95,6 +98,7 @@ describe('routine run events', () => {
       routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
       routineName: 'Morning routine',
       endedAt: '2026-03-03T07:00:00.000Z',
+      outcome: 'complete',
       stepRuns: [],
     });
 

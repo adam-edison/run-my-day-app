@@ -7,7 +7,7 @@ interface StepSetup {
 export interface TaskSetup {
   title: string;
   steps?: StepSetup[];
-  due?: { date: string; time: string | null } | null;
+  due?: { date: string; time: string | null; isOptional: boolean } | null;
   repeat?: unknown;
   status?: string;
 }
@@ -49,5 +49,5 @@ export interface RunStepSheetLayout {
 export interface SavedTask {
   status: string;
   due: { date: string } | null;
-  steps: { timeSpentSeconds: number | null; waitForDone: boolean }[];
+  steps: { status: string; timeSpentSeconds: number | null; waitForDone: boolean }[];
 }

@@ -12,7 +12,7 @@ describe('repeat events in the activity log', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
       groups: [],
@@ -33,6 +33,7 @@ describe('repeat events in the activity log', () => {
       ...before,
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -51,6 +52,7 @@ describe('repeat events in the activity log', () => {
             old: null,
             new: {
               type: 'dueDates',
+              ifMissed: 'oweAll',
               rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
               ends: { type: 'never' },
             },

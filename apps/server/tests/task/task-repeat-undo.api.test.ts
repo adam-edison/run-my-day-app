@@ -28,9 +28,10 @@ describe('undoing changes to a recurring task through the API', () => {
         title: 'Take antibiotics',
         groups: [],
         steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
-        due: { date: '2026-12-16', time: null },
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
@@ -45,9 +46,10 @@ describe('undoing changes to a recurring task through the API', () => {
         id,
         status: 'ready',
         steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
-        due: { date: '2026-12-16', time: null },
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
@@ -66,7 +68,7 @@ describe('undoing changes to a recurring task through the API', () => {
     });
     expect(restored.status).toBe(200);
     expect([restored.body.json.due, restored.body.json.repeat.ends]).toEqual([
-      { date: '2026-12-16', time: null },
+      { date: '2026-12-16', time: null, isOptional: false },
       { type: 'afterCount', count: 3, completedCount: 0 },
     ]);
     expect(again.body.json.repeat.ends).toEqual({

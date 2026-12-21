@@ -8,7 +8,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'fieldFocused',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -24,7 +24,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -40,7 +40,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -54,7 +54,10 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '08:00' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-20', time: '08:00', isOptional: false },
+      null
+    );
   });
 
   it('removes the due time when its field is emptied', () => {
@@ -62,7 +65,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -74,7 +77,10 @@ describe('due dialog machine', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-20', time: '', isOptional: false },
+      null
+    );
   });
 
   it('sets the typed due date, closes, and returns focus to the Due field', () => {
@@ -82,7 +88,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -95,7 +101,10 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-20', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-20', time: '', isOptional: false },
+      null
+    );
     expect(effects.returnFocus).toHaveBeenCalledOnce();
   });
 
@@ -104,7 +113,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -116,7 +125,10 @@ describe('due dialog machine', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-25', time: '09:30' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-25', time: '09:30', isOptional: false },
+      null
+    );
   });
 
   it('closes without setting anything when dismissed, and returns focus to the field', () => {
@@ -124,7 +136,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -141,7 +153,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -154,7 +166,7 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
   });
 
   it('clears the due time too when it sets an empty due date with a time', () => {
@@ -162,7 +174,7 @@ describe('due dialog machine', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '09:30' },
+      due: { date: '2026-12-20', time: '09:30', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -176,6 +188,6 @@ describe('due dialog machine', () => {
     });
 
     expect(actor.getSnapshot().value).toBe('closed');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
   });
 });

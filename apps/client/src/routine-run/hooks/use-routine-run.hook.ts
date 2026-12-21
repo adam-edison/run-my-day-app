@@ -23,7 +23,7 @@ export function useRoutineRun(id: string) {
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
   const isRunning = state.phase === 'running';
-  const now = useTicker(clock, isRunning);
+  const now = useTicker(clock, isRunning || state.phase === 'paused');
   const screenOn = useKeptScreenOn(isRunning);
 
   return {
@@ -32,6 +32,15 @@ export function useRoutineRun(id: string) {
     screenOn,
     confirmDone(): void {
       send({ type: 'doneConfirmed' });
+    },
+    pause(): void {
+      send({ type: 'paused' });
+    },
+    resume(): void {
+      send({ type: 'resumed' });
+    },
+    stop(): void {
+      send({ type: 'stopConfirmed' });
     },
     retry(): void {
       send({ type: 'retried' });

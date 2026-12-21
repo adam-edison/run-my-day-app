@@ -8,7 +8,7 @@ describe('task view repeat property', () => {
     const tasks = [
       toViewTask({
         title: 'Water plants',
-        due: { date: '2026-12-14', time: null },
+        due: { date: '2026-12-14', time: null, isOptional: false },
         repeat: { type: 'completionDate', interval: 2, unit: 'days', ends: { type: 'never' } },
       }),
       toViewTask({ title: 'Fix sink' }),

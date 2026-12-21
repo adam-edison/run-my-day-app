@@ -2,6 +2,7 @@ import {
   type ClockMode,
   createDueDialogMachine,
   isEndsShown,
+  isIfMissedShown,
   isLastTimeChosen,
   lastTimeNote,
   toCustomBoxText,
@@ -15,6 +16,7 @@ import {
 import {
   type DateShortcut,
   type DueDraft,
+  ifMissedSchema,
   type Repeat,
   repeatEndsChoiceSchema,
   repeatPresetSchema,
@@ -28,9 +30,10 @@ import type {
   DueDialogControls,
   DueDialogInput,
   DueFieldRef,
+  DueOptionalControls,
   DueTimeControls,
 } from '../due.domain';
-import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
+import type { IfMissedControls, RepeatControls, RepeatEndsControls } from '../repeat.domain';
 import { useCustomRepeat } from './use-custom-repeat.hook';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
@@ -117,6 +120,15 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     },
   };
   const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings);
+  const optional: DueOptionalControls = {
+    isOptional: snapshot.context.isOptional,
+    onChangeOptional: (isOptional: boolean) => send({ type: 'optionalSwitched', isOptional }),
+  };
+  const ifMissed: IfMissedControls = {
+    ifMissed: snapshot.context.ifMissed,
+    onChooseIfMissed: (chosen: string) =>
+      send({ type: 'ifMissedChosen', ifMissed: ifMissedSchema.parse(chosen) }),
+  };
 
   useEffect(() => {
     if (focusRequests > 0) {
@@ -130,6 +142,8 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     calendar,
     time,
     repeat: repeatControls,
+    optional,
+    ifMissed: isIfMissedShown(snapshot.context) ? ifMissed : null,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
     custom,
     setPresses,

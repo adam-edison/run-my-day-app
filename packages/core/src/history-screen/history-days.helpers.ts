@@ -12,7 +12,7 @@ import { toDayText } from '../task/due-text.helpers';
 import { historyEventTypeTexts, toEntryDetails } from './history-entry-details.helpers';
 import { isShown } from './history-filter.helpers';
 import { toEventTitles } from './history-titles.helpers';
-import { toRunEndedText, toStepRunCounts, toStepRunText } from './history-run-text.helpers';
+import { toRunEndedText, toDoneStepCounts, toStepRunText } from './history-run-text.helpers';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -33,8 +33,8 @@ export function toHistoryDays({
   const today = toUserDate(history, now);
   const newestFirst = [...events].reverse();
   const { titles, relatedTitles } = toEventTitles(newestFirst, tasks, routines);
-  const stepRunCounts = toStepRunCounts(events);
-  const moment = { history, today, stepRunCounts };
+  const doneStepCounts = toDoneStepCounts(events);
+  const moment = { history, today, doneStepCounts };
   const days: HistoryDay[] = [];
 
   for (const event of newestFirst) {
@@ -45,7 +45,7 @@ export function toHistoryDays({
       title,
       routineName: event.eventType === 'run' ? event.changes.routineName : null,
       kind: event.itemType,
-      change: toChangeText(event, stepRunCounts),
+      change: toChangeText(event, doneStepCounts),
     };
     const lastDay = days.at(-1);
 
@@ -74,16 +74,17 @@ function toEntry(
   const instant = Temporal.Instant.from(event.occurredAt);
   const timeZone = toTimeZoneAt(moment.history, event.occurredAt);
   const time = toClockText(instant, timeZone);
-  const change = toChangeText(event, moment.stepRunCounts);
+  const change = toChangeText(event, moment.doneStepCounts);
   const detailsMoment = { today: moment.today, dayLabel, time, title, relatedTitles: related };
   const details = toEntryDetails(event, detailsMoment);
   const routineName = event.eventType === 'run' ? event.changes.routineName : null;
   return { id: event.id, time, title, kind: event.itemType, routineName, change, details };
 }
 
-function toChangeText(event: ActivityEvent, stepRunCounts: Map<string, number>): string {
+function toChangeText(event: ActivityEvent, doneStepCounts: Map<string, number>): string {
   if (event.eventType === 'runEnded') {
-    return toRunEndedText(stepRunCounts.get(event.changes.runId) ?? 0);
+    const { runId, outcome } = event.changes;
+    return toRunEndedText(doneStepCounts.get(runId) ?? 0, outcome);
   }
 
   if (event.eventType === 'run') {

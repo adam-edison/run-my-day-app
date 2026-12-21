@@ -8,7 +8,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -32,7 +32,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -56,7 +56,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -80,7 +80,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-20', time: '' },
+      due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });
@@ -101,7 +101,7 @@ describe('due dialog errors', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,
     });

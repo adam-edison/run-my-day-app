@@ -15,6 +15,7 @@ describe('a repeat in the task editor machine', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -27,7 +28,7 @@ describe('a repeat in the task editor machine', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat,
       steps: [
         {
@@ -51,7 +52,7 @@ describe('a repeat in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         title: 'Take out the recycling',
-        due: { date: '2026-12-14', time: null },
+        due: { date: '2026-12-14', time: null, isOptional: false },
         repeat,
       }),
       expect.any(AbortSignal)
@@ -62,6 +63,7 @@ describe('a repeat in the task editor machine', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -74,7 +76,7 @@ describe('a repeat in the task editor machine', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-12-14', time: '19:00' },
+      due: { date: '2026-12-14', time: '19:00', isOptional: false },
       repeat,
       steps: [
         {
@@ -94,7 +96,7 @@ describe('a repeat in the task editor machine', () => {
 
     actor.send({
       type: 'dueChanged',
-      draft: { ...draft, due: { date: '', time: '' } },
+      draft: { ...draft, due: { date: '', time: '', isOptional: false } },
       timing: 'tapped',
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -109,7 +111,7 @@ describe('a repeat in the task editor machine', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(actor.getSnapshot().context.draft).toMatchObject({
-      due: { date: '2026-12-14', time: '19:00' },
+      due: { date: '2026-12-14', time: '19:00', isOptional: false },
       repeat,
     });
   });
@@ -118,6 +120,7 @@ describe('a repeat in the task editor machine', () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
@@ -130,7 +133,7 @@ describe('a repeat in the task editor machine', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       steps: [
         {
@@ -154,7 +157,7 @@ describe('a repeat in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         status: 'canceled',
-        due: { date: '2026-12-11', time: null },
+        due: { date: '2026-12-11', time: null, isOptional: false },
         repeat,
       }),
       expect.any(AbortSignal)
@@ -164,6 +167,7 @@ describe('a repeat in the task editor machine', () => {
   it('keeps the repeat when a canceled task is set back to Ready', async () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
@@ -176,7 +180,7 @@ describe('a repeat in the task editor machine', () => {
       priority: 'none' as const,
       notes: '',
       groups: [],
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       steps: [
         {
@@ -200,7 +204,7 @@ describe('a repeat in the task editor machine', () => {
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
         status: 'ready',
-        due: { date: '2026-12-11', time: null },
+        due: { date: '2026-12-11', time: null, isOptional: false },
         repeat,
       }),
       expect.any(AbortSignal)

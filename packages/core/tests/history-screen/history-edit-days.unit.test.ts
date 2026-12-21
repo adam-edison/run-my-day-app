@@ -41,7 +41,7 @@ describe('History edit days', () => {
               old: ['7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60'],
               new: ['8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'],
             },
-            due: { old: { date: '2026-12-18', time: null }, new: null },
+            due: { old: { date: '2026-12-18', time: null, isOptional: false }, new: null },
           },
         },
         {

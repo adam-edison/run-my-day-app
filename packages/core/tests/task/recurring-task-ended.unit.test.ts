@@ -22,9 +22,10 @@ describe('a recurring task at the end of its repeat', () => {
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-16', time: null },
+      due: { date: '2026-12-16', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
       },
@@ -52,9 +53,10 @@ describe('a recurring task at the end of its repeat', () => {
 
     expect([restarted.status, restarted.due, restarted.repeat]).toEqual([
       'ready',
-      { date: '2026-12-17', time: null },
+      { date: '2026-12-17', time: null, isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },

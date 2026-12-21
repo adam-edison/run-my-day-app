@@ -28,13 +28,14 @@ describe('the completions of a repeat that ends after a number of times', () => 
       title: 'Take antibiotics',
       groups: [],
       steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
-      due: { date: '2026-12-16', time: null },
+      due: { date: '2026-12-16', time: null, isOptional: false },
     };
     await client.post('/rpc/tasks/update').send({
       json: {
         ...edit,
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule,
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
@@ -45,9 +46,10 @@ describe('the completions of a repeat that ends after a number of times', () => 
     const raised = await client.post('/rpc/tasks/update').send({
       json: {
         ...edit,
-        due: { date: '2026-12-17', time: null },
+        due: { date: '2026-12-17', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule,
           ends: { type: 'afterCount', count: 10, completedCount: 0 },
         },
@@ -56,9 +58,10 @@ describe('the completions of a repeat that ends after a number of times', () => 
     const lowered = await client.post('/rpc/tasks/update').send({
       json: {
         ...edit,
-        due: { date: '2026-12-17', time: null },
+        due: { date: '2026-12-17', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule,
           ends: { type: 'afterCount', count: 1, completedCount: 0 },
         },

@@ -8,6 +8,7 @@ describe('skip weekends', () => {
   it('drops Saturday Dec 19 from every 3 days due Wednesday Dec 16, and moves to Tuesday Dec 22', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 3, skipWeekends: true },
       ends: { type: 'never' as const },
     };
@@ -25,6 +26,7 @@ describe('skip weekends', () => {
   it('moves daily skipping weekends from Friday Dec 18 to Monday Dec 21', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: true },
       ends: { type: 'never' as const },
     };
@@ -44,6 +46,7 @@ describe('days of the month', () => {
   it('skips February and April for monthly on the 31st, due January 31', () => {
     const repeat: Repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 31 } },
       ends: { type: 'never' },
     };
@@ -56,6 +59,7 @@ describe('days of the month', () => {
   it('lands monthly on the last day on February 28, March 31, and April 30, due January 31', () => {
     const repeat: Repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'monthly', interval: 1, on: { type: 'lastDay' } },
       ends: { type: 'never' },
     };
@@ -68,6 +72,7 @@ describe('days of the month', () => {
   it('lands monthly on the 3rd Thursday on January 21 and February 18, due Thursday December 17', () => {
     const repeat: Repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: {
         frequency: 'monthly',
         interval: 1,
@@ -84,6 +89,7 @@ describe('days of the month', () => {
   it('lands monthly on the last Thursday on January 28 and February 25, due Thursday December 31', () => {
     const repeat: Repeat = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: {
         frequency: 'monthly',
         interval: 1,
@@ -100,6 +106,7 @@ describe('days of the month', () => {
   it('moves yearly on February 29 from 2028 to 2032', () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'yearly' as const, interval: 1, month: 2, day: 29 },
       ends: { type: 'never' as const },
     };

@@ -7,6 +7,7 @@ describe('repeat changes on the History page', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const weekly = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
       ends: { type: 'never' as const },
     };
@@ -54,7 +55,7 @@ describe('repeat changes on the History page', () => {
               timeSpentSeconds: null,
             },
           ],
-          due: { date: '2026-12-17', time: null },
+          due: { date: '2026-12-17', time: null, isOptional: false },
         },
       ],
       dayAndTimeHistory: [],
@@ -87,6 +88,7 @@ describe('repeat changes on the History page', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const twice = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
     };
@@ -151,7 +153,7 @@ describe('repeat changes on the History page', () => {
               timeSpentSeconds: 300,
             },
           ],
-          due: { date: '2026-12-13', time: null },
+          due: { date: '2026-12-13', time: null, isOptional: false },
         },
       ],
       dayAndTimeHistory: [],

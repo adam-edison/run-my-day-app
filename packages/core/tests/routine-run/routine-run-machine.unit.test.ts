@@ -168,6 +168,7 @@ describe('a routine run', () => {
         routineId: startCalls[0]?.routineId,
         routineName: 'Morning routine',
         endedAt: '2026-12-16T12:01:20.000Z',
+        outcome: 'complete',
         stepRuns: [
           {
             taskId: makeBed.id,
@@ -175,6 +176,7 @@ describe('a routine run', () => {
             startedAt: '2026-12-16T12:00:00.000Z',
             estimateSeconds: 60,
             realSeconds: 20,
+            outcome: 'done',
           },
           {
             taskId: shower.id,
@@ -182,6 +184,7 @@ describe('a routine run', () => {
             startedAt: '2026-12-16T12:00:20.000Z',
             estimateSeconds: 60,
             realSeconds: 60,
+            outcome: 'done',
           },
         ],
       },

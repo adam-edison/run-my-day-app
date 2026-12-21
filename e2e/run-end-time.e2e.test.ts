@@ -30,23 +30,23 @@ test.describe('the end time of a run', () => {
     await startRoutine(page, 'Morning routine');
 
     await expect(current.getByText('Step 1 of 3')).toBeVisible();
-    await expect(current.getByText('ends 7:52')).toBeVisible();
+    await expect(current.getByText('ends 07:52')).toBeVisible();
     await expect.poll(() => readRunEndTimeLayout(page)).toEqual(laidOut);
 
     await page.clock.fastForward('01:10');
 
     await expect(timer).toHaveText(/^3:[45]\d$/);
-    await expect(current.getByText('ends 7:52')).toBeVisible();
+    await expect(current.getByText('ends 07:52')).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
     await expect(current.getByText('Step 2 of 3')).toBeVisible();
-    await expect(current.getByText('ends 7:48')).toBeVisible();
+    await expect(current.getByText('ends 07:48')).toBeVisible();
 
     await page.clock.fastForward('05:01');
 
     await expect(current.getByText('Step 3 of 3')).toBeVisible();
-    await expect(current.getByText('ends 7:48')).toBeVisible();
+    await expect(current.getByText('ends 07:48')).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 

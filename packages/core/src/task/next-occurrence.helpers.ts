@@ -54,7 +54,8 @@ function toNextDate({ repeat, dueDate, today, firstDayOfWeek }: RuleOccurrenceIn
   const dtstart = toRuleMoment(dueDate);
   const parts = toRuleParts(rule);
   const calendar = new RRuleTemporal({ ...parts, wkst, tzid: 'UTC', dtstart });
-  let next = toFollowingDate(calendar, dueDate);
+  const isStayingOverdue = repeat.ifMissed === 'stayOverdue' && isAfter(today, dueDate);
+  let next = toFollowingDate(calendar, isStayingOverdue ? today : dueDate);
 
   while (rule.frequency === 'daily' && rule.skipWeekends && isWeekend(next)) {
     next = toFollowingDate(calendar, next);

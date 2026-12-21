@@ -17,6 +17,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
   it('brings back the earlier due date with Undo, and moves it forward again with Redo', async () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -27,7 +28,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      due: { date: '2026-12-14', time: null },
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat,
       title: 'Take out recycling',
       groups: [],

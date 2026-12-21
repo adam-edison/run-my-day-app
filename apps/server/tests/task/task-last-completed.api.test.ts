@@ -5,6 +5,7 @@ import { openTaskApiWithClock } from '../_fixtures/task/task-api';
 
 const weeklyOnWednesday = {
   type: 'dueDates',
+  ifMissed: 'oweAll',
   rule: { frequency: 'weekly', interval: 1, days: ['wednesday'] },
   ends: { type: 'never' },
 };
@@ -36,7 +37,7 @@ describe('the last completed time of a task through the API', () => {
         steps: [
           { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
         ],
-        due: { date: '2026-12-16', time: null },
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
       },
     });
@@ -55,7 +56,7 @@ describe('the last completed time of a task through the API', () => {
     expect(second.body.json.lastCompletedAt).toBe('2026-12-23T09:30:00.000Z');
     expect(get.body.json).toMatchObject({
       status: 'ready',
-      due: { date: '2026-12-30', time: null },
+      due: { date: '2026-12-30', time: null, isOptional: false },
       lastCompletedAt: '2026-12-23T09:30:00.000Z',
     });
   });
@@ -86,7 +87,7 @@ describe('the last completed time of a task through the API', () => {
         steps: [
           { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
         ],
-        due: { date: '2026-12-16', time: null },
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
       },
     });
@@ -99,7 +100,7 @@ describe('the last completed time of a task through the API', () => {
         id,
         status: 'ready',
         steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
-        due: { date: '2026-12-23', time: null },
+        due: { date: '2026-12-23', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
         lastCompletedAt: '2026-12-16T15:00:00.000Z',
       },
@@ -112,7 +113,7 @@ describe('the last completed time of a task through the API', () => {
     ]);
     expect(restored.status).toBe(200);
     expect(get.body.json).toMatchObject({
-      due: { date: '2026-12-23', time: null },
+      due: { date: '2026-12-23', time: null, isOptional: false },
       lastCompletedAt: '2026-12-16T15:00:00.000Z',
     });
   });
