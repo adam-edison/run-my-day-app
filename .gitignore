@@ -12,3 +12,4 @@ playwright-report/
 logs/
 /.claude/worktrees/
 /working-files/
+/.harness/
