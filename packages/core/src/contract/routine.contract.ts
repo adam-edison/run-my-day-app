@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import {
   createRoutineRequestSchema,
+  routineChangeRequestSchema,
   routineIdRequestSchema,
   routineListSchema,
   routineSchema,
@@ -26,8 +27,20 @@ export const routineContract = {
     .route({
       method: 'PATCH',
       path: '/routines/{id}',
-      summary: "Save a routine's name and its ordered task entries",
+      summary: "Save a routine's name and its ordered task and routine entries",
     })
     .input(updateRoutineRequestSchema)
+    .output(routineSchema),
+  archive: oc
+    .route({ method: 'POST', path: '/routines/{id}/archive', summary: 'Archive a routine' })
+    .input(routineChangeRequestSchema)
+    .output(routineSchema),
+  restore: oc
+    .route({
+      method: 'POST',
+      path: '/routines/{id}/restore',
+      summary: 'Restore an archived routine',
+    })
+    .input(routineChangeRequestSchema)
     .output(routineSchema),
 };

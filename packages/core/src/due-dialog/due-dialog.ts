@@ -6,6 +6,9 @@ export type {
   DueCalendarSettings,
   DueDialogEffects,
 } from './due-dialog.domain';
+export type { CustomRepeatActor, CustomRepeatDraft, MonthlyOnOption } from './custom-repeat.domain';
+export { monthlyOnChoiceSchema, repeatTypeSchema } from './custom-repeat.domain';
+export { toFirstSpecificDate, toMonthlyOnOptions } from './custom-repeat.helpers';
 export {
   dialHourRings,
   dialMinuteMarks,
@@ -18,8 +21,10 @@ export {
 export {
   isDraftOverdue,
   isEndsShown,
+  isIfMissedShown,
   isLastTimeChosen,
   toDueCalendarSettings,
+  toCustomBoxText,
   toShadedDialogDates,
   toShownPreset,
 } from './due-dialog.helpers';

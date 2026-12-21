@@ -9,6 +9,7 @@ import {
 import {
   type CalendarRule,
   type CompletionUnit,
+  type EndCount,
   frequencyUnits,
   type MonthlyOn,
   type MonthlyPosition,
@@ -95,10 +96,6 @@ export function toShortRepeatText(repeat: Repeat): string {
   return toShortRuleText(repeat.rule);
 }
 
-export function toTimesLeftText(count: number): string {
-  return `${count} ${count === 1 ? 'time' : 'times'} left`;
-}
-
 export function toRuleLabel(rule: CalendarRule): string {
   const text = toRuleText(rule);
   return toSentence(text);
@@ -107,6 +104,27 @@ export function toRuleLabel(rule: CalendarRule): string {
 export function toRepeatLabel(repeat: Repeat): string {
   const text = toRepeatText(repeat);
   return toSentence(text);
+}
+
+export function toMonthlyText(on: MonthlyOn): string {
+  if (on.type === 'day') {
+    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
+  }
+
+  if (on.type === 'lastDay') {
+    return 'last day';
+  }
+
+  return `${positionNames[on.position]} ${dayNames[on.day]}`;
+}
+
+export function toSentence(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function toEndCountText({ count, completedCount }: EndCount): string {
+  const times = `${count} ${count === 1 ? 'time' : 'times'}`;
+  return `${times} · ${completedCount} done, ${count - completedCount} left`;
 }
 
 function toShortRuleText(rule: CalendarRule): string {
@@ -139,10 +157,6 @@ function toShortUnitText(interval: number, unit: CompletionUnit): string {
   return `${interval} ${interval === 1 ? names.one : names.many}`;
 }
 
-function toSentence(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-}
-
 function toRuleText(rule: CalendarRule): string {
   if (rule.frequency === 'weekly' && rule.interval === 1 && rule.days.join() === workdays) {
     return 'every weekday';
@@ -172,18 +186,6 @@ function toPatternText(rule: Exclude<CalendarRule, { frequency: 'daily' }>): str
   return `${monthNames[rule.month - 1] ?? ''} ${rule.day}`;
 }
 
-function toMonthlyText(on: MonthlyOn): string {
-  if (on.type === 'day') {
-    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
-  }
-
-  if (on.type === 'lastDay') {
-    return 'last day';
-  }
-
-  return `${positionNames[on.position]} ${dayNames[on.day]}`;
-}
-
 function toEndsText(ends: RepeatEnds): string {
   if (ends.type === 'onDate') {
     const date = Temporal.PlainDate.from(ends.date);
@@ -191,8 +193,7 @@ function toEndsText(ends: RepeatEnds): string {
   }
 
   if (ends.type === 'afterCount') {
-    const timesLeft = toTimesLeftText(ends.count);
-    return `, ${timesLeft}`;
+    return `, ${toEndCountText(ends)}`;
   }
 
   return '';

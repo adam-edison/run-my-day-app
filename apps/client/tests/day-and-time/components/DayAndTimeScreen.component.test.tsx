@@ -3,17 +3,18 @@ import { screen } from 'expo-router/testing-library';
 
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { RefusingDayAndTimeApiFake } from '../../_fakes/day-and-time/refusing-day-and-time-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('day and time settings screen', () => {
-  it('shows 4:00, Automatic with the device time zone, and Monday before any settings are saved', async () => {
+  it('shows 04:00, Automatic with the device time zone, and Monday before any settings are saved', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 4:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 04:00' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', {
         name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
@@ -40,6 +41,83 @@ describe('day and time settings screen', () => {
     ).toBeChecked();
   });
 
+  it('shows Automatic with Coordinated Universal Time chosen for a device set to UTC', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    expect(
+      screen.getByRole('radio', { name: 'Automatic: (GMT+0) Coordinated Universal Time' })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+  });
+
+  it('shows the stored UTC chosen under a grey Automatic row that names Etc/GMT+11, and saves nothing when that row is pressed', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake([
+      {
+        effectiveFrom: '2026-12-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+    const deviceTimeZone = new DeviceTimeZoneFake('Etc/GMT+11');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, (GMT+0) Coordinated Universal Time',
+      })
+    );
+
+    const greyRow = screen.getByRole('radio', {
+      name: "Automatic: this device's time zone, Etc/GMT+11, is not in the list",
+    });
+
+    expect(screen.getAllByRole('radio')[0]).toBe(greyRow);
+    expect(greyRow).toBeDisabled();
+    expect(greyRow).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' })).toBeChecked();
+
+    await user.press(greyRow);
+
+    expect(greyRow).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Time zone, (GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([]);
+  });
+
+  it('shows a time zone message when the server refuses the chosen time zone', async () => {
+    const dayAndTimeApi = new RefusingDayAndTimeApiFake('invalidSettings');
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+    await user.press(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server does not accept this time zone. Choose another time zone.'
+    );
+    expect(screen.queryByText(/title/i)).not.toBeOnTheScreen();
+  });
+
   it('shows the latest saved settings', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake([
       {
@@ -60,23 +138,23 @@ describe('day and time settings screen', () => {
 
     await openSettings(createAppClientsFake({ dayAndTimeApi }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 5:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 05:00' })).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Time zone, (GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'First day of the week, Sunday' })).toBeOnTheScreen();
   });
 
-  it('saves 6:00 with the shown time zone and first day of the week when 6:00 is chosen', async () => {
+  it('saves 06:00 with the shown time zone and first day of the week when 06:00 is chosen', async () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
     await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Day starts at, 4:00' }));
-    await user.press(screen.getByRole('radio', { name: '6:00' }));
+    await user.press(await screen.findByRole('button', { name: 'Day starts at, 04:00' }));
+    await user.press(screen.getByRole('radio', { name: '06:00' }));
 
-    expect(await screen.findByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Day starts at, 06:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([
       {
         dayStartsAt: '06:00',
@@ -136,11 +214,11 @@ describe('day and time settings screen', () => {
     expect(
       await screen.findByRole('button', { name: 'Time zone, Choose a time zone' })
     ).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Day starts at, 4:00' }));
-    await user.press(screen.getByRole('radio', { name: '6:00' }));
+    await user.press(screen.getByRole('button', { name: 'Day starts at, 04:00' }));
+    await user.press(screen.getByRole('radio', { name: '06:00' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a time zone.');
-    expect(screen.getByRole('button', { name: 'Day starts at, 6:00' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Day starts at, 06:00' })).toBeOnTheScreen();
     expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 });

@@ -1,0 +1,106 @@
+import { type TaskPriority, taskStatusLabels } from '@run-my-day/core/task';
+import { StyleSheet, View } from 'react-native';
+
+import { RowLink } from '../../navigation/components/RowLink.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
+import type { TaskRowProps } from '../task.domain';
+import { PRIORITY_MARKS } from '../task.messages';
+import { TaskRowSecondLine } from './TaskRowSecondLine.component';
+import { TaskStatusIcon } from './TaskStatusIcon.component';
+
+const rowBorderWidth = 1;
+const overdueEdgeWidth = 4;
+
+export function TaskRow({ task, captionLines, leading, isLinkDisabled = false }: TaskRowProps) {
+  const styles = useStyles();
+  const isOverdue = task.dueStatus === 'overdue';
+  const frame = StyleSheet.flatten([styles.frame, isOverdue && styles.overdueFrame]);
+  const hasLeading = leading !== undefined;
+  const contentStyle = StyleSheet.flatten([
+    styles.content,
+    hasLeading ? styles.contentAfterLeading : frame,
+    !hasLeading && isOverdue && styles.overdueContent,
+  ]);
+  const content = (
+    <>
+      <View role="img" aria-label={taskStatusLabels[task.status]}>
+        <TaskStatusIcon status={task.status} />
+      </View>
+      <View style={styles.details}>
+        <ThemedText numberOfLines={1} style={styles.title}>
+          {task.title}
+        </ThemedText>
+        <TaskRowSecondLine task={task} />
+      </View>
+      <View style={styles.captions}>
+        {captionLines.map(line => (
+          <ThemedText key={line} variant="muted" numberOfLines={1} style={styles.caption}>
+            {line}
+          </ThemedText>
+        ))}
+      </View>
+    </>
+  );
+  const label = toRowLabel(task.title, task.priority);
+  const link = (
+    <RowLink
+      pathname="/tasks/[id]"
+      id={task.id}
+      label={label}
+      isDisabled={isLinkDisabled}
+      style={contentStyle}
+    >
+      {content}
+    </RowLink>
+  );
+
+  if (!hasLeading) {
+    return link;
+  }
+
+  return (
+    <View style={StyleSheet.flatten([frame, styles.framedRow])}>
+      {leading}
+      {link}
+    </View>
+  );
+}
+
+function toRowLabel(title: string, priority: TaskPriority): string {
+  return priority === 'none' ? title : `${title}, ${PRIORITY_MARKS[priority].spoken}`;
+}
+
+const useStyles = themedStyles(colors => ({
+  frame: {
+    height: rowMinHeight,
+    borderWidth: rowBorderWidth,
+    borderColor: colors.border,
+    borderRadius: radius.row,
+    backgroundColor: colors.popover,
+  },
+  overdueFrame: {
+    borderLeftWidth: overdueEdgeWidth,
+    borderLeftColor: colors.destructive,
+  },
+  framedRow: { flexDirection: 'row', alignItems: 'stretch' },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.lg,
+  },
+  contentAfterLeading: { flex: 1, paddingLeft: 0 },
+  overdueContent: { paddingLeft: spacing.lg - overdueEdgeWidth + rowBorderWidth },
+  details: { flex: 1 },
+  title: {
+    paddingVertical: 6,
+    color: colors.foreground,
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.body,
+  },
+  captions: { alignItems: 'flex-end', flexShrink: 0 },
+  caption: { fontSize: fontSize.caption },
+}));

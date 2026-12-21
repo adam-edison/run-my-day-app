@@ -1,45 +1,39 @@
 import { historyKindLabels } from '@run-my-day/core/history-screen';
-import CircleCheck from 'lucide-react-native/icons/circle-check';
-import SquareCheck from 'lucide-react-native/icons/square-check';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import type { HistoryDaysProps } from '../history.domain';
+import { HistoryKindIcon } from './HistoryKindIcon.component';
 
-const kindIcons = {
-  task: SquareCheck,
-  step: CircleCheck,
-};
-
-export function HistoryDays({ days }: HistoryDaysProps) {
+export function HistoryDays({ days, onOpenEntry }: HistoryDaysProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
 
   return (
     <View style={styles.days}>
       {days.map(day => (
         <View key={day.date} role="list" aria-label={day.label}>
           <ThemedText style={styles.dayLabel}>{day.label}</ThemedText>
-          {day.entries.map(entry => {
-            const Icon = kindIcons[entry.kind];
-            return (
-              <View key={entry.id} role="listitem" style={styles.row}>
+          {day.entries.map(entry => (
+            <View key={entry.id} role="listitem" style={styles.item}>
+              <Pressable
+                role="button"
+                aria-label={`${entry.time}, ${entry.title}, ${entry.change}, ${historyKindLabels[entry.kind]}`}
+                style={styles.row}
+                onPress={() => onOpenEntry(entry.id)}
+              >
                 <ThemedText variant="muted" style={styles.time}>
                   {entry.time}
                 </ThemedText>
-                <View style={styles.icon}>
-                  <Icon
-                    size={14}
-                    color={colors.mutedForeground}
-                    strokeWidth={iconStrokeWidth}
-                    aria-hidden
-                  />
-                </View>
+                <HistoryKindIcon kind={entry.kind} />
                 <View style={styles.details}>
                   <ThemedText style={styles.title}>{entry.title}</ThemedText>
+                  {entry.routineName === null ? null : (
+                    <ThemedText variant="muted" style={styles.change}>
+                      {entry.routineName}
+                    </ThemedText>
+                  )}
                   <ThemedText variant="muted" style={styles.change}>
                     {entry.change}
                   </ThemedText>
@@ -47,9 +41,9 @@ export function HistoryDays({ days }: HistoryDaysProps) {
                 <ThemedText variant="muted" style={styles.kind}>
                   {historyKindLabels[entry.kind]}
                 </ThemedText>
-              </View>
-            );
-          })}
+              </Pressable>
+            </View>
+          ))}
         </View>
       ))}
     </View>
@@ -64,23 +58,14 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.caption,
   },
+  item: { borderTopWidth: 1, borderTopColor: colors.border },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   time: { width: 44, textAlign: 'right', fontSize: fontSize.caption },
-  icon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 30,
-    height: 30,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-  },
   details: { flex: 1 },
   title: { color: colors.foreground, fontFamily: fontFamily.semibold, fontSize: fontSize.body },
   change: { fontSize: fontSize.caption },

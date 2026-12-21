@@ -7,7 +7,7 @@ export const screenSizes: ScreenSize[] = [
   { name: 'android', width: 412, height: 915 },
 ];
 
-const pageBackgrounds = {
+export const pageBackgrounds = {
   light: 'rgb(251, 247, 239)',
   dark: 'rgb(34, 33, 30)',
 };
@@ -20,14 +20,45 @@ export async function saveThemeScreenshots(
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await page.waitForFunction(hasPageBackground, pageBackgrounds[colorScheme]);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(document.getAnimations().map(animation => animation.finished));
-    });
+    await waitForSettledScreen(page);
 
     const path = testInfo.outputPath(`${screenName}-${colorScheme}.png`);
     await page.screenshot({ path, fullPage: true });
   }
+}
+
+export async function savePullRequestScreenshot(
+  page: Page,
+  testInfo: TestInfo,
+  fileName: string
+): Promise<void> {
+  await waitForSettledScreen(page);
+  await page.screenshot({ path: testInfo.outputPath('pr-screenshots', `${fileName}.png`) });
+}
+
+export async function readPageBackground(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const backgrounds = document
+      .elementsFromPoint(2, window.innerHeight - 2)
+      .map(element => getComputedStyle(element).backgroundColor);
+    return backgrounds.find(background => background.startsWith('rgb(')) ?? 'transparent';
+  });
+}
+
+async function waitForSettledScreen(page: Page): Promise<void> {
+  await page.waitForFunction(isEveryDialogVisible);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const endingAnimations = document
+      .getAnimations()
+      .filter(animation => animation.effect?.getTiming().iterations !== Infinity);
+    await Promise.all(endingAnimations.map(animation => animation.finished));
+  });
+}
+
+function isEveryDialogVisible(): boolean {
+  const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'));
+  return dialogs.every(dialog => dialog.checkVisibility({ opacityProperty: true }));
 }
 
 function hasPageBackground(background: string): boolean {

@@ -7,6 +7,7 @@ import type {
   DatabaseMigrationClientInterface,
   DatabaseReadinessClientInterface,
 } from '../database/database.domain';
+import type { ImageSweepServiceInterface } from '../image-storage/image-storage.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
 import type { ReadyFileClientInterface } from './database-maintenance.domain';
 
@@ -17,6 +18,7 @@ interface DatabaseMaintenanceServiceInput {
   databaseReadinessClient: DatabaseReadinessClientInterface;
   backupService: BackupServiceInterface;
   backupStatusRepository: BackupStatusRepositoryInterface;
+  imageSweepService: ImageSweepServiceInterface;
   databaseMigrationClient: DatabaseMigrationClientInterface;
   readyFileClient: ReadyFileClientInterface;
   clockClient: MaintenanceClockClientInterface;
@@ -27,6 +29,7 @@ export class DatabaseMaintenanceService {
   private readonly databaseReadinessClient: DatabaseReadinessClientInterface;
   private readonly backupService: BackupServiceInterface;
   private readonly backupStatusRepository: BackupStatusRepositoryInterface;
+  private readonly imageSweepService: ImageSweepServiceInterface;
   private readonly databaseMigrationClient: DatabaseMigrationClientInterface;
   private readonly readyFileClient: ReadyFileClientInterface;
   private readonly clockClient: MaintenanceClockClientInterface;
@@ -36,6 +39,7 @@ export class DatabaseMaintenanceService {
     this.databaseReadinessClient = input.databaseReadinessClient;
     this.backupService = input.backupService;
     this.backupStatusRepository = input.backupStatusRepository;
+    this.imageSweepService = input.imageSweepService;
     this.databaseMigrationClient = input.databaseMigrationClient;
     this.readyFileClient = input.readyFileClient;
     this.clockClient = input.clockClient;
@@ -124,6 +128,19 @@ export class DatabaseMaintenanceService {
     await this.clockClient.waitForNextHour();
     await this.createRecordedBackup();
     await this.deleteExpiredBackups();
+    await this.deleteUnusedImages();
+  }
+
+  private async deleteUnusedImages(): Promise<void> {
+    try {
+      const deletedCount = await this.imageSweepService.deleteUnusedImages();
+
+      if (deletedCount > 0) {
+        this.loggerClient.info('Deleted the unused images', { deletedCount });
+      }
+    } catch (error) {
+      this.loggerClient.error(error, 'The deletion of unused images failed');
+    }
   }
 
   private async createRecordedBackup(): Promise<void> {

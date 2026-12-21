@@ -1,42 +1,86 @@
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 import { type ReactNode, useContext, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  type NativeScrollEvent,
+  ScrollView,
+  type ScrollViewProps,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
+import { ScreenBackgroundGlow } from '../../layout/components/ScreenBackgroundGlow.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
 import type { ScreenHeaderActions } from '../../layout/layout.domain';
+import { SaveStatusContext } from '../../layout/save-status.context';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
+import { BottomBarSpaceContext } from '../bottom-bar-space.context';
 import type { ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
+import { ScreenListContext } from '../screen-list.context';
 import { ScreenHeader } from './ScreenHeader.component';
 
-export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutProps) {
+export function ScreenLayout({
+  title,
+  isWide = false,
+  breadcrumbs,
+  hasList = false,
+  children,
+}: ScreenLayoutProps) {
   const styles = useStyles();
   const { bottom } = useSafeAreaInsets();
   const { isKeyboardShown } = useKeyboardVisibility();
   const [footer, setFooter] = useState<ReactNode>(null);
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
+  const [shownTitle, setTitle] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const slots = useMemo(() => ({ setFooter, setHeaderActions, setCount }), []);
+  const slots = useMemo(
+    () => ({ setFooter, setHeaderActions, setCount, setTitle, setSaveStatus }),
+    []
+  );
   const reportScroll = useContext(PageScrollContext);
+  const bottomBarSpace = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
-  const bottomSpace = hasFooter ? spacing.xxxl + footerHeight : spacing.xxxl;
+  const coveredHeight = (hasFooter ? footerHeight : 0) + bottomBarSpace;
+  const bottomSpace = spacing.xxxl + coveredHeight;
+  const scrollPadding: object = { scrollPaddingBottom: coveredHeight + spacing.md };
+
+  const contentStyle = [styles.content, { paddingBottom: bottomSpace }];
+  const columnStyle = [styles.column, isWide && styles.wideColumn];
+  const header = (
+    <ScreenHeader
+      title={shownTitle ?? title}
+      breadcrumbs={breadcrumbs}
+      count={count}
+      actions={headerActions}
+    />
+  );
+  const scrollProps: ScrollViewProps = {
+    style: scrollPadding,
+    keyboardShouldPersistTaps: 'handled',
+    scrollEventThrottle: 16,
+    onScroll: event => reportScroll(...toScrollPosition(event.nativeEvent)),
+  };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: bottomSpace }]}
-        keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={16}
-        onScroll={event => reportScroll(event.nativeEvent.contentOffset.y)}
-      >
-        <View style={[styles.column, isWide && styles.wideColumn]}>
-          <ScreenHeader title={title} count={count} actions={headerActions} />
+      <ScreenBackgroundGlow />
+      {hasList ? (
+        <ScreenListContext value={{ header, scrollProps, contentStyle, columnStyle }}>
           <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
-        </View>
-      </ScrollView>
+        </ScreenListContext>
+      ) : (
+        <ScrollView {...scrollProps} contentContainerStyle={contentStyle}>
+          <View style={columnStyle}>
+            {header}
+            <ScreenSlotsContext value={slots}>{children}</ScreenSlotsContext>
+          </View>
+        </ScrollView>
+      )}
       {hasFooter && (
         <View
           style={styles.footer}
@@ -50,7 +94,7 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
               { paddingBottom: isKeyboardShown ? 0 : bottom },
             ]}
           >
-            {footer}
+            <SaveStatusContext value={saveStatus}>{footer}</SaveStatusContext>
           </View>
         </View>
       )}
@@ -58,10 +102,18 @@ export function ScreenLayout({ title, isWide = false, children }: ScreenLayoutPr
   );
 }
 
+function toScrollPosition({
+  contentOffset,
+  contentSize,
+  layoutMeasurement,
+}: NativeScrollEvent): [number, number] {
+  return [contentOffset.y, contentSize.height - layoutMeasurement.height - contentOffset.y];
+}
+
 const useStyles = themedStyles(colors => ({
   screen: { flex: 1 },
   content: { alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xxxl },
-  column: { width: '100%', maxWidth: 560, gap: spacing.xxl },
+  column: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: spacing.xxl },
   wideColumn: { maxWidth: 1000 },
   footer: {
     position: 'absolute',

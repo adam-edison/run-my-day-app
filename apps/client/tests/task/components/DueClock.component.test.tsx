@@ -18,18 +18,27 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: null },
+      notes: '',
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -54,7 +63,7 @@ describe('the clock dial in the due date dialog', () => {
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 17:15');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: '17:15' },
+      { date: '2026-12-19', time: '17:15', isOptional: false },
     ]);
   });
 
@@ -62,18 +71,27 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: '17:00' },
+      notes: '',
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -93,7 +111,7 @@ describe('the clock dial in the due date dialog', () => {
 
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 09:00');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-19', time: '09:00' },
+      { date: '2026-12-19', time: '09:00', isOptional: false },
     ]);
   });
 
@@ -101,18 +119,27 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: '17:00' },
+      notes: '',
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -138,18 +165,27 @@ describe('the clock dial in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: '17:15' },
+      notes: '',
+      due: { date: '2026-12-19', time: '17:15', isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

@@ -25,47 +25,17 @@ Run My Day has a built-in block called "Sleep". A "Sleep" event on the blocks ca
 07:00  Sleep ends -> Laundry returns
 ```
 
-Each time Run My Day reads the calendar, it checks the next 48 hours for calendar problems:
-
-- a block event that overlaps another block event
-- a block event that overlaps an appointment
-
-Run My Day assumes you cannot move your appointments, so an appointment that overlaps another appointment is not a calendar problem.
-
-Calendar problems are announced at the start of each block, for as long as they exist. A problem found by a read is first announced at the next block start. The problems found at one time are announced as one warning: the earliest problem, with a count of the others. This warning never stops, pauses, or delays anything.
-
-A calendar problem that involves the running block pauses it. When a read during a run finds such a problem, the current step finishes, then the block pauses, and Run My Day warns you to fix the calendar. A running block that reaches an overlapping block event pauses the same way. The block resumes once a read finds the problem fixed.
-
-An appointment always pauses a running block during the appointment. Nothing in the block runs during the appointment, and the appointment takes its time out of the block's room.
+A block has an ordered list of routines and task views. A block never has a task directly in its list. Routines and task views stay separate: a routine's entries are never task views, and a task view's filter matches only tasks.
 
 ```text
-Monday 18:00 calendar read
-  Tue 07:00-08:00 "Morning", Tue 07:30-08:30 "Workout"
-  Tue 09:00-10:00 "Housework", Tue 09:30-09:45 Dentist
-Monday 19:00 "Evening" block starts
-  -> "Morning and Workout overlap on Tuesday,
-      and 1 more event has a calendar problem."
-Tue 07:00 "Morning" block starts, not fixed
-  -> the same warning again
-Tue 07:30 Morning reaches Workout
-  -> Morning pauses: "Morning overlaps Workout. Fix the calendar."
-Tue 07:34 you shorten Morning to end at 07:30
-  -> the next read finds it fixed; Workout starts
+Housework block 09:00-10:00
+  1. Weekday cleaning routine   Monday: Vacuum, 10 min
+  2. Home view                  tasks tagged "Home", limit 30 min
+09:00  Vacuum runs
+09:10  Home view: Wipe mirror, Water plants, ... for 30 min
 ```
 
-```text
-"Morning" 07:00-08:00 running
-07:20  you add the appointment "Call with Sam" 07:40-07:50
-07:20  read finds Morning overlaps "Call with Sam"
-07:25  "Stretch" ends -> Morning pauses
-       "Morning overlaps Call with Sam. Fix the calendar."
-07:28  you move "Call with Sam" to 08:00-08:10
-       the next read finds it fixed -> Morning resumes
-```
-
-A block has an ordered list of routines and task views. A block never has a task directly in its list.
-
-A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. Tasks not reached before the block ends stay due.
+A block starts at its event's start time. No confirmation from you is needed for it to start. When a block starts with more work than time, Run My Day notifies you that it is overbooked and by how much, and the first step starts anyway. The overbooked check counts only the work that plays that day, against the block's length minus its buffer. Tasks not reached before the block ends stay due.
 
 ```text
 Morning block 07:00-07:30 (30 min), 45 min of steps
@@ -170,20 +140,113 @@ Admin block: Email, Paperwork, Email, Paperwork, Email
 run:  E1  P1  E2  E3   (Paperwork is passed over the second time)
 ```
 
-## Blocks started by hand
+## One run at a time
 
-You can start a block by hand, with a length, without a calendar event. An on-demand run of a routine, task, or session is also a block, with its estimate as its length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.
+Only one run goes at a time. A run is a block from the calendar, a block you start by hand, or an on-demand run of a routine, task, session, or step. Whatever starts pauses everything else: a calendar block, an appointment, a run you start yourself, or a paused run that you resume. Confirming done or skipping on a paused run resumes it too. The paused run stays listed with the run that paused it. Its current step gets the Interrupted status and keeps its elapsed time. A background step and a timer are not runs, so they pause nothing.
 
-A block started by hand may overlap an event on either calendar. The calendar problem rules apply to it, the same as to a block event.
+```text
+07:00  Morning routine runs; Shower current, estimate 10 min
+07:04  you start the step "Buy stamps" by hand
+       -> Morning routine pauses; Shower keeps 4 min elapsed
+       -> Buy stamps is current; both runs are listed
+07:06  you confirm Shower done on the paused Morning routine
+       -> Morning routine resumes with its next step; Buy stamps pauses
+```
+
+Two calendar blocks can overlap. The later one starts on time and pauses the earlier one.
+
+```text
+"Morning" 07:00-08:00, "Workout" 07:30-08:30
+07:30  Workout starts -> Morning pauses between steps
+08:00  Morning's event ends during the pause -> Morning ends; its unreached tasks stay due
+08:30  Workout ends -> free time
+```
+
+A paused run resumes by itself when the run that paused it ends. When several runs are paused, the most recently paused one resumes first.
+
+```text
+09:00  Housework block runs
+09:20  you start the Stretch routine yourself -> Housework pauses
+09:25  you start the step "Buy stamps" by hand -> Stretch pauses
+09:40  Buy stamps done -> Stretch resumes, paused most recently
+09:50  Stretch complete -> Housework resumes
+```
+
+After an appointment, the paused run waits for you, with the return reminder that steps.md describes. You can resume it, or pause it again for more minutes.
+
+```text
+Housework block 09:00-11:00, Dentist 09:30-09:45
+09:30  Dentist starts -> Housework pauses
+09:45  Dentist ends -> Housework stays paused
+09:55  return reminder sound
+09:58  you resume -> Housework continues
+```
+
+## Look-ahead and buffer
+
+Each block has a buffer, in minutes. The buffer is 0 until you set it.
+
+A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The plan view and the overbooked check use the block's length minus its buffer.
+
+```text
+Morning block 07:00-07:30, buffer 5 min: room 25 min
+07:17  next step "Stretch", 10 min: 07:27 is after 07:25 -> Stretch does not start
+07:30  Morning ends; Stretch stays due
+
+Write report, step "Draft", 30 min, 12 min elapsed
+Work block 09:00-09:30, buffer 0, Draft is next at 09:10
+09:10  Draft needs 18 min; 09:28 is before 09:30 -> Draft resumes
+```
+
+A step that is already running and goes long keeps going past the buffer until the block ends, another block starts, or an appointment starts.
+
+```text
+Morning block 07:00-07:30, buffer 5 min
+07:15  Pack gym bag starts, 5 min, wait for done
+07:20  overtime
+07:28  you confirm done -> nothing else starts
+07:30  Morning ends
+```
+
+A step that cannot avoid being cut off pauses and resumes later with its elapsed time, as with any interruption. This happens when the first step after a block starts does not fit before the next known stop, and it starts anyway. It also happens when a stop becomes known after a step started, such as an appointment you add during the step.
+
+```text
+Errands block 10:00-10:20, first step "Grocery run", 40 min
+10:00  Grocery run starts anyway
+10:20  Errands ends -> Grocery run is interrupted with 20 min elapsed
+
+Morning block 07:00-08:00, "Stretch" 10 min starts at 07:20
+07:22  you add the appointment "Call with Sam" 07:25-07:35
+07:25  Call with Sam starts -> Morning pauses; Stretch keeps 5 min elapsed
+```
+
+## Runs you start yourself
+
+An on-demand run of a routine, task, session, or step has no end time. It runs until its list is done or you stop it. Only the next calendar block or an appointment stops it early, with the look-ahead. Pausing it never costs it time.
+
+```text
+14:00  you run the "Laundry" routine on demand, estimate 40 min
+14:10  you pause for 30 min
+14:40  you resume -> Laundry continues; it has no end time
+15:10  Laundry complete
+```
+
+A calendar block that starts during your own run starts on time. Your run pauses, usually between steps, because the look-ahead does not start a step that would run into the block. The paused run stays listed and resumes when the block ends.
+
+```text
+"Morning" block event 07:00-07:30
+06:50  you start the Laundry task yourself: Gather clothes 5 min, Load washer 8 min
+06:55  Gather clothes done; Load washer needs 8 min, and Morning starts in 5 min
+       -> Load washer does not start
+07:00  Morning starts on time -> the Laundry run pauses and stays listed
+07:30  Morning ends -> the Laundry run resumes with Load washer
+```
+
+You can start a block by hand, with a length, without a calendar event. It keeps the length you choose: it ends at its start time plus that length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.
 
 ```text
 09:00  you start "Housework" for 60 minutes; 75 min of work
        -> "Housework is overbooked by 15 minutes."
 09:55  block-end warning
 10:00  Housework ends; unreached tasks stay due
-
-14:00  you run the "Laundry" routine on demand, estimate 40 min
-       -> a block from 14:00 to 14:40
 ```
-
-A routine cannot be edited while it runs. An edit is refused until the run ends.

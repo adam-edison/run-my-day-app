@@ -1,16 +1,20 @@
 import { useId, useState } from 'react';
-import { Animated, Platform, TextInput, View } from 'react-native';
+import {
+  Animated,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import {
-  type FieldDescriptionInput,
-  type FieldMessageInput,
-  type FormFieldProps,
-  inputPaddingHorizontal,
-} from '../form.domain';
+import type { FieldDescriptionInput, FieldMessageInput } from '../field-description.domain';
+import { type FormFieldProps, inputPaddingHorizontal } from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { FormFieldMessage } from './FormFieldMessage.component';
 
@@ -45,8 +49,10 @@ export function FormField({
     badge: valueBadge,
     badgeId,
   });
+  const multiline = toMultilineParts(styles, inputProps);
   const inputStyle = [
     styles.input,
+    multiline.style,
     leading !== undefined && styles.inputWithLeading,
     trailing !== undefined && { paddingRight: trailingWidth + trailingGap },
     valueStyle,
@@ -60,6 +66,7 @@ export function FormField({
       {aboveInput}
       <View style={styles.control}>
         {leading !== undefined && <View style={styles.leading}>{leading}</View>}
+        {multiline.sizer}
         <AnimatedTextInput
           {...inputProps}
           {...description}
@@ -90,6 +97,22 @@ export function FormField({
       {messages.belowInput}
     </View>
   );
+}
+
+function toMultilineParts(
+  styles: ReturnType<typeof useStyles>,
+  { multiline, value }: TextInputProps
+) {
+  if (multiline !== true) {
+    return { style: null, sizer: null };
+  }
+
+  const sizer = (
+    <Text aria-hidden style={[styles.input, styles.multilineInput, styles.sizer]}>
+      {`${value ?? ''} `}
+    </Text>
+  );
+  return { style: [styles.multilineInput, StyleSheet.absoluteFill], sizer };
 }
 
 function toMessageSlots({ hint, errorMessage, id }: FieldMessageInput) {
@@ -144,6 +167,15 @@ const useStyles = themedStyles((colors, sizes) => ({
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
+  multilineInput: {
+    height: 'auto',
+    minHeight: sizes.inputHeight * 2,
+    paddingVertical: spacing.md,
+    borderRadius: radius.row,
+    lineHeight: fontSize.body * 1.4,
+    textAlignVertical: 'top',
+  },
+  sizer: { opacity: 0 },
   inputWithLeading: { paddingLeft: 46 },
   leading: { position: 'absolute', left: inputPaddingHorizontal, zIndex: 1 },
   trailing: { position: 'absolute', right: 4, zIndex: 1, flexDirection: 'row' },

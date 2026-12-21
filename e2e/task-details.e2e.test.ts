@@ -1,7 +1,8 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import { chooseRepeatEnds, dueDateDialog, repeatCountDialog, typeDueTime } from './_fixtures/due';
-import { isLevelWithRow, readEditorRepeatLayout, readTaskRowLayout } from './_fixtures/layout';
+import { dueDateDialog, setRepeatCount, typeDueTime } from './_fixtures/due';
+import { readEditorRepeatLayout, readTaskRowLayout } from './_fixtures/layout';
+import { isLevelWithRow } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -23,9 +24,8 @@ test.describe('the same task details in the task list and the task editor', () =
     const overdueDate = `${toShortWeekdayName(threeDaysAgo)} 08:00`;
     const longTitle = 'Call the insurance company about the cracked windshield claim';
     const dialog = dueDateDialog(page);
-    const countPanel = repeatCountDialog(page);
     const saved = page.getByText('All changes saved');
-    const backToTasks = page.getByRole('button', { name: 'Back to tasks' });
+    const backToTasks = page.getByRole('button', { name: 'Back' });
     const card = page.getByRole('form', { name: 'Edit task' });
     const dueField = card.getByRole('textbox', { name: 'Due', exact: true });
     const overduePill = card.getByText(`${toIsoDate(threeDaysAgo)} 08:00`, { exact: true });
@@ -88,9 +88,7 @@ test.describe('the same task details in the task list and the task editor', () =
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
-    await chooseRepeatEnds(page, 'Never', 'End by a repeat count');
-    await countPanel.getByRole('textbox', { name: 'Times left' }).fill('3');
-    await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
+    await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');
     await expect(dueField).toHaveValue(`${toIsoDate(threeDaysAgo)} 08:00`);
@@ -98,7 +96,9 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(overduePill).toBeVisible();
     await expect(overduePill).toHaveCSS('color', red);
     await expect(overduePill).toHaveCSS('background-color', redTint);
-    await expect(editorRepeat).toHaveAccessibleName('Repeats every weekday, 3 times left');
+    await expect(editorRepeat).toHaveAccessibleName(
+      'Repeats every weekday, 3 times · 0 done, 3 left'
+    );
     await expect(card.getByText('overdue', { exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Add step' }).click();
@@ -116,10 +116,11 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(claim.getByText('10 min', { exact: true })).toBeVisible();
     await expect(claim).toHaveCSS('border-left-width', '4px');
     await expect(claim.getByRole('img', { name: 'Ready', exact: true })).toBeVisible();
-    await expect(claim.getByText(/times left/)).toHaveCount(0);
+    await expect(claim.getByText(/3 left/)).toHaveCount(0);
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await claim.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
     await expect.poll(() => isLevelWithRow(stamps, stamps.getByText('Buy stamps'))).toBe(true);
 
@@ -128,6 +129,7 @@ test.describe('the same task details in the task list and the task editor', () =
       { width: 375, height: 660 },
     ]) {
       await page.setViewportSize(viewport);
+      await claim.scrollIntoViewIfNeeded();
       await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
       await claim.click();
       await expect(overduePill).toBeVisible();

@@ -1,0 +1,47 @@
+import type { StepProgress } from './step-loops.domain';
+import type { Step, Task } from './task.domain';
+import type { StepGroupRequest, StepRequest } from './task-request.domain';
+
+export type StepEdit = Omit<StepRequest, 'groupId'> &
+  Pick<Step, 'loopCount' | 'waitForDone'> & { groupId?: string | null };
+
+export type StepUpdate = Omit<StepEdit, 'progress'> & StepProgress;
+
+export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'> & {
+  groupId?: string | null;
+};
+
+export interface EstimatedStepGroup {
+  id: string;
+  loopCount: number;
+}
+
+export type CompletionRecord = Pick<Task, 'lastCompletedAt' | 'completionCount'>;
+
+export type TaskCompletionState = CompletionRecord & Pick<Task, 'status'>;
+
+export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repeat'> & {
+  groups: StepGroupRequest[];
+  steps: StepEdit[];
+};
+
+export type TaskUpdate = Pick<
+  Task,
+  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat'
+> &
+  CompletionRecord & {
+    groups: StepGroupRequest[];
+    steps: StepUpdate[];
+    removedRepeat?: Task['repeat'];
+  };
+
+export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
+
+export type TaskUpdateResult =
+  | { type: 'update'; update: TaskUpdate; edit: TaskEdit }
+  | { type: 'refused'; refusal: TaskEditRefusal };
+
+export interface TaskUpdateMoment {
+  previousRepeat: Task['repeat'];
+  now: string;
+}

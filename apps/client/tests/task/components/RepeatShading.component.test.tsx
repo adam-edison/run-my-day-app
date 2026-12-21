@@ -14,22 +14,31 @@ afterEach(() => {
 });
 
 describe('shaded repeat dates on the due date calendar', () => {
-  it('shades the next Mondays of a weekly repeat, and stops at the times left', async () => {
+  it('shades the next Mondays of a weekly repeat, and stops at the number of times', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -48,7 +57,7 @@ describe('shaded repeat dates on the due date calendar', () => {
       .map(day => day.props.accessibilityLabel);
     await user.press(within(dialog).getByRole('button', { name: /^Repeat ends, / }));
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
-    await user.type(within(dialog).getByLabelText('Times left'), '2');
+    await user.type(within(dialog).getByLabelText('Number of times'), '2');
     const countedNames = within(calendar)
       .getAllByRole('button', { name: shadedName })
       .map(day => day.props.accessibilityLabel);

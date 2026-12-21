@@ -2,9 +2,12 @@ export type {
   HistoryApiInterface,
   HistoryDay,
   HistoryEntry,
+  HistoryEntryDetails,
+  HistoryField,
   HistoryFilter,
   HistoryKindFilter,
   HistoryRange,
+  HistoryValue,
 } from './history-screen.domain';
 export {
   historyKindChoices,

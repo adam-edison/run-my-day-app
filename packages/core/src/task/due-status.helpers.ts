@@ -4,6 +4,19 @@ import { toTimeZoneAt, toUserDate } from '../day-and-time/user-date.helpers';
 import type { DueStatus, DueStatusInput } from './task.domain';
 
 export function toDueStatus(input: DueStatusInput): DueStatus {
+  const status = toStrictDueStatus(input);
+  return input.due.isOptional && status === 'overdue' ? 'dueToday' : status;
+}
+
+export function toDueMoment({ due, history, now }: DueStatusInput, time: string): Temporal.Instant {
+  const timeZone = toTimeZoneAt(history, now);
+  const date = Temporal.PlainDate.from(due.date);
+  const plainTime = Temporal.PlainTime.from(time);
+  const moment = date.toZonedDateTime({ timeZone, plainTime });
+  return moment.toInstant();
+}
+
+function toStrictDueStatus(input: DueStatusInput): DueStatus {
   const { due, history, now } = input;
   const today = toUserDate(history, now);
 
@@ -21,14 +34,6 @@ export function toDueStatus(input: DueStatusInput): DueStatus {
   const dueMomentText = dueMoment.toString();
   const dueDay = toUserDate(history, dueMomentText);
   return dueDay === today ? 'dueToday' : 'dueLater';
-}
-
-export function toDueMoment({ due, history, now }: DueStatusInput, time: string): Temporal.Instant {
-  const timeZone = toTimeZoneAt(history, now);
-  const date = Temporal.PlainDate.from(due.date);
-  const plainTime = Temporal.PlainTime.from(time);
-  const moment = date.toZonedDateTime({ timeZone, plainTime });
-  return moment.toInstant();
 }
 
 function toDateStatus(dueDate: string, today: string): DueStatus {

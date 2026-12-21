@@ -1,3 +1,4 @@
+import type { EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -5,46 +6,45 @@ import type {
 import type {
   Due,
   DueDraft,
+  SavedTask,
+  Task,
+  TaskRejection,
+  TaskStatus,
+} from '../task/task.domain';
+import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
-  SavedTask,
-  StepStatus,
-  Task,
   TaskIdRequest,
-  TaskRejection,
   TaskProgress,
-  TaskStatus,
   UpdateTaskRequest,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
-import type { StepLimitRefusal } from '../task/step-limits.domain';
-
-export interface StepDraft {
-  key: string;
-  title: string;
-  estimateSeconds: number;
-  status: StepStatus;
-}
+import type { TaskLimitRefusal } from '../task/step-limits.domain';
+import type { StepDraft, StepGroupDraft, StepItem } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  notes: string;
+  groups: StepGroupDraft[];
   steps: StepDraft[];
   due: DueDraft;
   repeat: Repeat | null;
 }
 
-export type TaskEditorRejection = TaskRejection | 'notFound' | 'doneStepLocked' | StepLimitRefusal;
+type TaskConflict = 'doneStepLocked' | 'endCountBelowCompletions' | 'taskLocked' | 'alreadyDone';
+export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | TaskLimitRefusal;
 
 export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
 
 export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
 
-export type SaveTaskResult = { type: 'saved'; savedTask: SavedTask } | TaskEditorRefusal;
-
-export type DeleteTaskResult = { type: 'deleted' } | TaskEditorRefusal;
+export type SaveTaskResult =
+  | { type: 'saved'; savedTask: SavedTask }
+  | TaskEditorRefusal
+  | { type: 'routinesTooLong'; routineNames: string[] };
 
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
@@ -61,28 +61,27 @@ export interface TaskEditorApiInterface {
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult>;
-  deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult>;
 }
 
 export interface TaskEditorEffects {
-  copySteps(steps: StepDraft[]): void;
+  copySteps(items: StepItem[]): void;
 }
 
-export type TaskEditorPhase =
-  'loading' | 'loadFailed' | 'ready' | 'confirmingLeave' | 'confirmingDelete' | 'deleting' | 'done';
+export type TaskEditorPhase = EditorPhase;
 
 export type SaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused';
 
 export type SaveTiming = 'typed' | 'tapped';
 
-type DraftChangeOrigin = 'edit' | 'history';
+type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
-export type StepMode = 'editing' | 'dragging' | 'selecting';
+export type StepMode = 'editing' | 'dragging' | 'selecting' | 'inserting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore' | 'delete';
+export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
+  notesError: string | null;
   stepsError: string | null;
   dueDateError: string | null;
   dueTimeError: string | null;
@@ -90,6 +89,7 @@ interface TaskEditorFieldErrors {
 
 interface TaskEditorContents extends TaskEditorFieldErrors {
   rejection: TaskEditorRejection | null;
+  tooLongRoutineNames: string[];
   unconfirmedChange: UnconfirmedTaskChange | null;
   completedDue: Due | null;
 }
@@ -125,6 +125,7 @@ export interface TaskEditorContext extends TaskEditorContents {
   savedStatus: TaskStatus;
   editEventId: string;
   hasPendingChange: boolean;
+  undoRepeatRemoval: boolean;
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];
@@ -142,6 +143,7 @@ export type TaskEditorEvent =
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
   | { type: 'priorityChanged'; draft: TaskDraft }
+  | { type: 'notesChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
   | DraftChangedEvent
@@ -153,26 +155,31 @@ export type TaskEditorEvent =
   | { type: 'dragEnded' }
   | { type: 'selectStarted' }
   | { type: 'selectEnded' }
+  | { type: 'insertStarted' }
+  | { type: 'insertEnded' }
+  | { type: 'stepInserted'; draft: TaskDraft }
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
-  | { type: 'copied'; steps: StepDraft[] }
-  | { type: 'pasted'; draft: TaskDraft }
+  | { type: 'copied'; items: StepItem[] }
+  | { type: 'draftReplaced'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
-  | { type: 'deleteRequested' }
+  | { type: 'archiveRequested' }
   | { type: 'leaveRequested' }
   | { type: 'leaveCanceled' }
   | { type: 'changesDiscarded' }
-  | { type: 'deleteCanceled' }
-  | { type: 'deleteConfirmed' }
+  | { type: 'archiveCanceled' }
+  | { type: 'archiveConfirmed' }
   | { type: 'loaded'; task: Task; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
-  | { type: 'saveRefused'; rejection: TaskEditorRejection }
+  | { type: 'progressRefreshed'; task: Task }
+  | { type: 'saveRefused'; rejection: TaskEditorRejection; tooLongRoutineNames: string[] }
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'stepMarkedDone'; task: Task }
+  | { type: 'stepFoundDone'; task: Task }
   | { type: 'markRefused'; rejection: TaskEditorRejection }
   | { type: 'markUnconfirmed' }
   | { type: 'taskCompleteConfirmed' }
@@ -183,10 +190,7 @@ export type TaskEditorEvent =
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }
-  | { type: 'restoreUnconfirmed' }
-  | { type: 'deleted' }
-  | { type: 'deleteRefused'; rejection: TaskEditorRejection }
-  | { type: 'deleteUnconfirmed' };
+  | { type: 'restoreUnconfirmed' };
 
 interface DraftChangedEvent {
   type: 'draftChanged';
@@ -215,21 +219,10 @@ export interface TaskEditorPieceInput {
   event: TaskEditorEvent;
 }
 
-export type AttemptTaskEditorRequest<Request extends TaskIdRequest> = (
-  api: TaskEditorApiInterface,
-  request: Request,
-  signal: AbortSignal
-) => Promise<TaskEditorEvent>;
-
 export const noFieldErrors: TaskEditorFieldErrors = {
   titleError: null,
+  notesError: null,
   stepsError: null,
   dueDateError: null,
   dueTimeError: null,
 };
-
-export const typedChangeSaveDelayMilliseconds = 1000;
-
-export const completionMoveDelayMilliseconds = 1000;
-
-export const longestRetryDelayMilliseconds = 30_000;

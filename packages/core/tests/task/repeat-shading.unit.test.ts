@@ -7,6 +7,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -22,6 +23,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },
@@ -37,6 +39,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'weekly',
           interval: 1,
@@ -61,6 +64,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 14 } },
         ends: { type: 'never' },
       },
@@ -76,6 +80,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'yearly', interval: 1, month: 12, day: 14 },
         ends: { type: 'never' },
       },
@@ -102,6 +107,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'onDate', date: '2026-12-17' },
       },
@@ -117,8 +123,9 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 3 },
+        ends: { type: 'afterCount', count: 3, completedCount: 0 },
       },
       dueDate: '2026-12-14',
       month: '2026-12',
@@ -132,6 +139,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },
@@ -147,6 +155,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },
@@ -165,12 +174,13 @@ describe('shaded repeat dates on the calendar', () => {
     ]);
   });
 
-  it('shades nothing while the times left are not a number', () => {
+  it('shades nothing while the number of times is not a number', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: Number.NaN },
+        ends: { type: 'afterCount', count: Number.NaN, completedCount: 0 },
       },
       dueDate: '2026-12-14',
       month: '2026-12',
@@ -184,6 +194,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 12, on: { type: 'day', day: 31 } },
         ends: { type: 'never' },
       },
@@ -199,6 +210,7 @@ describe('shaded repeat dates on the calendar', () => {
     const dates = toShadedDates({
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { updateTaskRequestSchema } from '../../src/task/task.domain';
+import { updateTaskRequestSchema } from '../../src/task/task-request.domain';
 import { taskPriorityLabels, taskPrioritySchema } from '../../src/task/task-priority.domain';
 
 describe('task priority definition', () => {
@@ -15,7 +15,8 @@ describe('task priority definition', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the bank',
       priority: 'critical',
-      steps: [{ title: 'Call the bank', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ title: 'Call the bank', estimateSeconds: 300, groupId: null }],
       due: null,
       repeat: null,
     };

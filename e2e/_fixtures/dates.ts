@@ -18,6 +18,14 @@ export function dayFromToday(offset: number): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
 }
 
+const defaultDayStartsAtHour = 4;
+
+export function dayFromUserToday(offset: number): Date {
+  const now = new Date();
+  now.setHours(now.getHours() - defaultDayStartsAtHour);
+  return addDays(now, offset);
+}
+
 export function toIsoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -54,4 +62,10 @@ export function toShortDayLabel(date: Date): string {
   const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
   const year = date.getFullYear() === new Date().getFullYear() ? '' : ` ${date.getFullYear()}`;
   return `${month} ${date.getDate()}${year}`;
+}
+
+export function toHistoryDayText(date: Date): string {
+  const year = date.getFullYear() === new Date().getFullYear() ? '' : ` ${date.getFullYear()}`;
+  const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
+  return `${date.getDate()} ${month}${year}`;
 }

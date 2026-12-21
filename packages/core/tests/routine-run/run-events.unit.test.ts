@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+
+import { toRunEndedEvents, toRunStartedEvent } from '../../src/routine-run/routine-run';
+
+describe('routine run events', () => {
+  it('builds the run start event of Morning routine at 07:00 with its name', () => {
+    const event = toRunStartedEvent({
+      runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+      routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+      routineName: 'Morning routine',
+      startedAt: '2026-03-03T07:00:00.000Z',
+    });
+
+    expect(event).toEqual({
+      occurredAt: '2026-03-03T07:00:00.000Z',
+      itemType: 'routine',
+      itemId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+      eventType: 'runStarted',
+      changes: { runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a', routineName: 'Morning routine' },
+    });
+  });
+
+  it('builds a step run for each finished step, est 10 min, real 12 min, Done, and a complete end, from the finished run', () => {
+    const events = toRunEndedEvents({
+      runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+      routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+      routineName: 'Morning routine',
+      endedAt: '2026-03-03T07:24:00.000Z',
+      outcome: 'complete',
+      stepRuns: [
+        {
+          taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+          stepId: '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a',
+          startedAt: '2026-03-03T07:00:00.000Z',
+          estimateSeconds: 600,
+          realSeconds: 720,
+          outcome: 'done',
+        },
+        {
+          taskId: '6e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8a9b',
+          stepId: '7f8a9b0c-1d2e-4f3a-8b4c-5d6e7f8a9b0c',
+          startedAt: '2026-03-03T07:12:00.000Z',
+          estimateSeconds: 600,
+          realSeconds: 720,
+          outcome: 'done',
+        },
+      ],
+    });
+
+    expect(events).toEqual([
+      {
+        occurredAt: '2026-03-03T07:00:00.000Z',
+        itemType: 'step',
+        itemId: '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a',
+        eventType: 'run',
+        changes: {
+          runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+          routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+          routineName: 'Morning routine',
+          taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+          estimateSeconds: 600,
+          realSeconds: 720,
+          outcome: 'done',
+        },
+      },
+      {
+        occurredAt: '2026-03-03T07:12:00.000Z',
+        itemType: 'step',
+        itemId: '7f8a9b0c-1d2e-4f3a-8b4c-5d6e7f8a9b0c',
+        eventType: 'run',
+        changes: {
+          runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+          routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+          routineName: 'Morning routine',
+          taskId: '6e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8a9b',
+          estimateSeconds: 600,
+          realSeconds: 720,
+          outcome: 'done',
+        },
+      },
+      {
+        occurredAt: '2026-03-03T07:24:00.000Z',
+        itemType: 'routine',
+        itemId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+        eventType: 'runEnded',
+        changes: {
+          runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+          routineName: 'Morning routine',
+          outcome: 'complete',
+        },
+      },
+    ]);
+  });
+
+  it('builds only the complete end when no step played', () => {
+    const events = toRunEndedEvents({
+      runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+      routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+      routineName: 'Morning routine',
+      endedAt: '2026-03-03T07:00:00.000Z',
+      outcome: 'complete',
+      stepRuns: [],
+    });
+
+    expect(events.map(event => event.eventType)).toEqual(['runEnded']);
+  });
+});

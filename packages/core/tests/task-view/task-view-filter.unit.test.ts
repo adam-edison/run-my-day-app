@@ -38,9 +38,17 @@ describe('task view filter', () => {
 
   it('needs every condition of an all group and one condition of an any group', () => {
     const tasks = [
-      toViewTask({ title: 'Pay rent', status: 'ready', due: { date: '2026-12-14', time: null } }),
+      toViewTask({
+        title: 'Pay rent',
+        status: 'ready',
+        due: { date: '2026-12-14', time: null, isOptional: false },
+      }),
       toViewTask({ title: 'Book flight', status: 'started', due: null }),
-      toViewTask({ title: 'Fix sink', status: 'backlog', due: { date: '2026-12-10', time: null } }),
+      toViewTask({
+        title: 'Fix sink',
+        status: 'inbox',
+        due: { date: '2026-12-10', time: null, isOptional: false },
+      }),
     ];
     const filter = {
       type: 'group' as const,
@@ -50,7 +58,7 @@ describe('task view filter', () => {
           type: 'condition' as const,
           property: 'status' as const,
           operator: 'isNoneOf' as const,
-          value: ['backlog'],
+          value: ['inbox'],
         },
         {
           type: 'group' as const,

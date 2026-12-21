@@ -35,6 +35,7 @@ export function DueFieldInput({
       errorMessage={errorMessage}
       isRequired={false}
       editable={canEdit}
+      focusable={canEdit}
       inputMode="none"
       showSoftInputOnFocus={false}
       onFocus={onFocus}

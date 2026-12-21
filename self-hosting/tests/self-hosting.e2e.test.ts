@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { runScript, startContainers, stopContainers } from './_fixtures/docker-commands';
+import { restoreBackup, startContainers, stopContainers } from './_fixtures/docker-commands';
 import {
   changeBackupPublicKey,
   changeVersion,
   createSelfHostedInstall,
+  removeImageStorage,
   removeSelfHostedInstall,
   updateServer,
 } from './_fixtures/self-hosted-install';
@@ -17,9 +18,11 @@ import {
 import type { CommandResult, SelfHostedInstall } from './_fixtures/self-hosted-install.domain';
 import {
   isServerResponding,
+  readRestoredAccess,
   readWebPage,
   sendSignIn,
   sendSignUp,
+  signUpWithImage,
 } from './_fixtures/server-requests';
 import {
   findMaintenanceContainerId,
@@ -36,6 +39,7 @@ import {
 let install: SelfHostedInstall;
 let installResult: CommandResult;
 let preMigrationBackup: string;
+let uploadedImageId: string;
 
 beforeAll(async () => {
   buildTestImages();
@@ -85,7 +89,7 @@ describe('self-hosted server', () => {
   describe('when an update to a new version runs', () => {
     it('saves a backup and runs the new version', async () => {
       const firstUser = 'before-backup@example.com';
-      expect((await sendSignUp(install, firstUser)).status).toBe(200);
+      uploadedImageId = await signUpWithImage(install, firstUser);
       expect(listMigrationProbeTables(install)).toBe('');
       stopContainers(install);
       const earlierBackupNames = listBackupNames(install);
@@ -104,25 +108,20 @@ describe('self-hosted server', () => {
     });
   });
 
-  describe('when the backup that the update saved is restored', () => {
-    it('signs in only the backed-up account', async () => {
+  describe('when the backup that the update saved is restored after the images are lost', () => {
+    it('signs in only the backed-up account and serves its image again', async () => {
       const firstUser = 'before-backup@example.com';
       const secondUser = 'after-backup@example.com';
       const backupName = preMigrationBackup;
       expect((await sendSignUp(install, secondUser)).status).toBe(200);
-      const answers = [backupName, install.privateKey, 'restore'];
-      const restoreResult = runScript({ install, scriptName: 'restore.sh', answers });
-      const firstSignIn = await sendSignIn(install, firstUser);
-      const secondSignIn = await sendSignIn(install, secondUser);
-      expect({
-        ...restoreResult,
-        firstStatus: firstSignIn.status,
-        secondStatus: secondSignIn.status,
-      }).toEqual({
+      removeImageStorage(install);
+      const restoreResult = restoreBackup(install, backupName, install.privateKey);
+      const access = await readRestoredAccess(install, [firstUser, secondUser], uploadedImageId);
+      expect({ ...restoreResult, ...access }).toEqual({
         exitCode: 0,
         output: expect.stringContaining(`"backupName":"${backupName}"`),
-        firstStatus: 200,
-        secondStatus: 401,
+        signInStatuses: [200, 401],
+        isImageServed: true,
       });
     });
   });
@@ -130,8 +129,8 @@ describe('self-hosted server', () => {
   describe('when a restore gets the wrong private key', () => {
     it('exits 1 and keeps the account', async () => {
       const firstUser = 'before-backup@example.com';
-      const answers = [findStartupBackup(install), 'AGE-SECRET-KEY-WRONG', 'restore'];
-      const restoreResult = runScript({ install, scriptName: 'restore.sh', answers });
+      const backupName = findStartupBackup(install);
+      const restoreResult = restoreBackup(install, backupName, 'AGE-SECRET-KEY-WRONG');
       const startResult = startContainers(install);
       const signIn = await sendSignIn(install, firstUser);
       expect({

@@ -18,22 +18,32 @@ describe('canceling a repeating task from the status menu', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-11', time: null },
+      notes: '',
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
       title: 'Stretch',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -61,9 +71,10 @@ describe('canceling a repeating task from the status menu', () => {
     expect(await screen.findByRole('button', { name: 'Status, Canceled' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({
       status: 'canceled',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
@@ -73,24 +84,34 @@ describe('canceling a repeating task from the status menu', () => {
   it('sets a canceled repeating task back to Ready at once, with its repeat', async () => {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'canceled' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-11', time: null },
+      notes: '',
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
       title: 'Stretch',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Stretch',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -106,7 +127,7 @@ describe('canceling a repeating task from the status menu', () => {
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({
       status: 'ready',
-      due: { date: '2026-12-11', time: null },
+      due: { date: '2026-12-11', time: null, isOptional: false },
       repeat,
     });
   });
@@ -115,18 +136,27 @@ describe('canceling a repeating task from the status menu', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Read',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Read',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

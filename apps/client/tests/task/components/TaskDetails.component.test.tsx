@@ -10,13 +10,18 @@ describe('task details in the task list and the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
+      notes: '',
+      groups: [],
       status: 'ready' as const,
       priority: 'high' as const,
-      due: { date: '2026-12-16', time: '08:00' },
+      due: { date: '2026-12-16', time: '08:00', isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount' as const, count: 3 },
+        ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
       title: 'Water the plants',
       steps: [
@@ -24,6 +29,11 @@ describe('task details in the task list and the task editor', () => {
           id: 's1',
           title: 'Fill the can',
           estimateSeconds: 600,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -31,6 +41,11 @@ describe('task details in the task list and the task editor', () => {
           id: 's2',
           title: 'Water each pot',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -47,7 +62,7 @@ describe('task details in the task list and the task editor', () => {
     expect(within(row).getByLabelText('Priority 2, High')).toBeOnTheScreen();
     expect(within(row).getByText('2 steps')).toBeOnTheScreen();
     expect(within(row).getByText('15 min')).toBeOnTheScreen();
-    expect(within(row).queryByText(/times left/)).toBeNull();
+    expect(within(row).queryByText(/3 left/)).toBeNull();
 
     await userEvent.setup().press(row);
     const dueField = await screen.findByLabelText('Due');
@@ -55,7 +70,7 @@ describe('task details in the task list and the task editor', () => {
     expect(dueField).toHaveDisplayValue('2026-12-16 08:00');
     expect(dueField.props.accessibilityHint).toBe('Overdue');
     expect(screen.getByText('2026-12-16 08:00', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Repeats daily, 3 times left')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Repeats daily, 3 times · 0 done, 3 left')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
     expect(screen.getByText('2 steps · 15 min')).toBeOnTheScreen();
@@ -65,9 +80,13 @@ describe('task details in the task list and the task editor', () => {
     const task = {
       id: 'b',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
+      notes: '',
+      groups: [],
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-21', time: null },
+      due: { date: '2026-12-21', time: null, isOptional: false },
       repeat: null,
       title: 'Buy stamps',
       steps: [
@@ -75,6 +94,11 @@ describe('task details in the task list and the task editor', () => {
           id: 's1',
           title: 'Buy stamps',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

@@ -6,7 +6,7 @@ import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 describe('repeat count panel in the due date dialog', () => {
   it('opens the repeat count panel when End by a repeat count is chosen', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
@@ -17,7 +17,7 @@ describe('repeat count panel in the due date dialog', () => {
 
   it('sets the typed count and closes the panel', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
@@ -35,7 +35,7 @@ describe('repeat count panel in the due date dialog', () => {
 
   it('refuses a count of 0, keeps the panel open, and clears the error when the count changes', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });
@@ -46,14 +46,14 @@ describe('repeat count panel in the due date dialog', () => {
     const state = actor.getSnapshot().value;
     actor.send({ type: 'endCountChanged', count: '3' });
 
-    expect(refusal).toBe('Enter the times left as a number from 1 to 999.');
+    expect(refusal).toBe('Enter a number of times from 1 to 999.');
     expect(state).toEqual({ open: 'endCount' });
     expect(actor.getSnapshot().context.countError).toBeNull();
   });
 
   it('goes back to the set end date when the panel closes without Set', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
     actor.send({ type: 'presetChosen', preset: 'daily' });

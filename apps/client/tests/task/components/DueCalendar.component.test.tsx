@@ -18,18 +18,27 @@ describe('calendar in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Renew passport',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Renew passport',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -54,7 +63,7 @@ describe('calendar in the due date dialog', () => {
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
     expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-24');
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
-      { date: '2026-12-24', time: null },
+      { date: '2026-12-24', time: null, isOptional: false },
     ]);
   });
 
@@ -62,18 +71,27 @@ describe('calendar in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-20', time: null },
+      notes: '',
+      due: { date: '2026-12-20', time: null, isOptional: false },
       repeat: null,
       title: 'Renew passport',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Renew passport',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -97,18 +115,27 @@ describe('calendar in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2027-03-05', time: null },
+      notes: '',
+      due: { date: '2027-03-05', time: null, isOptional: false },
       repeat: null,
       title: 'Renew passport',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Renew passport',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

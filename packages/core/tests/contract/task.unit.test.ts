@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  createTaskRequestSchema,
-  taskIdRequestSchema,
-  taskSchema,
-  taskTitleSchema,
-  updateTaskRequestSchema,
-} from '../../src/task/task.domain';
+import { taskSchema, taskTitleSchema } from '../../src/task/task.domain';
+import { taskIdRequestSchema, updateTaskRequestSchema } from '../../src/task/task-request.domain';
+import { createTaskRequestSchema } from '../../src/task/task-create.domain';
 
 describe('task definition', () => {
   it('trims spaces around a task title', () => {
@@ -43,7 +39,7 @@ describe('task definition', () => {
   it('trims ECMAScript whitespace around a renamed task title', () => {
     const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
-    const steps = [{ title: 'Dial', estimateSeconds: 300 }];
+    const steps = [{ title: 'Dial', estimateSeconds: 300, groupId: null }];
 
     expect(
       updateTaskRequestSchema.parse({
@@ -53,14 +49,23 @@ describe('task definition', () => {
         due: null,
         repeat: null,
       })
-    ).toEqual({ id, title: 'Call the dentist', steps, due: null, repeat: null, editEventId: null });
+    ).toEqual({
+      id,
+      title: 'Call the dentist',
+      steps,
+      groups: [],
+      due: null,
+      repeat: null,
+      editEventId: null,
+    });
   });
 
   it('refuses a blank title in an update request', () => {
     const result = updateTaskRequestSchema.safeParse({
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: '\u00A0\u2028',
-      steps: [{ title: 'Dial', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ title: 'Dial', estimateSeconds: 300, groupId: null }],
       due: null,
       repeat: null,
     });
@@ -79,15 +84,24 @@ describe('task definition', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
+      lastCompletedAt: null,
+      completionCount: 0,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -108,8 +122,13 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -130,8 +149,13 @@ describe('task definition', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Call the dentist',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -155,7 +179,7 @@ describe('task definition', () => {
     const result = updateTaskRequestSchema.safeParse({
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Call the dentist',
-      steps: [{ title: ' ', estimateSeconds: 300 }],
+      steps: [{ title: ' ', estimateSeconds: 300, groupId: null }],
       due: null,
       repeat: null,
     });
@@ -167,8 +191,9 @@ describe('task definition', () => {
     const request = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Submit form',
-      steps: [{ title: 'Submit form', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: '17:00' },
+      steps: [{ title: 'Submit form', estimateSeconds: 300, groupId: null }],
+      groups: [],
+      due: { date: '2026-12-18', time: '17:00', isOptional: false },
       repeat: null,
       editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     };
@@ -180,8 +205,8 @@ describe('task definition', () => {
     const result = updateTaskRequestSchema.safeParse({
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Submit form',
-      steps: [{ title: 'Submit form', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: '17:00:30' },
+      steps: [{ title: 'Submit form', estimateSeconds: 300, groupId: null }],
+      due: { date: '2026-12-18', time: '17:00:30', isOptional: false },
       repeat: null,
     });
 

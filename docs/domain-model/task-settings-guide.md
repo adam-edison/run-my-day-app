@@ -78,13 +78,15 @@ Moving the due date moves only this due date; the chosen days and the gap count 
 
 ### Ends
 
-A repeat by due dates or by completion date ends never, on a date, or after a number of times. The count includes the current due date. When no due date is left, completing the task completes it for good and removes its repeat.
+A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end after a number of times counts completions only, and keeps the number as you set it. When no due date is left, completing the task completes it for good and removes its repeat.
 
 | Task                                 | Due    | Completions                                              |
 | ------------------------------------ | ------ | -------------------------------------------------------- |
 | Daily, ends after 2 times            | Dec 16 | Dec 16 moves it to Dec 17. Dec 17 completes it for good. |
 | Daily, ends on Dec 17                | Dec 16 | Dec 16 moves it to Dec 17. Dec 17 completes it for good. |
 | By specific dates, Dec 16 and Dec 18 | Dec 16 | Dec 16 moves it to Dec 18. Dec 18 completes it for good. |
+
+"Antibiotics", daily, ends after 3 times, due Dec 16, shows "3 times · 0 done, 3 left". Completed on Dec 16, it is due Dec 17 and shows "3 times · 1 done, 2 left". Changing the number to 10 shows "10 times · 1 done, 9 left". A number of 1 is refused, because 1 completion is already done.
 
 ### Months after completion
 
@@ -107,7 +109,7 @@ A repeat needs a due date. Clearing the due date of a recurring task also remove
 
 Canceling a recurring task keeps its repeat. The task stays Canceled and does not come back while it is Canceled. Its due date does not move. "Stretch", daily, due Monday, canceled on Monday, stays Canceled and due Monday. Set back to Ready and completed on Tuesday, it is next due Tuesday.
 
-### If missed: owe all, stay overdue, or move on
+### If missed: owe all or stay overdue
 
 This setting applies only to repeats by due dates. It decides where the due date moves after a late completion.
 
@@ -115,7 +117,6 @@ Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and
 
 - **Owe all** (default): the due date moves to the next occurrence after the old due date, which is Wednesday. That date has passed, so the task is overdue again, and you work through each missed date.
 - **Stay overdue:** the due date moves to the next occurrence after today, which is next Monday. Wednesday and Friday are not owed.
-- **Move on:** a missed date passes, and the task is never overdue. When the day ends without a completion, the due date moves to the next occurrence. On Friday the task is due Friday.
 
 | Obligations: owe all                                      | Practices: stay overdue                          |
 | --------------------------------------------------------- | ------------------------------------------------ |
@@ -123,6 +124,20 @@ Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick, and
 | Client invoice: each month bills different hours          | Water plants: watering twice today drowns them   |
 | Timesheet: each week is a separate record                 | Clean kitchen: one clean covers the missed weeks |
 | Quarterly tax estimate: Q1 does not go away when Q2 comes | Vitamins: never double up on a missed dose       |
+
+### Optional
+
+An optional due date never makes its task overdue. When the date passes without a completion, the task moves on, and the "if missed" setting has no effect.
+
+- **One-time, or by completion date:** "Call the bank", due Monday 18:00, is due Tuesday 18:00 on Tuesday, with its done steps and status kept.
+- **By due dates or by specific dates:** "Push-ups", optional, weekly on Monday, Wednesday, and Friday, is due Friday on Friday. Its steps start fresh, and a Started task goes back to Ready.
+- **No next date:** "Watch the lecture", optional, by specific dates Dec 16 and Dec 18, becomes Canceled on Dec 19. Its repeat stays as set.
+
+## Extra completions
+
+The extra completions setting is separate from the due date and the repeat. With it on, the task plays in every run that reaches it, even when it is not due. A completion while it is not due is an extra completion: the due date, the skip count, and "ends after N times" stay as they were.
+
+"Meditate", daily, due Tuesday, extra completions on. You complete it Tuesday morning, and it is due Wednesday. You run an extra meditation session Tuesday evening, and Meditate plays again. Completing it then is an extra completion, and Meditate stays due Wednesday.
 
 ## Progression level schedules
 

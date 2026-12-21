@@ -5,10 +5,12 @@ import type { OverduePillProps } from '../due.domain';
 
 const pillHeight = 26;
 const pillPadding = 10;
+const compactPillHeight = 17;
+const compactPillPadding = 6;
 
-export function OverduePill({ text }: OverduePillProps) {
+export function OverduePill({ text, isCompact = false }: OverduePillProps) {
   const styles = useStyles();
-  return <ThemedText style={styles.pill}>{text}</ThemedText>;
+  return <ThemedText style={[styles.pill, isCompact && styles.compactPill]}>{text}</ThemedText>;
 }
 
 const useStyles = themedStyles(colors => ({
@@ -22,5 +24,10 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.caption,
     overflow: 'hidden',
+  },
+  compactPill: {
+    height: compactPillHeight,
+    lineHeight: compactPillHeight,
+    paddingHorizontal: compactPillPadding,
   },
 }));

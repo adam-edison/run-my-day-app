@@ -4,7 +4,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ timezoneId: 'America/New_York' });
 
 test.describe('day and time settings', () => {
-  test('changes "day starts at" from 4:00 to 6:00 and finds 6:00 after reloading', async ({
+  test('changes "day starts at" from 04:00 to 06:00 and finds 06:00 after reloading', async ({
     page,
   }) => {
     const account = {
@@ -22,20 +22,20 @@ test.describe('day and time settings', () => {
 
     const dayStartsAt = page.getByRole('button', { name: 'Day starts at' });
 
-    await expect(dayStartsAt).toHaveText('4:00');
+    await expect(dayStartsAt).toHaveText('04:00');
     await expect(page.getByRole('button', { name: 'Time zone' })).toHaveText(
       /^Automatic: \(GMT-[45]\) Eastern Time - New York City$/
     );
 
     await dayStartsAt.click();
-    await page.getByRole('radio', { name: '6:00', exact: true }).click();
+    await page.getByRole('radio', { name: '06:00', exact: true }).click();
 
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
     await expect(page.getByText('Saving…')).toHaveCount(0);
 
     await page.reload();
 
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
   });
 
   test('chooses Kolkata by typing "mumba" in the time zone search, and finds it after reloading', async ({
@@ -84,7 +84,7 @@ test.describe('day and time settings', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
     await page.getByRole('button', { name: 'Day starts at' }).click();
-    await page.getByRole('radio', { name: '6:00', exact: true }).click();
+    await page.getByRole('radio', { name: '06:00', exact: true }).click();
     await expect(page.getByText('Saving…')).toHaveCount(0);
 
     const losAngeles = await browser.newContext({
@@ -100,7 +100,7 @@ test.describe('day and time settings', () => {
     await expect(phone.getByRole('button', { name: 'Time zone' })).toHaveText(
       /^Automatic: \(GMT-[78]\) Pacific Time - Los Angeles$/
     );
-    await expect(phone.getByRole('button', { name: 'Day starts at' })).toHaveText('6:00');
+    await expect(phone.getByRole('button', { name: 'Day starts at' })).toHaveText('06:00');
 
     await losAngeles.close();
   });

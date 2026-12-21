@@ -19,18 +19,27 @@ describe('opening and closing the due dialogs in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: '17:00' },
+      notes: '',
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -48,18 +57,27 @@ describe('opening and closing the due dialogs in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: '17:00' },
+      notes: '',
+      due: { date: '2026-12-19', time: '17:00', isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -84,18 +102,27 @@ describe('opening and closing the due dialogs in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: null },
+      notes: '',
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -122,25 +149,34 @@ describe('opening and closing the due dialogs in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-19', time: null },
+      notes: '',
+      due: { date: '2026-12-19', time: null, isOptional: false },
       repeat: null,
       title: 'Submit form',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Submit form',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Delete task' }));
+    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
     await fireEvent(screen.getByLabelText('Due'), 'focus');
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();

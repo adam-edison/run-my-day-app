@@ -4,7 +4,7 @@ import { signUpAgent } from '../_fixtures/authentication/authentication-app';
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
-import { RoutineTaskMissingError } from '../../src/routine/routine.error';
+import { RoutineEntryMissingError } from '../../src/routine/routine.error';
 import { RoutineRepository } from '../../src/routine/routine.repository';
 
 describe('routines with PostgreSQL', () => {
@@ -32,6 +32,7 @@ describe('routines with PostgreSQL', () => {
         id: create.body.id,
         createdAt: create.body.createdAt,
         name: 'Morning routine',
+        isArchived: false,
         entries: [
           { id: expect.any(String), task: vitamins.body },
           { id: expect.any(String), task: shower.body },
@@ -77,23 +78,49 @@ describe('routines with PostgreSQL', () => {
     expect(get.body.entries).toEqual([]);
   });
 
-  it('removes a deleted task from every routine', async () => {
+  it('keeps an archived task in every routine and saves the routine afterwards', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.125');
     const shower = await client.post('/api/tasks').send({ title: 'Shower' });
     const vitamins = await client.post('/api/tasks').send({ title: 'Vitamins' });
-    const create = await client.post('/api/routines').send({ name: 'Morning routine' });
-    const path = '/api/routines/' + create.body.id;
-    await client.patch(path).send({
+    const morning = await client.post('/api/routines').send({ name: 'Morning routine' });
+    const evening = await client.post('/api/routines').send({ name: 'Evening routine' });
+    const morningPath = '/api/routines/' + morning.body.id;
+    const eveningPath = '/api/routines/' + evening.body.id;
+    await client.patch(morningPath).send({
       name: 'Morning routine',
       entries: [{ taskId: shower.body.id }, { taskId: vitamins.body.id }],
     });
+    await client.patch(eveningPath).send({
+      name: 'Evening routine',
+      entries: [{ taskId: shower.body.id }],
+    });
 
-    const deleted = await client.delete('/api/tasks/' + shower.body.id);
-    const get = await client.get(path);
+    const archived = await client.patch('/api/tasks/' + shower.body.id).send({
+      title: 'Shower',
+      status: 'archived',
+      groups: [],
+      steps: [
+        { id: shower.body.steps[0].id, title: 'Shower', estimateSeconds: 300, groupId: null },
+      ],
+      due: null,
+      repeat: null,
+    });
+    const morningGet = await client.get(morningPath);
+    const eveningGet = await client.get(eveningPath);
+    const resaved = await client.patch(morningPath).send({
+      name: 'Morning routine',
+      entries: [{ taskId: vitamins.body.id }, { taskId: shower.body.id }],
+    });
 
-    expect(deleted.status).toBe(200);
-    expect(get.body.entries).toEqual([{ id: expect.any(String), task: vitamins.body }]);
+    expect(archived.status).toBe(200);
+    expect(morningGet.body.entries).toEqual([
+      { id: expect.any(String), task: archived.body.task },
+      { id: expect.any(String), task: vitamins.body },
+    ]);
+    expect(eveningGet.body.entries).toEqual([{ id: expect.any(String), task: archived.body.task }]);
+    expect(resaved.status).toBe(200);
+    expect(resaved.body.entries).toHaveLength(2);
   });
 
   it('rejects a routine insert for another user', async () => {
@@ -113,7 +140,7 @@ describe('routines with PostgreSQL', () => {
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('turns an entry for a task deleted during the save into a missing task refusal', async () => {
+  it('turns an entry for a task deleted during the save into a missing entry refusal', async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();
 
@@ -133,6 +160,6 @@ describe('routines with PostgreSQL', () => {
           );
         },
       })
-    ).rejects.toBeInstanceOf(RoutineTaskMissingError);
+    ).rejects.toBeInstanceOf(RoutineEntryMissingError);
   });
 });

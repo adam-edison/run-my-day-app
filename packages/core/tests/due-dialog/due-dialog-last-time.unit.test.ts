@@ -6,7 +6,7 @@ import { startDueDialog } from '../_fixtures/due-dialog/started-due-dialog';
 describe('the last time in the due date dialog', () => {
   it('finds the last time for a count of 1 and sets the repeat', () => {
     const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
@@ -20,14 +20,15 @@ describe('the last time in the due date dialog', () => {
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount', count: 1 },
+      ends: { type: 'afterCount', count: 1, completedCount: 0 },
     });
   });
 
   it('finds no last time for a count of 2', () => {
     const { actor } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
@@ -41,7 +42,7 @@ describe('the last time in the due date dialog', () => {
 
   it('finds the last time for a weekly end date before the next due date and sets the repeat', () => {
     const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
@@ -54,6 +55,7 @@ describe('the last time in the due date dialog', () => {
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
       ends: { type: 'onDate', date: '2026-12-20' },
     });
@@ -63,10 +65,11 @@ describe('the last time in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'onDate' as const, date: '2026-12-17' },
     };
-    const due = { date: '2026-12-16', time: '' };
+    const due = { date: '2026-12-16', time: '', isOptional: false };
     const settings = { today: '2026-12-15', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-15' });
@@ -76,17 +79,21 @@ describe('the last time in the due date dialog', () => {
     actor.send({ type: 'setPressed', repeat, ...settings });
 
     expect([isLastBefore, isLastAfter]).toEqual([false, true]);
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-17', time: '' }, repeat);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-17', time: '', isOptional: false },
+      repeat
+    );
   });
 
   it('finds the last time when a weekly preset passes the end date and sets the weekly repeat', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'onDate' as const, date: '2026-12-17' },
     };
-    const due = { date: '2026-12-16', time: '' };
+    const due = { date: '2026-12-16', time: '', isOptional: false };
     const settings = { today: '2026-12-15', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-15' });
@@ -97,6 +104,7 @@ describe('the last time in the due date dialog', () => {
     expect(isLast).toBe(true);
     expect(effects.setDue).toHaveBeenCalledWith(due, {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['wednesday'] },
       ends: { type: 'onDate', date: '2026-12-17' },
     });
@@ -106,10 +114,11 @@ describe('the last time in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-      ends: { type: 'afterCount' as const, count: 1 },
+      ends: { type: 'afterCount' as const, count: 1, completedCount: 0 },
     };
-    const due = { date: '2026-12-15', time: '' };
+    const due = { date: '2026-12-15', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat, today: '2026-12-14' });
@@ -118,6 +127,9 @@ describe('the last time in the due date dialog', () => {
     actor.send({ type: 'setPressed', repeat, ...settings });
 
     expect(isLast).toBe(true);
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-16', time: '' }, repeat);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-16', time: '', isOptional: false },
+      repeat
+    );
   });
 });

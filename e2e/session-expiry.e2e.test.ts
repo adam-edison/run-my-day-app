@@ -1,12 +1,13 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { isSignInFormLaidOut } from './_fixtures/layout';
+import { readServerTasks } from './_fixtures/offline';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('session expiry', () => {
   test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
 
-  test('opens the sign-in page, refuses a wrong password, fits each screen size, and returns to the task list with the typed title', async ({
+  test('opens the sign-in page, refuses a wrong password, fits each screen size, and sends the task saved on the device after signing in', async ({
     page,
     context,
   }) => {
@@ -48,15 +49,14 @@ test.describe('session expiry', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/tasks');
-    await expect(titleField).toHaveValue('Call the bank');
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-
-    await titleField.press('Enter');
-
+    await expect(titleField).toHaveValue('');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await readServerTasks(page)).map(task => task.title))
+      .toEqual(['Call the bank']);
   });
 
-  test('returns to the task editor with the changed title and saves it', async ({
+  test('saves the editor change refused with 401 after a reload of the sign-in page and a new sign-in', async ({
     page,
     context,
   }) => {
@@ -75,7 +75,13 @@ test.describe('session expiry', () => {
     const editorAddress = new URL(page.url()).pathname;
 
     await context.clearCookies();
+    const refusedSave = page.waitForResponse('**/rpc/tasks/update');
     await editorTitle.fill('Call the bank today');
+
+    expect((await refusedSave).status()).toBe(401);
+    await expect(page).toHaveURL('/sign-in');
+
+    await page.reload();
 
     await expect(page).toHaveURL('/sign-in');
 
@@ -105,11 +111,11 @@ test.describe('session expiry', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
-    await expect(dayStartsAt).toHaveText('4:00');
+    await expect(dayStartsAt).toHaveText('04:00');
 
     await context.clearCookies();
     await dayStartsAt.click();
-    await page.getByRole('radio', { name: '6:00', exact: true }).click();
+    await page.getByRole('radio', { name: '06:00', exact: true }).click();
 
     await expect(page).toHaveURL('/sign-in');
 
@@ -117,15 +123,18 @@ test.describe('session expiry', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/settings');
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
     await expect(page.getByText('Saving…')).toHaveCount(0);
 
     await page.reload();
 
-    await expect(dayStartsAt).toHaveText('6:00');
+    await expect(dayStartsAt).toHaveText('06:00');
   });
 
-  test('reopens Capture with the typed title', async ({ page, context }) => {
+  test('sends the task captured before the session expired after signing in', async ({
+    page,
+    context,
+  }) => {
     const account = {
       name: 'Sam',
       email: 'expired-capture@example.com',
@@ -147,36 +156,9 @@ test.describe('session expiry', () => {
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(dialog.getByLabel('Task title')).toHaveValue('Call the dentist');
-  });
-
-  test('opens the sign-in page without the typed title after a chosen sign-out in another tab', async ({
-    page,
-    context,
-  }) => {
-    const account = {
-      name: 'Kai',
-      email: 'chosen-sign-out@example.com',
-      password: 'a-long-test-password',
-    };
-    const titleField = page.getByLabel('Task title');
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-    await titleField.fill('Call the bank');
-    const otherTab = await context.newPage();
-    await otherTab.goto('/');
-
-    await chooseFromAccountMenu(otherTab, 'Sign out');
-    await page.bringToFront();
-
-    await expect(page).toHaveURL('/sign-in');
-
-    await fillSignIn(page, account);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-    await expect(titleField).toHaveValue('');
+    await expect(page.getByRole('link', { name: 'Call the dentist', exact: true })).toBeVisible();
+    await expect
+      .poll(async () => (await readServerTasks(page)).map(task => task.title))
+      .toEqual(['Call the dentist']);
   });
 });

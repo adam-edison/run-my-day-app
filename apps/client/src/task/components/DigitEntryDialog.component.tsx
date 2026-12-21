@@ -1,0 +1,43 @@
+import { useRef } from 'react';
+import type { TextInputInstance } from 'react-native';
+
+import { Button } from '../../form/components/Button.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { Dialog } from '../../layout/components/Dialog.component';
+import type { DigitEntryDialogProps } from '../step-dialog.domain';
+import { DigitKeypad } from './DigitKeypad.component';
+
+export function DigitEntryDialog({
+  title,
+  label,
+  placeholder,
+  entry,
+  onClose,
+}: DigitEntryDialogProps) {
+  const inputRef = useRef<TextInputInstance>(null);
+
+  return (
+    <Dialog title={title} isOpen onClose={onClose}>
+      <DigitKeypad
+        label={label}
+        display={entry.display}
+        placeholder={placeholder}
+        hasDigits={entry.hasDigits}
+        onTypeDigit={entry.typeDigit}
+        onDeleteDigit={entry.deleteDigit}
+        onChoose={entry.choose}
+        inputRef={inputRef}
+      />
+      <FormErrorMessage message={entry.error} />
+      <Button
+        title="OK"
+        variant="primary"
+        onPress={() => {
+          inputRef.current?.focus();
+          entry.choose();
+        }}
+      />
+      <Button title="Cancel" onPress={onClose} />
+    </Dialog>
+  );
+}

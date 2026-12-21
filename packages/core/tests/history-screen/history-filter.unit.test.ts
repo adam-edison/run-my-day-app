@@ -5,7 +5,14 @@ import { toHistoryDays } from '../../src/history-screen/history-screen';
 describe('History search and filters', () => {
   it('shows only events whose title matches the search, of the chosen kind, within the date range', () => {
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+      },
     ];
     const events = [
       {
@@ -38,6 +45,7 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [],
       dayAndTimeHistory: [],
       deviceTimeZone: 'UTC',
@@ -69,7 +77,7 @@ describe('History search and filters', () => {
     expect(routines).toEqual([]);
   });
 
-  it('matches the search against the detail line and the kind of each entry', () => {
+  it('matches the search against what happened and the kind of each entry', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const events = [
@@ -92,13 +100,18 @@ describe('History search and filters', () => {
     ];
     const input = {
       events,
+      routines: [],
       tasks: [
         {
           id: taskId,
           createdAt: '2026-12-10T10:00:00.000Z',
+          lastCompletedAt: null,
+          completionCount: 0,
           title: 'Errands',
           status: 'done' as const,
           priority: 'none' as const,
+          notes: '',
+          groups: [],
           due: null,
           repeat: null,
           steps: [
@@ -106,8 +119,13 @@ describe('History search and filters', () => {
               id: stepId,
               title: 'Buy stamps',
               estimateSeconds: 1200,
+              loopCount: 1,
+              waitForDone: false,
+              groupId: null,
               status: 'ready' as const,
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
           ],
         },
@@ -119,18 +137,16 @@ describe('History search and filters', () => {
 
     const statusSearch = toHistoryDays({
       ...input,
-      filter: { search: 'status changed to done', kind: 'all', range: 'allTime' },
+      filter: { search: 'status changed', kind: 'all', range: 'allTime' },
     });
     const kindSearch = toHistoryDays({
       ...input,
       filter: { search: 'step', kind: 'all', range: 'allTime' },
     });
 
-    expect(statusSearch.flatMap(day => day.entries.map(entry => entry.change))).toEqual([
-      'Status changed to Done',
-    ]);
-    expect(kindSearch.flatMap(day => day.entries.map(entry => entry.change))).toEqual([
-      'Renamed from Stamps',
+    expect(statusSearch.flatMap(day => day.entries.map(entry => entry.title))).toEqual(['Errands']);
+    expect(kindSearch.flatMap(day => day.entries.map(entry => entry.title))).toEqual([
+      'Buy stamps',
     ]);
   });
 });

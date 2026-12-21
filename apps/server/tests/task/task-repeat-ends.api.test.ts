@@ -24,12 +24,14 @@ describe('task repeat ends API', () => {
       json: {
         id,
         title: 'Take antibiotics',
-        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60 }],
-        due: { date: '2026-12-16', time: null },
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
+        due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 2 },
+          ends: { type: 'afterCount', count: 2, completedCount: 0 },
         },
       },
     });
@@ -39,16 +41,17 @@ describe('task repeat ends API', () => {
     expect([update.status, first.status, second.status]).toEqual([200, 200, 200]);
     expect([first.body.json.status, first.body.json.due, first.body.json.repeat]).toEqual([
       'ready',
-      { date: '2026-12-17', time: null },
+      { date: '2026-12-17', time: null, isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-        ends: { type: 'afterCount', count: 1 },
+        ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },
     ]);
     expect([second.body.json.status, second.body.json.due, second.body.json.repeat]).toEqual([
       'done',
-      { date: '2026-12-17', time: null },
+      { date: '2026-12-17', time: null, isOptional: false },
       null,
     ]);
   });
@@ -62,14 +65,16 @@ describe('task repeat ends API', () => {
     const { id, steps } = create.body.json;
     const weekly = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
       ends: { type: 'never' },
     };
     const saved = {
       id,
       title: 'Water plants',
-      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: null },
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: weekly,
     };
     await client.post('/rpc/tasks/update').send({ json: saved });
@@ -83,7 +88,7 @@ describe('task repeat ends API', () => {
     expect(canceled.status).toBe(200);
     expect([get.body.json.status, get.body.json.due, get.body.json.repeat]).toEqual([
       'canceled',
-      { date: '2026-12-18', time: null },
+      { date: '2026-12-18', time: null, isOptional: false },
       weekly,
     ]);
     expect(list.body.json.slice(-2)).toMatchObject([
@@ -109,14 +114,16 @@ describe('task repeat ends API', () => {
     const { id, steps } = create.body.json;
     const weekly = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
       ends: { type: 'never' },
     };
     const saved = {
       id,
       title: 'Water plants',
-      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-      due: { date: '2026-12-18', time: null },
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
+      due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: weekly,
     };
     await client.post('/rpc/tasks/update').send({ json: { ...saved, status: 'canceled' } });
@@ -131,6 +138,6 @@ describe('task repeat ends API', () => {
       completed.body.json.status,
       completed.body.json.due,
       completed.body.json.repeat,
-    ]).toEqual(['ready', { date: '2026-12-25', time: null }, weekly]);
+    ]).toEqual(['ready', { date: '2026-12-25', time: null, isOptional: false }, weekly]);
   });
 });

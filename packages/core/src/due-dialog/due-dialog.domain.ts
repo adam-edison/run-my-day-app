@@ -1,12 +1,17 @@
+import type { DoneActorEvent } from 'xstate';
+
 import type { DayAndTimeVersion, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
 import type {
+  IfMissed,
   Repeat,
   RepeatEndsChoice,
   RepeatEndsDraft,
   RepeatPreset,
   RuleRepeat,
 } from '../task/repeat.domain';
-import type { DateShortcut, DueDraft } from '../task/task.domain';
+import type { DateShortcut } from '../task/due-picker.domain';
+import type { DueDraft } from '../task/task.domain';
+import type { CustomRepeatDraft } from './custom-repeat.domain';
 
 export interface DueDialogEffects {
   setDue(due: DueDraft, repeat: Repeat | null): void;
@@ -14,10 +19,12 @@ export interface DueDialogEffects {
 }
 
 interface DueDialogContext {
+  today: string;
   openedDate: string;
   draft: string;
   error: string | null;
   timeDraft: string;
+  isOptional: boolean;
   timeError: string | null;
   clockStartTime: string;
   clockStartError: string | null;
@@ -25,6 +32,8 @@ interface DueDialogContext {
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
+  custom: CustomRepeatDraft | null;
+  ifMissed: IfMissed;
   ends: RepeatEndsDraft | null;
   endsBeforePicker: RepeatEndsDraft | null;
   endsError: string | null;
@@ -36,14 +45,19 @@ export interface DialogDueInput {
   openedDate: string;
   draft: string;
   timeDraft: string;
+  isOptional: boolean;
 }
 
 type DueDialogEvent =
   | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
+  | { type: 'customChosen' }
   | { type: 'draftChanged'; draft: string }
+  | { type: 'dateCleared' }
   | { type: 'timeChanged'; time: string }
+  | { type: 'optionalSwitched'; isOptional: boolean }
+  | { type: 'ifMissedChosen'; ifMissed: IfMissed }
   | { type: 'clockOpened' }
   | { type: 'clockSet' }
   | { type: 'clockClosed' }
@@ -103,10 +117,16 @@ export interface ShownPresetInput {
   draft: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
+  custom: CustomRepeatDraft | null;
 }
 
 export interface ShownEndsInput extends ShownPresetInput {
+  ifMissed: IfMissed;
   ends: RepeatEndsDraft | null;
+}
+
+export interface IfMissedShownInput extends ShownEndsInput {
+  isOptional: boolean;
 }
 
 export interface EndsIssueInput extends DueCalendarSettings {
@@ -124,11 +144,17 @@ export interface ShadedDialogDatesInput extends ShownEndsInput {
 export interface DueDialogMachineTypes {
   context: DueDialogContext;
   events: DueDialogEvent;
+  children: { customRepeat: 'customRepeat' };
 }
 
 export interface DueDialogPieceInput {
   context: DueDialogContext;
   event: DueDialogEvent;
+}
+
+export interface CustomDoneInput {
+  context: DueDialogContext;
+  event: DoneActorEvent<CustomRepeatDraft>;
 }
 
 export interface DueCalendarSettingsInput {
@@ -144,11 +170,15 @@ export interface DueCalendarSettings {
 
 export const lastTimeNote = 'This will be the last time this task comes due.';
 
+export const noDateNote = 'A repeating task needs a due date. Enter a date, or remove the repeat.';
+
 export const initialDueDialogContents: DueDialogContext = {
+  today: '',
   openedDate: '',
   draft: '',
   error: null,
   timeDraft: '',
+  isOptional: false,
   timeError: null,
   clockStartTime: '',
   clockStartError: null,
@@ -156,6 +186,8 @@ export const initialDueDialogContents: DueDialogContext = {
   month: '',
   repeat: null,
   preset: null,
+  custom: null,
+  ifMissed: 'oweAll',
   ends: null,
   endsBeforePicker: null,
   endsError: null,

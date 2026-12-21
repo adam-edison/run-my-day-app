@@ -1,50 +1,76 @@
 ---
 name: hand-test-steps
-description: Write the developer's hand test steps for a ticket in /tmp/test-steps-<number>.md, and the automated steps in /tmp/automated-steps-<number>.md. Use in step 5 of the next-ticket skill, and whenever either file is written or changed.
+description: Write the developer's hand test steps and the automated steps for a ticket in the ticket's working comment. Use in the plan-ticket skill, and whenever either set of steps is written or changed.
 ---
 
 # Hand test steps
 
-Write two files, where `<number>` is the ticket number:
+Write two sections in the ticket's working comment, as the `next-ticket` skill describes. When the steps change, edit them in place.
 
-- `/tmp/test-steps-<number>.md` holds only the developer's hand test.
-- `/tmp/automated-steps-<number>.md` holds the automated steps, which become a permanent end-to-end test in step 9 of the next-ticket skill.
+- The hand test section holds only the developer's hand test.
+- The automated steps section holds the automated steps, which become a permanent end-to-end test in the verify-ticket skill.
 
 ## Content
 
-- Start each title with "Hand test for #<number>:" or "Automated steps for #<number>:", followed by the ticket title.
-- Number the steps in each file, and start at "Open the app".
+- Start each section with the heading `## Hand test for #<number>:` or `## Automated steps for #<number>:`, followed by the ticket title.
+- Number the steps in each section. The automated steps start at "Open the app", and the hand test starts with its preconditions.
 - The hand test is one common happy path through the change, in a few steps. The developer judges how it looks, reads, and feels, and whether it works the way they want.
 - The automated steps cover the ticket's scope and every edge case that applies, such as undo, a Done task, a deleted item, a phone-width screen, and an error from the server. Give each step one action.
-- The automated steps also check the display of each screen the change touches, at desktop and phone width, for the kinds of display bugs found before: content cut off or outside the screen, elements overlapping, a gap under a bar, and text outside its menu or dialog. Use the measuring helpers in `e2e/_fixtures/layout.ts`, and add one when a check needs it.
-- Each display check measures both the easiest case and the hardest case. The easiest case is the plain content at 1280 by 800 and 390 by 844. The hardest case is the content that makes the screen tallest or widest, at 360 by 680 and 375 by 660, the visible areas of a 360 by 800 phone in Chrome and a 375 by 812 iPhone in Safari: every optional field and row shown, the longest text the feature can produce, and an error message. For example, the date dialog with a repeat, an end date, and an error, and a task row with the longest repeat text.
+- The automated steps leave out cases of the app open in more than one tab of the same browser until Alpha 2. A case from another device still counts.
+- The automated steps also check the display of each screen the change touches, at phone width, for the kinds of display bugs found before: content cut off or outside the screen, elements overlapping, a gap under a bar, and text outside its menu or dialog. Use the measuring helpers in `e2e/_fixtures/layout.ts`, and add one when a check needs it.
+- Each display check measures both the easiest case and the hardest case. Both cases use 393 by 659, the visible area of an iPhone 16 in Safari with its toolbars showing. Until Alpha 2, no check uses a desktop size, as DR-0105 states. The easiest case is the plain content. The hardest case is the content that makes the screen tallest or widest: every optional field and row shown, the longest text the feature can produce, and an error message. For example, the date dialog with a repeat, an end date, and an error, and a task row with the longest repeat text.
 - Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
 - Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
 - At the end of the automated steps, list the related open tickets that stay separate.
 
 ## Format
 
-- Put the action on the step's numbered line.
-- Leave two blank lines, then put the expected result on its own indented line, starting with "Expected:".
-- End each step with a blank line, a `---` line, and a blank line.
+The hand test is a list of test cases, in the form a quality engineer runs by hand.
+
+- Under the title, a "Preconditions:" line says where to open the app, at what window size, and how to sign in.
+- Each test case starts with a `### <number>. <short goal>` heading.
+- Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
+- Its "Steps:" list is numbered. Each step says the result to reach, such as `Set "Work" to 20 seconds.` It never says where to click, what the button is called, or which keys to press.
+- Each thing that the developer sets is its own step.
+- Text the developer types that is longer than a few words, such as notes or a Markdown sample, goes in a fenced code block under its step, so the developer pastes it.
+- Its "Expected:" list follows, with one checkable fact per bullet, checked after the last step.
+- The cases read as one continuous flow. The Expected list says everything on the screen that the next case depends on, such as `"Set Break" is below the group, not inside it.` The next case starts from there, so it has no line about its starting state.
+- An `[assumption]` goes in the Expected list as its own bullet.
+- A step that undoes a test setting, such as turning off network throttling or clearing a time zone override, goes in its own test case at the end of the hand test. It is never a note inside another case.
 
 ## Example
 
 ```markdown
-# Hand test for #199: Choose the due time on a clock dial
+## Hand test for #85: Group steps, and loop a group
 
-1. Open the app, add a task named "Call the bank", open it, and press the clock icon in the Due time field.
+Preconditions: Open http://localhost:3100 in a window of 393 by 659 pixels, and sign in as hand-test@example.com with the password a-long-test-password.
 
+### 1. Add a task with three steps
 
-   Expected: the "Due time" dialog opens with a round dial and a Set time button.
+Steps:
+1. Create a new task called "Tabata".
+2. Add 3 steps: "Work", "Rest", "Set Break".
 
----
+Expected:
+- The "Steps" list shows "Work", "Rest", and "Set Break".
+- Each step is "5 min" long.
 
-2. Drag the hand to 9:30 and press Set time.
+### 2. Shorten two steps
 
+Steps:
+1. Set "Work" to 20 seconds.
+2. Set "Rest" to 10 seconds.
 
-   Expected: the dial is easy to read and to drag, and the Due time field shows 09:30.
-   [assumption] The header and its layout follow the archived clock.
+Expected:
+- The "Steps" heading shows "3 steps · 5 min 30 s".
 
----
+### 3. Group two steps
+
+Steps:
+1. Put the existing steps "Work" and "Rest" into a group.
+
+Expected:
+- "Group 1" contains "Work" and "Rest", and shows "30 s".
+- "Set Break" is below the group, not inside it.
+- [assumption] A new group is named "Group" followed by the next free number in the task.
 ```

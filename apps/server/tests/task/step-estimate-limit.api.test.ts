@@ -19,7 +19,8 @@ describe('step estimate limit API', () => {
           due: null,
           repeat: null,
           title: 'Write the report',
-          steps: [{ id: stepId, title: 'Write the report', estimateSeconds }],
+          groups: [],
+          steps: [{ id: stepId, title: 'Write the report', estimateSeconds, groupId: null }],
         },
       });
       statuses.push(update.status);

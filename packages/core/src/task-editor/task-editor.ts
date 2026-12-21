@@ -1,14 +1,12 @@
 export type {
   CompletionPhase,
   CompleteTaskResult,
-  DeleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
   SaveStatus,
   SaveTaskResult,
   SaveTiming,
-  StepDraft,
   StepMode,
   TaskDraft,
   TaskEditorApiInterface,
@@ -18,27 +16,61 @@ export type {
   TaskEditorState,
   UnconfirmedTaskChange,
 } from './task-editor.domain';
-export type { DurationParts, StepDeletion, StepPastePosition } from './step-draft.domain';
+export type {
+  DurationParts,
+  StepDraft,
+  StepGroupDraft,
+  StepItem,
+  StepPlace,
+  StepPastePosition,
+} from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toStepRefusals } from './step-refusal.helpers';
+export { toTooLongRoutineNames } from './routine-refusal.helpers';
 export { toTaskEditorStatus } from './task-editor-status.helpers';
 export type { TaskEditorActor } from './task-editor-actor.domain';
 export {
   appendDurationDigit,
-  deleteDurationDigit,
   formatDurationDigits,
   toDurationDigits,
   toDurationParts,
   toDurationSeconds,
 } from './duration-entry.helpers';
 export {
-  addStepDraft,
   changeStepEstimateDraft,
-  toSelectedStepDrafts,
-  deleteStepDrafts,
-  moveStepDraft,
-  pasteStepDrafts,
+  changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
+export {
+  addGroupDraft,
+  isGroupingAllowed,
+  changeGroupLoopCountDraft,
+  deleteSelectedDrafts,
+  groupStepDrafts,
+  insertStepAt,
+  renameGroupDraft,
+  ungroupDrafts,
+} from './step-group-draft.helpers';
+export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
+export type {
+  StepInsertRow,
+  StepListGapRow,
+  StepListGroupRow,
+  StepListRow,
+  StepListStepRow,
+} from './step-list-rows.domain';
+export {
+  toAllKeys,
+  toDefaultOpenGroupKeys,
+  toItemName,
+  toStepInsertRows,
+  toStepListRows,
+} from './step-list-rows.helpers';
+export { toItemKey, toItemSteps, toStepItems } from './step-items.helpers';
+export { moveDraftItem, toDropPlace, toGroupEndKey, toMovePlaces } from './step-moves.helpers';
+export { isPasteAllowed, pasteItems, toCopiedItems } from './step-paste.helpers';
 export { toDueDraft } from './task-changes.helpers';
+export { deleteLastDigit } from './digit-entry.helpers';
+export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

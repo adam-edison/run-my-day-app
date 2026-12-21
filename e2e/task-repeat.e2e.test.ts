@@ -25,7 +25,10 @@ test.describe('repeating tasks', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await page.getByRole('button', { name: 'Status, Ready' }).click();
+    await page
+      .getByRole('form', { name: 'Edit task' })
+      .getByRole('button', { name: 'Status, Inbox' })
+      .click();
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
 

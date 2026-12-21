@@ -1,28 +1,62 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
+import type { Repeat, Step, StepUpdate, Task, TaskIdRequest } from '@run-my-day/core/task';
 
-import type { NewTask, TaskRepositoryInterface, TaskUpdate } from '../../../src/task/task.domain';
+import type {
+  NewTask,
+  TaskCreation,
+  TaskRepositoryInterface,
+  TaskUpdate,
+} from '../../../src/task/task.domain';
 import { TaskNotFoundError } from '../../../src/task/task.error';
 
 export class TaskRepositoryFake implements TaskRepositoryInterface {
   private readonly tasksByUser = new Map<string, Task[]>();
+  private readonly taskIdsByOperation = new Map<string, string>();
+  private readonly removedRepeatsByTask = new Map<string, Repeat | null>();
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
+  async createTask({
+    title,
+    status,
+    priority,
+    groups,
+    steps,
+    due,
+    repeat,
+    userId,
+    operationId,
+  }: NewTask): Promise<TaskCreation> {
+    const operationKey = `${userId} ${operationId}`;
+    const firstTaskId = this.taskIdsByOperation.get(operationKey);
+    const firstTask = this.tasksByUser.get(userId)?.find(task => task.id === firstTaskId);
+
+    if (operationId !== undefined && firstTask !== undefined) {
+      return { task: { ...firstTask }, isNew: false };
+    }
+
     const createdAt = new Date().toISOString();
     const task = {
-      id: randomUUID(),
+      id: operationId ?? randomUUID(),
       title,
       status,
       priority,
+      notes: '',
       createdAt,
+      groups,
       steps: toSteps(steps),
-      due: null,
-      repeat: null,
+      due,
+      repeat,
+      lastCompletedAt: null,
+      completionCount: 0,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
-    return { ...task };
+
+    if (operationId !== undefined) {
+      this.taskIdsByOperation.set(operationKey, task.id);
+    }
+
+    return { task: { ...task }, isNew: true };
   }
 
   async findTasks(userId: string): Promise<Task[]> {
@@ -43,25 +77,45 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     return this.getTask(request, userId);
   }
 
+  async findRemovedRepeats({ id }: TaskIdRequest, userId: string): Promise<Repeat[]> {
+    this.requireTask(id, userId);
+    const removedRepeat = this.removedRepeatsByTask.get(id);
+    return removedRepeat ? [removedRepeat] : [];
+  }
+
   async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
+    {
+      id,
+      title,
+      status,
+      priority,
+      notes,
+      groups,
+      steps,
+      due,
+      repeat,
+      removedRepeat,
+      lastCompletedAt,
+      completionCount,
+    }: TaskUpdate,
     userId: string
   ): Promise<Task> {
     const task = this.requireTask(id, userId);
+    if (removedRepeat !== undefined) {
+      this.removedRepeatsByTask.set(id, removedRepeat);
+    }
+
     task.title = title;
     task.status = status;
     task.priority = priority;
+    task.notes = notes;
+    task.groups = groups;
     task.steps = toSteps(steps);
     task.due = due;
     task.repeat = repeat;
+    task.lastCompletedAt = lastCompletedAt;
+    task.completionCount = completionCount;
     return { ...task };
-  }
-
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    this.requireTask(id, userId);
-    const tasks = this.tasksByUser.get(userId) ?? [];
-    const remaining = tasks.filter(task => task.id !== id);
-    this.tasksByUser.set(userId, remaining);
   }
 
   private requireTask(id: string, userId: string): Task {
@@ -75,5 +129,9 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
 }
 
 function toSteps(steps: StepUpdate[]): Step[] {
-  return steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+  return steps.map(({ id, groupId = null, ...step }) => ({
+    id: id ?? randomUUID(),
+    groupId,
+    ...step,
+  }));
 }

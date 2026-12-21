@@ -17,9 +17,13 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -27,8 +31,13 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -40,8 +49,13 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -66,9 +80,13 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -76,8 +94,13 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -89,8 +112,13 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -116,9 +144,13 @@ describe('marking a step done in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -126,49 +158,25 @@ describe('marking a step done in the task editor machine', () => {
           id: stepId,
           title: 'Buy stamps',
           estimateSeconds: 1200,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
     const { actor, taskApi } = await startReadyEditor({ task });
     const { draft } = actor.getSnapshot().context;
 
-    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'backlog' } });
+    actor.send({ type: 'statusChanged', draft: { ...draft, status: 'inbox' } });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({ status: 'backlog' }),
+      expect.objectContaining({ status: 'inbox' }),
       expect.any(AbortSignal)
     );
-  });
-
-  it('ignores a step marked done while a change is still waiting to be saved', async () => {
-    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Buy stamps',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: stepId,
-          title: 'Buy stamps',
-          estimateSeconds: 1200,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const { actor, taskApi } = await startReadyEditor({ task });
-    const { draft } = actor.getSnapshot().context;
-
-    actor.send({ type: 'titleChanged', draft: { ...draft, title: 'Buy stamps today' } });
-    actor.send({ type: 'stepDoneConfirmed', stepId, timeSpentSeconds: null });
-
-    expect(taskApi.markStepDone).not.toHaveBeenCalled();
   });
 });

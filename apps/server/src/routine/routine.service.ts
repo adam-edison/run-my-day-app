@@ -1,89 +1,142 @@
+import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
-  isRoutineTooLong,
+  findRoutinesTooLongWithTask,
+  findRoutineUpdateRefusals,
+  type EstimatedTask,
   type Routine,
+  toContainerTooLongMessage,
   type RoutineEntryRequest,
   type RoutineIdRequest,
+  type RoutineUpdateRefusal,
+  type SavedEntries,
+  toRoutine,
+  toRoutines,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
-import type { Task } from '@run-my-day/core/task';
 
+import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
+import type { ClockClientInterface } from '../clock/clock.domain';
 import type { TaskRepositoryInterface } from '../task/task.domain';
 import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
   RoutineServiceInterface,
-  SavedRoutine,
 } from './routine.domain';
-import { RoutineTaskMissingError, RoutineTooLongError } from './routine.error';
+import {
+  RoutineArchivedError,
+  RoutineContainsItselfError,
+  RoutineEntryMissingError,
+  RoutineNotFoundError,
+  RoutineTooDeepError,
+  RoutinesWithTaskTooLongError,
+  RoutineTooLongError,
+} from './routine.error';
 
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
 
-  constructor({ signedInUser, routineRepository, taskRepository }: RoutineServiceInput) {
-    this.userId = signedInUser.id;
-    this.routineRepository = routineRepository;
-    this.taskRepository = taskRepository;
+  constructor(input: RoutineServiceInput) {
+    this.userId = input.signedInUser.id;
+    this.routineRepository = input.routineRepository;
+    this.taskRepository = input.taskRepository;
+    this.activityLogRepository = input.activityLogRepository;
+    this.clockClient = input.clockClient;
   }
 
-  async createRoutine({ name }: CreateRoutineRequest): Promise<Routine> {
-    const saved = await this.routineRepository.createRoutine({ name, userId: this.userId });
+  async createRoutine(request: CreateRoutineRequest): Promise<Routine> {
+    const saved = await this.routineRepository.createRoutine({ ...request, userId: this.userId });
     return { ...saved, entries: [] };
   }
 
   async findRoutines(): Promise<Routine[]> {
-    const saved = await this.routineRepository.findRoutines(this.userId);
-    const entries = saved.flatMap(routine => routine.entries);
-    const tasksById = await this.findTasks(entries);
-    return saved.map(routine => toRoutine(routine, tasksById));
+    const saved = await this.findSavedEntries([]);
+    return toRoutines(saved);
   }
 
-  async getRoutine(request: RoutineIdRequest): Promise<Routine> {
-    const saved = await this.routineRepository.getRoutine(request, this.userId);
-    const tasksById = await this.findTasks(saved.entries);
-    return toRoutine(saved, tasksById);
+  async getRoutine({ id }: RoutineIdRequest): Promise<Routine> {
+    const saved = await this.findSavedEntries([]);
+    const routine = saved.routinesById.get(id);
+
+    if (routine === undefined) {
+      throw new RoutineNotFoundError();
+    }
+
+    return toRoutine(routine, saved);
   }
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
-    await this.routineRepository.lockRoutine(request, this.userId);
-    const tasksById = await this.findTasks(request.entries);
-    const entries = request.entries.flatMap(({ taskId }) => {
-      const task = tasksById.get(taskId);
-      return task === undefined ? [] : [{ task }];
-    });
+    await this.routineRepository.lockRoutines(this.userId);
+    const saved = await this.findSavedEntries(request.entries);
+    const [refusal] = findRoutineUpdateRefusals(request, saved);
 
-    if (entries.length < request.entries.length) {
-      throw new RoutineTaskMissingError();
+    if (refusal !== undefined) {
+      throw toRefusalError(refusal);
     }
 
-    if (isRoutineTooLong(entries)) {
-      throw new RoutineTooLongError();
-    }
-
-    const saved = await this.routineRepository.updateRoutine(request, this.userId);
-    return toRoutine(saved, tasksById);
+    const updated = await this.routineRepository.updateRoutine(request, this.userId);
+    return toRoutine(updated, saved);
   }
 
-  private async findTasks(entries: RoutineEntryRequest[]): Promise<Map<string, Task>> {
-    const taskIds = entries.map(entry => entry.taskId);
+  async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine> {
+    const { isChanged } = await this.routineRepository.setArchived(
+      request,
+      isArchived,
+      this.userId
+    );
+
+    if (isChanged) {
+      const occurredAt = this.clockClient.now().toISOString();
+      const event = toRoutineArchiveEvent(request.id, isArchived, occurredAt);
+      await this.activityLogRepository.addEvents([event], this.userId);
+    }
+
+    return this.getRoutine(request);
+  }
+
+  async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
+    await this.routineRepository.lockRoutines(this.userId);
+    const routines = await this.findRoutines();
+    const routineNames = findRoutinesTooLongWithTask(routines, task);
+
+    if (routineNames.length > 0) {
+      const message = toContainerTooLongMessage(routineNames);
+      throw new RoutinesWithTaskTooLongError(message, routineNames);
+    }
+  }
+
+  private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
+    const routines = await this.routineRepository.findRoutines(this.userId);
+    const entries = [...routines.flatMap(routine => routine.entries), ...requested];
+    const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];
     const tasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
-    const tasksWithIds = tasks.map(task => [task.id, task] as const);
-    return new Map(tasksWithIds);
+    const taskPairs = tasks.map(task => [task.id, task] as const);
+    const routinePairs = routines.map(routine => [routine.id, routine] as const);
+    return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
   }
 }
 
-function toRoutine(routine: SavedRoutine, tasksById: Map<string, Task>): Routine {
-  const entries = routine.entries.map(({ id, taskId }) => {
-    const task = tasksById.get(taskId);
+function toRefusalError(refusal: RoutineUpdateRefusal): Error {
+  if (refusal.rejection === 'routineLocked') {
+    return new RoutineArchivedError();
+  }
 
-    if (task === undefined) {
-      throw new Error('A routine entry names a task that the signed-in user does not have');
-    }
+  if (refusal.message === null) {
+    return refusal.rejection === 'notFound'
+      ? new RoutineNotFoundError()
+      : new RoutineEntryMissingError();
+  }
 
-    return { id, task };
-  });
-  return { ...routine, entries };
+  if (refusal.rejection === 'containsItself') {
+    return new RoutineContainsItselfError(refusal.message);
+  }
+
+  return refusal.rejection === 'tooDeep'
+    ? new RoutineTooDeepError(refusal.message)
+    : new RoutineTooLongError(refusal.message);
 }

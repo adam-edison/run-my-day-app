@@ -7,14 +7,14 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { RepeatLabelProps } from '../task.domain';
 
-export function RepeatLabel({ repeatText }: RepeatLabelProps) {
+export function RepeatLabel({ repeatText, isOneLine = false }: RepeatLabelProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   return (
     <View role="img" aria-label={`Repeats ${repeatText}`} style={styles.repeat}>
       <Repeat size={13} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
-      <ThemedText variant="muted" style={styles.text}>
+      <ThemedText variant="muted" numberOfLines={isOneLine ? 1 : undefined} style={styles.text}>
         {repeatText}
       </ThemedText>
     </View>

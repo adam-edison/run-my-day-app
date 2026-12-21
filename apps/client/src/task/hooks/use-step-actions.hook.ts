@@ -1,32 +1,46 @@
 import {
-  addStepDraft,
   changeStepEstimateDraft,
-  deleteStepDrafts,
-  moveStepDraft,
-  pasteStepDrafts,
+  changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
+  insertStepAt,
+  pasteItems,
   renameStepDraft,
   type SaveTiming,
   type StepDraft,
   type StepMode,
   type StepPastePosition,
+  type StepPlace,
   type TaskEditorActor,
-  toSelectedStepDrafts,
+  toAllKeys,
+  toCopiedItems,
+  toStepItems,
 } from '@run-my-day/core/task-editor';
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { readDraft } from '../task-draft.helpers';
+import { useGroupActions } from './use-group-actions.hook';
 
 export function useStepActions(actor: TaskEditorActor) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
-  const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
+  const copiedItems = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getItems);
+  const groupActions = useGroupActions(actor);
 
   return {
-    copiedStepCount: copiedSteps.length,
+    ...groupActions,
+    copiedItems,
     addStep(): void {
-      const steps = readSteps(actor);
+      const draft = readDraft(actor);
+      const items = toStepItems(draft);
       const key = ids.createId();
-      const added = addStepDraft(steps, key);
-      changeSteps(actor, added, 'tapped');
+      const added = insertStepAt(draft, key, { groupKey: null, index: items.length });
+      changeSteps(actor, added.steps, 'tapped');
+    },
+    insertStep(place: StepPlace): void {
+      const draft = readDraft(actor);
+      const key = ids.createId();
+      const inserted = insertStepAt(draft, key, place);
+      actor.send({ type: 'stepInserted', draft: inserted });
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);
@@ -38,19 +52,22 @@ export function useStepActions(actor: TaskEditorActor) {
       const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
       changeSteps(actor, changed, 'tapped');
     },
-    moveStep(key: string, toIndex: number): void {
+    changeStepLoopCount(key: string, loopCount: number): void {
       const steps = readSteps(actor);
-      const moved = moveStepDraft(steps, key, toIndex);
-      changeSteps(actor, moved, 'tapped');
+      const changed = changeStepLoopCountDraft(steps, key, loopCount);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepWaitForDone(key: string, waitForDone: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
+      changeSteps(actor, changed, 'tapped');
     },
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
-    endDrag(key: string, toIndex: number): void {
+    endDrag(key: string, rowKeys: string[]): void {
       actor.send({ type: 'dragEnded' });
-      const steps = readSteps(actor);
-      const moved = moveStepDraft(steps, key, toIndex);
-      changeSteps(actor, moved, 'tapped');
+      groupActions.dropItem(key, rowKeys);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
@@ -58,12 +75,18 @@ export function useStepActions(actor: TaskEditorActor) {
     stopSelecting(): void {
       actor.send({ type: 'selectEnded' });
     },
+    startInserting(): void {
+      actor.send({ type: 'insertStarted' });
+    },
+    stopInserting(): void {
+      actor.send({ type: 'insertEnded' });
+    },
     toggleStep(key: string): void {
       actor.send({ type: 'stepToggled', key });
     },
     selectAll(): void {
-      const steps = readSteps(actor);
-      const keys = steps.map(step => step.key);
+      const draft = readDraft(actor);
+      const keys = toAllKeys(draft);
       actor.send({ type: 'allSelected', keys });
     },
     selectNone(): void {
@@ -71,35 +94,17 @@ export function useStepActions(actor: TaskEditorActor) {
     },
     copySteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
-      const steps = readSteps(actor);
-      const selected = toSelectedStepDrafts(steps, selectedKeys);
-      actor.send({ type: 'copied', steps: selected });
+      const draft = readDraft(actor);
+      const items = toCopiedItems(draft, selectedKeys);
+      actor.send({ type: 'copied', items });
     },
     pasteSteps(position: StepPastePosition): void {
-      const steps = readSteps(actor);
-      const pasted = pasteStepDrafts(steps, {
-        position,
-        copiedSteps,
-        toKey: () => ids.createId(),
-      });
-      const draft = { ...actor.getSnapshot().context.draft, steps: pasted };
-      actor.send({ type: 'pasted', draft });
+      const draft = readDraft(actor);
+      const pasted = pasteItems(draft, { position, copiedItems, toKey: () => ids.createId() });
+      actor.send({ type: 'draftReplaced', draft: pasted });
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
-    },
-    deleteSelectedSteps(): void {
-      const { selectedKeys } = actor.getSnapshot().context;
-      const steps = readSteps(actor);
-      const deletion = deleteStepDrafts(steps, selectedKeys);
-
-      if (deletion.type === 'refused') {
-        actor.send({ type: 'stepDeleteRefused' });
-        return;
-      }
-
-      const draft = { ...actor.getSnapshot().context.draft, steps: deletion.steps };
-      actor.send({ type: 'stepsDeleted', draft });
     },
   };
 }

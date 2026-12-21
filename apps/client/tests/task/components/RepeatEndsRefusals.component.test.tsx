@@ -18,22 +18,32 @@ describe('Repeat ends refusals in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'onDate' as const, date: '2026-12-15' },
       },
       title: 'Water the garden',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Water the garden',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -58,22 +68,32 @@ describe('Repeat ends refusals in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
       title: 'Water the garden',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Water the garden',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -86,10 +106,10 @@ describe('Repeat ends refusals in the due date dialog', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
     await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
     const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Times left'), '0');
+    await user.type(within(countPanel).getByLabelText('Number of times'), '0');
     await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
     expect(
-      within(countPanel).getByText('Enter the times left as a number from 1 to 999.')
+      within(countPanel).getByText('Enter a number of times from 1 to 999.')
     ).toBeOnTheScreen();
     await user.press(within(countPanel).getByRole('button', { name: 'Close' }));
 

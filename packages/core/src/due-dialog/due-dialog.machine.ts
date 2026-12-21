@@ -1,19 +1,19 @@
-import { assertEvent, assign, not, setup } from 'xstate';
+import { assign, not, setup } from 'xstate';
 
-import { toCalendarMonth } from '../task/due-picker.helpers';
+import { customRepeatMachine } from './custom-repeat.machine';
 import {
   type DueDialogEffects,
   type DueDialogMachineTypes,
-  type DueDialogPieceInput,
   initialDueDialogContents,
 } from './due-dialog.domain';
 import {
-  isDraftInvalid,
-  toDialogDue,
-  toDialogRepeat,
-  toDraftErrorContents,
-  toDraftMonth,
-} from './due-dialog.helpers';
+  isRepeatDateMissing,
+  toDateClearedContents,
+  toRepeatDateErrorContents,
+  toRepeatDateErrorForgotten,
+} from './due-dialog-clear-context.helpers';
+import { toCustomDoneContents, toCustomInput } from './due-dialog-custom-context.helpers';
+import { isDraftInvalid, setDialogDue, toDraftErrorContents } from './due-dialog.helpers';
 import {
   isEndCountChosen,
   isEndCountInvalid,
@@ -30,7 +30,11 @@ import {
   toShiftedEndMonthContents,
 } from './due-dialog-ends-context.helpers';
 import {
+  isReturningFocus,
   toDraftContents,
+  toIfMissedContents,
+  toOpenContents,
+  toOptionalContents,
   toPresetContents,
   toShiftedMonthContents,
   toShortcutContents,
@@ -48,9 +52,11 @@ import {
 export function createDueDialogMachine(effects: DueDialogEffects) {
   return setup({
     types: {} as DueDialogMachineTypes,
+    actors: { customRepeat: customRepeatMachine },
     guards: {
       isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
+      isRepeatDateMissing: isRepeatDateMissing,
       isEndsInvalid: isEndsInvalid,
       isEndDateChosen: isEndDateChosen,
       isEndCountChosen: isEndCountChosen,
@@ -61,7 +67,12 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       openDialog: assign(toOpenContents),
       forgetReturningFocus: assign({ isReturningFocus: false }),
       recordDraft: assign(toDraftContents),
+      clearDate: assign(toDateClearedContents),
+      recordRepeatDateError: assign(toRepeatDateErrorContents),
+      forgetRepeatDateError: assign(toRepeatDateErrorForgotten),
       recordTime: assign(toTimeContents),
+      recordOptional: assign(toOptionalContents),
+      recordIfMissed: assign(toIfMissedContents),
       openClock: assign(toClockOpenContents),
       restoreTime: assign(toRestoredTimeContents),
       recordShortcutDate: assign(toShortcutContents),
@@ -80,11 +91,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordEndsError: assign(toEndsErrorContents),
       recordCountError: assign(toCountErrorContents),
       restoreEnds: assign(toRestoredEndsContents),
-      setDue: piece => {
-        const dialogDue = toDialogDue(piece.context);
-        const { repeat } = toDialogRepeat(piece, dialogDue);
-        effects.setDue(dialogDue, repeat);
-      },
+      setDue: piece => setDialogDue(piece, effects),
       returnFocus: () => effects.returnFocus(),
       recordReturningFocus: assign({ isReturningFocus: true }),
     },
@@ -107,7 +114,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           date: {
             on: {
               shortcutChosen: { actions: 'recordShortcutDate' },
-              presetChosen: { actions: 'recordPreset' },
+              presetChosen: { actions: ['recordPreset', 'forgetRepeatDateError'] },
+              customChosen: { target: 'custom' },
               monthShifted: { actions: 'shiftMonth' },
               thisMonthPressed: { actions: 'showThisMonth' },
               endsChosen: [
@@ -120,6 +128,14 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
                 { actions: 'recordEndsChoice' },
               ],
               clockOpened: { target: 'clock', actions: 'openClock' },
+            },
+          },
+          custom: {
+            invoke: {
+              id: 'customRepeat',
+              src: 'customRepeat',
+              input: toCustomInput,
+              onDone: { target: 'date', actions: assign(toCustomDoneContents) },
             },
           },
           endCalendar: {
@@ -165,9 +181,13 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
         },
         on: {
           draftChanged: { actions: 'recordDraft' },
+          dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },
+          optionalSwitched: { actions: 'recordOptional' },
+          ifMissedChosen: { actions: 'recordIfMissed' },
           setPressed: [
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
+            { guard: 'isRepeatDateMissing', actions: 'recordRepeatDateError' },
             { guard: 'isEndsInvalid', actions: 'recordEndsError' },
             { target: 'closed', actions: ['setDue', 'recordReturningFocus', 'returnFocus'] },
           ],
@@ -176,24 +196,4 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       },
     },
   });
-}
-
-function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
-  assertEvent(event, 'fieldFocused');
-  return context.isReturningFocus;
-}
-
-function toOpenContents({ event }: DueDialogPieceInput) {
-  assertEvent(event, ['fieldFocused', 'opened']);
-  const { date, time } = event.due;
-  const todayMonth = toCalendarMonth(event.today);
-  return {
-    ...initialDueDialogContents,
-    openedDate: date,
-    draft: date,
-    timeDraft: time,
-    clockStartTime: time,
-    month: toDraftMonth(date, todayMonth),
-    repeat: event.repeat,
-  };
 }

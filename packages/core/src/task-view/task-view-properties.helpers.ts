@@ -26,7 +26,7 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
     task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)
   ),
   repeat: checkboxProperty(task => task.repeat !== null),
-  estimate: numberProperty(task => toTaskEstimateSeconds(task.steps)),
+  estimate: numberProperty(task => toTaskEstimateSeconds(task.steps, task.groups)),
   steps: numberProperty(task => task.steps.length),
   createdAt: dateProperty(
     (task, moment) => toUserDate(moment.history, task.createdAt),

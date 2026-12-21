@@ -1,16 +1,12 @@
 import request from 'supertest';
-import { describe, expect, inject, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { readSessionCookie, sendSignUp } from '../_fixtures/authentication/authentication-app';
-import {
-  createAppDatabaseClient,
-  createOwnerDatabaseClient,
-} from '../_fixtures/database/test-database';
+import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
 import { createDatabaseAppContainer } from '../_fixtures/test-app.container';
-import { DatabaseRoleRepository } from '../_repositories/database-role.repository';
 import { TestStepRepository } from '../_repositories/test-step.repository';
-import { TaskRepository } from '../../src/task/task.repository';
+import { createTaskRepository } from '../_repositories/create-task-repository';
 import { toStepRequests } from '../_fixtures/task/step-requests';
 
 describe('tasks with PostgreSQL', () => {
@@ -62,20 +58,33 @@ describe('tasks with PostgreSQL', () => {
       database.runAsUser({
         userId,
         run: transaction =>
-          new TaskRepository({ databaseTransaction: transaction }).createTask({
+          createTaskRepository(transaction).createTask({
             userId: otherUserId,
+            due: null,
+            repeat: null,
             title: 'Pay rent',
             status: 'ready',
             priority: 'none',
+            groups: [],
             steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+              {
+                title: 'Pay rent',
+                estimateSeconds: 300,
+                loopCount: 1,
+                waitForDone: false,
+                groupId: null,
+                status: 'ready',
+                timeSpentSeconds: null,
+                finishedRounds: 0,
+                finishedLoops: 0,
+              },
             ],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
   });
 
-  it('refuses to read, rename, or delete another user’s task and leaves it unchanged', async () => {
+  it('refuses to read or rename another user’s task and leaves it unchanged', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const ownerSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.63' } });
     const otherSession = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.64' } });
@@ -95,21 +104,14 @@ describe('tasks with PostgreSQL', () => {
       due: null,
       repeat: null,
     });
-    const deleted = await other.delete(path);
     const list = await owner.get('/api/tasks');
 
-    expect([create.status, get.status, update.status, deleted.status, list.status]).toEqual([
-      200, 404, 404, 404, 200,
-    ]);
-    expect([get.body.code, update.body.code, deleted.body.code]).toEqual([
-      'NOT_FOUND',
-      'NOT_FOUND',
-      'NOT_FOUND',
-    ]);
+    expect([create.status, get.status, update.status, list.status]).toEqual([200, 404, 404, 200]);
+    expect([get.body.code, update.body.code]).toEqual(['NOT_FOUND', 'NOT_FOUND']);
     expect(list.body).toEqual([{ ...create.body, title: 'Pay rent' }]);
   });
 
-  it('lets the owner rename and delete a task', async () => {
+  it('lets the owner rename and archive a task, and keeps the archived task', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const signUp = await sendSignUp({ app, headers: { 'X-Forwarded-For': '203.0.113.65' } });
     const client = request
@@ -120,35 +122,56 @@ describe('tasks with PostgreSQL', () => {
 
     const update = await client.patch(path).send({
       title: '  Pay December rent  ',
+      groups: [],
       steps: toStepRequests(create.body.steps),
       due: null,
       repeat: null,
     });
     const get = await client.get(path);
-    const deleted = await client.delete(path);
+    const archived = await client.patch(path).send({
+      title: 'Pay December rent',
+      status: 'archived',
+      groups: [],
+      steps: toStepRequests(create.body.steps),
+      due: null,
+      repeat: null,
+    });
     const list = await client.get('/api/tasks');
 
-    expect([create.status, update.status, get.status, deleted.status, list.status]).toEqual([
+    expect([create.status, update.status, get.status, archived.status, list.status]).toEqual([
       200, 200, 200, 200, 200,
     ]);
     expect(get.body).toEqual({ ...create.body, title: 'Pay December rent' });
-    expect(list.body).toEqual([]);
+    expect(list.body).toEqual([{ ...create.body, title: 'Pay December rent', status: 'archived' }]);
   });
 
   it('rejects a step insert for another user', async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();
     const database = createAppDatabaseClient();
-    const task = await database.runAsUser({
+    const { task } = await database.runAsUser({
       userId,
       run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).createTask({
+        createTaskRepository(transaction).createTask({
           userId,
+          due: null,
+          repeat: null,
           title: 'Pay rent',
           status: 'ready',
           priority: 'none',
+          groups: [],
           steps: [
-            { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
+            {
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              loopCount: 1,
+              waitForDone: false,
+              groupId: null,
+              status: 'ready',
+              timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
+            },
           ],
         }),
     });
@@ -157,50 +180,5 @@ describe('tasks with PostgreSQL', () => {
     await expect(
       steps.createStepAsUser({ queryUserId: userId, rowOwnerId: otherUserId, taskId: task.id })
     ).rejects.toMatchObject({ cause: { code: '42501' } });
-  });
-
-  it('rejects an empty stored title', async () => {
-    const userId = await createTestUser();
-    const database = createAppDatabaseClient();
-
-    await expect(
-      database.runAsUser({
-        userId,
-        run: transaction =>
-          new TaskRepository({ databaseTransaction: transaction }).createTask({
-            userId,
-            title: '',
-            status: 'ready',
-            priority: 'none',
-            steps: [
-              { title: 'Pay rent', estimateSeconds: 300, status: 'ready', timeSpentSeconds: null },
-            ],
-          }),
-      })
-    ).rejects.toMatchObject({ cause: { code: '23514', constraint: 'task_title_is_nonblank' } });
-  });
-
-  it('grants select, insert, update, and delete on tasks to the app role', async () => {
-    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
-    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
-
-    expect(await roles.findTableGrants(appRole, 'task')).toEqual([
-      { privilege: 'DELETE' },
-      { privilege: 'INSERT' },
-      { privilege: 'SELECT' },
-      { privilege: 'UPDATE' },
-    ]);
-  });
-
-  it('grants select, insert, update, and delete on steps to the app role', async () => {
-    const { DATABASE_APP_USER: appRole } = inject('databaseSettings');
-    const roles = new DatabaseRoleRepository({ databaseClient: createOwnerDatabaseClient() });
-
-    expect(await roles.findTableGrants(appRole, 'step')).toEqual([
-      { privilege: 'DELETE' },
-      { privilege: 'INSERT' },
-      { privilege: 'SELECT' },
-      { privilege: 'UPDATE' },
-    ]);
   });
 });

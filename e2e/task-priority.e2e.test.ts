@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readTaskRowLayout } from './_fixtures/layout';
 import { readPriorityMenuLayout } from './_fixtures/priority-layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
@@ -70,7 +71,7 @@ test.describe('task priority', () => {
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
     await expect(saved).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(bank).toBeVisible();
     await page.reload();
     await expect(mark).toBeVisible();
@@ -81,20 +82,14 @@ test.describe('task priority', () => {
     await bank.click();
     await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeVisible();
 
-    await completeAllSteps(page, 'Ready');
+    await completeAllSteps(page, 'Inbox');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeEnabled();
-
-    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
-    await expect(menu).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
 
     await openHistory(page);
     await expect(page.getByLabel('Search history')).toBeVisible();
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Priority changed to P1 Urgent' })
-    ).toHaveCount(1);
+    const entry = await openHistoryEntry(page, { title: 'Call the bank', change: 'Edited' });
+    await expect(historyField(entry, 'Priority')).toContainText('AfterP1 Urgent');
   });
 
   test('fits the priority in the editor, its menu, and the task row in the easiest and hardest case', async ({
@@ -109,7 +104,7 @@ test.describe('task priority', () => {
     const overdueDate = `${toShortWeekdayName(threeDaysAgo)} 08:00`;
     const longTitle = 'Call the insurance company about the cracked windshield claim';
     const saved = page.getByText('All changes saved');
-    const backToTasks = page.getByRole('button', { name: 'Back to tasks' });
+    const backToTasks = page.getByRole('button', { name: 'Back' });
     const bank = page.getByRole('link', { name: /^Call the bank/ });
     const claim = page.getByRole('link', { name: new RegExp(`^${longTitle}`) });
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });

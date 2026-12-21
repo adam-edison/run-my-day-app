@@ -11,7 +11,7 @@ import {
   defaultTimeZoneMode,
   shortDayNames,
 } from './day-and-time.domain';
-import { toPrimaryTimeZoneOr } from './time-zone.helpers';
+import { toDeviceRuleTimeZone } from './time-zone.helpers';
 import type { SettingsChain } from './user-date.domain';
 
 export function toUserDate(history: DayAndTimeHistory, moment: string): string {
@@ -47,7 +47,7 @@ export function toDayAndTimeHistory(
     return [firstVersion, ...laterVersions];
   }
 
-  const timeZone = toPrimaryTimeZoneOr(deviceTimeZone, deviceTimeZone);
+  const timeZone = toDeviceRuleTimeZone(deviceTimeZone);
   const defaultVersion: DayAndTimeVersion = {
     effectiveFrom: new Date(0).toISOString(),
     dayStartsAt: defaultDayStartsAt,
@@ -66,8 +66,19 @@ export function toCalendarDate(history: DayAndTimeHistory, moment: string): stri
 }
 
 export function toShortDayName(date: string): string {
+  const day = toDayOfTheWeek(date);
+  return shortDayNames[day];
+}
+
+export function toDayOfTheWeek(date: string): DayOfTheWeek {
   const { dayOfWeek } = Temporal.PlainDate.from(date);
-  return shortDayNames[daysOfTheWeek[dayOfWeek - 1] ?? 'monday'];
+  return daysOfTheWeek[dayOfWeek - 1] ?? 'monday';
+}
+
+export function toClockText(instant: Temporal.Instant, timeZone: string): string {
+  const { hour, minute } = instant.toZonedDateTimeISO(timeZone);
+  const [hourText, minuteText] = [hour, minute].map(part => String(part).padStart(2, '0'));
+  return `${hourText}:${minuteText}`;
 }
 
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {

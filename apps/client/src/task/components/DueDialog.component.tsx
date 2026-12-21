@@ -3,6 +3,7 @@ import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
+import { FieldClearButton } from '../../form/components/FieldClearButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -10,32 +11,52 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../due.domain';
 import { DueDatePicker } from './DueDatePicker.component';
+import { DueOptionalSwitch } from './DueOptionalSwitch.component';
+import { DueRepeatSettings } from './DueRepeatSettings.component';
 import { DueTimeField } from './DueTimeField.component';
-import { RepeatEndsField } from './RepeatEndsField.component';
-import { RepeatField } from './RepeatField.component';
+import { RepeatCustomHeader } from './RepeatCustomHeader.component';
+import { RepeatCustomPage } from './RepeatCustomPage.component';
 
 export function DueDialog({
   draft,
   error,
   canEdit,
+  optional,
+  ifMissed,
   calendar,
   time,
   repeat,
   repeatEnds,
+  custom,
   onChangeDraft,
+  onClearDraft,
   onSet,
   setPresses,
+  isRepeatFocused = false,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
   const isPhone = useScreenSizeName() === 'phone';
+  const repeatRef = useRef<ComponentRef<typeof View>>(null);
+  const isCustomOpen = custom !== null;
+  const wasCustomOpen = useRef(isCustomOpen);
 
   useEffect(() => {
-    if (!isPhone) {
+    if (wasCustomOpen.current && !isCustomOpen) {
+      repeatRef.current?.focus();
+    }
+
+    wasCustomOpen.current = isCustomOpen;
+  }, [isCustomOpen]);
+
+  useEffect(() => {
+    if (isRepeatFocused) {
+      repeatRef.current?.focus();
+    } else if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isPhone]);
+  }, [isPhone, isRepeatFocused]);
 
   return (
     <Dialog
@@ -47,11 +68,22 @@ export function DueDialog({
         edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
         count: setPresses,
       }}
-      header={<ThemedText variant="label">Due</ThemedText>}
-      footer={<Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />}
+      header={
+        custom === null ? (
+          <ThemedText variant="label">Due</ThemedText>
+        ) : (
+          <RepeatCustomHeader onBack={custom.onBack} />
+        )
+      }
+      footer={
+        custom === null ? (
+          <Button title="Set date" variant="primary" disabled={!canEdit} onPress={onSet} />
+        ) : null
+      }
       onClose={onDismiss}
     >
-      <View style={styles.body}>
+      {custom !== null && <RepeatCustomPage {...custom} canEdit={canEdit} />}
+      <View style={[styles.body, custom !== null && styles.hidden]}>
         <View style={styles.row}>
           <View style={styles.cell}>
             <FormField
@@ -66,15 +98,35 @@ export function DueDialog({
               enterKeyHint="done"
               onChangeText={onChangeDraft}
               {...enterProps}
+              trailing={
+                draft === '' ? undefined : (
+                  <FieldClearButton
+                    label="Clear the date"
+                    disabled={!canEdit}
+                    onPress={() => {
+                      onClearDraft();
+                      if (!isPhone) {
+                        dateRef.current?.focus();
+                      }
+                    }}
+                  />
+                )
+              }
             />
           </View>
           <View style={styles.cell}>
             <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
           </View>
         </View>
+        <DueOptionalSwitch {...optional} canEdit={canEdit} />
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        <RepeatField {...repeat} canEdit={canEdit} />
-        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
+        <DueRepeatSettings
+          repeat={repeat}
+          ifMissed={ifMissed}
+          repeatEnds={repeatEnds}
+          buttonRef={repeatRef}
+          canEdit={canEdit}
+        />
       </View>
     </Dialog>
   );
@@ -90,6 +142,7 @@ function toErrorEdge(topError: string | null, endsError: string | null | undefin
 
 const styles = StyleSheet.create({
   body: { gap: spacing.xs },
+  hidden: { display: 'none' },
   row: { flexDirection: 'row', gap: spacing.sm },
   cell: { flex: 1, minWidth: 0 },
 });

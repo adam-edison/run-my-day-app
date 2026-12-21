@@ -11,10 +11,12 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
           ends: { type: 'never' },
         },
@@ -34,10 +36,12 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Pay rent',
-        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
-        due: { date: '2027-04-30', time: null },
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null }],
+        due: { date: '2027-04-30', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'monthly', interval: 12, on: { type: 'day', day: 31 } },
           ends: { type: 'never' },
         },
@@ -50,7 +54,7 @@ describe('task repeat API edge cases', () => {
     expect(get.body.json.repeat).toBeNull();
   });
 
-  it('keeps a Done task Done with its typed due date when a repeat is added to it', async () => {
+  it('refuses adding a due date and a repeat to a Done task, and keeps it Done without them', async () => {
     const client = openTaskApi(
       '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       new Date('2026-06-04T16:00:00.000Z')
@@ -64,20 +68,25 @@ describe('task repeat API edge cases', () => {
       json: {
         id,
         title: 'Buy stamps',
-        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
-        due: { date: '2026-06-20', time: null },
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300, groupId: null }],
+        due: { date: '2026-06-20', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['saturday'] },
           ends: { type: 'never' },
         },
       },
     });
 
-    expect(update.status).toBe(200);
-    expect(update.body.json.task).toMatchObject({
+    const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+
+    expect(update.status).toBe(423);
+    expect(get.body.json).toMatchObject({
       status: 'done',
-      due: { date: '2026-06-20', time: null },
+      due: null,
+      repeat: null,
       steps: [{ status: 'done', timeSpentSeconds: 600 }],
     });
   });
@@ -103,10 +112,12 @@ describe('task repeat API edge cases', () => {
         id,
         title: 'Water plants',
         status: 'canceled',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-        due: { date: '2026-06-01', time: null },
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -117,9 +128,10 @@ describe('task repeat API edge cases', () => {
     expect(update.status).toBe(200);
     expect(get.body.json).toMatchObject({
       status: 'canceled',
-      due: { date: '2026-06-01', time: null },
+      due: { date: '2026-06-01', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       },

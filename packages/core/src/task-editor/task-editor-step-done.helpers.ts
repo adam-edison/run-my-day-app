@@ -4,7 +4,7 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   TaskIdRequest,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import type {
@@ -15,11 +15,24 @@ import type {
 } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'progressRestored']);
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'progressRestored', 'stepFoundDone']);
   const { task } = event;
   const draft = toDraftWithSavedProgress(context, task);
   const savedProgress = toTaskProgress(task);
   return { draft, savedStatus: task.status, savedProgress, rejection: null };
+}
+
+export function toStepFoundDoneContents(input: TaskEditorPieceInput) {
+  const { context } = input;
+  const undoEntries = context.isReplaying ? context.undoEntries.slice(0, -1) : context.undoEntries;
+  const marked = toStepMarkedDoneContents(input);
+  return {
+    ...marked,
+    undoEntries,
+    redoEntries: [],
+    isReplaying: false,
+    rejection: 'alreadyDone' as const,
+  };
 }
 
 export function toRecordedProgress({ context }: TaskEditorPieceInput) {
@@ -80,6 +93,7 @@ export const progressRegion = {
           target: 'idle',
           actions: ['recordCompletion', 'recordProgressHistory', 'recordStepMarkedDone'],
         },
+        stepFoundDone: { target: 'idle', actions: 'recordStepFoundDone' },
         markRefused: { target: 'idle', actions: 'recordRefusal' },
         markUnconfirmed: { target: 'idle', actions: 'recordStepDoneUnconfirmed' },
       },

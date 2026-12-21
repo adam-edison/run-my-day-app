@@ -13,11 +13,14 @@ import type {
 } from './activity-log.domain';
 import { activityLog } from './activity-log.schema';
 
+const maxRowsPerInsert = 1000;
+
 const eventColumns = {
   id: activityLog.id,
   occurredAt: activityLog.occurredAt,
   itemType: activityLog.itemType,
   itemId: activityLog.itemId,
+  taskId: activityLog.taskId,
   eventType: activityLog.eventType,
   changes: activityLog.changes,
 };
@@ -30,16 +33,20 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
   }
 
   async addEvents(events: NewActivityEvent[], userId: string): Promise<string[]> {
-    if (events.length === 0) {
-      return [];
+    const rows = events.map(event => this.toRow(event, userId));
+    const addedIds: string[] = [];
+
+    for (let start = 0; start < rows.length; start += maxRowsPerInsert) {
+      const batch = rows.slice(start, start + maxRowsPerInsert);
+      const added = await this.transaction
+        .insert(activityLog)
+        .values(batch)
+        .returning({ id: activityLog.id });
+      const batchIds = added.map(({ id }) => id);
+      addedIds.push(...batchIds);
     }
 
-    const rows = events.map(event => this.toRow(event, userId));
-    const added = await this.transaction
-      .insert(activityLog)
-      .values(rows)
-      .returning({ id: activityLog.id });
-    return added.map(({ id }) => id);
+    return addedIds;
   }
 
   async addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]> {
@@ -110,9 +117,11 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
 
   private toEvent({
     occurredAt,
+    taskId,
     ...row
   }: Pick<typeof activityLog.$inferSelect, keyof typeof eventColumns>): ActivityEvent {
-    return activityEventSchema.parse({ ...row, occurredAt: occurredAt.toISOString() });
+    const task = taskId === null ? {} : { taskId };
+    return activityEventSchema.parse({ ...row, ...task, occurredAt: occurredAt.toISOString() });
   }
 }
 

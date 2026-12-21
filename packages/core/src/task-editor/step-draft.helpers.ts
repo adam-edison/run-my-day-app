@@ -1,25 +1,11 @@
-import { defaultStepEstimateSeconds, type Step, type StepRequest } from '../task/task.domain';
-import type { StepDeletion, StepPasteInput, StepPastePosition } from './step-draft.domain';
-import type { StepDraft } from './task-editor.domain';
+import { hasProgress, toStepProgress } from '../task/step-loops.helpers';
+import type { StepEdit } from '../task/task-edit.domain';
+import type { StepGroupRequest } from '../task/task-request.domain';
+import type { Step, StepGroup } from '../task/task.domain';
+import type { StepDraft, StepGroupDraft } from './step-draft.domain';
 
 export function toStepDrafts(steps: Step[]): StepDraft[] {
-  return steps.map(({ id, title, estimateSeconds, status }) => ({
-    key: id,
-    title,
-    estimateSeconds,
-    status,
-  }));
-}
-
-export function addStepDraft(steps: StepDraft[], key: string): StepDraft[] {
-  const title = `Step ${steps.length + 1}`;
-  const step = {
-    key,
-    title,
-    estimateSeconds: defaultStepEstimateSeconds,
-    status: 'ready' as const,
-  };
-  return [...steps, step];
+  return steps.map(({ id, ...fields }) => ({ key: id, ...fields }));
 }
 
 export function renameStepDraft(steps: StepDraft[], key: string, title: string): StepDraft[] {
@@ -35,63 +21,34 @@ export function changeStepEstimateDraft(
   return steps.map(step => (step.key === key ? { ...step, estimateSeconds } : step));
 }
 
-export function moveStepDraft(steps: StepDraft[], key: string, toIndex: number): StepDraft[] {
-  const step = steps.find(candidate => candidate.key === key);
-  const isInRange = toIndex >= 0 && toIndex < steps.length;
-
-  if (step === undefined || !isInRange) {
-    return steps;
-  }
-
-  const remaining = steps.filter(candidate => candidate.key !== key);
-  return [...remaining.slice(0, toIndex), step, ...remaining.slice(toIndex)];
-}
-
-export function deleteStepDrafts(steps: StepDraft[], keys: string[]): StepDeletion {
-  const remaining = steps.filter(step => !keys.includes(step.key));
-
-  if (remaining.length === 0) {
-    return { type: 'refused' };
-  }
-
-  return { type: 'deleted', steps: remaining };
-}
-
-export function toSelectedStepDrafts(steps: StepDraft[], selectedKeys: string[]): StepDraft[] {
-  return steps.filter(step => selectedKeys.includes(step.key));
-}
-
-export function pasteStepDrafts(
+export function changeStepLoopCountDraft(
   steps: StepDraft[],
-  { position, copiedSteps, toKey }: StepPasteInput
+  key: string,
+  loopCount: number
 ): StepDraft[] {
-  const insertIndex = toPasteIndex(steps, position);
+  return steps.map(step => (step.key === key ? { ...step, loopCount } : step));
+}
 
-  if (insertIndex === -1) {
-    return steps;
-  }
+export function changeStepWaitForDoneDraft(
+  steps: StepDraft[],
+  key: string,
+  waitForDone: boolean
+): StepDraft[] {
+  return steps.map(step => (step.key === key ? { ...step, waitForDone } : step));
+}
 
-  const pasted = copiedSteps.map((copied, index) => {
-    const { key: _key, ...fields } = copied;
-    return { ...fields, key: toKey(index), status: 'ready' as const };
+export function toStepRequests(steps: StepDraft[]): StepEdit[] {
+  return steps.map(step => {
+    const { key, title, estimateSeconds, loopCount, waitForDone, groupId } = step;
+    const progress = hasProgress(step) ? { progress: toStepProgress(step) } : {};
+    return { id: key, title, estimateSeconds, loopCount, waitForDone, groupId, ...progress };
   });
-  return [...steps.slice(0, insertIndex), ...pasted, ...steps.slice(insertIndex)];
 }
 
-export function toStepRequests(steps: StepDraft[]): StepRequest[] {
-  return steps.map(({ key, title, estimateSeconds }) => ({ id: key, title, estimateSeconds }));
+export function toGroupDrafts(groups: StepGroup[]): StepGroupDraft[] {
+  return groups.map(({ id, ...fields }) => ({ key: id, ...fields }));
 }
 
-function toPasteIndex(steps: StepDraft[], position: StepPastePosition): number {
-  if (position.type === 'end') {
-    return steps.length;
-  }
-
-  const index = steps.findIndex(step => step.key === position.key);
-
-  if (index === -1 || position.type === 'before') {
-    return index;
-  }
-
-  return index + 1;
+export function toGroupRequests(groups: StepGroupDraft[]): StepGroupRequest[] {
+  return groups.map(({ key, ...fields }) => ({ id: key, ...fields }));
 }

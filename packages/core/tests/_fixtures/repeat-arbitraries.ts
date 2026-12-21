@@ -46,7 +46,12 @@ const calendarRules = fc.oneof(
 const never = fc.constant({ type: 'never' as const });
 
 export const repeats = fc.oneof(
-  fc.record({ type: fc.constant('dueDates' as const), rule: calendarRules, ends: never }),
+  fc.record({
+    type: fc.constant('dueDates' as const),
+    rule: calendarRules,
+    ifMissed: fc.constantFrom('oweAll' as const, 'stayOverdue' as const),
+    ends: never,
+  }),
   fc.record({
     type: fc.constant('completionDate' as const),
     interval: intervals,

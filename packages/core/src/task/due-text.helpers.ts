@@ -1,6 +1,8 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { toShortDayName } from '../day-and-time/user-date.helpers';
+import type { Repeat } from './repeat.domain';
+import { toSentence, toShortRepeatText } from './repeat-text.helpers';
 import type { DueTextInput } from './task.domain';
 
 const nearbyDays = 6;
@@ -28,11 +30,34 @@ export function toDueText({ due, calendarToday }: DueTextInput): string {
   return `${day}${time}`;
 }
 
+export function toDueChipText({ due, calendarToday }: DueTextInput): string {
+  const today = Temporal.PlainDate.from(calendarToday);
+  const daysAway = today.until(due.date).days;
+
+  if (daysAway >= 0 && daysAway <= nearbyDays) {
+    const day = daysAway === 0 ? 'Today' : toShortDayName(due.date);
+    return due.time === null ? day : `${day} ${due.time}`;
+  }
+
+  const date = toMonthDayText(due.date, calendarToday);
+  const isThisYear = Temporal.PlainDate.from(due.date).year === today.year;
+  return due.time === null || !isThisYear ? date : `${date} ${due.time}`;
+}
+
 export function toNextDueText({ due, calendarToday }: DueTextInput): string {
   const daysAway = Temporal.PlainDate.from(calendarToday).until(due.date).days;
   const word = nearbyWords[daysAway] ?? toShortDayName(due.date);
   const time = due.time === null ? '' : ` ${due.time}`;
   return `${word}, ${toMonthDayText(due.date, calendarToday)}${time}`;
+}
+
+export function toRepeatChipText(repeat: Repeat): string {
+  if (repeat.type === 'specificDates') {
+    return 'On dates';
+  }
+
+  const text = toShortRepeatText(repeat);
+  return toSentence(text);
 }
 
 export function toDayText(dueDate: string, today: string): string {

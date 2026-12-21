@@ -21,6 +21,7 @@ describe('routine API', () => {
       id: expect.any(String),
       createdAt: expect.any(String),
       name: 'Morning routine',
+      isArchived: false,
       entries: [],
     });
     expect({ status: list.status, routines: list.body.json }).toEqual({
@@ -71,6 +72,7 @@ describe('routine API', () => {
       id,
       createdAt: create.body.json.createdAt,
       name: 'Morning routine',
+      isArchived: false,
       entries: [
         { id: expect.any(String), task: vitamins.body.json },
         { id: expect.any(String), task: shower.body.json },
@@ -140,7 +142,8 @@ describe('routine API', () => {
       json: {
         id: sleep.body.json.id,
         title: 'Sleep',
-        steps: [{ title: 'Sleep', estimateSeconds: 86_400 }],
+        groups: [],
+        steps: [{ title: 'Sleep', estimateSeconds: 86_400, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,

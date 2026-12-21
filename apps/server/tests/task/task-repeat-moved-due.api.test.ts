@@ -22,16 +22,19 @@ describe('moving the due date of a recurring task through the API', () => {
     const { id, steps } = create.body.json;
     const weekly = {
       type: 'dueDates',
+      ifMissed: 'oweAll',
       rule: { frequency: 'weekly', interval: 1, days: ['thursday'] },
       ends: { type: 'never' },
     };
-    const stepRequests = [{ id: steps[0].id, title: 'Take out recycling', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Take out recycling', estimateSeconds: 300, groupId: null },
+    ];
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
         title: 'Take out recycling',
         steps: stepRequests,
-        due: { date: '2026-06-11', time: null },
+        due: { date: '2026-06-11', time: null, isOptional: false },
         repeat: weekly,
       },
     });
@@ -40,7 +43,7 @@ describe('moving the due date of a recurring task through the API', () => {
         id,
         title: 'Take out recycling',
         steps: stepRequests,
-        due: { date: '2026-06-12', time: null },
+        due: { date: '2026-06-12', time: null, isOptional: false },
         repeat: weekly,
       },
     });
@@ -50,7 +53,7 @@ describe('moving the due date of a recurring task through the API', () => {
     expect(completed.status).toBe(200);
     expect(completed.body.json).toMatchObject({
       status: 'ready',
-      due: { date: '2026-06-18', time: null },
+      due: { date: '2026-06-18', time: null, isOptional: false },
       repeat: weekly,
     });
   });

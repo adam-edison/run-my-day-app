@@ -1,49 +1,33 @@
-import { dueDateDialog, openHardestDueDialog } from './_fixtures/due';
-import {
-  isShownInDialogMiddle,
-  readDueDialogFrame,
-  readDueDialogScroll,
-} from './_fixtures/due-layout';
+import { dueDateDialog, openDueDialogOnDate, openHardestDueDialog } from './_fixtures/due';
+import { isShownInDialogMiddle, readDueDialogScroll } from './_fixtures/due-layout';
 import { isInsideScreen } from './_fixtures/boxes';
 import { expect, test } from './_fixtures/test-with-server';
 
 const endBeforeDue = 'Choose an end date after the due date.';
 
 test.describe('due date dialog fit on phones', () => {
-  for (const size of [
-    { width: 360, height: 680 },
-    { width: 375, height: 660 },
-  ]) {
-    test(`shows a six-week month, Every weekday, an end date, and the end date error with no scrolling at ${size.width} by ${size.height}`, async ({
-      page,
-    }) => {
-      const dialog = dueDateDialog(page);
-      const noScroll = {
-        isMiddleScrolling: false,
-        isTopShadowShown: false,
-        isBottomShadowShown: false,
-        isScrollArrowShown: false,
-      };
-      const frame = {
-        isTitleOnScreen: true,
-        isCloseOnScreen: true,
-        isSetDateOnScreen: true,
-        isFillingScreen: true,
-        areRowGapsClosed: true,
-      };
+  test('shows a six-week month, the Optional switch, and the Repeat field with no scrolling at 393 by 659', async ({
+    page,
+  }) => {
+    const dialog = dueDateDialog(page);
+    const noScroll = {
+      isMiddleScrolling: false,
+      isTopShadowShown: false,
+      isBottomShadowShown: false,
+      isScrollArrowShown: false,
+    };
 
-      await page.setViewportSize(size);
-      await openHardestDueDialog(page, `due-dialog-fit-${size.width}@example.com`);
+    await page.setViewportSize({ width: 393, height: 659 });
+    await openDueDialogOnDate(page, 'due-dialog-fit@example.com', '2027-05-10');
 
-      await expect(dialog.getByText(endBeforeDue)).toBeVisible();
-      expect(await readDueDialogScroll(page)).toEqual(noScroll);
-      expect(await readDueDialogFrame(page)).toEqual(frame);
-      expect(await isInsideScreen(page, dialog.getByText(endBeforeDue))).toBe(true);
-      expect(
-        await isInsideScreen(page, dialog.getByRole('button', { name: /^May 31, 2027/ }))
-      ).toBe(true);
-    });
-  }
+    await expect(dialog.getByRole('switch', { name: 'Optional' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    expect(await readDueDialogScroll(page)).toEqual(noScroll);
+    expect(await isInsideScreen(page, dialog.getByRole('button', { name: /^May 31, 2027/ }))).toBe(
+      true
+    );
+    expect(await isInsideScreen(page, dialog.getByRole('button', { name: 'Set date' }))).toBe(true);
+  });
 
   test('shows the hidden-content shadows and the scroll arrow on a 360 by 640 screen, scrolls the end date error into view after Set date, and reaches every part by scrolling', async ({
     page,

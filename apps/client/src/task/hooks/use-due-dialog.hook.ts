@@ -2,8 +2,10 @@ import {
   type ClockMode,
   createDueDialogMachine,
   isEndsShown,
+  isIfMissedShown,
   isLastTimeChosen,
   lastTimeNote,
+  toCustomBoxText,
   toEditedEnds,
   toEndCalendarHint,
   toEndsBoxText,
@@ -14,6 +16,7 @@ import {
 import {
   type DateShortcut,
   type DueDraft,
+  ifMissedSchema,
   type Repeat,
   repeatEndsChoiceSchema,
   repeatPresetSchema,
@@ -24,11 +27,14 @@ import { createRef, useEffect, useRef, useState } from 'react';
 
 import type {
   DueCalendarControls,
+  DueDialogControls,
   DueDialogInput,
   DueFieldRef,
+  DueOptionalControls,
   DueTimeControls,
 } from '../due.domain';
-import type { RepeatControls, RepeatEndsControls } from '../repeat.domain';
+import type { IfMissedControls, RepeatControls, RepeatEndsControls } from '../repeat.domain';
+import { useCustomRepeat } from './use-custom-repeat.hook';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
   const { today, firstDayOfWeek } = calendarSettings;
@@ -102,11 +108,26 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   const preset = toShownPreset(snapshot.context);
   const repeatControls: RepeatControls = {
     preset,
-    choices: toPresetChoices({ preset, dueDate: draft, repeat: snapshot.context.repeat }),
+    choices: toPresetChoices(draft),
+    boxText: preset === 'custom' ? toCustomBoxText(snapshot.context) : undefined,
     onChoosePreset: (chosen: string) => {
       const chosenPreset = repeatPresetSchema.parse(chosen);
-      send({ type: 'presetChosen', preset: chosenPreset });
+      send(
+        chosenPreset === 'custom'
+          ? { type: 'customChosen' }
+          : { type: 'presetChosen', preset: chosenPreset }
+      );
     },
+  };
+  const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings);
+  const optional: DueOptionalControls = {
+    isOptional: snapshot.context.isOptional,
+    onChangeOptional: (isOptional: boolean) => send({ type: 'optionalSwitched', isOptional }),
+  };
+  const ifMissed: IfMissedControls = {
+    ifMissed: snapshot.context.ifMissed,
+    onChooseIfMissed: (chosen: string) =>
+      send({ type: 'ifMissedChosen', ifMissed: ifMissedSchema.parse(chosen) }),
   };
 
   useEffect(() => {
@@ -115,23 +136,31 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     }
   }, [focusRequests, fieldRef]);
 
-  return {
-    fieldRef,
-    isOpen: snapshot.matches('open'),
+  const dialogProps: DueDialogControls = {
     draft,
     error,
     calendar,
     time,
     repeat: repeatControls,
+    optional,
+    ifMissed: isIfMissedShown(snapshot.context) ? ifMissed : null,
     repeatEnds: isEndsShown(snapshot.context) ? repeatEnds : null,
-    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
-    open: () => send({ type: 'opened', due, repeat, today }),
-    changeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
+    custom,
     setPresses,
-    set: () => {
+    onChangeDraft: (text: string) => send({ type: 'draftChanged', draft: text }),
+    onClearDraft: () => send({ type: 'dateCleared' }),
+    onSet: () => {
       send({ type: 'setPressed', repeat, today, firstDayOfWeek });
       setSetPresses(count => count + 1);
     },
-    dismiss: () => send({ type: 'dismissed' }),
+    onDismiss: () => send({ type: 'dismissed' }),
+  };
+
+  return {
+    fieldRef,
+    isOpen: snapshot.matches('open'),
+    dialogProps,
+    focusField: () => send({ type: 'fieldFocused', due, repeat, today }),
+    open: () => send({ type: 'opened', due, repeat, today }),
   };
 }

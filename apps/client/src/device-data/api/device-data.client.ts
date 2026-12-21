@@ -1,0 +1,74 @@
+import { drizzle } from 'drizzle-orm/expo-sqlite';
+import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
+import { openDatabaseAsync } from 'expo-sqlite';
+
+import deviceMigrations from '../../../drizzle/migrations';
+import type {
+  DeviceDataEvent,
+  DeviceDataInterface,
+  DeviceStores,
+  DeviceUserInterface,
+} from '../device-data.domain';
+import { DeviceOutboxClient } from './device-outbox.client';
+import { DeviceStoreClient } from './device-store.client';
+
+export class DeviceDataClient implements DeviceDataInterface {
+  private readonly deviceUser: DeviceUserInterface;
+  private readonly appVersion: string;
+  private readonly waiters = new Set<(stores: Promise<DeviceStores>) => void>();
+  private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
+  private opened: { userId: string; stores: Promise<DeviceStores> } | null = null;
+
+  constructor(deviceUser: DeviceUserInterface, appVersion: string) {
+    this.deviceUser = deviceUser;
+    this.appVersion = appVersion;
+  }
+
+  readRememberedUser(): string | null {
+    return this.deviceUser.read();
+  }
+
+  whenOpen(): Promise<DeviceStores> {
+    if (this.opened !== null) {
+      return this.opened.stores;
+    }
+
+    return new Promise((resolve, reject) => {
+      this.waiters.add(stores => stores.then(resolve, reject));
+    });
+  }
+
+  openFor(userId: string): Promise<DeviceStores> {
+    if (this.opened?.userId === userId) {
+      return this.opened.stores;
+    }
+
+    const stores = openDeviceStores(userId, this.appVersion);
+    this.opened = { userId, stores };
+    this.deviceUser.remember(userId);
+    this.waiters.forEach(resolve => resolve(stores));
+    this.waiters.clear();
+    return stores;
+  }
+
+  subscribe(listener: (event: DeviceDataEvent) => void): () => void {
+    this.listeners.add(listener);
+
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  notify(event: DeviceDataEvent): void {
+    this.listeners.forEach(listener => listener(event));
+  }
+}
+
+async function openDeviceStores(userId: string, appVersion: string): Promise<DeviceStores> {
+  const sqlite = await openDatabaseAsync(`run-my-day-${userId}.db`);
+  const database = drizzle(sqlite);
+  await migrate(database, deviceMigrations);
+  const outbox = new DeviceOutboxClient(database);
+  outbox.startVersion(appVersion);
+  return { store: new DeviceStoreClient(database), outbox };
+}

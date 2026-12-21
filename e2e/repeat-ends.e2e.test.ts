@@ -16,6 +16,7 @@ import {
   repeatEndsBox,
 } from './_fixtures/due';
 import { isInsideScreen } from './_fixtures/boxes';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -37,7 +38,7 @@ test.describe('repeat ends', () => {
     const dueDate = page.getByLabel('Due', { exact: true });
     const endCalendar = endDateDialog(page);
     const countPanel = repeatCountDialog(page);
-    const timesLeft = countPanel.getByRole('textbox', { name: 'Times left' });
+    const timesLeft = countPanel.getByRole('textbox', { name: 'Number of times' });
     const lastTime = dialog.getByText('This will be the last time this task comes due.');
     const saved = page.getByText('All changes saved');
 
@@ -70,9 +71,7 @@ test.describe('repeat ends', () => {
 
     await timesLeft.fill('0');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
-    await expect(
-      countPanel.getByText('Enter the times left as a number from 1 to 999.')
-    ).toBeVisible();
+    await expect(countPanel.getByText('Enter a number of times from 1 to 999.')).toBeVisible();
 
     await timesLeft.fill('1');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
@@ -119,37 +118,34 @@ test.describe('repeat ends', () => {
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
 
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(repeatEndsBox(page, 'Ends after 1 time')).toBeVisible();
+    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
     await page.getByRole('button', { name: 'Open the due date dialog' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(repeatEndsBox(page, 'Ends after 1 time')).toBeVisible();
+    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
     await expect(saved).toBeVisible();
 
     await openHistory(page);
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Repeat ended' }).filter({
-        hasText: 'Take antibiotics',
-      })
-    ).toBeVisible();
+    const antibiotics = await openHistoryEntry(page, {
+      title: 'Take antibiotics',
+      change: 'Edited',
+    });
+    await expect(historyField(antibiotics, 'Repeat')).toContainText('AfterNo repeat');
+    await antibiotics.getByRole('button', { name: 'Close' }).click();
 
     await openPlan(page);
     await addAndOpenTask(page, 'Water the garden');
@@ -194,16 +190,12 @@ test.describe('repeat ends', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
     await expect(saved).toBeVisible();
     await openHistory(page);
-    await expect(
-      page.getByRole('listitem').filter({ hasText: 'Repeat ended' }).filter({
-        hasText: 'Water the garden',
-      })
-    ).toBeVisible();
+    const garden = await openHistoryEntry(page, { title: 'Water the garden', change: 'Edited' });
+    await expect(historyField(garden, 'Repeat')).toContainText('AfterNo repeat');
+    await garden.getByRole('button', { name: 'Close' }).click();
 
     await openPlan(page);
     await addAndOpenTask(page, 'Stretch');

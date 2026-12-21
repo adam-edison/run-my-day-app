@@ -17,7 +17,14 @@ afterEach(() => {
 describe('History search and filters', () => {
   it('searches titles, filters by kind, and widens the date range from the last 7 days', async () => {
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+      },
     ];
     const historyApi = new HistoryApiFake([
       {
@@ -76,10 +83,17 @@ describe('History search and filters', () => {
     expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
   });
 
-  it('finds an entry by the repeat in its detail line', async () => {
+  it('finds an entry by what happened', async () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const steps = [
-      { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Water plants', estimateSeconds: 300 },
+      {
+        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        title: 'Water plants',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+      },
     ];
     const historyApi = new HistoryApiFake([
       {
@@ -97,11 +111,12 @@ describe('History search and filters', () => {
         itemId: taskId,
         eventType: 'edited',
         changes: {
-          due: { old: null, new: { date: '2026-12-14', time: null } },
+          due: { old: null, new: { date: '2026-12-14', time: null, isOptional: false } },
           repeat: {
             old: null,
             new: {
               type: 'dueDates',
+              ifMissed: 'oweAll',
               rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
               ends: { type: 'never' },
             },
@@ -115,9 +130,9 @@ describe('History search and filters', () => {
 
     expect(await screen.findByText('Added')).toBeOnTheScreen();
 
-    await user.type(screen.getByLabelText('Search history'), 'weekly');
+    await user.type(screen.getByLabelText('Search history'), 'edited');
 
-    expect(screen.getByText('Due 14 Dec · Repeats weekly on Monday')).toBeOnTheScreen();
+    expect(screen.getByText('Edited')).toBeOnTheScreen();
     expect(screen.queryByText('Added')).not.toBeOnTheScreen();
   });
 });

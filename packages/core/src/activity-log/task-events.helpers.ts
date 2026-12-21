@@ -1,5 +1,9 @@
+import { toSortedJson } from '../task/sorted-json.helpers';
+import { toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import { toLoopEndedEvents } from './loop-events.helpers';
+import { toFieldChange } from './field-change.helpers';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
   return {
@@ -10,19 +14,10 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
     changes: {
       title: { old: null, new: task.title },
       steps: { old: null, new: toStepDefinitions(task.steps) },
-    },
-  };
-}
-
-export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityEvent {
-  return {
-    occurredAt,
-    itemType: 'task',
-    itemId: task.id,
-    eventType: 'deleted',
-    changes: {
-      title: { old: task.title, new: null },
-      steps: { old: toStepDefinitions(task.steps), new: null },
+      ...(task.status === 'ready' ? {} : { status: { old: null, new: task.status } }),
+      ...(task.priority === 'none' ? {} : { priority: { old: null, new: task.priority } }),
+      ...(task.due === null ? {} : { due: { old: null, new: task.due } }),
+      ...(task.repeat === null ? {} : { repeat: { old: null, new: task.repeat } }),
     },
   };
 }
@@ -34,10 +29,14 @@ export function toTaskEditedEvents(
 ): NewActivityEvent[] {
   const oldOrder = toSharedStepOrder(before.steps, after.steps);
   const newOrder = toSharedStepOrder(after.steps, before.steps);
+  const oldGroups = toSharedStepGroups(before.steps, after.steps);
+  const newGroups = toSharedStepGroups(after.steps, before.steps);
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
+    ...toFieldChange('stepGroups', oldGroups, newGroups),
     ...toFieldChange('due', before.due, after.due),
     ...toFieldChange('repeat', before.repeat, after.repeat),
   };
@@ -62,16 +61,20 @@ export function mergeTaskEditedChanges(
 ): TaskEditedChanges {
   const [title] = mergeFieldChange(earlier.title, later.title);
   const [priority] = mergeFieldChange(earlier.priority, later.priority);
+  const [notes] = mergeFieldChange(earlier.notes, later.notes);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
+  const [stepGroups] = mergeFieldChange(earlier.stepGroups, later.stepGroups);
   const [due] = mergeFieldChange(earlier.due, later.due);
   const [repeat] = mergeFieldChange(earlier.repeat, later.repeat);
 
   return {
     ...(title === undefined ? {} : { title }),
     ...(priority === undefined ? {} : { priority }),
+    ...(notes === undefined ? {} : { notes }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
+    ...(stepGroups === undefined ? {} : { stepGroups }),
     ...(due === undefined ? {} : { due }),
     ...(repeat === undefined ? {} : { repeat }),
   };
@@ -82,9 +85,30 @@ export function toStatusChangedEvents(
   after: Task,
   occurredAt: string
 ): NewActivityEvent[] {
+  return toProgressEvents({ before, after, occurredAt }, toStepStatusChangedEvents);
+}
+
+export function toStepsFinishedEvents(
+  before: Task,
+  after: Task,
+  occurredAt: string
+): NewActivityEvent[] {
+  return toProgressEvents({ before, after, occurredAt }, (savedStep, step) => {
+    const roundCount = toRoundCount(savedStep.groupId, before.groups);
+    const loopEvents = toLoopEndedEvents(savedStep, step, { roundCount, occurredAt });
+    return loopEvents.length === 0
+      ? toStepStatusChangedEvents(savedStep, step, occurredAt)
+      : loopEvents;
+  });
+}
+
+function toProgressEvents(
+  { before, after, occurredAt }: { before: Task; after: Task; occurredAt: string },
+  toStepEvents: (before: Step, after: Step, occurredAt: string) => NewActivityEvent[]
+): NewActivityEvent[] {
   const stepEvents = after.steps.flatMap(step => {
     const savedStep = before.steps.find(candidate => candidate.id === step.id);
-    return savedStep === undefined ? [] : toStepStatusChangedEvents(savedStep, step, occurredAt);
+    return savedStep === undefined ? [] : toStepEvents(savedStep, step, occurredAt);
   });
 
   if (before.status === after.status) {
@@ -124,13 +148,14 @@ function toStepStatusChangedEvents(
   return [event];
 }
 
-function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
-  const isChanged = JSON.stringify(old) !== JSON.stringify(value);
-  return isChanged ? ({ [field]: { old, new: value } } as Record<Field, FieldChange<Value>>) : {};
-}
-
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+    waitForDone,
+  }));
 }
 
 function mergeFieldChange<Value>(
@@ -150,23 +175,17 @@ function mergeFieldChange<Value>(
   return oldText === newText ? [] : [change];
 }
 
-function toSortedJson(value: unknown): string {
-  return JSON.stringify(value, (_key, part: unknown) => sortObjectKeys(part));
-}
-
-function sortObjectKeys(part: unknown): unknown {
-  if (part === null || typeof part !== 'object' || Array.isArray(part)) {
-    return part;
-  }
-
-  const entries = Object.entries(part);
-  const sorted = entries.sort(([first], [second]) => first.localeCompare(second));
-  return Object.fromEntries(sorted);
-}
-
 function toSharedStepOrder(steps: Step[], otherSteps: Step[]): string[] {
   const otherStepIds = otherSteps.map(step => step.id);
   const otherIds = new Set(otherStepIds);
   const shared = steps.filter(step => otherIds.has(step.id));
   return shared.map(step => step.id);
+}
+
+function toSharedStepGroups(steps: Step[], otherSteps: Step[]) {
+  const otherStepIds = otherSteps.map(step => step.id);
+  const otherIds = new Set(otherStepIds);
+  return steps
+    .filter(step => otherIds.has(step.id))
+    .map(step => ({ stepId: step.id, groupId: step.groupId }));
 }

@@ -1,10 +1,9 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
 
 import type { TaskListProps } from '../task.domain';
-import { TaskItems } from './TaskItems.component';
 import { TaskLoadFailure } from './TaskLoadFailure.component';
 
-export function TaskList({ view, tasks, onRetry }: TaskListProps) {
+export function TaskList({ view, onRetry }: TaskListProps) {
   if (view === 'loading') {
     return <ThemedText aria-live="polite">Loading your tasks…</ThemedText>;
   }
@@ -18,8 +17,12 @@ export function TaskList({ view, tasks, onRetry }: TaskListProps) {
   }
 
   if (view === 'allHidden') {
-    return <ThemedText aria-live="polite">Every task is Done or Canceled.</ThemedText>;
+    return <ThemedText aria-live="polite">Every task is Done, Canceled, or Archived.</ThemedText>;
   }
 
-  return <TaskItems tasks={tasks} />;
+  if (view === 'noMatch') {
+    return <ThemedText aria-live="polite">No tasks match.</ThemedText>;
+  }
+
+  return null;
 }

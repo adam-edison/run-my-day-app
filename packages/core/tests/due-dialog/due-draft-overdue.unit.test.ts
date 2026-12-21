@@ -18,10 +18,14 @@ describe('overdue due draft in the task editor', () => {
       now: '2026-12-17T14:00:00.000Z',
     };
 
-    expect(isDraftOverdue({ date: '2026-12-17', time: '08:00' }, moment)).toBe(true);
-    expect(isDraftOverdue({ date: '2026-12-17', time: '' }, moment)).toBe(false);
-    expect(isDraftOverdue({ date: '', time: '' }, moment)).toBe(false);
-    expect(isDraftOverdue({ date: '2026-12-17', time: '8' }, moment)).toBe(false);
+    expect(isDraftOverdue({ date: '2026-12-17', time: '08:00', isOptional: false }, moment)).toBe(
+      true
+    );
+    expect(isDraftOverdue({ date: '2026-12-17', time: '', isOptional: false }, moment)).toBe(false);
+    expect(isDraftOverdue({ date: '', time: '', isOptional: false }, moment)).toBe(false);
+    expect(isDraftOverdue({ date: '2026-12-17', time: '8', isOptional: false }, moment)).toBe(
+      false
+    );
   });
 
   it('makes a draft due Wed without a time overdue on Thursday', () => {
@@ -31,6 +35,6 @@ describe('overdue due draft in the task editor', () => {
       now: '2026-12-17T14:00:00.000Z',
     };
 
-    expect(isDraftOverdue({ date: '2026-12-16', time: '' }, moment)).toBe(true);
+    expect(isDraftOverdue({ date: '2026-12-16', time: '', isOptional: false }, moment)).toBe(true);
   });
 });

@@ -35,7 +35,7 @@ test.describe('design screenshots', () => {
     }
   });
 
-  test('saves the task list, the task editor, and the delete confirmation in both themes at both sizes', async ({
+  test('saves the task list, the task editor, and the archive confirmation in both themes at both sizes', async ({
     page,
   }, testInfo) => {
     const account = { name: 'Ada', email: 'design@example.com', password: 'a-long-test-password' };
@@ -53,7 +53,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('link', { name: 'Book car service', exact: true }).click();
     await typeDueDate(page, '2099-01-15');
     await typeDueTime(page, '17:00');
-    await page.getByRole('button', { name: 'Back to tasks' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Jan 15 2099 17:00')).toBeVisible();
 
     for (const size of screenSizes) {
@@ -67,12 +67,12 @@ test.describe('design screenshots', () => {
       await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
       await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
 
-      await page.getByRole('button', { name: 'Delete task' }).click();
-      await expect(page.getByText('Delete this task?')).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `delete-confirmation-${size.name}`);
+      await page.getByRole('button', { name: 'Archive task' }).click();
+      await expect(page.getByText('Archive this task?')).toBeVisible();
+      await saveThemeScreenshots(page, testInfo, `archive-confirmation-${size.name}`);
 
       await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-      await expect(page.getByText('Delete this task?')).toBeHidden();
+      await expect(page.getByText('Archive this task?')).toBeHidden();
     }
   });
 

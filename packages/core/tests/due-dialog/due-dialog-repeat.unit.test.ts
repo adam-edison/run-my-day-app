@@ -8,13 +8,14 @@ describe('repeat preset in the due date dialog', () => {
     const { actor } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-14',
     });
@@ -27,7 +28,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '', time: '' },
+      due: { date: '', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-14',
     });
@@ -41,9 +42,10 @@ describe('repeat preset in the due date dialog', () => {
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2026-12-14', time: '' },
+      { date: '2026-12-14', time: '', isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
         ends: { type: 'never' },
       }
@@ -55,7 +57,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-14',
     });
@@ -69,13 +71,14 @@ describe('repeat preset in the due date dialog', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
       ends: { type: 'never' as const },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-14',
     });
@@ -87,20 +90,24 @@ describe('repeat preset in the due date dialog', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-14', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-14', time: '', isOptional: false },
+      null
+    );
   });
 
   it('keeps the chosen days and shows the repeat as custom when only the due date moves', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-14',
     });
@@ -114,20 +121,24 @@ describe('repeat preset in the due date dialog', () => {
     });
 
     expect(shownPreset).toBe('custom');
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '2026-12-16', time: '' }, repeat);
+    expect(effects.setDue).toHaveBeenCalledWith(
+      { date: '2026-12-16', time: '', isOptional: false },
+      repeat
+    );
   });
 
   it('fills the chosen preset in from the new due date', () => {
     const { actor, effects } = startDueDialog();
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'monthly' as const, interval: 1, on: { type: 'day' as const, day: 31 } },
-      ends: { type: 'afterCount' as const, count: 3 },
+      ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
     };
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-03-31', time: '' },
+      due: { date: '2027-03-31', time: '', isOptional: false },
       repeat,
       today: '2026-12-14',
     });
@@ -141,18 +152,19 @@ describe('repeat preset in the due date dialog', () => {
     });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-04-30', time: '' },
+      { date: '2027-04-30', time: '', isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'monthly', interval: 1, on: { type: 'day', day: 30 } },
-        ends: { type: 'afterCount', count: 3 },
+        ends: { type: 'afterCount', count: 3, completedCount: 0 },
       }
     );
   });
 
   it('sets daily and every weekday from a Monday due date', () => {
     const { actor, effects } = startDueDialog();
-    const due = { date: '2026-12-14', time: '' };
+    const due = { date: '2026-12-14', time: '', isOptional: false };
     const settings = { today: '2026-12-14', firstDayOfWeek: 'monday' } as const;
 
     actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
@@ -165,11 +177,13 @@ describe('repeat preset in the due date dialog', () => {
     expect(effects.setDue.mock.calls.map(([, repeat]) => repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'never' },
       },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'weekly',
           interval: 1,
@@ -185,7 +199,7 @@ describe('repeat preset in the due date dialog', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2026-12-14', time: '' },
+      due: { date: '2026-12-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-14',
     });
@@ -198,6 +212,6 @@ describe('repeat preset in the due date dialog', () => {
       firstDayOfWeek: 'monday',
     });
 
-    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '' }, null);
+    expect(effects.setDue).toHaveBeenCalledWith({ date: '', time: '', isOptional: false }, null);
   });
 });

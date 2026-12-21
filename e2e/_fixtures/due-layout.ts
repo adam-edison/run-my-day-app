@@ -11,11 +11,12 @@ import {
   isStacked,
 } from './boxes';
 import type {
+  CheckboxLayout,
   DueClockLayout,
   DueDialogFrame,
   DueDialogLayout,
   DueDialogScroll,
-} from './layout.domain';
+} from './due-layout.domain';
 import { shadedDays } from './shading';
 
 export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> {
@@ -49,6 +50,8 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
     dialog.getByRole('group', { name: 'Calendar' }),
     dialog.getByText('Repeat', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat, / }),
+    dialog.getByText('If missed', { exact: true }),
+    dialog.getByRole('button', { name: /^If missed, / }),
     dialog.getByText('Repeat ends', { exact: true }),
     dialog.getByRole('button', { name: /^Repeat ends, / }),
   ];
@@ -68,10 +71,13 @@ export async function readDueDialogFrame(page: Page): Promise<DueDialogFrame> {
   };
 }
 
-export async function readDueDialogScroll(page: Page): Promise<DueDialogScroll> {
+export async function readDueDialogScroll(
+  page: Page,
+  anchor: Locator = dueDateDialog(page).getByRole('group', { name: 'Calendar' })
+): Promise<DueDialogScroll> {
   const dialog = dueDateDialog(page);
-  const edges = await dialog.getByRole('group', { name: 'Calendar' }).evaluate(calendar => {
-    let middle = calendar.parentElement;
+  const edges = await anchor.evaluate(part => {
+    let middle = part.parentElement;
     while (middle !== null && !['auto', 'scroll'].includes(getComputedStyle(middle).overflowY)) {
       middle = middle.parentElement;
     }
@@ -91,6 +97,15 @@ export async function readDueDialogScroll(page: Page): Promise<DueDialogScroll> 
   });
   const arrows = await dialog.getByRole('button', { name: 'Scroll to the bottom' }).count();
   return { ...edges, isScrollArrowShown: arrows > 0 };
+}
+
+export async function readCheckboxLayout(checkbox: Locator): Promise<CheckboxLayout> {
+  const box = await checkbox.locator('svg').boundingBox();
+  const label = await checkbox.getByText(/./).boundingBox();
+  return {
+    isBoxSquare: box !== null && Math.abs(box.width - box.height) <= 1,
+    isLabelBesideBox: isBoxLeftOf(box, label) && hasLevelCenters([box, label]),
+  };
 }
 
 export async function isShownInDialogMiddle(part: Locator): Promise<boolean> {

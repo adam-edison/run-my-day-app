@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { createRequiredTextSchemas, type Task } from '../task/task.domain';
+import { createRequiredTextSchemas } from '../task/required-text.domain';
+import type { Task } from '../task/task.domain';
 import { taskViewProperties } from './task-view-properties.helpers';
 import {
   dateOperators,
@@ -88,9 +89,12 @@ export const createTaskViewRequestSchema = z.strictObject({ name: taskViewNameSc
 export const taskViewIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const updateTaskViewRequestSchema = taskViewIdRequestSchema.extend({
-  name: taskViewNameSchema,
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
+});
+
+export const renameTaskViewRequestSchema = taskViewIdRequestSchema.extend({
+  name: taskViewNameSchema,
 });
 
 export const taskViewSchema = z.strictObject({
@@ -135,6 +139,8 @@ export type TaskViewIdRequest = z.infer<typeof taskViewIdRequestSchema>;
 
 export type UpdateTaskViewRequest = z.infer<typeof updateTaskViewRequestSchema>;
 
+export type RenameTaskViewRequest = z.infer<typeof renameTaskViewRequestSchema>;
+
 export type TaskView = z.infer<typeof taskViewSchema>;
 
 export type TaskViewQuery = Pick<TaskView, 'filter' | 'sorts'>;
@@ -158,14 +164,24 @@ export interface TaskViewMoment {
 
 export type TaskViewRead = (task: Task, moment: TaskViewMoment) => TaskViewValue;
 
+export type TaskViewValueKind =
+  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids';
+
+export interface TaskViewOperatorChoice {
+  operator: TaskViewOperator;
+  valueKind: TaskViewValueKind;
+}
+
 export interface TaskViewPropertyDefinition {
   operationSchema: z.ZodType;
+  operators: TaskViewOperatorChoice[];
+  options: readonly string[];
   read: TaskViewRead;
   sortValue: TaskViewRead;
 }
 
-export interface TaskViewSortedTask {
-  task: Task;
+export interface TaskViewSortedTask<ViewTask extends Task = Task> {
+  task: ViewTask;
   values: TaskViewValue[];
 }
 

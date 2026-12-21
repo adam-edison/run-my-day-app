@@ -1,10 +1,11 @@
 import type { Task } from '@run-my-day/core/task';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../../src/database/database.domain';
-import { TaskRepository } from '../../src/task/task.repository';
+import { createTaskRepository } from './create-task-repository';
 import { task } from '../../src/task/task.schema';
-import type { TasksAtTheSameTime } from './test-task.domain';
+import type { ReadDuringDelete, TasksAtTheSameTime } from './test-task.domain';
+import { runAfterFirstQuery } from '../_fixtures/database/query-hook';
 
 export class TestTaskRepository {
   private readonly databaseClient: DatabaseClientInterface;
@@ -30,6 +31,7 @@ export class TestTaskRepository {
   async createTaskWithRepeatOnly(userId: string): Promise<void> {
     const repeat = {
       type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
       rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
       ends: { type: 'never' as const },
     };
@@ -83,16 +85,65 @@ export class TestTaskRepository {
   findTasks(userId: string): Promise<Task[]> {
     return this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).findTasks(userId),
+      run: transaction => createTaskRepository(transaction).findTasks(userId),
+    });
+  }
+
+  async createTaskWithOneStep(userId: string, title: string): Promise<Task> {
+    const steps = [
+      {
+        title,
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
+    ];
+    const newTask = {
+      title,
+      status: 'ready' as const,
+      priority: 'none' as const,
+      due: null,
+      repeat: null,
+      groups: [],
+      steps,
+      userId,
+    };
+    const { task } = await this.databaseClient.runAsUser({
+      userId,
+      run: transaction => createTaskRepository(transaction).createTask(newTask),
+    });
+    return task;
+  }
+
+  deleteTask(userId: string, id: string): Promise<void> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: async transaction => {
+        await transaction.delete(task).where(eq(task.id, id));
+      },
+    });
+  }
+
+  findTasksWithADeleteAfterTheFirstQuery({ userId, deletedId }: ReadDuringDelete): Promise<Task[]> {
+    return this.databaseClient.runAsUser({
+      userId,
+      run: transaction => {
+        const hook = () => this.deleteTask(userId, deletedId);
+        const hookedTransaction = runAfterFirstQuery(transaction, hook);
+        return createTaskRepository(hookedTransaction).findTasks(userId);
+      },
     });
   }
 
   readTask(userId: string, id: string): Promise<Task> {
     return this.databaseClient.runAsUser({
       userId,
-      run: transaction =>
-        new TaskRepository({ databaseTransaction: transaction }).getTask({ id }, userId),
+      run: transaction => createTaskRepository(transaction).getTask({ id }, userId),
     });
   }
 }

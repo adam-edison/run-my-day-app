@@ -8,10 +8,12 @@ const intervalSchema = z
   .min(1, 'Enter how often it repeats as a number from 1 to 999.')
   .max(999, 'Enter how often it repeats as a number from 1 to 999.');
 
-const timesLeftSchema = z
-  .int('Enter the times left as a whole number, such as 5.')
-  .min(1, 'Enter the times left as a number from 1 to 999.')
-  .max(999, 'Enter the times left as a number from 1 to 999.');
+export const endCountSchema = z
+  .int('Enter the number of times as a whole number, such as 5.')
+  .min(1, 'Enter a number of times from 1 to 999.')
+  .max(999, 'Enter a number of times from 1 to 999.');
+
+const completedCountSchema = z.int().min(0);
 
 const sameWeekdayError =
   'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
@@ -92,7 +94,7 @@ export const frequencyUnits = {
   yearly: 'years',
 } as const;
 
-const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
+export const completionUnitSchema = z.enum(['days', 'weeks', 'months', 'years']);
 
 export const repeatEndsSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('never') }),
@@ -100,8 +102,23 @@ export const repeatEndsSchema = z.discriminatedUnion('type', [
     type: z.literal('onDate'),
     date: z.iso.date('Enter the end date as year-month-day, such as 2026-12-18.'),
   }),
-  z.strictObject({ type: z.literal('afterCount'), count: timesLeftSchema }),
+  z
+    .strictObject({
+      type: z.literal('afterCount'),
+      count: endCountSchema,
+      completedCount: completedCountSchema,
+    })
+    .superRefine(({ count, completedCount }, context) => {
+      const isCountValid = endCountSchema.safeParse(count).success;
+
+      if (isCountValid && count <= completedCount) {
+        const message = toBelowCompletionsMessage(completedCount);
+        context.addIssue({ code: 'custom', message, path: ['count'] });
+      }
+    }),
 ]);
+
+export const ifMissedSchema = z.enum(['oweAll', 'stayOverdue']);
 
 export const repeatEndsChoiceSchema = z.enum(['never', 'onDate', 'afterCount']);
 
@@ -113,7 +130,12 @@ const repeatDatesSchema = z
   .transform(toSortedDates);
 
 export const repeatSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('dueDates'), rule: calendarRuleSchema, ends: repeatEndsSchema }),
+  z.strictObject({
+    type: z.literal('dueDates'),
+    rule: calendarRuleSchema,
+    ifMissed: ifMissedSchema.catch('oweAll'),
+    ends: repeatEndsSchema,
+  }),
   z.strictObject({
     type: z.literal('completionDate'),
     interval: intervalSchema,
@@ -161,6 +183,10 @@ export type Repeat = z.infer<typeof repeatSchema>;
 export type CalendarRule = z.infer<typeof calendarRuleSchema>;
 
 export type RepeatEnds = z.infer<typeof repeatEndsSchema>;
+
+export type EndCount = Extract<RepeatEnds, { type: 'afterCount' }>;
+
+export type IfMissed = z.infer<typeof ifMissedSchema>;
 
 export type RepeatEndsChoice = z.infer<typeof repeatEndsChoiceSchema>;
 
@@ -212,4 +238,9 @@ export interface RuleParts {
 function toSortedDates(dates: string[]): string[] {
   const unique = new Set(dates);
   return [...unique].sort();
+}
+
+function toBelowCompletionsMessage(completedCount: number): string {
+  const times = `${completedCount} ${completedCount === 1 ? 'time' : 'times'}`;
+  return `Choose more than ${times}, because this task has been done ${times}.`;
 }

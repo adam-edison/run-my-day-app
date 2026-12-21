@@ -1,0 +1,68 @@
+import { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
+import { toRemovedRepeatChange } from './repeat-removal.helpers';
+import type {
+  TaskEdit,
+  TaskEditRefusal,
+  TaskUpdateMoment,
+  TaskUpdateResult,
+} from './task-edit.domain';
+import { toPlacedGroups } from './step-group-rules.helpers';
+import { isLockedTaskEdited } from './task-lock.helpers';
+import {
+  isDoneStepChanged,
+  keepStepProgress,
+  keepStepSettings,
+  toCompletionRecord,
+  toStatusAfterSteps,
+} from './task-progress.helpers';
+import type { Task } from './task.domain';
+import type { UpdateTaskRequest } from './task-request.domain';
+
+export function toTaskUpdate(
+  before: Task,
+  request: UpdateTaskRequest,
+  { previousRepeat, now }: TaskUpdateMoment
+): TaskUpdateResult {
+  const { id, title, status, priority, notes, groups, steps, due, repeat } = request;
+  const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
+  const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
+  const stepEdits = keepStepSettings(before.steps, steps);
+  const placedGroups = toPlacedGroups(groups, stepEdits);
+  const edit = {
+    title,
+    ...keptFields,
+    groups: placedGroups,
+    steps: stepEdits,
+    due,
+    repeat: savedRepeat,
+  };
+  const [refusal] = findEditRefusals(before, edit);
+
+  if (refusal !== undefined) {
+    return { type: 'refused', refusal };
+  }
+
+  const requestedStatus = status ?? before.status;
+  const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
+  const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
+  const completion = toCompletionRecord(before, savedStatus, now);
+  const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
+  const update = {
+    ...edit,
+    id,
+    status: savedStatus,
+    steps: savedSteps,
+    ...completion,
+    ...removal,
+  };
+  return { type: 'update', update, edit };
+}
+
+function findEditRefusals(before: Task, edit: TaskEdit): TaskEditRefusal[] {
+  const refusals: [boolean, TaskEditRefusal][] = [
+    [isLockedTaskEdited(before, edit), 'taskLocked'],
+    [isDoneStepChanged(before.steps, edit.steps), 'doneStepLocked'],
+    [isEndCountBelowCompletions(edit.repeat), 'endCountBelowCompletions'],
+  ];
+  return refusals.flatMap(([isRefused, refusal]) => (isRefused ? [refusal] : []));
+}

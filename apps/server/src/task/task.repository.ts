@@ -1,117 +1,103 @@
 import {
   optionalRepeatSchema,
+  type Repeat,
+  repeatSchema,
   type Step,
+  type StepGroup,
   type StepUpdate,
   type Task,
   type TaskIdRequest,
 } from '@run-my-day/core/task';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
+  SavedStepGroup,
   TaskRepositoryInput,
+  TaskCreation,
+  StepGroupRepositoryInterface,
   TaskRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
 import { TaskNotFoundError } from './task.error';
 import { step } from './step.schema';
+import { ownedOperation, ownedStepsOf, ownedTask, ownedTasks } from './task-ownership.schema';
 import { task } from './task.schema';
-
-const taskColumns = {
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  createdAt: task.createdAt,
-  dueDate: task.dueDate,
-  dueTime: task.dueTime,
-  repeat: task.repeat,
-};
-
-const stepColumns = {
-  id: step.id,
-  taskId: step.taskId,
-  position: step.position,
-  title: step.title,
-  estimateSeconds: step.estimateSeconds,
-  status: step.status,
-  timeSpentSeconds: step.timeSpentSeconds,
-};
+import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
+  private readonly stepGroups: StepGroupRepositoryInterface;
 
-  constructor({ databaseTransaction }: TaskRepositoryInput) {
+  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
+    this.stepGroups = stepGroupRepository;
   }
 
-  async createTask({ title, status, priority, steps, userId }: NewTask): Promise<Task> {
-    const [row] = await this.transaction
-      .insert(task)
-      .values({ title, status, priority, userId })
-      .returning(taskColumns);
+  async createTask(newTask: NewTask): Promise<TaskCreation> {
+    const { groups, steps, userId, operationId } = newTask;
+    const rows = await this.insertTask(newTask, operationId);
+    const [row] = rows.length > 0 ? rows : await this.insertTask(newTask, undefined);
 
     if (row === undefined) {
-      throw new Error('PostgreSQL returned no task after inserting it');
+      const firstTask = await this.findOperationTask(operationId, userId);
+      return { task: firstTask, isNew: false };
     }
 
-    const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return this.toTask(row, savedSteps);
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: row.id, groups, userId });
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(row.id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return { task: this.toTask(row, newGroups, savedSteps), isNew: true };
   }
 
-  async findTasks(userId: string): Promise<Task[]> {
+  findTasks(userId: string): Promise<Task[]> {
     const ownedByUser = eq(task.userId, userId);
-
-    const rows = await this.transaction
-      .select(taskColumns)
-      .from(task)
-      .where(ownedByUser)
-      .orderBy(task.createdAt, task.sequence);
-    const taskIds = rows.map(row => row.id);
-    const stepsByTask = await this.findStepsByTask(taskIds, userId);
-
-    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+    return this.findTasksWithSteps(ownedByUser, userId);
   }
 
-  async findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
+  findTasksByIds(ids: string[], userId: string): Promise<Task[]> {
     const matchesTasks = ownedTasks(ids, userId);
-    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTasks);
-    const stepsByTask = await this.findStepsByTask(ids, userId);
-    return rows.map(row => this.toTask(row, stepsByTask.get(row.id) ?? []));
+    return this.findTasksWithSteps(matchesTasks, userId);
   }
 
   async getTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    const rows = await this.transaction.select(taskColumns).from(task).where(matchesTask);
-    return this.toFoundTask(rows, userId);
+    const [found] = await this.findTasksWithSteps(matchesTask, userId);
+
+    if (found === undefined) {
+      throw new TaskNotFoundError();
+    }
+
+    return found;
   }
 
   async lockTask({ id }: TaskIdRequest, userId: string): Promise<Task> {
     const matchesTask = ownedTask(id, userId);
-    const rows = await this.transaction
-      .select(taskColumns)
-      .from(task)
-      .where(matchesTask)
-      .for('update');
-    return this.toFoundTask(rows, userId);
+    const select = this.transaction.select({ id: task.id }).from(task).where(matchesTask);
+    await select.for('no key update');
+    return this.getTask({ id }, userId);
   }
 
-  async updateTask(
-    { id, title, status, priority, steps, due, repeat }: TaskUpdate,
-    userId: string
-  ): Promise<Task> {
+  async findRemovedRepeats({ id }: TaskIdRequest, userId: string): Promise<Repeat[]> {
     const matchesTask = ownedTask(id, userId);
+    const hasRemovedRepeat = isNotNull(task.removedRepeat);
+    const isRemoved = and(matchesTask, hasRemovedRepeat);
+    const columns = { removedRepeat: task.removedRepeat };
+    const rows = await this.transaction.select(columns).from(task).where(isRemoved);
+    return rows.map(row => repeatSchema.parse(row.removedRepeat));
+  }
+
+  async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
+    const { id, groups, steps, due, lastCompletedAt } = update;
+    const { title, status, priority, notes, repeat, removedRepeat, completionCount } = update;
+    const matchesTask = ownedTask(id, userId);
+    const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
+    const fields = { title, status, priority, notes, repeat, removedRepeat, completionCount };
     const [row] = await this.transaction
       .update(task)
-      .set({
-        title,
-        status,
-        priority,
-        dueDate: due?.date ?? null,
-        dueTime: due?.time ?? null,
-        repeat,
-      })
+      .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -119,19 +105,36 @@ export class TaskRepository implements TaskRepositoryInterface {
       throw new TaskNotFoundError();
     }
 
-    const belongsToTask = ownedSteps([id], userId);
+    const belongsToTask = ownedStepsOf(id, userId);
     await this.transaction.delete(step).where(belongsToTask);
-    const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedSteps);
+    await this.stepGroups.deleteGroups(id, userId);
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: id, groups, userId });
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return this.toTask(row, newGroups, savedSteps);
   }
 
-  async deleteTask({ id }: TaskIdRequest, userId: string): Promise<void> {
-    const matchesTask = ownedTask(id, userId);
-    const [row] = await this.transaction.delete(task).where(matchesTask).returning({ id: task.id });
+  private insertTask(
+    { groups: _groups, steps: _steps, due, repeat, ...fields }: NewTask,
+    id: string | undefined
+  ) {
+    return this.transaction
+      .insert(task)
+      .values({ ...fields, id, ...toDueColumns(due), repeat })
+      .onConflictDoNothing()
+      .returning(taskColumns);
+  }
 
-    if (row === undefined) {
-      throw new TaskNotFoundError();
+  private async findOperationTask(operationId: string | undefined, userId: string): Promise<Task> {
+    const matchesOperation = ownedOperation(operationId, userId);
+    const [found] = await this.findTasksWithSteps(matchesOperation, userId);
+
+    if (found === undefined) {
+      throw new Error('PostgreSQL found no task with the operation ID that blocked the insert');
     }
+
+    return found;
   }
 
   private async insertSteps(taskId: string, steps: StepUpdate[], userId: string): Promise<Step[]> {
@@ -151,50 +154,35 @@ export class TaskRepository implements TaskRepositoryInterface {
     return insert.onConflictDoNothing({ target: step.id }).returning(stepColumns);
   }
 
-  private async findStepsByTask(taskIds: string[], userId: string): Promise<Map<string, Step[]>> {
-    const stepsByTask = new Map<string, Step[]>();
-
-    if (taskIds.length === 0) {
-      return stepsByTask;
-    }
-
-    const belongsToTasks = ownedSteps(taskIds, userId);
+  private async findTasksWithSteps(matchesTasks: SQL | undefined, userId: string): Promise<Task[]> {
+    const stepOfTask = ownedStepsOf(task.id, userId);
     const rows = await this.transaction
-      .select(stepColumns)
-      .from(step)
-      .where(belongsToTasks)
-      .orderBy(step.position);
+      .select({ task: taskColumns, step: stepColumns })
+      .from(task)
+      .leftJoin(step, stepOfTask)
+      .where(matchesTasks)
+      .orderBy(task.createdAt, task.sequence, step.position);
+    const found = new Map<string, { row: (typeof rows)[number]['task']; steps: Step[] }>();
 
-    for (const row of rows) {
-      const steps = stepsByTask.get(row.taskId) ?? [];
-      stepsByTask.set(row.taskId, [...steps, this.toStep(row)]);
+    for (const { task: taskRow, step: stepRow } of rows) {
+      const entry = found.get(taskRow.id) ?? { row: taskRow, steps: [] };
+      found.set(taskRow.id, entry);
+
+      if (stepRow !== null) {
+        const savedStep = this.toStep(stepRow);
+        entry.steps.push(savedStep);
+      }
     }
 
-    return stepsByTask;
+    const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
+    return [...found].map(([id, { row, steps }]) =>
+      this.toTask(row, groupsByTask.get(id) ?? [], steps)
+    );
   }
 
-  private toStep({
-    id,
-    title,
-    estimateSeconds,
-    status,
-    timeSpentSeconds,
-  }: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    return { id, title, estimateSeconds, status, timeSpentSeconds };
-  }
-
-  private async toFoundTask(
-    rows: Pick<typeof task.$inferSelect, keyof typeof taskColumns>[],
-    userId: string
-  ): Promise<Task> {
-    const [row] = rows;
-
-    if (row === undefined) {
-      throw new TaskNotFoundError();
-    }
-
-    const stepsByTask = await this.findStepsByTask([row.id], userId);
-    return this.toTask(row, stepsByTask.get(row.id) ?? []);
+  private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
+    const { taskId: _taskId, position: _position, ...fields } = row;
+    return fields;
   }
 
   private toTask(
@@ -202,32 +190,31 @@ export class TaskRepository implements TaskRepositoryInterface {
       createdAt,
       dueDate,
       dueTime,
+      isDueOptional,
       repeat,
+      lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    groups: StepGroup[],
     steps: Step[]
   ): Task {
-    const dueClockTime = dueTime?.slice(0, 5) ?? null;
-    const due = dueDate === null ? null : { date: dueDate, time: dueClockTime };
-    const savedRepeat = optionalRepeatSchema.parse(repeat);
-    return { ...fields, createdAt: createdAt.toISOString(), steps, due, repeat: savedRepeat };
+    const time = dueTime?.slice(0, 5) ?? null;
+    const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
+    return {
+      ...fields,
+      createdAt: createdAt.toISOString(),
+      groups,
+      steps,
+      due,
+      repeat: optionalRepeatSchema.parse(repeat),
+      lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
+    };
   }
 }
 
-function ownedTask(id: string, userId: string) {
-  const matchesId = eq(task.id, id);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesId, ownedByUser);
-}
-
-function ownedTasks(ids: string[], userId: string) {
-  const matchesIds = inArray(task.id, ids);
-  const ownedByUser = eq(task.userId, userId);
-  return and(matchesIds, ownedByUser);
-}
-
-function ownedSteps(taskIds: string[], userId: string) {
-  const belongsToTasks = inArray(step.taskId, taskIds);
-  const ownedByUser = eq(step.userId, userId);
-  return and(belongsToTasks, ownedByUser);
+function toStepsOfSavedGroups(steps: StepUpdate[], savedGroups: SavedStepGroup[]): StepUpdate[] {
+  return steps.map(step => {
+    const saved = savedGroups.find(({ requestedId }) => requestedId === step.groupId);
+    return saved === undefined ? step : { ...step, groupId: saved.group.id };
+  });
 }
