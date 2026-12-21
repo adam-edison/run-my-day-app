@@ -11,6 +11,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { RunStepSheetProps } from '../routine-run.domain';
 import { RunProgress } from './RunProgress.component';
+import { RunStepNames } from './RunStepNames.component';
 import { RunStepRows } from './RunStepRows.component';
 
 const ROW_ABOVE = 46;
@@ -23,6 +24,7 @@ export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps)
   const currentTop = useRef(0);
   const onRequestClose = useCloseRequest(isOpen, onClose);
   const { routineName, steps, currentIndex } = state;
+  const step = steps[currentIndex];
 
   return (
     <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onRequestClose}>
@@ -53,6 +55,7 @@ export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps)
         </View>
         <View style={styles.progress}>
           <RunProgress state={state} now={now} />
+          {step !== undefined && <RunStepNames step={step} />}
         </View>
         <ScrollView
           ref={scrollRef}
@@ -100,6 +103,7 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.pill,
   },
   progress: {
+    gap: spacing.md,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.md,
     borderBottomWidth: 1,

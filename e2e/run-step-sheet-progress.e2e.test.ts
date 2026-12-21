@@ -1,6 +1,7 @@
 import { createAccount } from './_fixtures/account';
-import { readBox } from './_fixtures/boxes';
+import { isAbove, readBox } from './_fixtures/boxes';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { addTabata } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -51,5 +52,32 @@ test.describe('run progress in the step sheet', () => {
 
     await expect(sheet.getByText('Step 3 of 40', { exact: true })).toBeVisible();
     await expect(progress).toHaveAttribute('aria-valuenow', '2');
+  });
+
+  test('shows the current step, its round, and one bar for each round at the top of the sheet, and moves them on as the step runs out', async ({
+    page,
+  }) => {
+    const sheet = page.getByRole('dialog', { name: 'Morning routine steps' });
+    const list = sheet.getByRole('list', { name: 'Steps in this run' });
+    const bars = sheet.getByTestId('loop-bar');
+    await page.clock.install({ time: new Date('2026-12-21T15:00:00Z') });
+    await createAccount(page, 'run-sheet-round@example.com');
+    const task = await addTabata(page, 8);
+    await addRoutine(page, 'Morning routine', [task]);
+    await startRoutine(page, 'Morning routine');
+    await page.getByRole('button', { name: /^Morning routine/ }).click();
+
+    await expect(sheet.getByRole('heading', { name: 'Work' })).toBeInViewport({ ratio: 1 });
+    await expect(sheet.getByText('1 of 8', { exact: true })).toHaveCount(2);
+    await expect(bars).toHaveCount(8);
+    await expect(bars.last()).toBeInViewport({ ratio: 1 });
+    expect(await isAbove(bars.last(), list)).toBe(true);
+
+    await page.clock.runFor(21_000);
+    await expect(sheet.getByRole('heading', { name: 'Rest' })).toBeVisible();
+
+    await page.clock.runFor(10_000);
+    await expect(sheet.getByRole('heading', { name: 'Work' })).toBeVisible();
+    await expect(sheet.getByText('2 of 8', { exact: true })).toHaveCount(2);
   });
 });

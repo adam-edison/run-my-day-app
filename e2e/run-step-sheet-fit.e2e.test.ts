@@ -86,6 +86,8 @@ test.describe('run step bar and sheet fit', () => {
     await stepBar.click();
     await expect(rows).toHaveCount(42);
     await expect.poll(() => readRunStepSheetLayout(page, longName)).toEqual(sheetLaidOut);
+    await expect(sheet.getByRole('heading', { name: longStep })).toBeInViewport({ ratio: 1 });
+    await expect(rows.nth(3)).toBeInViewport({ ratio: 1 });
     await rows.nth(41).scrollIntoViewIfNeeded();
     await expect(rows.nth(41)).toBeInViewport({ ratio: 1 });
     await expect.poll(() => isEachInside(rows.nth(41), sheet)).toBe(true);
