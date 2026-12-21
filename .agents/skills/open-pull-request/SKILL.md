@@ -10,4 +10,4 @@ Read the "Verify finished" section of the ticket's working comment, and check th
 1. Follow the `review` skill. After its fixes, rerun section 1 of the `verify-ticket` skill and the end-to-end tests that the fixes affect.
 2. Commit with Conventional Commit titles. Each commit body explains why the change was made.
 3. Push the branch with `git push -u origin <branch>`.
-4. Open a normal pull request, never a draft, with `gh pr create --head <branch> --title "<ticket title>" --body-file working-files/pull-request-<number>.md`. The body states the point first, lists what the branch adds and each review finding with its fix, and ends with `Closes #<number>` for each ticket it finishes.
+4. Open a normal pull request, never a draft, with `gh pr create --head <branch> --title "<ticket title>" --body-file working-files/<number>/pull-request.md`. The body states the point first, lists what the branch adds and each review finding with its fix, and ends with `Closes #<number>` for each ticket it finishes.
