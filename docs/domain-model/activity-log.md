@@ -39,6 +39,15 @@ Stretch, estimate 60 s
        Stretch's real time: 60 s
 ```
 
+Each finished loop is an event of its own with its own time, however it finished: in a run, by a check in the task editor, or by completing the task by hand. The History shows one row for each finished loop.
+
+```text
+Step "10 push-ups", estimate 2 min, x 3 loops
+15:00  you check off one loop with 3 min  -> event: "10 push-ups", loop 1 of 3, 3 min
+15:10  you complete the task by hand      -> event: "10 push-ups", loop 2 of 3, 2 min
+                                          -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
+```
+
 A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, or the wait for done setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
@@ -50,7 +59,7 @@ A step is an item of its own. Adding, deleting, renaming, or changing the estima
     -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
 ```
 
-A step group is an item of its own, the same as a step. Adding, deleting, renaming, or changing the loop count of a group is an event on that group, not on its task. When steps move into or out of a group, the task records its new step order, with the group each step is in. A group's events in one editing session merge the same way as a step's. Ungrouping deletes the group and records the task's new step order. Deleting a group with its steps deletes the group and each of its steps.
+A step group is an item of its own, the same as a step. Adding, deleting, renaming, or changing the loop count of a group is an event on that group, not on its task. When steps move into or out of a group, the task records its new step order, with the group each step is in. A group's events in one editing session merge the same way as a step's. Ungrouping deletes the group and records the task's new step order. Deleting a group with its steps deletes the group and each of its steps. Moving a whole group records the task's new step order.
 
 ```text
 09:00  in "Tabata", you group "Work" and "Rest"
