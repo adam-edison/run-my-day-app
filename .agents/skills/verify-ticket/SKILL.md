@@ -5,9 +5,9 @@ description: Check a built ticket with the static checks, its tests, a permanent
 
 # Verify a ticket
 
-Read the ticket's "Build finished" comment, and check that its commit is on the branch. When the comment is missing, go back to the `build-ticket` skill. After a fix from a hand test, skip this check and do only the parts that the fix affects.
+Read the "Build finished" section of the ticket's working comment, and check that its commit is on the branch. When the section is missing, go back to the `build-ticket` skill. After a fix from a hand test, skip this check and do only the parts that the fix affects.
 
-Read the automated steps in `/tmp/automated-steps-<number>.md`. When the file is gone, restore it from the ticket's comments. When the comments hold no automated steps, write them from the confirmed plan and the later answers with the `hand-test-steps` skill, and save them in a comment on the ticket.
+Read the automated steps in the working comment. When it holds none, write them there from the confirmed plan and the later answers with the `hand-test-steps` skill.
 
 ## 1. Run the checks
 
@@ -25,7 +25,7 @@ Run the static checks and the tests that the change touches until each one passe
 
 ## 3. Audit every flow
 
-Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `/tmp/flow-audit-<number>.md`.
+Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `working-files/flow-audit-<number>.md`.
 
 - List each control by mouse, by touch, and by keyboard alone.
 - List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text.
@@ -37,4 +37,4 @@ Audit every flow of each screen the change touches, in a real browser through Pl
 
 ## 4. Save the result
 
-Commit every fix with a Conventional Commit title and a body that explains why. Then comment on the ticket under the heading "Verify finished", with the checks and test files that passed and the last commit. After a fix from a hand test, skip this comment.
+Commit every fix with a Conventional Commit title and a body that explains why. Push the branch. Then add the "Verify finished" section to the working comment, with the checks and test files that passed and the last commit. After a fix from a hand test, update that section.

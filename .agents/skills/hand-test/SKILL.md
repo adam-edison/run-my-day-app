@@ -5,9 +5,9 @@ description: Hand a pull request to the developer to test, and fix what they fin
 
 # Hand test
 
-This piece is a loop. It repeats until the developer merges the pull request. Start by reading the pull request and the ticket's comments. When the developer has already reported a finding, start at section 3.
+This piece is a loop. It repeats until the developer merges the pull request. Start by reading the pull request and the ticket's working comment. When the developer has already reported a finding, start at section 3.
 
-Read the hand test steps in `/tmp/test-steps-<number>.md`. When the file is gone, restore it from the newest steps in the ticket's comments.
+Read the hand test steps in the working comment.
 
 ## 1. Prepare
 
@@ -26,9 +26,9 @@ Never restart the plan for a finding.
 
 1. Follow the `ask` skill before changing any behavior. A finding is a bug, where the code breaks a rule, a changed rule, a case that no rule covers, or a detail of the screen, such as its look or its wording.
 2. For a changed or new rule, correct `docs/domain-model` first. For every changed behavior or screen detail, update the design files, the hand test steps, the automated steps, the ticket's scope, and the pull request description that no longer match.
-3. Fix the code and its tests. When a finding needs work outside the feature, comment on the open ticket that covers it. When no ticket covers it, file one by following the `file-issue` skill.
+3. Fix the code and its tests. When a finding needs work outside the feature, add it to the working comment of the open ticket that covers it. When no ticket covers it, file one by following the `file-issue` skill.
 4. Follow the `verify-ticket` skill for the parts that the fix affects.
-5. Commit with a Conventional Commit title and a body that explains why, and comment on the ticket with the finding, what was decided, and any changed steps.
+5. Commit with a Conventional Commit title and a body that explains why, and push. Add the finding and what was decided to the "Findings" section of the working comment. Correct any changed steps where they stand in that comment.
 6. Return to section 1.
 
 ## 4. Ask for the merge
