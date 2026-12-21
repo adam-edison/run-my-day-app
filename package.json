@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "prepare": "node .husky/install.mjs",
+    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check",
     "staged:check": "lint-staged",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

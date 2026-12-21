@@ -64,15 +64,10 @@ Open the printed address on the phone, such as `https://my-machine.my-tailnet.ts
 
 ## Check the code
 
-Run the static checks and the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.
+Run the static checks with `npm run check`, and then the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.
 
 ```sh
-npm run format:check
-npm run lint:check
-npm run typecheck
-npm run unused:check
-npm run duplicates:check
-npm run secrets:check
+npm run check
 npm run test:unit
 npm run test:component
 npm run test:api
