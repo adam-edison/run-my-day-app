@@ -5,7 +5,7 @@ description: Review a branch once with a fresh subagent that did not write the c
 
 # Review
 
-1. Start one fresh subagent. Give the subagent the branch name, the ticket number, and the command `git diff main...HEAD`. Do not give the subagent your own view of the change.
+1. Start one fresh subagent. Give the subagent the branch name, the ticket number, and the command `git diff origin/main...HEAD`. Do not give the subagent your own view of the change.
 2. The subagent reads the whole diff once and answers these six questions:
    1. Is the change correct for the real system, including the database and each library that the change uses?
    2. Does every function need to exist?

@@ -37,5 +37,5 @@ description: Clean up finished branches, check the pull request queue, and choos
    git branch --all --list '<number>-*' 'origin/<number>-*'
    ```
 
-   - When the ticket has a branch, switch to it with `git switch <branch>`.
+   - When the ticket has a branch, switch to it with `git switch <branch>`. Leave out `remotes/origin/` from the name, so that git creates the local branch.
    - Otherwise, create `<number>-<short-kebab-title>` from `main`, such as `7-show-the-task-list`, with `git switch -c <branch>`. Push it with `git push -u origin <branch>`.
