@@ -8,6 +8,7 @@ import type {
   SaveNoteReason,
   StepSave,
 } from './routine-run.domain';
+import { readFirstSave } from './routine-run-steps.helpers';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
@@ -31,6 +32,12 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
       attemptRecord(() => apis.runLogApi.recordRunEnd(input))
     ),
   };
+}
+
+export function toSaveRefusalContents({ context, event }: RoutineRunPieceInput) {
+  assertEvent(event, 'saveRefused');
+  const { stepTitle } = readFirstSave(context);
+  return { notes: [...context.notes, { stepTitle, reason: event.reason }] };
 }
 
 export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) {
@@ -80,14 +87,14 @@ async function attemptRoutineLoad(
 
 async function attemptStepSave(
   taskApi: RoutineRunApis['taskApi'],
-  { request }: StepSave,
+  save: StepSave,
   signal: AbortSignal
 ): Promise<RoutineRunEvent> {
   try {
-    const result = await taskApi.markStepDone(request, signal);
-    return result.type === 'markedDone'
-      ? { type: 'saved' }
-      : { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) };
+    const result = await taskApi.markStepDone(save.request, signal);
+    return result.type === 'rejected'
+      ? { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) }
+      : { type: 'saved' };
   } catch {
     return { type: 'saveRefused', reason: 'unconfirmed' };
   }

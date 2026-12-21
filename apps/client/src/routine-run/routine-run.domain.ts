@@ -16,6 +16,9 @@ export interface RunStepPanelProps {
   state: RoutineRunState;
   now: number;
   onDone: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  onStop: () => void;
 }
 
 export interface RunStepListProps {
@@ -51,6 +54,20 @@ export interface CountdownProps {
   leftMilliseconds: number;
   totalMilliseconds: number;
   isOvertime: boolean;
+  isPaused: boolean;
+}
+
+export interface RunControlsProps {
+  routineName: string;
+  isPaused: boolean;
+  onPause: () => void;
+  onResume: () => void;
+  onStop: () => void;
+}
+
+export interface RunStoppedProps {
+  routineName: string;
+  onLeave: () => void;
 }
 
 export interface RefusedStepRead {

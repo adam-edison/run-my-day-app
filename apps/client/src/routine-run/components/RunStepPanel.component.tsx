@@ -8,12 +8,13 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
+import { RunControls } from './RunControls.component';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
-export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
+export function RunStepPanel({ state, now, onDone, onPause, onResume, onStop }: RunStepPanelProps) {
   const styles = useStyles();
-  const { steps, currentIndex, currentEndsAt } = state;
+  const { routineName, steps, currentIndex, currentEndsAt, pausedAt } = state;
   const step = steps[currentIndex];
 
   if (step === undefined) {
@@ -22,6 +23,7 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
 
   const stepNumber = currentIndex + 1;
   const progressPercent = (currentIndex / steps.length) * 100;
+  const isPaused = pausedAt !== null;
   const isTaskNamed = step.taskTitle !== step.stepTitle;
 
   return (
@@ -32,7 +34,7 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
             Step {stepNumber} of {steps.length}
           </ThemedText>
           <ThemedText variant="muted" style={styles.endTime}>
-            ends {toRunEndText(state, now)}
+            {isPaused ? 'Paused' : `ends ${toRunEndText(state, now)}`}
           </ThemedText>
         </View>
         <View
@@ -64,11 +66,19 @@ export function RunStepPanel({ state, now, onDone }: RunStepPanelProps) {
         </ThemedText>
       </View>
       <Countdown
-        leftMilliseconds={currentEndsAt - now}
+        leftMilliseconds={currentEndsAt - (pausedAt ?? now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
         isOvertime={state.isOvertime}
+        isPaused={isPaused}
       />
       <Button title="Done" variant="primary" onPress={onDone} />
+      <RunControls
+        routineName={routineName}
+        isPaused={isPaused}
+        onPause={onPause}
+        onResume={onResume}
+        onStop={onStop}
+      />
     </Card>
   );
 }

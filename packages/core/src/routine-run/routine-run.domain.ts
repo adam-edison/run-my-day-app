@@ -28,6 +28,12 @@ export interface StepSave {
   stepTitle: string;
 }
 
+export interface StepEnd {
+  outcome: StepRunRecord['outcome'];
+  realSeconds: number;
+  endedAt: number;
+}
+
 export type SaveNoteReason = 'deleted' | 'taskEnded' | 'refused' | 'unconfirmed';
 
 export interface SaveNote {
@@ -58,6 +64,8 @@ export interface RoutineRunContext extends RoutineRunInput {
   steps: RunStep[];
   currentIndex: number;
   currentStartedAt: number;
+  pausedAt: number | null;
+  pausedMilliseconds: number;
   runStartedAt: string;
   stepRuns: StepRunRecord[];
   saves: StepSave[];
@@ -70,6 +78,9 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
+  | { type: 'paused' }
+  | { type: 'resumed' }
+  | { type: 'stopConfirmed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason }
   | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
@@ -85,7 +96,8 @@ export interface RoutineRunPieceInput {
   event: RoutineRunEvent;
 }
 
-export type RoutineRunPhase = 'loading' | 'loadFailed' | 'notFound' | 'running' | 'complete';
+export type RoutineRunPhase =
+  'loading' | 'loadFailed' | 'notFound' | 'running' | 'paused' | 'stopped' | 'complete';
 
 export interface RoutineRunState {
   phase: RoutineRunPhase;
@@ -93,6 +105,7 @@ export interface RoutineRunState {
   steps: RunStep[];
   currentIndex: number;
   currentEndsAt: number;
+  pausedAt: number | null;
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];

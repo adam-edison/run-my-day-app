@@ -18,6 +18,7 @@ describe('routine run events in the activity log with PostgreSQL', () => {
       routineId: '7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f',
       routineName: 'Workout routine',
       endedAt: '2026-12-10T18:05:00.000Z',
+      outcome: 'complete' as const,
       stepRuns: [
         {
           taskId: '8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a',
@@ -25,6 +26,7 @@ describe('routine run events in the activity log with PostgreSQL', () => {
           startedAt: '2026-12-10T18:00:00.000Z',
           estimateSeconds: 300,
           realSeconds: 300,
+          outcome: 'done' as const,
         },
       ],
     };

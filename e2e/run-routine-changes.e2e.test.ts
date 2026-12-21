@@ -129,8 +129,8 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeEnabled();
     await expect(page.getByRole('checkbox', { name: 'Mark Counters done' })).toBeEnabled();
+    await expect.poll(async () => (await readTask(page, cleanKitchen)).status).toBe('ready');
     const movedBack = await readTask(page, cleanKitchen);
-    expect(movedBack.status).toBe('ready');
     expect(movedBack.steps.map(step => step.timeSpentSeconds)).toEqual([null, null]);
   });
 

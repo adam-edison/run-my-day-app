@@ -9,6 +9,7 @@ const stepRunRecordSchema = z.strictObject({
   startedAt: z.iso.datetime(),
   estimateSeconds: stepEstimateSecondsSchema,
   realSeconds: timeSpentSecondsSchema.unwrap(),
+  outcome: z.enum(['done', 'interrupted']),
 });
 
 export const runStartRecordSchema = z.strictObject({
@@ -23,6 +24,7 @@ export const runEndRecordSchema = z.strictObject({
   routineId: z.uuid(),
   routineName: routineNameSchema,
   endedAt: z.iso.datetime(),
+  outcome: z.enum(['complete', 'incomplete']),
   stepRuns: z.array(stepRunRecordSchema),
 });
 

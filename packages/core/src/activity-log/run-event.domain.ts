@@ -20,7 +20,7 @@ export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   changes: z.strictObject({
     runId: z.uuid(),
     routineName: routineNameSchema,
-    outcome: z.literal('complete'),
+    outcome: z.enum(['complete', 'incomplete']),
   }),
 });
 
@@ -34,7 +34,7 @@ export const stepRunEventSchema = runEventFieldsSchema.extend({
     taskId: z.uuid(),
     estimateSeconds: stepEstimateSecondsSchema,
     realSeconds: timeSpentSecondsSchema.unwrap(),
-    outcome: z.literal('done'),
+    outcome: z.enum(['done', 'interrupted']),
   }),
 });
 

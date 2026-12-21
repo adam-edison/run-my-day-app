@@ -19,6 +19,7 @@ describe('routine run events API', () => {
       routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
       routineName: 'Morning routine',
       endedAt: '2026-12-10T07:01:20.000Z',
+      outcome: 'complete',
       stepRuns: [
         {
           taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
@@ -26,6 +27,7 @@ describe('routine run events API', () => {
           startedAt: '2026-12-10T07:00:00.000Z',
           estimateSeconds: 60,
           realSeconds: 20,
+          outcome: 'done',
         },
         {
           taskId: '6e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8a9b',
@@ -33,6 +35,7 @@ describe('routine run events API', () => {
           startedAt: '2026-12-10T07:00:20.000Z',
           estimateSeconds: 60,
           realSeconds: 60,
+          outcome: 'done',
         },
       ],
     };
@@ -111,6 +114,7 @@ describe('routine run events API', () => {
       routineId: '8a9b0c1d-2e3f-4a4b-9c5d-6e7f8a9b0c1d',
       routineName: 'Evening',
       endedAt: '2026-12-10T21:02:00.000Z',
+      outcome: 'complete',
       stepRuns: [
         {
           taskId: '0c1d2e3f-4a5b-4c6d-8e7f-8a9b0c1d2e3f',
@@ -118,6 +122,7 @@ describe('routine run events API', () => {
           startedAt: '2026-12-10T21:00:00.000Z',
           estimateSeconds: 120,
           realSeconds: 120,
+          outcome: 'done',
         },
       ],
     };
@@ -162,6 +167,7 @@ describe('routine run events API', () => {
         routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
         routineName: 'Morning routine',
         endedAt: '2026-12-10T07:01:00.000Z',
+        outcome: 'complete',
         stepRuns: [
           {
             taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
@@ -169,6 +175,7 @@ describe('routine run events API', () => {
             startedAt: '2026-12-10T07:00:00.000Z',
             estimateSeconds: 60,
             realSeconds: 0,
+            outcome: 'done',
           },
         ],
       },

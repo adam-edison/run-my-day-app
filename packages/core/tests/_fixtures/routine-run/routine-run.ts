@@ -18,7 +18,7 @@ import {
   type Task,
   toStatusAfterSteps,
 } from '../../../src/task/task';
-import { toRoutine } from '../routine-editor/ready-routine-editor';
+import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 
 type MarkStepDone = RoutineRunApis['taskApi']['markStepDone'];
 
@@ -53,6 +53,16 @@ export function startRun(
   const routine = toRoutine('Morning routine', tasks);
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
   return startRunOf(routine, { getRoutine, markStepDone: markStepDoneRequest, runLogApi });
+}
+
+export function startStoppableRun(tasks: Task[]) {
+  const routine = toRoutine('Morning routine', tasks);
+  const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
+  const [task = toTask('Shower', 60)] = tasks;
+  const markStepDone = toMarkedDone(task);
+  const runLogApi = toRunLogApi();
+  const actor = startRunOf(routine, { getRoutine, markStepDone, runLogApi });
+  return { actor, markStepDone, runLogApi };
 }
 
 export function toHeldAnswer() {
