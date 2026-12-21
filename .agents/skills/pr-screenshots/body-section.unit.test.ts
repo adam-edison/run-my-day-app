@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { captionFor, screenshotSection, withSection } from './body-section.mts';
+import {
+  captionFor,
+  screenshotAddresses,
+  screenshotSection,
+  withSection,
+} from './body-section.mts';
 
 describe('pull request screenshots section', () => {
   it('captions each image from its file name without the order number', () => {
@@ -10,24 +15,42 @@ describe('pull request screenshots section', () => {
     expect(captionFor('dark_theme.PNG')).toBe('Dark theme');
   });
 
-  it('writes a Screenshots heading with a caption line above each image', () => {
-    const first = 'https://raw.githubusercontent.com/o/r/abc/500/01-run-screen.png';
-    const second = 'https://raw.githubusercontent.com/o/r/abc/500/02-step-sheet.png';
-
+  it('writes a Screenshots heading with a caption line above each local image', () => {
     const section = screenshotSection([
-      { fileName: '01-run-screen.png', url: first },
-      { fileName: '02-step-sheet.png', url: second },
+      'test-results/run-steps/pr-screenshots/01-run-screen.png',
+      'test-results/run-steps/pr-screenshots/02-step-sheet.png',
     ]);
 
     expect(section.split('\n\n')).toEqual([
       '<!-- pr-screenshots:start -->',
       '## Screenshots',
       'Run screen',
-      `![Run screen](${first})`,
+      '![Run screen](test-results/run-steps/pr-screenshots/01-run-screen.png)',
       'Step sheet',
-      `![Step sheet](${second})`,
+      '![Step sheet](test-results/run-steps/pr-screenshots/02-step-sheet.png)',
       '<!-- pr-screenshots:end -->',
     ]);
+  });
+
+  it('lists only the uploaded addresses inside the section', () => {
+    const body = [
+      '![Other](https://github.com/user-attachments/assets/other)',
+      '<!-- pr-screenshots:start -->',
+      '![Run screen](https://github.com/user-attachments/assets/run-screen)',
+      '![Step sheet](test-results/run-steps/pr-screenshots/02-step-sheet.png)',
+      '<!-- pr-screenshots:end -->',
+      '![Later](https://github.com/user-attachments/assets/later)',
+    ].join('\n\n');
+
+    expect(screenshotAddresses(body)).toEqual([
+      'https://github.com/user-attachments/assets/run-screen',
+    ]);
+  });
+
+  it('lists no address when the body has no section', () => {
+    expect(
+      screenshotAddresses('![Other](https://github.com/user-attachments/assets/other)')
+    ).toEqual([]);
   });
 
   it('adds the section after the body when the body has none', () => {

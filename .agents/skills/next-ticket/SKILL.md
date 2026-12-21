@@ -20,7 +20,7 @@ Follow the `ask` skill whenever a question about the ticket comes up, in every p
 
 ## Keep working files in the repository folder
 
-Every working file, such as the flow audit, a screenshot, or a draft of a pull request, goes in `working-files/` at the root of the branch's worktree. Create the folder with `mkdir -p working-files` when it is missing. Git ignores it. Never use the system's temporary folder, because a restart empties it.
+Every working file, such as the flow audit, its screenshots, or a draft of a pull request, goes in the ticket's own folder, `working-files/<number>/`, at the root of the branch's worktree. Create the folder with `mkdir -p working-files/<number>` when it is missing. Git ignores `working-files/`. Never use the system's temporary folder, because a restart empties it.
 
 ## Keep one working comment on the ticket
 
@@ -37,16 +37,16 @@ Its sections, in this order, are "Answers", "Plan", the hand test steps, the aut
 2. Download its newest text before every edit. Write the worktree's full path, because the safety hook blocks a redirect to a relative path:
 
    ```bash
-   gh api "repos/{owner}/{repo}/issues/comments/<comment id>" --jq .body > <full path of the worktree>/working-files/ticket-<number>.md
+   gh api "repos/{owner}/{repo}/issues/comments/<comment id>" --jq .body > <full path of the worktree>/working-files/<number>/working-comment.md
    ```
 
 3. Change the file, and save it over the comment:
 
    ```bash
-   gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<comment id>" -F body=@working-files/ticket-<number>.md --jq .html_url
+   gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<comment id>" -F body=@working-files/<number>/working-comment.md --jq .html_url
    ```
 
-When step 1 finds no comment, write the file and create the comment with `gh issue comment <number> --body-file working-files/ticket-<number>.md`.
+When step 1 finds no comment, write the file and create the comment with `gh issue comment <number> --body-file working-files/<number>/working-comment.md`.
 
 The repository is public, so leave out secrets and local network addresses.
 

@@ -1,6 +1,6 @@
 ---
 name: file-issue
-description: File a GitHub issue of this repository in the standard format, with a milestone and a place in the build order. Use whenever the developer asks to file, open, or create an issue or a ticket, or when another skill files one.
+description: File a GitHub issue of this repository in the standard format, with a milestone, area labels, and a place in the build order. Use whenever the developer asks to file, open, or create an issue or a ticket, or when another skill files one.
 ---
 
 # File an issue
@@ -33,7 +33,19 @@ Read the open milestones, and choose the one whose description fits the issue:
 gh api "repos/{owner}/{repo}/milestones" --jq '.[] | {title, description}'
 ```
 
-## 3. Suggest a place in the build order
+## 3. Suggest the area labels
+
+The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick tickets that do not overlap. Read the labels and what each one covers:
+
+```bash
+gh label list --search "area:" --limit 100 --json name,description --jq '.[] | select(.name | startswith("area: ")) | "\(.name) | \(.description)"'
+```
+
+Compare each label's description with the whole draft, every acceptance criterion included. Choose every area that any part of the issue changes, and at least one. A small part counts too, such as an event that the activity log records, a new setting, or a decision record. The issue's own new tests do not count as a change to `area: tests`.
+
+An issue that changes every screen gets every `area: ` label whose description does not start with "Outside the app". It also gets each "Outside the app" label that it changes.
+
+## 4. Suggest a place in the build order
 
 The order of the "Run My Day build order" project is the order in which tickets are built. Read its open tickets in order:
 
@@ -43,16 +55,16 @@ gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.ite
 
 Choose the open ticket that the new issue goes after. Put it behind the tickets it depends on, and among the tickets of the same milestone and feature.
 
-## 4. Ask for approval
+## 5. Ask for approval
 
-Show the developer the title, the body, the milestone, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval, and wait. After a change from the developer, show the draft again.
+Show the developer the title, the body, the milestone, the area labels, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval, and wait. After a change from the developer, show the draft again.
 
-## 5. File the issue
+## 6. File the issue
 
-1. Write the approved body to `working-files/issue.md`, and create the issue. The command prints its address.
+1. Write the approved body to `working-files/issue.md`, and create the issue, with one `--label` for each approved area. The command prints its address.
 
    ```bash
-   gh issue create --title "<title>" --body-file working-files/issue.md --milestone "<milestone>"
+   gh issue create --title "<title>" --body-file working-files/issue.md --milestone "<milestone>" --label "area: <name>"
    ```
 
 2. Add the issue to the project. The command prints the item id.
