@@ -5,7 +5,9 @@ import { expect, test } from './_fixtures/test-with-server';
 test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('step groups', () => {
-  test('groups two steps, loops the group, and keeps it after a reload', async ({ page }) => {
+  test('groups two steps, loops the group, and finds it collapsed after a reload', async ({
+    page,
+  }) => {
     await createAccount(page, 'step-groups@example.com');
     await addAndOpenTask(page, 'Work');
     await page.getByRole('button', { name: 'Add step' }).click();
@@ -36,6 +38,8 @@ test.describe('step groups', () => {
 
     await page.reload();
     await expect(page.getByRole('textbox', { name: 'Group name' })).toHaveValue('Round');
+    await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Set break']);
+    await page.getByRole('button', { name: 'Expand Round' }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Work', 'Rest', 'Set break']);
     await expect(page.getByText('3 steps · 1 h 25 min', { exact: true })).toBeVisible();
 

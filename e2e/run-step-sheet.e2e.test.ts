@@ -67,20 +67,24 @@ test.describe('run step bar and sheet', () => {
     await stepBar.click();
 
     await expect(sheet.getByRole('heading', { name: 'Morning routine' })).toBeVisible();
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(0)).toContainText('Make bed');
-    await expect(rows.nth(0)).toContainText('1 min');
-    await expect(rows.nth(0).getByLabel('Done')).toBeVisible();
-    await expect(rows.nth(1)).toContainText('Fold blanket');
+    await expect(rows).toHaveCount(8);
+    await expect(rows.nth(0)).toContainText('Morning routine');
+    await expect(rows.nth(0)).toContainText('19 min');
     await expect(rows.nth(1)).toContainText('Make bed');
-    await expect(rows.nth(1)).toContainText('3 min');
-    await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(1).getByLabel('Done')).toHaveCount(0);
-    await expect(rows.nth(2)).toContainText('Shower');
-    await expect(rows.nth(2)).toContainText('10 min');
-    await expect(rows.nth(3)).toContainText('Get dressed');
-    await expect(rows.nth(3)).toContainText('5 min');
-    for (const index of [2, 3]) {
+    await expect(rows.nth(1)).toContainText('Task');
+    await expect(rows.nth(1)).toContainText('4 min');
+    await expect(rows.nth(2)).toContainText('Make bed');
+    await expect(rows.nth(2)).toContainText('1 min');
+    await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
+    await expect(rows.nth(3)).toContainText('Fold blanket');
+    await expect(rows.nth(3)).toContainText('3 min');
+    await expect(rows.nth(3)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(3).getByLabel('Done')).toHaveCount(0);
+    await expect(rows.nth(5)).toContainText('Shower');
+    await expect(rows.nth(5)).toContainText('10 min');
+    await expect(rows.nth(7)).toContainText('Get dressed');
+    await expect(rows.nth(7)).toContainText('5 min');
+    for (const index of [5, 7]) {
       await expect(rows.nth(index)).not.toHaveAttribute('aria-current', 'step');
       await expect(rows.nth(index).getByLabel('Done')).toHaveCount(0);
     }
@@ -106,11 +110,11 @@ test.describe('run step bar and sheet', () => {
     await expect(sheet).toBeHidden();
 
     await stepBar.click();
-    await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(3)).toHaveAttribute('aria-current', 'step');
     await page.clock.fastForward('03:01');
 
-    await expect(rows.nth(1).getByLabel('Done')).toBeVisible();
-    await expect(rows.nth(2)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(3).getByLabel('Done')).toBeVisible();
+    await expect(rows.nth(5)).toHaveAttribute('aria-current', 'step');
 
     await sheet.getByRole('button', { name: 'Close steps' }).click();
     await done.click();
@@ -120,7 +124,7 @@ test.describe('run step bar and sheet', () => {
     await expect(stepBar).toContainText('Last step');
 
     await stepBar.click();
-    await expect(rows.nth(3)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(7)).toHaveAttribute('aria-current', 'step');
     await page.clock.fastForward('05:01');
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
@@ -148,10 +152,10 @@ test.describe('run step bar and sheet', () => {
 
     const rows = page.getByRole('list', { name: 'Steps in this run' }).getByRole('listitem');
     await expect(page.getByRole('button', { name: /^Morning routine/ })).toHaveCount(0);
-    await expect(rows).toHaveCount(3);
-    await expect(rows.nth(0).getByLabel('Done')).toBeVisible();
-    await expect(rows.nth(1)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(2).getByLabel('Done')).toHaveCount(0);
+    await expect(rows).toHaveCount(7);
+    await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
+    await expect(rows.nth(4)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(6).getByLabel('Done')).toHaveCount(0);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
 
     await page.setViewportSize({ width: 393, height: 659 });

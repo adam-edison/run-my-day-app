@@ -35,6 +35,7 @@ export async function addTask(page: Page, setup: TaskSetup): Promise<CreatedTask
     data: {
       title: setup.title,
       steps: steps ?? [{ id: firstStep?.id, title: setup.title, estimateSeconds: 300 }],
+      ...(setup.groups === undefined ? {} : { groups: setup.groups }),
       due: setup.due ?? null,
       repeat: setup.repeat ?? null,
       ...(setup.status === undefined ? {} : { status: setup.status }),

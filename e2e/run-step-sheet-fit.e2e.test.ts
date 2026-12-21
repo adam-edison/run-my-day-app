@@ -83,11 +83,11 @@ test.describe('run step bar and sheet fit', () => {
 
     await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
     await stepBar.click();
-    await expect(rows).toHaveCount(40);
+    await expect(rows).toHaveCount(42);
     await expect.poll(() => readRunStepSheetLayout(page, longName)).toEqual(sheetLaidOut);
-    await rows.nth(39).scrollIntoViewIfNeeded();
-    await expect(rows.nth(39)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(39), sheet)).toBe(true);
+    await rows.nth(41).scrollIntoViewIfNeeded();
+    await expect(rows.nth(41)).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isEachInside(rows.nth(41), sheet)).toBe(true);
     await sheet.getByRole('button', { name: 'Close steps' }).click();
 
     for (let step = 3; step <= 30; step += 1) {
@@ -96,8 +96,8 @@ test.describe('run step bar and sheet fit', () => {
     }
     await stepBar.click();
 
-    await expect(rows.nth(29)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(29)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(29), sheet)).toBe(true);
+    await expect(rows.nth(31)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(31)).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isEachInside(rows.nth(31), sheet)).toBe(true);
   });
 });

@@ -20,7 +20,7 @@ const fittingDialog = {
 };
 
 test.describe('step loops', () => {
-  test('sets, refuses, cancels, undoes, saves, copies, and locks step loop counts, and fits on a phone and a desktop', async ({
+  test('sets, refuses, cancels, undoes, saves, copies, and checks off step loops, and fits on a phone and a desktop', async ({
     page,
   }) => {
     const account = {
@@ -163,8 +163,8 @@ test.describe('step loops', () => {
       })
       .click();
 
-    await expect(firstLoop).toBeDisabled();
-    await expect(secondLoop).toBeEnabled();
+    await expect(steps.nth(0).getByText('1 of 12')).toBeVisible();
+    await expect(firstLoop).toBeEnabled();
 
     await steps.nth(1).getByRole('textbox').fill('a'.repeat(200));
     await steps
