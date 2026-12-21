@@ -26,7 +26,7 @@ Run the static checks and the tests that the change touches until each one passe
 
 ## 3. Audit every flow
 
-Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `working-files/flow-audit-<number>.md`.
+Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `working-files/<number>/flow-audit.md`. Save its screenshots in the same folder.
 
 - List each control by mouse, by touch, and by keyboard alone.
 - List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text.
