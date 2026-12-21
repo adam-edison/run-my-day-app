@@ -18,7 +18,8 @@
   ],
   "scripts": {
     "prepare": "node .husky/install.mjs",
-    "check": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:component && npm run test:api && npm run test:boundary",
+    "check": "npm run check:except-boundary && npm run test:boundary",
+    "check:except-boundary": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:component && npm run test:api",
     "staged:check": "lint-staged",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -45,6 +46,7 @@
     "test:unit": "vitest run --project unit",
     "test:api": "vitest run --project api",
     "test:boundary": "vitest run --project boundary",
+    "test:boundary:changed": "files=$(git diff --name-only --diff-filter=d ${BASE_REF:-origin/main}...HEAD -- '*.boundary.test.ts') && echo \"$files\" | xargs -r npm run test:boundary --",
     "build:web": "npm run build:web --workspace @run-my-day/client",
     "test:component": "npm run test:component --workspace @run-my-day/client --",
     "test:e2e": "npm run build:web && playwright test",

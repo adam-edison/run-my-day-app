@@ -64,8 +64,8 @@ Documentation is generated from code where possible.
 Development and testing are both fast.
 
 - Applied by:
-  - Related Vitest and Jest tests run before each commit, and all of them run on each pull request (DR-0006, DR-0007, DR-0045).
-  - Slow device tests run nightly (DR-0030).
+  - Related Vitest and Jest tests run before each commit. All of them except the unchanged boundary tests run on each pull request (DR-0006, DR-0007, DR-0045).
+  - Slow device tests and every boundary test run nightly (DR-0030).
 - Checked by:
   - A unit test that runs longer than 1,000 ms fails (DR-0063).
   - A pull request job that runs longer than 10 minutes is cancelled (DR-0063).

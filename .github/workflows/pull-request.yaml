@@ -28,7 +28,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Run every check
-        run: npm run check
+      - name: Run every check except the boundary tests
+        run: npm run check:except-boundary
+      - name: Run the changed boundary tests
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: npm run test:boundary:changed
       - name: Check the workflow files
         run: npm run workflows:check

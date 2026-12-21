@@ -38,7 +38,7 @@
 
 ## Testing & Verification
 
-- [Vitest](https://vitest.dev/) - Unit tests for the core package and the server, and the server's boundary tests against the API and the database. The related unit tests run before each commit, and every test runs on each pull request.
+- [Vitest](https://vitest.dev/) - Unit tests for the core package and the server, and the server's boundary tests against the API and the database. The related unit tests run before each commit. Every unit and API test and the new or changed boundary tests run on each pull request. Every boundary test runs nightly.
 - [Jest](https://jestjs.io/) with [jest-expo](https://docs.expo.dev/develop/unit-testing/) - Component tests of React Native components, with the default jest-expo preset. The related tests run before each commit, and every test runs on each pull request.
 - [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/) - Rendering and querying components in component tests, by text and role.
 - [fast-check](https://fast-check.dev/) - Property-based unit testing with generated inputs, edge case discovery, reproducible failures, and automatic shrinking. Restricted to fast, isolated unit tests, excluding integration and end-to-end testing.
