@@ -11,6 +11,8 @@ describe('a done step cannot be changed', () => {
         id: dishesId,
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
         status: 'done' as const,
         timeSpentSeconds: 720,
       },
@@ -18,19 +20,35 @@ describe('a done step cannot be changed', () => {
         id: countersId,
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
 
     const renamedDishes = [
-      { id: dishesId, title: 'Wash dishes', estimateSeconds: 600 },
-      { id: countersId, title: 'Counters', estimateSeconds: 300 },
+      {
+        id: dishesId,
+        title: 'Wash dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+      },
+      { id: countersId, title: 'Counters', estimateSeconds: 300, loopCount: 1, waitForDone: false },
     ];
-    const deletedDishes = [{ id: countersId, title: 'Counters', estimateSeconds: 300 }];
+    const deletedDishes = [
+      { id: countersId, title: 'Counters', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+    ];
     const renamedCounters = [
-      { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-      { id: countersId, title: 'Wipe counters', estimateSeconds: 300 },
+      { id: dishesId, title: 'Dishes', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+      {
+        id: countersId,
+        title: 'Wipe counters',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
     ];
 
     expect(isDoneStepChanged(savedSteps, renamedDishes)).toBe(true);
@@ -45,13 +63,38 @@ describe('a done step cannot be changed', () => {
         id: dishesId,
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
         status: 'done' as const,
         timeSpentSeconds: 720,
       },
     ];
 
-    const longerDishes = [{ id: dishesId, title: 'Dishes', estimateSeconds: 900 }];
+    const longerDishes = [
+      { id: dishesId, title: 'Dishes', estimateSeconds: 900, loopCount: 1, waitForDone: false },
+    ];
 
     expect(isDoneStepChanged(savedSteps, longerDishes)).toBe(true);
+  });
+
+  it('refuses a new loop count for a done step', () => {
+    const plankId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
+    const savedSteps = [
+      {
+        id: plankId,
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+        waitForDone: false,
+        status: 'done' as const,
+        timeSpentSeconds: 60,
+      },
+    ];
+
+    const morePlanks = [
+      { id: plankId, title: 'Plank', estimateSeconds: 60, loopCount: 4, waitForDone: false },
+    ];
+
+    expect(isDoneStepChanged(savedSteps, morePlanks)).toBe(true);
   });
 });

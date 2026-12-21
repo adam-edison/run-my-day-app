@@ -17,6 +17,13 @@ x-database-roles: &database-roles
   DATABASE_APP_USER: ${DATABASE_APP_USER:?DATABASE_APP_USER is not set}
   DATABASE_AUTH_USER: ${DATABASE_AUTH_USER:?DATABASE_AUTH_USER is not set}
 
+x-image-storage-settings: &image-storage-settings
+  IMAGE_STORAGE_ENDPOINT: ${IMAGE_STORAGE_ENDPOINT:-http://image-storage:3900}
+  IMAGE_STORAGE_REGION: ${IMAGE_STORAGE_REGION:-garage}
+  IMAGE_STORAGE_BUCKET: ${IMAGE_STORAGE_BUCKET:-run-my-day-images}
+  IMAGE_STORAGE_ACCESS_KEY_ID: ${IMAGE_STORAGE_ACCESS_KEY_ID:?IMAGE_STORAGE_ACCESS_KEY_ID is not set}
+  IMAGE_STORAGE_SECRET_ACCESS_KEY: ${IMAGE_STORAGE_SECRET_ACCESS_KEY:?IMAGE_STORAGE_SECRET_ACCESS_KEY is not set}
+
 x-owner-settings: &owner-settings
   <<: *database-settings
   DATABASE_OWNER_USER: ${DATABASE_OWNER_USER:?DATABASE_OWNER_USER is not set}
@@ -53,10 +60,27 @@ services:
       interval: 2s
       retries: 30
 
+  image-storage:
+    image: dxflrs/garage:v2.6.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET is not set}
+      GARAGE_DEFAULT_ACCESS_KEY: ${IMAGE_STORAGE_ACCESS_KEY_ID:?IMAGE_STORAGE_ACCESS_KEY_ID is not set}
+      GARAGE_DEFAULT_SECRET_KEY: ${IMAGE_STORAGE_SECRET_ACCESS_KEY:?IMAGE_STORAGE_SECRET_ACCESS_KEY is not set}
+      GARAGE_DEFAULT_BUCKET: ${IMAGE_STORAGE_BUCKET:-run-my-day-images}
+    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    volumes:
+      - images:/var/lib/garage
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', '/garage', 'status']
+      interval: 2s
+      retries: 30
+
   database-maintenance:
     <<: *server-image
     environment:
-      <<: [*owner-settings, *database-roles, *log-settings]
+      <<: [*owner-settings, *database-roles, *log-settings, *image-storage-settings]
       RUN_MY_DAY_SERVICE: database-maintenance
       BACKUP_PUBLIC_KEY: ${BACKUP_PUBLIC_KEY:?BACKUP_PUBLIC_KEY is not set}
       SENTRY_DSN: ${SENTRY_DSN:-}
@@ -74,6 +98,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      image-storage:
+        condition: service_healthy
     healthcheck:
       test: ['CMD', 'test', '-f', '/run/run-my-day/ready']
       start_period: ${RUN_MY_DAY_MAINTENANCE_START_PERIOD:-10m}
@@ -83,7 +109,7 @@ services:
   server:
     <<: *server-image
     environment:
-      <<: [*database-settings, *database-roles, *log-settings]
+      <<: [*database-settings, *database-roles, *log-settings, *image-storage-settings]
       RUN_MY_DAY_SERVICE: server
       SENTRY_DSN: ${SENTRY_DSN:-}
       DATABASE_APP_PASSWORD: ${DATABASE_APP_PASSWORD:?DATABASE_APP_PASSWORD is not set}
@@ -91,6 +117,10 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is not set}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is not set}
       AUTHENTICATION_SIGN_UPS_PER_HOUR: ${AUTHENTICATION_SIGN_UPS_PER_HOUR:?AUTHENTICATION_SIGN_UPS_PER_HOUR is not set}
+      CALENDAR_CHECK_MINUTES: ${CALENDAR_CHECK_MINUTES:-5}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      CALENDAR_TOKEN_ENCRYPTION_KEY: ${CALENDAR_TOKEN_ENCRYPTION_KEY:-}
       PORT: '3000'
       WEB_DIRECTORY: ../client/dist
     ports:
@@ -107,7 +137,7 @@ services:
   restore:
     <<: *server-image
     environment:
-      <<: [*owner-settings, *log-settings]
+      <<: [*owner-settings, *log-settings, *image-storage-settings]
       RUN_MY_DAY_SERVICE: restore
     volumes:
       - type: bind
@@ -123,6 +153,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      image-storage:
+        condition: service_healthy
 
 volumes:
   data:
+  images:

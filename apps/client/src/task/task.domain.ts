@@ -1,17 +1,15 @@
-import type { ChosenTaskStatus, TaskStatus } from '@run-my-day/core/task';
-import type {
-  StepDraft,
-  StepMode,
-  StepPastePosition,
-  TaskEditorState,
-} from '@run-my-day/core/task-editor';
+import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { ReactNode } from 'react';
+import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
+import type { PropsWithChildren, ReactNode } from 'react';
 
-import type { AddFormProps } from '../form/form.domain';
+import { rowMinHeight, spacing } from '../theme/theme.domain';
+import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
+import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
+import type { StepListProps } from './step.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -19,14 +17,26 @@ export interface TaskApiClientInput {
 
 export type TaskSummary = Pick<
   TaskListItem,
-  'id' | 'title' | 'status' | 'priority' | 'steps' | 'dueStatus' | 'dueText' | 'repeatText'
+  | 'id'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'steps'
+  | 'dueStatus'
+  | 'dueText'
+  | 'repeatText'
+  | 'lastDoneText'
 >;
 
-export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'tasks';
+export interface KeptNewTaskDraft {
+  draft: NewTaskDraft;
+  chosenFields: NewTaskValueField[];
+}
+
+export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
 export interface TaskListProps {
   view: TaskListView;
-  tasks: TaskSummary[];
   onRetry: () => void;
 }
 
@@ -39,8 +49,20 @@ export interface TaskLoadFailureProps {
   onRetry: () => void;
 }
 
-export interface TaskItemsProps {
-  tasks: TaskSummary[];
+export type TasksHeaderProps = PropsWithChildren<{
+  isPhone: boolean;
+  viewListProps: TaskViewListProps;
+}>;
+
+export interface TaskListFooterProps {
+  view: TaskListView;
+  indent: number;
+  onRetry: () => void;
+}
+
+export interface TaskItemProps {
+  task: TaskSummary;
+  indent: number;
 }
 
 export interface TaskRowProps {
@@ -59,6 +81,7 @@ export interface DueLineProps {
   dueText: string;
   isOverdue: boolean;
   repeatText: string | null;
+  lastDoneText: string | null;
 }
 
 export interface RepeatLabelProps {
@@ -70,6 +93,7 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit'>,
     PriorityMenuProps,
+    Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
   isReadOnly: boolean;
@@ -78,100 +102,6 @@ export interface TaskEditorFormProps
   saveStatusText: string;
   errorMessage: string | null;
   onChangeTitle: (title: string) => void;
-}
-
-interface StepActions {
-  copiedStepCount: number;
-  addStep: () => void;
-  renameStep: (key: string, title: string) => void;
-  changeStepEstimate: (key: string, estimateSeconds: number) => void;
-  moveStep: (key: string, toIndex: number) => void;
-  startDrag: () => void;
-  endDrag: (key: string, toIndex: number) => void;
-  startSelecting: () => void;
-  stopSelecting: () => void;
-  toggleStep: (key: string) => void;
-  selectAll: () => void;
-  selectNone: () => void;
-  copySteps: () => void;
-  pasteSteps: (position: StepPastePosition) => void;
-  deleteSelectedSteps: () => void;
-  markStepDone: (key: string, timeSpentSeconds: number | null) => void;
-}
-
-export interface CopiedStepsInterface {
-  getSteps(): StepDraft[];
-  subscribe(listener: () => void): () => void;
-  copy(steps: StepDraft[]): void;
-}
-
-export interface UndoControls {
-  canUndo: boolean;
-  canRedo: boolean;
-  onUndo: () => void;
-  onRedo: () => void;
-}
-
-export interface StepSelectionBarProps {
-  undoControls: UndoControls;
-  selectedSteps: StepDraft[];
-  stepCount: number;
-  copiedStepCount: number;
-  canEdit: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
-  onCopy: () => void;
-  onDelete: () => void;
-  onPaste: (position: StepPastePosition) => void;
-  onDone: () => void;
-}
-
-export interface PasteMenuProps {
-  isOpen: boolean;
-  firstStep: StepDraft | undefined;
-  lastStep: StepDraft | undefined;
-  onPaste: (position: StepPastePosition) => void;
-  onClose: () => void;
-}
-
-export interface TaskEditorHeaderActionsProps {
-  phase: TaskEditorState['phase'];
-  onLeave: () => void;
-  onClose: () => void;
-  onDelete: () => void;
-}
-
-export interface TaskEditorBarProps {
-  undoControls: UndoControls;
-  canEdit: boolean;
-  onAddStep: () => void;
-  onSelect: () => void;
-}
-
-export interface StepListProps {
-  steps: StepDraft[];
-  stepsError: string | null;
-  canEdit: boolean;
-  stepMode: StepMode | null;
-  canMarkStepDone: boolean;
-  selectedKeys: string[];
-  stepActions: StepActions;
-  undoControls: UndoControls;
-  toast: ReactNode;
-}
-
-export interface StepRowProps {
-  onRenameStep: (key: string, title: string) => void;
-  onMoveStep: (key: string, toIndex: number) => void;
-  onOpenEstimate: (key: string) => void;
-  onOpenTimeSpent: (key: string) => void;
-  onToggleSelected: ((key: string) => void) | null;
-  isSelected: boolean;
-  step: StepDraft;
-  index: number;
-  stepCount: number;
-  canEdit: boolean;
-  canMarkDone: boolean;
 }
 
 export interface TaskStatusIconProps {
@@ -201,25 +131,15 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface DeleteTaskConfirmationProps {
-  isOpen: boolean;
-  isDeleting: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
-
-export interface AddTaskFormProps {
-  title: string;
-  titleError: string | null;
-  saveError: string | null;
-  canAddTask: boolean;
-  isSaving: boolean;
-  unconfirmedSave: AddFormProps['unconfirmedSave'];
-  autoFocus?: boolean;
-  onChangeTitle: (title: string) => void;
-  onSubmitTask: () => void;
-}
-
 export interface TaskCaptureDialogProps {
   onClose: () => void;
+  onCaptured: () => void;
+}
+
+export const TASK_VIEW_PANEL_WIDTH = 260;
+
+export const TASK_ITEM_HEIGHT = rowMinHeight + spacing.sm;
+
+export function toTaskListIndent(isPhone: boolean): number {
+  return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;
 }

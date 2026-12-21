@@ -1,7 +1,7 @@
 import { type TaskPriority, taskStatusLabels } from '@run-my-day/core/task';
-import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
@@ -35,27 +35,32 @@ export function TaskRow({ task, caption, leading, isLinkDisabled = false }: Task
         </ThemedText>
         <View style={styles.secondLine}>
           {task.dueText !== null && (
-            <DueLine dueText={task.dueText} isOverdue={isOverdue} repeatText={task.repeatText} />
+            <DueLine
+              dueText={task.dueText}
+              isOverdue={isOverdue}
+              repeatText={task.repeatText}
+              lastDoneText={task.lastDoneText}
+            />
           )}
           <PriorityMark priority={task.priority} />
         </View>
       </View>
-      <ThemedText variant="muted" style={styles.caption}>
+      <ThemedText variant="muted" numberOfLines={1} style={styles.caption}>
         {caption}
       </ThemedText>
     </>
   );
   const label = toRowLabel(task.title, task.priority);
-  const link = isLinkDisabled ? (
-    <View aria-label={label} style={contentStyle}>
+  const link = (
+    <RowLink
+      pathname="/tasks/[id]"
+      id={task.id}
+      label={label}
+      isDisabled={isLinkDisabled}
+      style={contentStyle}
+    >
       {content}
-    </View>
-  ) : (
-    <Link href={{ pathname: '/tasks/[id]', params: { id: task.id } }} asChild>
-      <Pressable aria-label={label} style={contentStyle}>
-        {content}
-      </Pressable>
-    </Link>
+    </RowLink>
   );
 
   if (!hasLeading) {
@@ -76,7 +81,7 @@ function toRowLabel(title: string, priority: TaskPriority): string {
 
 const useStyles = themedStyles(colors => ({
   frame: {
-    minHeight: rowMinHeight,
+    height: rowMinHeight,
     borderWidth: rowBorderWidth,
     borderColor: colors.border,
     borderRadius: radius.row,

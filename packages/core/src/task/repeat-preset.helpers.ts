@@ -58,8 +58,9 @@ export function toPresetRepeat({ preset, dueDate, repeat }: PresetRepeatInput): 
   }
 
   const ends = repeat === null || repeat.type === 'specificDates' ? neverEnds : repeat.ends;
+  const ifMissed = repeat?.type === 'dueDates' ? repeat.ifMissed : 'oweAll';
   const rule = toPresetRule(preset, dueDate);
-  return { repeat: { type: 'dueDates', rule, ends } };
+  return { repeat: { type: 'dueDates', rule, ifMissed, ends } };
 }
 
 export function toPresetChoices(dueDate: string): RepeatPresetChoice[] {

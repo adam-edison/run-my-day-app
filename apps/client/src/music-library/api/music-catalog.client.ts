@@ -6,21 +6,21 @@ import type {
 import type { MusicCatalogInterface } from '@run-my-day/core/music-library-screen';
 import { asc, count, eq, max } from 'drizzle-orm';
 
-import type { DeviceDatabaseInterface } from '../../device-database/device-database.domain';
+import type { DeviceDataInterface } from '../../device-data/device-data.domain';
 import type { MusicCatalogClientInput } from '../music-library.domain';
 import { catalogTracks, musicFolders } from '../music-library.schema';
 
 const ROWS_PER_INSERT = 50;
 
 export class MusicCatalogClient implements MusicCatalogInterface {
-  private readonly deviceDatabase: DeviceDatabaseInterface;
+  private readonly deviceData: DeviceDataInterface;
 
-  constructor({ deviceDatabase }: MusicCatalogClientInput) {
-    this.deviceDatabase = deviceDatabase;
+  constructor({ deviceData }: MusicCatalogClientInput) {
+    this.deviceData = deviceData;
   }
 
   async readSummary(): Promise<MusicLibrarySummary> {
-    const database = await this.deviceDatabase.open();
+    const { database } = await this.deviceData.whenOpen();
     const byAddedOrder = asc(musicFolders.addedOrder);
     const folders = database
       .select({ id: musicFolders.id, name: musicFolders.name })
@@ -33,7 +33,7 @@ export class MusicCatalogClient implements MusicCatalogInterface {
   }
 
   async addFolder(folder: MusicFolder): Promise<void> {
-    const database = await this.deviceDatabase.open();
+    const { database } = await this.deviceData.whenOpen();
     database.transaction(transaction => {
       const [last] = transaction
         .select({ addedOrder: max(musicFolders.addedOrder) })
@@ -48,13 +48,17 @@ export class MusicCatalogClient implements MusicCatalogInterface {
   }
 
   async removeFolder(folderId: string): Promise<void> {
-    const database = await this.deviceDatabase.open();
+    const { database } = await this.deviceData.whenOpen();
     const isFolder = eq(musicFolders.id, folderId);
-    database.delete(musicFolders).where(isFolder).run();
+    const isInFolder = eq(catalogTracks.folderId, folderId);
+    database.transaction(transaction => {
+      transaction.delete(catalogTracks).where(isInFolder).run();
+      transaction.delete(musicFolders).where(isFolder).run();
+    });
   }
 
   async replaceFolderTracks(folderId: string, tracks: CatalogTrack[]): Promise<void> {
-    const database = await this.deviceDatabase.open();
+    const { database } = await this.deviceData.whenOpen();
     database.transaction(transaction => {
       const isInFolder = eq(catalogTracks.folderId, folderId);
       transaction.delete(catalogTracks).where(isInFolder).run();

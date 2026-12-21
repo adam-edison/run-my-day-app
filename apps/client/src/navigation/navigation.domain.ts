@@ -3,7 +3,9 @@ import ChartLine from 'lucide-react-native/icons/chart-line';
 import History from 'lucide-react-native/icons/history';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { Href } from 'expo-router';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { ScreenHeaderActions } from '../layout/layout.domain';
@@ -46,16 +48,45 @@ export const navigationAreas: NavigationArea[] = [
 
 export type AppNavigationProps = PropsWithChildren<{ isShown: boolean; isExpired?: boolean }>;
 
-export type ScreenLayoutProps = PropsWithChildren<{ title: string; isWide?: boolean }>;
+export type ScreenLayoutProps = PropsWithChildren<{
+  title: string;
+  isWide?: boolean;
+  breadcrumbs?: ReactNode;
+  hasList?: boolean;
+}>;
+
+export interface ScreenListPage {
+  header: ReactNode;
+  scrollProps: ScrollViewProps;
+  contentStyle: StyleProp<ViewStyle>;
+  columnStyle: StyleProp<ViewStyle>;
+}
+
+export interface PageListProps<Item> {
+  label: string;
+  itemHeight: number;
+  data: Item[];
+  header: ReactNode;
+  footer: ReactNode;
+  keyExtractor: (item: Item) => string;
+  renderItem: (item: Item, index: number) => ReactNode;
+}
 
 export interface ScreenHeaderProps {
   title: string;
+  breadcrumbs: ReactNode;
   count: number | null;
   actions: ScreenHeaderActions | null;
 }
 
+export type ActionRowProps = PropsWithChildren<Pick<ScreenHeaderProps, 'actions'>>;
+
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;
+}
+
+export interface BottomBarProps extends AreaLinksProps {
+  onHeightChange: (height: number) => void;
 }
 
 export interface AreaLinkProps {
@@ -79,4 +110,33 @@ export interface BlockedLeaveInput {
   isDone: boolean;
   onDone: () => void;
   send: (event: LeaveEvent) => void;
+}
+
+export interface RowLinkProps extends PropsWithChildren {
+  pathname: '/routines/[id]' | '/tasks/[id]';
+  id: string;
+  label: string;
+  isDisabled: boolean;
+  style: StyleProp<ViewStyle>;
+}
+
+export interface CrumbRoot {
+  name: string;
+  path: '/routines' | '/tasks';
+}
+
+export interface Crumb {
+  key: string;
+  name: string;
+  href: Href;
+}
+
+export interface BreadcrumbsProps {
+  root: CrumbRoot;
+  trail: string[];
+}
+
+export interface CrumbLinkProps {
+  crumb: Crumb;
+  isRoot: boolean;
 }

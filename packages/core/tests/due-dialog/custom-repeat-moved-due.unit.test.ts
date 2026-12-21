@@ -8,11 +8,11 @@ describe('a custom repeat after the due date moves', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'position' });
@@ -21,9 +21,10 @@ describe('a custom repeat after the due date moves', () => {
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-29', time: '' },
+      { date: '2027-01-29', time: '', isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'monthly',
           interval: 1,
@@ -39,11 +40,11 @@ describe('a custom repeat after the due date moves', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-25', time: '' },
+      due: { date: '2027-01-25', time: '', isOptional: false },
       repeat: null,
       today: '2026-12-15',
     });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'lastPosition' });
@@ -52,9 +53,10 @@ describe('a custom repeat after the due date moves', () => {
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
-      { date: '2027-01-11', time: '' },
+      { date: '2027-01-11', time: '', isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: {
           frequency: 'monthly',
           interval: 1,
@@ -71,12 +73,12 @@ describe('a custom repeat after the due date moves', () => {
 
     actor.send({
       type: 'opened',
-      due: { date: '2027-01-14', time: '' },
+      due: { date: '2027-01-14', time: '', isOptional: false },
       repeat,
       today: '2026-12-15',
     });
     actor.send({ type: 'draftChanged', draft: '2027-01-25' });
-    actor.send({ type: 'customChosen', today: '2026-12-15' });
+    actor.send({ type: 'customChosen' });
 
     expect(actor.getSnapshot().children.customRepeat?.getSnapshot().context.draft).toMatchObject({
       type: 'specificDates',

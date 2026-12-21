@@ -1,17 +1,17 @@
 import { ORPCError } from '@orpc/client';
 import type {
-  CreateTaskRequest,
+  CreateTaskInput,
   CreateTaskResult,
   MarkStepDoneRequest,
   RestoreProgressRequest,
   Task,
+  TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import {
   type CompleteTaskResult,
-  type DeleteTaskResult,
   type LoadTaskResult,
   type MarkStepDoneResult,
   type RestoreProgressResult,
@@ -20,6 +20,7 @@ import {
   type TaskEditorRefusal,
   type TaskEditorRejection,
   toStepRefusals,
+  toTooLongRoutineNames,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
@@ -46,6 +47,12 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   ...TASK_REJECTION_BY_CODE,
   CONFLICT: 'doneStepLocked',
   PRECONDITION_FAILED: 'endCountBelowCompletions',
+  TASK_TOO_LONG: 'taskTooLong',
+};
+
+const MARK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  ...TASK_REJECTION_BY_CODE,
+  CONFLICT: 'alreadyDone',
 };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
@@ -59,7 +66,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     return this.serverConnection.rpc.tasks.list({}, { signal });
   }
 
-  async createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult> {
+  async createTask(request: CreateTaskInput, signal: AbortSignal): Promise<CreateTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.create(request, { signal });
       return { type: 'created', task };
@@ -82,6 +89,10 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const savedTask = await this.serverConnection.rpc.tasks.update(request, { signal });
       return { type: 'saved', savedTask };
     } catch (error) {
+      if (error instanceof ORPCError && error.code === 'ROUTINE_TOO_LONG') {
+        return { type: 'routinesTooLong', routineNames: toTooLongRoutineNames(error.data) };
+      }
+
       return this.toEditorRejection(error, SAVE_REJECTION_BY_CODE);
     }
   }
@@ -94,7 +105,7 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       const task = await this.serverConnection.rpc.tasks.markStepDone(request, { signal });
       return { type: 'markedDone', task };
     } catch (error) {
-      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
+      return this.toEditorRejection(error, MARK_REJECTION_BY_CODE);
     }
   }
 
@@ -110,19 +121,10 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };
-    } catch (error) {
-      return toRejection(error, TASK_REJECTION_BY_CODE);
-    }
-  }
-
-  async deleteTask(request: TaskIdRequest, signal: AbortSignal): Promise<DeleteTaskResult> {
-    try {
-      await this.serverConnection.rpc.tasks.delete(request, { signal });
-      return { type: 'deleted' };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
     }

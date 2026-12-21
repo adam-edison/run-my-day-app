@@ -5,7 +5,7 @@ import type { ViewElement } from '../../layout/layout.domain';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius } from '../../theme/theme.domain';
-import type { RowSelectToggleProps } from '../form.domain';
+import type { RowSelectToggleProps } from '../row-controls.domain';
 import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
 
 export function RowSelectToggle({ name, isSelected, height, onToggle }: RowSelectToggleProps) {

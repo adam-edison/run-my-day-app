@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { ButtonProps } from '../form.domain';
+import type { ButtonProps } from '../button.domain';
 
 export function Button({
   title,

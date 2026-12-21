@@ -15,9 +15,11 @@ describe('retry delays in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -25,6 +27,8 @@ describe('retry delays in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -33,7 +37,14 @@ describe('retry delays in the task editor machine', () => {
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));
     const { actor } = await startReadyEditor({ task, saveTask });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({ type: 'selectStarted' });
@@ -43,8 +54,9 @@ describe('retry delays in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
-        due: { date: '2026-12-18', time: '' },
+        due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,
       },
     });

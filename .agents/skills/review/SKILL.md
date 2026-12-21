@@ -1,11 +1,11 @@
 ---
 name: review
-description: Review a branch once with a fresh subagent that did not write the change. Use after the checks in step 6 of the next-ticket skill pass, and before the branch is pushed.
+description: Review a branch once with a fresh subagent that did not write the change. Use in the open-pull-request skill, after the verify-ticket skill passes and before the pull request is opened.
 ---
 
 # Review
 
-1. Start one fresh subagent. Give the subagent the branch name, the ticket number, and the command `git diff main...HEAD`. Do not give the subagent your own view of the change.
+1. Start one fresh subagent. Give the subagent the branch name, the ticket number, and the command `git diff origin/main...HEAD`. Do not give the subagent your own view of the change.
 2. The subagent reads the whole diff once and answers these six questions:
    1. Is the change correct for the real system, including the database and each library that the change uses?
    2. Does every function need to exist?

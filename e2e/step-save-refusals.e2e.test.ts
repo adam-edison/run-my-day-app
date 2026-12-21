@@ -5,7 +5,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step save refusals', () => {
-  test('shows each refused step save with its own message, then saves a step ID of another task as a new step', async ({
+  test('shows each refused step save with its own message, saves a step ID of another task as a new step, and keeps a refused step done after a reload', async ({
     page,
   }) => {
     const account = {
@@ -30,6 +30,7 @@ test.describe('step save refusals', () => {
       ...body,
       json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
     }));
+    await title.focus();
     await title.press('End');
     await title.pressSequentially(' now');
 
@@ -52,6 +53,11 @@ test.describe('step save refusals', () => {
 
     await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(1280);
 
+    await title.pressSequentially('!');
+
+    await expect(saved).toBeVisible();
+    await expect(alert).toBeHidden();
+
     await changeNextRequest(page, '**/rpc/tasks/update', body => ({
       ...body,
       json: {
@@ -59,27 +65,17 @@ test.describe('step save refusals', () => {
         steps: body.json.steps.map(step => ({ ...step, estimateSeconds: 2_147_483_648 })),
       },
     }));
-    await title.pressSequentially('!');
+    await title.pressSequentially('?');
 
     await expect(alert).toHaveText(
       'A step can be at most 24 hours. Shorten the step to save again.'
     );
-    await expect(title).toHaveValue('Clean kitchen now!');
+    await expect(title).toHaveValue('Clean kitchen now!?');
 
-    await title.pressSequentially('?');
+    await title.pressSequentially(' ');
 
     await expect(saved).toBeVisible();
     await expect(alert).toBeHidden();
-
-    await changeNextRequest(page, '**/rpc/tasks/markStepDone', body => ({
-      ...body,
-      json: { ...body.json, timeSpentSeconds: 2_147_483_648 },
-    }));
-    await page.getByRole('checkbox', { name: 'Mark Clean kitchen done' }).click();
-    await page.getByRole('button', { name: 'Mark done' }).click();
-
-    await expect(alert).toHaveText('The server rejected this time spent. Enter a shorter time.');
-    await expect(page.getByRole('checkbox', { name: 'Mark Clean kitchen done' })).not.toBeChecked();
 
     const laundry = await page.request.post('/api/tasks', {
       headers: csrf,
@@ -107,5 +103,20 @@ test.describe('step save refusals', () => {
     const savedLaundry = await page.request.get('/api/tasks/' + laundryTask.id, { headers: csrf });
 
     expect(await savedLaundry.json()).toEqual(laundryTask);
+
+    await changeNextRequest(page, '**/rpc/tasks/markStepDone', body => ({
+      ...body,
+      json: { ...body.json, timeSpentSeconds: 2_147_483_648 },
+    }));
+    await page.getByRole('checkbox', { name: 'Mark Clean kitchen done' }).click();
+    await page.getByRole('button', { name: 'Mark done' }).click();
+
+    await expect(alert).toHaveText('The server rejected this time spent. Enter a shorter time.');
+    await expect(page.getByRole('checkbox', { name: 'Clean kitchen done' })).toBeChecked();
+
+    await page.reload();
+
+    await expect(alert).toHaveText('The server rejected this time spent. Enter a shorter time.');
+    await expect(page.getByRole('checkbox', { name: 'Clean kitchen done' })).toBeChecked();
   });
 });

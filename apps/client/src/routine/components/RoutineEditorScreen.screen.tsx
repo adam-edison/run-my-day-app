@@ -1,27 +1,42 @@
+import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { SAVE_STATUS_TEXTS, UNSAVED_REASONS } from '../../form/autosave.messages';
 import { Button } from '../../form/components/Button.component';
-import { LeaveConfirmation } from '../../form/components/LeaveConfirmation.component';
+import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
+import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
+import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
+import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
+import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
-import { toRoutineEditorError, toTaskAddError } from '../routine.messages';
+import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
-import { RoutineEditorHeaderActions } from './RoutineEditorHeaderActions.component';
 
 export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const editor = useRoutineEditor(id, onDone);
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
+  const saveStatusText = useSaveStatusText(saveStatus);
+  useScreenTitle(state.name);
+  useScreenSaveStatus(saveStatus);
   const header = (
-    <RoutineEditorHeaderActions phase={phase} onLeave={editor.requestLeave} onClose={onDone} />
+    <EditorHeaderActions
+      phase={phase}
+      backLabel="Back to routines"
+      archiveLabel={state.isArchived ? 'Restore routine' : 'Archive routine'}
+      isArchived={state.isArchived}
+      canArchive
+      onLeave={editor.requestLeave}
+      onClose={onDone}
+      onArchive={state.isArchived ? editor.restore : editor.requestArchive}
+    />
   );
 
   if (phase === 'loading') {
@@ -38,7 +53,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <View style={styles.form}>
         {header}
         <FormErrorMessage
-          message={toRoutineEditorError(rejection) ?? 'Your routine could not be loaded.'}
+          message={toRoutineEditorError(rejection, null) ?? 'Your routine could not be loaded.'}
         />
         {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
       </View>
@@ -49,15 +64,15 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     return null;
   }
 
-  const isLeaveOpen = phase === 'confirmingLeave';
-  const canEdit = !isLeaveOpen;
+  const canEdit = phase === 'ready' && !state.isArchived;
+  const errors = toShownErrors(state, editor.isPickerOpen);
 
   return (
     <Card role="form" aria-label="Edit routine">
       {header}
       <View style={styles.form}>
         <ThemedText variant="muted" aria-live="polite">
-          {SAVE_STATUS_TEXTS[saveStatus]}
+          {saveStatusText}
         </ThemedText>
         <FormField
           label="Name"
@@ -67,35 +82,64 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           editable={canEdit}
         />
         <EntryList
+          undoControls={editor.undoControls}
           entries={editor.entryItems}
-          entriesError={state.entriesError}
+          entriesError={errors.entries}
           canEdit={canEdit}
           entryMode={state.entryMode}
           selectedKeys={state.selectedKeys}
           entryActions={editor.entryActions}
         />
-        <AddEntryForm
-          title={editor.taskTitle}
-          titleError={state.taskTitleError}
-          saveError={toTaskAddError(state.taskAddProblem)}
-          matchingTasks={editor.matchingTasks}
-          canAdd={canEdit}
-          isAdding={state.isAddingTask}
-          onChangeTitle={editor.changeTaskTitle}
-          onChooseTask={editor.chooseTask}
-          onSubmitTitle={editor.submitTaskTitle}
-          onFocusField={editor.entryActions.stopSelecting}
-        />
-        <FormErrorMessage message={toRoutineEditorError(rejection)} />
+        {!state.isArchived && (
+          <AddEntryForm
+            routineName={state.name}
+            title={editor.taskTitle}
+            titleError={state.taskTitleError}
+            saveError={toTaskAddError(state.taskAddProblem)}
+            editorError={errors.picker}
+            matches={editor.matches}
+            canAdd={canEdit}
+            isAdding={state.isAddingTask}
+            onChangeTitle={editor.changeTaskTitle}
+            onChooseEntry={editor.chooseEntry}
+            onSubmitTitle={editor.submitTaskTitle}
+            isPickerOpen={editor.isPickerOpen}
+            onOpenPicker={editor.openPicker}
+            onClosePicker={editor.closePicker}
+          />
+        )}
+        <FormErrorMessage message={errors.screen} />
+        <FormErrorMessage message={errors.createdTask} />
       </View>
-      <LeaveConfirmation
-        isOpen={isLeaveOpen}
-        reason={UNSAVED_REASONS[saveStatus]}
+      <EditorConfirmations
+        archiveTitle="Archive this routine?"
+        phase={phase}
+        onConfirmArchive={editor.confirmArchive}
+        onCancelArchive={editor.cancelArchive}
         onLeave={editor.leaveWithoutChange}
-        onCancel={editor.cancelLeave}
+        onCancelLeave={editor.cancelLeave}
       />
     </Card>
   );
+}
+
+function toShownErrors(state: RoutineEditorState, isPickerOpen: boolean) {
+  const screenError = toRoutineEditorError(state.rejection, state.unconfirmedChange);
+  if (isPickerOpen) {
+    return {
+      entries: null,
+      screen: null,
+      createdTask: null,
+      picker: state.entriesError ?? screenError,
+    };
+  }
+
+  return {
+    entries: state.entriesError,
+    screen: screenError,
+    createdTask: toCreatedTaskError(state.createdTaskProblem),
+    picker: null,
+  };
 }
 
 const styles = StyleSheet.create({

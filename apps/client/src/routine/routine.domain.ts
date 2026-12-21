@@ -1,7 +1,8 @@
 import type { Routine } from '@run-my-day/core/routine';
-import type { EntryDraft, EntryMode, RoutineEditorState } from '@run-my-day/core/routine-editor';
-import type { Task } from '@run-my-day/core/task';
+import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
+import type { ReactNode } from 'react';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { TaskSummary } from '../task/task.domain';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -9,6 +10,8 @@ import type { ServerConnectionInterface } from '../server-connection/server-conn
 export interface RoutineApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
+
+export const pickShownMilliseconds = 400;
 
 export type RoutineListView = 'loading' | 'loadFailed' | 'empty' | 'routines';
 
@@ -22,17 +25,9 @@ export interface RoutineItemsProps {
   routines: Routine[];
 }
 
-type RoutineEditorPhase = RoutineEditorState['phase'];
-
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
-}
-
-export interface RoutineEditorHeaderActionsProps {
-  phase: RoutineEditorPhase;
-  onLeave: () => void;
-  onClose: () => void;
 }
 
 export interface EntryActions {
@@ -45,12 +40,10 @@ export interface EntryActions {
   removeSelected: () => void;
 }
 
-export interface EntryItem {
-  entry: EntryDraft;
-  task: TaskSummary;
-}
+export type EntryItem = { entry: EntryDraft } & ({ task: TaskSummary } | { routine: Routine });
 
 export interface EntryListProps {
+  undoControls: UndoControls;
   entries: EntryItem[];
   entriesError: string | null;
   canEdit: boolean;
@@ -69,11 +62,13 @@ export interface EntryRowProps {
 }
 
 export interface RoutineEditorBarProps {
+  undoControls: UndoControls;
   canEdit: boolean;
   onSelect: () => void;
 }
 
 export interface EntrySelectionBarProps {
+  undoControls: UndoControls;
   selectedCount: number;
   entryCount: number;
   canEdit: boolean;
@@ -83,21 +78,61 @@ export interface EntrySelectionBarProps {
   onDone: () => void;
 }
 
+export interface IncludedRoutineRowProps {
+  routine: Routine;
+  leading: ReactNode;
+  isLinkDisabled: boolean;
+}
+
+export type AddOption = { create: string } | EntryContent;
+
 export interface MatchHighlightInput {
-  matchingTasks: Task[];
-  onChooseTask: (task: Task) => void;
+  title: string;
+  matches: EntryContent[];
+  onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
 }
 
-export interface AddEntryFormProps {
+export interface ShownPickInput {
+  error: string | null;
+  onPick: (option: AddOption) => void;
+  onClose: () => void;
+}
+
+export interface AddEntryPickerProps {
+  routineName: string;
   title: string;
   titleError: string | null;
   saveError: string | null;
-  matchingTasks: Task[];
+  editorError: string | null;
+  matches: EntryContent[];
   canAdd: boolean;
   isAdding: boolean;
   onChangeTitle: (title: string) => void;
-  onChooseTask: (task: Task) => void;
+  onChooseEntry: (content: EntryContent) => void;
   onSubmitTitle: () => void;
-  onFocusField: () => void;
+  onClose: () => void;
+}
+
+export interface AddEntryFormProps extends Omit<AddEntryPickerProps, 'onClose'> {
+  isPickerOpen: boolean;
+  onOpenPicker: () => void;
+  onClosePicker: () => void;
+}
+
+export interface AddOptionGroupProps {
+  label: string | null;
+  options: AddOption[];
+  highlightedId: string | undefined;
+  isHoverShown: boolean;
+  isDisabled: boolean;
+  onChoose: (option: AddOption) => void;
+}
+
+export interface AddOptionRowProps {
+  option: AddOption;
+  isHighlighted: boolean;
+  isHoverShown: boolean;
+  isDisabled: boolean;
+  onPress: () => void;
 }

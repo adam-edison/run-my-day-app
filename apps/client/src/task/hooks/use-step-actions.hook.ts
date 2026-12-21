@@ -2,7 +2,10 @@ import { moveKeyedDraft } from '@run-my-day/core/editor';
 import {
   addStepDraft,
   changeStepEstimateDraft,
+  changeStepLoopCountDraft,
+  changeStepWaitForDoneDraft,
   deleteStepDrafts,
+  insertStepDraft,
   pasteStepDrafts,
   renameStepDraft,
   type SaveTiming,
@@ -28,6 +31,13 @@ export function useStepActions(actor: TaskEditorActor) {
       const added = addStepDraft(steps, key);
       changeSteps(actor, added, 'tapped');
     },
+    insertStep(index: number): void {
+      const steps = readSteps(actor);
+      const key = ids.createId();
+      const inserted = insertStepDraft(steps, key, index);
+      const draft = { ...actor.getSnapshot().context.draft, steps: inserted };
+      actor.send({ type: 'stepInserted', draft });
+    },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);
       const renamed = renameStepDraft(steps, key, value);
@@ -36,6 +46,16 @@ export function useStepActions(actor: TaskEditorActor) {
     changeStepEstimate(key: string, estimateSeconds: number): void {
       const steps = readSteps(actor);
       const changed = changeStepEstimateDraft(steps, key, estimateSeconds);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepLoopCount(key: string, loopCount: number): void {
+      const steps = readSteps(actor);
+      const changed = changeStepLoopCountDraft(steps, key, loopCount);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepWaitForDone(key: string, waitForDone: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
       changeSteps(actor, changed, 'tapped');
     },
     moveStep(key: string, toIndex: number): void {
@@ -57,6 +77,12 @@ export function useStepActions(actor: TaskEditorActor) {
     },
     stopSelecting(): void {
       actor.send({ type: 'selectEnded' });
+    },
+    startInserting(): void {
+      actor.send({ type: 'insertStarted' });
+    },
+    stopInserting(): void {
+      actor.send({ type: 'insertEnded' });
     },
     toggleStep(key: string): void {
       actor.send({ type: 'stepToggled', key });

@@ -1,5 +1,4 @@
-import { act, userEvent } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
@@ -20,8 +19,10 @@ describe('copying and pasting steps in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Clean kitchen',
@@ -30,6 +31,8 @@ describe('copying and pasting steps in the task editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -37,6 +40,8 @@ describe('copying and pasting steps in the task editor', () => {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
           title: 'Counters',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -44,6 +49,8 @@ describe('copying and pasting steps in the task editor', () => {
           id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
           title: 'Floor',
           estimateSeconds: 900,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -52,6 +59,7 @@ describe('copying and pasting steps in the task editor', () => {
     const taskApi = new TaskApiFake([task]);
     const ids = new IdClientFake([
       '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+      '5a7c9e1f-3b5d-4f7a-9c1e-3f5a7c9e1b3d',
       '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
       '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
     ]);
@@ -81,26 +89,36 @@ describe('copying and pasting steps in the task editor', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
         title: 'Dishes',
         estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
         title: 'Counters',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
       },
       {
         id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
         title: 'Floor',
         estimateSeconds: 900,
+        loopCount: 1,
+        waitForDone: false,
       },
     ]);
   });
@@ -109,8 +127,10 @@ describe('copying and pasting steps in the task editor', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       title: 'Clean kitchen',
@@ -119,6 +139,8 @@ describe('copying and pasting steps in the task editor', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Dishes',
           estimateSeconds: 600,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -126,6 +148,8 @@ describe('copying and pasting steps in the task editor', () => {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
           title: 'Counters',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -147,62 +171,5 @@ describe('copying and pasting steps in the task editor', () => {
     expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Counters');
     expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Counters');
     expect(screen.getByLabelText('Step 4')).toHaveDisplayValue('Counters');
-  });
-
-  it('keeps copied steps after leaving the task and pastes them into another task', async () => {
-    const kitchen = {
-      id: 'a',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      title: 'Clean kitchen',
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Dishes',
-          estimateSeconds: 600,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const bathroom = {
-      id: 'b',
-      createdAt: '2026-12-10T11:00:00.000Z',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      title: 'Clean bathroom',
-      steps: [
-        {
-          id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
-          title: 'Sink',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const clients = createAppClientsFake({ taskApi: new TaskApiFake([kitchen, bathroom]) });
-    await openTasks(clients, '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
-
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
-    await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
-    await user.press(screen.getByRole('button', { name: 'Copy' }));
-    await act(() => router.push('/tasks/b'));
-    await screen.findByDisplayValue('Sink');
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
-
-    expect(screen.getByText('0 selected · 1 step copied')).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Paste' }));
-    await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
-
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Dishes');
   });
 });

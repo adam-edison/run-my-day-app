@@ -7,6 +7,7 @@ import {
   repeatEndsBox,
   setRepeatCount,
 } from './_fixtures/due';
+import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readEditorRepeatLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -88,11 +89,9 @@ test.describe('repeat end count', () => {
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(oneLineLayout);
 
     await openHistory(page);
-    await expect(
-      page.getByRole('listitem').filter({ hasText: '3 times · 1 done, 2 left' }).filter({
-        hasText: 'Antibiotics',
-      })
-    ).toBeVisible();
+    const entry = await openHistoryEntry(page, { title: 'Antibiotics', change: 'Edited' });
+    await expect(historyField(entry, 'Repeat')).toContainText('3 times · 1 done, 2 left');
+    await entry.getByRole('button', { name: 'Close' }).click();
 
     await openPlan(page);
     await addAndOpenTask(page, 'Write the weekly report');

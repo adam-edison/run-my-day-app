@@ -15,12 +15,12 @@ describe('merging two edits of one task', () => {
   it('keeps a field that only one of the two edits changed', () => {
     const merged = mergeTaskEditedChanges(
       { title: { old: 'Pay rent', new: 'Pay December rent' } },
-      { due: { old: null, new: { date: '2026-12-18', time: null } } }
+      { due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } } }
     );
 
     expect(merged).toEqual({
       title: { old: 'Pay rent', new: 'Pay December rent' },
-      due: { old: null, new: { date: '2026-12-18', time: null } },
+      due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } },
     });
   });
 
@@ -28,11 +28,11 @@ describe('merging two edits of one task', () => {
     const merged = mergeTaskEditedChanges(
       {
         title: { old: 'Pay rent', new: 'Pay the rent' },
-        due: { old: null, new: { date: '2026-12-18', time: null } },
+        due: { old: null, new: { date: '2026-12-18', time: null, isOptional: false } },
       },
       {
         title: { old: 'Pay the rent', new: 'Pay rent' },
-        due: { old: { date: '2026-12-18', time: null }, new: null },
+        due: { old: { date: '2026-12-18', time: null, isOptional: false }, new: null },
       }
     );
 

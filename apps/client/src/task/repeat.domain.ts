@@ -1,6 +1,11 @@
 import type { DayOfTheWeek } from '@run-my-day/core/day-and-time';
 import type { CustomRepeatDraft } from '@run-my-day/core/due-dialog';
-import type { RepeatEndsDraft, RepeatPreset, RepeatPresetChoice } from '@run-my-day/core/task';
+import type {
+  IfMissed,
+  RepeatEndsDraft,
+  RepeatPreset,
+  RepeatPresetChoice,
+} from '@run-my-day/core/task';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
 
@@ -50,6 +55,14 @@ export interface RepeatFieldProps extends RepeatControls {
   canEdit: boolean;
 }
 
+export interface DueRepeatSettingsProps {
+  repeat: RepeatControls;
+  ifMissed: IfMissedControls | null;
+  repeatEnds: RepeatEndsControls | null;
+  buttonRef: RefObject<ComponentRef<typeof View> | null>;
+  canEdit: boolean;
+}
+
 interface RepeatEndCalendarControls {
   isOpen: boolean;
   hint: string;
@@ -94,6 +107,25 @@ export interface RepeatEndCountDialogProps extends RepeatEndCountControls {
   canEdit: boolean;
 }
 
+export interface IfMissedControls {
+  ifMissed: IfMissed;
+  onChooseIfMissed: (ifMissed: string) => void;
+}
+
+export interface IfMissedFieldProps extends IfMissedControls {
+  canEdit: boolean;
+}
+
+export const ifMissedChoices: Choice[] = [
+  { value: 'oweAll', label: 'Owe all' },
+  { value: 'stayOverdue', label: 'Stay overdue' },
+];
+
+export const ifMissedExplanations: Record<IfMissed, string> = {
+  oweAll: 'every missed date stays owed',
+  stayOverdue: 'missed dates are not owed',
+};
+
 export const repeatEndsChoices: Choice[] = [
   { value: 'never', label: 'Endless' },
   { value: 'onDate', label: 'End by a date' },
@@ -119,8 +151,6 @@ export const repeatUnitsChoices: Choice[] = [
   { value: 'months', label: 'Months' },
   { value: 'years', label: 'Years' },
 ];
-
-export const repeatTypeHint = 'Due dates keep the rhythm. Completion date keeps the gap.';
 
 export const skipWeekendsHint = 'Saturday and Sunday dates are dropped, and counting goes on.';
 

@@ -1,21 +1,26 @@
 import { assertEvent } from 'xstate';
 
-import { toAutosaveGuards } from '../editor/editor-regions.helpers';
-
-import { isRoutineTooLong } from '../routine/routine-estimate.helpers';
-import { routineNameSchema, type UpdateRoutineRequest } from '../routine/routine.domain';
+import { findSaveProblems } from '../routine/routine-nesting.helpers';
+import {
+  type RoutineEntryRequest,
+  routineNameSchema,
+  type UpdateRoutineRequest,
+} from '../routine/routine.domain';
 import { toEntryDrafts } from './entry-draft.helpers';
-import type { RoutineDraft, RoutineEditorPieceInput } from './routine-editor.domain';
-
-const tooLongMessage = 'A routine can be at most 24 hours.';
+import type {
+  EntryDraft,
+  RoutineDraft,
+  RoutineEditorContext,
+  RoutineEditorPieceInput,
+} from './routine-editor.domain';
 
 export function isDraftInvalid({ context }: RoutineEditorPieceInput): boolean {
-  return hasDraftErrors(context.draft);
+  return hasDraftErrors(context, context.draft);
 }
 
-export function isEventDraftInvalid({ event }: RoutineEditorPieceInput): boolean {
+export function isEventDraftInvalid({ context, event }: RoutineEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return hasDraftErrors(event.draft);
+  return hasDraftErrors(context, event.draft);
 }
 
 export function isTypedChange({ event }: RoutineEditorPieceInput): boolean {
@@ -23,27 +28,46 @@ export function isTypedChange({ event }: RoutineEditorPieceInput): boolean {
   return event.timing === 'typed';
 }
 
-export function toDraftContents({ event }: RoutineEditorPieceInput) {
+export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
-  const errors = toDraftErrors(event.draft);
-  return { draft: event.draft, ...errors, rejection: null, retryCount: 0, isTaskPending: false };
+  const errors = toDraftErrors(context, event.draft);
+  return {
+    draft: event.draft,
+    ...errors,
+    rejection: null,
+    unconfirmedChange: null,
+    createdTaskProblem: null,
+    retryCount: 0,
+    isTaskPending: false,
+  };
 }
 
 export function toLoadedContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { name, entries } = event.routine;
+  const { name, entries, isArchived } = event.routine;
   const draft = { name, entries: toEntryDrafts(entries) };
-  return { draft, tasks: event.tasks, dayAndTimeHistory: event.dayAndTimeHistory };
+  const { tasks, routines, dayAndTimeHistory } = event;
+  return { draft, isArchived, tasks, routines, dayAndTimeHistory };
+}
+
+export function toArchiveSavedContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'archiveSaved');
+  return { isArchived: event.routine.isArchived };
+}
+
+export function toArchiveUnconfirmedContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'archiveUnconfirmed');
+  return { unconfirmedChange: event.change };
 }
 
 export function toRefusalContents({ event }: RoutineEditorPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused']);
+  assertEvent(event, ['loadRefused', 'saveRefused', 'archiveRefused']);
   return { rejection: event.rejection };
 }
 
 export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
   const { name, entries } = context.draft;
-  const entryRequests = entries.map(entry => ({ taskId: entry.task.id }));
+  const entryRequests = entries.map(toEntryRequest);
   return { id: context.routineId, name, entries: entryRequests };
 }
 
@@ -51,16 +75,27 @@ export function readRoutineIdRequest({ context }: RoutineEditorPieceInput) {
   return { id: context.routineId };
 }
 
-export const { leaveDialogStates } = toAutosaveGuards('routineEditor');
+function toEntryRequest(entry: EntryDraft): RoutineEntryRequest {
+  return 'task' in entry ? { taskId: entry.task.id } : { routineId: entry.routine.id };
+}
 
-function hasDraftErrors(draft: RoutineDraft): boolean {
-  const errors = toDraftErrors(draft);
+function hasDraftErrors(context: RoutineEditorContext, draft: RoutineDraft): boolean {
+  const errors = toDraftErrors(context, draft);
   return errors.nameError !== null || errors.entriesError !== null;
 }
 
-function toDraftErrors({ name, entries }: RoutineDraft) {
-  const parsedName = routineNameSchema.safeParse(name);
+function toDraftErrors({ routineId, routines }: RoutineEditorContext, draft: RoutineDraft) {
+  const parsedName = routineNameSchema.safeParse(draft.name);
   const nameError = parsedName.error?.issues[0]?.message ?? null;
-  const entriesError = isRoutineTooLong(entries) ? tooLongMessage : null;
+  const [entriesError = null] = toEntriesErrors(routineId, routines, draft);
   return { nameError, entriesError };
+}
+
+function toEntriesErrors(
+  routineId: string,
+  routines: RoutineEditorContext['routines'],
+  { name, entries }: RoutineDraft
+): string[] {
+  const problems = findSaveProblems({ id: routineId, name, entries }, routines);
+  return problems.map(problem => problem.message);
 }

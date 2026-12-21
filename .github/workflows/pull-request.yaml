@@ -18,12 +18,64 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Sign in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Run every check
-        run: npm run check
+      - name: Check the formatting
+        run: npm run format:check
+      - name: Check the lint rules
+        run: npm run lint:check
+      - name: Check the types
+        run: npm run typecheck
+      - name: Check for unused code
+        run: npm run unused:check
+      - name: Check for duplicate code
+        run: npm run duplicates:check
+      - name: Check for secrets
+        run: npm run secrets:check
+      - name: Look for changes that need the tests
+        id: changes
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only --no-renames "$BASE_REF...HEAD" -- . \
+            ':(exclude,icase)*.md' \
+            ':(exclude,icase)*.png' \
+            ':(exclude,icase)*.jpg' \
+            ':(exclude,icase)*.jpeg' \
+            ':(exclude,icase)*.gif' \
+            ':(exclude,icase)*.webp' \
+            ':(exclude,icase)*.avif' \
+            ':(exclude,icase)*.svg' \
+            ':(exclude,icase)*.ico' \
+            ':(exclude)docs/design/*.html')
+          if [ -n "$files" ]; then
+            echo "These changed files need the tests:"
+            echo "$files"
+            echo "need_tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only images, Markdown files, or design drawings changed, so the tests are skipped."
+            echo "need_tests=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run the unit tests
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm run test:unit
+      - name: Run the component tests
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm run test:component
+      - name: Run the API tests
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm run test:api
+      - name: Run the changed boundary tests
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: npm run test:boundary:changed
       - name: Check the workflow files
         run: npm run workflows:check

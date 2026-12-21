@@ -11,21 +11,26 @@ describe('repeats in the task list', () => {
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
+        lastCompletedAt: null,
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         title: 'Call the bank',
         steps: [
           {
             id: 's1',
             title: 'Call the bank',
             estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
             status: 'ready' as const,
             timeSpentSeconds: null,
           },
         ],
-        due: { date: '2026-12-19', time: '13:55' },
+        due: { date: '2026-12-19', time: '13:55', isOptional: false },
         repeat: {
           type: 'dueDates' as const,
+          ifMissed: 'oweAll' as const,
           rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
           ends: { type: 'onDate' as const, date: '2026-12-20' },
         },

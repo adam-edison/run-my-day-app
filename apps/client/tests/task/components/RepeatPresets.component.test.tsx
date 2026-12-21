@@ -18,9 +18,11 @@ describe('the Repeat control in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
       steps: [
@@ -28,6 +30,8 @@ describe('the Repeat control in the due date dialog', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -57,6 +61,7 @@ describe('the Repeat control in the due date dialog', () => {
     expect(taskApi.savedRequests.map(request => request.repeat)).toEqual([
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'yearly', interval: 1, month: 12, day: 14 },
         ends: { type: 'never' },
       },
@@ -67,11 +72,14 @@ describe('the Repeat control in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['monday' as const] },
         ends: { type: 'never' as const },
       },
@@ -81,6 +89,8 @@ describe('the Repeat control in the due date dialog', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -104,7 +114,7 @@ describe('the Repeat control in the due date dialog', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(taskApi.savedRequests.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
-      { due: { date: '2026-12-14', time: null }, repeat: null },
+      { due: { date: '2026-12-14', time: null, isOptional: false }, repeat: null },
     ]);
   });
 
@@ -112,9 +122,11 @@ describe('the Repeat control in the due date dialog', () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-14', time: null },
+      notes: '',
+      due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: null,
       title: 'Take out recycling',
       steps: [
@@ -122,6 +134,8 @@ describe('the Repeat control in the due date dialog', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take out recycling',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },

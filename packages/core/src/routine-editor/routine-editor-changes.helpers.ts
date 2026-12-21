@@ -1,8 +1,16 @@
 import { assertEvent } from 'xstate';
 
 import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
-import { isTitleInvalid, readTitleError } from '../task/task-save.helpers';
-import type { Task } from '../task/task.domain';
+import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
+import { toPresetRepeat } from '../task/repeat-preset.helpers';
+import {
+  isTitleInvalid,
+  mergeTask,
+  readTitleError,
+  toRetryRequest,
+} from '../task/task-save.helpers';
+import { type Task, taskTitleSchema } from '../task/task.domain';
+import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
@@ -15,12 +23,13 @@ import type {
 export function toNameChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'nameChanged');
   const draft = { ...context.draft, name: event.name };
-  return { type: 'draftChanged', draft, timing: 'typed' };
+  const historyEntry = { draft: context.draft, createdTask: null };
+  return { type: 'draftChanged', draft, timing: 'typed', historyEntry };
 }
 
 export function toRestoredChange({ event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
-  return { type: 'draftChanged', draft: event.draft, timing: 'tapped' };
+  return { type: 'draftChanged', draft: event.draft, timing: 'tapped', historyEntry: null };
 }
 
 export function toMoveChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
@@ -34,27 +43,37 @@ export function toRemovalChange({ context }: RoutineEditorPieceInput): RoutineEd
   return toEntriesEvent(context, entries);
 }
 
-export function toAddedTaskChange(
+export function toAddedEntryChange(
   effects: RoutineEditorEffects,
   { context, event }: RoutineEditorPieceInput
 ): RoutineEditorEvent {
-  assertEvent(event, ['taskChosen', 'taskCreated']);
+  assertEvent(event, ['taskChosen', 'taskCreated', 'routineChosen']);
   const key = effects.createKey();
-  const entries = addEntryDraft(context.draft.entries, event.task, key);
-  return toEntriesEvent(context, entries);
+  const content =
+    event.type === 'routineChosen' ? { routine: event.routine } : { task: event.task };
+  const entries = addEntryDraft(context.draft.entries, content, key);
+  const createdTask = event.type === 'taskCreated' ? event.task : null;
+  return toEntriesEvent(context, entries, createdTask);
 }
 
 export function toCreatedTaskContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'taskCreated');
-  const tasks: Task[] = [...context.tasks, event.task];
-  return { tasks, taskAddProblem: null };
+  const tasks = mergeTask(context.tasks, event.task);
+  return { tasks, taskAddProblem: null, unconfirmedTaskRequest: null };
+}
+
+export function toSettledUnconfirmedTask({ context, event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'taskChosen');
+  const { unconfirmedTaskRequest } = context;
+  const isSettled = unconfirmedTaskRequest?.title === event.task.title;
+  return { unconfirmedTaskRequest: isSettled ? null : unconfirmedTaskRequest };
 }
 
 export function toRefreshedContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'tasksRefreshed');
-  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
-  const { tasks, dayAndTimeHistory } = event;
-  return { draft: { ...context.draft, entries }, tasks, dayAndTimeHistory };
+  const { tasks, routines, dayAndTimeHistory } = event;
+  const entries = refreshEntryDrafts(context.draft.entries, tasks, routines);
+  return { draft: { ...context.draft, entries }, tasks, routines, dayAndTimeHistory };
 }
 
 export function toResaveAfterMissingTask({
@@ -62,20 +81,30 @@ export function toResaveAfterMissingTask({
   event,
 }: RoutineEditorPieceInput): RoutineEditorEvent[] {
   assertEvent(event, 'tasksRefreshed');
-  const entries = refreshEntryDrafts(context.draft.entries, event.tasks);
+  const entries = refreshEntryDrafts(context.draft.entries, event.tasks, event.routines);
   const hasDroppedEntry = entries.length < context.draft.entries.length;
-  return context.rejection === 'taskMissing' && hasDroppedEntry
-    ? [{ type: 'draftChanged', draft: { ...context.draft, entries }, timing: 'tapped' }]
+  return context.rejection === 'entryMissing' && hasDroppedEntry
+    ? [
+        {
+          type: 'draftChanged',
+          draft: { ...context.draft, entries },
+          timing: 'tapped',
+          historyEntry: null,
+        },
+      ]
     : [];
 }
 
 export function toTaskAddProblemContents({ event }: RoutineEditorPieceInput) {
-  assertEvent(event, ['taskCreateRefused', 'taskCreateUnconfirmed']);
-  const taskAddProblem =
-    event.type === 'taskCreateRefused'
-      ? { type: 'refused' as const, rejection: event.rejection }
-      : { type: 'unconfirmed' as const };
+  assertEvent(event, 'taskCreateRefused');
+  const taskAddProblem = { type: 'refused' as const, rejection: event.rejection };
   return { taskAddProblem, isTaskPending: false };
+}
+
+export function toUnconfirmedTaskContents({ event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'taskCreateUnconfirmed');
+  const taskAddProblem = { type: 'unconfirmed' as const };
+  return { taskAddProblem, unconfirmedTaskRequest: event.request, isTaskPending: false };
 }
 
 export function isNewTaskTitleInvalid({ event }: RoutineEditorPieceInput): boolean {
@@ -88,9 +117,20 @@ export function toInvalidTaskTitleContents({ event }: RoutineEditorPieceInput) {
   return { taskTitleError: readTitleError(event.title), taskAddProblem: null };
 }
 
-export function readNewTaskTitle({ event }: RoutineEditorPieceInput): string {
+export function toNewTaskRequest(
+  effects: RoutineEditorEffects,
+  { context, event }: RoutineEditorPieceInput
+): CreateTaskInput {
   assertEvent(event, 'newTaskRequested');
-  return event.title;
+  const deviceTimeZone = effects.readDeviceTimeZone();
+  const history = toDayAndTimeHistory(context.dayAndTimeHistory, deviceTimeZone);
+  const now = effects.readNow();
+  const today = toUserDate(history, now);
+  const { repeat } = toPresetRepeat({ preset: 'daily', dueDate: today, repeat: null });
+  const due = { date: today, time: null, isOptional: false };
+  const title = taskTitleSchema.parse(event.title);
+  const request = { title, due, repeat, operationId: event.operationId };
+  return toRetryRequest(context.unconfirmedTaskRequest, request);
 }
 
 export function toToggledSelection({ context, event }: RoutineEditorPieceInput) {
@@ -104,7 +144,12 @@ export function toAllSelected({ context }: RoutineEditorPieceInput) {
   return { selectedKeys };
 }
 
-function toEntriesEvent(context: RoutineEditorContext, entries: EntryDraft[]): RoutineEditorEvent {
+function toEntriesEvent(
+  context: RoutineEditorContext,
+  entries: EntryDraft[],
+  createdTask: Task | null = null
+): RoutineEditorEvent {
   const draft = { ...context.draft, entries };
-  return { type: 'draftChanged', draft, timing: 'tapped' };
+  const historyEntry = { draft: context.draft, createdTask };
+  return { type: 'draftChanged', draft, timing: 'tapped', historyEntry };
 }

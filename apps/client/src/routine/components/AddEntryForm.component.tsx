@@ -1,115 +1,82 @@
-import { toTaskSummaryText } from '@run-my-day/core/task';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import Plus from 'lucide-react-native/icons/plus';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 
-import { AddForm } from '../../form/components/AddForm.component';
+import { SaveStatus } from '../../form/components/SaveStatus.component';
+import { inputPaddingHorizontal } from '../../form/form.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
-import { ADD_TASK_TEXTS } from '../../task/task.messages';
-import { useMatchHighlight } from '../hooks/use-match-highlight.hook';
+import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { AddEntryFormProps } from '../routine.domain';
-
-const LIST_ID = 'matching-tasks';
-const listboxRole: object = { role: 'listbox' };
+import { ADD_ENTRY_OPENER_TEXT, ADD_ENTRY_TEXTS, toAddOpenerLabel } from '../routine.messages';
+import { AddEntryPicker } from './AddEntryPicker.component';
 
 export function AddEntryForm({
-  title,
-  titleError,
-  saveError,
-  matchingTasks,
-  canAdd,
-  isAdding,
-  onChangeTitle,
-  onChooseTask,
-  onSubmitTitle,
-  onFocusField,
+  isPickerOpen,
+  onOpenPicker,
+  onClosePicker,
+  ...picker
 }: AddEntryFormProps) {
   const styles = useStyles();
-  const highlight = useMatchHighlight({ matchingTasks, onChooseTask, onSubmitTitle });
-  const { shownTasks, highlightedTask } = highlight;
-  const isOpen = shownTasks.length > 0;
-  const [hoveredTaskId, setHoveredTaskId] = useState<string | null>(null);
-  const comboboxAria: object = {
-    'aria-controls': isOpen ? LIST_ID : undefined,
-    'aria-activedescendant': highlightedTask && toOptionId(highlightedTask.id),
-  };
+  const colors = useThemeColors();
+  const { title, saveError, canAdd, isAdding } = picker;
+  const isBlank = title.trim() === '';
+  const openerRef = useRef<ComponentRef<typeof Pressable>>(null);
+  const wasPickerOpen = useRef(isPickerOpen);
+
+  useEffect(() => {
+    if (wasPickerOpen.current && !isPickerOpen) {
+      openerRef.current?.focus();
+    }
+
+    wasPickerOpen.current = isPickerOpen;
+  }, [isPickerOpen]);
 
   return (
     <View style={styles.form}>
-      <AddForm
-        texts={ADD_TASK_TEXTS}
-        value={title}
-        fieldError={titleError}
-        saveError={saveError}
-        canAdd={canAdd && !isAdding}
-        isSaving={isAdding}
-        unconfirmedSave={null}
-        fieldProps={{
-          ...comboboxAria,
-          role: 'combobox',
-          'aria-expanded': isOpen,
-          onKeyPress: highlight.onKeyPress,
-          onFocus: onFocusField,
-        }}
-        onChangeValue={value => {
-          highlight.reset();
-          onChangeTitle(value);
-        }}
-        onSubmit={highlight.submit}
-      />
-      {isOpen && (
-        <View {...listboxRole} nativeID={LIST_ID} aria-label="Matching tasks" style={styles.list}>
-          {shownTasks.map(task => (
-            <Pressable
-              key={task.id}
-              role="option"
-              nativeID={toOptionId(task.id)}
-              aria-label={`Add ${task.title}`}
-              aria-selected={task === highlightedTask}
-              disabled={!canAdd || isAdding}
-              style={StyleSheet.flatten([
-                styles.option,
-                (task.id === hoveredTaskId || task === highlightedTask) && styles.highlighted,
-              ])}
-              onHoverIn={() => setHoveredTaskId(task.id)}
-              onHoverOut={() => setHoveredTaskId(null)}
-              onPress={() => onChooseTask(task)}
-            >
-              <ThemedText style={styles.title}>{task.title}</ThemedText>
-              <ThemedText variant="muted" style={styles.summary}>
-                {toTaskSummaryText(task.steps)}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </View>
+      <Pressable
+        ref={openerRef}
+        role="button"
+        aria-label={toAddOpenerLabel(title)}
+        disabled={!canAdd}
+        style={styles.opener}
+        onPress={onOpenPicker}
+      >
+        <Plus size={18} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+        <ThemedText
+          numberOfLines={1}
+          variant={isBlank ? 'muted' : undefined}
+          style={styles.openerText}
+        >
+          {isBlank ? ADD_ENTRY_OPENER_TEXT : title}
+        </ThemedText>
+      </Pressable>
+      {!isPickerOpen && (
+        <SaveStatus
+          isSaving={isAdding}
+          savingMessage={ADD_ENTRY_TEXTS.savingMessage}
+          saveError={saveError}
+          unconfirmedSave={null}
+        />
       )}
+      {isPickerOpen && <AddEntryPicker {...picker} onClose={onClosePicker} />}
     </View>
   );
 }
 
-function toOptionId(taskId: string): string {
-  return `matching-task-${taskId}`;
-}
-
-const useStyles = themedStyles(colors => ({
-  form: { gap: spacing.sm },
-  list: {
+const useStyles = themedStyles((colors, sizes) => ({
+  form: { gap: spacing.md },
+  opener: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    height: sizes.inputHeight,
+    paddingHorizontal: inputPaddingHorizontal,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
-    overflow: 'hidden',
+    borderColor: colors.input,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
   },
-  option: {
-    justifyContent: 'center',
-    minHeight: rowMinHeight,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  highlighted: { backgroundColor: colors.highlight },
-  title: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
-  summary: { fontSize: fontSize.caption },
+  openerText: { flex: 1, fontSize: fontSize.body },
 }));

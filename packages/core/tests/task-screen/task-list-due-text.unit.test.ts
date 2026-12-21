@@ -9,24 +9,28 @@ describe('due text in task list items', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pay rent',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
     ];
     const dueDates = [
-      { date: '2026-12-11', time: null },
-      { date: '2026-12-12', time: '17:00' },
-      { date: '2026-12-18', time: null },
-      { date: '2026-12-24', time: '08:30' },
-      { date: '2026-12-25', time: null },
-      { date: '2027-01-04', time: null },
-      { date: '2025-12-18', time: null },
+      { date: '2026-12-11', time: null, isOptional: false },
+      { date: '2026-12-12', time: '17:00', isOptional: false },
+      { date: '2026-12-18', time: null, isOptional: false },
+      { date: '2026-12-24', time: '08:30', isOptional: false },
+      { date: '2026-12-25', time: null, isOptional: false },
+      { date: '2027-01-04', time: null, isOptional: false },
+      { date: '2025-12-18', time: null, isOptional: false },
     ];
     const tasks = dueDates.map((due, index) => ({
       id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c1${index}`,
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Pay rent',
       steps,
       due,
@@ -55,14 +59,18 @@ describe('due text in task list items', () => {
     const task = {
       id: '7fae8d20-af5c-4c65-af40-2c3b6b9c1e33',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Water plants',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Water plants',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -87,19 +95,23 @@ describe('due text in task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Sample overdue task',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Sample',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-12', time: '01:01' },
+      due: { date: '2026-12-12', time: '01:01', isOptional: false },
       repeat: null,
     };
 
@@ -127,19 +139,23 @@ describe('due text in task list items', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Pay rent',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
-      due: { date: '2026-12-19', time: '08:00' },
+      due: { date: '2026-12-19', time: '08:00', isOptional: false },
       repeat: null,
     };
 

@@ -1,6 +1,7 @@
 import { toSortedJson } from '../task/sorted-json.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import { toFieldChange } from './field-change.helpers';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
   return {
@@ -11,19 +12,10 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
     changes: {
       title: { old: null, new: task.title },
       steps: { old: null, new: toStepDefinitions(task.steps) },
-    },
-  };
-}
-
-export function toTaskDeletedEvent(task: Task, occurredAt: string): NewActivityEvent {
-  return {
-    occurredAt,
-    itemType: 'task',
-    itemId: task.id,
-    eventType: 'deleted',
-    changes: {
-      title: { old: task.title, new: null },
-      steps: { old: toStepDefinitions(task.steps), new: null },
+      ...(task.status === 'ready' ? {} : { status: { old: null, new: task.status } }),
+      ...(task.priority === 'none' ? {} : { priority: { old: null, new: task.priority } }),
+      ...(task.due === null ? {} : { due: { old: null, new: task.due } }),
+      ...(task.repeat === null ? {} : { repeat: { old: null, new: task.repeat } }),
     },
   };
 }
@@ -38,6 +30,7 @@ export function toTaskEditedEvents(
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('due', before.due, after.due),
     ...toFieldChange('repeat', before.repeat, after.repeat),
@@ -63,6 +56,7 @@ export function mergeTaskEditedChanges(
 ): TaskEditedChanges {
   const [title] = mergeFieldChange(earlier.title, later.title);
   const [priority] = mergeFieldChange(earlier.priority, later.priority);
+  const [notes] = mergeFieldChange(earlier.notes, later.notes);
   const [steps] = mergeFieldChange(earlier.steps, later.steps);
   const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
   const [due] = mergeFieldChange(earlier.due, later.due);
@@ -71,6 +65,7 @@ export function mergeTaskEditedChanges(
   return {
     ...(title === undefined ? {} : { title }),
     ...(priority === undefined ? {} : { priority }),
+    ...(notes === undefined ? {} : { notes }),
     ...(steps === undefined ? {} : { steps }),
     ...(stepOrder === undefined ? {} : { stepOrder }),
     ...(due === undefined ? {} : { due }),
@@ -125,13 +120,14 @@ function toStepStatusChangedEvents(
   return [event];
 }
 
-function toFieldChange<Field extends string, Value>(field: Field, old: Value, value: Value) {
-  const isChanged = JSON.stringify(old) !== JSON.stringify(value);
-  return isChanged ? ({ [field]: { old, new: value } } as Record<Field, FieldChange<Value>>) : {};
-}
-
 function toStepDefinitions(steps: Step[]) {
-  return steps.map(({ id, title, estimateSeconds }) => ({ id, title, estimateSeconds }));
+  return steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
+    id,
+    title,
+    estimateSeconds,
+    loopCount,
+    waitForDone,
+  }));
 }
 
 function mergeFieldChange<Value>(

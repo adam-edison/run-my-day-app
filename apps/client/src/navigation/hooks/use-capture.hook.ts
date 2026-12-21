@@ -7,13 +7,18 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   const [isOpen, setIsOpen] = useState(false);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
+  const [capturedCount, setCapturedCount] = useState(0);
+  const finish = useCallback(() => {
+    setIsOpen(false);
+    setCapturedCount(count => count + 1);
+  }, []);
   useCaptureKey(isShown && !isPhone && !isOpen, open);
 
   if (!isShown && isOpen && !isExpired) {
     setIsOpen(false);
   }
 
-  return { isOpen: isShown && isOpen, open, close };
+  return { isOpen: isShown && isOpen, open, close, finish, capturedCount };
 }
 
 function useCaptureKey(isActive: boolean, onCapture: () => void): void {

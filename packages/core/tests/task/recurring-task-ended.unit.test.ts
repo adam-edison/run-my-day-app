@@ -17,12 +17,15 @@ describe('a recurring task at the end of its repeat', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-01T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Take antibiotics',
       status: 'done' as const,
       priority: 'none' as const,
-      due: { date: '2026-12-16', time: null },
+      notes: '',
+      due: { date: '2026-12-16', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'afterCount' as const, count: 2, completedCount: 0 },
       },
@@ -31,6 +34,8 @@ describe('a recurring task at the end of its repeat', () => {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Take antibiotics',
           estimateSeconds: 60,
+          loopCount: 1,
+          waitForDone: false,
           status: 'done' as const,
           timeSpentSeconds: null,
         },
@@ -46,9 +51,10 @@ describe('a recurring task at the end of its repeat', () => {
 
     expect([restarted.status, restarted.due, restarted.repeat]).toEqual([
       'ready',
-      { date: '2026-12-17', time: null },
+      { date: '2026-12-17', time: null, isOptional: false },
       {
         type: 'dueDates',
+        ifMissed: 'oweAll',
         rule: { frequency: 'daily', interval: 1, skipWeekends: false },
         ends: { type: 'afterCount', count: 2, completedCount: 1 },
       },

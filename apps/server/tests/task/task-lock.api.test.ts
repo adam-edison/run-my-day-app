@@ -89,7 +89,7 @@ describe('a Done or Canceled task through the API', () => {
         title: 'Call the bank',
         status: 'ready',
         steps: stepRequests,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         editEventId: null,
       },
@@ -100,7 +100,7 @@ describe('a Done or Canceled task through the API', () => {
     expect(get.body.json).toMatchObject({ status: 'canceled', due: null });
   });
 
-  it('refuses marking a step of a Canceled task done, and still deletes the task', async () => {
+  it('refuses marking a step of a Canceled task done, and still archives the task', async () => {
     const client = openTaskApi('5d9a3c4e-1f6b-4a8c-8d2e-3f4a5b6c7d8e').set('X-CSRF-Token', 'orpc');
     const create = await client
       .post('/rpc/tasks/create')
@@ -122,11 +122,22 @@ describe('a Done or Canceled task through the API', () => {
       .post('/rpc/tasks/markStepDone')
       .send({ json: { id, stepId: steps[0].id, timeSpentSeconds: 120 } });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
-    const deleted = await client.post('/rpc/tasks/delete').send({ json: { id } });
+    const archived = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Call the bank',
+        status: 'archived',
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
+    });
 
     expect(marked.status).toBe(423);
     expect(get.body.json.steps[0]).toMatchObject({ status: 'ready', timeSpentSeconds: null });
-    expect(deleted.status).toBe(200);
+    expect(archived.status).toBe(200);
+    expect(archived.body.json.task).toMatchObject({ status: 'archived' });
   });
 
   it('refuses a title change to a Done task', async () => {
@@ -162,8 +173,9 @@ describe('a Done or Canceled task through the API', () => {
         id,
         status: 'done',
         steps: [{ id: steps[0].id, status: 'done', timeSpentSeconds: 300 }],
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
+        lastCompletedAt: null,
       },
     });
     const undone = await client.post('/rpc/tasks/restoreProgress').send({
@@ -173,6 +185,7 @@ describe('a Done or Canceled task through the API', () => {
         steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
         due: null,
         repeat: null,
+        lastCompletedAt: null,
       },
     });
 

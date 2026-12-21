@@ -52,17 +52,11 @@ An appointments calendar is a connected calendar with events that are appointmen
 
 Example: The calendar with the Dentist event is an appointments calendar.
 
-### Automatic
+### Archived
 
-Automatic is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
+Archived is the status of a task that is put away without being deleted. An archived routine is put away the same way. Nothing about either is lost, and either can be restored.
 
-Example: The step "10 push-ups" with an Automatic metric records 10 push-ups each time the step ends.
-
-### Automatic metric
-
-An automatic metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
-
-Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
+Example: You archive "Old report". It leaves All tasks, shows in the Archived view, and comes back when you set it to Ready.
 
 ### Background
 
@@ -100,6 +94,12 @@ A blocks calendar is a connected calendar with events that are block events.
 
 Example: The calendar with the "Morning" and "Workout" events is a blocks calendar.
 
+### Buffer
+
+A block's buffer is the minutes at the end of the block in which no new step starts. It is 0 until you set it.
+
+Example: The Morning block runs 07:00-07:30 with a 5-minute buffer, so a 10-minute step does not start at 07:17.
+
 ### By completion date
 
 By completion date is a repeat setting under which the next due date is set from the moment you completed the task.
@@ -117,12 +117,6 @@ Example: "Water plants" repeats every 7 days by due date and is due Monday the 1
 A calendar is an external calendar that Run My Day reads and never changes.
 
 Example: You move the Workout event's end to 10:30 in your calendar, and the next read gives the Workout block the new end time.
-
-### Calendar problem
-
-A calendar problem is a block event that overlaps another block event or an appointment, within the next 48 hours.
-
-Example: "Morning" 07:00-08:00 and "Workout" 07:30-08:30 on Tuesday are a calendar problem.
 
 ### Category
 
@@ -156,7 +150,7 @@ Example: In the Laundry task, Load dryer becomes the current step after "Wipe co
 
 ### Custom unit
 
-A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension.
+A custom unit is a named amount of a standard unit, defined once in your settings for every metric with the same dimension. It is only for entering a value, which is converted to the standard unit before it is stored. It is never a display unit.
 
 Example: "bottle of water" = 16 fl oz, so 2 bottles are recorded as 32 fl oz.
 
@@ -174,7 +168,7 @@ Example: "Pay rent" is a one-time task due Dec 1.
 
 ### Due time
 
-A due time is an optional clock time on a due date.
+A due time is an optional clock time on a due date. It keeps its clock time when the time zone in your settings changes, unless keep the moment is on.
 
 Example: "Due Fri 02:00" means 02:00 on calendar Friday.
 
@@ -196,11 +190,23 @@ Extend adds time to the current step's countdown for this run only.
 
 Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you extend it by 5 minutes, so the countdown ends at 12 minutes.
 
+### Extra completion
+
+An extra completion is a completion of a task with extra completions on while the task is not due. It does not move the due date, change the skip count, or count toward "ends after N times".
+
+Example: "Meditate" is due tomorrow, and you complete it in an evening session tonight. It stays due tomorrow.
+
 ### Filter
 
 A filter is the set of conditions in a task view that selects tasks.
 
 Example: A filter that matches any of tag "writing" or ID in "Prep slides" shows every task tagged "writing" and also "Prep slides".
+
+### Fixed
+
+Fixed is a recording mode under which a step records a fixed metric value, with no question, each time the step ends.
+
+Example: The step "10 push-ups" with a Fixed metric records 10 push-ups each time the step ends.
 
 ### Free entry
 
@@ -222,7 +228,7 @@ Example: A built-in goal is a 30-day streak.
 
 ### Group
 
-A group is a set of consecutive steps in a task or a session that can loop together. A group contains only steps and other groups.
+A group is a set of consecutive steps in a task or a session that can loop together. A group contains steps, or groups that contain only steps.
 
 Example: the group "Round", looped 8 times, runs "Work" 20 s and "Rest" 10 s eight times.
 
@@ -250,12 +256,6 @@ If missed is a setting on a repeat by due date that sets where the due date move
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday, and on Friday it is still due Monday.
 
-### Inbox
-
-Inbox is the status of a new task that has not been reviewed yet.
-
-Example: During the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" has the Inbox status until you accept it that evening.
-
 ### Interval metric
 
 An interval metric is a metric that records stretches of time. Each entry has a start and an end, and its duration is computed from them.
@@ -273,6 +273,12 @@ Example: The "Ride" background step of 12 minutes ends at 09:12 and interrupts "
 An interruption stops a running step before it ends.
 
 Example: The Work block ends 12 minutes into the 30-minute step "Draft", and on Tuesday Draft resumes at 12 minutes.
+
+### Keep the moment
+
+Keep the moment is a due time setting under which the due time stays the same moment, in the time zone it was set in, after the time zone in your settings changes.
+
+Example: "Call the New York office" is due 9:00 with keep the moment on, set in New York, so in London it is due 14:00.
 
 ### Learned estimate
 
@@ -292,11 +298,17 @@ A limit is an optional cap on each run of a task view in a block.
 
 Example: The Errands view has a 10-minute limit. After steps of 4 and 3 minutes, the next step of 5 minutes does not fit, so the run ends.
 
+### Look-ahead
+
+The look-ahead starts a step only when the step's estimate minus its elapsed time fits before the next known stop.
+
+Example: Morning ends at 07:30 with a 5-minute buffer, so at 07:17 the 10-minute step "Stretch" does not start.
+
 ### Loop
 
-A loop is one repetition of a step or a routine entry, which repeats a set number of times.
+A loop is one repetition of a step or a group, which repeats a set number of times.
 
-Example: The Circuit routine runs 3 loops, and its step "10 push-ups" runs 2 loops, so the step runs 6 times.
+Example: The group "Set" runs 3 loops, and its group "Rep" runs 10 loops, so the step "Down" runs 30 times.
 
 ### Loop number
 
@@ -334,12 +346,6 @@ Move-up conditions are conditions on a level that move a progression or habit up
 
 Example: After 7 days in a row at or above 60 oz, the water habit moves to 70 oz.
 
-### Move on
-
-Move on is an if missed choice under which a missed date passes and the task is never overdue.
-
-Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday nothing shows, and on Friday it is due Friday.
-
 ### Nagging
 
 Nagging is a repeated announcement that plays while a step needs your input.
@@ -372,7 +378,7 @@ Example: "Push-ups" repeats weekly on Monday, Wednesday, and Friday, so each Mon
 
 ### On-demand run
 
-An on-demand run is a run of a routine, task, or session that you start yourself, outside the calendar.
+An on-demand run is a run of a routine, task, session, or step that you start yourself, outside the calendar. It has no end time.
 
 Example: On Saturday, with no block on the calendar, you start the Morning routine yourself.
 
@@ -382,6 +388,12 @@ A one-time task is a task without a repeat.
 
 Example: "Pay rent" is a one-time task due Dec 1.
 
+### Optional due date
+
+An optional due date is a due date that never makes its task overdue. When the date passes without a completion, the task moves on.
+
+Example: "Stretch" is optional and repeats Monday, Wednesday, and Friday. You miss Monday, and on Tuesday it is due Wednesday.
+
 ### Overtime
 
 Overtime is the time a step with wait for done runs past its estimate until you confirm it done.
@@ -390,7 +402,7 @@ Example: Pack gym bag has an estimate of 5 minutes, and you confirm done at 7:15
 
 ### Owe all
 
-Owe all is an if missed choice under which every missed date of a repeat is owed.
+Owe all is the default if missed choice under which every missed date of a repeat is owed.
 
 Example: Rent is owed for March and April, so each missed month stays overdue until it is paid.
 
@@ -430,12 +442,6 @@ A progression level is a level of a progression, with a set of sessions and one 
 
 Example: The push-up progression's first progression level is 10 push-ups twice a week. A later progression level is a two-week rotation with handstand push-ups one day and triangle push-ups another.
 
-### Project
-
-A project is an ordered list of one-time tasks.
-
-Example: The "Move house" project has the tasks Book movers, Pack kitchen, and Return keys, in that order. Pack kitchen runs only after Book movers is complete.
-
 ### Prompt
 
 Prompt is a recording mode under which a step asks for the metric value when it ends.
@@ -454,9 +460,15 @@ Real time is the time a step actually took, from its start to its end.
 
 Example: You confirm Dishes done at 6 minutes of a 10-minute estimate, so its real time is 6 minutes.
 
+### Recently Added
+
+Recently Added is a built-in task view. It cannot be deleted, renamed, or have its filter edited.
+
+Example: You quick capture "Call the dentist" during the Housework block, and it shows in Recently Added.
+
 ### Recording mode
 
-A recording mode is the setting that sets how a metric on a step is recorded: Automatic or Prompt.
+A recording mode is the setting that sets how a metric on a step is recorded: Fixed or Prompt.
 
 Example: The step "10 push-ups" has the metric "push-ups" with recording mode Prompt.
 
@@ -520,11 +532,11 @@ Example: The Morning routine has the entries Shower, Pack gym bag, and Vitamins.
 
 A routine entry is one item in a routine: a task, a progression, or another routine.
 
-Example: The Circuit routine is a routine entry in the Workout routine with 3 loops.
+Example: The Cleaning routine is a routine entry in the Morning routine.
 
 ### Running device
 
-The running device is the one device that runs your day and plays its announcements. "Run here" on another device makes that device the running device.
+The running device is the one device that runs your day and plays its announcements. "Run here" on another device, or starting a run on it, makes that device the running device.
 
 Example: The phone runs Morning, and the open laptop shows it silently.
 
@@ -572,13 +584,13 @@ Example: The 4-second step "In" plays "soft chime" at 0 seconds and "In" at 0.15
 
 ### Status
 
-A status is a task's state: Inbox, Backlog, Ready, Started, Done, or Canceled.
+A status is a task's state: Ready, Started, Done, Canceled, or Archived.
 
 Example: You set "Fix sink" to Started when you start on it.
 
 ### Stay overdue
 
-Stay overdue is the default if missed choice under which a missed task stays overdue until you complete it once.
+Stay overdue is an if missed choice under which a missed task stays overdue until you complete it once.
 
 Example: "Push-ups" repeats Monday, Wednesday, and Friday. You miss Monday and Wednesday. On Thursday it is overdue, you complete it once, and it is due Friday.
 
@@ -599,6 +611,12 @@ Example: Partway through the Laundry task, Load washer is Done, Wash is Backgrou
 A habit's streak is the number of passing days in a row.
 
 Example: The water habit met "60 oz or more in any 1 day" on each of the last 12 days, so its streak is 12.
+
+### System metric
+
+A system metric is a metric that Run My Day computes from the activity log, with no entries to record: time spent, completions, and misses, for every task, step, and routine, also added up by category and tag.
+
+Example: The habit "meditate at least 10 minutes a day" uses the time spent on the task "Meditate".
 
 ### Tag
 

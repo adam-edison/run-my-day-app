@@ -1,3 +1,5 @@
+import { routineTooLongMessage } from '@run-my-day/core/routine';
+
 export class RoutineNotFoundError extends Error {
   constructor() {
     super('Routine not found');
@@ -5,16 +7,47 @@ export class RoutineNotFoundError extends Error {
   }
 }
 
-export class RoutineTaskMissingError extends Error {
+export class RoutineEntryMissingError extends Error {
   constructor() {
-    super('An entry names a task that does not exist.');
-    this.name = 'RoutineTaskMissingError';
+    super('An entry names a task or a routine that does not exist.');
+    this.name = 'RoutineEntryMissingError';
+  }
+}
+
+export class RoutineContainsItselfError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RoutineContainsItselfError';
+  }
+}
+
+export class RoutineTooDeepError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'RoutineTooDeepError';
   }
 }
 
 export class RoutineTooLongError extends Error {
-  constructor() {
-    super('A routine can be at most 24 hours.');
+  constructor(message = routineTooLongMessage) {
+    super(message);
     this.name = 'RoutineTooLongError';
+  }
+}
+
+export class RoutineArchivedError extends Error {
+  constructor() {
+    super('An archived routine cannot be edited until it is restored.');
+    this.name = 'RoutineArchivedError';
+  }
+}
+
+export class RoutinesWithTaskTooLongError extends Error {
+  readonly routineNames: string[];
+
+  constructor(message: string, routineNames: string[]) {
+    super(message);
+    this.name = 'RoutinesWithTaskTooLongError';
+    this.routineNames = routineNames;
   }
 }

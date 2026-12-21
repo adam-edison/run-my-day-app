@@ -1,11 +1,13 @@
-import type {
-  CreateRoutineRequest,
-  CreateRoutineResult,
-  Routine,
-  RoutineIdRequest,
-  UpdateRoutineRequest,
+import {
+  type CreateRoutineRequest,
+  type CreateRoutineResult,
+  findSaveProblems,
+  type Routine,
+  type RoutineIdRequest,
+  type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
+  ArchiveRoutineResult,
   LoadRoutineResult,
   RoutineEditorApiInterface,
   SaveRoutineResult,
@@ -17,10 +19,11 @@ import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
-const taskMissing = { type: 'rejected', rejection: 'taskMissing' } as const;
+const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
+  readonly archiveRequests: { id: string; isArchived: boolean }[] = [];
   private routines: Routine[];
   private readonly taskApi: TaskApiInterface;
   private nextId = 1;
@@ -39,6 +42,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       id: `routine-${this.nextId}`,
       createdAt: '2026-12-18T06:00:00.000Z',
       name,
+      isArchived: false,
       entries: [],
     };
     this.nextId += 1;
@@ -63,21 +67,58 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const entryTasks = request.entries.map(({ taskId }) =>
-      tasks.find(candidate => candidate.id === taskId)
-    );
+    const contents = request.entries.map(entry => {
+      if ('taskId' in entry) {
+        const task = tasks.find(candidate => candidate.id === entry.taskId);
+        return task === undefined ? null : { task };
+      }
 
-    if (entryTasks.includes(undefined)) {
-      return taskMissing;
+      const routine = this.routines.find(candidate => candidate.id === entry.routineId);
+      return routine === undefined ? null : { routine };
+    });
+
+    if (contents.includes(null)) {
+      return entryMissing;
     }
 
-    const entries = entryTasks.flatMap((task, index) =>
-      task === undefined ? [] : [{ id: `${request.id}-entry-${index}`, task }]
+    const entries = contents.flatMap((content, index) =>
+      content === null ? [] : [{ id: `${request.id}-entry-${index}`, ...content }]
     );
     const routine = { ...stored, name: request.name, entries };
+
+    const [problem] = findSaveProblems(routine, this.routines);
+
+    if (problem !== undefined) {
+      return { type: 'rejected', rejection: problem.rejection };
+    }
+
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate
     );
+    return { type: 'saved', routine: structuredClone(routine) };
+  }
+
+  archiveRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, true);
+  }
+
+  restoreRoutine(request: RoutineIdRequest): Promise<ArchiveRoutineResult> {
+    return this.setArchived(request, false);
+  }
+
+  protected async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean
+  ): Promise<ArchiveRoutineResult> {
+    this.archiveRequests.push({ id, isArchived });
+    const stored = this.routines.find(candidate => candidate.id === id);
+
+    if (stored === undefined) {
+      return notFound;
+    }
+
+    const routine = { ...stored, isArchived };
+    this.routines = this.routines.map(candidate => (candidate.id === id ? routine : candidate));
     return { type: 'saved', routine: structuredClone(routine) };
   }
 }

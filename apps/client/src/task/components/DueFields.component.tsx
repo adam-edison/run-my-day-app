@@ -46,29 +46,14 @@ export function DueFields({
         canEdit={canEdit}
         onFocus={() => canEdit && dialog.focusField()}
         onOpen={() => canEdit && dialog.open()}
-        onClear={() => onChangeDue({ date: '', time: '' }, 'tapped')}
+        onClear={() => onChangeDue({ date: '', time: '', isOptional: false }, 'tapped')}
       />
       {repeat !== null && (
         <View style={styles.repeat}>
           <RepeatLabel repeatText={toRepeatText(repeat)} />
         </View>
       )}
-      {dialog.isOpen && (
-        <DueDialog
-          draft={dialog.draft}
-          error={dialog.error}
-          canEdit={canEdit}
-          calendar={dialog.calendar}
-          time={dialog.time}
-          repeat={dialog.repeat}
-          repeatEnds={dialog.repeatEnds}
-          custom={dialog.custom}
-          setPresses={dialog.setPresses}
-          onChangeDraft={dialog.changeDraft}
-          onSet={dialog.set}
-          onDismiss={dialog.dismiss}
-        />
-      )}
+      {dialog.isOpen && <DueDialog {...dialog.dialogProps} canEdit={canEdit} />}
     </View>
   );
 }

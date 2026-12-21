@@ -9,7 +9,7 @@ describe('task view sort', () => {
       toViewTask({ title: 'Pay rent', status: 'ready' }),
       toViewTask({ title: 'Book flight', status: 'started' }),
       toViewTask({ title: 'call bank', status: 'ready' }),
-      toViewTask({ title: 'Fix sink', status: 'backlog' }),
+      toViewTask({ title: 'Fix sink', status: 'inbox' }),
     ];
     const sorts = [
       { property: 'status' as const, direction: 'ascending' as const },
@@ -28,9 +28,15 @@ describe('task view sort', () => {
   it('puts a due time before a due date without a time, and no due date last in both directions', () => {
     const tasks = [
       toViewTask({ title: 'Fix sink', due: null }),
-      toViewTask({ title: 'Pay rent', due: { date: '2026-12-18', time: null } }),
-      toViewTask({ title: 'Submit form', due: { date: '2026-12-18', time: '17:00' } }),
-      toViewTask({ title: 'Book flight', due: { date: '2026-12-16', time: null } }),
+      toViewTask({ title: 'Pay rent', due: { date: '2026-12-18', time: null, isOptional: false } }),
+      toViewTask({
+        title: 'Submit form',
+        due: { date: '2026-12-18', time: '17:00', isOptional: false },
+      }),
+      toViewTask({
+        title: 'Book flight',
+        due: { date: '2026-12-16', time: null, isOptional: false },
+      }),
     ];
     const context = toNewYorkContext('2026-12-15T15:00:00.000Z');
     const filter = { type: 'group' as const, match: 'all' as const, conditions: [] };

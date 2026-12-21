@@ -1,9 +1,9 @@
 import type { ReadFileTags } from '@run-my-day/core/music-library';
 
-import type { DeviceDatabaseInterface } from '../device-database/device-database.domain';
+import type { DeviceDataInterface } from '../device-data/device-data.domain';
 
 export interface MusicCatalogClientInput {
-  deviceDatabase: DeviceDatabaseInterface;
+  deviceData: DeviceDataInterface;
 }
 
 export interface MusicTagsInterface {

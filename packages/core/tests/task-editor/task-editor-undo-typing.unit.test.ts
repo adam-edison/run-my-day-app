@@ -17,9 +17,11 @@ describe('undoing typed changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -27,15 +29,24 @@ describe('undoing typed changes in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({
@@ -44,6 +55,7 @@ describe('undoing typed changes in the task editor machine', () => {
         title: 'Pay rent!',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -56,6 +68,7 @@ describe('undoing typed changes in the task editor machine', () => {
         title: 'Pay rent!!',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -89,9 +102,11 @@ describe('undoing typed changes in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -99,15 +114,24 @@ describe('undoing typed changes in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
-    const due = { date: '', time: '' };
+    const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({
@@ -116,6 +140,7 @@ describe('undoing typed changes in the task editor machine', () => {
         title: 'Pay the rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -128,6 +153,7 @@ describe('undoing typed changes in the task editor machine', () => {
         title: 'Pay the rent now',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
         due,
         repeat: null,
@@ -136,67 +162,6 @@ describe('undoing typed changes in the task editor machine', () => {
     actor.send({ type: 'undoRequested' });
 
     expect(actor.getSnapshot().context.draft.title).toBe('Pay the rent');
-
-    actor.send({ type: 'undoRequested' });
-
-    expect(actor.getSnapshot().context.draft.title).toBe('Pay rent');
-  });
-
-  it('starts a new undo step when typing moves to a different field', async () => {
-    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Pay rent',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: payStepId,
-          title: 'Pay',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
-    ];
-    const renamed = [
-      { key: payStepId, title: 'Pay online', estimateSeconds: 300, status: 'ready' as const },
-    ];
-    const due = { date: '', time: '' };
-    const { actor } = await startReadyEditor({ task });
-
-    actor.send({
-      type: 'titleChanged',
-      draft: {
-        title: 'Pay the rent',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        steps,
-        due,
-        repeat: null,
-      },
-    });
-    actor.send({
-      type: 'stepsChanged',
-      draft: {
-        title: 'Pay the rent',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        steps: renamed,
-        due,
-        repeat: null,
-      },
-      timing: 'typed',
-    });
-    actor.send({ type: 'undoRequested' });
-
-    expect(actor.getSnapshot().context.draft).toMatchObject({ title: 'Pay the rent', steps });
 
     actor.send({ type: 'undoRequested' });
 

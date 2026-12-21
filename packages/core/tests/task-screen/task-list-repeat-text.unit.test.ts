@@ -9,6 +9,8 @@ describe('repeat text in task list items', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'First step',
         estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
         status: 'ready' as const,
         timeSpentSeconds: null,
       },
@@ -16,21 +18,25 @@ describe('repeat text in task list items', () => {
     const repeats = [
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'onDate' as const, date: '2026-12-20' },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 3, skipWeekends: false },
         ends: { type: 'never' as const },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['wednesday' as const] },
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'weekly' as const,
           interval: 1,
@@ -40,6 +46,7 @@ describe('repeat text in task list items', () => {
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'weekly' as const,
           interval: 2,
@@ -49,16 +56,19 @@ describe('repeat text in task list items', () => {
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'monthly' as const, interval: 1, on: { type: 'day' as const, day: 15 } },
         ends: { type: 'never' as const },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'yearly' as const, interval: 1, month: 3, day: 9 },
         ends: { type: 'never' as const },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'weekly' as const,
           interval: 1,
@@ -74,11 +84,13 @@ describe('repeat text in task list items', () => {
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: true },
         ends: { type: 'never' as const },
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'weekly' as const,
           interval: 1,
@@ -96,6 +108,7 @@ describe('repeat text in task list items', () => {
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: {
           frequency: 'monthly' as const,
           interval: 2,
@@ -105,6 +118,7 @@ describe('repeat text in task list items', () => {
       },
       {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'yearly' as const, interval: 2, month: 3, day: 9 },
         ends: { type: 'never' as const },
       },
@@ -123,11 +137,13 @@ describe('repeat text in task list items', () => {
     const tasks = repeats.map((repeat, index) => ({
       id: `5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c${String(index).padStart(2, '0')}`,
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       title: 'Water plants',
       steps,
-      due: { date: '2026-12-16', time: null },
+      due: { date: '2026-12-16', time: null, isOptional: false },
       repeat,
     }));
 

@@ -2,7 +2,6 @@ import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
 import {
-  createTaskRequestSchema,
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
   savedTaskSchema,
@@ -11,6 +10,8 @@ import {
   taskSchema,
   updateTaskRequestSchema,
 } from '../task/task.domain';
+import { taskChangeRequestSchema } from '../task/task-change.domain';
+import { createTaskRequestSchema } from '../task/task-create.domain';
 
 export const taskContract = {
   create: oc
@@ -29,7 +30,7 @@ export const taskContract = {
     .route({
       method: 'PATCH',
       path: '/tasks/{id}',
-      summary: "Save a task's title, status, steps, and due date",
+      summary: "Save a task's title, status, notes, steps, and due date",
     })
     .input(updateTaskRequestSchema)
     .output(savedTaskSchema),
@@ -55,10 +56,6 @@ export const taskContract = {
       path: '/tasks/{id}/complete',
       summary: 'Complete a task by hand, marking each open step done at its estimate',
     })
-    .input(taskIdRequestSchema)
+    .input(taskChangeRequestSchema)
     .output(taskSchema),
-  delete: oc
-    .route({ method: 'DELETE', path: '/tasks/{id}', summary: 'Delete a task' })
-    .input(taskIdRequestSchema)
-    .output(z.strictObject({})),
 };

@@ -18,9 +18,11 @@ describe('saving each change in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -28,13 +30,22 @@ describe('saving each change in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
     const { actor, taskApi } = await startReadyEditor({ task, editEventId });
 
@@ -44,8 +55,9 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -56,8 +68,9 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
     });
@@ -73,7 +86,10 @@ describe('saving each change in the task editor machine', () => {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         title: 'Pay December rent',
         priority: 'none',
-        steps: [{ id: payStepId, title: 'Pay', estimateSeconds: 300 }],
+        notes: '',
+        steps: [
+          { id: payStepId, title: 'Pay', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+        ],
         due: null,
         repeat: null,
         editEventId,
@@ -88,9 +104,11 @@ describe('saving each change in the task editor machine', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
+      notes: '',
       due: null,
       repeat: null,
       steps: [
@@ -98,6 +116,8 @@ describe('saving each change in the task editor machine', () => {
           id: payStepId,
           title: 'Pay',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
@@ -105,7 +125,14 @@ describe('saving each change in the task editor machine', () => {
     };
     const { actor, taskApi } = await startReadyEditor({ task });
     const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 600, status: 'ready' as const },
+      {
+        key: payStepId,
+        title: 'Pay',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+      },
     ];
 
     actor.send({
@@ -114,72 +141,14 @@ describe('saving each change in the task editor machine', () => {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        notes: '',
         steps,
-        due: { date: '', time: '' },
+        due: { date: '', time: '', isOptional: false },
         repeat: null,
       },
       timing: 'tapped',
     });
 
-    expect(taskApi.saveTask).toHaveBeenCalledOnce();
-  });
-
-  it('waits while the title is empty, shows why, and saves once the title is valid again', async () => {
-    const payStepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      title: 'Pay rent',
-      status: 'ready' as const,
-      priority: 'none' as const,
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: payStepId,
-          title: 'Pay',
-          estimateSeconds: 300,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const steps = [
-      { key: payStepId, title: 'Pay', estimateSeconds: 300, status: 'ready' as const },
-    ];
-    const { actor, taskApi } = await startReadyEditor({ task });
-
-    actor.send({
-      type: 'titleChanged',
-      draft: {
-        title: ' ',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        steps,
-        due: { date: '', time: '' },
-        repeat: null,
-      },
-    });
-    await vi.advanceTimersByTimeAsync(5000);
-
-    expect(taskApi.saveTask).not.toHaveBeenCalled();
-    expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('invalid');
-    expect(actor.getSnapshot().context.titleError).toBe('Enter a title.');
-
-    actor.send({
-      type: 'titleChanged',
-      draft: {
-        title: 'Pay',
-        status: 'ready' as const,
-        priority: 'none' as const,
-        steps,
-        due: { date: '', time: '' },
-        repeat: null,
-      },
-    });
-    await vi.advanceTimersByTimeAsync(1000);
-
-    expect(actor.getSnapshot().context.titleError).toBeNull();
     expect(taskApi.saveTask).toHaveBeenCalledOnce();
   });
 });

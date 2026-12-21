@@ -1,0 +1,121 @@
+import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
+import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
+import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
+import type { Task } from '@run-my-day/core/task';
+import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { drizzle } from 'drizzle-orm/expo-sqlite';
+
+import type { ClockClientInterface } from '../clock/clock.domain';
+import type { IdClientInterface } from '../id/id.domain';
+
+export type DeviceDatabase = ReturnType<typeof drizzle>;
+
+export interface ServerCopy {
+  tasks: Task[];
+  routines: Routine[];
+  history: DayAndTimeVersion[];
+  loadedAt: string;
+}
+
+export interface DeviceChange {
+  entry: OutboxEntry;
+  itemId: string;
+}
+
+export interface DeviceStoreInterface {
+  hasLoaded(): boolean;
+  readTasks(): Task[];
+  readTask(id: string): Task | null;
+  readSavedEntries(): SavedEntries;
+  readHistory(): DayAndTimeVersion[];
+  saveTask(task: Task, change: DeviceChange): void;
+  saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
+  saveHistory(history: DayAndTimeVersion[]): void;
+  replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
+}
+
+export interface DeviceOutboxInterface {
+  readQueuedEntries(): OutboxEntry[];
+  removeEntry(entry: OutboxEntry): void;
+  refuseEntry(entry: OutboxEntry, rejection: string): void;
+  readRefusals(itemId: string): string[];
+  readRefusedEntries(): StoredOutboxEntry[];
+  startVersion(version: string): void;
+}
+
+export interface DeviceStores {
+  database: DeviceDatabase;
+  store: DeviceStoreInterface;
+  outbox: DeviceOutboxInterface;
+}
+
+export interface DeviceDataInterface {
+  readRememberedUser(): string | null;
+  whenOpen(): Promise<DeviceStores>;
+  openFor(userId: string): Promise<DeviceStores>;
+  subscribe(listener: (event: DeviceDataEvent) => void): () => void;
+  notify(event: DeviceDataEvent): void;
+}
+
+export type DeviceDataEvent = 'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded';
+
+export interface DeviceUserInterface {
+  read(): string | null;
+  remember(userId: string): void;
+}
+
+export interface DeviceServerApis {
+  taskApi: TaskApiInterface & TaskEditorApiInterface;
+  routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  dayAndTimeApi: DayAndTimeApiInterface;
+}
+
+export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };
+
+export interface DeviceLoaderInterface {
+  whenOpen(): Promise<DeviceStores>;
+  whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
+  queueChange(): void;
+}
+
+export interface DeviceClientInput {
+  deviceLoader: DeviceLoaderInterface;
+  ids: IdClientInterface;
+  clock: ClockClientInterface;
+}
+
+export type ChangeSenders = {
+  [Type in OutboxChange['type']]: (
+    request: Extract<OutboxChange, { type: Type }>['request']
+  ) => Promise<ServerResult>;
+};
+
+export interface SyncServerClientInput {
+  deviceData: DeviceDataInterface;
+  serverApis: DeviceServerApis;
+  clock: ClockClientInterface;
+}
+
+export type DeviceTransaction = Parameters<Parameters<DeviceDatabase['transaction']>[0]>[0];
+
+export type CopyReplacement = 'replaced' | 'keptForQueuedChanges';
+
+export interface RefusalRead {
+  deviceData: DeviceDataInterface;
+  itemId: string;
+  signal: AbortSignal;
+  onRefusal: (refusal: string) => void;
+}
+
+export type TabLockState = 'checking' | 'held' | 'heldElsewhere';
+
+export type TabLockListener = (state: TabLockState) => void;
+
+export interface TabLockInterface {
+  start(listener: TabLockListener): () => void;
+  takeOver(): void;
+}

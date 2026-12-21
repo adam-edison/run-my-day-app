@@ -1,5 +1,6 @@
 import type {
   CreateTaskViewRequest,
+  RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
   UpdateTaskViewRequest,
@@ -18,6 +19,8 @@ export interface TaskViewRepositoryInterface {
   findTaskViews(userId: string): Promise<TaskView[]>;
   getTaskView(request: TaskViewIdRequest, userId: string): Promise<TaskView>;
   updateTaskView(update: UpdateTaskViewRequest, userId: string): Promise<TaskView>;
+  renameTaskView(rename: RenameTaskViewRequest, userId: string): Promise<TaskView>;
+  deleteTaskView(request: TaskViewIdRequest, userId: string): Promise<void>;
 }
 
 export interface TaskViewServiceInterface {
@@ -25,6 +28,8 @@ export interface TaskViewServiceInterface {
   findTaskViews(): Promise<TaskView[]>;
   getTaskView(request: TaskViewIdRequest): Promise<TaskView>;
   updateTaskView(request: UpdateTaskViewRequest): Promise<TaskView>;
+  renameTaskView(request: RenameTaskViewRequest): Promise<TaskView>;
+  deleteTaskView(request: TaskViewIdRequest): Promise<void>;
 }
 
 export interface TaskViewRepositoryInput {

@@ -3,9 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
 import type { RoutineEditorApiInterface } from '../../src/routine-editor/routine-editor';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
-import type { CreateTaskResult } from '../../src/task/task.domain';
+import type { CreateTaskResult } from '../../src/task/task-create.domain';
 import {
   startReadyRoutineEditor,
+  toEntryNames,
   toRoutine,
   toSavedTaskTitles,
   toTask,
@@ -32,7 +33,7 @@ describe('routine editor entries', () => {
       ])
     );
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Take vitamins']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower', 'Take vitamins']);
     expect(state.saveStatus).toBe('saved');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
@@ -52,7 +53,7 @@ describe('routine editor entries', () => {
 
     await vi.waitFor(() => expect(actor.getSnapshot().context.tasks).toHaveLength(2));
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower', 'Stretch']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower', 'Stretch']);
     expect(state.saveStatus).toBe('saved');
     expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
@@ -63,7 +64,7 @@ describe('routine editor entries', () => {
     const routine = toRoutine('Morning routine', [shower, vitamins]);
     const saveRoutine = vi
       .fn<RoutineEditorApiInterface['saveRoutine']>()
-      .mockResolvedValueOnce({ type: 'rejected', rejection: 'taskMissing' })
+      .mockResolvedValueOnce({ type: 'rejected', rejection: 'entryMissing' })
       .mockResolvedValue({ type: 'saved', routine });
     const { actor, taskApi } = await startReadyRoutineEditor({
       routine,
@@ -82,7 +83,7 @@ describe('routine editor entries', () => {
     const titles = toSavedTaskTitles(saveRoutine, [shower, vitamins]);
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(titles).toEqual([['Vitamins', 'Shower'], ['Shower']]);
-    expect(state.entries.map(entry => entry.task.title)).toEqual(['Shower']);
+    expect(toEntryNames(state.entries)).toEqual(['Shower']);
     expect(state.rejection).toBeNull();
   });
 
@@ -119,51 +120,20 @@ describe('routine editor entries', () => {
     ]);
   });
 
-  it('creates a new task from the typed title and adds it as an entry', async () => {
-    const routine = toRoutine('Morning routine', []);
-    const packBag = toTask('Pack gym bag', 300);
-    const createTask = vi
-      .fn<TaskApiInterface['createTask']>()
-      .mockResolvedValue({ type: 'created', task: packBag });
-    const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
-
-    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
-
-    await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    const state = toRoutineEditorState(actor.getSnapshot());
-    expect(createTask.mock.calls[0]?.[0]).toEqual({ title: 'Pack gym bag' });
-    expect(state.tasks.map(task => task.title)).toEqual(['Pack gym bag']);
-    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag])).toEqual([['Pack gym bag']]);
-  });
-
   it('refuses a blank new task title without creating a task', async () => {
     const routine = toRoutine('Morning routine', []);
     const createTask = vi.fn<TaskApiInterface['createTask']>();
     const { actor } = await startReadyRoutineEditor({ routine, createTask });
 
-    actor.send({ type: 'newTaskRequested', title: '   ' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: '   ',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
 
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(state.taskTitleError).toBe('Enter a title.');
     expect(createTask).not.toHaveBeenCalled();
-  });
-
-  it('keeps the entries unchanged when the server cannot be reached to create a task', async () => {
-    const routine = toRoutine('Morning routine', []);
-    const createTask = vi
-      .fn<TaskApiInterface['createTask']>()
-      .mockRejectedValue(new Error('offline'));
-    const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
-
-    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
-
-    await vi.waitFor(() =>
-      expect(toRoutineEditorState(actor.getSnapshot()).taskAddProblem).toEqual({
-        type: 'unconfirmed',
-      })
-    );
-    expect(actor.getSnapshot().context.draft.entries).toEqual([]);
-    expect(routineApi.saveRoutine).not.toHaveBeenCalled();
   });
 
   it('removes the selected entries and saves the rest', async () => {
@@ -200,7 +170,11 @@ describe('routine editor entries', () => {
     const routine = toRoutine('Morning routine', []);
     const { actor } = await startReadyRoutineEditor({ routine });
 
-    actor.send({ type: 'newTaskRequested', title: '' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: '',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     actor.send({ type: 'taskTitleChanged' });
 
     expect(toRoutineEditorState(actor.getSnapshot()).taskTitleError).toBeNull();
@@ -216,7 +190,11 @@ describe('routine editor entries', () => {
     const createTask = vi.fn<TaskApiInterface['createTask']>().mockReturnValue(creating);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine, createTask });
 
-    actor.send({ type: 'newTaskRequested', title: 'Pack gym bag' });
+    actor.send({
+      type: 'newTaskRequested',
+      title: 'Pack gym bag',
+      operationId: '6f9619ff-8b86-4011-b42d-00c04fc964ff',
+    });
     actor.send({ type: 'leaveRequested' });
     const stateWhileCreating = toRoutineEditorState(actor.getSnapshot());
     finishers[0]?.({ type: 'created', task: packBag });

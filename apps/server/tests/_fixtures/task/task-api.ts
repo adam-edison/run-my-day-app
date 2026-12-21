@@ -7,6 +7,7 @@ import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
 import { RoutineRepositoryFake } from '../../_fakes/routine/routine-repository.fake';
 import { TaskRepositoryFake } from '../../_fakes/task/task-repository.fake';
+import { TaskCommentRepositoryFake } from '../../_fakes/task-comment/task-comment-repository.fake';
 import { TaskViewRepositoryFake } from '../../_fakes/task-view/task-view-repository.fake';
 import { createTestAppContainer } from '../test-app.container';
 
@@ -15,18 +16,24 @@ export function openTaskApi(userId: string, currentTime = new Date('2026-12-10T1
 }
 
 export function openTaskApiWithClock(userId: string, clockClient: ClockClientFake) {
+  const appContainer = createTaskApiContainer(userId, clockClient);
+  const app = appContainer.cradle.appRouter.createApp();
+  return request.agent(app);
+}
+
+export function createTaskApiContainer(userId: string, clockClient: ClockClientFake) {
   const { appContainer } = createTestAppContainer();
   appContainer.register({
     authenticationClient: asValue(new SignedInAuthenticationClientFake({ id: userId })),
     taskRepository: asValue(new TaskRepositoryFake()),
+    taskCommentRepository: asValue(new TaskCommentRepositoryFake()),
     routineRepository: asValue(new RoutineRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
     dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),
     clockClient: asValue(clockClient),
   });
-  const app = appContainer.cradle.appRouter.createApp();
-  return request.agent(app);
+  return appContainer;
 }
 
 export async function createTaskThroughApi(userId: string, title: string) {

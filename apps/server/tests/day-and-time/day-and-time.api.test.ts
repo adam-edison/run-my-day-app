@@ -69,6 +69,28 @@ describe('day and time settings API', () => {
     });
   });
 
+  it('stores Etc/UTC as UTC', async () => {
+    const clockClient = new ClockClientFake(new Date('2026-12-15T09:00:00.000Z'));
+    const client = openDayAndTimeApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clockClient);
+    const save = await client.post('/rpc/dayAndTime/save').send({
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'Etc/UTC',
+        firstDayOfWeek: 'monday',
+      },
+    });
+
+    expect(save.status).toBe(200);
+    expect(save.body.json).toEqual({
+      effectiveFrom: '2026-12-15T09:00:00.000Z',
+      dayStartsAt: '04:00',
+      timeZoneMode: 'automatic',
+      timeZone: 'UTC',
+      firstDayOfWeek: 'monday',
+    });
+  });
+
   it('refuses a time zone that is not in the list and keeps the history empty', async () => {
     const clockClient = new ClockClientFake(new Date('2026-12-15T09:00:00.000Z'));
     const client = openDayAndTimeApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', clockClient);

@@ -9,7 +9,14 @@ describe('task priority with PostgreSQL', () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();
     const steps = [
-      { title: 'Pay rent', estimateSeconds: 300, status: 'ready' as const, timeSpentSeconds: null },
+      {
+        title: 'Pay rent',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        status: 'ready' as const,
+        timeSpentSeconds: null,
+      },
     ];
 
     await expect(
@@ -18,6 +25,8 @@ describe('task priority with PostgreSQL', () => {
         run: transaction =>
           new TaskRepository({ databaseTransaction: transaction }).createTask({
             userId,
+            due: null,
+            repeat: null,
             title: 'Pay rent',
             status: 'ready',
             priority: 'critical' as 'urgent',

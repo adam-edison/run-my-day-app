@@ -1,5 +1,6 @@
 import {
   emptyTaskViewFilter,
+  type RenameTaskViewRequest,
   type TaskView,
   type TaskViewIdRequest,
   type UpdateTaskViewRequest,
@@ -70,13 +71,13 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
   }
 
   async updateTaskView(
-    { id, name, filter, sorts }: UpdateTaskViewRequest,
+    { id, filter, sorts }: UpdateTaskViewRequest,
     userId: string
   ): Promise<TaskView> {
     const matchesTaskView = ownedTaskView(id, userId);
     const [row] = await this.transaction
       .update(taskView)
-      .set({ name, filter, sorts })
+      .set({ filter, sorts })
       .where(matchesTaskView)
       .returning(taskViewColumns);
 
@@ -85,6 +86,33 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
     }
 
     return toTaskView(row);
+  }
+
+  async renameTaskView({ id, name }: RenameTaskViewRequest, userId: string): Promise<TaskView> {
+    const matchesTaskView = ownedTaskView(id, userId);
+    const [row] = await this.transaction
+      .update(taskView)
+      .set({ name })
+      .where(matchesTaskView)
+      .returning(taskViewColumns);
+
+    if (row === undefined) {
+      throw new TaskViewNotFoundError();
+    }
+
+    return toTaskView(row);
+  }
+
+  async deleteTaskView({ id }: TaskViewIdRequest, userId: string): Promise<void> {
+    const matchesTaskView = ownedTaskView(id, userId);
+    const [row] = await this.transaction
+      .delete(taskView)
+      .where(matchesTaskView)
+      .returning({ id: taskView.id });
+
+    if (row === undefined) {
+      throw new TaskViewNotFoundError();
+    }
   }
 }
 

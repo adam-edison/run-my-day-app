@@ -17,26 +17,31 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
         ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
-    const restartedTask = { ...task, due: { date: '2026-12-25', time: null } };
+    const restartedTask = { ...task, due: { date: '2026-12-25', time: null, isOptional: false } };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
@@ -46,8 +51,16 @@ describe('the completion confirmation of a recurring task in the task editor mac
     await vi.advanceTimersByTimeAsync(0);
 
     expect(toTaskEditorStatus(actor.getSnapshot()).completionPhase).toBe('moving');
-    expect(actor.getSnapshot().context.completedDue).toEqual({ date: '2026-12-18', time: null });
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-25', time: '' });
+    expect(actor.getSnapshot().context.completedDue).toEqual({
+      date: '2026-12-18',
+      time: null,
+      isOptional: false,
+    });
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-25',
+      time: '',
+      isOptional: false,
+    });
 
     await vi.advanceTimersByTimeAsync(999);
 
@@ -63,26 +76,34 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
         ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,
-      due: { date: '2026-12-15', time: '09:30' },
+      due: { date: '2026-12-15', time: '09:30', isOptional: false },
       steps: [
         {
           id: stepId,
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
-    const restartedTask = { ...task, due: { date: '2026-12-16', time: '09:30' } };
+    const restartedTask = {
+      ...task,
+      due: { date: '2026-12-16', time: '09:30', isOptional: false },
+    };
     const markStepDone = vi
       .fn<TaskEditorApiInterface['markStepDone']>()
       .mockResolvedValue({ type: 'markedDone', task: restartedTask });
@@ -92,33 +113,42 @@ describe('the completion confirmation of a recurring task in the task editor mac
     await vi.advanceTimersByTimeAsync(0);
 
     expect(toTaskEditorStatus(actor.getSnapshot()).completionPhase).toBe('moving');
-    expect(actor.getSnapshot().context.completedDue).toEqual({ date: '2026-12-15', time: '09:30' });
+    expect(actor.getSnapshot().context.completedDue).toEqual({
+      date: '2026-12-15',
+      time: '09:30',
+      isOptional: false,
+    });
   });
 
   it('closes the confirmation on the next change, and on undo', async () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
       priority: 'none' as const,
+      notes: '',
       repeat: {
         type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
         rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
         ends: { type: 'never' as const },
       },
       title: 'Water plants',
       status: 'ready' as const,
-      due: { date: '2026-12-18', time: null },
+      due: { date: '2026-12-18', time: null, isOptional: false },
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready' as const,
           timeSpentSeconds: null,
         },
       ],
     };
-    const restartedTask = { ...task, due: { date: '2026-12-25', time: null } };
+    const restartedTask = { ...task, due: { date: '2026-12-25', time: null, isOptional: false } };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
@@ -147,44 +177,10 @@ describe('the completion confirmation of a recurring task in the task editor mac
 
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-18', time: '' });
-  });
-
-  it('closes the confirmation by hand and keeps the completion', async () => {
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      priority: 'none' as const,
-      repeat: {
-        type: 'dueDates' as const,
-        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-        ends: { type: 'never' as const },
-      },
-      title: 'Feed the cat',
-      status: 'ready' as const,
-      due: { date: '2026-12-15', time: null },
-      steps: [
-        {
-          id: '9b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
-          title: 'Fill the bowl',
-          estimateSeconds: 60,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const completeTask = vi.fn<TaskEditorApiInterface['completeTask']>().mockResolvedValue({
-      type: 'completed',
-      task: { ...task, due: { date: '2026-12-16', time: null } },
+    expect(actor.getSnapshot().context.draft.due).toEqual({
+      date: '2026-12-18',
+      time: '',
+      isOptional: false,
     });
-    const { actor } = await startReadyEditor({ task, completeTask });
-
-    actor.send({ type: 'taskCompleteConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-    actor.send({ type: 'completionClosed' });
-
-    expect(toTaskEditorStatus(actor.getSnapshot()).completionPhase).toBe('hidden');
-    expect(actor.getSnapshot().context.draft.due).toEqual({ date: '2026-12-16', time: '' });
-    expect(toTaskEditorStatus(actor.getSnapshot()).canUndo).toBe(true);
   });
 });

@@ -1,19 +1,25 @@
 import { randomUUID } from 'node:crypto';
 
-import type { RoutineIdRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
+import type {
+  RoutineIdRequest,
+  SavedRoutine,
+  UpdateRoutineRequest,
+} from '@run-my-day/core/routine';
 
 import type {
+  ArchiveChange,
   NewRoutine,
   RoutineRepositoryInterface,
-  SavedRoutine,
 } from '../../../src/routine/routine.domain';
 import { RoutineNotFoundError } from '../../../src/routine/routine.error';
 
 export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   private readonly routinesByUser = new Map<string, SavedRoutine[]>();
 
-  async createRoutine({ name, userId }: NewRoutine): Promise<SavedRoutine> {
-    const routine = { id: randomUUID(), createdAt: new Date().toISOString(), name, entries: [] };
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
+    const createdAt = new Date().toISOString();
+    const id = operationId ?? randomUUID();
+    const routine = { id, createdAt, name, isArchived: false, entries: [] };
     const routines = this.routinesByUser.get(userId) ?? [];
     this.routinesByUser.set(userId, [...routines, routine]);
     return structuredClone(routine);
@@ -23,13 +29,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(this.routinesByUser.get(userId) ?? []);
   }
 
-  async getRoutine({ id }: RoutineIdRequest, userId: string): Promise<SavedRoutine> {
-    return structuredClone(this.requireRoutine(id, userId));
-  }
-
-  async lockRoutine({ id }: RoutineIdRequest, userId: string): Promise<void> {
-    this.requireRoutine(id, userId);
-  }
+  async lockRoutines(): Promise<void> {}
 
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
@@ -37,8 +37,19 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   ): Promise<SavedRoutine> {
     const routine = this.requireRoutine(id, userId);
     routine.name = name;
-    routine.entries = entries.map(({ taskId }) => ({ id: randomUUID(), taskId }));
+    routine.entries = entries.map(entry => ({ id: randomUUID(), ...entry }));
     return structuredClone(routine);
+  }
+
+  async setArchived(
+    { id }: RoutineIdRequest,
+    isArchived: boolean,
+    userId: string
+  ): Promise<ArchiveChange> {
+    const routine = this.requireRoutine(id, userId);
+    const isChanged = routine.isArchived !== isArchived;
+    routine.isArchived = isArchived;
+    return { isChanged };
   }
 
   private requireRoutine(id: string, userId: string): SavedRoutine {

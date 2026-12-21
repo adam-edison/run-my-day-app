@@ -3,6 +3,7 @@ import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { FormField } from '../../form/components/FormField.component';
+import { FieldClearButton } from '../../form/components/FieldClearButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
@@ -10,24 +11,28 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { DueDialogProps } from '../due.domain';
 import { DueDatePicker } from './DueDatePicker.component';
+import { DueOptionalSwitch } from './DueOptionalSwitch.component';
+import { DueRepeatSettings } from './DueRepeatSettings.component';
 import { DueTimeField } from './DueTimeField.component';
 import { RepeatCustomHeader } from './RepeatCustomHeader.component';
 import { RepeatCustomPage } from './RepeatCustomPage.component';
-import { RepeatEndsField } from './RepeatEndsField.component';
-import { RepeatField } from './RepeatField.component';
 
 export function DueDialog({
   draft,
   error,
   canEdit,
+  optional,
+  ifMissed,
   calendar,
   time,
   repeat,
   repeatEnds,
   custom,
   onChangeDraft,
+  onClearDraft,
   onSet,
   setPresses,
+  isRepeatFocused = false,
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
@@ -46,10 +51,12 @@ export function DueDialog({
   }, [isCustomOpen]);
 
   useEffect(() => {
-    if (!isPhone) {
+    if (isRepeatFocused) {
+      repeatRef.current?.focus();
+    } else if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isPhone]);
+  }, [isPhone, isRepeatFocused]);
 
   return (
     <Dialog
@@ -91,15 +98,35 @@ export function DueDialog({
               enterKeyHint="done"
               onChangeText={onChangeDraft}
               {...enterProps}
+              trailing={
+                draft === '' ? undefined : (
+                  <FieldClearButton
+                    label="Clear the date"
+                    disabled={!canEdit}
+                    onPress={() => {
+                      onClearDraft();
+                      if (!isPhone) {
+                        dateRef.current?.focus();
+                      }
+                    }}
+                  />
+                )
+              }
             />
           </View>
           <View style={styles.cell}>
             <DueTimeField {...time} canEdit={canEdit} onSet={onSet} />
           </View>
         </View>
+        <DueOptionalSwitch {...optional} canEdit={canEdit} />
         <DueDatePicker {...calendar} draft={draft} canEdit={canEdit} onPressDate={onChangeDraft} />
-        <RepeatField {...repeat} buttonRef={repeatRef} canEdit={canEdit} />
-        {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
+        <DueRepeatSettings
+          repeat={repeat}
+          ifMissed={ifMissed}
+          repeatEnds={repeatEnds}
+          buttonRef={repeatRef}
+          canEdit={canEdit}
+        />
       </View>
     </Dialog>
   );

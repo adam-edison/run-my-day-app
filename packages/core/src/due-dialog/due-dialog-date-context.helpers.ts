@@ -20,9 +20,12 @@ export function toShortcutContents({ event }: DueDialogPieceInput) {
   return { draft, error: null, endsError: null, month: toCalendarMonth(draft) };
 }
 
-export function toPresetContents({ event }: DueDialogPieceInput) {
+export function toPresetContents({ context, event }: DueDialogPieceInput) {
   assertEvent(event, 'presetChosen');
-  return { preset: event.preset, endsError: null };
+  const presetContents = { preset: event.preset, custom: null, endsError: null };
+  return event.preset === 'none'
+    ? presetContents
+    : { ...presetContents, ...toRepeatStart(context) };
 }
 
 export function toDraftContents({ context, event }: DueDialogPieceInput) {
@@ -38,15 +41,41 @@ export function isReturningFocus({ context, event }: DueDialogPieceInput): boole
 
 export function toOpenContents({ event }: DueDialogPieceInput) {
   assertEvent(event, ['fieldFocused', 'opened']);
-  const { date, time } = event.due;
+  const { date, time, isOptional } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {
     ...initialDueDialogContents,
+    today: event.today,
     openedDate: date,
     draft: date,
     timeDraft: time,
+    isOptional,
     clockStartTime: time,
     month: toDraftMonth(date, todayMonth),
     repeat: event.repeat,
+    ifMissed: event.repeat?.type === 'dueDates' ? event.repeat.ifMissed : 'oweAll',
+  };
+}
+
+export function toOptionalContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'optionalSwitched');
+  return { isOptional: event.isOptional };
+}
+
+export function toIfMissedContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'ifMissedChosen');
+  return { ifMissed: event.ifMissed };
+}
+
+export function toRepeatStart(context: DueDialogPieceInput['context']) {
+  if (context.draft.trim() !== '') {
+    return {};
+  }
+
+  return {
+    draft: context.today,
+    error: null,
+    timeError: null,
+    month: toCalendarMonth(context.today),
   };
 }

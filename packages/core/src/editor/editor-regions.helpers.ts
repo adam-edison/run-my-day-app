@@ -1,6 +1,6 @@
-import { and, or, stateIn } from 'xstate';
+import { and, not, or, stateIn } from 'xstate';
 
-import { longestRetryDelayMilliseconds } from '../task-editor/task-editor.domain';
+import { longestRetryDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import type { RetryInput } from './editor.domain';
 
 export function toRetryDelay({ context }: RetryInput): number {
@@ -10,26 +10,45 @@ export function toRetryDelay({ context }: RetryInput): number {
 
 export function toAutosaveGuards(machineId: string) {
   const isSaved = stateIn(`#${machineId}.open.autosave.saved`);
-  const isUnsaved = or([
-    stateIn(`#${machineId}.open.autosave.invalid`),
+  const isInvalid = stateIn(`#${machineId}.open.autosave.invalid`);
+  const isUnsent = or([
     stateIn(`#${machineId}.open.autosave.retrying`),
     stateIn(`#${machineId}.open.autosave.refused`),
   ]);
   const leaveDialogStates = {
     closed: {
-      always: {
-        guard: and(['isLeaving', isUnsaved]),
-        target: 'confirmingLeave',
-        actions: 'clearLeaving',
+      always: [
+        {
+          guard: and(['isLeaving', isInvalid]),
+          target: 'confirmingLeave',
+          actions: 'clearLeaving',
+        },
+        { guard: and(['isLeaving', isUnsent]), target: `#${machineId}.done` },
+      ],
+      on: {
+        leaveRequested: [
+          { guard: isInvalid, target: 'confirmingLeave' },
+          { guard: isUnsent, target: `#${machineId}.done` },
+        ],
       },
-      on: { leaveRequested: { guard: isUnsaved, target: 'confirmingLeave' } },
     },
     confirmingLeave: {
-      always: { guard: isSaved, target: `#${machineId}.done` },
+      always: { guard: not(isInvalid), target: `#${machineId}.done` },
       on: { leaveCanceled: 'closed', changesDiscarded: `#${machineId}.done` },
     },
   } as const;
-  return { isSaved, isUnsaved, leaveDialogStates };
+  return { isSaved, leaveDialogStates };
+}
+
+export function toArchiveDialogStates(machineId: string) {
+  const { leaveDialogStates } = toAutosaveGuards(machineId);
+  return {
+    ...leaveDialogStates,
+    closed: {
+      ...leaveDialogStates.closed,
+      on: { ...leaveDialogStates.closed.on, archiveRequested: 'confirmingArchive' },
+    },
+  } as const;
 }
 
 export function toLoadingStates<Load extends string, Input>(load: Load, input: Input) {
@@ -59,6 +78,7 @@ export function toAutosaveRegion<Done extends string, Save extends string, Input
         { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
         { target: '.saving', actions: 'recordDraft' },
       ],
+      saveRefused: { target: '.refused', actions: 'recordRefusal' },
     },
     states: {
       saved: {

@@ -23,12 +23,19 @@ describe('task repeat API', () => {
         id,
         title: 'Water plants',
         steps: [
-          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 },
-          { title: 'Water', estimateSeconds: 300 },
+          {
+            id: steps[0].id,
+            title: 'Fill the can',
+            estimateSeconds: 120,
+            loopCount: 1,
+            waitForDone: false,
+          },
+          { title: 'Water', estimateSeconds: 300, loopCount: 1, waitForDone: false },
         ],
-        due: { date: '2026-06-01', time: '08:00' },
+        due: { date: '2026-06-01', time: '08:00', isOptional: false },
         repeat: {
           type: 'dueDates',
+          ifMissed: 'oweAll',
           rule: { frequency: 'weekly', interval: 1, days: ['monday'] },
           ends: { type: 'never' },
         },
@@ -52,12 +59,15 @@ describe('task repeat API', () => {
     expect(get.body.json).toEqual({
       ...update.body.json.task,
       status: 'ready',
-      due: { date: '2026-06-08', time: '08:00' },
+      due: { date: '2026-06-08', time: '08:00', isOptional: false },
+      lastCompletedAt: '2026-06-04T16:00:00.000Z',
       steps: [
         {
           id: fillStep.id,
           title: 'Fill the can',
           estimateSeconds: 120,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -65,6 +75,8 @@ describe('task repeat API', () => {
           id: waterStep.id,
           title: 'Water',
           estimateSeconds: 300,
+          loopCount: 1,
+          waitForDone: false,
           status: 'ready',
           timeSpentSeconds: null,
         },
@@ -91,8 +103,16 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-        due: { date: '2026-06-01', time: null },
+        steps: [
+          {
+            id: steps[0].id,
+            title: 'Water plants',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+          },
+        ],
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'completionDate',
           interval: 7,
@@ -108,7 +128,7 @@ describe('task repeat API', () => {
     expect(marked.status).toBe(200);
     expect(marked.body.json).toMatchObject({
       status: 'ready',
-      due: { date: '2026-06-11', time: null },
+      due: { date: '2026-06-11', time: null, isOptional: false },
       steps: [{ id: steps[0].id, status: 'ready', timeSpentSeconds: null }],
     });
   });
@@ -132,8 +152,16 @@ describe('task repeat API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
-        due: { date: '2026-06-01', time: null },
+        steps: [
+          {
+            id: steps[0].id,
+            title: 'Water plants',
+            estimateSeconds: 300,
+            loopCount: 1,
+            waitForDone: false,
+          },
+        ],
+        due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'completionDate',
           interval: 7,
@@ -147,6 +175,6 @@ describe('task repeat API', () => {
     });
 
     expect([settings.status, marked.status]).toEqual([200, 200]);
-    expect(marked.body.json.due).toEqual({ date: '2026-06-12', time: null });
+    expect(marked.body.json.due).toEqual({ date: '2026-06-12', time: null, isOptional: false });
   });
 });

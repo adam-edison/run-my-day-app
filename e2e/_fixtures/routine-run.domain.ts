@@ -1,0 +1,53 @@
+interface StepSetup {
+  title: string;
+  estimateSeconds: number;
+  waitForDone?: boolean;
+}
+
+export interface TaskSetup {
+  title: string;
+  steps?: StepSetup[];
+  due?: { date: string; time: string | null; isOptional: boolean } | null;
+  repeat?: unknown;
+  status?: string;
+}
+
+interface CreatedStep {
+  id: string;
+  title: string;
+}
+
+export interface CreatedTask {
+  id: string;
+  steps: CreatedStep[];
+}
+
+export interface ArchivableTask {
+  title: string;
+  steps: { id: string; title: string; estimateSeconds: number }[];
+  due: unknown;
+  repeat: unknown;
+}
+
+export interface IncludedRoutine {
+  routineId: string;
+}
+
+export interface RunScreenLayout {
+  isPageInsideScreenWidth: boolean;
+  arePartsOnScreen: boolean;
+  arePartsApart: boolean;
+  areTextsInsideTheirCards: boolean;
+}
+
+export interface RunStepSheetLayout {
+  isSheetAtScreenBottom: boolean;
+  isHeaderInsideSheet: boolean;
+  areRowTextsInsideSheetWidth: boolean;
+}
+
+export interface SavedTask {
+  status: string;
+  due: { date: string } | null;
+  steps: { status: string; timeSpentSeconds: number | null; waitForDone: boolean }[];
+}

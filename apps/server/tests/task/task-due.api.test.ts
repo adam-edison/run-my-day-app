@@ -14,7 +14,7 @@ describe('task due date API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-18', time: '17:00' },
+        due: { date: '2026-12-18', time: '17:00', isOptional: false },
         repeat: null,
       },
     });
@@ -22,9 +22,9 @@ describe('task due date API', () => {
     const list = await client.post('/rpc/tasks/list').send({ json: {} });
 
     expect([create.status, update.status, get.status, list.status]).toEqual([200, 200, 200, 200]);
-    expect(get.body.json.due).toEqual({ date: '2026-12-18', time: '17:00' });
+    expect(get.body.json.due).toEqual({ date: '2026-12-18', time: '17:00', isOptional: false });
     expect(list.body.json.map((task: { due: unknown }) => task.due)).toEqual([
-      { date: '2026-12-18', time: '17:00' },
+      { date: '2026-12-18', time: '17:00', isOptional: false },
     ]);
   });
 
@@ -38,7 +38,7 @@ describe('task due date API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-12-18', time: null },
+        due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
       },
     });
@@ -67,7 +67,7 @@ describe('task due date API', () => {
         id,
         title: 'Submit form',
         steps,
-        due: { date: '2026-02-30', time: null },
+        due: { date: '2026-02-30', time: null, isOptional: false },
         repeat: null,
       },
     });

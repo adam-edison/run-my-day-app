@@ -1,3 +1,11 @@
 export * from './routine.domain';
+export * from './routine-outline.domain';
+export { toRoutineOutline, toTaskOutline } from './routine-outline.helpers';
 export { isRoutineTooLong, toRoutineEstimateSeconds } from './routine-estimate.helpers';
-export { toRoutineSummaryText } from './routine-summary.helpers';
+export {
+  findRoutinesTooLongWithTask,
+  findSaveProblems,
+  toContainerTooLongMessage,
+} from './routine-nesting.helpers';
+export { toRoutineStepSummaryText, toRoutineSummaryText } from './routine-summary.helpers';
+export { findRoutineUpdateRefusals, toRoutine, toRoutines } from './routine-entries.helpers';

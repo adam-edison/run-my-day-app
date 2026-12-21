@@ -1,32 +1,26 @@
 import { z } from 'zod';
 
-import type { DayAndTimeHistory, DayOfTheWeek } from '../day-and-time/day-and-time.domain';
+import { changeIdShape } from '../change/change-id.domain';
+import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
-import { optionalRepeatSchema } from './repeat.domain';
+import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
+import { createRequiredTextSchemas } from './required-text.domain';
 import {
   repeatedStepMessage,
   stepEstimateSecondsSchema,
+  stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 
-export function createRequiredTextSchemas(fieldWord: string) {
-  const canonical = z
-    .string()
-    .min(1, `Enter a ${fieldWord}.`)
-    .refine(
-      text => !text.includes('\0'),
-      `Remove the unsupported character from the ${fieldWord}.`
-    );
-  const stored = canonical.refine(text => text === text.trim(), 'Remove surrounding whitespace.');
-  const request = z.string().trim().pipe(canonical);
-  return { stored, request };
-}
-
 const titleSchemas = createRequiredTextSchemas('title');
 
 const storedTitleSchema = titleSchemas.stored;
+
+export const taskNotesSchema = z
+  .string()
+  .refine(notes => !notes.includes('\0'), 'Remove the unsupported character from the notes.');
 
 export const dueDateSchema = z.iso.date('Enter the date as year-month-day, such as 2026-12-18.');
 
@@ -37,11 +31,11 @@ export const dueTimeSchema = z.iso.time({
 
 export const taskStatusSchema = z.enum([
   'inbox',
-  'backlog',
   'ready',
   'started',
   'done',
   'canceled',
+  'archived',
 ]);
 
 export const stepStatusSchema = z.enum([
@@ -55,11 +49,11 @@ export const stepStatusSchema = z.enum([
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
   inbox: 'Inbox',
-  backlog: 'Backlog',
   ready: 'Ready',
   started: 'Started',
   done: 'Done',
   canceled: 'Canceled',
+  archived: 'Archived',
 };
 
 export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> = {
@@ -75,20 +69,24 @@ export const defaultStepEstimateSeconds = 300;
 
 export const taskTitleSchema = titleSchemas.request;
 
-export const dueSchema = z.strictObject({ date: dueDateSchema, time: dueTimeSchema.nullable() });
+export const dueSchema = z.strictObject({
+  date: dueDateSchema,
+  time: dueTimeSchema.nullable(),
+  isOptional: z.boolean().catch(false),
+});
 
-const optionalDueSchema = dueSchema.nullable();
+export const optionalDueSchema = dueSchema.nullable();
 
 export const dueDraftSchema = z
-  .strictObject({ date: z.string().trim(), time: z.string().trim() })
+  .strictObject({ date: z.string().trim(), time: z.string().trim(), isOptional: z.boolean() })
   .refine(({ date, time }) => date !== '' || time === '', {
     error: 'Set the due date first.',
     path: ['time'],
   })
-  .transform(({ date, time }) => (date === '' ? null : { date, time: time || null }))
+  .transform(({ date, time, isOptional }): z.input<typeof optionalDueSchema> =>
+    date === '' ? null : { date, time: time || null, isOptional }
+  )
   .pipe(optionalDueSchema);
-
-export const createTaskRequestSchema = z.strictObject({ title: taskTitleSchema });
 
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 
@@ -96,6 +94,8 @@ export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
   title: taskTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema.optional(),
+  waitForDone: z.boolean().optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -112,28 +112,33 @@ const taskChangesShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  notes: taskNotesSchema.optional(),
   steps: z.array(stepRequestSchema).min(1).refine(hasUniqueStepIds, repeatedStepMessage),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
 };
 
-export const taskDraftSchema = z
-  .strictObject({ ...taskChangesShape, due: dueDraftSchema })
-  .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue)
-  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T): T {
+  return schema
+    .refine(hasDueForRepeat, repeatNeedsDue)
+    .refine(isRepeatComingDue, repeatNeverDue)
+    .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+}
+
+const taskDraftShape = z.strictObject({ ...taskChangesShape, due: dueDraftSchema });
+
+export const taskDraftSchema = withRepeatRules(taskDraftShape);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
-export const updateTaskRequestSchema = taskIdRequestSchema
-  .extend(taskChangesShape)
-  .extend({
-    status: chosenTaskStatusSchema.optional(),
-    editEventId: z.uuid().nullable().default(null),
-  })
-  .refine(hasDueForRepeat, repeatNeedsDue)
-  .refine(isRepeatComingDue, repeatNeverDue)
-  .refine(isEndOnOrAfterDue, repeatEndsBeforeDue);
+const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
+  status: chosenTaskStatusSchema.optional(),
+  editEventId: z.uuid().nullable().default(null),
+  undoRepeatRemoval: z.literal(true).optional(),
+  ...changeIdShape,
+});
+
+export const updateTaskRequestSchema = withRepeatRules(updateTaskShape);
 
 const stepProgressSchema = z.strictObject({
   id: z.uuid(),
@@ -141,28 +146,35 @@ const stepProgressSchema = z.strictObject({
   timeSpentSeconds: timeSpentSecondsSchema,
 });
 
+const lastCompletedAtSchema = z.iso.datetime().nullable();
+
 const taskProgressShape = {
   status: taskStatusSchema,
   steps: z.array(stepProgressSchema),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
 
 export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(taskProgressShape)
+  .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  ...changeIdShape,
 });
 
 export const stepSchema = z.strictObject({
   id: z.uuid(),
   title: storedTitleSchema,
   estimateSeconds: stepEstimateSecondsSchema,
+  loopCount: stepLoopCountSchema,
+  waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
 });
@@ -173,9 +185,11 @@ export const taskSchema = z.strictObject({
   title: storedTitleSchema,
   status: taskStatusSchema,
   priority: taskPrioritySchema,
+  notes: taskNotesSchema,
   steps: z.array(stepSchema).min(1),
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
+  lastCompletedAt: lastCompletedAtSchema,
 });
 
 export const taskListSchema = z.array(taskSchema);
@@ -186,20 +200,6 @@ export const savedTaskSchema = z.strictObject({
 });
 
 export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
-
-export type CreateTaskResult =
-  { type: 'created'; task: Task } | { type: 'rejected'; rejection: TaskRejection };
-
-export interface TaskCreateApiInterface {
-  createTask(request: CreateTaskRequest, signal: AbortSignal): Promise<CreateTaskResult>;
-}
-
-export type TaskSaveEvent =
-  | { type: 'saved'; task: Task }
-  | { type: 'saveRefused'; rejection: TaskRejection }
-  | { type: 'saveUnconfirmed' };
-
-export type CreateTaskRequest = z.infer<typeof createTaskRequestSchema>;
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 
@@ -226,15 +226,9 @@ export type Step = z.infer<typeof stepSchema>;
 export type Due = z.infer<typeof dueSchema>;
 
 export type DueDraft = z.input<typeof dueDraftSchema>;
-export type StepUpdate = StepRequest & Pick<Step, 'status' | 'timeSpentSeconds'>;
-
 export type Task = z.infer<typeof taskSchema>;
 
 export type SavedTask = z.infer<typeof savedTaskSchema>;
-
-export type TaskEdit = Pick<Task, 'title' | 'priority' | 'due' | 'repeat'> & {
-  steps: StepRequest[];
-};
 
 export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 
@@ -247,13 +241,6 @@ export interface DueStatusInput {
   due: Due;
   history: DayAndTimeHistory;
   now: string;
-}
-
-export type DateShortcut = 'today' | 'tomorrow' | 'nextWeek' | 'nextMonth';
-
-export interface WeekdayHeader {
-  day: DayOfTheWeek;
-  letter: string;
 }
 
 export type CompletionMoment = Omit<DueStatusInput, 'due'>;

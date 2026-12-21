@@ -1,13 +1,17 @@
 import { ORPCError } from '@orpc/server';
+import type { SavedTask, Task, TaskChangeRequest, UpdateTaskRequest } from '@run-my-day/core/task';
 
 import { resolveApiResult } from '../api/api.domain';
-import type { TaskControllerInput } from './task.domain';
+import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
+import type { TaskChangeServices, TaskControllerInput, TaskServiceInterface } from './task.domain';
 import {
   DoneStepChangedError,
   EndCountBelowCompletionsError,
+  StepAlreadyDoneError,
   StepNotFoundError,
   TaskLockedError,
   TaskNotFoundError,
+  TaskTooLongError,
 } from './task.error';
 
 export class TaskController {
@@ -29,28 +33,52 @@ export class TaskController {
         return resolveApiResult(result, toTaskApiError);
       }),
       update: tasks.update.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskService.updateTask(input);
+        const { appliedChangeService, taskService } = context.scope.cradle;
+        const result = appliedChangeService.applyOnce({
+          changeId: input.changeId,
+          apply: () => taskService.updateTask(input),
+          readApplied: () => readSavedTask(taskService, input),
+        });
         return resolveApiResult(result, toTaskApiError);
       }),
-      markStepDone: tasks.markStepDone.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.markStepDone(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      restoreProgress: tasks.restoreProgress.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.restoreProgress(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      complete: tasks.complete.handler(({ context, input }) => {
-        const result = context.scope.cradle.taskProgressService.completeTask(input);
-        return resolveApiResult(result, toTaskApiError);
-      }),
-      delete: tasks.delete.handler(async ({ context, input }) => {
-        const result = context.scope.cradle.taskService.deleteTask(input);
-        await resolveApiResult(result, toTaskApiError);
-        return {};
-      }),
+      markStepDone: tasks.markStepDone.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.markStepDone(input)
+        )
+      ),
+      restoreProgress: tasks.restoreProgress.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.restoreProgress(input)
+        )
+      ),
+      complete: tasks.complete.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.completeTask(input)
+        )
+      ),
     };
   }
+}
+
+function applyTaskChangeOnce(
+  { appliedChangeService, taskService }: TaskChangeServices,
+  input: TaskChangeRequest,
+  apply: () => Promise<Task>
+): Promise<Task> {
+  const result = appliedChangeService.applyOnce({
+    changeId: input.changeId,
+    apply,
+    readApplied: () => taskService.getTask({ id: input.id }),
+  });
+  return resolveApiResult(result, toTaskApiError);
+}
+
+async function readSavedTask(
+  taskService: TaskServiceInterface,
+  { id, editEventId }: UpdateTaskRequest
+): Promise<SavedTask> {
+  const task = await taskService.getTask({ id });
+  return { task, editEventId };
 }
 
 function toTaskApiError(error: unknown): unknown {
@@ -58,12 +86,21 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DoneStepChangedError) {
+  if (error instanceof DoneStepChangedError || error instanceof StepAlreadyDoneError) {
     return new ORPCError('CONFLICT', { message: error.message });
   }
 
   if (error instanceof EndCountBelowCompletionsError) {
     return new ORPCError('PRECONDITION_FAILED', { message: error.message });
+  }
+
+  if (error instanceof TaskTooLongError) {
+    return new ORPCError('TASK_TOO_LONG', { status: 422, message: error.message });
+  }
+
+  if (error instanceof RoutinesWithTaskTooLongError) {
+    const data = { routineNames: error.routineNames };
+    return new ORPCError('ROUTINE_TOO_LONG', { status: 422, message: error.message, data });
   }
 
   if (error instanceof TaskLockedError) {

@@ -1,5 +1,10 @@
 export * from './repeat.domain';
+export * from './new-task.domain';
+export * from './due-picker.domain';
 export * from './task.domain';
+export * from './task-change.domain';
+export * from './task-create.domain';
+export * from './task-edit.domain';
 export * from './step-limits.domain';
 export * from './task-priority.domain';
 export {
@@ -12,6 +17,7 @@ export {
 } from './due-picker.helpers';
 export {
   formatEstimate,
+  isTaskTooLong,
   toTaskEstimateSeconds,
   toTaskEstimateText,
   toTaskSummaryText,
@@ -20,14 +26,20 @@ export {
   applyStepProgress,
   completeAllSteps,
   isDoneStepChanged,
+  isStepDone,
+  keepStepSettings,
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
+  toLastCompletedAt,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
-export { isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
+export { isLockedStatus, isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
+export { toTaskUpdate } from './task-update.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
+export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
+export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
-export { toNextDueText } from './due-text.helpers';
+export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';

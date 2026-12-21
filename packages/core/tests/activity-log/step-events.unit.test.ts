@@ -13,12 +13,26 @@ describe('step events in one editing session', () => {
       changes: {
         title: { old: null, new: 'Floor' },
         estimateSeconds: { old: null, new: 300 },
+        loopCount: { old: null, new: 1 },
+        waitForDone: { old: null, new: false },
       },
     };
     const rename = {
       stepId: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-      before: { type: 'present' as const, title: 'Floor', estimateSeconds: 300 },
-      after: { type: 'present' as const, title: 'Mop floor', estimateSeconds: 300 },
+      before: {
+        type: 'present' as const,
+        title: 'Floor',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
+      after: {
+        type: 'present' as const,
+        title: 'Mop floor',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
     };
 
     expect(toStepEditAction([openAdded], rename, '2026-12-12T11:01:00.000Z')).toEqual({
@@ -29,6 +43,8 @@ describe('step events in one editing session', () => {
         changes: {
           title: { old: null, new: 'Mop floor' },
           estimateSeconds: { old: null, new: 300 },
+          loopCount: { old: null, new: 1 },
+          waitForDone: { old: null, new: false },
         },
       },
     });
@@ -44,11 +60,19 @@ describe('step events in one editing session', () => {
       changes: {
         title: { old: null, new: 'Floor' },
         estimateSeconds: { old: null, new: 300 },
+        loopCount: { old: null, new: 1 },
+        waitForDone: { old: null, new: false },
       },
     };
     const deletion = {
       stepId: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-      before: { type: 'present' as const, title: 'Floor', estimateSeconds: 300 },
+      before: {
+        type: 'present' as const,
+        title: 'Floor',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+      },
       after: { type: 'missing' as const },
     };
 
@@ -69,8 +93,20 @@ describe('step events in one editing session', () => {
     };
     const renameBack = {
       stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      before: { type: 'present' as const, title: 'Wash dishes', estimateSeconds: 600 },
-      after: { type: 'present' as const, title: 'Dishes', estimateSeconds: 600 },
+      before: {
+        type: 'present' as const,
+        title: 'Wash dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+      },
+      after: {
+        type: 'present' as const,
+        title: 'Dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+      },
     };
 
     expect(toStepEditAction([openEdited], renameBack, '2026-12-12T11:01:00.000Z')).toEqual({
@@ -90,7 +126,13 @@ describe('step events in one editing session', () => {
     };
     const deletion = {
       stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      before: { type: 'present' as const, title: 'Wash dishes', estimateSeconds: 600 },
+      before: {
+        type: 'present' as const,
+        title: 'Wash dishes',
+        estimateSeconds: 600,
+        loopCount: 1,
+        waitForDone: false,
+      },
       after: { type: 'missing' as const },
     };
 
@@ -103,6 +145,8 @@ describe('step events in one editing session', () => {
         changes: {
           title: { old: 'Dishes', new: null },
           estimateSeconds: { old: 600, new: null },
+          loopCount: { old: 1, new: null },
+          waitForDone: { old: false, new: null },
         },
       },
     });
