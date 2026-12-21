@@ -19,6 +19,7 @@ Run the static checks and the tests that the change touches until each one passe
 ## 2. Turn the automated steps into a permanent end-to-end test
 
 - Write the automated steps as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels, plus the easiest and hardest display cases from the `hand-test-steps` skill. Check each step's expected result.
+- At each screen the hand test checks, call `savePullRequestScreenshot` from `e2e/_fixtures/screenshots.ts`, as `e2e/pause-and-stop-run.e2e.test.ts` does. The `pr-screenshots` skill shows these screenshots in the pull request.
 - Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
 - Fix each step that fails, and repeat sections 1 and 2.
 - Commit the test with the branch. The Browser tests workflow runs it on main.
