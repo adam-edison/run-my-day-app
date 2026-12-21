@@ -72,6 +72,12 @@ export async function isEachLineAbove(lines: Locator, bar: Locator): Promise<boo
   return boxes.every(box => box.y >= 0 && box.y + box.height <= barBox.y);
 }
 
+export async function tapLowerEdge(page: Page, line: Locator): Promise<void> {
+  await line.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  const box = await readBox(line);
+  await page.mouse.click(box.x + box.width / 2 + 60, box.y + box.height - 4);
+}
+
 async function readStepRowTops(page: Page): Promise<number[]> {
   const list = page.getByRole('list', { name: 'Steps' });
   const rows = list
