@@ -2,47 +2,42 @@
 
 **Status:** Accepted  
 **Date:** 2026-11-28  
-**Revised:** 2026-12-05
+**Revised:** 2026-12-21
 
 ## Context and Problem Statement
 
-GitHub Actions runs the checks for Run My Day, and the repository is public. The Playwright tests of the web build and the Maestro device tests are slow, and the Maestro iOS tests need a macOS runner. Which checks run on each pull request, and which run later?
+GitHub Actions runs the checks for Run My Day, and the repository is public. The Playwright tests of the web build and the Maestro device tests are slow, and the Maestro iOS tests need a macOS runner. The boundary tests start a real database, and they take a large share of the pull request check. Which checks run on each pull request, and which run later?
 
 ## Considered Options
 
-- Fast checks on each pull request, and the Playwright and Maestro tests each night and before a release
+- Fast checks and new or changed boundary tests on each pull request, and every boundary, Playwright, and Maestro test each night and before a release
 - Every check on each pull request
-- Only new or changed boundary tests on each pull request
 
 ## Decision Outcome
 
-Chosen option: "Fast checks on each pull request, and the Playwright and Maestro tests each night and before a release", because the slow tests stay off the pull request path, so they do not slow down merges.
+Chosen option: "Fast checks and new or changed boundary tests on each pull request, and every boundary, Playwright, and Maestro test each night and before a release", because the slow tests stay off the pull request path, so they do not slow down merges.
 
 ### Consequences
 
 - Good, because the release workflow runs the same slow tests on the release pull request before a release.
 - Good, because the pull request jobs Basic checks and Code checks are the required status checks on `main`. They always run, because a skipped required check counts as passing, while a workflow skipped by path filters leaves its required checks pending and blocks the merge.
-- Bad, because a change that breaks a Playwright or Maestro test reaches `main` before the nightly run finds the break.
+- Good, because each new or changed boundary test still runs before the merge.
+- Bad, because a change that breaks an unchanged boundary test, a Playwright test, or a Maestro test reaches `main` before the nightly run finds the break.
 - Bad, because a scheduled run can start late, and it tests only `main`.
 - Bad, because GitHub turns off scheduled runs in a public repository after a long time with no activity.
 - Bad, because the Maestro iOS tests need a macOS runner, since the iOS Simulator runs only on macOS with Xcode.
 
 ## Pros and Cons of the Options
 
-### Fast checks on each pull request, and the Playwright and Maestro tests each night and before a release
+### Fast checks and new or changed boundary tests on each pull request, and every boundary, Playwright, and Maestro test each night and before a release
 
 - Good, because standard GitHub-hosted runners are free in public repositories, so the nightly runs cost nothing.
 
 ### Every check on each pull request
 
-- Good, because a change that breaks a Playwright or Maestro test would be found before the merge.
-- Bad, because the Playwright and Maestro tests would run on the pull request path.
+- Good, because a change that breaks any boundary, Playwright, or Maestro test would be found before the merge.
+- Bad, because every boundary, Playwright, and Maestro test would run on the pull request path.
 - Bad, because GitHub states that macOS runners cost more than Linux runners on paid plans.
-
-### Only new or changed boundary tests on each pull request
-
-- Good, because a pull request would run fewer slow tests than with every check, while each new or changed boundary test still runs before the merge.
-- Bad, because a code change can break an older boundary test, and the mistake would reach `main` before a test found it.
 
 ## Assumptions
 
