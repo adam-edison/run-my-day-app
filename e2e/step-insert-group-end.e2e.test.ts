@@ -29,7 +29,7 @@ test.describe('insert at the end of a group', () => {
     await page.getByRole('button', { name: 'Insert a step at the end of the group Round' }).click();
     await expect.poll(() => readStepTitles(page)).toEqual([...roundSteps, 'Step 8']);
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await savePullRequestScreenshot(page, testInfo, '04-new-step-at-the-end-of-the-group');
+    await savePullRequestScreenshot(page, testInfo, '01-new-step-at-the-end-of-the-group');
 
     await page.getByRole('button', { name: 'Insert step' }).click();
     await expect(
