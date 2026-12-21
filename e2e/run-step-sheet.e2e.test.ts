@@ -19,13 +19,13 @@ const laidOut = {
 };
 
 const sheetLaidOut = {
-  isSheetAtScreenBottom: true,
+  isSheetFullScreen: true,
   isHeaderInsideSheet: true,
   areRowTextsInsideSheetWidth: true,
 };
 
 test.describe('run step bar and sheet', () => {
-  test('shows the previous and next step in the bar, opens every step with its mark in the sheet by mouse or Enter, keeps the sheet current as a step runs out, and closes it by button, Escape, a press above it, or the end of the run', async ({
+  test('shows the previous and next step in the bar, opens every step with its mark in the sheet by mouse or Enter, keeps the sheet current as a step runs out, and closes it by button, Escape, or the end of the run', async ({
     page,
   }) => {
     const stepBar = page.getByRole('button', { name: /^Morning routine/ });
@@ -77,7 +77,7 @@ test.describe('run step bar and sheet', () => {
     await expect(rows.nth(2)).toContainText('1 min');
     await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
     await expect(rows.nth(3)).toContainText('Fold blanket');
-    await expect(rows.nth(3)).toContainText('3 min');
+    await expect(rows.nth(3)).toContainText(/[23]:\d\d left/);
     await expect(rows.nth(3)).toHaveAttribute('aria-current', 'step');
     await expect(rows.nth(3).getByLabel('Done')).toHaveCount(0);
     await expect(rows.nth(5)).toContainText('Shower');
@@ -100,12 +100,6 @@ test.describe('run step bar and sheet', () => {
     await expect(sheet).toBeVisible();
 
     await page.keyboard.press('Escape');
-
-    await expect(sheet).toBeHidden();
-
-    await stepBar.click();
-    await expect(sheet).toBeVisible();
-    await page.mouse.click(196, 20);
 
     await expect(sheet).toBeHidden();
 

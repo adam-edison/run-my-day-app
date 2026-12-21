@@ -124,17 +124,19 @@ export async function readRunStepSheetLayout(
   const header = [
     sheet.getByRole('heading', { name: routineName }),
     sheet.getByRole('button', { name: 'Close steps' }),
+    sheet.getByRole('progressbar', { name: 'Run progress' }),
   ];
   const sheetBox = await sheet.boundingBox();
   const size = page.viewportSize();
   const headerInside = await Promise.all(header.map(part => isEachInside(part, sheet)));
 
   return {
-    isSheetAtScreenBottom:
+    isSheetFullScreen:
       sheetBox !== null &&
       size !== null &&
       (await isInsideScreen(page, sheet)) &&
-      Math.abs(sheetBox.y + sheetBox.height - size.height) <= 1,
+      Math.abs(sheetBox.width - size.width) <= 1 &&
+      Math.abs(sheetBox.height - size.height) <= 1,
     isHeaderInsideSheet: headerInside.every(Boolean),
     areRowTextsInsideSheetWidth: await isEachInsideWidth(
       sheet.getByRole('listitem').getByText(/./),

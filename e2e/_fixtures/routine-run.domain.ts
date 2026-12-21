@@ -51,7 +51,7 @@ export interface RunScreenLayout {
 }
 
 export interface RunStepSheetLayout {
-  isSheetAtScreenBottom: boolean;
+  isSheetFullScreen: boolean;
   isHeaderInsideSheet: boolean;
   areRowTextsInsideSheetWidth: boolean;
 }

@@ -19,7 +19,7 @@ const laidOut = {
 };
 
 const sheetLaidOut = {
-  isSheetAtScreenBottom: true,
+  isSheetFullScreen: true,
   isHeaderInsideSheet: true,
   areRowTextsInsideSheetWidth: true,
 };
@@ -67,6 +67,7 @@ test.describe('run step bar and sheet fit', () => {
     const stepBar = page.getByRole('button', { name: /Up next|Last step/ });
     const sheet = page.getByRole('dialog', { name: `${longName} steps` });
     const rows = sheet.getByRole('listitem');
+    const current = page.getByRole('region', { name: 'Current step' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await startRoutine(page, longName);
     await done.click();
@@ -92,7 +93,7 @@ test.describe('run step bar and sheet fit', () => {
 
     for (let step = 3; step <= 30; step += 1) {
       await done.click();
-      await expect(page.getByText(`Step ${step} of 40`)).toBeVisible();
+      await expect(current.getByText(`Step ${step} of 40`)).toBeVisible();
     }
     await stepBar.click();
 

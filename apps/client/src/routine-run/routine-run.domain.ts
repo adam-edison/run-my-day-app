@@ -22,6 +22,11 @@ export interface RunStepPanelProps {
   onStop: () => void;
 }
 
+export interface RunProgressProps {
+  state: RoutineRunState;
+  now: number;
+}
+
 export interface RunStepListProps {
   routineName: string;
   steps: RunStep[];
@@ -29,11 +34,13 @@ export interface RunStepListProps {
 }
 
 export interface RunStepRowsProps extends RunStepListProps {
+  currentTimeText?: string;
   onCurrentRowLayout?: (top: number) => void;
 }
 
 export interface RunOutlineRowProps {
   line: RunOutlineLine;
+  timeText: string;
   onLayoutTop?: (top: number) => void;
 }
 
@@ -46,9 +53,9 @@ export interface RunLoopBarsProps {
   count: number;
 }
 
-export type RunStepBarProps = RunStepListProps;
+export type RunStepBarProps = RunProgressProps;
 
-export interface RunStepSheetProps extends RunStepListProps {
+export interface RunStepSheetProps extends RunProgressProps {
   isOpen: boolean;
   onClose: () => void;
 }

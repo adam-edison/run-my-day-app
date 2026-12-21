@@ -1,4 +1,3 @@
-import { formatEstimate } from '@run-my-day/core/task';
 import ChartNoAxesColumn from 'lucide-react-native/icons/chart-no-axes-column';
 import Check from 'lucide-react-native/icons/check';
 import IterationCw from 'lucide-react-native/icons/iteration-cw';
@@ -17,7 +16,7 @@ const ICON_SLOT_SIZE = 32;
 const DEPTH_WIDTH = 16;
 const CURRENT_ICON_STROKE_WIDTH = 2.5;
 
-export function RunOutlineRow({ line, onLayoutTop }: RunOutlineRowProps) {
+export function RunOutlineRow({ line, timeText, onLayoutTop }: RunOutlineRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const isCurrent = line.phase === 'current';
@@ -81,7 +80,7 @@ export function RunOutlineRow({ line, onLayoutTop }: RunOutlineRowProps) {
         </View>
       )}
       <ThemedText variant="muted" style={[styles.caption, isCurrent && styles.currentName]}>
-        {formatEstimate(line.estimateSeconds)}
+        {timeText}
       </ThemedText>
     </View>
   );
