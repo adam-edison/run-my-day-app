@@ -127,6 +127,10 @@ test.describe('pausing and stopping a run', () => {
     await expect(interrupted).toHaveCount(1);
     await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
     await interrupted.evaluate(entry => entry.scrollIntoView({ block: 'center' }));
-    await savePullRequestScreenshot(page, testInfo, '06-history-with-the-stopped-run');
+    await savePullRequestScreenshot(
+      page,
+      testInfo,
+      '06-history-shows-the-stopped-run-as-Incomplete'
+    );
   });
 });
