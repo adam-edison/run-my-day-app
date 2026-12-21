@@ -5,6 +5,7 @@ export function toTask(groups: Task['groups']): Task {
     id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
     createdAt: '2026-03-01T00:00:00.000Z',
     lastCompletedAt: null,
+    completionCount: 0,
     title: 'Tabata',
     status: 'ready',
     priority: 'none',

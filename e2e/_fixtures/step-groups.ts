@@ -5,20 +5,41 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { isEachInside, isPageInsideScreenWidth, readBox } from './boxes';
 import { addTask, readTask } from './routine-run';
 import type { Box } from './layout.domain';
-import type { CreatedTask } from './routine-run.domain';
+import type { CreatedTask, TaskSetup } from './routine-run.domain';
 import type { GroupedTask } from './step-groups.domain';
 
 export function addTabata(page: Page, loopCount: number): Promise<CreatedTask> {
-  const roundId = randomUUID();
+  const setup = toTabataSetup(loopCount);
+  return addTask(page, setup);
+}
+
+export function addDailyTabata(
+  page: Page,
+  loopCount: number,
+  dueDate: string
+): Promise<CreatedTask> {
   return addTask(page, {
-    title: 'Tabata',
-    steps: [
-      { title: 'Work', estimateSeconds: 20, groupId: roundId },
-      { title: 'Rest', estimateSeconds: 10, groupId: roundId },
-      { title: 'Set break', estimateSeconds: 60 },
-    ],
-    groups: [{ id: roundId, name: 'Round', loopCount, position: 0 }],
+    ...toTabataSetup(loopCount),
+    due: { date: dueDate, time: null, isOptional: false },
+    repeat: {
+      type: 'dueDates',
+      ifMissed: 'oweAll',
+      rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+      ends: { type: 'never' },
+    },
   });
+}
+
+export async function finishRunSteps(
+  page: Page,
+  { from, to, total }: { from: number; to: number; total: number }
+): Promise<void> {
+  const current = page.getByRole('region', { name: 'Current step' });
+
+  for (let step = from; step <= to; step += 1) {
+    await expect(current.getByText(`Step ${step} of ${total}`)).toBeVisible();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+  }
 }
 
 export async function readGroupedTask(page: Page, task: CreatedTask): Promise<GroupedTask> {
@@ -111,6 +132,19 @@ export async function checkOffStep(page: Page, name: string, digits: string): Pr
   await page.keyboard.type(digits);
   await dialog.getByRole('button', { name: 'Mark done' }).click();
   await expect(dialog).toBeHidden();
+}
+
+function toTabataSetup(loopCount: number): TaskSetup {
+  const roundId = randomUUID();
+  return {
+    title: 'Tabata',
+    steps: [
+      { title: 'Work', estimateSeconds: 20, groupId: roundId },
+      { title: 'Rest', estimateSeconds: 10, groupId: roundId },
+      { title: 'Set break', estimateSeconds: 60 },
+    ],
+    groups: [{ id: roundId, name: 'Round', loopCount, position: 0 }],
+  };
 }
 
 async function readSettledBox(page: Page, locator: Locator): Promise<Box> {

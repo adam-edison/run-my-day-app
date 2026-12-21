@@ -19,6 +19,7 @@ describe('task notes of a Done task', () => {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       status: 'done' as const,
       priority: 'none' as const,
       notes: '- Washer',

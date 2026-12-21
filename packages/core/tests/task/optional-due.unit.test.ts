@@ -39,6 +39,7 @@ describe('an optional due date', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: null, isOptional: true },
       repeat: {
         type: 'dueDates' as const,
@@ -87,6 +88,7 @@ describe('an optional due date', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: null, isOptional: true },
       repeat: {
         type: 'dueDates' as const,

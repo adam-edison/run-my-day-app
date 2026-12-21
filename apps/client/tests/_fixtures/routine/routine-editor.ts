@@ -23,6 +23,7 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
     id,
     createdAt: '2026-12-10T09:00:00.000Z',
     lastCompletedAt: null,
+    completionCount: 0,
     title,
     status: 'ready',
     priority: 'none',

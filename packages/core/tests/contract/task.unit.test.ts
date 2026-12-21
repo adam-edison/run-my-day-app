@@ -88,6 +88,7 @@ describe('task definition', () => {
       due: null,
       repeat: null,
       lastCompletedAt: null,
+      completionCount: 0,
       groups: [],
       steps: [
         {

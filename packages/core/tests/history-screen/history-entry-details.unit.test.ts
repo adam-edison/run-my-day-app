@@ -161,6 +161,7 @@ describe('History entry details', () => {
           id: taskId,
           createdAt: '2026-12-10T10:00:00.000Z',
           lastCompletedAt: null,
+          completionCount: 0,
           title: 'Call the bank',
           status: 'ready',
           priority: 'none',

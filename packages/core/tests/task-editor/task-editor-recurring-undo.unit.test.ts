@@ -19,6 +19,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: '2026-12-11T15:00:00.000Z',
+      completionCount: 0,
       repeat: {
         type: 'dueDates' as const,
         ifMissed: 'oweAll' as const,
@@ -50,6 +51,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       ...task,
       due: { date: '2026-12-25', time: null, isOptional: false },
       lastCompletedAt: '2026-12-18T15:00:00.000Z',
+      completionCount: 0,
     };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
@@ -92,6 +94,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
           ends: { type: 'never' },
         },
         lastCompletedAt: '2026-12-11T15:00:00.000Z',
+        completionCount: 0,
       },
       expect.any(AbortSignal)
     );
@@ -109,6 +112,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       repeat: {
         type: 'dueDates' as const,
         ifMissed: 'oweAll' as const,

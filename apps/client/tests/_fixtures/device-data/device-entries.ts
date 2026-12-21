@@ -20,6 +20,7 @@ export function toDeviceTask(id: string, title: string): Task {
     id,
     createdAt: '2026-12-10T10:00:00.000Z',
     lastCompletedAt: null,
+    completionCount: 0,
     status: 'ready',
     priority: 'none',
     notes: '',

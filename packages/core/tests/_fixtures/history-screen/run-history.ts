@@ -94,6 +94,7 @@ export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
     createdAt: '2026-03-01T10:00:00.000Z',
     title: 'Get ready',
     lastCompletedAt: null,
+    completionCount: 0,
     status: 'done',
     priority: 'none',
     notes: '',

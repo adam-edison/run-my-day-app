@@ -76,6 +76,7 @@ describe('undo and redo of a new task added in the routine editor', () => {
       ...stretch,
       status: 'done' as const,
       lastCompletedAt: '2026-12-16T15:10:00.000Z',
+      completionCount: 0,
       steps: stretch.steps.map(step => ({
         ...step,
         status: 'done' as const,
@@ -128,6 +129,7 @@ describe('undo and redo of a new task added in the routine editor', () => {
       due: null,
       repeat: null,
       lastCompletedAt: '2026-12-16T15:10:00.000Z',
+      completionCount: 0,
     });
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).tasks[0]?.status).toBe('done')

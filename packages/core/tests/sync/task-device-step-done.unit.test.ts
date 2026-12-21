@@ -13,6 +13,7 @@ describe('steps marked done on the device', () => {
       notes: '',
       groups: [],
       lastCompletedAt: null,
+      completionCount: 0,
       due: null,
       repeat: null,
       steps: [
@@ -58,6 +59,7 @@ describe('steps marked done on the device', () => {
       notes: '',
       groups: [],
       lastCompletedAt: null,
+      completionCount: 0,
       due: null,
       repeat: null,
       steps: [

@@ -20,6 +20,7 @@ describe('day and time settings in the task editor', () => {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',

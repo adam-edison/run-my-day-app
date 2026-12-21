@@ -19,6 +19,7 @@ describe('task API', () => {
       status: 'ready',
       priority: 'none',
       lastCompletedAt: null,
+      completionCount: 0,
       notes: '',
       groups: [],
       steps: [

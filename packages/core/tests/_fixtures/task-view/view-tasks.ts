@@ -33,6 +33,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     id,
     createdAt: '2026-12-01T15:00:00.000Z',
     lastCompletedAt: null,
+    completionCount: 0,
     status: 'ready',
     priority: 'none',
     notes: '',

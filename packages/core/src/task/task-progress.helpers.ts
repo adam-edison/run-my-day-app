@@ -9,7 +9,12 @@ import {
   toRoundCount,
   toStepProgress,
 } from './step-loops.helpers';
-import type { StepEdit, StepUpdate } from './task-edit.domain';
+import type {
+  CompletionRecord,
+  StepEdit,
+  StepUpdate,
+  TaskCompletionState,
+} from './task-edit.domain';
 import type {
   CompletionMoment,
   NextDueTask,
@@ -57,18 +62,21 @@ export function toTaskProgress({
   due,
   repeat,
   lastCompletedAt,
-}: Pick<Task, 'status' | 'steps' | 'due' | 'repeat' | 'lastCompletedAt'>): TaskProgress {
+  completionCount,
+}: Omit<TaskProgress, 'steps'> & Pick<Task, 'steps'>): TaskProgress {
   const stepProgress = steps.map(step => ({ id: step.id, ...toStepProgress(step) }));
-  return { status, steps: stepProgress, due, repeat, lastCompletedAt };
+  return { status, steps: stepProgress, due, repeat, lastCompletedAt, completionCount };
 }
 
-export function toLastCompletedAt(
-  before: Pick<Task, 'status' | 'lastCompletedAt'>,
+export function toCompletionRecord(
+  { status: statusBefore, lastCompletedAt, completionCount }: TaskCompletionState,
   status: TaskStatus,
   now: string
-) {
-  const isCompleted = status === 'done' && before.status !== 'done';
-  return isCompleted ? now : before.lastCompletedAt;
+): CompletionRecord {
+  const isCompleted = status === 'done' && statusBefore !== 'done';
+  return isCompleted
+    ? { lastCompletedAt: now, completionCount: completionCount + 1 }
+    : { lastCompletedAt, completionCount };
 }
 
 export function isMovingBack(

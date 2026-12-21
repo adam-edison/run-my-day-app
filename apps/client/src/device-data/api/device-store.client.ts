@@ -125,6 +125,7 @@ function readTaskFields(task: Task): Task {
   const groups = (task.groups ?? []).map(group => ({ ...group, position: group.position ?? 0 }));
   return {
     ...task,
+    completionCount: task.completionCount ?? 0,
     groups,
     steps,
     due: optionalDueSchema.parse(task.due),

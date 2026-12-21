@@ -15,6 +15,7 @@ export const taskColumns = {
   isDueOptional: task.isDueOptional,
   repeat: task.repeat,
   lastCompletedAt: task.lastCompletedAt,
+  completionCount: task.completionCount,
 };
 
 export const stepGroupColumns = {

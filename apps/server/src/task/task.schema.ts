@@ -12,6 +12,7 @@ import {
   check,
   date,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -43,6 +44,7 @@ export const task = pgTable(
     notes: text('notes').notNull().default(''),
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
+    completionCount: integer('completion_count').notNull().default(0),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),

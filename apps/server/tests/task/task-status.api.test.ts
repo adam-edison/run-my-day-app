@@ -85,6 +85,7 @@ describe('task status API', () => {
       ...create.body.json,
       status: 'done',
       lastCompletedAt: '2026-12-10T10:00:00.000Z',
+      completionCount: 1,
       groups: [],
       steps: [
         {

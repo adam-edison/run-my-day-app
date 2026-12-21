@@ -47,9 +47,20 @@ describe('step loop progress API', () => {
   it('writes no loop event for a loop that a run finished', async () => {
     const { client, id, stepId } = await createPushUps();
 
-    const marked = await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId, timeSpentSeconds: 100, isInRun: true } });
+    const marked = await client.post('/rpc/tasks/markStepDone').send({
+      json: {
+        id,
+        stepId,
+        timeSpentSeconds: 100,
+        run: {
+          completionCount: 0,
+          roundCount: 1,
+          loopCount: 3,
+          isLastOfStep: false,
+          isLastOfTask: false,
+        },
+      },
+    });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });
     const events = list.body.json as { eventType: string }[];
 

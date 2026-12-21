@@ -7,15 +7,15 @@ import {
 import {
   applyStepProgress,
   completeAllSteps,
-  markStepDone,
-  isStepDone,
   isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
   type Task,
   type TaskIdRequest,
-  toLastCompletedAt,
+  toCompletionRecord,
+  type StepDoneRefusal,
   toStatusAfterSteps,
+  toStepDone,
 } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
@@ -44,21 +44,19 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
-    const { id, stepId, isInRun = false } = request;
-    const before = await this.lockTaskWithStep(id, stepId);
+    const before = await this.lockCurrentTask(request.id);
+    const result = toStepDone(before, request);
 
-    if (isLockedStatus(before.status)) {
-      throw new TaskLockedError();
+    if (result.type === 'refused') {
+      throw toStepDoneError(result.refusal);
     }
 
-    if (isStepDone(before.steps, stepId)) {
-      throw new StepAlreadyDoneError();
+    if (result.type === 'unchanged') {
+      return before;
     }
 
-    const steps = markStepDone(before.steps, before.groups, request);
-    const status = toStatusAfterSteps(steps, before.status);
-    const toEvents = isInRun ? toStatusChangedEvents : toStepsFinishedEvents;
-    return this.saveProgress(before, { steps, status }, toEvents);
+    const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
+    return this.saveProgress(before, result, toEvents);
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
@@ -70,6 +68,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
 
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
     const { id, status, steps, due, repeat, lastCompletedAt } = request;
+    const { completionCount: requestedCount } = request;
     const before = await this.lockCurrentTask(id);
 
     if (isLockedStatus(before.status) && status === before.status) {
@@ -89,6 +88,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       due,
       repeat,
       lastCompletedAt,
+      completionCount: requestedCount ?? before.completionCount,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
@@ -119,17 +119,6 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.taskRecurrenceService.toCurrentTask(saved);
   }
 
-  private async lockTaskWithStep(id: string, stepId: string): Promise<Task> {
-    const task = await this.lockCurrentTask(id);
-    const hasStep = task.steps.some(step => step.id === stepId);
-
-    if (!hasStep) {
-      throw new StepNotFoundError();
-    }
-
-    return task;
-  }
-
   private async saveProgress(
     before: Task,
     { steps, status }: Pick<Task, 'steps' | 'status'>,
@@ -137,7 +126,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
     const occurredAt = this.readTime();
-    const lastCompletedAt = toLastCompletedAt(before, status, occurredAt);
+    const completion = toCompletionRecord(before, status, occurredAt);
     const update = {
       id,
       title,
@@ -148,7 +137,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       steps,
       due,
       repeat,
-      lastCompletedAt,
+      ...completion,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const events = toEvents(before, after, occurredAt);
@@ -159,4 +148,12 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   private readTime(): string {
     return this.clockClient.now().toISOString();
   }
+}
+
+function toStepDoneError(refusal: StepDoneRefusal): Error {
+  if (refusal === 'notFound') {
+    return new StepNotFoundError();
+  }
+
+  return refusal === 'taskLocked' ? new TaskLockedError() : new StepAlreadyDoneError();
 }

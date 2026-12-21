@@ -26,6 +26,7 @@ import { hasUniqueStepIds } from './step-request.helpers';
 import { toGroupEstimateSeconds } from './task-estimate.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 import {
+  completionCountSchema,
   dueDraftSchema,
   groupPositionSchema,
   optionalDueSchema,
@@ -109,6 +110,7 @@ const taskProgressShape = {
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
   lastCompletedAt: lastCompletedAtSchema,
+  completionCount: completionCountSchema.optional(),
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
@@ -118,10 +120,18 @@ export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
+const runLoopSchema = z.strictObject({
+  completionCount: completionCountSchema,
+  roundCount: stepLoopCountSchema,
+  loopCount: stepLoopCountSchema,
+  isLastOfStep: z.boolean(),
+  isLastOfTask: z.boolean(),
+});
+
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
-  isInRun: z.boolean().optional(),
+  run: runLoopSchema.optional(),
   ...changeIdShape,
 });
 
@@ -129,6 +139,7 @@ export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
 export type StepRequest = z.infer<typeof stepRequestSchema>;
 export type StepGroupRequest = z.infer<typeof stepGroupRequestSchema>;
 export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
+export type RunLoop = z.infer<typeof runLoopSchema>;
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
 export type TaskProgress = z.infer<typeof taskProgressSchema>;
 export type RestoreProgressRequest = z.infer<typeof restoreProgressRequestSchema>;

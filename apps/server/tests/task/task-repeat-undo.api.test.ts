@@ -54,6 +54,7 @@ describe('undoing changes to a recurring task through the API', () => {
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
 

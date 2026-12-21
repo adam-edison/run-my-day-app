@@ -54,6 +54,7 @@ describe('client RPC adapters for task editor 400 issues', () => {
       due: null,
       repeat: null,
       lastCompletedAt: null,
+      completionCount: 0,
     };
     const restoredSteps = [
       {

@@ -23,6 +23,7 @@ describe('notes changes on the History page', () => {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
           lastCompletedAt: null,
+          completionCount: 0,
           title: 'Fix sink',
           status: 'ready' as const,
           priority: 'none' as const,

@@ -17,6 +17,7 @@ describe('archiving in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
@@ -68,6 +69,7 @@ describe('archiving in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: '2026-12-10T11:00:00.000Z',
+      completionCount: 0,
       title: 'Pay rent',
       status: 'done' as const,
       priority: 'none' as const,
@@ -128,6 +130,7 @@ describe('archiving in the task editor machine', () => {
         due: null,
         repeat: null,
         lastCompletedAt: '2026-12-10T11:00:00.000Z',
+        completionCount: 0,
       },
     ]);
   });
@@ -137,6 +140,7 @@ describe('archiving in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,

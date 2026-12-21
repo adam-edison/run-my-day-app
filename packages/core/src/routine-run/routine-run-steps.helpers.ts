@@ -1,3 +1,4 @@
+import type { RunLoop } from '../task/task-request.domain';
 import type {
   RoutineRunClock,
   RoutineRunContext,
@@ -42,16 +43,14 @@ export function toEndedStepContents(
   }
 
   const { taskId, stepId, stepTitle } = step;
-  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, isInRun: true };
+  const laterSteps = steps.slice(currentIndex + 1);
+  const run = toRunLoop(step, laterSteps);
+  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, run };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
     currentIndex: currentIndex + 1,
-    saves: [...saves, { request, stepTitle, isLooped: isLoopedStep(step) }],
+    saves: [...saves, { request, stepTitle }],
   };
-}
-
-export function isLoopedStep({ loopCount, group }: RunStep): boolean {
-  return loopCount * (group?.roundCount ?? 1) > 1;
 }
 
 export function toStoppedStepContents(context: RoutineRunContext, now: number) {
@@ -79,6 +78,18 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
   }
 
   return save;
+}
+
+function toRunLoop(step: RunStep, laterSteps: RunStep[]): RunLoop {
+  const { entryKey, stepId, completionCount, loopCount, group } = step;
+  const laterStepsOfTask = laterSteps.filter(later => later.entryKey === entryKey);
+  return {
+    completionCount,
+    roundCount: group?.roundCount ?? 1,
+    loopCount,
+    isLastOfStep: laterStepsOfTask.every(later => later.stepId !== stepId),
+    isLastOfTask: laterStepsOfTask.length === 0,
+  };
 }
 
 function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, endedAt }: StepEnd) {

@@ -8,7 +8,7 @@ import type {
   SaveNoteReason,
   StepSave,
 } from './routine-run.domain';
-import { isLoopedStep, readFirstSave } from './routine-run-steps.helpers';
+import { readFirstSave } from './routine-run-steps.helpers';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
@@ -44,14 +44,9 @@ export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) 
   assertEvent(event, 'stepRefused');
   const step = context.steps.find(runStep => runStep.stepId === event.stepId);
   const reason = toSaveNoteReason(event.rejection);
-  const isLooped = step !== undefined && isLoopedStep(step);
-  return step === undefined || isLoopFoundDone(event.rejection, isLooped)
+  return step === undefined
     ? {}
     : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
-}
-
-function isLoopFoundDone(rejection: TaskEditorRejection, isLooped: boolean): boolean {
-  return isLooped && rejection === 'alreadyDone';
 }
 
 function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
@@ -97,7 +92,7 @@ async function attemptStepSave(
 ): Promise<RoutineRunEvent> {
   try {
     const result = await taskApi.markStepDone(save.request, signal);
-    return result.type === 'rejected' && !isLoopFoundDone(result.rejection, save.isLooped)
+    return result.type === 'rejected'
       ? { type: 'saveRefused', reason: toSaveNoteReason(result.rejection) }
       : { type: 'saved' };
   } catch {

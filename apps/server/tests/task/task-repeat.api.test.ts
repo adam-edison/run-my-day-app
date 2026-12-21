@@ -63,6 +63,7 @@ describe('task repeat API', () => {
       status: 'ready',
       due: { date: '2026-06-08', time: '08:00', isOptional: false },
       lastCompletedAt: '2026-06-04T16:00:00.000Z',
+      completionCount: 1,
       groups: [],
       steps: [
         {

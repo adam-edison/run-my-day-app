@@ -18,6 +18,7 @@ describe('moving a Done task back in the task editor machine', () => {
       id: '6f7a8b9c-0d1e-4f2a-9b3c-4d5e6f7a8b9c',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Shower',
       status: 'done' as const,
       priority: 'none' as const,

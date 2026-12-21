@@ -253,6 +253,13 @@
       "when": 1799000600000,
       "tag": "0040_step_group_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1799000700000,
+      "tag": "0041_task_completion_count",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {
@@ -81,6 +82,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {
@@ -133,6 +135,7 @@ describe('the completion confirmation of a recurring task in the task editor mac
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {

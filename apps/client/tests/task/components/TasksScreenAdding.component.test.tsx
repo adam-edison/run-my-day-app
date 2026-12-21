@@ -166,6 +166,7 @@ describe('adding a task on the task screen', () => {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',

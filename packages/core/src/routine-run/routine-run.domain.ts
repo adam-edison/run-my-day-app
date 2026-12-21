@@ -39,6 +39,7 @@ export interface RunStep {
   routines: RunRoutine[];
   taskId: string;
   taskTitle: string;
+  completionCount: number;
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
@@ -51,7 +52,6 @@ export interface RunStep {
 export interface StepSave {
   request: MarkStepDoneRequest;
   stepTitle: string;
-  isLooped: boolean;
 }
 
 export interface StepEnd {

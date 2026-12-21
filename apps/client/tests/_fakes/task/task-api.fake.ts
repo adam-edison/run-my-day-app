@@ -18,7 +18,7 @@ import {
   type StepGroup,
   type Task,
   type TaskIdRequest,
-  toLastCompletedAt,
+  toCompletionRecord,
   toPlacedGroups,
   toStatusAfterSteps,
   type UpdateTaskRequest,
@@ -111,6 +111,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       due,
       repeat,
       lastCompletedAt: null,
+      completionCount: 0,
     };
     this.savedTasks.push(task);
 
@@ -150,7 +151,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       ...step,
     }));
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
-    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
     task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
@@ -207,7 +208,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   private saveProgress(task: Task, steps: Step[]): void {
     task.steps = steps;
     const savedStatus = toStatusAfterSteps(steps, task.status);
-    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
   }

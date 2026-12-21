@@ -12,7 +12,7 @@ import {
   isDoneStepChanged,
   keepStepProgress,
   keepStepSettings,
-  toLastCompletedAt,
+  toCompletionRecord,
   toStatusAfterSteps,
 } from './task-progress.helpers';
 import type { Task } from './task.domain';
@@ -45,14 +45,14 @@ export function toTaskUpdate(
   const requestedStatus = status ?? before.status;
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const lastCompletedAt = toLastCompletedAt(before, savedStatus, now);
+  const completion = toCompletionRecord(before, savedStatus, now);
   const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
   const update = {
     ...edit,
     id,
     status: savedStatus,
     steps: savedSteps,
-    lastCompletedAt,
+    ...completion,
     ...removal,
   };
   return { type: 'update', update, edit };

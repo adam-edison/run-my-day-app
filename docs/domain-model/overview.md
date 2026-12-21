@@ -20,6 +20,27 @@ A routine entry never loops. Steps and groups loop.
 
 You can also run any routine, task, or session on demand, without the calendar. Only one run goes at a time, and whatever starts pauses everything else.
 
+A run always follows what was defined when it started. This is true for every kind of run and everything in it. Any change you make applies from the next run. A paused run is still the same run. A run that you stop and start again is a new run.
+
+```text
+07:00  Morning routine run starts: Shower, Pack gym bag, Vitamins
+07:05  you add "Stretch" to Morning routine -> saved
+       this run still plays Shower, Pack gym bag, Vitamins
+next day 07:00  Morning routine plays Shower, Pack gym bag, Vitamins, Stretch
+```
+
+```text
+Tabata, repeats daily, due Dec 1
+  Group "Round"  x 8 loops: Work
+
+during a run of Tabata, you...
+  change "Round" to x 3 loops   -> this run plays 8 rounds, then Tabata completes; the next run plays 3
+  change "Round" to x 10 loops  -> this run plays 8 rounds, then Tabata completes; the next run plays 10
+  add the step "Stretch"        -> this run plays without it, then Tabata completes; the next run plays it too
+  complete Tabata by hand       -> Tabata is due Dec 2 at once; this run plays its other rounds,
+                                   only the History records them, and the next run plays 8
+```
+
 ## Inside a progression
 
 ```mermaid

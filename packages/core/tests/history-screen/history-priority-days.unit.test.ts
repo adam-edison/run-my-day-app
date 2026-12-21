@@ -34,6 +34,7 @@ describe('priority changes on the History page', () => {
           id: taskId,
           createdAt: '2026-12-01T10:00:00.000Z',
           lastCompletedAt: null,
+          completionCount: 0,
           title: 'Call the bank',
           status: 'ready' as const,
           priority: 'none' as const,

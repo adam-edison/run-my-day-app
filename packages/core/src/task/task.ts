@@ -31,6 +31,8 @@ export {
   toLoopTotal,
   toRoundCount,
 } from './step-loops.helpers';
+export type { StepDoneRefusal } from './step-done.domain';
+export { toStepDone } from './step-done.helpers';
 export { toPlacedGroups } from './step-group-rules.helpers';
 export type { StepProgress } from './step-loops.domain';
 export {
@@ -42,7 +44,7 @@ export {
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
-  toLastCompletedAt,
+  toCompletionRecord,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';

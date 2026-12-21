@@ -5,7 +5,12 @@ import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
 import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import { completeAllSteps, isStepEnded, restartRecurringTask } from '../task/task-progress.helpers';
+import {
+  completeAllSteps,
+  isStepEnded,
+  restartRecurringTask,
+  toCompletionRecord,
+} from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
 import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
 
@@ -20,15 +25,26 @@ export function toLooplessStepSaves(
   history: DayAndTimeHistory,
   now: string
 ): StepSave[] {
-  return toPlayedTasks(routine, history, now).flatMap(({ task }) =>
-    task.steps
-      .filter(step => !isStepEnded(step) && !hasLoopsLeft(task, step))
-      .map(step => ({
-        request: { id: task.id, stepId: step.id, timeSpentSeconds: null, isInRun: true },
-        stepTitle: step.title,
-        isLooped: true,
-      }))
-  );
+  return toPlayedTasks(routine, history, now).flatMap(({ task }) => {
+    const openSteps = task.steps.filter(step => !isStepEnded(step));
+    const loopless = openSteps.filter(step => !hasLoopsLeft(task, step));
+    const isNothingLeft = loopless.length === openSteps.length;
+    return loopless.map((step, index) => ({
+      request: {
+        id: task.id,
+        stepId: step.id,
+        timeSpentSeconds: null,
+        run: {
+          completionCount: task.completionCount,
+          roundCount: readRoundCount(task, step),
+          loopCount: step.loopCount,
+          isLastOfStep: true,
+          isLastOfTask: isNothingLeft && index === loopless.length - 1,
+        },
+      },
+      stepTitle: step.title,
+    }));
+  });
 }
 
 function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string): PlayedTask[] {
@@ -78,6 +94,7 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
           routines,
           taskId: task.id,
           taskTitle: task.title,
+          completionCount: task.completionCount,
           stepId: step.id,
           stepTitle: step.title,
           estimateSeconds: step.estimateSeconds,
@@ -124,7 +141,8 @@ function readRoundCount(task: Task, step: Step): number {
 
 function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): Task {
   const steps = completeAllSteps(task.steps, task.groups);
-  const done = { ...task, steps, status: 'done' as const };
+  const completion = toCompletionRecord(task, 'done', now);
+  const done = { ...task, steps, status: 'done' as const, ...completion };
   return restartRecurringTask(done, { history, now });
 }
 

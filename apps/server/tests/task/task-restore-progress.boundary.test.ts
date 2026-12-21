@@ -30,6 +30,7 @@ describe('restoring task progress with PostgreSQL', () => {
       due: null,
       repeat: null,
       lastCompletedAt: null,
+      completionCount: 0,
     });
     const afterRestore = await client.get(path);
     const log = await client.get('/api/activity-log');

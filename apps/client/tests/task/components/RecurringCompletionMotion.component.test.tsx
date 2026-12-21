@@ -28,6 +28,7 @@ describe('the next due date sliding in after a recurring task is completed', () 
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         priority: 'none' as const,
         notes: '',
         status: 'ready' as const,

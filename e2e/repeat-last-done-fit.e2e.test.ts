@@ -77,6 +77,7 @@ test.describe('the last done date in a crowded task row', () => {
       const tasks = body.json.map((task: object) => ({
         ...task,
         lastCompletedAt: `${lastYear}-11-04T15:00:00.000Z`,
+        completionCount: 0,
       }));
       await route.fulfill({ response, json: { ...body, json: tasks } });
     });

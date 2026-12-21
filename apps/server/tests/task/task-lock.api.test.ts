@@ -183,6 +183,7 @@ describe('a Done or Canceled task through the API', () => {
         due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
     const undone = await client.post('/rpc/tasks/restoreProgress').send({
@@ -193,6 +194,7 @@ describe('a Done or Canceled task through the API', () => {
         due: null,
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
 

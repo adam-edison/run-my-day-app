@@ -105,6 +105,7 @@ describe('step groups with PostgreSQL', () => {
             due: null,
             repeat: null,
             lastCompletedAt: null,
+            completionCount: 0,
             groups: [],
             steps: [toGroupStep('Work', null)],
           },
