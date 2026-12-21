@@ -22,7 +22,7 @@ What is needed and why, in a few plain sentences.
 ```
 
 - Mark each requirement that the developer did not state with `[assumption]`.
-- Leave out the implementation plan. The next-ticket skill adds it when work on the issue starts.
+- Leave out the implementation plan. The plan-ticket skill adds it when work on the issue starts.
 - The repository is public, so leave out secrets and local network addresses.
 
 ## 2. Suggest a milestone
