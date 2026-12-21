@@ -13,7 +13,7 @@ Build one ticket at a time. Load each skill below when its piece starts, and fin
 | 2     | `plan-ticket`       | The ticket has a "Confirmed plan" comment                    |
 | 3     | `build-ticket`      | The ticket has a "Build finished" comment                    |
 | 4     | `verify-ticket`     | The ticket has a "Verify finished" comment                   |
-| 5     | `open-pull-request` | The draft pull request is open                               |
+| 5     | `open-pull-request` | The pull request is open                                     |
 | 6     | `hand-test`         | The developer merges the pull request, after any test rounds |
 
 Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
