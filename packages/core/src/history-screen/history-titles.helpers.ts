@@ -10,8 +10,16 @@ export function toEventTitles(
 ): EventTitles {
   const taskEntries = tasks.map(task => [task.id, task.title] as const);
   const stepEntries = tasks.flatMap(task => task.steps.map(step => [step.id, step.title] as const));
+  const groupEntries = tasks.flatMap(task =>
+    task.groups.map(group => [group.id, group.name] as const)
+  );
   const routineEntries = routines.map(routine => [routine.id, routine.name] as const);
-  const currentTitles = new Map([...taskEntries, ...stepEntries, ...routineEntries]);
+  const currentTitles = new Map([
+    ...taskEntries,
+    ...stepEntries,
+    ...groupEntries,
+    ...routineEntries,
+  ]);
   const titles = new Map<string, string>();
   const relatedTitles = new Map<string, Map<string, string>>();
 

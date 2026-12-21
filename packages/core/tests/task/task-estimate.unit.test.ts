@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatEstimate,
+  formatGroupEstimate,
   toTaskEstimateSeconds,
   toTaskEstimateText,
 } from '../../src/task/task-estimate.helpers';
@@ -47,6 +48,11 @@ describe('estimate text', () => {
 
   it('shows seconds for a 30-second step', () => {
     expect(formatEstimate(30)).toBe('30 s');
+  });
+
+  it('shows 0 s for an empty group, and 4 min for a group of 240 seconds', () => {
+    expect(formatGroupEstimate(0)).toBe('0 s');
+    expect(formatGroupEstimate(240)).toBe('4 min');
   });
 
   it('shows minutes and seconds for an estimate with both', () => {

@@ -1,4 +1,4 @@
-import { formatEstimate } from '@run-my-day/core/task';
+import { formatEstimate, formatGroupEstimate } from '@run-my-day/core/task';
 import Repeat from 'lucide-react-native/icons/repeat';
 import { Pressable, View } from 'react-native';
 
@@ -45,7 +45,9 @@ export function OutlineRow({ line, onPress }: OutlineRowProps) {
           </View>
         )}
         <ThemedText variant="muted" style={[styles.metaText, line.isHere && styles.hereName]}>
-          {formatEstimate(line.estimateSeconds)}
+          {line.kind === 'group'
+            ? formatGroupEstimate(line.estimateSeconds)
+            : formatEstimate(line.estimateSeconds)}
         </ThemedText>
       </View>
     </Pressable>

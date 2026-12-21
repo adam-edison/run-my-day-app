@@ -105,8 +105,15 @@ const useStyles = themedStyles(colors => ({
     width: ICON_SLOT_SIZE,
     height: ICON_SLOT_SIZE,
   },
-  nameLine: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  name: { flexShrink: 1, minWidth: 0 },
+  nameLine: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.sm,
+  },
+  name: { flexShrink: 1, minWidth: 0, maxWidth: '100%' },
   kind: {
     paddingHorizontal: spacing.sm,
     borderWidth: 1,

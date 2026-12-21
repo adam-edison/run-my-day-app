@@ -33,6 +33,20 @@ describe('group delete message', () => {
     );
   });
 
+  it('counts 1 step for two groups when one of them is empty', () => {
+    const empty = { key: 'empty', name: 'Empty', loopCount: 1, position: 0 };
+
+    expect(toGroupDeleteMessage([...groups, empty], steps, ['stretch', 'empty'])).toBe(
+      'Delete 2 groups and their 1 step?'
+    );
+  });
+
+  it('gives an empty message for an empty group', () => {
+    const empty = { key: 'empty', name: 'Empty', loopCount: 8, position: 0 };
+
+    expect(toGroupDeleteMessage([empty], steps, ['empty'])).toBe('');
+  });
+
   it('gives an empty message when only a step is selected', () => {
     expect(toGroupDeleteMessage(groups, steps, ['Cool down'])).toBe('');
   });

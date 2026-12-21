@@ -13,10 +13,15 @@ export function toGroupDeleteMessage(
   const stepCount = steps.filter(
     step => step.groupId !== null && groupKeys.includes(step.groupId)
   ).length;
-  const [only] = selectedGroups;
-  if (selectedGroups.length === 1 && only !== undefined) {
-    const stepsText = stepCount === 1 ? 'its 1 step' : `its ${stepCount} steps`;
-    return `Delete the group "${only.name}" and ${stepsText}?`;
+
+  if (stepCount === 0) {
+    return '';
   }
-  return `Delete ${selectedGroups.length} groups and their ${stepCount} steps?`;
+
+  const [only] = selectedGroups;
+  const stepsText = stepCount === 1 ? '1 step' : `${stepCount} steps`;
+  if (selectedGroups.length === 1 && only !== undefined) {
+    return `Delete the group "${only.name}" and its ${stepsText}?`;
+  }
+  return `Delete ${selectedGroups.length} groups and their ${stepsText}?`;
 }

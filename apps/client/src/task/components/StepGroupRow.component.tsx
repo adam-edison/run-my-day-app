@@ -1,29 +1,25 @@
-import { formatEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
+import { formatGroupEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Layers from 'lucide-react-native/icons/layers';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { MoveButtons } from '../../form/components/MoveButtons.component';
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
 import { RowSelectToggle } from '../../form/components/RowSelectToggle.component';
-import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { rowFirstLineHeight } from '../step.domain';
 import type { StepGroupRowProps } from '../step-list-row.domain';
 import { toMoveHandlers } from '../step-move.helpers';
+import { RowTitleField } from './RowTitleField.component';
 import { StepLoopButton } from './StepLoopButton.component';
-
-const LINE_HEIGHT = 22;
-const PADDING = 6;
-const FIRST_LINE_HEIGHT = LINE_HEIGHT + PADDING * 2;
 
 export function StepGroupRow({ row, list }: StepGroupRowProps) {
   const { group, isOpen } = row;
   const { steps, canEditSteps, isSelecting, isSortable, selectedKeys, stepActions } = list;
-  const ignoreEnter = useEnterIgnored();
   const styles = useStyles();
   const colors = useThemeColors();
   const name = group.name.trim() === '' ? 'group' : group.name.trim();
@@ -39,13 +35,13 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
           <RowSelectToggle
             name={`group ${name}`}
             isSelected={selectedKeys.includes(group.key)}
-            height={FIRST_LINE_HEIGHT}
+            height={rowFirstLineHeight}
             onToggle={() => stepActions.toggleStep(group.key)}
           />
         ) : (
           <RowDragHandle
             name={name}
-            height={FIRST_LINE_HEIGHT}
+            height={rowFirstLineHeight}
             isDraggable
             isSortable={isSortable}
           />
@@ -58,20 +54,15 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
             aria-hidden
           />
         </View>
-        <TextInput
-          aria-label="Group name"
+        <RowTitleField
+          label="Group name"
           placeholder="Group name"
-          placeholderTextColor={colors.mutedForeground}
           value={group.name}
-          editable={canEditSteps}
-          focusable={canEditSteps}
-          submitBehavior="submit"
-          style={styles.name}
-          onChangeText={value => stepActions.renameGroup(group.key, value)}
-          onKeyPress={ignoreEnter}
+          canEdit={canEditSteps}
+          onChange={value => stepActions.renameGroup(group.key, value)}
         />
         <ThemedText variant="muted" style={styles.estimate}>
-          {formatEstimate(estimateSeconds)}
+          {formatGroupEstimate(estimateSeconds)}
         </ThemedText>
         <Pressable
           role="button"
@@ -106,12 +97,13 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
 
 const useStyles = themedStyles(colors => ({
   row: { gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  mainLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   tile: {
     alignItems: 'center',
     justifyContent: 'center',
     width: 24,
     height: 24,
+    marginVertical: (rowFirstLineHeight - 24) / 2,
     borderWidth: 1.5,
     borderColor: colors.input,
     borderRadius: spacing.sm,
@@ -120,21 +112,10 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     justifyContent: 'center',
     width: 32,
-    height: FIRST_LINE_HEIGHT,
+    height: rowFirstLineHeight,
   },
   settings: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  name: {
-    flex: 1,
-    minWidth: 0,
-    margin: 0,
-    paddingHorizontal: 0,
-    paddingVertical: PADDING,
-    color: colors.foreground,
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.body,
-    lineHeight: LINE_HEIGHT,
-  },
-  estimate: { fontSize: fontSize.caption },
+  estimate: { fontSize: fontSize.caption, lineHeight: rowFirstLineHeight },
   actionLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: {
     paddingHorizontal: spacing.sm,

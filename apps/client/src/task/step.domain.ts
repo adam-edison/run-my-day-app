@@ -150,3 +150,16 @@ interface StepActions {
   ungroupSelectedGroups: () => void;
   markStepDone: (key: string, timeSpentSeconds: number | null) => void;
 }
+
+export const rowTitleLineHeight = 22;
+export const rowTitlePadding = 6;
+export const rowFirstLineHeight = rowTitleLineHeight + rowTitlePadding * 2;
+
+export interface RowTitleFieldProps {
+  label: string;
+  placeholder: string;
+  value: string;
+  canEdit: boolean;
+  isReadOnly?: boolean;
+  onChange: (value: string) => void;
+}

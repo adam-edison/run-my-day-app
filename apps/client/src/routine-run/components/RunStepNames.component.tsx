@@ -84,9 +84,13 @@ function GroupRound({ group }: { group: NonNullable<RunStepNamesProps['step']['g
 }
 
 function PathIcon({ icon: Icon }: { icon: typeof Layers }) {
+  const styles = useStyles();
   const colors = useThemeColors();
+
   return (
-    <Icon size={14} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+    <View style={styles.icon}>
+      <Icon size={14} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+    </View>
   );
 }
 
@@ -99,6 +103,7 @@ const useStyles = themedStyles(() => ({
     gap: spacing.xs,
     minWidth: 0,
   },
+  icon: { flexShrink: 0 },
   pathName: { flexShrink: 1, minWidth: 0, fontSize: fontSize.label },
   round: { flexShrink: 0, fontVariant: ['tabular-nums'] },
   centered: { textAlign: 'center' },

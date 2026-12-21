@@ -42,6 +42,10 @@ export function toTaskSummaryText(
   return `${stepCount} · ${estimate}`;
 }
 
+export function formatGroupEstimate(seconds: number): string {
+  return seconds === 0 ? '0 s' : formatEstimate(seconds);
+}
+
 export function formatEstimate(seconds: number): string {
   const hours = Math.floor(seconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
