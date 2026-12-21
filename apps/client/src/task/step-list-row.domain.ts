@@ -47,6 +47,11 @@ export interface StepGroupFrameProps {
   children?: ReactNode;
 }
 
+export interface DragEnd {
+  key: string;
+  indexToKey: string[];
+}
+
 export interface MoveHandlers {
   onMoveUp: (() => void) | null;
   onMoveDown: (() => void) | null;

@@ -87,6 +87,21 @@ export async function dragRow(
   await page.mouse.up();
 }
 
+export async function flickDragHandle(page: Page, name: string): Promise<void> {
+  const handle = page.getByLabel(`Move ${name}`, { exact: true });
+  const devTools = await page.context().newCDPSession(page);
+  await handle.scrollIntoViewIfNeeded();
+  const box = await readSettledBox(page, handle);
+  const point = { x: box.x + 14, y: box.y + 15 };
+  await devTools.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await devTools.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: point.x, y: point.y + 4 }],
+  });
+  await devTools.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(600);
+}
+
 export async function readStepListFit(page: Page) {
   const list = page.getByRole('list', { name: 'Steps' });
   return {
