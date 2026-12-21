@@ -7,7 +7,7 @@ description: Clean up finished branches, check the pull request queue, and choos
 
 1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
 2. Remove every finished branch. First run `git switch main` and `git pull --prune`.
-   - For each local branch other than `main`, skip it when `gh pr list --state open --head <branch>` lists a pull request.
+   - For each local branch other than `main`, skip it when `gh pr list --state open --head <branch>` lists a pull request. Also skip it when the ticket number at the start of its name belongs to an open ticket, because that work resumes later.
    - Otherwise, check that its worktree, if it has one, has no uncommitted changes with `git -C <worktree> status --porcelain`. Also check that `git branch -r --contains <branch>` lists at least one branch. When a check fails, tell the developer which branch holds work that is not on GitHub, and stop.
    - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
    - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.

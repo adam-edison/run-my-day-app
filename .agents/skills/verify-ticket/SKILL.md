@@ -5,9 +5,9 @@ description: Check a built ticket with the static checks, its tests, a permanent
 
 # Verify a ticket
 
-After a fix from a hand test, do only the parts that the fix affects.
+Read the ticket's "Build finished" comment, and check that its commit is on the branch. When the comment is missing, go back to the `build-ticket` skill. After a fix from a hand test, skip this check and do only the parts that the fix affects.
 
-Read the automated steps in `/tmp/automated-steps-<number>.md`. When the file is gone, restore it from the ticket's "Confirmed plan" comment and its later comments.
+Read the automated steps in `/tmp/automated-steps-<number>.md`. When the file is gone, restore it from the ticket's comments. When the comments hold no automated steps, write them from the confirmed plan and the later answers with the `hand-test-steps` skill, and save them in a comment on the ticket.
 
 ## 1. Run the checks
 
@@ -32,8 +32,9 @@ Audit every flow of each screen the change touches, in a real browser through Pl
 - Skip cases of the app open in more than one tab of the same browser, because the app allows one active tab. An edit from another device still counts.
 - Give each case its expected result, try it, and take screenshots at 393 by 659 for an iPhone 16 in Safari. Until Alpha 2, skip desktop sizes, as DR-0105 states. Look at each screenshot.
 - Add an end-to-end test for each case that changes data.
-- Fix each case that fails. Follow the `ask` skill for each behavior that is unclear.
+- Fix each case that fails. When a case needs work outside the feature, file it as its own ticket by following the `file-issue` skill.
+- Follow the `ask` skill for each behavior that `docs/domain-model` does not settle.
 
 ## 4. Save the result
 
-Commit every fix. Then comment on the ticket under the heading "Verify finished", with the checks and test files that passed and the last commit. After a fix from a hand test, skip this comment.
+Commit every fix with a Conventional Commit title and a body that explains why. Then comment on the ticket under the heading "Verify finished", with the checks and test files that passed and the last commit. After a fix from a hand test, skip this comment.

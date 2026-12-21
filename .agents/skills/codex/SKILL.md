@@ -28,7 +28,7 @@ codex exec -c model_reasoning_effort=medium -s workspace-write -C <worktree> "<t
 ```
 
 - Codex writes the code and runs every check and test except the Playwright tests, because macOS blocks Chromium inside its sandbox. It reports each result, and Claude does not rerun those checks.
-- Claude then runs `npm run test:e2e` on the touched journeys, follows the review skill, commits, pushes, and opens the pull request, because the sandbox cannot write to git.
+- Codex does step 4 of the `build-ticket` skill. Claude does the rest of that skill, because the sandbox cannot write to git, and then follows the `verify-ticket` and `open-pull-request` skills.
 
 ## Usage limit
 

@@ -16,7 +16,7 @@ Build one ticket at a time. Load each skill below when its piece starts, and fin
 | 5     | `open-pull-request` | The draft pull request is open                               |
 | 6     | `hand-test`         | The developer merges the pull request, after any test rounds |
 
-Follow the `ask` skill whenever a question about the ticket comes up, in every piece.
+Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
 
 ## Resume a started ticket
 
@@ -28,8 +28,10 @@ After `pick-ticket`, read the ticket's comments and look for its pull request. S
 4. A plan that the developer confirmed: `build-ticket`, on the ticket's branch when it has one.
 5. Anything else: `plan-ticket`, with the answers already in the comments.
 
+A plan counts as confirmed only when a comment records the developer's own confirmation, under any heading, and no later question is unanswered. When that is unclear, show the developer the saved plan and ask whether to build it.
+
 ## Fit the work to the ticket
 
-Skip each instruction that does not apply to the ticket, such as screenshots for a ticket with no screen. Say what you skip in one sentence.
+Skip each instruction that does not apply to the ticket, such as screenshots for a ticket with no screen. Say what you skip in one sentence. For a ticket that changes nothing in the app, the hand test is a short list of what to read or try, and the automated steps are the checks that the plan names.
 
 The developer reviews and merges the pull request. Never merge a pull request.
