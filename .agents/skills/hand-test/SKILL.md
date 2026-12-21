@@ -18,7 +18,7 @@ Ask the developer to test only after this section has run for that branch, every
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Then give the developer the hand test steps in chat. After a fix, report what changed and which checks passed, and give the full text of each step to test again.
+Report the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Then give the developer the hand test steps in chat. Whenever you ask the developer to look at the hand test file, open it in Sublime Text with `subl --background /tmp/test-steps-<number>.md`. The flag keeps the focus on the app the developer is using. After a fix, report what changed and which checks passed, and give the full text of each step to test again.
 
 ## 3. Handle each finding
 
