@@ -56,3 +56,5 @@ export interface MoveHandlers {
   onMoveUp: (() => void) | null;
   onMoveDown: (() => void) | null;
 }
+
+export const GROUP_BORDER_WIDTH = 1.5;
