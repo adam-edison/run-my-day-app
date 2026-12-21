@@ -69,13 +69,14 @@ button{font-family:inherit;color:inherit}
 .actions{margin-top:auto;display:flex;gap:10px;padding:10px 12px 14px}
 .actions .btn{height:50px}
 
-.slot{display:flex;flex:none;margin:-8px 0;align-items:center;gap:8px;width:100%;height:44px;padding:0;border:0;background:transparent;color:#875100}
+.slot{position:relative;z-index:2;display:flex;flex:none;margin:-26px 0;align-items:center;gap:8px;width:100%;height:44px;padding:0;border:0;background:transparent;color:#875100}
+.gbody>.slot{margin:-25px 0}
 .slot i{flex:1;border-top:1.5px dashed #E2A33B}
 .slot span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:1.5px solid #E2A33B;border-radius:50%;background:#FFFDF8}
 .step .grip,.ghead .grip,.loopbtn{opacity:.4}
-.insert{margin-top:auto;padding:12px 16px 14px;border-top:1px solid #EADFC9;background:#FFFDF8}
-.insert p{margin:0 0 8px;color:#6B5C47}
-.insert button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto;border:0;background:transparent;font-size:12px;font-weight:500}
+.insert{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:8px 16px 10px;border-top:1px solid #EADFC9;background:#FFFDF8}
+.insert p{margin:0;color:#6B5C47}
+.insert button{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;border:0;background:transparent;font-size:12px;font-weight:500}
 </style>
 <style>
 .kind.k-step{border:1px solid #EADFC9;padding:0 7px;color:#6B5C47}
@@ -84,7 +85,7 @@ button{font-family:inherit;color:inherit}
 .section h2{margin:0;font-size:16px;font-weight:600}
 .section span{font-size:13.5px;color:#6B5C47}
 .list{display:flex;flex-direction:column;gap:8px;padding:0 12px}
-.group{border:1px dashed #C9B894;border-radius:16px;background:#FFFDF8;padding:4px 6px 8px}
+.group{border:1px dashed #C9B894;border-radius:16px;background:#FFFDF8;padding:4px 6px 44px}
 .ghead{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 2px}
 .ghead .grip,.step .grip{display:inline-flex;align-items:center;justify-content:center;width:20px;color:#6B5C47}
 .ghead .nm,.step .nm{flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-size:15px}
