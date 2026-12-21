@@ -24,7 +24,10 @@ describe('routines inside routines with PostgreSQL', () => {
     const archived = await client.patch('/api/tasks/' + sweep.body.id).send({
       title: 'Sweep floor',
       status: 'archived',
-      steps: [{ id: sweep.body.steps[0].id, title: 'Sweep floor', estimateSeconds: 300 }],
+      groups: [],
+      steps: [
+        { id: sweep.body.steps[0].id, title: 'Sweep floor', estimateSeconds: 300, groupId: null },
+      ],
       due: null,
       repeat: null,
     });

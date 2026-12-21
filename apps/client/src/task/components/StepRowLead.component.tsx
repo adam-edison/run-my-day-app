@@ -26,12 +26,7 @@ export function StepRowLead({
 
   return (
     <>
-      <RowDragHandle
-        name={name}
-        height={height}
-        isDraggable={step.status !== 'done'}
-        isSortable={isSortable}
-      />
+      <RowDragHandle name={name} height={height} isDraggable isSortable={isSortable} />
       <StepDoneCheckbox
         name={name}
         isDone={step.status === 'done'}

@@ -11,6 +11,7 @@ describe('History search and filters', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const events = [
@@ -105,10 +106,12 @@ describe('History search and filters', () => {
           id: taskId,
           createdAt: '2026-12-10T10:00:00.000Z',
           lastCompletedAt: null,
+          completionCount: 0,
           title: 'Errands',
           status: 'done' as const,
           priority: 'none' as const,
           notes: '',
+          groups: [],
           due: null,
           repeat: null,
           steps: [
@@ -118,8 +121,11 @@ describe('History search and filters', () => {
               estimateSeconds: 1200,
               loopCount: 1,
               waitForDone: false,
+              groupId: null,
               status: 'ready' as const,
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
           ],
         },

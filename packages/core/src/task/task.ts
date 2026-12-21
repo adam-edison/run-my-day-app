@@ -17,11 +17,24 @@ export {
 } from './due-picker.helpers';
 export {
   formatEstimate,
+  formatGroupEstimate,
   isTaskTooLong,
+  toGroupEstimateSeconds,
   toTaskEstimateSeconds,
   toTaskEstimateText,
   toTaskSummaryText,
 } from './task-estimate.helpers';
+export {
+  finishLoop,
+  freshProgress,
+  toFinishedLoopTotal,
+  toLoopTotal,
+  toRoundCount,
+} from './step-loops.helpers';
+export type { StepDoneRefusal } from './step-done.domain';
+export { toStepDone } from './step-done.helpers';
+export { toPlacedGroups } from './step-group-rules.helpers';
+export type { StepProgress } from './step-loops.domain';
 export {
   applyStepProgress,
   completeAllSteps,
@@ -31,7 +44,7 @@ export {
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
-  toLastCompletedAt,
+  toCompletionRecord,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
@@ -43,3 +56,4 @@ export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
 export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';
+export * from './task-request.domain';

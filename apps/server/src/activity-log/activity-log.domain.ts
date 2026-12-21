@@ -39,6 +39,21 @@ export interface StepEditLogServiceInput {
   itemEditLogService: ItemEditLogServiceInterface;
 }
 
+export interface GroupEditRecord {
+  before: Task;
+  after: Task;
+  editEventId: string | null;
+  occurredAt: string;
+}
+
+export interface GroupEditLogServiceInterface {
+  recordGroupEdits(record: GroupEditRecord): Promise<void>;
+}
+
+export interface GroupEditLogServiceInput {
+  itemEditLogService: ItemEditLogServiceInterface;
+}
+
 export interface TaskEditRecord {
   taskId: string;
   editEventId: string | null;

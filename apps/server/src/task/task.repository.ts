@@ -3,6 +3,7 @@ import {
   type Repeat,
   repeatSchema,
   type Step,
+  type StepGroup,
   type StepUpdate,
   type Task,
   type TaskIdRequest,
@@ -12,8 +13,10 @@ import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
+  SavedStepGroup,
   TaskRepositoryInput,
   TaskCreation,
+  StepGroupRepositoryInterface,
   TaskRepositoryInterface,
   TaskUpdate,
 } from './task.domain';
@@ -25,13 +28,15 @@ import { stepColumns, taskColumns, toDueColumns } from './task-columns.schema';
 
 export class TaskRepository implements TaskRepositoryInterface {
   private readonly transaction: DatabaseTransaction;
+  private readonly stepGroups: StepGroupRepositoryInterface;
 
-  constructor({ databaseTransaction }: TaskRepositoryInput) {
+  constructor({ databaseTransaction, stepGroupRepository }: TaskRepositoryInput) {
     this.transaction = databaseTransaction;
+    this.stepGroups = stepGroupRepository;
   }
 
   async createTask(newTask: NewTask): Promise<TaskCreation> {
-    const { steps, userId, operationId } = newTask;
+    const { groups, steps, userId, operationId } = newTask;
     const rows = await this.insertTask(newTask, operationId);
     const [row] = rows.length > 0 ? rows : await this.insertTask(newTask, undefined);
 
@@ -40,8 +45,11 @@ export class TaskRepository implements TaskRepositoryInterface {
       return { task: firstTask, isNew: false };
     }
 
-    const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return { task: this.toTask(row, savedSteps), isNew: true };
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: row.id, groups, userId });
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(row.id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return { task: this.toTask(row, newGroups, savedSteps), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -81,35 +89,15 @@ export class TaskRepository implements TaskRepositoryInterface {
     return rows.map(row => repeatSchema.parse(row.removedRepeat));
   }
 
-  async updateTask(
-    {
-      id,
-      title,
-      status,
-      priority,
-      notes,
-      steps,
-      due,
-      repeat,
-      removedRepeat,
-      lastCompletedAt,
-    }: TaskUpdate,
-    userId: string
-  ): Promise<Task> {
+  async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
+    const { id, groups, steps, due, lastCompletedAt } = update;
+    const { title, status, priority, notes, repeat, removedRepeat, completionCount } = update;
     const matchesTask = ownedTask(id, userId);
     const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
+    const fields = { title, status, priority, notes, repeat, removedRepeat, completionCount };
     const [row] = await this.transaction
       .update(task)
-      .set({
-        title,
-        status,
-        priority,
-        notes,
-        ...toDueColumns(due),
-        repeat,
-        removedRepeat,
-        lastCompletedAt: completedAt,
-      })
+      .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -119,11 +107,18 @@ export class TaskRepository implements TaskRepositoryInterface {
 
     const belongsToTask = ownedStepsOf(id, userId);
     await this.transaction.delete(step).where(belongsToTask);
-    const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedSteps);
+    await this.stepGroups.deleteGroups(id, userId);
+    const savedGroups = await this.stepGroups.insertGroups({ taskId: id, groups, userId });
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return this.toTask(row, newGroups, savedSteps);
   }
 
-  private insertTask({ steps: _steps, due, repeat, ...fields }: NewTask, id: string | undefined) {
+  private insertTask(
+    { groups: _groups, steps: _steps, due, repeat, ...fields }: NewTask,
+    id: string | undefined
+  ) {
     return this.transaction
       .insert(task)
       .values({ ...fields, id, ...toDueColumns(due), repeat })
@@ -179,13 +174,15 @@ export class TaskRepository implements TaskRepositoryInterface {
       }
     }
 
-    const entries = [...found.values()];
-    return entries.map(({ row, steps }) => this.toTask(row, steps));
+    const groupsByTask = await this.stepGroups.findGroups([...found.keys()], userId);
+    return [...found].map(([id, { row, steps }]) =>
+      this.toTask(row, groupsByTask.get(id) ?? [], steps)
+    );
   }
 
   private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    const { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds } = row;
-    return { id, title, estimateSeconds, loopCount, waitForDone, status, timeSpentSeconds };
+    const { taskId: _taskId, position: _position, ...fields } = row;
+    return fields;
   }
 
   private toTask(
@@ -198,18 +195,26 @@ export class TaskRepository implements TaskRepositoryInterface {
       lastCompletedAt,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
+    groups: StepGroup[],
     steps: Step[]
   ): Task {
     const time = dueTime?.slice(0, 5) ?? null;
     const due = dueDate === null ? null : { date: dueDate, time, isOptional: isDueOptional };
-    const savedRepeat = optionalRepeatSchema.parse(repeat);
     return {
       ...fields,
       createdAt: createdAt.toISOString(),
+      groups,
       steps,
       due,
-      repeat: savedRepeat,
+      repeat: optionalRepeatSchema.parse(repeat),
       lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
     };
   }
+}
+
+function toStepsOfSavedGroups(steps: StepUpdate[], savedGroups: SavedStepGroup[]): StepUpdate[] {
+  return steps.map(step => {
+    const saved = savedGroups.find(({ requestedId }) => requestedId === step.groupId);
+    return saved === undefined ? step : { ...step, groupId: saved.group.id };
+  });
 }

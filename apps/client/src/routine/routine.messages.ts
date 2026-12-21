@@ -136,8 +136,12 @@ export function toAddOptionText(option: AddOption) {
   }
 
   if ('task' in option) {
-    const { id, title, steps } = option.task;
-    return { id: `matching-task-${id}`, name: title, caption: toTaskSummaryText(steps) };
+    const { id, title, steps, groups } = option.task;
+    return {
+      id: `matching-task-${id}`,
+      name: title,
+      caption: toTaskSummaryText(steps, groups),
+    };
   }
 
   const { id, name, entries } = option.routine;

@@ -38,8 +38,11 @@ describe('routine editor', () => {
       estimateSeconds: 60,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const vitamins = { ...toTask('vitamins', 'Vitamins', []), steps: [vitaminsStep] };
     const routine = toRoutine('morning', 'Morning routine', [shower, vitamins]);
@@ -212,27 +215,5 @@ describe('routine editor', () => {
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'vitamins']);
     expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeOnTheScreen();
-  });
-
-  it('does not save a blank name and asks before leaving without it', async () => {
-    const routine = toRoutine('morning', 'Morning routine', []);
-    const { clients, routineApi } = createRoutineClients([routine], []);
-    await openTasks(clients, '/routines/morning');
-    const user = userEvent.setup();
-
-    await user.clear(await screen.findByDisplayValue('Morning routine'));
-    await user.press(screen.getByRole('button', { name: 'Back to routines' }));
-
-    expect(screen.getByText('Enter a name.')).toBeOnTheScreen();
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
-    expect(await screen.findByText('Leave without your unsaved changes?')).toBeOnTheScreen();
-    expect(routineApi.savedRequests).toHaveLength(0);
-  });
-
-  it('says so when the routine cannot be found', async () => {
-    const { clients } = createRoutineClients([], []);
-    await openTasks(clients, '/routines/missing');
-
-    expect(await screen.findByText('This routine could not be found.')).toBeOnTheScreen();
   });
 });

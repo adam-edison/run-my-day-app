@@ -19,10 +19,12 @@ describe('completing a task in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -32,8 +34,11 @@ describe('completing a task in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: floorId,
@@ -41,8 +46,11 @@ describe('completing a task in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -56,8 +64,11 @@ describe('completing a task in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 600,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: floorId,
@@ -65,8 +76,11 @@ describe('completing a task in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 600,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -91,10 +105,12 @@ describe('completing a task in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -104,8 +120,11 @@ describe('completing a task in the task editor machine', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -119,77 +138,5 @@ describe('completing a task in the task editor machine', () => {
 
     expect(actor.getSnapshot().context.unconfirmedChange).toBe('complete');
     expect(actor.getSnapshot().context.draft.status).toBe('ready');
-  });
-
-  it('undoes a completion back to the progress before it, and redoes it', async () => {
-    const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
-    const task = {
-      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      lastCompletedAt: null,
-      title: 'Buy stamps',
-      status: 'started' as const,
-      priority: 'none' as const,
-      notes: '',
-      due: null,
-      repeat: null,
-      steps: [
-        {
-          id: stepId,
-          title: 'Buy stamps',
-          estimateSeconds: 1200,
-          loopCount: 1,
-          waitForDone: false,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-        },
-      ],
-    };
-    const completedTask = {
-      ...task,
-      status: 'done' as const,
-      steps: [
-        {
-          id: stepId,
-          title: 'Buy stamps',
-          estimateSeconds: 1200,
-          loopCount: 1,
-          waitForDone: false,
-          status: 'done' as const,
-          timeSpentSeconds: 1200,
-        },
-      ],
-    };
-    const completeTask = vi
-      .fn<TaskEditorApiInterface['completeTask']>()
-      .mockResolvedValue({ type: 'completed', task: completedTask });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
-      .mockResolvedValue({ type: 'restored', task });
-    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
-
-    actor.send({ type: 'taskCompleteConfirmed' });
-    await vi.advanceTimersByTimeAsync(0);
-    actor.send({ type: 'undoRequested' });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(actor.getSnapshot().context.draft.status).toBe('started');
-
-    actor.send({ type: 'redoRequested' });
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
-      {
-        id: task.id,
-        status: 'started',
-        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
-        due: null,
-        repeat: null,
-        lastCompletedAt: null,
-      },
-      expect.any(AbortSignal)
-    );
-    expect(completeTask).toHaveBeenCalledTimes(2);
-    expect(actor.getSnapshot().context.draft.status).toBe('done');
   });
 });

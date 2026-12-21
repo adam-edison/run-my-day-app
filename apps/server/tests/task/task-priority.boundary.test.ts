@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createAppDatabaseClient } from '../_fixtures/database/test-database';
 import { createTestUser } from '../_fixtures/database/test-users';
-import { TaskRepository } from '../../src/task/task.repository';
+import { createTaskRepository } from '../_repositories/create-task-repository';
 
 describe('task priority with PostgreSQL', () => {
   it('rejects a stored priority outside the fixed set', async () => {
@@ -14,8 +14,11 @@ describe('task priority with PostgreSQL', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -23,13 +26,14 @@ describe('task priority with PostgreSQL', () => {
       database.runAsUser({
         userId,
         run: transaction =>
-          new TaskRepository({ databaseTransaction: transaction }).createTask({
+          createTaskRepository(transaction).createTask({
             userId,
             due: null,
             repeat: null,
             title: 'Pay rent',
             status: 'ready',
             priority: 'critical' as 'urgent',
+            groups: [],
             steps,
           }),
       })

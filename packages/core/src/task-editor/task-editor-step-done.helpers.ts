@@ -4,7 +4,7 @@ import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
   TaskIdRequest,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import type {

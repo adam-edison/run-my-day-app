@@ -17,10 +17,12 @@ describe('undoing progress in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Buy stamps',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,8 +32,11 @@ describe('undoing progress in the task editor machine', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -46,8 +51,11 @@ describe('undoing progress in the task editor machine', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -71,10 +79,19 @@ describe('undoing progress in the task editor machine', () => {
       {
         id: task.id,
         status: 'ready',
-        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        steps: [
+          {
+            id: stepId,
+            status: 'ready',
+            timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
+        ],
         due: null,
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
       expect.any(AbortSignal)
     );

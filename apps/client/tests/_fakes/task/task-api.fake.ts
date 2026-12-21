@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   completeAllSteps,
+  freshProgress,
   type CreateTaskInput,
   type CreateTaskResult,
   isStepDone,
@@ -14,9 +15,11 @@ import {
   restartRecurringTask,
   type RestoreProgressRequest,
   type Step,
+  type StepGroup,
   type Task,
   type TaskIdRequest,
-  toLastCompletedAt,
+  toCompletionRecord,
+  toPlacedGroups,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -93,8 +96,9 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
-    const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
+    const steps = [{ ...step, ...freshProgress }];
     const task = {
       id: randomUUID(),
       title,
@@ -102,10 +106,12 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       priority,
       notes: '',
       createdAt,
+      groups: [],
       steps,
       due,
       repeat,
       lastCompletedAt: null,
+      completionCount: 0,
     };
     this.savedTasks.push(task);
 
@@ -138,9 +144,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.priority = request.priority ?? task.priority;
     task.notes = request.notes ?? task.notes;
     task.due = request.due;
-    task.steps = steps.map(({ id, ...step }) => ({ id: id ?? randomUUID(), ...step }));
+    task.groups = toPlacedGroups(request.groups, request.steps);
+    task.steps = steps.map(({ id, groupId = null, ...step }) => ({
+      id: id ?? randomUUID(),
+      groupId,
+      ...step,
+    }));
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
-    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
     task.repeat = request.due === null ? null : request.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
@@ -155,8 +166,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'alreadyDone' };
     }
 
-    const task = this.changeProgress(request.id, steps =>
-      markStepDone(steps, request.stepId, request.timeSpentSeconds)
+    const task = this.changeProgress(request.id, (steps, groups) =>
+      markStepDone(steps, groups, request)
     );
     return task === null ? notFound : { type: 'markedDone', task };
   }
@@ -181,20 +192,23 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return { type: 'restored', task: { ...task } };
   }
 
-  private changeProgress(id: string, change: (steps: Step[]) => Step[]): Task | null {
+  private changeProgress(
+    id: string,
+    change: (steps: Step[], groups: StepGroup[]) => Step[]
+  ): Task | null {
     const task = this.savedTasks.find(savedTask => savedTask.id === id);
     if (task === undefined) {
       return null;
     }
 
-    this.saveProgress(task, change(task.steps));
+    this.saveProgress(task, change(task.steps, task.groups));
     return { ...task };
   }
 
   private saveProgress(task: Task, steps: Step[]): void {
     task.steps = steps;
     const savedStatus = toStatusAfterSteps(steps, task.status);
-    task.lastCompletedAt = toLastCompletedAt(task, savedStatus, this.now);
+    Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
   }

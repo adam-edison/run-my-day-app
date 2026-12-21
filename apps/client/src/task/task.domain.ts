@@ -22,6 +22,7 @@ export type TaskSummary = Pick<
   | 'status'
   | 'priority'
   | 'steps'
+  | 'groups'
   | 'dueStatus'
   | 'dueText'
   | 'repeatText'

@@ -5,9 +5,11 @@ export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-me
 export {
   mergeTaskEditedChanges,
   toStatusChangedEvents,
+  toStepsFinishedEvents,
   toTaskAddedEvent,
   toTaskEditedEvents,
 } from './task-events.helpers';
 export { toRoutineArchiveEvent } from './routine-events.helpers';
 export { toLastProgressEventIds } from './progress-events.helpers';
 export { toStepChanges, toStepEditAction } from './step-events.helpers';
+export { toGroupChanges, toGroupEditAction } from './group-events.helpers';

@@ -21,7 +21,8 @@ describe('task notes API', () => {
         id,
         title: 'Fix sink',
         notes: '## Parts\n\n- Washer\n\n<details>\n<summary>Old</summary>\nWX-12\n</details>',
-        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },
@@ -43,7 +44,8 @@ describe('task notes API', () => {
         id,
         title: 'Fix sink',
         notes: 'Buy a\u0000washer',
-        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },
@@ -58,7 +60,9 @@ describe('task notes API', () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Fix sink' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Fix sink', estimateSeconds: 300, groupId: null },
+    ];
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -92,7 +96,8 @@ describe('task notes API', () => {
         id,
         title: 'Fix sink',
         notes: '- Washer',
-        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Fix sink', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },

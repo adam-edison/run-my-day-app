@@ -10,7 +10,9 @@ describe('status events in the activity log API', () => {
     ).set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Buy stamps' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Buy stamps', estimateSeconds: 300, groupId: null },
+    ];
     const update = await client.post('/rpc/tasks/update').send({
       json: {
         id,

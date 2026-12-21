@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { appendLoopCountDigit, toLoopCount } from '../../src/task-editor/loop-count-entry.helpers';
-import {
-  addStepDraft,
-  changeStepLoopCountDraft,
-  pasteStepDrafts,
-  toStepRequests,
-} from '../../src/task-editor/step-draft.helpers';
+import { changeStepLoopCountDraft, toStepRequests } from '../../src/task-editor/step-draft.helpers';
+import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { pasteItems } from '../../src/task-editor/step-paste.helpers';
+import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('step loops in the task editor', () => {
   it('gives an added step 1 loop', () => {
-    const added = addStepDraft([], 'plank');
+    const added = insertStepAt(toTaskDraft([]), 'plank', { groupKey: null, index: 0 }).steps;
 
     expect(added).toEqual([
       {
@@ -19,7 +17,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -32,7 +34,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'rest',
@@ -40,7 +46,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -51,7 +61,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 120,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'rest',
@@ -59,7 +73,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -72,7 +90,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const copied = [
@@ -82,15 +104,19 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 12,
         waitForDone: false,
+        groupId: null,
         status: 'done' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const pasted = pasteStepDrafts(steps, {
+    const pasted = pasteItems(toTaskDraft(steps), {
       position: { type: 'end' },
-      copiedSteps: copied,
-      toKey: index => `pasted-${index}`,
-    });
+      copiedItems: toPlainItems(copied),
+      toKey: toKeyMaker('pasted'),
+    }).steps;
 
     expect(pasted).toEqual([
       {
@@ -99,7 +125,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 30,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'pasted-0',
@@ -107,7 +137,11 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 12,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -120,12 +154,23 @@ describe('step loops in the task editor', () => {
         estimateSeconds: 60,
         loopCount: 3,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
     expect(toStepRequests(steps)).toEqual([
-      { id: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3, waitForDone: false },
+      {
+        id: 'plank',
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
+        waitForDone: false,
+        groupId: null,
+      },
     ]);
   });
 });

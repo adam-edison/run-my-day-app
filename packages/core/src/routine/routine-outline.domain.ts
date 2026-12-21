@@ -1,4 +1,6 @@
-export type OutlineKind = 'routine' | 'task' | 'step';
+import type { StepGroup } from '../task/task.domain';
+
+export type OutlineKind = 'routine' | 'task' | 'group' | 'step';
 
 export interface OutlinePlace {
   kind: 'routine' | 'task';
@@ -10,12 +12,20 @@ export interface OutlineStep {
   title: string;
   estimateSeconds: number;
   loopCount: number;
+  groupId: string | null;
 }
 
 export interface OutlineTask {
   id: string;
   title: string;
+  groups: StepGroup[];
   steps: OutlineStep[];
+}
+
+export interface OutlineTaskPlace {
+  task: OutlineTask;
+  key: string;
+  trail: string[];
 }
 
 export type OutlineEntry =

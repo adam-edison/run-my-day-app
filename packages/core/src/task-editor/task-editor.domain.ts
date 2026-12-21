@@ -6,26 +6,29 @@ import type {
 import type {
   Due,
   DueDraft,
-  MarkStepDoneRequest,
-  RestoreProgressRequest,
   SavedTask,
   Task,
-  TaskIdRequest,
   TaskRejection,
-  TaskProgress,
   TaskStatus,
-  UpdateTaskRequest,
 } from '../task/task.domain';
+import type {
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
+  TaskIdRequest,
+  TaskProgress,
+  UpdateTaskRequest,
+} from '../task/task-request.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-import type { StepDraft } from './step-draft.domain';
+import type { StepDraft, StepGroupDraft, StepItem } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
   notes: string;
+  groups: StepGroupDraft[];
   steps: StepDraft[];
   due: DueDraft;
   repeat: Repeat | null;
@@ -61,7 +64,7 @@ export interface TaskEditorApiInterface {
 }
 
 export interface TaskEditorEffects {
-  copySteps(steps: StepDraft[]): void;
+  copySteps(items: StepItem[]): void;
 }
 
 export type TaskEditorPhase = EditorPhase;
@@ -158,8 +161,8 @@ export type TaskEditorEvent =
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
-  | { type: 'copied'; steps: StepDraft[] }
-  | { type: 'pasted'; draft: TaskDraft }
+  | { type: 'copied'; items: StepItem[] }
+  | { type: 'draftReplaced'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
   | { type: 'archiveRequested' }
   | { type: 'leaveRequested' }

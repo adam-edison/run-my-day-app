@@ -1,5 +1,6 @@
 import type { NewTask } from './task.domain';
 import { step } from './step.schema';
+import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
 export const taskColumns = {
@@ -14,11 +15,21 @@ export const taskColumns = {
   isDueOptional: task.isDueOptional,
   repeat: task.repeat,
   lastCompletedAt: task.lastCompletedAt,
+  completionCount: task.completionCount,
+};
+
+export const stepGroupColumns = {
+  id: stepGroup.id,
+  taskId: stepGroup.taskId,
+  name: stepGroup.name,
+  loopCount: stepGroup.loopCount,
+  position: stepGroup.position,
 };
 
 export const stepColumns = {
   id: step.id,
   taskId: step.taskId,
+  groupId: step.groupId,
   position: step.position,
   title: step.title,
   estimateSeconds: step.estimateSeconds,
@@ -26,6 +37,8 @@ export const stepColumns = {
   waitForDone: step.waitForDone,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
+  finishedRounds: step.finishedRounds,
+  finishedLoops: step.finishedLoops,
 };
 
 export function toDueColumns(due: NewTask['due']) {

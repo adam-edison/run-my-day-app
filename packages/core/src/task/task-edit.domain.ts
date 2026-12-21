@@ -1,22 +1,39 @@
-import type { Step, StepRequest, Task } from './task.domain';
+import type { StepProgress } from './step-loops.domain';
+import type { Step, Task } from './task.domain';
+import type { StepGroupRequest, StepRequest } from './task-request.domain';
 
-export type StepEdit = StepRequest & Pick<Step, 'loopCount' | 'waitForDone'>;
+export type StepEdit = Omit<StepRequest, 'groupId'> &
+  Pick<Step, 'loopCount' | 'waitForDone'> & { groupId?: string | null };
 
-export type StepUpdate = StepEdit & Pick<Step, 'status' | 'timeSpentSeconds'>;
+export type StepUpdate = Omit<StepEdit, 'progress'> & StepProgress;
 
-export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'>;
+export type EstimatedStep = Pick<Step, 'estimateSeconds' | 'loopCount'> & {
+  groupId?: string | null;
+};
+
+export interface EstimatedStepGroup {
+  id: string;
+  loopCount: number;
+}
+
+export type CompletionRecord = Pick<Task, 'lastCompletedAt' | 'completionCount'>;
+
+export type TaskCompletionState = CompletionRecord & Pick<Task, 'status'>;
 
 export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repeat'> & {
+  groups: StepGroupRequest[];
   steps: StepEdit[];
 };
 
 export type TaskUpdate = Pick<
   Task,
-  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat' | 'lastCompletedAt'
-> & {
-  steps: StepUpdate[];
-  removedRepeat?: Task['repeat'];
-};
+  'id' | 'title' | 'status' | 'priority' | 'notes' | 'due' | 'repeat'
+> &
+  CompletionRecord & {
+    groups: StepGroupRequest[];
+    steps: StepUpdate[];
+    removedRepeat?: Task['repeat'];
+  };
 
 export type TaskEditRefusal = 'taskLocked' | 'doneStepLocked' | 'endCountBelowCompletions';
 

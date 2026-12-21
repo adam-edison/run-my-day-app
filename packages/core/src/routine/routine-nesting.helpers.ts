@@ -77,7 +77,7 @@ function withTask(routine: TaskHoldingRoutine, task: EstimatedTask): TaskHolding
       return { routine: withTask(entry.routine, task) };
     }
 
-    return entry.task.id === task.id ? { ...entry, task } : entry;
+    return entry.task.id === task.id ? { ...entry, task: { ...entry.task, ...task } } : entry;
   });
   return { ...routine, entries };
 }

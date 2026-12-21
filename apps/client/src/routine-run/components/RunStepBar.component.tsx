@@ -9,9 +9,10 @@ import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.do
 import type { RunStepBarProps } from '../routine-run.domain';
 import { RunStepSheet } from './RunStepSheet.component';
 
-export function RunStepBar({ routineName, steps, currentIndex }: RunStepBarProps) {
+export function RunStepBar({ state, now }: RunStepBarProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const { routineName, steps, currentIndex } = state;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const previousStep = steps[currentIndex - 1];
   const nextStep = steps[currentIndex + 1];
@@ -41,9 +42,8 @@ export function RunStepBar({ routineName, steps, currentIndex }: RunStepBarProps
         <ChevronUp size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
       </Pressable>
       <RunStepSheet
-        routineName={routineName}
-        steps={steps}
-        currentIndex={currentIndex}
+        state={state}
+        now={now}
         isOpen={isSheetOpen}
         onClose={() => setIsSheetOpen(false)}
       />

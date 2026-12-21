@@ -39,6 +39,7 @@ describe('an optional due date', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: null, isOptional: true },
       repeat: {
         type: 'dueDates' as const,
@@ -50,6 +51,7 @@ describe('an optional due date', () => {
         ifMissed: 'oweAll' as const,
         ends: { type: 'never' as const },
       },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -57,8 +59,11 @@ describe('an optional due date', () => {
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 60,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -83,6 +88,7 @@ describe('an optional due date', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: null, isOptional: true },
       repeat: {
         type: 'dueDates' as const,
@@ -90,6 +96,7 @@ describe('an optional due date', () => {
         ifMissed: 'oweAll' as const,
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -97,8 +104,11 @@ describe('an optional due date', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

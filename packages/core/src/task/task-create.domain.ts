@@ -3,13 +3,8 @@ import { z } from 'zod';
 import { newTaskStatusSchema } from './new-task.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { taskPrioritySchema } from './task-priority.domain';
-import {
-  optionalDueSchema,
-  type Task,
-  type TaskRejection,
-  taskTitleSchema,
-  withRepeatRules,
-} from './task.domain';
+import { optionalDueSchema, type Task, type TaskRejection, taskTitleSchema } from './task.domain';
+import { withRepeatRules } from './task-request.domain';
 
 const createTaskShape = z.strictObject({
   title: taskTitleSchema,

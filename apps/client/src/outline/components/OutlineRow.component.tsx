@@ -1,4 +1,4 @@
-import { formatEstimate } from '@run-my-day/core/task';
+import { formatEstimate, formatGroupEstimate } from '@run-my-day/core/task';
 import Repeat from 'lucide-react-native/icons/repeat';
 import { Pressable, View } from 'react-native';
 
@@ -7,12 +7,13 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { OutlineRowProps } from '../outline.domain';
+import { outlineKindLabels } from '../outline.messages';
 import { OutlineKindIcon } from './OutlineKindIcon.component';
 
 export function OutlineRow({ line, onPress }: OutlineRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const kindLabel = line.kind === 'routine' ? 'Routine' : line.kind === 'task' ? 'Task' : 'Step';
+  const kindLabel = outlineKindLabels[line.kind];
   return (
     <Pressable
       role="button"
@@ -44,7 +45,9 @@ export function OutlineRow({ line, onPress }: OutlineRowProps) {
           </View>
         )}
         <ThemedText variant="muted" style={[styles.metaText, line.isHere && styles.hereName]}>
-          {formatEstimate(line.estimateSeconds)}
+          {line.kind === 'group'
+            ? formatGroupEstimate(line.estimateSeconds)
+            : formatEstimate(line.estimateSeconds)}
         </ThemedText>
       </View>
     </Pressable>

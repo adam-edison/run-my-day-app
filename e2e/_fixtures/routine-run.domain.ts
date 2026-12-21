@@ -2,11 +2,21 @@ interface StepSetup {
   title: string;
   estimateSeconds: number;
   waitForDone?: boolean;
+  loopCount?: number;
+  groupId?: string;
+}
+
+interface GroupSetup {
+  id: string;
+  name: string;
+  loopCount: number;
+  position: number;
 }
 
 export interface TaskSetup {
   title: string;
   steps?: StepSetup[];
+  groups?: GroupSetup[];
   due?: { date: string; time: string | null; isOptional: boolean } | null;
   repeat?: unknown;
   status?: string;
@@ -41,7 +51,7 @@ export interface RunScreenLayout {
 }
 
 export interface RunStepSheetLayout {
-  isSheetAtScreenBottom: boolean;
+  isSheetFullScreen: boolean;
   isHeaderInsideSheet: boolean;
   areRowTextsInsideSheetWidth: boolean;
 }

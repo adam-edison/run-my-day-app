@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
-import { insertStepDraft } from '../../src/task-editor/step-draft.helpers';
+import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('inserting a step draft', () => {
   it('inserts a step titled with its new position between two steps', () => {
@@ -12,7 +13,11 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -20,18 +25,26 @@ describe('inserting a step draft', () => {
         estimateSeconds: 900,
         loopCount: 2,
         waitForDone: true,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(insertStepDraft(steps, 'new-1', 1)).toEqual([
+    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 1 }).steps).toEqual([
       {
         key: 'dishes',
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'new-1',
@@ -39,7 +52,11 @@ describe('inserting a step draft', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -47,7 +64,11 @@ describe('inserting a step draft', () => {
         estimateSeconds: 900,
         loopCount: 2,
         waitForDone: true,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -60,18 +81,26 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(insertStepDraft(steps, 'new-1', 0)).toEqual([
+    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 0 }).steps).toEqual([
       {
         key: 'new-1',
         title: 'Step 1',
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'dishes',
@@ -79,7 +108,11 @@ describe('inserting a step draft', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

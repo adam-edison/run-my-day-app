@@ -26,7 +26,8 @@ describe('undoing changes to a recurring task through the API', () => {
       json: {
         id,
         title: 'Take antibiotics',
-        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
         due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
@@ -53,6 +54,7 @@ describe('undoing changes to a recurring task through the API', () => {
           ends: { type: 'afterCount', count: 3, completedCount: 0 },
         },
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
 

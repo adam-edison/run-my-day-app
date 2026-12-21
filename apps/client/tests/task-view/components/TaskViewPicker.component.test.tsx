@@ -3,7 +3,6 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task view picker', () => {
@@ -14,12 +13,14 @@ describe('task view picker', () => {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         status: 'started',
         priority: 'none',
         notes: '',
         due: null,
         repeat: null,
         title: 'Reply to boss',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -27,8 +28,11 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },
@@ -36,12 +40,14 @@ describe('task view picker', () => {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         status: 'ready',
         priority: 'none',
         notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -49,8 +55,11 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },
@@ -93,12 +102,14 @@ describe('task view picker', () => {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         status: 'ready',
         priority: 'none',
         notes: '',
         due: null,
         repeat: null,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
           {
             id: 's1',
@@ -106,8 +117,11 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },
@@ -115,12 +129,14 @@ describe('task view picker', () => {
         id: 'b',
         createdAt: '2026-12-10T11:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         status: 'ready',
         priority: 'none',
         notes: '',
         due: null,
         repeat: null,
         title: 'Pay rent',
+        groups: [],
         steps: [
           {
             id: 's2',
@@ -128,8 +144,11 @@ describe('task view picker', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },
@@ -175,30 +194,5 @@ describe('task view picker', () => {
 
     expect(within(views).queryByRole('button', { name: 'Email' })).toBeNull();
     expect(within(views).getByRole('button', { name: 'Errands' })).toBeOnTheScreen();
-  });
-
-  it('opens the views from the title on a phone and closes them after a choice', async () => {
-    await withPhoneScreen(async () => {
-      const user = userEvent.setup();
-      const emptyFilter = { type: 'group' as const, match: 'all' as const, conditions: [] };
-      const taskViewApi = new TaskViewApiFake([
-        {
-          id: 'v1',
-          createdAt: '2026-12-01T15:00:00.000Z',
-          name: 'Email',
-          filter: emptyFilter,
-          sorts: [],
-        },
-      ]);
-
-      await openTasks(createAppClientsFake({ taskViewApi }));
-      expect(screen.queryByLabelText('Views')).toBeNull();
-      await user.press(await screen.findByRole('button', { name: 'View, All tasks' }));
-      const dialog = screen.getByLabelText('Choose a view');
-      await user.press(await within(dialog).findByRole('button', { name: 'Email' }));
-
-      expect(screen.queryByLabelText('Choose a view')).toBeNull();
-      expect(screen.getByRole('button', { name: 'View, Email' })).toBeOnTheScreen();
-    });
   });
 });

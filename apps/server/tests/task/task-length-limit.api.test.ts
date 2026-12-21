@@ -18,8 +18,8 @@ describe('task length limit API', () => {
 
     for (const loopCount of [8, 9]) {
       const steps = [
-        { title: 'Drive', estimateSeconds: 72_000 },
-        { title: 'Rest', estimateSeconds: 1800, loopCount },
+        { title: 'Drive', estimateSeconds: 72_000, groupId: null },
+        { title: 'Rest', estimateSeconds: 1800, loopCount, groupId: null },
       ];
       const update = await client.post('/rpc/tasks/update').send({
         json: { id, title: 'Road trip', steps, due: null, repeat: null, editEventId: null },
@@ -56,7 +56,8 @@ describe('task length limit API', () => {
       json: {
         id: read,
         title: 'Read',
-        steps: [{ title: 'Read', estimateSeconds: 82_801 }],
+        groups: [],
+        steps: [{ title: 'Read', estimateSeconds: 82_801, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,

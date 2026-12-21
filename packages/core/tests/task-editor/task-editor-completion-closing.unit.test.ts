@@ -18,6 +18,7 @@ describe('closing the completion confirmation of a recurring task in the task ed
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {
@@ -29,6 +30,7 @@ describe('closing the completion confirmation of a recurring task in the task ed
       title: 'Feed the cat',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null, isOptional: false },
+      groups: [],
       steps: [
         {
           id: '9b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e',
@@ -36,8 +38,11 @@ describe('closing the completion confirmation of a recurring task in the task ed
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

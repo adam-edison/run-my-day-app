@@ -250,14 +250,3 @@ You can start a block by hand, with a length, without a calendar event. It keeps
 09:55  block-end warning
 10:00  Housework ends; unreached tasks stay due
 ```
-
-## Editing a routine during its run
-
-You can edit a routine while it runs. A running or paused run keeps the routine it started with. The edit applies from the routine's next run.
-
-```text
-07:00  Morning routine run starts: Shower, Pack gym bag, Vitamins
-07:05  you add "Stretch" to Morning routine -> saved
-       this run still plays Shower, Pack gym bag, Vitamins
-next day 07:00  Morning routine plays Shower, Pack gym bag, Vitamins, Stretch
-```

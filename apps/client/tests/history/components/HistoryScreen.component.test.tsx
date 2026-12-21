@@ -16,6 +16,7 @@ describe('History screen', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const historyApi = new HistoryApiFake([

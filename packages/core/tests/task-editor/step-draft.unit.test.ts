@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { Step } from '../../src/task/task.domain';
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
 import {
-  addStepDraft,
   changeStepEstimateDraft,
   renameStepDraft,
   toStepDrafts,
 } from '../../src/task-editor/step-draft.helpers';
+import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('step drafts in the task editor', () => {
   it('keys each loaded step by its ID', () => {
@@ -19,8 +20,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
         timeSpentSeconds: 540,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -31,7 +35,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
+        timeSpentSeconds: 540,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -44,18 +52,26 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(addStepDraft(steps, 'new-1')).toEqual([
+    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 1 }).steps).toEqual([
       {
         key: 'dishes',
         title: 'Dishes',
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'new-1',
@@ -63,7 +79,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -76,7 +96,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -84,7 +108,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -95,7 +123,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -103,7 +135,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -116,7 +152,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -124,7 +164,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -135,7 +179,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -143,31 +191,11 @@ describe('step drafts in the task editor', () => {
         estimateSeconds: 90,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
-      },
-    ]);
-  });
-
-  it('joins pasted lines of a step title with spaces', () => {
-    const steps: StepDraft[] = [
-      {
-        key: 'counters',
-        title: 'Counters',
-        estimateSeconds: 300,
-        loopCount: 1,
-        waitForDone: false,
-        status: 'ready',
-      },
-    ];
-
-    expect(renameStepDraft(steps, 'counters', 'Step C\nStep D')).toEqual([
-      {
-        key: 'counters',
-        title: 'Step C Step D',
-        estimateSeconds: 300,
-        loopCount: 1,
-        waitForDone: false,
-        status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

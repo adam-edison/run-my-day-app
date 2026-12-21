@@ -1,40 +1,49 @@
+import {
+  type StepItem,
+  type StepPastePosition,
+  toItemKey,
+  toItemName,
+} from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { spacing } from '../../theme/theme.domain';
-import type { PasteMenuProps } from '../step.domain';
+import type { PasteMenuProps } from '../step-list-bar.domain';
 
-export function PasteMenu({ isOpen, firstStep, lastStep, onPaste, onClose }: PasteMenuProps) {
+export function PasteMenu({ isOpen, selection, onPaste, onClose }: PasteMenuProps) {
+  const { items, isPasteAllowed } = selection;
+  const beforeOptions = items.slice(0, 1).map(item => toPasteOption(item, 'before'));
+  const afterOptions = items.slice(-1).map(item => toPasteOption(item, 'after'));
+  const options = [
+    ...beforeOptions,
+    ...afterOptions,
+    { title: 'Paste at the end', position: { type: 'end' as const } },
+  ];
+
   return (
     <Dialog title="Paste copied steps" isOpen={isOpen} isDismissible onClose={onClose}>
       <View style={styles.options}>
-        {firstStep !== undefined && (
+        {options.map(({ title, position }) => (
           <Button
-            title={`Paste before ${toName(firstStep.title)}`}
+            key={position.type}
+            title={title}
             variant="secondary"
-            onPress={() => onPaste({ type: 'before', key: firstStep.key })}
+            disabled={!isPasteAllowed(position)}
+            onPress={() => onPaste(position)}
           />
-        )}
-        {lastStep !== undefined && (
-          <Button
-            title={`Paste after ${toName(lastStep.title)}`}
-            variant="secondary"
-            onPress={() => onPaste({ type: 'after', key: lastStep.key })}
-          />
-        )}
-        <Button
-          title="Paste at the end"
-          variant="secondary"
-          onPress={() => onPaste({ type: 'end' })}
-        />
+        ))}
       </View>
     </Dialog>
   );
 }
 
-function toName(title: string): string {
-  return title.trim() === '' ? 'the selected step' : title.trim();
+function toPasteOption(
+  item: StepItem,
+  type: 'before' | 'after'
+): { title: string; position: StepPastePosition } {
+  const position = { type, key: toItemKey(item) };
+  return { title: `Paste ${type} ${toItemName(item)}`, position };
 }
 
 const styles = StyleSheet.create({

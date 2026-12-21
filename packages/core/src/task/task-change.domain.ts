@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { changeIdShape } from '../change/change-id.domain';
-import { taskIdRequestSchema } from './task.domain';
+import { taskIdRequestSchema } from './task-request.domain';
 
 export const taskChangeRequestSchema = taskIdRequestSchema.extend(changeIdShape);
 

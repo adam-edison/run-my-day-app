@@ -109,7 +109,14 @@ export function failOnceThenSend(): (entry: OutboxEntry) => Promise<SendResult> 
 }
 
 export function toTaskSaveEntry(id: string, taskId: string, title: string): OutboxEntry {
-  const request = { id: taskId, title, priority: 'none' as const, notes: '', steps: [] };
+  const request = {
+    id: taskId,
+    title,
+    priority: 'none' as const,
+    notes: '',
+    groups: [],
+    steps: [],
+  };
   const fields = { due: null, repeat: null, editEventId: null };
   return { id, change: { type: 'updateTask', request: { ...request, ...fields } } };
 }

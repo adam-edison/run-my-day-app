@@ -29,6 +29,8 @@ copy Floor and Dishes, paste after Counters
 -> Dishes, Counters, Dishes (new), Floor (new), Floor
 ```
 
+A pasted step joins the group of the step it is pasted next to. A step pasted at the end is in no group. A group can be copied too, as the Groups section describes.
+
 ## Running steps
 
 Exactly one step is current at a time. It stays current until you confirm it done, its time runs out without "wait for done", you skip it, you send its task to the background, a view limit ends at its boundary, or an interruption stops it.
@@ -273,6 +275,18 @@ When you forgot to start a step, you can mark it done by hand instead. Run My Da
        you enter 35 min -> the step is Done with 35 min time spent
 ```
 
+Each check finishes one loop of the step, and the suggested time is the estimate of one loop. The step is Done after its last loop, and its time spent is the total of its loops. A step in a group takes one check for each of its loops in each round. Until its last loop, the step stays Ready, so it can still be renamed, given another estimate, moved, or deleted.
+
+```text
+Step "10 push-ups", estimate 2 min, x 3 loops
+  check 1: suggested 2 min, you enter 3 min  -> Ready, 1 of 3 loops
+  check 2: suggested 2 min, you accept it    -> Ready, 2 of 3 loops
+  check 3: suggested 2 min, you accept it    -> Done, 7 min time spent
+
+Group "Round", x 8 loops, with the step "Work"
+  one check of "Work"  -> 1 of 8 loops
+```
+
 ```text
 Clean kitchen
   [x] Dishes     done
@@ -298,13 +312,27 @@ Clean kitchen
                     Dishes keeps 12 min -> task complete
 ```
 
-A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses and the times spent that the steps and the task had before. For a recurring task, undo also brings back the due date it had before the completion moved it.
+A step with loops left finishes each of them with its current estimate as that loop's time. The loops that are already finished keep their times.
 
-A done step cannot be changed: it cannot be renamed, given another estimate, moved, or deleted. To change it, undo its completion first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
+```text
+Workout
+  Step "10 push-ups", estimate 2 min, x 3 loops, 1 loop finished in 3 min
+  you complete the task by hand and confirm
+    -> loops 2 and 3 finish with 2 min each, and "10 push-ups" is Done with 7 min
+  you undo it
+    -> "10 push-ups" is Ready again, with 1 of 3 loops finished in 3 min
+```
+
+A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses, the finished loops, and the times spent that the steps and the task had before. For a recurring task, undo also brings back the due date it had before the completion moved it.
+
+A done step can be moved and deleted, inside and outside groups. The History keeps the time of a deleted step. Undoing the deletion brings the step back as Done with its time spent. A done step cannot be renamed, given another estimate, or given another loop count. To change it, undo its completion first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
 
 ```text
 Clean kitchen
-  [x] Dishes     done, 12 min  <- you rename it or delete it -> refused, Dishes stays as it was
+  [x] Dishes     done, 12 min  <- you rename it                 -> refused, Dishes stays as it was
+                               <- you move it below Counters    -> saved, Dishes stays done
+                               <- you delete it                 -> saved, the History keeps 12 min
+                               <- you undo the deletion         -> Dishes is back, done with 12 min
   [ ] Counters                 <- you rename it "Wipe counters" -> saved
 ```
 
@@ -318,7 +346,7 @@ Clean kitchen, whose block ended during Counters
   next run, wait for done on        -> Counters starts in overtime at +0:30
 ```
 
-A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
+A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no finished loops and no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
 
 ```text
 Clean kitchen, Done
@@ -330,7 +358,7 @@ Clean kitchen, Done
   you add the step "Floor"         -> saved, Floor is Ready
 ```
 
-A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status.
+A task keeps its completed steps when a run stops partway, and its next run starts at its first step with the Ready or Interrupted status. A step or a group with finished loops continues after them, as the Loops section describes. A partly done task counts only its Ready and Interrupted steps toward a block's room. When a recurring task completes, it first gets the Done status. Then it gets the Ready status. Its due date moves to the next due date, and its steps are reset to the Ready status with no finished loops.
 
 ```text
 Clean kitchen (estimate 25 min)
@@ -559,7 +587,7 @@ Tue  Work block starts           -> Draft resumes at 12 min
      done at 31 min total        -> real time for learning: 31 min
 ```
 
-Pausing keeps your place, and stopping does not. When you stop a run yourself, the step you were on goes back to the Ready status with no elapsed time, so it starts over with its full estimate. Steps that were already done stay done. The next run of the routine then plays its entries by the rules in routines.md.
+Pausing keeps your place, and stopping does not. When you stop a run yourself, the step you were on goes back to the Ready status with no elapsed time, so it starts over with its full estimate. Steps that were already done stay done, and loops that were already finished stay finished. The next run of the routine then plays its entries by the rules in routines.md.
 
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins, each 5 min, repeating daily
@@ -587,6 +615,34 @@ estimate: ((2 s + 2 s) x 10 + 60 s) x 3 = 5 min
 the task completes once, when the third Rest ends
 
 put a group inside Group "Rep"   -> refused, Group "Rep" is already inside Group "Set"
+```
+
+A group is only a container, so it has no status of its own. A group has a name, which must contain text, and two groups can have the same name. A done step inside a group never stops you from renaming, looping, moving, ungrouping, or deleting the group.
+
+A step can move into a group and out of it. A group that loses its last step stays in its place, empty, with its name and its loops. A run skips an empty group. A task still needs at least one step.
+
+```text
+Tabata
+  Group "Round"  x 8 loops: Work
+  Set break
+
+you move "Work" below "Set break" -> "Round" stays above "Set break", empty, with x 8 loops
+a run of Tabata                   -> plays Set break, then Work
+you delete "Set break" and "Work" -> refused, a task needs at least one step
+```
+
+Ungrouping removes the group and keeps its steps in place. Deleting a group deletes its steps too.
+
+A copied group pastes as a new group with the same name, loops, and steps. The copied group stays as it was.
+
+```text
+Tabata
+  Group "Round"  x 8 loops: Work, Rest     <- round 3 of 8
+  Set break
+
+copy "Round", paste at the end
+  -> Group "Round" (new)  x 8 loops: Work (new), Rest (new), with no finished rounds
+     the first "Round" stays in round 3 of 8
 ```
 
 ## Loops
@@ -626,6 +682,35 @@ set 2, rep 10, "Up":   Done -> "Rest" of set 2 starts
 Plank task
   Step "Plank", 1 min      x 3 loops
 loop 1: Extend 30 s -> loop 1 is 1 min 30 s; loops 2 and 3 stay 1 min
+```
+
+Each finished loop is kept as soon as it ends. After a stop, the next run continues at the round and the loop it was on, and only the step you were on starts over.
+
+```text
+Tabata
+  Group "Round"  x 8 loops
+    Work  20 s
+    Rest  10 s
+
+round 3, "Rest", 4 s in: you stop the run
+next run: "Rest" of round 3 starts with its full 10 s, then "Work" of round 4
+```
+
+You can set any loop count on a group or a step that has finished loops. The next run plays only the loops that are left. When no loops are left, the step is Done at once when the next run starts. A change of the loop count never completes a task by itself.
+
+```text
+Tabata, stopped in round 3 during "Rest"
+  "Round" changed to x 5 loops -> the next run ends after round 5
+  "Round" changed to x 3 loops -> the next run plays "Rest" of round 3 and ends
+  "Round" changed to x 2 loops -> the task stays open; the next run completes "Work" and "Rest" at once
+```
+
+A step that joins a group with finished rounds joins at the round the group is in. A step that leaves its group, by a move or by ungrouping, loses its finished loops.
+
+```text
+Tabata, stopped in round 3 during "Rest"
+  you add "Shake out" to "Round" -> "Shake out" plays from round 3 on
+  you ungroup "Round"            -> the next run plays Work once, then Rest once
 ```
 
 ## Learned estimates

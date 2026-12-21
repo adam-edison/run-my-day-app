@@ -87,7 +87,7 @@ export function createTaskEditorMachine(
                   allSelected: { actions: 'selectAll' },
                   noneSelected: { actions: 'clearSelection' },
                   copied: { actions: 'copySteps' },
-                  pasted: { actions: 'raiseChange' },
+                  draftReplaced: { actions: 'raiseChange' },
                   stepsDeleted: { actions: ['clearSelection', 'raiseChange'] },
                   stepDeleteRefused: { actions: 'recordLastStepKept' },
                   selectEnded: { target: 'editing', actions: 'clearSelection' },

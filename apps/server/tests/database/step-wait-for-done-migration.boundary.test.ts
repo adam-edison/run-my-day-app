@@ -25,13 +25,20 @@ describe('step wait for done migration', () => {
       title: { old: null, new: 'Pack gym bag' },
       estimateSeconds: { old: null, new: 300 },
       loopCount: { old: null, new: 1 },
+      groupId: null,
     };
     const deleted = {
       title: { old: 'Pack gym bag', new: null },
       estimateSeconds: { old: 300, new: null },
       loopCount: { old: 1, new: null },
     };
-    const taskStep = { id: stepId, title: 'Pack gym bag', estimateSeconds: 300, loopCount: 1 };
+    const taskStep = {
+      id: stepId,
+      title: 'Pack gym bag',
+      estimateSeconds: 300,
+      loopCount: 1,
+      groupId: null,
+    };
     const taskAdded = { title: { old: null, new: 'Gym' }, steps: { old: null, new: [taskStep] } };
 
     try {
@@ -85,7 +92,7 @@ describe('step wait for done migration', () => {
           eventType: 'added',
           changes: {
             ...taskAdded,
-            steps: { old: null, new: [{ ...taskStep, waitForDone: false }] },
+            steps: { old: null, new: [{ ...taskStep, waitForDone: false, groupId: null }] },
           },
         },
       ]);

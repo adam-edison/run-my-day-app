@@ -18,7 +18,7 @@ import {
   toSaveRefusalContents,
   toStepRefusalContents,
 } from './routine-run-requests.helpers';
-import { toRunSteps } from './run-plan.helpers';
+import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
@@ -43,11 +43,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         const moment = now.toISOString();
         const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
         const steps = toRunSteps(event.routine, history, moment);
+        const saves = toLooplessStepSaves(event.routine, history, moment);
         const timeZone = toTimeZoneAt(history, moment);
         return {
           routineName: event.routine.name,
           timeZone,
           steps,
+          saves,
           currentStartedAt: now.getTime(),
           runStartedAt: moment,
         };

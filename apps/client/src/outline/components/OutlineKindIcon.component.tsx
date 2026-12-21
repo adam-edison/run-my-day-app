@@ -1,11 +1,12 @@
 import ClipboardList from 'lucide-react-native/icons/clipboard-list';
+import Layers from 'lucide-react-native/icons/layers';
 import Timer from 'lucide-react-native/icons/timer';
 import { View } from 'react-native';
 
 import { RoutineIcon } from '../../routine/components/RoutineIcon.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius } from '../../theme/theme.domain';
+import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { OutlineKindIconProps } from '../outline.domain';
 
 export function OutlineKindIcon({ kind, isHere }: OutlineKindIconProps) {
@@ -30,6 +31,16 @@ export function OutlineKindIcon({ kind, isHere }: OutlineKindIconProps) {
     );
   }
 
+  if (kind === 'group') {
+    return (
+      <View aria-hidden style={styles.slot}>
+        <View style={styles.tile}>
+          <Layers size={14} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} />
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View aria-hidden style={styles.slot}>
       <Timer
@@ -43,6 +54,15 @@ export function OutlineKindIcon({ kind, isHere }: OutlineKindIconProps) {
 
 const useStyles = themedStyles(colors => ({
   slot: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  tile: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 24,
+    height: 24,
+    borderWidth: 1.5,
+    borderColor: colors.input,
+    borderRadius: spacing.sm,
+  },
   circle: {
     alignItems: 'center',
     justifyContent: 'center',

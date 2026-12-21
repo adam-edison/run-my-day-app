@@ -84,7 +84,7 @@ export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
           onStop={stop}
         />
         {isPhone ? (
-          <RunStepBar routineName={routineName} steps={steps} currentIndex={currentIndex} />
+          <RunStepBar state={state} now={now} />
         ) : (
           <RunStepList routineName={routineName} steps={steps} currentIndex={currentIndex} />
         )}

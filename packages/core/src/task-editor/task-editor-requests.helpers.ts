@@ -6,7 +6,7 @@ import type {
   RestoreProgressRequest,
   TaskIdRequest,
   UpdateTaskRequest,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 import type {
   LoadTaskResult,
   MarkStepDoneResult,

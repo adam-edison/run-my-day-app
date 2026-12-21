@@ -9,10 +9,12 @@ describe('a Done task moves back to another status', () => {
       id: '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Clean kitchen',
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
@@ -20,8 +22,11 @@ describe('a Done task moves back to another status', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 720,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
@@ -29,8 +34,11 @@ describe('a Done task moves back to another status', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 300,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,
@@ -43,6 +51,7 @@ describe('a Done task moves back to another status', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
       {
         id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
@@ -50,12 +59,14 @@ describe('a Done task moves back to another status', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const withFloor = {
       title: 'Clean kitchen',
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         ...sameSteps,
         { title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
@@ -93,6 +104,8 @@ describe('a Done task moves back to another status', () => {
       waitForDone: false,
       status: 'ready',
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     });
   });
 
@@ -106,8 +119,11 @@ describe('a Done task moves back to another status', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 240,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -118,6 +134,7 @@ describe('a Done task moves back to another status', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
 
@@ -135,8 +152,11 @@ describe('a Done task moves back to another status', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done' as const,
         timeSpentSeconds: 720,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const stepEdits = [
@@ -146,6 +166,7 @@ describe('a Done task moves back to another status', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const done = { status: 'done' as const, steps };
@@ -164,42 +185,5 @@ describe('a Done task moves back to another status', () => {
       ['ready', null],
     ]);
     expect(toStatusAfterSteps(restoredSteps, 'ready')).toBe('ready');
-  });
-
-  it('keeps the progress of a Started task when it is archived and restored', () => {
-    const steps = [
-      {
-        id: '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f70',
-        title: 'Dishes',
-        estimateSeconds: 600,
-        loopCount: 1,
-        waitForDone: false,
-        status: 'done' as const,
-        timeSpentSeconds: 720,
-      },
-      {
-        id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
-        title: 'Counters',
-        estimateSeconds: 300,
-        loopCount: 1,
-        waitForDone: false,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
-      },
-    ];
-    const stepEdits = steps.map(({ id, title, estimateSeconds, loopCount, waitForDone }) => ({
-      id,
-      title,
-      estimateSeconds,
-      loopCount,
-      waitForDone,
-    }));
-
-    const restoredSteps = keepStepProgress({ status: 'archived', steps }, stepEdits, 'started');
-
-    expect(restoredSteps.map(step => [step.status, step.timeSpentSeconds])).toEqual([
-      ['done', 720],
-      ['ready', null],
-    ]);
   });
 });

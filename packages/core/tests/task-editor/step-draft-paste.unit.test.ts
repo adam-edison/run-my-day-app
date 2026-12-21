@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
-import { pasteStepDrafts } from '../../src/task-editor/step-draft.helpers';
+import { pasteItems } from '../../src/task-editor/step-paste.helpers';
+import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('pasting step drafts in the task editor', () => {
   it('pastes copied steps after the chosen step, in their copied order, as new steps', () => {
@@ -12,7 +13,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'counters',
@@ -20,7 +25,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -28,7 +37,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const copied: StepDraft[] = [
@@ -38,7 +51,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -46,15 +63,19 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const pasted = pasteStepDrafts(steps, {
+    const pasted = pasteItems(toTaskDraft(steps), {
       position: { type: 'after', key: 'counters' },
-      copiedSteps: copied,
-      toKey: index => `pasted-${index}`,
-    });
+      copiedItems: toPlainItems(copied),
+      toKey: toKeyMaker('pasted'),
+    }).steps;
 
     expect(pasted).toEqual([
       {
@@ -63,7 +84,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'counters',
@@ -71,7 +96,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'pasted-0',
@@ -79,7 +108,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'pasted-1',
@@ -87,7 +120,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -95,7 +132,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -108,7 +149,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -116,7 +161,11 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const copied: StepDraft[] = [
@@ -126,15 +175,19 @@ describe('pasting step drafts in the task editor', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const pasted = pasteStepDrafts(steps, {
+    const pasted = pasteItems(toTaskDraft(steps), {
       position: { type: 'before', key: 'dishes' },
-      copiedSteps: copied,
-      toKey: index => `pasted-${index}`,
-    });
+      copiedItems: toPlainItems(copied),
+      toKey: toKeyMaker('pasted'),
+    }).steps;
 
     expect(pasted.map(step => step.title)).toEqual(['Floor', 'Dishes', 'Floor']);
   });

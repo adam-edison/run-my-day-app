@@ -36,6 +36,16 @@ export function toRealSeconds(elapsedMilliseconds: number): number {
   return Math.max(1, seconds);
 }
 
+export function toStepTimeText(
+  state: Pick<RoutineRunState, 'currentEndsAt' | 'pausedAt' | 'isOvertime'>,
+  now: number
+): string {
+  const leftMilliseconds = state.currentEndsAt - (state.pausedAt ?? now);
+  return state.isOvertime
+    ? toOvertimeText(-leftMilliseconds)
+    : `${toCountdownText(leftMilliseconds)} left`;
+}
+
 export function toCountdownText(leftMilliseconds: number): string {
   const leftSeconds = Math.ceil(leftMilliseconds / MILLISECONDS_PER_SECOND);
   const totalSeconds = Math.max(0, leftSeconds);

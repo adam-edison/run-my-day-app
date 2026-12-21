@@ -6,7 +6,9 @@ import {
   toContainerTooLongMessage,
 } from '../../src/routine/routine-nesting.helpers';
 
-const wipeCounter = { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } };
+const wipeCounter = {
+  task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] },
+};
 
 describe('a routine that would contain itself', () => {
   it('is refused when the routine is its own entry', () => {
@@ -49,9 +51,15 @@ describe('a routine that would contain itself', () => {
 
 describe('routines that would pass 24 hours through a routine inside them', () => {
   it('names the routine that holds the changed routine and would be too long', () => {
-    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600, loopCount: 1 }] } };
-    const halfHour = { task: { steps: [{ estimateSeconds: 1800, loopCount: 1 }] } };
-    const hour = { task: { steps: [{ estimateSeconds: 3600, loopCount: 1 }] } };
+    const longTask = {
+      task: { groups: [], steps: [{ estimateSeconds: 23 * 3600, loopCount: 1, groupId: null }] },
+    };
+    const halfHour = {
+      task: { groups: [], steps: [{ estimateSeconds: 1800, loopCount: 1, groupId: null }] },
+    };
+    const hour = {
+      task: { groups: [], steps: [{ estimateSeconds: 3600, loopCount: 1, groupId: null }] },
+    };
     const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
     const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
     const other = { id: 'other', name: 'Other routine', entries: [{ routine: short }] };
@@ -63,8 +71,12 @@ describe('routines that would pass 24 hours through a routine inside them', () =
   });
 
   it('accepts a change that keeps every routine holding it within 24 hours', () => {
-    const longTask = { task: { steps: [{ estimateSeconds: 23 * 3600, loopCount: 1 }] } };
-    const halfHour = { task: { steps: [{ estimateSeconds: 1800, loopCount: 1 }] } };
+    const longTask = {
+      task: { groups: [], steps: [{ estimateSeconds: 23 * 3600, loopCount: 1, groupId: null }] },
+    };
+    const halfHour = {
+      task: { groups: [], steps: [{ estimateSeconds: 1800, loopCount: 1, groupId: null }] },
+    };
     const short = { id: 'short', name: 'Short routine', entries: [halfHour] };
     const long = { id: 'long', name: 'Long routine', entries: [longTask, { routine: short }] };
     const draft = { ...short, entries: [halfHour, halfHour] };

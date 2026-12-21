@@ -8,6 +8,7 @@ import {
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
   defaultStepWaitForDone,
+  freshProgress,
   type SavedTask,
   type Task,
   type TaskEditRefusal,
@@ -19,6 +20,7 @@ import {
 
 import type {
   ActivityLogRepositoryInterface,
+  GroupEditLogServiceInterface,
   StepEditLogServiceInterface,
   TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
@@ -36,6 +38,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly stepEditLogService: StepEditLogServiceInterface;
+  private readonly groupEditLogService: GroupEditLogServiceInterface;
   private readonly taskEditLogService: TaskEditLogServiceInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
@@ -47,6 +50,7 @@ export class TaskService implements TaskServiceInterface {
     taskRepository,
     activityLogRepository,
     stepEditLogService,
+    groupEditLogService,
     taskEditLogService,
     taskRecurrenceService,
     clockClient,
@@ -56,6 +60,7 @@ export class TaskService implements TaskServiceInterface {
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
     this.stepEditLogService = stepEditLogService;
+    this.groupEditLogService = groupEditLogService;
     this.taskEditLogService = taskEditLogService;
     this.taskRecurrenceService = taskRecurrenceService;
     this.clockClient = clockClient;
@@ -71,12 +76,12 @@ export class TaskService implements TaskServiceInterface {
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
         waitForDone: defaultStepWaitForDone,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
+        ...freshProgress,
       },
     ];
     const { task, isNew } = await this.taskRepository.createTask({
       ...fields,
+      groups: [],
       steps,
       userId: this.userId,
     });
@@ -125,6 +130,8 @@ export class TaskService implements TaskServiceInterface {
     const visitId = request.editEventId ?? taskEditEventId;
     const stepEdit = { before, after: task, editEventId: visitId, occurredAt };
     await this.stepEditLogService.recordStepEdits(stepEdit);
+    const groupEdit = { before, after: task, editEventId: visitId, occurredAt };
+    await this.groupEditLogService.recordGroupEdits(groupEdit);
     const statusEvents = toStatusChangedEvents(before, task, occurredAt);
     await this.activityLogRepository.addEvents(statusEvents, this.userId);
     const wasOpen = before.status !== 'done';

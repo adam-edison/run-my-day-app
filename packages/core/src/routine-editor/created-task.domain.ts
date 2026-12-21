@@ -1,4 +1,4 @@
-import type { RestoreProgressRequest, UpdateTaskRequest } from '../task/task.domain';
+import type { RestoreProgressRequest, UpdateTaskRequest } from '../task/task-request.domain';
 
 type CreatedTaskChange = 'archive' | 'restore';
 

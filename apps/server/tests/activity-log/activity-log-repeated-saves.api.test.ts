@@ -20,10 +20,12 @@ describe('repeated task saves in the activity log', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const save = {
       id,
       title: 'Pay the rent',
+      groups: [],
       steps: [...steps, addedStep],
       due: null,
       repeat: null,
@@ -43,7 +45,13 @@ describe('repeated task saves in the activity log', () => {
         title: 'Pay the rent',
         steps: [
           ...create.body.json.steps,
-          { ...addedStep, status: 'ready', timeSpentSeconds: null },
+          {
+            ...addedStep,
+            status: 'ready',
+            timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
         ],
       },
       editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',

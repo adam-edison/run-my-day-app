@@ -1,6 +1,7 @@
 import type {
   RoutineRunEvent,
   RoutineRunState,
+  RunOutlineLine,
   RunStep,
   SaveNote,
 } from '@run-my-day/core/routine-run';
@@ -21,21 +22,40 @@ export interface RunStepPanelProps {
   onStop: () => void;
 }
 
+export interface RunProgressProps {
+  state: RoutineRunState;
+  now: number;
+}
+
 export interface RunStepListProps {
   routineName: string;
   steps: RunStep[];
   currentIndex: number;
 }
 
-export interface RunStepRowsProps {
-  steps: RunStep[];
-  currentIndex: number;
+export interface RunStepRowsProps extends RunStepListProps {
+  currentTimeText?: string;
   onCurrentRowLayout?: (top: number) => void;
 }
 
-export type RunStepBarProps = RunStepListProps;
+export interface RunOutlineRowProps {
+  line: RunOutlineLine;
+  timeText: string;
+  onLayoutTop?: (top: number) => void;
+}
 
-export interface RunStepSheetProps extends RunStepListProps {
+export interface RunStepNamesProps {
+  step: RunStep;
+}
+
+export interface RunLoopBarsProps {
+  number: number;
+  count: number;
+}
+
+export type RunStepBarProps = RunProgressProps;
+
+export interface RunStepSheetProps extends RunProgressProps {
   isOpen: boolean;
   onClose: () => void;
 }

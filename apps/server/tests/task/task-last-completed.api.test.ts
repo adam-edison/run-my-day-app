@@ -33,7 +33,10 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Water the plants',
-        steps: [{ id: steps[0].id, title: 'Water the plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
+        ],
         due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
       },
@@ -55,6 +58,7 @@ describe('the last completed time of a task through the API', () => {
       status: 'ready',
       due: { date: '2026-12-30', time: null, isOptional: false },
       lastCompletedAt: '2026-12-23T09:30:00.000Z',
+      completionCount: 2,
     });
   });
 
@@ -80,7 +84,10 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Water the plants',
-        steps: [{ id: steps[0].id, title: 'Water the plants', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          { id: steps[0].id, title: 'Water the plants', estimateSeconds: 300, groupId: null },
+        ],
         due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
       },
@@ -97,6 +104,7 @@ describe('the last completed time of a task through the API', () => {
         due: { date: '2026-12-23', time: null, isOptional: false },
         repeat: weeklyOnWednesday,
         lastCompletedAt: '2026-12-16T15:00:00.000Z',
+        completionCount: 0,
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
@@ -109,6 +117,7 @@ describe('the last completed time of a task through the API', () => {
     expect(get.body.json).toMatchObject({
       due: { date: '2026-12-23', time: null, isOptional: false },
       lastCompletedAt: '2026-12-16T15:00:00.000Z',
+      completionCount: 0,
     });
   });
 
@@ -127,7 +136,15 @@ describe('the last completed time of a task through the API', () => {
       json: {
         id,
         title: 'Buy stamps',
-        steps: [{ id: create.body.json.steps[0].id, title: 'Buy stamps', estimateSeconds: 300 }],
+        groups: [],
+        steps: [
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Buy stamps',
+            estimateSeconds: 300,
+            groupId: null,
+          },
+        ],
         due: null,
         repeat: null,
         status: 'ready',
@@ -139,6 +156,7 @@ describe('the last completed time of a task through the API', () => {
     expect(get.body.json).toMatchObject({
       status: 'ready',
       lastCompletedAt: '2026-12-16T15:00:00.000Z',
+      completionCount: 1,
     });
   });
 });
