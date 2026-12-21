@@ -41,7 +41,9 @@ The `area: ` labels name the parts of the app, and the work outside it, that a t
 gh label list --search "area:" --limit 100 --json name,description --jq '.[] | select(.name | startswith("area: ")) | "\(.name) | \(.description)"'
 ```
 
-Choose every area that the issue is expected to change, and at least one. An issue that changes every screen gets every `area: ` label except those whose description starts with "Outside the app".
+Compare each label's description with the whole draft, every acceptance criterion included. Choose every area that any part of the issue changes, and at least one. A small part counts too, such as an event that the activity log records, a new setting, or a decision record. The issue's own new tests do not count as a change to `area: tests`.
+
+An issue that changes every screen gets every `area: ` label whose description does not start with "Outside the app". It also gets each "Outside the app" label that it changes.
 
 ## 4. Suggest a place in the build order
 
