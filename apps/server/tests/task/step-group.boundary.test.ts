@@ -46,6 +46,37 @@ describe('step groups with PostgreSQL', () => {
     ]);
   });
 
+  it('gives a group a new ID when another task already has its ID, and keeps its steps in it', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const takenId = '4e5f6a7b-8c9d-4e0f-9a1b-5c6d7e8f9a0b';
+
+    const [first, second] = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const repository = createTaskRepository(transaction);
+        const newTask = {
+          userId,
+          title: 'Tabata',
+          status: 'ready' as const,
+          priority: 'none' as const,
+          due: null,
+          repeat: null,
+          groups: [{ id: takenId, name: 'Round', loopCount: 8, position: 0 }],
+          steps: [toGroupStep('Work', takenId)],
+        };
+        await repository.createTask(newTask);
+        await repository.createTask(newTask);
+        return repository.findTasks(userId);
+      },
+    });
+
+    expect(first?.groups[0]?.id).toBe(takenId);
+    expect(second?.groups).toMatchObject([{ name: 'Round', loopCount: 8, position: 0 }]);
+    expect(second?.groups[0]?.id).not.toBe(takenId);
+    expect(second?.steps[0]?.groupId).toBe(second?.groups[0]?.id);
+  });
+
   it('removes the group when a later save has no groups', async () => {
     const userId = await createTestUser();
     const database = createAppDatabaseClient();

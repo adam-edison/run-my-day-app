@@ -9,6 +9,7 @@ import {
   taskStatusSchema,
 } from '../task/task.domain';
 import { taskPrioritySchema } from '../task/task-priority.domain';
+import { eventFieldsSchema } from './event-fields.domain';
 import { routineArchivedEventSchema, routineRestoredEventSchema } from './routine-events.domain';
 import {
   groupAddedEventSchema,
@@ -25,6 +26,12 @@ import {
   routineRunStartedEventSchema,
   stepRunEventSchema,
 } from './run-event.domain';
+import {
+  stepAddedEventSchema,
+  stepDeletedEventSchema,
+  stepEditedEventSchema,
+  stepLoopEndedEventSchema,
+} from './step-event-schemas.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 
@@ -54,12 +61,6 @@ const stepGroupAssignmentSchema = z.strictObject({
 });
 
 const stepGroupsValueSchema = z.array(stepGroupAssignmentSchema);
-
-const eventFieldsSchema = z.strictObject({
-  occurredAt: z.iso.datetime(),
-  itemType: z.literal('task'),
-  itemId: z.uuid(),
-});
 
 const taskAddedEventSchema = eventFieldsSchema.extend({
   eventType: z.literal('added'),
@@ -123,13 +124,6 @@ const stepStatusChangedEventSchema = eventFieldsSchema.extend({
       .optional(),
   }),
 });
-
-import {
-  stepAddedEventSchema,
-  stepDeletedEventSchema,
-  stepEditedEventSchema,
-  stepLoopEndedEventSchema,
-} from './step-event-schemas.domain';
 
 export const newActivityEventSchema = z.union([
   taskAddedEventSchema,

@@ -34,10 +34,16 @@ describe('step loops', () => {
 
   it('counts the loops of a task step in a routine estimate', () => {
     const pushUps = {
-      task: { steps: [{ estimateSeconds: 120, loopCount: 3, waitForDone: false, groupId: null }] },
+      task: {
+        groups: [],
+        steps: [{ estimateSeconds: 120, loopCount: 3, waitForDone: false, groupId: null }],
+      },
     };
     const squats = {
-      task: { steps: [{ estimateSeconds: 60, loopCount: 1, waitForDone: false, groupId: null }] },
+      task: {
+        groups: [],
+        steps: [{ estimateSeconds: 60, loopCount: 1, waitForDone: false, groupId: null }],
+      },
     };
 
     expect(toRoutineEstimateSeconds([pushUps, squats])).toBe(420);

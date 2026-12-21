@@ -11,9 +11,7 @@ export function isRoutineTooLong(entries: EstimatedEntry[]): boolean {
 
 function toEntryEstimateSeconds(entry: EstimatedEntry): number {
   if ('task' in entry) {
-    const groups: { id: string; loopCount: number }[] =
-      (entry.task as { groups?: { id: string; loopCount: number }[] }).groups ?? [];
-    return toTaskEstimateSeconds(entry.task.steps, groups);
+    return toTaskEstimateSeconds(entry.task.steps, entry.task.groups);
   }
   return toRoutineEstimateSeconds(entry.routine.entries);
 }

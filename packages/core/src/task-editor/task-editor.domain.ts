@@ -162,7 +162,7 @@ export type TaskEditorEvent =
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
   | { type: 'copied'; items: StepItem[] }
-  | { type: 'pasted'; draft: TaskDraft }
+  | { type: 'draftReplaced'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
   | { type: 'archiveRequested' }
   | { type: 'leaveRequested' }

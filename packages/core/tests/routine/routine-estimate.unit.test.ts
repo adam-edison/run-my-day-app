@@ -9,7 +9,7 @@ import { findSaveProblems } from '../../src/routine/routine-nesting.helpers';
 describe('routine estimate', () => {
   it('is the sum of the estimates of the Morning routine task entries', () => {
     const entries = [
-      { task: { steps: [{ estimateSeconds: 600, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 600, loopCount: 1, groupId: null }] } },
       {
         task: {
           groups: [],
@@ -19,14 +19,14 @@ describe('routine estimate', () => {
           ],
         },
       },
-      { task: { steps: [{ estimateSeconds: 60, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 60, loopCount: 1, groupId: null }] } },
     ];
 
     expect(toRoutineEstimateSeconds(entries)).toBe(960);
   });
 
   it('counts a task twice when it is an entry twice', () => {
-    const vitamins = { steps: [{ estimateSeconds: 60, loopCount: 1, groupId: null }] };
+    const vitamins = { groups: [], steps: [{ estimateSeconds: 60, loopCount: 1, groupId: null }] };
     const entries = [{ task: vitamins }, { task: vitamins }];
 
     expect(toRoutineEstimateSeconds(entries)).toBe(120);
@@ -37,12 +37,12 @@ describe('routine estimate', () => {
       id: 'cleaning',
       name: 'Cleaning routine',
       entries: [
-        { task: { steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
-        { task: { steps: [{ estimateSeconds: 600, loopCount: 1, groupId: null }] } },
+        { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
+        { task: { groups: [], steps: [{ estimateSeconds: 600, loopCount: 1, groupId: null }] } },
       ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 900, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 900, loopCount: 1, groupId: null }] } },
       { routine: cleaning },
     ];
 
@@ -57,8 +57,8 @@ describe('routine estimate', () => {
 describe('routine length limit', () => {
   it('accepts a routine of exactly 24 hours', () => {
     const entries = [
-      { task: { steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
-      { task: { steps: [{ estimateSeconds: 400, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 400, loopCount: 1, groupId: null }] } },
     ];
 
     expect(isRoutineTooLong(entries)).toBe(false);
@@ -68,10 +68,12 @@ describe('routine length limit', () => {
     const inner = {
       id: 'inner',
       name: 'Inner routine',
-      entries: [{ task: { steps: [{ estimateSeconds: 401, loopCount: 1, groupId: null }] } }],
+      entries: [
+        { task: { groups: [], steps: [{ estimateSeconds: 401, loopCount: 1, groupId: null }] } },
+      ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
       { routine: inner },
     ];
 
@@ -80,16 +82,20 @@ describe('routine length limit', () => {
 
   it('refuses a routine of 24 hours and 1 second', () => {
     const entries = [
-      { task: { steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
-      { task: { steps: [{ estimateSeconds: 401, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 86_000, loopCount: 1, groupId: null }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 401, loopCount: 1, groupId: null }] } },
     ];
 
     expect(isRoutineTooLong(entries)).toBe(true);
   });
 
   it('saves Evening routine at 23 h, counting the 3 loops of Wash and the Reading routine inside it', () => {
-    const dishes = { task: { steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] } };
-    const read = { task: { steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] } };
+    const dishes = {
+      task: { groups: [], steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] },
+    };
+    const read = {
+      task: { groups: [], steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] },
+    };
     const reading = { id: 'reading', name: 'Reading routine', entries: [read] };
     const evening = {
       id: 'evening',
@@ -102,9 +108,15 @@ describe('routine length limit', () => {
   });
 
   it('refuses adding Journal to Evening routine, which would be 24 h 0 min 1 s', () => {
-    const dishes = { task: { steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] } };
-    const read = { task: { steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] } };
-    const journal = { task: { steps: [{ estimateSeconds: 3601, loopCount: 1, groupId: null }] } };
+    const dishes = {
+      task: { groups: [], steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] },
+    };
+    const read = {
+      task: { groups: [], steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] },
+    };
+    const journal = {
+      task: { groups: [], steps: [{ estimateSeconds: 3601, loopCount: 1, groupId: null }] },
+    };
     const reading = { id: 'reading', name: 'Reading routine', entries: [read] };
     const evening = {
       id: 'evening',
@@ -120,9 +132,15 @@ describe('routine length limit', () => {
   });
 
   it('refuses adding Journal to Reading routine, naming Evening routine', () => {
-    const dishes = { task: { steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] } };
-    const read = { task: { steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] } };
-    const journal = { task: { steps: [{ estimateSeconds: 3601, loopCount: 1, groupId: null }] } };
+    const dishes = {
+      task: { groups: [], steps: [{ estimateSeconds: 20 * 60, loopCount: 3, groupId: null }] },
+    };
+    const read = {
+      task: { groups: [], steps: [{ estimateSeconds: 22 * 3600, loopCount: 1, groupId: null }] },
+    };
+    const journal = {
+      task: { groups: [], steps: [{ estimateSeconds: 3601, loopCount: 1, groupId: null }] },
+    };
     const reading = { id: 'reading', name: 'Reading routine', entries: [read] };
     const evening = {
       id: 'evening',

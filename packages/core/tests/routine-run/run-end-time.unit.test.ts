@@ -62,7 +62,7 @@ describe('the end time of a run', () => {
       steps: [
         {
           entryKey: 't',
-          routineNames: [],
+          routines: [],
           taskId: 't',
           taskTitle: 'Shower',
           stepId: 's',
@@ -89,7 +89,7 @@ describe('the end time of a run', () => {
       steps: [
         {
           entryKey: 't1',
-          routineNames: [],
+          routines: [],
           taskId: 't1',
           taskTitle: 'Pack',
           stepId: 's1',
@@ -102,7 +102,7 @@ describe('the end time of a run', () => {
         },
         {
           entryKey: 't2',
-          routineNames: [],
+          routines: [],
           taskId: 't2',
           taskTitle: 'Go',
           stepId: 's2',
@@ -129,7 +129,7 @@ describe('the end time of a run', () => {
       steps: [
         {
           entryKey: 't',
-          routineNames: [],
+          routines: [],
           taskId: 't',
           taskTitle: 'Read',
           stepId: 's',

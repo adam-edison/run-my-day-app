@@ -112,7 +112,7 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'notesChanged',
     'dueChanged',
     'stepsChanged',
-    'pasted',
+    'draftReplaced',
     'stepsDeleted',
     'stepInserted',
   ]);

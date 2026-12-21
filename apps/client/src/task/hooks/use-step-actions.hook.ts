@@ -10,7 +10,6 @@ import {
   type StepMode,
   type StepPastePosition,
   type StepPlace,
-  type TaskDraft,
   type TaskEditorActor,
   toAllKeys,
   toCopiedItems,
@@ -19,6 +18,7 @@ import {
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
 export function useStepActions(actor: TaskEditorActor) {
@@ -101,19 +101,12 @@ export function useStepActions(actor: TaskEditorActor) {
     pasteSteps(position: StepPastePosition): void {
       const draft = readDraft(actor);
       const pasted = pasteItems(draft, { position, copiedItems, toKey: () => ids.createId() });
-      actor.send({ type: 'pasted', draft: pasted });
+      actor.send({ type: 'draftReplaced', draft: pasted });
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
     },
-    deleteSelectedSteps(): void {
-      groupActions.deleteSelectedStepsAndGroups();
-    },
   };
-}
-
-function readDraft(actor: TaskEditorActor): TaskDraft {
-  return actor.getSnapshot().context.draft;
 }
 
 function readSteps(actor: TaskEditorActor): StepDraft[] {

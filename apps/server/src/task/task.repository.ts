@@ -13,6 +13,7 @@ import { and, eq, isNotNull, type SQL } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTask,
+  SavedStepGroup,
   TaskRepositoryInput,
   TaskCreation,
   StepGroupRepositoryInterface,
@@ -45,8 +46,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     }
 
     const savedGroups = await this.stepGroups.insertGroups({ taskId: row.id, groups, userId });
-    const savedSteps = await this.insertSteps(row.id, steps, userId);
-    return { task: this.toTask(row, savedGroups, savedSteps), isNew: true };
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(row.id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return { task: this.toTask(row, newGroups, savedSteps), isNew: true };
   }
 
   findTasks(userId: string): Promise<Task[]> {
@@ -106,8 +109,10 @@ export class TaskRepository implements TaskRepositoryInterface {
     await this.transaction.delete(step).where(belongsToTask);
     await this.stepGroups.deleteGroups(id, userId);
     const savedGroups = await this.stepGroups.insertGroups({ taskId: id, groups, userId });
-    const savedSteps = await this.insertSteps(id, steps, userId);
-    return this.toTask(row, savedGroups, savedSteps);
+    const groupedSteps = toStepsOfSavedGroups(steps, savedGroups);
+    const savedSteps = await this.insertSteps(id, groupedSteps, userId);
+    const newGroups = savedGroups.map(({ group }) => group);
+    return this.toTask(row, newGroups, savedSteps);
   }
 
   private insertTask(
@@ -205,4 +210,11 @@ export class TaskRepository implements TaskRepositoryInterface {
       lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
     };
   }
+}
+
+function toStepsOfSavedGroups(steps: StepUpdate[], savedGroups: SavedStepGroup[]): StepUpdate[] {
+  return steps.map(step => {
+    const saved = savedGroups.find(({ requestedId }) => requestedId === step.groupId);
+    return saved === undefined ? step : { ...step, groupId: saved.group.id };
+  });
 }

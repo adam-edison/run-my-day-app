@@ -35,7 +35,7 @@ test.describe('editing step groups', () => {
       .toEqual(['Round x 8: Work, Rest', 'Set break', 'Step 4', 'Group 1 x 1: Step 5']);
 
     await page.getByRole('textbox', { name: 'Group name' }).last().fill('');
-    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveText('Enter a group name.');
     await page.getByRole('textbox', { name: 'Group name' }).last().fill('Round');
     await expect
       .poll(() => readOutline(page, task))

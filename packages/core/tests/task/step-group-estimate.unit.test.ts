@@ -16,7 +16,7 @@ describe('step group estimates', () => {
     expect(estimate).toBe(300);
   });
 
-  it('refuses a group longer than 24 hours', () => {
+  it('finds a task too long when the loops of its group take it past 24 hours', () => {
     const tooLong = isTaskTooLong(
       [{ estimateSeconds: 10800, loopCount: 1, groupId: 'g1' }],
       [{ id: 'g1', loopCount: 9 }]

@@ -5,6 +5,7 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import { stepGroup } from './step-group.schema';
 import { stepGroupColumns } from './task-columns.schema';
 import type {
+  SavedStepGroup,
   StepGroupRepositoryInterface,
   StepGroupRepositoryInput,
   StepGroupsInput,
@@ -17,15 +18,23 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async insertGroups({ taskId, groups, userId }: StepGroupsInput): Promise<StepGroup[]> {
-    if (groups.length === 0) {
-      return [];
+  async insertGroups({ taskId, groups, userId }: StepGroupsInput): Promise<SavedStepGroup[]> {
+    const saved: SavedStepGroup[] = [];
+
+    for (const group of groups) {
+      const row = { ...group, taskId, userId };
+      const kept = await this.insertFreeGroup(row);
+      const inserted =
+        kept.length > 0 ? kept : await this.insertFreeGroup({ ...row, id: undefined });
+      saved.push(
+        ...inserted.map(({ taskId: _taskId, ...fields }) => ({
+          requestedId: group.id,
+          group: fields,
+        }))
+      );
     }
 
-    const rows = groups.map(group => ({ ...group, taskId, userId }));
-    const insert = this.transaction.insert(stepGroup).values(rows);
-    const saved = await insert.returning(stepGroupColumns);
-    return saved.map(({ taskId: _taskId, ...group }) => group);
+    return saved;
   }
 
   async deleteGroups(taskId: string, userId: string): Promise<void> {
@@ -54,5 +63,10 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
     }
 
     return groupsByTask;
+  }
+
+  private insertFreeGroup(row: typeof stepGroup.$inferInsert) {
+    const insert = this.transaction.insert(stepGroup).values(row);
+    return insert.onConflictDoNothing({ target: stepGroup.id }).returning(stepGroupColumns);
   }
 }

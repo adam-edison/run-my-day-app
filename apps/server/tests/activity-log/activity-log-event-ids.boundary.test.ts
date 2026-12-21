@@ -36,6 +36,29 @@ describe('event IDs that the app chooses, in the activity log with PostgreSQL', 
     });
   });
 
+  it('adds 10,989 events in one call, in their order', async () => {
+    const userId = await createTestUser();
+    const database = createAppDatabaseClient();
+    const events = Array.from({ length: 10_989 }, (_, index) => ({
+      occurredAt: '2026-12-10T10:05:00.000Z',
+      itemType: 'task' as const,
+      itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      eventType: 'edited' as const,
+      changes: { title: { old: `Title ${index}`, new: `Title ${index + 1}` } },
+    }));
+
+    const found = await database.runAsUser({
+      userId,
+      run: async transaction => {
+        const activityLog = new ActivityLogRepository({ databaseTransaction: transaction });
+        await activityLog.addEvents(events, userId);
+        return activityLog.findEvents(userId);
+      },
+    });
+
+    expect(found.map(event => event.changes)).toEqual(events.map(event => event.changes));
+  });
+
   it("adds no event when another user's event already has the given ID", async () => {
     const userId = await createTestUser();
     const otherUserId = await createTestUser();

@@ -14,6 +14,7 @@ import {
 } from '@run-my-day/core/task-editor';
 
 import { useAppClients } from '../../app.context';
+import { readDraft } from '../task-draft.helpers';
 
 export function useGroupActions(actor: TaskEditorActor) {
   const { ids } = useAppClients();
@@ -53,7 +54,7 @@ export function useGroupActions(actor: TaskEditorActor) {
       const groupKey = ids.createId();
       const grouped = groupStepDrafts(draft, selectedKeys, groupKey);
       if (grouped !== draft) {
-        actor.send({ type: 'pasted', draft: grouped });
+        actor.send({ type: 'draftReplaced', draft: grouped });
       }
     },
     ungroupSelectedGroups(): void {
@@ -62,9 +63,9 @@ export function useGroupActions(actor: TaskEditorActor) {
       const groupKeys = draft.groups.map(group => group.key);
       const keys = groupKeys.filter(key => selectedKeys.includes(key));
       const ungrouped = ungroupDrafts(draft, keys);
-      actor.send({ type: 'pasted', draft: ungrouped });
+      actor.send({ type: 'draftReplaced', draft: ungrouped });
     },
-    deleteSelectedStepsAndGroups(): void {
+    deleteSelectedSteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
       const draft = readDraft(actor);
       const deleted = deleteSelectedDrafts(draft, selectedKeys);
@@ -75,10 +76,6 @@ export function useGroupActions(actor: TaskEditorActor) {
       actor.send({ type: 'stepsDeleted', draft: deleted });
     },
   };
-}
-
-function readDraft(actor: TaskEditorActor): TaskDraft {
-  return actor.getSnapshot().context.draft;
 }
 
 function changeDraft(actor: TaskEditorActor, draft: TaskDraft, timing: SaveTiming): void {

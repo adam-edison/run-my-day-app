@@ -1,12 +1,7 @@
 import { z } from 'zod';
 
 import { stepLoopCountSchema } from '../task/step-limits.domain';
-
-const eventFieldsSchema = z.strictObject({
-  occurredAt: z.iso.datetime(),
-  itemType: z.literal('task'),
-  itemId: z.uuid(),
-});
+import { eventFieldsSchema } from './event-fields.domain';
 
 const groupEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('group') });
 const groupNameValueSchema = z.string().min(1);

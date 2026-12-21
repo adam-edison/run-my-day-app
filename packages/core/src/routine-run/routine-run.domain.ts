@@ -23,15 +23,20 @@ export interface RunGroup {
   estimateSeconds: number;
 }
 
+export interface RunRoutine {
+  key: string;
+  name: string;
+}
+
 export interface PlayedTask {
   entryKey: string;
-  routineNames: string[];
+  routines: RunRoutine[];
   task: Task;
 }
 
 export interface RunStep {
   entryKey: string;
-  routineNames: string[];
+  routines: RunRoutine[];
   taskId: string;
   taskTitle: string;
   stepId: string;

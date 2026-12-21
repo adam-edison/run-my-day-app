@@ -57,7 +57,7 @@ describe('retry delays in the task editor machine', () => {
 
     actor.send({ type: 'selectStarted' });
     actor.send({
-      type: 'pasted',
+      type: 'draftReplaced',
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,

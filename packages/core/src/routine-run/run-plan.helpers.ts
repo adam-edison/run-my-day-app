@@ -7,7 +7,7 @@ import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helper
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { completeAllSteps, isStepEnded, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type { PlayedTask, RunGroup, RunStep, StepSave } from './routine-run.domain';
+import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 
@@ -48,19 +48,19 @@ function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string
 
 function toEntryTasks(
   routine: Routine,
-  routineNames: string[]
-): Pick<PlayedTask, 'task' | 'routineNames'>[] {
-  return routine.entries.flatMap(entry => {
+  routines: RunRoutine[]
+): Pick<PlayedTask, 'task' | 'routines'>[] {
+  return routine.entries.flatMap((entry, index) => {
     if ('task' in entry) {
-      return [{ task: entry.task, routineNames }];
+      return [{ task: entry.task, routines }];
     }
 
-    const innerNames = [...routineNames, entry.routine.name];
-    return entry.routine.isArchived ? [] : toEntryTasks(entry.routine, innerNames);
+    const inner = { key: `${index}:${entry.routine.id}`, name: entry.routine.name };
+    return entry.routine.isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
 }
 
-function toOpenRunSteps({ task, entryKey, routineNames }: PlayedTask): RunStep[] {
+function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
   const itemIds = task.steps.map(step => step.groupId ?? step.id);
   const groupIds = [...new Set(itemIds)];
   return groupIds.flatMap(groupId => {
@@ -75,7 +75,7 @@ function toOpenRunSteps({ task, entryKey, routineNames }: PlayedTask): RunStep[]
         const loops = toLoopsOfRound(step, round);
         return loops.map(loop => ({
           entryKey,
-          routineNames,
+          routines,
           taskId: task.id,
           taskTitle: task.title,
           stepId: step.id,

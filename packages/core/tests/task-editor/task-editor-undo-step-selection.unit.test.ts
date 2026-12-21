@@ -68,7 +68,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
 
     actor.send({ type: 'selectStarted' });
     actor.send({
-      type: 'pasted',
+      type: 'draftReplaced',
       draft: {
         title: 'Clean kitchen',
         status: 'ready' as const,

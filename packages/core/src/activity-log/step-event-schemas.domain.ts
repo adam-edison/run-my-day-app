@@ -2,15 +2,10 @@ import { z } from 'zod';
 
 import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 import { stepStatusSchema } from '../task/task.domain';
+import { eventFieldsSchema } from './event-fields.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 const stepEstimateValueSchema = z.int().positive();
-
-const eventFieldsSchema = z.strictObject({
-  occurredAt: z.iso.datetime(),
-  itemType: z.literal('task'),
-  itemId: z.uuid(),
-});
 
 const stepEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('step') });
 

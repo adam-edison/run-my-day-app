@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { changeIdShape } from '../change/change-id.domain';
 
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
+import { createRequiredTextSchemas } from './required-text.domain';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
   hasContiguousStepGroups,
@@ -36,9 +37,11 @@ import {
 
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
 
+const stepGroupNameSchema = createRequiredTextSchemas('group name').request;
+
 export const stepGroupRequestSchema = z.strictObject({
   id: z.uuid(),
-  name: taskTitleSchema,
+  name: stepGroupNameSchema,
   loopCount: stepLoopCountSchema,
   position: groupPositionSchema,
 });

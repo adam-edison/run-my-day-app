@@ -38,6 +38,7 @@ export const step = pgTable(
     check('step_finished_loops_is_in_range', sql`${table.finishedLoops} >= 0`),
     unique('step_task_id_position_unique').on(table.taskId, table.position),
     index('step_user_id_index').on(table.userId),
+    index('step_group_id_index').on(table.groupId),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

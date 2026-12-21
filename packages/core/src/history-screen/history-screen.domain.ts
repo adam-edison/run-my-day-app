@@ -18,7 +18,7 @@ export type HistoryLoopEvent = Extract<ActivityEvent, { eventType: 'loopEnded' }
 
 export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }>;
 
-export type HistoryGroupEvent = Exclude<Extract<ActivityEvent, { itemType: 'group' }>, never>;
+export type HistoryGroupEvent = Extract<ActivityEvent, { itemType: 'group' }>;
 
 export interface HistoryStepValue {
   title: string;

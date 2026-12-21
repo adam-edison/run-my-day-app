@@ -41,7 +41,7 @@ export const timeSpentSecondsSchema = z
   .max(maxTimeSpentSeconds, timeSpentTooLongMessage)
   .nullable();
 
-export const finishedLoopsSchema = z.int().min(0).default(0);
+export const finishedLoopsSchema = z.int().min(0).max(maxStepLoopCount).default(0);
 
 export const stepLoopCountSchema = z
   .int()

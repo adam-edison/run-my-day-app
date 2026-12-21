@@ -97,6 +97,29 @@ describe('the outline of a run with loops', () => {
     expect(lines.find(line => line.name === 'Round')?.estimateSeconds).toBe(240);
   });
 
+  it('shows two different routines named "Stretch" as two lines', () => {
+    const tabata = toTabata(1, { work: 0, rest: 0 });
+    const neck = { ...toRoutine('Stretch', [{ ...tabata, id: 'neck', title: 'Neck' }]), id: 'a' };
+    const legs = { ...toRoutine('Stretch', [{ ...tabata, id: 'legs', title: 'Legs' }]), id: 'b' };
+    const entries = [
+      { id: 'first', routine: neck },
+      { id: 'second', routine: legs },
+    ];
+    const routine = { ...toRoutine('Evening routine', []), entries };
+    const steps = toRunSteps(routine, newYorkHistory, now);
+
+    const lines = toRunOutline({ routineName: 'Evening routine', steps, currentIndex: 0 });
+
+    const topLines = lines.filter(line => line.kind === 'routine' || line.kind === 'task');
+    expect(topLines.map(line => [line.depth, line.name])).toEqual([
+      [0, 'Evening routine'],
+      [1, 'Stretch'],
+      [2, 'Neck'],
+      [1, 'Stretch'],
+      [2, 'Legs'],
+    ]);
+  });
+
   it('shows "Round" done at 2 of 2 once the run is at "Set break"', () => {
     const routine = toRoutine('Morning routine', [toTabata(2, { work: 0, rest: 0 })]);
     const steps = toRunSteps(routine, newYorkHistory, now);

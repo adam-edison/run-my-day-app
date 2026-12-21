@@ -45,6 +45,11 @@ export interface StepGroupsInput {
   userId: string;
 }
 
+export interface SavedStepGroup {
+  requestedId: string;
+  group: StepGroup;
+}
+
 export interface TaskCreation {
   task: Task;
   isNew: boolean;
@@ -105,7 +110,7 @@ export interface StepGroupRepositoryInput {
 }
 
 export interface StepGroupRepositoryInterface {
-  insertGroups(input: StepGroupsInput): Promise<StepGroup[]>;
+  insertGroups(input: StepGroupsInput): Promise<SavedStepGroup[]>;
   deleteGroups(taskId: string, userId: string): Promise<void>;
   findGroups(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>>;
 }

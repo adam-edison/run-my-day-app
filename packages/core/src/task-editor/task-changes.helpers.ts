@@ -44,6 +44,6 @@ function isDueIssue({ path }: z.core.$ZodIssue, field: keyof DueDraft): boolean 
 
 function toStepMessage({ path, message }: z.core.$ZodIssue): string {
   const [list, index] = path;
-  const itemName = list === 'groups' ? 'Group' : 'Step';
-  return typeof index === 'number' ? `${itemName} ${index + 1}: ${message}` : message;
+  const isAboutStep = list === 'steps' && typeof index === 'number';
+  return isAboutStep ? `Step ${index + 1}: ${message}` : message;
 }

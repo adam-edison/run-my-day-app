@@ -18,10 +18,21 @@ export function toGroupDeleteMessage(
     return '';
   }
 
+  const plainSteps = steps.filter(
+    step =>
+      selectedKeys.includes(step.key) &&
+      (step.groupId === null || !groupKeys.includes(step.groupId))
+  );
   const [only] = selectedGroups;
-  const stepsText = stepCount === 1 ? '1 step' : `${stepCount} steps`;
-  if (selectedGroups.length === 1 && only !== undefined) {
-    return `Delete the group "${only.name}" and its ${stepsText}?`;
-  }
-  return `Delete ${selectedGroups.length} groups and their ${stepsText}?`;
+  const stepsText = toCountText(stepCount, 'step');
+  const isOneGroup = selectedGroups.length === 1 && only !== undefined;
+  const groupText = isOneGroup ? `the group "${only.name}"` : `${selectedGroups.length} groups`;
+  const ownStepsText = `${isOneGroup ? 'its' : 'their'} ${stepsText}`;
+  return plainSteps.length === 0
+    ? `Delete ${groupText} and ${ownStepsText}?`
+    : `Delete ${groupText}, ${ownStepsText}, and ${toCountText(plainSteps.length, 'other step')}?`;
+}
+
+function toCountText(count: number, name: string): string {
+  return count === 1 ? `1 ${name}` : `${count} ${name}s`;
 }

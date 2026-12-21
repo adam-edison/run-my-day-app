@@ -22,10 +22,10 @@ export function toLoopText(step: RunStep): string {
 
 function toRoutineLines(parts: RunPart[], currentIndex: number, depth: number): RunOutlineLine[] {
   const lineDepth = depth + 1;
-  const sections = toSections(parts, ({ step }) => step.routineNames[depth] ?? step.entryKey);
+  const sections = toSections(parts, ({ step }) => step.routines[depth]?.key ?? step.entryKey);
   return sections.flatMap(section => {
     const [first] = section;
-    const name = first?.step.routineNames[depth];
+    const name = first?.step.routines[depth]?.name;
 
     if (first === undefined || name === undefined) {
       return toTaskLines(section, currentIndex, lineDepth);

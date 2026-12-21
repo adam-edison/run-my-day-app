@@ -21,6 +21,7 @@ export const stepGroup = pgTable(
     check('step_group_loop_count_is_in_range', sql`${table.loopCount} BETWEEN 1 AND 999`),
     check('step_group_position_is_in_range', sql`${table.position} >= 0`),
     index('step_group_user_id_index').on(table.userId),
+    index('step_group_task_id_index').on(table.taskId),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

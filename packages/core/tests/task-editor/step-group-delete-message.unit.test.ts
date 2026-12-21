@@ -41,6 +41,18 @@ describe('group delete message', () => {
     );
   });
 
+  it('counts the plain step that goes with the group Round', () => {
+    expect(toGroupDeleteMessage(groups, steps, ['round', 'Cool down'])).toBe(
+      'Delete the group "Round", its 2 steps, and 1 other step?'
+    );
+  });
+
+  it('counts a step of another group that goes with the group Stretch', () => {
+    expect(toGroupDeleteMessage(groups, steps, ['stretch', 'Work', 'Cool down'])).toBe(
+      'Delete the group "Stretch", its 1 step, and 2 other steps?'
+    );
+  });
+
   it('gives an empty message for an empty group', () => {
     const empty = { key: 'empty', name: 'Empty', loopCount: 8, position: 0 };
 
