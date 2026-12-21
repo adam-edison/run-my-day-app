@@ -24,7 +24,8 @@ describe('task repeat ends API', () => {
       json: {
         id,
         title: 'Take antibiotics',
-        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Take antibiotics', estimateSeconds: 60, groupId: null }],
         due: { date: '2026-12-16', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
@@ -71,7 +72,8 @@ describe('task repeat ends API', () => {
     const saved = {
       id,
       title: 'Water plants',
-      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
       due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: weekly,
     };
@@ -119,7 +121,8 @@ describe('task repeat ends API', () => {
     const saved = {
       id,
       title: 'Water plants',
-      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ id: steps[0].id, title: 'Water plants', estimateSeconds: 300, groupId: null }],
       due: { date: '2026-12-18', time: null, isOptional: false },
       repeat: weekly,
     };

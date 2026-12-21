@@ -1,5 +1,5 @@
 import { useDurationEntry } from '../hooks/use-duration-entry.hook';
-import type { StepEstimateDialogProps } from '../step.domain';
+import type { StepEstimateDialogProps } from '../step-dialog.domain';
 import { DigitEntryDialog } from './DigitEntryDialog.component';
 
 export function StepEstimateDialog({ onChoose, onClose }: StepEstimateDialogProps) {

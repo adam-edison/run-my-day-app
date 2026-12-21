@@ -1,4 +1,5 @@
 import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Layers from 'lucide-react-native/icons/layers';
 import MessageSquare from 'lucide-react-native/icons/message-square';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
@@ -17,6 +18,7 @@ export const historyKindIcons = {
   routine: RefreshCw,
   task: SquareCheck,
   step: CircleCheck,
+  group: Layers,
   comment: MessageSquare,
 };
 

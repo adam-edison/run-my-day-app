@@ -32,7 +32,7 @@ export async function addTaskWithEstimate(
 ) {
   const created = await client.post('/rpc/tasks/create').send({ json: { title } });
   const { id } = created.body.json;
-  const steps = [{ title, estimateSeconds }];
+  const steps = [{ title, estimateSeconds, groupId: null }];
   const update = { id, title, steps, due: null, repeat: null, editEventId: null };
   await client.post('/rpc/tasks/update').send({ json: update });
   return id as string;

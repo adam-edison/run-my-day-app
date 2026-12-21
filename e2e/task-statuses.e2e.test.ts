@@ -69,11 +69,11 @@ test.describe('task statuses and steps marked done', () => {
     await expect(
       page.getByRole('button', { name: 'Change the length of Clean kitchen 1, 10 min' })
     ).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Move Clean kitchen 1 down' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Move Clean kitchen 1 down' })).toBeEnabled();
 
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox', { name: 'Select Clean kitchen 1' }).click();
-    await expect(page.getByRole('button', { name: 'Delete selected steps' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete selected steps' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 

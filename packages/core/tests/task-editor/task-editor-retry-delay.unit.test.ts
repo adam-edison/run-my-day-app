@@ -16,10 +16,12 @@ describe('retry delays in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Pay rent',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -29,8 +31,11 @@ describe('retry delays in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -43,18 +48,23 @@ describe('retry delays in the task editor machine', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
     actor.send({ type: 'selectStarted' });
     actor.send({
-      type: 'pasted',
+      type: 'draftReplaced',
       draft: {
         title: 'Pay rent',
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps,
         due: { date: '2026-12-18', time: '', isOptional: false },
         repeat: null,

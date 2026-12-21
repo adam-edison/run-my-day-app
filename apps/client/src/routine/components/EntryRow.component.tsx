@@ -45,7 +45,7 @@ export function EntryRow({
       {'task' in item ? (
         <TaskRow
           task={item.task}
-          caption={toTaskSummaryText(item.task.steps)}
+          caption={toTaskSummaryText(item.task.steps, item.task.groups)}
           leading={leading}
           isLinkDisabled={onToggleSelected !== null}
         />

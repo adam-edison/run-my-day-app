@@ -19,6 +19,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
       title: 'Clean kitchen',
       due: null,
       repeat: null,
+      groups: [],
       steps: [
         {
           id: kitchenStepId,
@@ -26,6 +27,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
         },
         {
           id: laundryStepId,
@@ -33,6 +35,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
         },
         {
           id: gardenStepId,
@@ -40,6 +43,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
           estimateSeconds: 900,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
         },
       ],
       editEventId: null,
@@ -57,8 +61,11 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: expect.any(String),
@@ -66,8 +73,11 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: expect.any(String),
@@ -75,8 +85,11 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
     expect(savedIds).not.toContain(laundryStepId);
@@ -98,37 +111,57 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
       estimateSeconds: 600,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
     };
     const unchanged = { title: 'Clean kitchen', due: null, repeat: null, editEventId: null };
     await client.patch(path).send({
       ...unchanged,
+      groups: [],
       steps: [
         dishes,
-        { id: floorId, title: 'Floor', estimateSeconds: 600, loopCount: 1, waitForDone: false },
+        {
+          id: floorId,
+          title: 'Floor',
+          estimateSeconds: 600,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
+        },
       ],
     });
     await client.patch(path).send({ ...unchanged, steps: [dishes] });
 
     const staleSave = await client.patch(path).send({
       ...unchanged,
+      groups: [],
       steps: [
         dishes,
-        { id: floorId, title: 'Mop floor', estimateSeconds: 900, loopCount: 1, waitForDone: false },
+        {
+          id: floorId,
+          title: 'Mop floor',
+          estimateSeconds: 900,
+          loopCount: 1,
+          waitForDone: false,
+          groupId: null,
+        },
       ],
     });
     const saved = await client.get(path);
 
     expect([staleSave.status, saved.status]).toEqual([200, 200]);
     expect(saved.body.steps).toEqual([
-      { ...dishes, status: 'ready', timeSpentSeconds: null },
+      { ...dishes, status: 'ready', timeSpentSeconds: null, finishedRounds: 0, finishedLoops: 0 },
       {
         id: floorId,
         title: 'Mop floor',
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

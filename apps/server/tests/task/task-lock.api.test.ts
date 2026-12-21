@@ -9,7 +9,9 @@ describe('a Done or Canceled task through the API', () => {
       .post('/rpc/tasks/create')
       .send({ json: { title: 'Call the bank' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null },
+    ];
     const canceled = await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -70,7 +72,9 @@ describe('a Done or Canceled task through the API', () => {
       .post('/rpc/tasks/create')
       .send({ json: { title: 'Call the bank' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null },
+    ];
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -111,7 +115,8 @@ describe('a Done or Canceled task through the API', () => {
         id,
         title: 'Call the bank',
         status: 'canceled',
-        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,
@@ -127,7 +132,8 @@ describe('a Done or Canceled task through the API', () => {
         id,
         title: 'Call the bank',
         status: 'archived',
-        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,
@@ -150,7 +156,8 @@ describe('a Done or Canceled task through the API', () => {
       json: {
         id,
         title: 'Pay March rent',
-        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,
@@ -176,6 +183,7 @@ describe('a Done or Canceled task through the API', () => {
         due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
     const undone = await client.post('/rpc/tasks/restoreProgress').send({
@@ -186,6 +194,7 @@ describe('a Done or Canceled task through the API', () => {
         due: null,
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
 

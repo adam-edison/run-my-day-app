@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatEstimate,
+  formatGroupEstimate,
   toTaskEstimateSeconds,
   toTaskEstimateText,
 } from '../../src/task/task-estimate.helpers';
@@ -9,16 +10,18 @@ import {
 describe('task estimate', () => {
   it('is the sum of the estimates of the steps of Clean kitchen', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, groupId: null },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1, groupId: null },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1, groupId: null },
     ];
 
     expect(toTaskEstimateSeconds(steps)).toBe(1500);
   });
 
   it('is the estimate of the only step of a new task', () => {
-    const steps = [{ title: 'Call the dentist', estimateSeconds: 300, loopCount: 1 }];
+    const steps = [
+      { title: 'Call the dentist', estimateSeconds: 300, loopCount: 1, groupId: null },
+    ];
 
     expect(toTaskEstimateSeconds(steps)).toBe(300);
   });
@@ -27,9 +30,9 @@ describe('task estimate', () => {
 describe('estimate text', () => {
   it('shows the estimate of Clean kitchen in minutes', () => {
     const steps = [
-      { title: 'Dishes', estimateSeconds: 600, loopCount: 1 },
-      { title: 'Counters', estimateSeconds: 300, loopCount: 1 },
-      { title: 'Floor', estimateSeconds: 600, loopCount: 1 },
+      { title: 'Dishes', estimateSeconds: 600, loopCount: 1, groupId: null },
+      { title: 'Counters', estimateSeconds: 300, loopCount: 1, groupId: null },
+      { title: 'Floor', estimateSeconds: 600, loopCount: 1, groupId: null },
     ];
 
     expect(toTaskEstimateText(steps)).toBe('25 min');
@@ -45,6 +48,11 @@ describe('estimate text', () => {
 
   it('shows seconds for a 30-second step', () => {
     expect(formatEstimate(30)).toBe('30 s');
+  });
+
+  it('shows 0 s for an empty group, and 4 min for a group of 240 seconds', () => {
+    expect(formatGroupEstimate(0)).toBe('0 s');
+    expect(formatGroupEstimate(240)).toBe('4 min');
   });
 
   it('shows minutes and seconds for an estimate with both', () => {

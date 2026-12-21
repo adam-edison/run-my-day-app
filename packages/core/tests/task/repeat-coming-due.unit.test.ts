@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isRepeatComingDue } from '../../src/task/repeat-coming-due.helpers';
-import { updateTaskRequestSchema } from '../../src/task/task.domain';
+import { updateTaskRequestSchema } from '../../src/task/task-request.domain';
 
 describe('a repeat that can come due again', () => {
   it('refuses every 12 months on the 31st from April 30, and allows it from March 31', () => {
@@ -67,7 +67,8 @@ describe('a repeat that can come due again', () => {
     const request = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Pay rent',
-      steps: [{ title: 'Pay rent', estimateSeconds: 300 }],
+      groups: [],
+      steps: [{ title: 'Pay rent', estimateSeconds: 300, groupId: null }],
       due: { date: '2027-04-30', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
@@ -88,7 +89,7 @@ describe('a repeat that can come due again', () => {
     const request = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       title: 'Water the garden',
-      steps: [{ title: 'Water the garden', estimateSeconds: 300 }],
+      steps: [{ title: 'Water the garden', estimateSeconds: 300, groupId: null }],
       due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',

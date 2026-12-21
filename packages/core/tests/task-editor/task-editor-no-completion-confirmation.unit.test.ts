@@ -21,8 +21,11 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 120,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const secondStep = {
       id: '8a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
@@ -30,13 +33,17 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {
@@ -47,6 +54,7 @@ describe('completions that show no completion confirmation in the task editor ma
       },
       title: 'Water plants',
       status: 'ready' as const,
+      groups: [],
       due: { date: '2026-12-15', time: null, isOptional: false },
       steps: [firstStep, secondStep],
     };
@@ -74,24 +82,30 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: null,
       title: 'Call the bank',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null, isOptional: false },
+      groups: [],
       steps: [step],
     };
     const doneTask = {
       ...task,
       status: 'done' as const,
+      groups: [],
       steps: [{ ...step, status: 'done' as const, timeSpentSeconds: 300 }],
     };
     const completeTask = vi
@@ -113,13 +127,17 @@ describe('completions that show no completion confirmation in the task editor ma
       estimateSeconds: 120,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       priority: 'none' as const,
       notes: '',
       repeat: {
@@ -131,12 +149,14 @@ describe('completions that show no completion confirmation in the task editor ma
       title: 'Water plants',
       status: 'ready' as const,
       due: { date: '2026-12-15', time: null, isOptional: false },
+      groups: [],
       steps: [step],
     };
     const endedTask = {
       ...task,
       repeat: null,
       status: 'done' as const,
+      groups: [],
       steps: [{ ...step, status: 'done' as const, timeSpentSeconds: 120 }],
     };
     const completeTask = vi

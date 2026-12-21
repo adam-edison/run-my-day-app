@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { toRoutineOutline, toTaskOutline } from '../../src/routine/routine-outline.helpers';
 
-const work = { id: 'work', title: 'Work', estimateSeconds: 300, loopCount: 3 };
-const rest = { id: 'rest', title: 'Rest', estimateSeconds: 300, loopCount: 1 };
-const tabata = { id: 'tabata', title: 'Tabata', steps: [work, rest] };
+const work = { id: 'work', title: 'Work', estimateSeconds: 300, loopCount: 3, groupId: null };
+const rest = { id: 'rest', title: 'Rest', estimateSeconds: 300, loopCount: 1, groupId: null };
+const tabata = { id: 'tabata', title: 'Tabata', groups: [], steps: [work, rest] };
 const stretch = {
   id: 'stretch',
   title: 'Stretch',
-  steps: [{ id: 'stretch-step', title: '', estimateSeconds: 120, loopCount: 1 }],
+  groups: [],
+  steps: [{ id: 'stretch-step', title: '', estimateSeconds: 120, loopCount: 1, groupId: null }],
 };
 const circuit = { id: 'circuit', name: 'Circuit', entries: [{ id: 'e1', task: tabata }] };
 const morning = {

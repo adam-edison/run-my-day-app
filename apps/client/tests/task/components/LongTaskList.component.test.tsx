@@ -11,12 +11,14 @@ describe('long task list', () => {
         id: `task-${index}`,
         createdAt: '2026-12-10T10:00:00.000Z',
         lastCompletedAt: null,
+        completionCount: 0,
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
         due: null,
         repeat: null,
         title: `Task ${index + 1}`,
+        groups: [],
         steps: [
           {
             id: `step-${index}`,
@@ -24,8 +26,11 @@ describe('long task list', () => {
             estimateSeconds: 300,
             loopCount: 1,
             waitForDone: false,
+            groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       }))

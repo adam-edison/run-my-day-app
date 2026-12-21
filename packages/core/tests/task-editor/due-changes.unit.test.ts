@@ -11,7 +11,11 @@ describe('due date and time in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -20,6 +24,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps,
       due: { date: ' 2026-12-18 ', time: '17:00', isOptional: false },
       repeat: null,
@@ -37,7 +42,11 @@ describe('due date and time in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -46,6 +55,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps,
       due: { date: '2026-12-18', time: '', isOptional: false },
       repeat: null,
@@ -63,7 +73,11 @@ describe('due date and time in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -72,6 +86,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps,
       due: { date: '', time: '', isOptional: false },
       repeat: null,
@@ -89,7 +104,11 @@ describe('due date and time in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -98,6 +117,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps,
       due: { date: '', time: '17:00', isOptional: false },
       repeat: null,
@@ -121,7 +141,11 @@ describe('due date and time in the task editor', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -130,6 +154,7 @@ describe('due date and time in the task editor', () => {
       status: 'ready',
       priority: 'none',
       notes: '',
+      groups: [],
       steps,
       due: { date: '18/12/2026', time: '5pm', isOptional: false },
       repeat: null,

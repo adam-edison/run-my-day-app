@@ -7,7 +7,9 @@ describe('an archived Done task through the API', () => {
     const client = openTaskApi('8a2d6f7b-4c9e-4dbf-9a51-6c7d8e9fa0b1').set('X-CSRF-Token', 'orpc');
     const create = await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Pay rent', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Pay rent', estimateSeconds: 300, groupId: null },
+    ];
     const completed = await client.post('/rpc/tasks/complete').send({ json: { id } });
 
     const archived = await client.post('/rpc/tasks/update').send({

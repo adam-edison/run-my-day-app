@@ -1,7 +1,7 @@
 import { deleteLastDigit } from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 
-import type { DigitEntry, DigitEntryRules } from '../step.domain';
+import type { DigitEntry, DigitEntryRules } from '../step-dialog.domain';
 
 export function useDigitEntry(
   { appendDigit, toDisplay, toValue, schema }: DigitEntryRules,

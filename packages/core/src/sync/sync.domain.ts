@@ -9,7 +9,7 @@ import type {
   RestoreProgressRequest,
   TaskIdRequest,
   UpdateTaskRequest,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 
 export type OutboxChange =
   | { type: 'createTask'; request: CreateTaskRequest }

@@ -10,14 +10,21 @@ export function findTaskLengthRefusals(
   edit: TaskEdit,
   routines: Routine[]
 ): DeviceTaskSave[] {
-  if (toTaskEstimateSeconds(edit.steps) <= toTaskEstimateSeconds(before.steps)) {
+  if (
+    toTaskEstimateSeconds(edit.steps, edit.groups) <=
+    toTaskEstimateSeconds(before.steps, before.groups)
+  ) {
     return [];
   }
 
-  if (isTaskTooLong(edit.steps)) {
+  if (isTaskTooLong(edit.steps, edit.groups)) {
     return [{ type: 'rejected', rejection: 'taskTooLong' }];
   }
 
-  const routineNames = findRoutinesTooLongWithTask(routines, { id: before.id, steps: edit.steps });
+  const routineNames = findRoutinesTooLongWithTask(routines, {
+    id: before.id,
+    groups: edit.groups,
+    steps: edit.steps,
+  });
   return routineNames.length === 0 ? [] : [{ type: 'routinesTooLong', routineNames }];
 }

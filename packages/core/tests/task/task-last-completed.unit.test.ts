@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { toLastCompletedAt } from '../../src/task/task-progress.helpers';
+import { toCompletionRecord } from '../../src/task/task-progress.helpers';
 
-describe('the last completed time of a task', () => {
-  it('takes the time of a new completion, and keeps the earlier time for a task already Done or not Done', () => {
+describe('the completion record of a task', () => {
+  it('takes the time and counts 1 more on a new completion, and stays the same for a task already Done or not Done', () => {
     const earlier = '2026-12-09T15:00:00.000Z';
     const now = '2026-12-16T15:00:00.000Z';
+    const saved = { lastCompletedAt: earlier, completionCount: 4 };
+    const never = { lastCompletedAt: null, completionCount: 0 };
 
     expect([
-      toLastCompletedAt({ status: 'ready', lastCompletedAt: earlier }, 'done', now),
-      toLastCompletedAt({ status: 'done', lastCompletedAt: earlier }, 'done', now),
-      toLastCompletedAt({ status: 'ready', lastCompletedAt: earlier }, 'started', now),
-      toLastCompletedAt({ status: 'started', lastCompletedAt: null }, 'ready', now),
-    ]).toEqual([now, earlier, earlier, null]);
+      toCompletionRecord({ status: 'ready', ...saved }, 'done', now),
+      toCompletionRecord({ status: 'done', ...saved }, 'done', now),
+      toCompletionRecord({ status: 'ready', ...saved }, 'started', now),
+      toCompletionRecord({ status: 'started', ...never }, 'ready', now),
+    ]).toEqual([{ lastCompletedAt: now, completionCount: 5 }, saved, saved, never]);
   });
 });

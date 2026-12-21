@@ -10,21 +10,23 @@ describe('routine summary', () => {
     const entries = [
       {
         task: {
+          groups: [],
           steps: [
-            { estimateSeconds: 3600, loopCount: 1 },
-            { estimateSeconds: 1800, loopCount: 1 },
+            { estimateSeconds: 3600, loopCount: 1, groupId: null },
+            { estimateSeconds: 1800, loopCount: 1, groupId: null },
           ],
         },
       },
       {
         task: {
+          groups: [],
           steps: [
-            { estimateSeconds: 900, loopCount: 1 },
-            { estimateSeconds: 300, loopCount: 1 },
+            { estimateSeconds: 900, loopCount: 1, groupId: null },
+            { estimateSeconds: 300, loopCount: 1, groupId: null },
           ],
         },
       },
-      { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
     ];
 
     expect(toRoutineSummaryText(entries)).toBe('3 tasks · 5 steps · 1 h 55 min');
@@ -35,12 +37,12 @@ describe('routine summary', () => {
       id: 'cleaning',
       name: 'Cleaning routine',
       entries: [
-        { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
-        { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+        { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
+        { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
       ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
       { routine: cleaning },
     ];
 
@@ -48,7 +50,9 @@ describe('routine summary', () => {
   });
 
   it('uses the singular for one task with one step', () => {
-    const entries = [{ task: { steps: [{ estimateSeconds: 300, loopCount: 1 }] } }];
+    const entries = [
+      { task: { groups: [], steps: [{ estimateSeconds: 300, loopCount: 1, groupId: null }] } },
+    ];
 
     expect(toRoutineSummaryText(entries)).toBe('1 task · 1 step · 5 min');
   });
@@ -66,16 +70,17 @@ describe('included routine summary', () => {
       entries: [
         {
           task: {
+            groups: [],
             steps: [
-              { estimateSeconds: 300, loopCount: 1 },
-              { estimateSeconds: 300, loopCount: 1 },
+              { estimateSeconds: 300, loopCount: 1, groupId: null },
+              { estimateSeconds: 300, loopCount: 1, groupId: null },
             ],
           },
         },
       ],
     };
     const entries = [
-      { task: { steps: [{ estimateSeconds: 600, loopCount: 1 }] } },
+      { task: { groups: [], steps: [{ estimateSeconds: 600, loopCount: 1, groupId: null }] } },
       { routine: kitchen },
     ];
 

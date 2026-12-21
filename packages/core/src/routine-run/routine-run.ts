@@ -5,9 +5,17 @@ export type {
   RunStep,
   SaveNote,
 } from './routine-run.domain';
+export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
+export { toLoopText, toRunOutline } from './run-outline.helpers';
 export { createRoutineRunMachine } from './routine-run.machine';
 export { toRoutineRunState } from './routine-run-state.helpers';
-export { toCountdownText, toOvertimeLabel, toOvertimeText, toRunEndText } from './run-time.helpers';
+export {
+  toCountdownText,
+  toOvertimeLabel,
+  toOvertimeText,
+  toRunEndText,
+  toStepTimeText,
+} from './run-time.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';
 export type {
   RunEndRecord,

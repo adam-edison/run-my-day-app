@@ -25,7 +25,8 @@ describe('task priority API', () => {
         id,
         title: 'Call the bank',
         priority: 'urgent',
-        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },
@@ -47,7 +48,8 @@ describe('task priority API', () => {
         id,
         title: 'Call the bank',
         priority: 'critical',
-        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },
@@ -64,7 +66,9 @@ describe('task priority API', () => {
       .post('/rpc/tasks/create')
       .send({ json: { title: 'Call the bank' } });
     const { id, steps } = create.body.json;
-    const stepRequests = [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }];
+    const stepRequests = [
+      { id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null },
+    ];
     await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -100,7 +104,8 @@ describe('task priority API', () => {
         id,
         title: 'Call the bank',
         priority: 'urgent',
-        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Call the bank', estimateSeconds: 300, groupId: null }],
         due: null,
         repeat: null,
       },

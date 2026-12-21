@@ -23,8 +23,10 @@ describe('an optional due date that passes without a completion', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: '18:00', isOptional: true },
       repeat: null,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -32,8 +34,11 @@ describe('an optional due date that passes without a completion', () => {
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 120,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -55,6 +60,7 @@ describe('an optional due date that passes without a completion', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-14', time: null, isOptional: true },
       repeat: {
         type: 'completionDate' as const,
@@ -62,6 +68,7 @@ describe('an optional due date that passes without a completion', () => {
         unit: 'days' as const,
         ends: { type: 'never' as const },
       },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -69,8 +76,11 @@ describe('an optional due date that passes without a completion', () => {
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 120,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -89,8 +99,10 @@ describe('an optional due date that passes without a completion', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-16', time: null, isOptional: true },
       repeat: { type: 'specificDates' as const, dates: ['2026-12-16', '2026-12-18'] },
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -98,8 +110,11 @@ describe('an optional due date that passes without a completion', () => {
           estimateSeconds: 3600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -122,8 +137,10 @@ describe('an optional due date that passes without a completion', () => {
       priority: 'none' as const,
       notes: '',
       lastCompletedAt: null,
+      completionCount: 0,
       due: { date: '2026-12-01', time: null, isOptional: false },
       repeat: null,
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -131,8 +148,11 @@ describe('an optional due date that passes without a completion', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

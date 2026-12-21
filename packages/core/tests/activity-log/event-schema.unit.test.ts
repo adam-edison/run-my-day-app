@@ -26,7 +26,12 @@ describe('activity log event shapes', () => {
         steps: {
           old: null,
           new: [
-            { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', title: 'Pay rent', estimateSeconds: 300 },
+            {
+              id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+              title: 'Pay rent',
+              estimateSeconds: 300,
+              groupId: null,
+            },
           ],
         },
       },

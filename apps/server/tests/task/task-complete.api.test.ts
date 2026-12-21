@@ -17,9 +17,10 @@ describe('completing a task by hand through the API', () => {
         title: 'Clean kitchen',
         due: null,
         repeat: null,
+        groups: [],
         steps: [
-          { id: dishesId, title: 'Dishes', estimateSeconds: 600 },
-          { id: countersId, title: 'Counters', estimateSeconds: 300 },
+          { id: dishesId, title: 'Dishes', estimateSeconds: 600, groupId: null },
+          { id: countersId, title: 'Counters', estimateSeconds: 300, groupId: null },
         ],
         editEventId: null,
       },

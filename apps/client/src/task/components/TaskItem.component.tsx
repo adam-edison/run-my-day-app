@@ -11,7 +11,7 @@ export function TaskItem({ task, indent }: TaskItemProps) {
   return (
     <CardSection position="middle" style={{ paddingTop: spacing.sm, marginLeft: indent }}>
       <View role="listitem">
-        <TaskRow task={task} caption={toTaskEstimateText(task.steps)} />
+        <TaskRow task={task} caption={toTaskEstimateText(task.steps, task.groups)} />
       </View>
     </CardSection>
   );

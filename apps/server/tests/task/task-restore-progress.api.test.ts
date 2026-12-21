@@ -25,6 +25,7 @@ describe('restoring task progress through the API', () => {
         due: null,
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
 
@@ -57,6 +58,7 @@ describe('restoring task progress through the API', () => {
         due: null,
         repeat: null,
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -101,9 +103,10 @@ describe('restoring task progress through the API', () => {
       json: {
         id,
         title: 'Water plants',
+        groups: [],
         steps: [
-          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 },
-          { title: 'Water', estimateSeconds: 300 },
+          { id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null },
+          { title: 'Water', estimateSeconds: 300, groupId: null },
         ],
         due: { date: '2026-06-01', time: '08:00', isOptional: false },
         repeat: {
@@ -142,6 +145,7 @@ describe('restoring task progress through the API', () => {
           ends: { type: 'never' },
         },
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
     const afterUndo = await client.post('/rpc/activityLog/list').send({ json: {} });
@@ -171,7 +175,8 @@ describe('restoring task progress through the API', () => {
       json: {
         id,
         title: 'Water plants',
-        steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120 }],
+        groups: [],
+        steps: [{ id: steps[0].id, title: 'Fill the can', estimateSeconds: 120, groupId: null }],
         due: { date: '2026-06-01', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
@@ -195,6 +200,7 @@ describe('restoring task progress through the API', () => {
           ends: { type: 'never' },
         },
         lastCompletedAt: null,
+        completionCount: 0,
       },
     });
     const task = await client.post('/rpc/tasks/get').send({ json: { id } });

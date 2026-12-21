@@ -15,9 +15,10 @@ describe('step save refusals through the API', () => {
         title: 'Clean kitchen',
         due: null,
         repeat: null,
+        groups: [],
         steps: [
-          { id: stepId, title: 'Dishes', estimateSeconds: 600 },
-          { id: stepId, title: 'Counters', estimateSeconds: 300 },
+          { id: stepId, title: 'Dishes', estimateSeconds: 600, groupId: null },
+          { id: stepId, title: 'Counters', estimateSeconds: 300, groupId: null },
         ],
       },
     });
@@ -39,8 +40,14 @@ describe('step save refusals through the API', () => {
         title: 'Write the report',
         due: null,
         repeat: null,
+        groups: [],
         steps: [
-          { id: task.steps[0].id, title: 'Write the report', estimateSeconds: 2_147_483_648 },
+          {
+            id: task.steps[0].id,
+            title: 'Write the report',
+            estimateSeconds: 2_147_483_648,
+            groupId: null,
+          },
         ],
       },
     });

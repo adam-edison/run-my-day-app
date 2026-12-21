@@ -8,9 +8,11 @@ import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
 import { DayAndTimeService } from './day-and-time/day-and-time.service';
 import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
+import { StepGroupRepository } from './task/step-group.repository';
 import { TaskRepository } from './task/task.repository';
 import { DerivedIdClient } from './activity-log/derived-id.client';
 import { ItemEditLogService } from './activity-log/item-edit-log.service';
+import { GroupEditLogService } from './activity-log/group-edit-log.service';
 import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskEditLogService } from './activity-log/task-edit-log.service';
 import { TaskEditRefusalService } from './task/task-edit-refusal.service';
@@ -34,9 +36,11 @@ export function addRequestServices(container: AppContainer): void {
     taskProgressService: asClass(TaskProgressService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
+    groupEditLogService: asClass(GroupEditLogService).scoped(),
     taskEditLogService: asClass(TaskEditLogService).scoped(),
     itemEditLogService: asClass(ItemEditLogService).scoped(),
     derivedIdClient: asClass(DerivedIdClient).singleton(),
+    stepGroupRepository: asClass(StepGroupRepository).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
     taskImageService: asClass(TaskImageService).scoped(),
     taskImageRepository: asClass(TaskImageRepository).scoped(),

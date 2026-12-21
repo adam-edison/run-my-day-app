@@ -39,15 +39,32 @@ describe('client RPC adapters for task editor 400 issues', () => {
     const steps = [
       { id: stepId, title: 'Pay rent', estimateSeconds: 300, loopCount: 1, waitForDone: false },
     ];
-    const save = { id, title: 'Pay rent', steps, due: null, repeat: null, editEventId: null };
+    const save = {
+      id,
+      title: 'Pay rent',
+      groups: [],
+      steps,
+      due: null,
+      repeat: null,
+      editEventId: null,
+    };
     const progress = {
       id,
       status: 'done' as const,
       due: null,
       repeat: null,
       lastCompletedAt: null,
+      completionCount: 0,
     };
-    const restoredSteps = [{ id: stepId, status: 'done' as const, timeSpentSeconds: 300 }];
+    const restoredSteps = [
+      {
+        id: stepId,
+        status: 'done' as const,
+        timeSpentSeconds: 300,
+        finishedRounds: 1,
+        finishedLoops: 0,
+      },
+    ];
 
     const results = [
       await taskApi.saveTask(save, signal),

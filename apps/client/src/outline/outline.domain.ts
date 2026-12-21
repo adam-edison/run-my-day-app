@@ -57,7 +57,8 @@ export function toOutlineAction(
   line: OutlineLine,
   location: OutlineLocation | null
 ): OutlineAction {
-  if (line.isHere) {
+  const isInTask = location?.place.kind === 'task' && location.place.id === line.taskId;
+  if (line.isHere || (line.kind === 'group' && isInTask)) {
     return { type: 'none' };
   }
   const trailParams = toTrailParams(line.trail);
@@ -67,18 +68,16 @@ export function toOutlineAction(
       href: { pathname: '/routines/[id]', params: { id: line.id, ...trailParams } },
     };
   }
-  if (line.kind === 'task') {
-    return {
-      type: 'push',
-      href: { pathname: '/tasks/[id]', params: { id: line.taskId, ...trailParams } },
-    };
-  }
-  if (location?.place.kind === 'task' && location.place.id === line.taskId) {
+  if (line.kind === 'step' && isInTask) {
     return { type: 'setStep', step: line.id };
   }
+  const stepParams = line.kind === 'step' ? { step: line.id } : {};
   return {
     type: 'push',
-    href: { pathname: '/tasks/[id]', params: { id: line.taskId, ...trailParams, step: line.id } },
+    href: {
+      pathname: '/tasks/[id]',
+      params: { id: line.taskId, ...trailParams, ...stepParams },
+    },
   };
 }
 

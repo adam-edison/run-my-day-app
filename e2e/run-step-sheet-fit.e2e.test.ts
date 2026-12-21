@@ -19,7 +19,7 @@ const laidOut = {
 };
 
 const sheetLaidOut = {
-  isSheetAtScreenBottom: true,
+  isSheetFullScreen: true,
   isHeaderInsideSheet: true,
   areRowTextsInsideSheetWidth: true,
 };
@@ -67,6 +67,7 @@ test.describe('run step bar and sheet fit', () => {
     const stepBar = page.getByRole('button', { name: /Up next|Last step/ });
     const sheet = page.getByRole('dialog', { name: `${longName} steps` });
     const rows = sheet.getByRole('listitem');
+    const current = page.getByRole('region', { name: 'Current step' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await startRoutine(page, longName);
     await done.click();
@@ -83,21 +84,23 @@ test.describe('run step bar and sheet fit', () => {
 
     await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
     await stepBar.click();
-    await expect(rows).toHaveCount(40);
+    await expect(rows).toHaveCount(42);
     await expect.poll(() => readRunStepSheetLayout(page, longName)).toEqual(sheetLaidOut);
-    await rows.nth(39).scrollIntoViewIfNeeded();
-    await expect(rows.nth(39)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(39), sheet)).toBe(true);
+    await expect(sheet.getByRole('heading', { name: longStep })).toBeInViewport({ ratio: 1 });
+    await expect(rows.nth(3)).toBeInViewport({ ratio: 1 });
+    await rows.nth(41).scrollIntoViewIfNeeded();
+    await expect(rows.nth(41)).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isEachInside(rows.nth(41), sheet)).toBe(true);
     await sheet.getByRole('button', { name: 'Close steps' }).click();
 
     for (let step = 3; step <= 30; step += 1) {
       await done.click();
-      await expect(page.getByText(`Step ${step} of 40`)).toBeVisible();
+      await expect(current.getByText(`Step ${step} of 40`)).toBeVisible();
     }
     await stepBar.click();
 
-    await expect(rows.nth(29)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(29)).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => isEachInside(rows.nth(29), sheet)).toBe(true);
+    await expect(rows.nth(31)).toHaveAttribute('aria-current', 'step');
+    await expect(rows.nth(31)).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => isEachInside(rows.nth(31), sheet)).toBe(true);
   });
 });

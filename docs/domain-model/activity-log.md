@@ -3,6 +3,7 @@
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
 - Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
@@ -38,6 +39,15 @@ Stretch, estimate 60 s
        Stretch's real time: 60 s
 ```
 
+Each finished loop is an event of its own with its own time, however it finished: in a run, by a check in the task editor, or by completing the task by hand. The History shows one row for each finished loop.
+
+```text
+Step "10 push-ups", estimate 2 min, x 3 loops
+15:00  you check off one loop with 3 min  -> event: "10 push-ups", loop 1 of 3, 3 min
+15:10  you complete the task by hand      -> event: "10 push-ups", loop 2 of 3, 2 min
+                                          -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
+```
+
 A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, or the wait for done setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
@@ -47,6 +57,23 @@ A step is an item of its own. Adding, deleting, renaming, or changing the estima
 11:03  you leave the task
     -> step "Mop floor": one added event at 11:01
     -> step "Wash dishes": one edit event at 11:02, title "Dishes" -> "Wash dishes"
+```
+
+A step group is an item of its own, the same as a step. Adding, deleting, renaming, or changing the loop count of a group is an event on that group, not on its task. When steps move into or out of a group, the task records its new step order, with the group each step is in. A group's events in one editing session merge the same way as a step's. Ungrouping deletes the group and records the task's new step order. Deleting a group with its steps deletes the group and each of its steps. Moving a whole group records the task's new step order.
+
+```text
+09:00  in "Tabata", you group "Work" and "Rest"
+09:01  you rename the group "Round"
+09:02  you set "Round" to 8 loops
+09:03  you move "Set break" into "Round"
+09:04  you leave the task
+    -> group "Round": one added event at 09:02, named "Round", with 8 loops
+    -> task "Tabata": one edit event at 09:03, step order
+       Work, Rest, Set break -> Round (Work, Rest, Set break)
+
+10:00  you ungroup "Round"
+    -> group "Round": one deleted event
+    -> task "Tabata": step order Round (Work, Rest, Set break) -> Work, Rest, Set break
 ```
 
 A comment is an item of its own too. Its events in one editing session merge the same way: a comment added and then edited in one session is one added event with its last text, and a comment added and then deleted in the same session leaves no event.

@@ -70,6 +70,7 @@ export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineToo
   alreadyDone: 'This step is already done, so it was not marked done again.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
+  groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
   timeSpentTooLong: 'The server rejected this time spent. Enter a shorter time.',
   taskTooLong: `A task can be at most 24 hours. ${SHORTEN_TASK_MESSAGE}`,
 };

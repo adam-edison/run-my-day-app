@@ -119,6 +119,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         calendarSettings={editor.calendarSettings}
         onChangeDue={editor.changeDue}
         steps={state.steps}
+        groups={state.groups}
         stepsError={state.stepsError}
         stepMode={state.stepMode}
         canMarkStepDone={access.canMarkStepDone}

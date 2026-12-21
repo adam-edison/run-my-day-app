@@ -12,7 +12,12 @@ import { toDayText } from '../task/due-text.helpers';
 import { historyEventTypeTexts, toEntryDetails } from './history-entry-details.helpers';
 import { isShown } from './history-filter.helpers';
 import { toEventTitles } from './history-titles.helpers';
-import { toRunEndedText, toDoneStepCounts, toStepRunText } from './history-run-text.helpers';
+import {
+  toLoopEndedText,
+  toRunEndedText,
+  toDoneStepCounts,
+  toStepRunText,
+} from './history-run-text.helpers';
 import type {
   HistoryDay,
   HistoryDaysInput,
@@ -89,6 +94,10 @@ function toChangeText(event: ActivityEvent, doneStepCounts: Map<string, number>)
 
   if (event.eventType === 'run') {
     return toStepRunText(event);
+  }
+
+  if (event.eventType === 'loopEnded') {
+    return toLoopEndedText(event);
   }
 
   return historyEventTypeTexts[event.eventType];

@@ -13,9 +13,15 @@ describe('a Done task moves back to another status through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
+        groups: [],
         steps: [
-          { id: create.body.json.steps[0].id, title: 'Dishes', estimateSeconds: 600 },
-          { title: 'Counters', estimateSeconds: 300 },
+          {
+            id: create.body.json.steps[0].id,
+            title: 'Dishes',
+            estimateSeconds: 600,
+            groupId: null,
+          },
+          { title: 'Counters', estimateSeconds: 300, groupId: null },
         ],
         due: null,
         repeat: null,
@@ -30,14 +36,15 @@ describe('a Done task moves back to another status through the API', () => {
       .post('/rpc/tasks/markStepDone')
       .send({ json: { id, stepId: counters.id, timeSpentSeconds: 300 } });
     const sameSteps = [
-      { id: dishes.id, title: 'Dishes', estimateSeconds: 600 },
-      { id: counters.id, title: 'Counters', estimateSeconds: 300 },
+      { id: dishes.id, title: 'Dishes', estimateSeconds: 600, groupId: null },
+      { id: counters.id, title: 'Counters', estimateSeconds: 300, groupId: null },
     ];
     const floorWhileDone = await client.post('/rpc/tasks/update').send({
       json: {
         id,
         title: 'Clean kitchen',
-        steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600 }],
+        groups: [],
+        steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,
@@ -59,7 +66,8 @@ describe('a Done task moves back to another status through the API', () => {
       json: {
         id,
         title: 'Clean kitchen',
-        steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600 }],
+        groups: [],
+        steps: [...sameSteps, { title: 'Floor', estimateSeconds: 600, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,

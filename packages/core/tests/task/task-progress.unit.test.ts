@@ -16,12 +16,18 @@ describe('how a task ends', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const checkedOff = markStepDone(steps, '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', 2100);
+    const checkedOff = markStepDone(steps, [], {
+      stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+      timeSpentSeconds: 2100,
+    });
 
     expect(checkedOff).toEqual([
       {
@@ -30,8 +36,11 @@ describe('how a task ends', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
         timeSpentSeconds: 2100,
+        finishedRounds: 1,
+        finishedLoops: 0,
       },
     ]);
     expect(toStatusAfterSteps(checkedOff, 'ready')).toBe('done');
@@ -45,20 +54,31 @@ describe('how a task ends', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(markStepDone(steps, '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', null)).toEqual([
+    expect(
+      markStepDone(steps, [], {
+        stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+        timeSpentSeconds: null,
+      })
+    ).toEqual([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Buy stamps',
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done',
         timeSpentSeconds: null,
+        finishedRounds: 1,
+        finishedLoops: 0,
       },
     ]);
   });
@@ -102,8 +122,11 @@ describe('step progress on save', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'done' as const,
         timeSpentSeconds: 2100,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const stepRequests = [
@@ -113,8 +136,15 @@ describe('step progress on save', () => {
         estimateSeconds: 1200,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
-      { title: 'Post the letter', estimateSeconds: 300, loopCount: 1, waitForDone: false },
+      {
+        title: 'Post the letter',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+      },
     ];
 
     expect(keepStepProgress({ status: 'ready', steps: savedSteps }, stepRequests, 'ready')).toEqual(
@@ -125,16 +155,22 @@ describe('step progress on save', () => {
           estimateSeconds: 1200,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done',
           timeSpentSeconds: 2100,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           title: 'Post the letter',
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ]
     );

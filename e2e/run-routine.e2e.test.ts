@@ -68,8 +68,8 @@ test.describe('run a routine by hand', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     const stepList = page.getByRole('list', { name: 'Steps in this run' });
-    await expect(stepList.getByRole('listitem')).toHaveCount(3);
-    await expect(stepList.getByRole('listitem').nth(2)).toHaveAttribute('aria-current', 'step');
+    await expect(stepList.getByRole('listitem')).toHaveCount(6);
+    await expect(stepList.getByRole('listitem').nth(5)).toHaveAttribute('aria-current', 'step');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
     await page.setViewportSize({ width: 393, height: 659 });
 

@@ -17,10 +17,12 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -30,8 +32,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -41,7 +46,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const pasted = {
       key: pastedId,
@@ -49,19 +58,24 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
 
     actor.send({ type: 'selectStarted' });
     actor.send({
-      type: 'pasted',
+      type: 'draftReplaced',
       draft: {
         title: 'Clean kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [dishes, pasted],
         due,
         repeat: null,
@@ -87,10 +101,12 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Clean kitchen',
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: null,
       repeat: null,
       steps: [
@@ -100,8 +116,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: floorId,
@@ -109,8 +128,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -120,7 +142,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const floor = {
       key: floorId,
@@ -128,7 +154,11 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       estimateSeconds: 300,
       loopCount: 1,
       waitForDone: false,
+      groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
@@ -141,6 +171,7 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
         status: 'ready' as const,
         priority: 'none' as const,
         notes: '',
+        groups: [],
         steps: [floor],
         due,
         repeat: null,

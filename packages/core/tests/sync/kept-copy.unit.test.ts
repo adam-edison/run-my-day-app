@@ -11,10 +11,12 @@ describe('server copy with refused items kept', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [],
       due: null,
       repeat: null,
       lastCompletedAt: null,
+      completionCount: 0,
     };
     const payRent = { ...vitamins, id: '4a2b3c4d-0000-4000-8000-000000000002', title: 'Pay rent' };
     const server = {

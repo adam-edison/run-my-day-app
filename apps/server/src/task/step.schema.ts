@@ -7,6 +7,7 @@ import {
   createSharedColumns,
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
+import { stepGroup } from './step-group.schema';
 import { task } from './task.schema';
 
 export const step = pgTable(
@@ -16,6 +17,7 @@ export const step = pgTable(
     taskId: uuid('task_id')
       .notNull()
       .references(() => task.id, { onDelete: 'cascade' }),
+    groupId: uuid('group_id').references(() => stepGroup.id),
     position: integer('position').notNull(),
     title: text('title').notNull(),
     estimateSeconds: integer('estimate_seconds').notNull(),
@@ -23,6 +25,8 @@ export const step = pgTable(
     waitForDone: boolean('wait_for_done').notNull(),
     status: text('status').$type<StepStatus>().notNull(),
     timeSpentSeconds: integer('time_spent_seconds'),
+    finishedRounds: integer('finished_rounds').notNull().default(0),
+    finishedLoops: integer('finished_loops').notNull().default(0),
   },
   table => [
     check('step_title_is_nonblank', sql`${table.title} <> ''`),
@@ -30,8 +34,11 @@ export const step = pgTable(
     check('step_loop_count_is_in_range', sql`${table.loopCount} BETWEEN 1 AND 999`),
     createKnownValueCheck('step_status_is_known', table.status, stepStatusSchema.options),
     check('step_time_spent_is_positive', sql`${table.timeSpentSeconds} > 0`),
+    check('step_finished_rounds_is_in_range', sql`${table.finishedRounds} >= 0`),
+    check('step_finished_loops_is_in_range', sql`${table.finishedLoops} >= 0`),
     unique('step_task_id_position_unique').on(table.taskId, table.position),
     index('step_user_id_index').on(table.userId),
+    index('step_group_id_index').on(table.groupId),
     createSignedInUserPolicy(table.userId),
   ]
 ).enableRLS();

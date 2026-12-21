@@ -12,8 +12,11 @@ describe('History days', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const events = [
@@ -45,6 +48,7 @@ describe('History days', () => {
           status: { old: 'ready' as const, new: null },
           priority: { old: 'none' as const, new: null },
           notes: { old: '' as const, new: null },
+          groups: [],
           due: { old: null, new: null },
           repeat: { old: null, new: null },
         },

@@ -23,6 +23,7 @@ describe('History search and filters', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const historyApi = new HistoryApiFake([
@@ -91,6 +92,7 @@ describe('History search and filters', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        groupId: null,
       },
     ];
     const historyApi = new HistoryApiFake([

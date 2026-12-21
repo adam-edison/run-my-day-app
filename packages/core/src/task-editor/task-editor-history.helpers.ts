@@ -158,7 +158,7 @@ function toKeptSelection(
   current: TaskDraft
 ): string[] {
   const draft = entry?.kind === 'draft' ? entry.draft : current;
-  const keys = draft.steps.map(step => step.key);
+  const keys = [...draft.steps, ...draft.groups].map(item => item.key);
   return selectedKeys.filter(key => keys.includes(key));
 }
 

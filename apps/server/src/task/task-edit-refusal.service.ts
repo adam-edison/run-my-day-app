@@ -37,14 +37,21 @@ export class TaskEditRefusalService implements TaskEditRefusalServiceInterface {
       throw new EndCountBelowCompletionsError();
     }
 
-    if (toTaskEstimateSeconds(edit.steps) <= toTaskEstimateSeconds(before.steps)) {
+    if (
+      toTaskEstimateSeconds(edit.steps, edit.groups) <=
+      toTaskEstimateSeconds(before.steps, before.groups)
+    ) {
       return;
     }
 
-    if (isTaskTooLong(edit.steps)) {
+    if (isTaskTooLong(edit.steps, edit.groups)) {
       throw new TaskTooLongError();
     }
 
-    await this.routineService.refuseTooLongRoutinesWithTask({ id: before.id, steps: edit.steps });
+    await this.routineService.refuseTooLongRoutinesWithTask({
+      id: before.id,
+      groups: edit.groups,
+      steps: edit.steps,
+    });
   }
 }

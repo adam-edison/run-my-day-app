@@ -13,10 +13,12 @@ describe('a canceled recurring task', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
@@ -31,8 +33,11 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -52,10 +57,12 @@ describe('a canceled recurring task', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Stretch',
       status: 'canceled',
       priority: 'none',
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates',
@@ -70,8 +77,11 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     });
@@ -82,10 +92,12 @@ describe('a canceled recurring task', () => {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Stretch',
       status: 'canceled' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-14', time: null, isOptional: false },
       repeat: {
         type: 'dueDates' as const,
@@ -100,8 +112,11 @@ describe('a canceled recurring task', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -115,7 +130,7 @@ describe('a canceled recurring task', () => {
       },
     ];
 
-    const steps = completeAllSteps(task.steps);
+    const steps = completeAllSteps(task.steps, task.groups);
     const status = toStatusAfterSteps(steps, 'ready');
     const completed = { ...task, status, steps };
 

@@ -12,10 +12,12 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       id: '1d2c3b4a-5f6e-4a7b-8c9d-0e1f2a3b4c5d',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Pay rent',
       status: 'done' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -23,8 +25,11 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 300,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,
@@ -34,6 +39,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       title: 'Pay March rent',
       priority: 'none' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -41,6 +47,7 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           estimateSeconds: 300,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
         },
       ],
       due: null,
@@ -56,10 +63,12 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
       id: '2e3d4c5b-6a7f-4b8c-9d0e-1f2a3b4c5d6e',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       title: 'Call the bank',
       status: 'canceled' as const,
       priority: 'high' as const,
       notes: '',
+      groups: [],
       steps: [
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -67,8 +76,11 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,
@@ -85,10 +97,12 @@ describe('a Done or Canceled task cannot be edited, except its status', () => {
           estimateSeconds: 600,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
         },
       ],
       due: null,
       repeat: null,
+      groups: [],
     };
     const dueFriday = { ...unchanged, due: { date: '2026-12-18', time: null, isOptional: false } };
 

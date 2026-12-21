@@ -76,6 +76,7 @@ describe('undo and redo of a new task added in the routine editor', () => {
       ...stretch,
       status: 'done' as const,
       lastCompletedAt: '2026-12-16T15:10:00.000Z',
+      completionCount: 0,
       steps: stretch.steps.map(step => ({
         ...step,
         status: 'done' as const,
@@ -116,10 +117,19 @@ describe('undo and redo of a new task added in the routine editor', () => {
     expect(restoreProgress.mock.calls[0]![0]).toEqual({
       id: stretch.id,
       status: 'done',
-      steps: [{ id: stretch.steps[0]!.id, status: 'done', timeSpentSeconds: 280 }],
+      steps: [
+        {
+          id: stretch.steps[0]!.id,
+          status: 'done',
+          timeSpentSeconds: 280,
+          finishedRounds: 0,
+          finishedLoops: 0,
+        },
+      ],
       due: null,
       repeat: null,
       lastCompletedAt: '2026-12-16T15:10:00.000Z',
+      completionCount: 0,
     });
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).tasks[0]?.status).toBe('done')

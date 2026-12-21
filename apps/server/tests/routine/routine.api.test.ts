@@ -142,7 +142,8 @@ describe('routine API', () => {
       json: {
         id: sleep.body.json.id,
         title: 'Sleep',
-        steps: [{ title: 'Sleep', estimateSeconds: 86_400 }],
+        groups: [],
+        steps: [{ title: 'Sleep', estimateSeconds: 86_400, groupId: null }],
         due: null,
         repeat: null,
         editEventId: null,

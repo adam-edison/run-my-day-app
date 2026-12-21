@@ -6,26 +6,36 @@ import type {
   TaskUpdateMoment,
   TaskUpdateResult,
 } from './task-edit.domain';
+import { toPlacedGroups } from './step-group-rules.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import {
   isDoneStepChanged,
   keepStepProgress,
   keepStepSettings,
-  toLastCompletedAt,
+  toCompletionRecord,
   toStatusAfterSteps,
 } from './task-progress.helpers';
-import type { Task, UpdateTaskRequest } from './task.domain';
+import type { Task } from './task.domain';
+import type { UpdateTaskRequest } from './task-request.domain';
 
 export function toTaskUpdate(
   before: Task,
   request: UpdateTaskRequest,
   { previousRepeat, now }: TaskUpdateMoment
 ): TaskUpdateResult {
-  const { id, title, status, priority, notes, steps, due, repeat } = request;
+  const { id, title, status, priority, notes, groups, steps, due, repeat } = request;
   const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
   const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
   const stepEdits = keepStepSettings(before.steps, steps);
-  const edit = { title, ...keptFields, steps: stepEdits, due, repeat: savedRepeat };
+  const placedGroups = toPlacedGroups(groups, stepEdits);
+  const edit = {
+    title,
+    ...keptFields,
+    groups: placedGroups,
+    steps: stepEdits,
+    due,
+    repeat: savedRepeat,
+  };
   const [refusal] = findEditRefusals(before, edit);
 
   if (refusal !== undefined) {
@@ -35,14 +45,14 @@ export function toTaskUpdate(
   const requestedStatus = status ?? before.status;
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const lastCompletedAt = toLastCompletedAt(before, savedStatus, now);
+  const completion = toCompletionRecord(before, savedStatus, now);
   const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
   const update = {
     ...edit,
     id,
     status: savedStatus,
     steps: savedSteps,
-    lastCompletedAt,
+    ...completion,
     ...removal,
   };
   return { type: 'update', update, edit };

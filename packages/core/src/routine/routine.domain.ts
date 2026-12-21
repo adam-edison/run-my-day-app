@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { EstimatedStep } from '../task/task-edit.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
-import { type Task, taskSchema } from '../task/task.domain';
+import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
@@ -74,10 +74,13 @@ export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
 export type Routine = z.infer<typeof routineSchema>;
 
-export type EstimatedEntry = { task: { steps: EstimatedStep[] } } | { routine: EstimatedRoutine };
+export type EstimatedEntry =
+  | { task: { steps: EstimatedStep[]; groups: Pick<StepGroup, 'id' | 'loopCount'>[] } }
+  | { routine: EstimatedRoutine };
 
 export interface EstimatedTask {
   id: string;
+  groups: { id: string; loopCount: number }[];
   steps: EstimatedStep[];
 }
 

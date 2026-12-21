@@ -15,10 +15,8 @@ export interface RowDragHandleProps {
 
 export interface MoveButtonsProps {
   name: string;
-  index: number;
-  count: number;
-  canMove: boolean;
-  onMove: (toIndex: number) => void;
+  onMoveUp: (() => void) | null;
+  onMoveDown: (() => void) | null;
 }
 
 export interface SelectAllToggleProps {

@@ -10,17 +10,43 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor.domain';
-import type { MarkStepDoneRequest } from '../task/task.domain';
+import type { Task } from '../task/task.domain';
+import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
+export interface RunGroup {
+  id: string;
+  name: string;
+  roundNumber: number;
+  roundCount: number;
+  estimateSeconds: number;
+}
+
+export interface RunRoutine {
+  key: string;
+  name: string;
+}
+
+export interface PlayedTask {
+  entryKey: string;
+  routines: RunRoutine[];
+  task: Task;
+}
+
 export interface RunStep {
+  entryKey: string;
+  routines: RunRoutine[];
   taskId: string;
   taskTitle: string;
+  completionCount: number;
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
   waitForDone: boolean;
+  loopNumber: number;
+  loopCount: number;
+  group: RunGroup | null;
 }
 
 export interface StepSave {

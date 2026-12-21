@@ -1,27 +1,25 @@
 import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
+import { freshProgress } from '../task/step-loops.helpers';
+import { toStepDone } from '../task/step-done.helpers';
 import type { StepUpdate } from '../task/task-edit.domain';
-import { isTerminalStatus } from '../task/task-lock.helpers';
+import { isLockedStatus } from '../task/task-lock.helpers';
 import {
   applyStepProgress,
   completeAllSteps,
-  isStepDone,
-  markStepDone,
   restartRecurringTask,
-  toLastCompletedAt,
+  toCompletionRecord,
   toStatusAfterSteps,
 } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
+import { defaultStepEstimateSeconds, type Step, type Task } from '../task/task.domain';
 import {
-  defaultStepEstimateSeconds,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
-  type Step,
-  type Task,
   type UpdateTaskRequest,
   updateTaskRequestSchema,
-} from '../task/task.domain';
+} from '../task/task-request.domain';
 import { findTaskLengthRefusals } from './task-length.helpers';
 import type {
   DeviceMoment,
@@ -38,11 +36,12 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
     waitForDone: defaultStepWaitForDone,
-    status: 'ready' as const,
-    timeSpentSeconds: null,
+    ...freshProgress,
+    groupId: null,
   };
-  const fields = { title, status, priority, notes: '', due, repeat, lastCompletedAt: null };
-  return { id: operationId, createdAt, ...fields, steps: [step] };
+  const fields = { title, status, priority, notes: '', due, repeat };
+  const completion = { lastCompletedAt: null, completionCount: 0 };
+  return { id: operationId, createdAt, ...fields, ...completion, groups: [], steps: [step] };
 }
 
 export function applyTaskSave(
@@ -80,42 +79,40 @@ export function applyTaskSave(
 
 export function applyStepDone(
   before: Task,
-  { stepId, timeSpentSeconds }: MarkStepDoneRequest,
+  request: MarkStepDoneRequest,
   moment: DeviceMoment
 ): DeviceTaskChange {
-  const hasStep = before.steps.some(step => step.id === stepId);
+  const result = toStepDone(before, request);
 
-  if (!hasStep) {
-    return { type: 'rejected', rejection: 'notFound' };
+  if (result.type === 'refused') {
+    return { type: 'rejected', rejection: result.refusal };
   }
 
-  if (isTerminalStatus(before.status)) {
-    return { type: 'rejected', rejection: 'taskLocked' };
-  }
-
-  if (isStepDone(before.steps, stepId)) {
-    return { type: 'rejected', rejection: 'alreadyDone' };
-  }
-
-  const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
-  return applyProgress(before, steps, moment);
+  return result.type === 'unchanged'
+    ? { type: 'changed', task: before }
+    : applyProgress(before, result, moment);
 }
 
 export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
-  const steps = completeAllSteps(before.steps);
-  return applyProgress(before, steps, moment);
+  const steps = completeAllSteps(before.steps, before.groups);
+  const status = toStatusAfterSteps(steps, before.status);
+  return applyProgress(before, { steps, status }, moment);
 }
 
 export function applyProgressRestore(
   before: Task,
-  { status, steps, due, repeat, lastCompletedAt }: RestoreProgressRequest
+  { status, steps, due, repeat, lastCompletedAt, completionCount }: RestoreProgressRequest
 ): DeviceTaskChange {
-  if (isTerminalStatus(before.status) && status === before.status) {
+  if (isLockedStatus(before.status) && status === before.status) {
     return { type: 'rejected', rejection: 'taskLocked' };
   }
 
   const restoredSteps = applyStepProgress(before.steps, steps);
-  const restored = { status, steps: restoredSteps, due, repeat, lastCompletedAt };
+  const completion = {
+    lastCompletedAt,
+    completionCount: completionCount ?? before.completionCount,
+  };
+  const restored = { status, steps: restoredSteps, due, repeat, ...completion };
   return { type: 'changed', task: { ...before, ...restored } };
 }
 
@@ -132,10 +129,13 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
   };
 }
 
-function applyProgress(before: Task, steps: Step[], moment: DeviceMoment): DeviceTaskChange {
-  const status = toStatusAfterSteps(steps, before.status);
-  const lastCompletedAt = toLastCompletedAt(before, status, moment.now);
-  const task = restartIfRecurring({ ...before, steps, status, lastCompletedAt }, moment);
+function applyProgress(
+  before: Task,
+  { steps, status }: Pick<Task, 'steps' | 'status'>,
+  moment: DeviceMoment
+): DeviceTaskChange {
+  const completion = toCompletionRecord(before, status, moment.now);
+  const task = restartIfRecurring({ ...before, steps, status, ...completion }, moment);
   return { type: 'changed', task };
 }
 
@@ -150,5 +150,7 @@ function restartIfRecurring(task: Task, { history, now }: DeviceMoment): Task {
 }
 
 function toSteps(updates: StepUpdate[]): Step[] {
-  return updates.flatMap(({ id, ...step }) => (id === undefined ? [] : [{ id, ...step }]));
+  return updates.flatMap(({ id, groupId, ...step }) =>
+    id === undefined ? [] : [{ id, ...step, groupId: groupId ?? null }]
+  );
 }

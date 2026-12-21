@@ -19,6 +19,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: '2026-12-11T15:00:00.000Z',
+      completionCount: 0,
       repeat: {
         type: 'dueDates' as const,
         ifMissed: 'oweAll' as const,
@@ -29,6 +30,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-18', time: null, isOptional: false },
       steps: [
         {
@@ -37,8 +39,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
           estimateSeconds: 120,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -46,6 +51,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       ...task,
       due: { date: '2026-12-25', time: null, isOptional: false },
       lastCompletedAt: '2026-12-18T15:00:00.000Z',
+      completionCount: 0,
     };
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
@@ -71,7 +77,15 @@ describe('undoing the completion of a recurring task in the task editor machine'
       {
         id: task.id,
         status: 'ready',
-        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        steps: [
+          {
+            id: stepId,
+            status: 'ready',
+            timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
+        ],
         due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
@@ -80,6 +94,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
           ends: { type: 'never' },
         },
         lastCompletedAt: '2026-12-11T15:00:00.000Z',
+        completionCount: 0,
       },
       expect.any(AbortSignal)
     );
@@ -97,6 +112,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
       lastCompletedAt: null,
+      completionCount: 0,
       repeat: {
         type: 'dueDates' as const,
         ifMissed: 'oweAll' as const,
@@ -107,6 +123,7 @@ describe('undoing the completion of a recurring task in the task editor machine'
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
+      groups: [],
       due: { date: '2026-12-16', time: null, isOptional: false },
       steps: [
         {
@@ -115,8 +132,11 @@ describe('undoing the completion of a recurring task in the task editor machine'
           estimateSeconds: 60,
           loopCount: 1,
           waitForDone: false,
+          groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

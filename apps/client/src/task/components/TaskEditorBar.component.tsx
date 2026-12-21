@@ -1,3 +1,4 @@
+import Layers from 'lucide-react-native/icons/layers';
 import Plus from 'lucide-react-native/icons/plus';
 import ListPlus from 'lucide-react-native/icons/list-plus';
 import { StyleSheet, View } from 'react-native';
@@ -11,6 +12,7 @@ export function TaskEditorBar({
   undoControls,
   canEdit,
   onAddStep,
+  onAddGroup,
   onInsert,
   onSelect,
 }: TaskEditorBarProps) {
@@ -22,6 +24,13 @@ export function TaskEditorBar({
         icon={Plus}
         disabled={!canEdit}
         onPress={onAddStep}
+      />
+      <LabeledIconButton
+        label="Add group"
+        shortLabel="Add group"
+        icon={Layers}
+        disabled={!canEdit}
+        onPress={onAddGroup}
       />
       <LabeledIconButton
         label="Insert step"

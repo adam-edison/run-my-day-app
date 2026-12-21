@@ -4,6 +4,7 @@ import type { Task } from '@run-my-day/core/task';
 const blankSave = {
   priority: 'none' as const,
   notes: '',
+  groups: [],
   steps: [],
   due: null,
   repeat: null,
@@ -19,12 +20,14 @@ export function toDeviceTask(id: string, title: string): Task {
     id,
     createdAt: '2026-12-10T10:00:00.000Z',
     lastCompletedAt: null,
+    completionCount: 0,
     status: 'ready',
     priority: 'none',
     notes: '',
     due: null,
     repeat: null,
     title,
+    groups: [],
     steps: [],
   };
 }

@@ -19,7 +19,10 @@ describe('step loop count API', () => {
           due: null,
           repeat: null,
           title: 'Push-ups',
-          steps: [{ id: stepId, title: '10 push-ups', estimateSeconds: 60, loopCount }],
+          groups: [],
+          steps: [
+            { id: stepId, title: '10 push-ups', estimateSeconds: 60, loopCount, groupId: null },
+          ],
         },
       });
       statuses.push(update.status);
@@ -42,7 +45,8 @@ describe('step loop count API', () => {
         due: null,
         repeat: null,
         title: 'Workout',
-        steps: [{ id: plankId, title: 'Plank', estimateSeconds: 60, loopCount: 3 }],
+        groups: [],
+        steps: [{ id: plankId, title: 'Plank', estimateSeconds: 60, loopCount: 3, groupId: null }],
       },
     });
 
@@ -52,9 +56,10 @@ describe('step loop count API', () => {
         due: null,
         repeat: null,
         title: 'Workout',
+        groups: [],
         steps: [
-          { id: plankId, title: 'Side plank', estimateSeconds: 60 },
-          { title: 'Rest', estimateSeconds: 30 },
+          { id: plankId, title: 'Side plank', estimateSeconds: 60, groupId: null },
+          { title: 'Rest', estimateSeconds: 30, groupId: null },
         ],
       },
     });
@@ -72,15 +77,17 @@ describe('step loop count API', () => {
     const plankId = create.body.json.steps[0].id;
     const restId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
     const steps = [
-      { id: plankId, title: 'Plank', estimateSeconds: 60, loopCount: 3 },
-      { id: restId, title: 'Rest', estimateSeconds: 30, loopCount: 1 },
+      { id: plankId, title: 'Plank', estimateSeconds: 60, loopCount: 3, groupId: null },
+      { id: restId, title: 'Rest', estimateSeconds: 30, loopCount: 1, groupId: null },
     ];
     await client
       .post('/rpc/tasks/update')
       .send({ json: { id, due: null, repeat: null, title: 'Core', steps } });
-    await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: plankId, timeSpentSeconds: 180 } });
+    for (const timeSpentSeconds of [60, 60, 60]) {
+      await client
+        .post('/rpc/tasks/markStepDone')
+        .send({ json: { id, stepId: plankId, timeSpentSeconds } });
+    }
 
     const changed = await client.post('/rpc/tasks/update').send({
       json: {
@@ -88,6 +95,7 @@ describe('step loop count API', () => {
         due: null,
         repeat: null,
         title: 'Core',
+        groups: [],
         steps: [{ ...steps[0], loopCount: 4 }, steps[1]],
       },
     });
@@ -109,7 +117,8 @@ describe('step loop count API', () => {
         due: null,
         repeat: null,
         title: 'Plank',
-        steps: [{ id: stepId, title: 'Plank', estimateSeconds: 300, loopCount: 3 }],
+        groups: [],
+        steps: [{ id: stepId, title: 'Plank', estimateSeconds: 300, loopCount: 3, groupId: null }],
       },
     });
     const list = await client.post('/rpc/activityLog/list').send({ json: {} });

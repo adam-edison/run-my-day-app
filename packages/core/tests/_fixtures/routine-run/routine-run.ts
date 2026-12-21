@@ -40,7 +40,10 @@ export function toPlayingTitles(tasks: Task[], now: string): string[] {
 
 export function completeAt(task: Task, now: string): Task {
   const [step] = task.steps;
-  const steps = markStepDone(task.steps, step?.id ?? '', 60);
+  const steps = markStepDone(task.steps, task.groups, {
+    stepId: step?.id ?? '',
+    timeSpentSeconds: 60,
+  });
   const status = toStatusAfterSteps(steps, task.status);
   return restartRecurringTask({ ...task, steps, status }, { history: newYorkHistory, now });
 }
@@ -110,7 +113,10 @@ interface RunFakes {
 }
 
 export function waitingForDone(task: Task): Task {
-  return { ...task, steps: task.steps.map(step => ({ ...step, waitForDone: true })) };
+  return {
+    ...task,
+    steps: task.steps.map(step => ({ ...step, waitForDone: true, groupId: null })),
+  };
 }
 
 export function startRunOf(routine: Routine, fakes: RunFakes) {
