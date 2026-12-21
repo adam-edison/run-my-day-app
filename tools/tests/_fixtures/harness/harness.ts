@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import type { Harness } from '../../../harness/harness';
+import type { Harness } from '../../../harness/harness.domain';
 import { createEmptyFolder } from '../secret-scan-folders';
 import { createFakeProgram } from '../secret-values/secret-value-check';
 

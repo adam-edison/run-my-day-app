@@ -85,7 +85,8 @@ describe('picking the next ticket by milestone', () => {
       expect(pick).toEqual({
         kind: 'none',
         reason:
-          'Nothing in "3. Alpha 0" fits, and the next milestone waits until it is closed. ' +
+          'Nothing in "3. Alpha 0" fits. ' +
+          'The next milestone starts only when every ticket in "3. Alpha 0" is closed. ' +
           'Held by a stream: #10. Sharing an area label with a held ticket: #11.',
       });
     });
@@ -156,6 +157,21 @@ describe('picking the next ticket by milestone', () => {
       const pick = pickNextTicket(buildOrder, []);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
+    });
+  });
+
+  describe('when nothing without a milestone fits', () => {
+    it('says so, with no next milestone to wait for', () => {
+      const buildOrder = [
+        { number: 92, title: 'Loose end', status: 'Todo', milestone: null, labels: [] },
+      ];
+
+      const pick = pickNextTicket(buildOrder, []);
+
+      expect(pick).toEqual({
+        kind: 'none',
+        reason: 'Nothing without a milestone fits. With no area label: #92.',
+      });
     });
   });
 });

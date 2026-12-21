@@ -174,8 +174,27 @@ describe('skipping tickets that do not fit', () => {
       expect(pick).toEqual({
         kind: 'none',
         reason:
-          'Nothing in "1. Cleanup" fits, and the next milestone waits until it is closed. ' +
+          'Nothing in "1. Cleanup" fits. ' +
+          'The next milestone starts only when every ticket in "1. Cleanup" is closed. ' +
           'With no area label: #80.',
+      });
+    });
+  });
+
+  describe('when the only open ticket is marked Done', () => {
+    it('picks nothing and names the ticket', () => {
+      const buildOrder = [
+        { number: 81, title: 'Tidy up', status: 'Done', milestone: '1. Cleanup', labels: [] },
+      ];
+
+      const pick = pickNextTicket(buildOrder, []);
+
+      expect(pick).toEqual({
+        kind: 'none',
+        reason:
+          'Nothing in "1. Cleanup" fits. ' +
+          'The next milestone starts only when every ticket in "1. Cleanup" is closed. ' +
+          'Not In Progress or Todo: #81.',
       });
     });
   });

@@ -8,7 +8,10 @@ const BUILD_ORDER_PROJECT = '4';
 const PROJECT_OWNER = 'adam-edison';
 const ITEM_LIMIT = '2000';
 const OPEN_ISSUES_QUERY = 'is:issue is:open';
+const CANNOT_READ = 'Cannot read the build order with gh';
+const CHECK_SIGN_IN = 'Check the sign-in with: gh auth status';
 const UNREADABLE_OUTPUT = 'the output is not the expected JSON';
+const MILLISECONDS_PER_SECOND = 1000;
 const runFile = promisify(execFile);
 
 interface ProjectItem {
@@ -28,14 +31,26 @@ export async function readBuildOrder(gh: OutsideProgram): Promise<BuildOrderTick
 async function fetchProjectItems(gh: OutsideProgram): Promise<string> {
   const listArgs = ['project', 'item-list', BUILD_ORDER_PROJECT, '--owner', PROJECT_OWNER];
   const formatArgs = ['--limit', ITEM_LIMIT, '--format', 'json', '--query', OPEN_ISSUES_QUERY];
-  const options = { timeout: gh.timeoutMilliseconds, killSignal: 'SIGKILL' as const };
+  const timeLimit = { timeout: gh.timeoutMilliseconds, killSignal: 'SIGKILL' as const };
+  const options = { ...timeLimit, maxBuffer: Infinity };
 
   try {
     const { stdout } = await runFile(gh.path, [...listArgs, ...formatArgs], options);
     return stdout;
-  } catch {
-    throw new HarnessError('Cannot read the build order with gh: the command failed');
+  } catch (error) {
+    throw toReadFailure(error, gh);
   }
+}
+
+function toReadFailure(error: unknown, gh: OutsideProgram): HarnessError {
+  const isTimeout = error instanceof Error && 'killed' in error && error.killed === true;
+
+  if (!isTimeout) {
+    return new HarnessError(`${CANNOT_READ}: the command failed. ${CHECK_SIGN_IN}`);
+  }
+
+  const seconds = gh.timeoutMilliseconds / MILLISECONDS_PER_SECOND;
+  return new HarnessError(`${CANNOT_READ}: the command did not answer within ${seconds} seconds`);
 }
 
 function parseItems(output: string): ProjectItem[] {
@@ -44,7 +59,7 @@ function parseItems(output: string): ProjectItem[] {
     typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'items') : undefined;
 
   if (!Array.isArray(items)) {
-    throw new HarnessError(`Cannot read the build order with gh: ${UNREADABLE_OUTPUT}`);
+    throw new HarnessError(`${CANNOT_READ}: ${UNREADABLE_OUTPUT}`);
   }
 
   return items as ProjectItem[];
@@ -55,7 +70,7 @@ function parseJson(text: string): unknown {
     const parsed: unknown = JSON.parse(text);
     return parsed;
   } catch {
-    throw new HarnessError(`Cannot read the build order with gh: ${UNREADABLE_OUTPUT}`);
+    throw new HarnessError(`${CANNOT_READ}: ${UNREADABLE_OUTPUT}`);
   }
 }
 

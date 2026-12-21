@@ -1,4 +1,4 @@
-import { pickTicketForFreeStream } from './harness';
-import { HARNESS, printResult } from './harness-settings';
+import { pickTicketForFreeStream, printResult } from './harness';
+import { HARNESS } from './harness-settings';
 
 await printResult(() => pickTicketForFreeStream(HARNESS));

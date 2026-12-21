@@ -59,7 +59,7 @@ describe('choosing a stream', () => {
 });
 
 describe('reading a stream number', () => {
-  it('accepts the numbers 1 to 4', () => {
+  it('accepts the stream number 4', () => {
     expect(parseStreamNumber('4')).toBe(4);
   });
 

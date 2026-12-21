@@ -1,34 +1,39 @@
 import { readBuildOrder } from './build-order';
 import {
   describeStreams,
+  describeTicket,
+  listStreamChoices,
   parseStreamNumber,
   pickNextTicket,
-  STREAM_NUMBERS,
-  type OutsideProgram,
+  type Harness,
 } from './harness.domain';
 import { HarnessError } from './harness.error';
-import { freeStream, holdTicket, listHeldTickets, openProgressStore } from './progress-store';
+import {
+  freeStream,
+  holdTicket,
+  inTransaction,
+  listHeldTickets,
+  openProgressStore,
+} from './progress-store';
 
-export interface Harness {
-  databasePath: string;
-  gh: OutsideProgram;
-}
+const FAILED_EXIT_CODE = 1;
 
 export async function pickTicketForFreeStream(harness: Harness): Promise<string> {
+  const buildOrder = await readBuildOrder(harness.gh);
   const database = openProgressStore(harness.databasePath);
 
   try {
-    const heldTickets = listHeldTickets(database);
-    const buildOrder = await readBuildOrder(harness.gh);
-    const pick = pickNextTicket(buildOrder, heldTickets);
+    return inTransaction(database, () => {
+      const pick = pickNextTicket(buildOrder, listHeldTickets(database));
 
-    if (pick.kind === 'none') {
-      return `Nothing picked. ${pick.reason}`;
-    }
+      if (pick.kind === 'none') {
+        return `Nothing picked. ${pick.reason}`;
+      }
 
-    const { stream, ticket } = pick;
-    holdTicket(database, { stream, ticketNumber: ticket.number, ticketTitle: ticket.title });
-    return `Stream ${stream} takes #${ticket.number}: ${ticket.title}`;
+      const { stream, ticket } = pick;
+      holdTicket(database, { stream, ticketNumber: ticket.number, ticketTitle: ticket.title });
+      return `Stream ${stream} takes ${describeTicket(ticket.number, ticket.title)}`;
+    });
   } finally {
     database.close();
   }
@@ -50,8 +55,7 @@ export function freeStreamByNumber(harness: Harness, streamText: string | undefi
   const stream = parseStreamNumber(streamText);
 
   if (stream === undefined) {
-    const streams = STREAM_NUMBERS.join(', ');
-    throw new HarnessError(`Give the stream to free as one of ${streams}.`);
+    throw new HarnessError(`Name a stream to free: ${listStreamChoices()}.`);
   }
 
   const database = openProgressStore(harness.databasePath);
@@ -62,5 +66,19 @@ export function freeStreamByNumber(harness: Harness, streamText: string | undefi
     return `Stream ${stream} is free. ${before}`;
   } finally {
     database.close();
+  }
+}
+
+export async function printResult(run: () => Promise<string> | string): Promise<void> {
+  try {
+    const message = await run();
+    process.stdout.write(`${message}\n`);
+  } catch (error) {
+    if (!(error instanceof HarnessError)) {
+      throw error;
+    }
+
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = FAILED_EXIT_CODE;
   }
 }

@@ -63,13 +63,27 @@ describe('reading the build order with gh', () => {
   });
 
   describe('when gh fails', () => {
-    it('reports that the build order cannot be read', async () => {
+    it('reports that the build order cannot be read, and how to check the sign-in', async () => {
       const harness = await createHarness('exit 1');
 
       const reading = readBuildOrder(harness.gh);
 
       await expect(reading).rejects.toThrow(
-        'Cannot read the build order with gh: the command failed'
+        'Cannot read the build order with gh: the command failed. ' +
+          'Check the sign-in with: gh auth status'
+      );
+    });
+  });
+
+  describe('when gh does not answer in time', () => {
+    it('reports how long it waited', async () => {
+      const harness = await createHarness('sleep 5');
+      const gh = { ...harness.gh, timeoutMilliseconds: 200 };
+
+      const reading = readBuildOrder(gh);
+
+      await expect(reading).rejects.toThrow(
+        'Cannot read the build order with gh: the command did not answer within 0.2 seconds'
       );
     });
   });

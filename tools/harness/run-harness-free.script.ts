@@ -1,5 +1,5 @@
-import { freeStreamByNumber } from './harness';
-import { HARNESS, printResult } from './harness-settings';
+import { freeStreamByNumber, printResult } from './harness';
+import { HARNESS } from './harness-settings';
 
 const [, , streamText] = process.argv;
 

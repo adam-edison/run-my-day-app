@@ -29,13 +29,29 @@ describe('the harness commands', () => {
       const secondPick = await pickTicketForFreeStream(harness);
       const thirdPick = await pickTicketForFreeStream(harness);
 
-      expect(firstPick).toBe('Stream 1 takes #38: Scan music folders');
-      expect(secondPick).toBe('Stream 2 takes #267: Show the same task details');
+      expect(firstPick).toBe('Stream 1 takes #38 Scan music folders');
+      expect(secondPick).toBe('Stream 2 takes #267 Show the same task details');
       expect(thirdPick).toBe(
-        'Nothing picked. Nothing in "3. Alpha 0" fits, ' +
-          'and the next milestone waits until it is closed. ' +
+        'Nothing picked. Nothing in "3. Alpha 0" fits. ' +
+          'The next milestone starts only when every ticket in "3. Alpha 0" is closed. ' +
           'Held by a stream: #38, #267.'
       );
+    });
+  });
+
+  describe('when two picks run at the same time', () => {
+    it('gives each pick its own stream and ticket', async () => {
+      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+
+      const picks = await Promise.all([
+        pickTicketForFreeStream(harness),
+        pickTicketForFreeStream(harness),
+      ]);
+
+      expect(picks).toEqual([
+        'Stream 1 takes #38 Scan music folders',
+        'Stream 2 takes #267 Show the same task details',
+      ]);
     });
   });
 
@@ -62,7 +78,17 @@ describe('the harness commands', () => {
       const nextPick = await pickTicketForFreeStream(harness);
 
       expect(freed).toBe('Stream 1 is free. It held #38.');
-      expect(nextPick).toBe('Stream 1 takes #38: Scan music folders');
+      expect(nextPick).toBe('Stream 1 takes #38 Scan music folders');
+    });
+  });
+
+  describe('when a stream that holds no ticket is freed', () => {
+    it('says that it held no ticket', async () => {
+      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+
+      const freed = freeStreamByNumber(harness, '3');
+
+      expect(freed).toBe('Stream 3 is free. It held no ticket.');
     });
   });
 
@@ -71,7 +97,7 @@ describe('the harness commands', () => {
       const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
 
       expect(() => freeStreamByNumber(harness, '7')).toThrow(
-        'Give the stream to free as one of 1, 2, 3, 4.'
+        'Name a stream to free: 1, 2, 3, or 4.'
       );
     });
   });
