@@ -30,3 +30,12 @@ description: Clean up finished branches, check the pull request queue, and choos
    ```bash
    gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id 47fc9ee4
    ```
+
+6. Give the ticket its branch right away, so that approved work has a place to be pushed. Look for an existing branch:
+
+   ```bash
+   git branch --all --list '<number>-*' 'origin/<number>-*'
+   ```
+
+   - When the ticket has a branch, switch to it with `git switch <branch>`.
+   - Otherwise, create `<number>-<short-kebab-title>` from `main`, such as `7-show-the-task-list`, with `git switch -c <branch>`. Push it with `git push -u origin <branch>`.

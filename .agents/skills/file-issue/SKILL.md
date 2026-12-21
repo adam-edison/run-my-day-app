@@ -49,10 +49,10 @@ Show the developer the title, the body, the milestone, and the place, such as "a
 
 ## 5. File the issue
 
-1. Write the approved body to a file, and create the issue. The command prints its address.
+1. Write the approved body to `working-files/issue.md`, and create the issue. The command prints its address.
 
    ```bash
-   gh issue create --title "<title>" --body-file <file> --milestone "<milestone>"
+   gh issue create --title "<title>" --body-file working-files/issue.md --milestone "<milestone>"
    ```
 
 2. Add the issue to the project. The command prints the item id.
