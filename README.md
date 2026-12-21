@@ -64,10 +64,14 @@ Open the printed address on the phone, such as `https://my-machine.my-tailnet.ts
 
 ## Check the code
 
-Run the static checks and the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.
+Run the static checks with `npm run check`, and then the unit, component, API, and boundary tests. The boundary tests start PostgreSQL in Docker.
 
 ```sh
 npm run check
+npm run test:unit
+npm run test:component
+npm run test:api
+npm run test:boundary
 ```
 
 Install Chromium once, then run the browser tests against the exported web app and a test server with its own PostgreSQL database.
