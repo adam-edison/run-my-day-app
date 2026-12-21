@@ -1,6 +1,8 @@
 import { toSortedJson } from '../task/sorted-json.helpers';
+import { toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import { toLoopEndedEvents } from './loop-events.helpers';
 import { toFieldChange } from './field-change.helpers';
 
 export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
@@ -83,9 +85,30 @@ export function toStatusChangedEvents(
   after: Task,
   occurredAt: string
 ): NewActivityEvent[] {
+  return toProgressEvents({ before, after, occurredAt }, toStepStatusChangedEvents);
+}
+
+export function toStepsFinishedEvents(
+  before: Task,
+  after: Task,
+  occurredAt: string
+): NewActivityEvent[] {
+  return toProgressEvents({ before, after, occurredAt }, (savedStep, step) => {
+    const roundCount = toRoundCount(savedStep.groupId, before.groups);
+    const loopEvents = toLoopEndedEvents(savedStep, step, { roundCount, occurredAt });
+    return loopEvents.length === 0
+      ? toStepStatusChangedEvents(savedStep, step, occurredAt)
+      : loopEvents;
+  });
+}
+
+function toProgressEvents(
+  { before, after, occurredAt }: { before: Task; after: Task; occurredAt: string },
+  toStepEvents: (before: Step, after: Step, occurredAt: string) => NewActivityEvent[]
+): NewActivityEvent[] {
   const stepEvents = after.steps.flatMap(step => {
     const savedStep = before.steps.find(candidate => candidate.id === step.id);
-    return savedStep === undefined ? [] : toStepStatusChangedEvents(savedStep, step, occurredAt);
+    return savedStep === undefined ? [] : toStepEvents(savedStep, step, occurredAt);
   });
 
   if (before.status === after.status) {

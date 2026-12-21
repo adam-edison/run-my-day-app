@@ -5,16 +5,15 @@ import { changeIdShape } from '../change/change-id.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
-  emptyStepGroupMessage,
   hasContiguousStepGroups,
   hasKnownStepGroups,
   hasUniqueStepGroupIds,
-  hasUsedStepGroups,
   repeatedStepGroupMessage,
   separatedStepGroupMessage,
   unknownStepGroupMessage,
 } from './step-group-rules.helpers';
 import {
+  finishedLoopsSchema,
   groupTooLongMessage,
   maxTaskEstimateSeconds,
   repeatedStepMessage,
@@ -27,6 +26,7 @@ import { toGroupEstimateSeconds } from './task-estimate.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 import {
   dueDraftSchema,
+  groupPositionSchema,
   optionalDueSchema,
   stepStatusSchema,
   taskNotesSchema,
@@ -40,7 +40,15 @@ export const stepGroupRequestSchema = z.strictObject({
   id: z.uuid(),
   name: taskTitleSchema,
   loopCount: stepLoopCountSchema,
+  position: groupPositionSchema,
 });
+
+const progressShape = {
+  status: stepStatusSchema,
+  timeSpentSeconds: timeSpentSecondsSchema,
+  finishedRounds: finishedLoopsSchema,
+  finishedLoops: finishedLoopsSchema,
+};
 
 export const stepRequestSchema = z.strictObject({
   id: z.uuid().optional(),
@@ -49,6 +57,7 @@ export const stepRequestSchema = z.strictObject({
   loopCount: stepLoopCountSchema.optional(),
   waitForDone: z.boolean().optional(),
   groupId: z.uuid().nullable().optional(),
+  progress: z.strictObject(progressShape).optional(),
 });
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
@@ -87,11 +96,7 @@ const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
 const updateWithGroups = withTaskGroupRules(updateTaskShape);
 export const updateTaskRequestSchema = withRepeatRules(updateWithGroups);
 
-const stepProgressSchema = z.strictObject({
-  id: z.uuid(),
-  status: stepStatusSchema,
-  timeSpentSeconds: timeSpentSecondsSchema,
-});
+const stepProgressSchema = z.strictObject({ id: z.uuid(), ...progressShape });
 
 const lastCompletedAtSchema = z.iso.datetime().nullable();
 
@@ -113,6 +118,7 @@ export const restoreProgressRequestSchema = taskIdRequestSchema
 export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
   stepId: z.uuid(),
   timeSpentSeconds: timeSpentSecondsSchema,
+  isInRun: z.boolean().optional(),
   ...changeIdShape,
 });
 
@@ -135,8 +141,7 @@ function withTaskGroupRules<
   T extends z.ZodType<{ groups: StepGroupInput[]; steps: StepGroupStepInput[] }>,
 >(schema: T): T {
   const withKnown = schema.refine(hasKnownStepGroupsInTask, unknownStepGroupMessage);
-  const withUsed = withKnown.refine(hasUsedStepGroupsInTask, emptyStepGroupMessage);
-  const withContiguous = withUsed.refine(hasContiguousStepGroupsInTask, separatedStepGroupMessage);
+  const withContiguous = withKnown.refine(hasContiguousStepGroupsInTask, separatedStepGroupMessage);
   return withContiguous.refine(isNoGroupTooLong, groupTooLong);
 }
 
@@ -161,13 +166,6 @@ function hasKnownStepGroupsInTask(input: {
   steps: StepGroupStepInput[];
 }): boolean {
   return hasKnownStepGroups(input.steps, input.groups);
-}
-
-function hasUsedStepGroupsInTask(input: {
-  groups: StepGroupInput[];
-  steps: StepGroupStepInput[];
-}): boolean {
-  return hasUsedStepGroups(input.steps, input.groups);
 }
 
 function hasContiguousStepGroupsInTask(input: { steps: StepGroupStepInput[] }): boolean {

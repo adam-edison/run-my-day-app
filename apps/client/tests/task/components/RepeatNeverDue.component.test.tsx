@@ -45,6 +45,8 @@ describe('a due date move that leaves a repeat with no later date', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

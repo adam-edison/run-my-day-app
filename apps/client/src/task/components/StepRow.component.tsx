@@ -1,7 +1,6 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { MoveButtons } from '../../form/components/MoveButtons.component';
 import { useEnterIgnored } from '../../form/hooks/use-enter-ignored.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -10,9 +9,8 @@ import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme
 import type { StepRowProps } from '../step.domain';
 import { useScrollIntoView } from '../hooks/use-scroll-into-view.hook';
 import { useHighlightedStep } from '../context/highlighted-step.context';
-import { StepLoopButton } from './StepLoopButton.component';
+import { StepRowActions } from './StepRowActions.component';
 import { StepRowLead } from './StepRowLead.component';
-import { StepSettingsButton } from './StepSettingsButton.component';
 
 const TITLE_LINE_HEIGHT = 22;
 const TITLE_PADDING = 6;
@@ -21,7 +19,7 @@ const FIRST_LINE_HEIGHT = TITLE_LINE_HEIGHT + TITLE_PADDING * 2;
 export function StepRow({
   step,
   index,
-  stepCount,
+  progressText,
   canEdit,
   canMarkDone,
   onRenameStep,
@@ -29,7 +27,8 @@ export function StepRow({
   onOpenLoopCount,
   onOpenSettings,
   onOpenTimeSpent,
-  onMoveStep,
+  onMoveUp,
+  onMoveDown,
   isSelected,
   onToggleSelected,
   isSortable = true,
@@ -102,29 +101,16 @@ export function StepRow({
           </ThemedText>
         </Pressable>
       </View>
-      <View style={styles.actionLine}>
-        <View style={styles.settingButtons}>
-          <StepLoopButton
-            name={name}
-            loopCount={step.loopCount}
-            canEdit={canChangeStep}
-            onPress={() => onOpenLoopCount(step.key)}
-          />
-          <StepSettingsButton
-            name={name}
-            waitForDone={step.waitForDone}
-            canEdit={canChangeStep}
-            onPress={() => onOpenSettings(step.key)}
-          />
-        </View>
-        <MoveButtons
-          name={name}
-          index={index}
-          count={stepCount}
-          canMove={canChangeStep}
-          onMove={toIndex => onMoveStep(step.key, toIndex)}
-        />
-      </View>
+      <StepRowActions
+        name={name}
+        step={step}
+        progressText={progressText}
+        canEdit={canEdit}
+        onOpenLoopCount={onOpenLoopCount}
+        onOpenSettings={onOpenSettings}
+        onMoveUp={onMoveUp}
+        onMoveDown={onMoveDown}
+      />
     </View>
   );
 }
@@ -141,8 +127,6 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.popover,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  actionLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  settingButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   number: {
     paddingVertical: TITLE_PADDING,
     color: colors.mutedForeground,

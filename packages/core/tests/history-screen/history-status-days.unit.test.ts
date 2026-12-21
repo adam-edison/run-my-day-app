@@ -48,6 +48,8 @@ describe('History days with status changes', () => {
             groupId: null,
             status: 'done' as const,
             timeSpentSeconds: 2100,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },

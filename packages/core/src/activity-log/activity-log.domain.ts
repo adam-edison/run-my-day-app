@@ -128,6 +128,7 @@ import {
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
+  stepLoopEndedEventSchema,
 } from './step-event-schemas.domain';
 
 export const newActivityEventSchema = z.union([
@@ -136,6 +137,7 @@ export const newActivityEventSchema = z.union([
   taskEditedEventSchema,
   taskStatusChangedEventSchema,
   stepStatusChangedEventSchema,
+  stepLoopEndedEventSchema,
   stepAddedEventSchema,
   stepDeletedEventSchema,
   stepEditedEventSchema,
@@ -160,6 +162,7 @@ export const activityEventSchema = z.union([
   taskEditedActivityEventSchema,
   taskStatusChangedEventSchema.extend({ id: z.uuid() }),
   stepStatusChangedEventSchema.extend({ id: z.uuid() }),
+  stepLoopEndedEventSchema.extend({ id: z.uuid() }),
   stepAddedEventSchema.extend({ id: z.uuid() }),
   stepDeletedEventSchema.extend({ id: z.uuid() }),
   stepEditedEventSchema.extend({ id: z.uuid() }),

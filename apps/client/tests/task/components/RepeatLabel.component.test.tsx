@@ -27,6 +27,8 @@ describe('repeats in the task list', () => {
             groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
         due: { date: '2026-12-19', time: '13:55', isOptional: false },

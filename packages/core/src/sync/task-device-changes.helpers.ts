@@ -1,6 +1,7 @@
 import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
+import { freshProgress } from '../task/step-loops.helpers';
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import {
@@ -36,8 +37,7 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     estimateSeconds: defaultStepEstimateSeconds,
     loopCount: defaultStepLoopCount,
     waitForDone: defaultStepWaitForDone,
-    status: 'ready' as const,
-    timeSpentSeconds: null,
+    ...freshProgress,
     groupId: null,
   };
   const fields = { title, status, priority, notes: '', due, repeat, lastCompletedAt: null };
@@ -79,9 +79,10 @@ export function applyTaskSave(
 
 export function applyStepDone(
   before: Task,
-  { stepId, timeSpentSeconds }: MarkStepDoneRequest,
+  request: MarkStepDoneRequest,
   moment: DeviceMoment
 ): DeviceTaskChange {
+  const { stepId } = request;
   const hasStep = before.steps.some(step => step.id === stepId);
 
   if (!hasStep) {
@@ -96,12 +97,12 @@ export function applyStepDone(
     return { type: 'rejected', rejection: 'alreadyDone' };
   }
 
-  const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
+  const steps = markStepDone(before.steps, before.groups, request);
   return applyProgress(before, steps, moment);
 }
 
 export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
-  const steps = completeAllSteps(before.steps);
+  const steps = completeAllSteps(before.steps, before.groups);
   return applyProgress(before, steps, moment);
 }
 

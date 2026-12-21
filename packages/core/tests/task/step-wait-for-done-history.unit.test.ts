@@ -47,6 +47,8 @@ describe('wait for done in History', () => {
               waitForDone: true,
               groupId: null,
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
             {
               ...step,
@@ -55,6 +57,8 @@ describe('wait for done in History', () => {
               waitForDone: false,
               groupId: null,
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
           ],
         },

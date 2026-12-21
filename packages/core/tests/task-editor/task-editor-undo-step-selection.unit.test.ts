@@ -34,6 +34,8 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -45,6 +47,9 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       waitForDone: false,
       groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const pasted = {
       key: pastedId,
@@ -54,6 +59,9 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       waitForDone: false,
       groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });
@@ -109,6 +117,8 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: floorId,
@@ -119,6 +129,8 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -130,6 +142,9 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       waitForDone: false,
       groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const floor = {
       key: floorId,
@@ -139,6 +154,9 @@ describe('undoing pasted and deleted steps in the task editor machine', () => {
       waitForDone: false,
       groupId: null,
       status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const due = { date: '', time: '', isOptional: false };
     const { actor } = await startReadyEditor({ task });

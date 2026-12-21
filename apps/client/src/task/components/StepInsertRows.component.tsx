@@ -1,50 +1,43 @@
-import type { StepDraft } from '@run-my-day/core/task-editor';
+import { type StepInsertRow, toStepInsertRows } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { InsertLine } from '../../form/components/InsertLine.component';
 import { spacing } from '../../theme/theme.domain';
-import type { StepInsertRowsProps } from '../step.domain';
-import { StepRow } from './StepRow.component';
+import type { StepRowsContext, StepRowsProps } from '../step-list-row.domain';
+import { StepGroupFrame } from './StepGroupFrame.component';
+import { StepListRowView } from './StepListRowView.component';
 
-export function StepInsertRows({ steps, rowProps, onInsert }: StepInsertRowsProps) {
+export function StepInsertRows({ list }: StepRowsProps) {
+  const { groups, steps, openGroupKeys } = list;
+  const rows = toStepInsertRows({ groups, steps }, openGroupKeys);
+
   return (
-    <View style={styles.rows}>
-      <InsertLine
-        label={`Insert a step before ${toStepName(steps[0], 0)}`}
-        onPress={() => onInsert(0)}
-      />
-      {steps.map((step, index) => (
-        <View key={step.key} style={styles.rows}>
-          <StepRow
-            step={step}
-            index={index}
-            stepCount={steps.length}
-            canEdit={false}
-            canMarkDone={false}
-            {...rowProps}
-            isSelected={false}
-            onToggleSelected={null}
-            isSortable={false}
-          />
-          <InsertLine
-            label={
-              index === steps.length - 1
-                ? 'Insert a step at the end'
-                : `Insert a step before ${toStepName(steps[index + 1], index + 1)}`
-            }
-            onPress={() => onInsert(index + 1)}
-          />
-        </View>
+    <View>
+      {rows.map(row => (
+        <InsertRow key={row.key} row={row} list={list} />
       ))}
     </View>
   );
 }
 
-function toStepName(step: StepDraft | undefined, index: number): string {
-  const title = step?.title.trim();
-  return title ? title : `Step ${index + 1}`;
+function InsertRow({ row, list }: { row: StepInsertRow; list: StepRowsContext }) {
+  if (row.type !== 'gap') {
+    return <StepListRowView row={row} list={list} />;
+  }
+
+  const { groupKey } = row.place;
+  const line = (
+    <InsertLine label={row.label} onPress={() => list.stepActions.insertStep(row.place)} />
+  );
+  return groupKey === null ? (
+    <View style={styles.spaced}>{line}</View>
+  ) : (
+    <StepGroupFrame part="middle" isSelected={false}>
+      {line}
+    </StepGroupFrame>
+  );
 }
 
 const styles = StyleSheet.create({
-  rows: { gap: spacing.sm },
+  spaced: { paddingBottom: spacing.sm },
 });

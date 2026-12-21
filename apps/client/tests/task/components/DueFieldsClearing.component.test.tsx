@@ -36,6 +36,8 @@ describe('due date and due time errors and clearing in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -80,6 +82,8 @@ describe('due date and due time errors and clearing in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -122,6 +126,8 @@ describe('due date and due time errors and clearing in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -162,6 +168,8 @@ describe('due date and due time errors and clearing in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

@@ -40,6 +40,8 @@ describe('a recurring task at the end of its repeat', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

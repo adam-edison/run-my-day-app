@@ -109,6 +109,8 @@ export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
       groupId: null,
       status: 'done',
       timeSpentSeconds: 600,
+      finishedRounds: 0,
+      finishedLoops: 0,
     })),
   };
 }

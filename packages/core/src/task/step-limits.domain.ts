@@ -6,6 +6,8 @@ export const maxTaskEstimateSeconds = 24 * 60 * 60;
 
 export const maxStepLoopCount = 999;
 
+export const maxTimeSpentSeconds = 2_147_483_647;
+
 export const defaultStepLoopCount = 1;
 
 export const defaultStepWaitForDone = false;
@@ -36,8 +38,10 @@ export const stepEstimateSecondsSchema = z
 export const timeSpentSecondsSchema = z
   .int()
   .positive()
-  .max(2_147_483_647, timeSpentTooLongMessage)
+  .max(maxTimeSpentSeconds, timeSpentTooLongMessage)
   .nullable();
+
+export const finishedLoopsSchema = z.int().min(0).default(0);
 
 export const stepLoopCountSchema = z
   .int()

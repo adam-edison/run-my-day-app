@@ -31,6 +31,8 @@ describe('task API', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,
@@ -158,6 +160,8 @@ describe('task API', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: create.body.json.steps[0].id,
@@ -168,6 +172,8 @@ describe('task API', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

@@ -28,6 +28,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -67,6 +69,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -84,6 +88,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -131,6 +137,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e60',
@@ -141,6 +149,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -157,6 +167,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e60',
@@ -167,6 +179,8 @@ describe('status events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

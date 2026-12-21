@@ -24,6 +24,8 @@ describe('completions that show no completion confirmation in the task editor ma
       groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const secondStep = {
       id: '8a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
@@ -34,6 +36,8 @@ describe('completions that show no completion confirmation in the task editor ma
       groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -80,6 +84,8 @@ describe('completions that show no completion confirmation in the task editor ma
       groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
@@ -122,6 +128,8 @@ describe('completions that show no completion confirmation in the task editor ma
       groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',

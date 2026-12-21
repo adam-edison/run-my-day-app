@@ -3,7 +3,7 @@ import type { RunEvent, StepRunEvent } from '../activity-log/run-event.domain';
 import type { RunEndRecord } from '../routine-run/run-record.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { stepStatusLabels } from '../task/task.domain';
-import type { HistoryField } from './history-screen.domain';
+import type { HistoryField, HistoryLoopEvent } from './history-screen.domain';
 
 const runOutcomeLabels = { complete: 'Complete', incomplete: 'Incomplete' };
 
@@ -30,6 +30,23 @@ export function toStepRunText({ changes }: StepRunEvent): string {
   const real = formatEstimate(changes.realSeconds);
   const outcome = stepStatusLabels[changes.outcome];
   return `est ${estimate} · real ${real} · ${outcome}`;
+}
+
+export function toLoopEndedText({ changes }: HistoryLoopEvent): string {
+  const loop = `Loop ${changes.finishedLoops.new} of ${changes.loopTotal}`;
+  return changes.timeSpentSeconds === null
+    ? loop
+    : `${loop} · ${formatEstimate(changes.timeSpentSeconds)}`;
+}
+
+export function toLoopFields({ changes }: HistoryLoopEvent): HistoryField[] {
+  const { finishedLoops, loopTotal, timeSpentSeconds, status } = changes;
+  const timeSpent = timeSpentSeconds === null ? 'None' : formatEstimate(timeSpentSeconds);
+  return [
+    toTextField('Loop', `${finishedLoops.new} of ${loopTotal}`),
+    toTextField('Time spent', timeSpent),
+    ...(status === undefined ? [] : [toTextField('Status', stepStatusLabels[status.new])]),
+  ];
 }
 
 export function toRunFields(event: RunEvent): HistoryField[] {

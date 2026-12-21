@@ -22,6 +22,8 @@ export function toTask(groups: Task['groups']): Task {
         groupId: groups[0]?.id ?? null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ],
   };

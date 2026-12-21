@@ -2,12 +2,12 @@ import Layers from 'lucide-react-native/icons/layers';
 import Ungroup from 'lucide-react-native/icons/ungroup';
 
 import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
-import type { StepGroupButtonProps } from '../step.domain';
+import type { StepGroupButtonProps } from '../step-list-bar.domain';
 
 export function StepGroupButton({
   canEdit,
+  canGroup,
   selectedGroupCount,
-  selectedStepCount,
   onGroup,
   onUngroup,
 }: StepGroupButtonProps) {
@@ -27,7 +27,7 @@ export function StepGroupButton({
       label="Group selected steps"
       shortLabel="Group"
       icon={Layers}
-      disabled={!canEdit || selectedStepCount === 0}
+      disabled={!canEdit || !canGroup}
       onPress={onGroup}
     />
   );

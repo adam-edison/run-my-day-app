@@ -35,6 +35,8 @@ describe('selecting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -45,6 +47,8 @@ describe('selecting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -97,6 +101,8 @@ describe('selecting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

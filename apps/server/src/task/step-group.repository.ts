@@ -25,7 +25,7 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
     const rows = groups.map(group => ({ ...group, taskId, userId }));
     const insert = this.transaction.insert(stepGroup).values(rows);
     const saved = await insert.returning(stepGroupColumns);
-    return saved.map(({ id, name, loopCount }) => ({ id, name, loopCount }));
+    return saved.map(({ taskId: _taskId, ...group }) => group);
   }
 
   async deleteGroups(taskId: string, userId: string): Promise<void> {
@@ -46,11 +46,11 @@ export class StepGroupRepository implements StepGroupRepositoryInterface {
     const inTasks = inArray(stepGroup.taskId, taskIds);
     const ownedInTasks = and(ownedByUser, inTasks);
     const select = this.transaction.select(stepGroupColumns).from(stepGroup);
-    const rows = await select.where(ownedInTasks).orderBy(stepGroup.createdAt);
+    const rows = await select.where(ownedInTasks).orderBy(stepGroup.position, stepGroup.sequence);
 
-    for (const { taskId, id, name, loopCount } of rows) {
+    for (const { taskId, ...group } of rows) {
       const groups = groupsByTask.get(taskId) ?? [];
-      groupsByTask.set(taskId, [...groups, { id, name, loopCount }]);
+      groupsByTask.set(taskId, [...groups, group]);
     }
 
     return groupsByTask;

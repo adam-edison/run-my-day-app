@@ -239,6 +239,13 @@
       "when": 1799000400000,
       "tag": "0038_step_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1799000500000,
+      "tag": "0039_step_loops",
+      "breakpoints": true
     }
   ]
 }

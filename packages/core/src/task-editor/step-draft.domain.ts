@@ -1,12 +1,11 @@
-import type { StepStatus } from '../task/task.domain';
+import type { StepProgress } from '../task/step-loops.domain';
 
-export interface StepDraft {
+export interface StepDraft extends StepProgress {
   key: string;
   title: string;
   estimateSeconds: number;
   loopCount: number;
   waitForDone: boolean;
-  status: StepStatus;
   groupId: string | null;
 }
 
@@ -14,6 +13,20 @@ export interface StepGroupDraft {
   key: string;
   name: string;
   loopCount: number;
+  position: number;
+}
+
+export type StepItem =
+  { type: 'step'; step: StepDraft } | { type: 'group'; group: StepGroupDraft; steps: StepDraft[] };
+
+export interface StepPlace {
+  groupKey: string | null;
+  index: number;
+}
+
+export interface StepMove {
+  key: string;
+  openGroupKeys: string[];
 }
 
 export interface DurationParts {
@@ -27,14 +40,11 @@ export type StepPastePosition =
 
 export interface StepPasteInput {
   position: StepPastePosition;
-  copiedSteps: StepDraft[];
-  toKey: (index: number) => string;
+  copiedItems: StepItem[];
+  toKey: () => string;
 }
 
-export type StepDeletion = { type: 'deleted'; steps: StepDraft[] } | { type: 'refused' };
-
-export interface StepSegment {
-  groupKey: string | null;
-  start: number;
-  steps: StepDraft[];
+export interface StepMovePlaces {
+  up: StepPlace | null;
+  down: StepPlace | null;
 }

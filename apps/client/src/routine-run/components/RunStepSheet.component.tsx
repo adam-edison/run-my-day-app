@@ -69,6 +69,7 @@ export function RunStepSheet({
             onContentSizeChange={() => scrollToRow(scrollRef.current, currentTop.current)}
           >
             <RunStepRows
+              routineName={routineName}
               steps={steps}
               currentIndex={currentIndex}
               onCurrentRowLayout={top => {

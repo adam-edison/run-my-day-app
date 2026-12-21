@@ -11,7 +11,7 @@ import {
   type HistoryTaskEvent,
 } from './history-screen.domain';
 import { toText, toTextOr, toYesNo } from './history-value.helpers';
-import { toRunFields } from './history-run-text.helpers';
+import { toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
   toLength,
@@ -35,6 +35,7 @@ export const historyEventTypeTexts = {
   runStarted: 'Run started',
   runEnded: 'Run ended',
   run: 'Run',
+  loopEnded: 'Loop finished',
 } as const;
 
 export function toEntryDetails(
@@ -134,6 +135,10 @@ function toStepFields(event: HistoryStepEvent, toField: HistoryFieldMaker): Hist
       toField('Status', status, toStepStatus),
       toField('Time spent', timeSpentSeconds, toLength),
     ].flat();
+  }
+
+  if (event.eventType === 'loopEnded') {
+    return toLoopFields(event);
   }
 
   const { estimateSeconds, loopCount, waitForDone } = event.changes;

@@ -25,6 +25,8 @@ describe('refused step deletes in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

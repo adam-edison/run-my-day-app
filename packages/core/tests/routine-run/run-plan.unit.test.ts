@@ -125,6 +125,8 @@ describe('which routine entries play', () => {
         groupId: null,
         status: 'done' as const,
         timeSpentSeconds: 720,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: crypto.randomUUID(),
@@ -135,6 +137,8 @@ describe('which routine entries play', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: crypto.randomUUID(),
@@ -145,6 +149,8 @@ describe('which routine entries play', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const routine = toRoutine('Evening routine', [{ ...task, steps }]);

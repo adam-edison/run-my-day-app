@@ -5,6 +5,7 @@ export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-me
 export {
   mergeTaskEditedChanges,
   toStatusChangedEvents,
+  toStepsFinishedEvents,
   toTaskAddedEvent,
   toTaskEditedEvents,
 } from './task-events.helpers';

@@ -54,6 +54,8 @@ describe('task notes definition', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 300,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,

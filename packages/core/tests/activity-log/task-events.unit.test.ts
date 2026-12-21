@@ -26,6 +26,8 @@ describe('task events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -64,6 +66,8 @@ describe('task events in the activity log', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const before = {
@@ -114,6 +118,8 @@ describe('task events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -130,6 +136,8 @@ describe('task events in the activity log', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

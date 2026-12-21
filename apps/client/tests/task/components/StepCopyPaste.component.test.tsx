@@ -37,6 +37,8 @@ describe('copying and pasting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -47,6 +49,8 @@ describe('copying and pasting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '9b3e4f50-6d7c-4e8f-a0b1-2c3d4e5f6071',
@@ -57,6 +61,8 @@ describe('copying and pasting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -154,6 +160,8 @@ describe('copying and pasting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -164,6 +172,8 @@ describe('copying and pasting steps in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

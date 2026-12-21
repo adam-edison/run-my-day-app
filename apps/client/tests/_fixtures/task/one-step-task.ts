@@ -22,6 +22,8 @@ export function toOneStepTask(id: string, title: string, status: TaskStatus): Ta
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ],
   };

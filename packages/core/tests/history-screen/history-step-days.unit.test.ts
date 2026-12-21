@@ -66,6 +66,8 @@ describe('History days with step edits', () => {
             groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
           {
             id: dishesId,
@@ -76,6 +78,8 @@ describe('History days with step edits', () => {
             groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },

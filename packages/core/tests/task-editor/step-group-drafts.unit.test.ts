@@ -18,6 +18,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: null,
         },
         {
@@ -27,6 +30,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: null,
         },
         {
@@ -36,6 +42,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: null,
         },
       ],
@@ -54,7 +63,7 @@ describe('step group drafts', () => {
       status: 'ready' as const,
       priority: 'none' as const,
       notes: '',
-      groups: [{ key: 'g1', name: 'Round', loopCount: 8 }],
+      groups: [{ key: 'g1', name: 'Round', loopCount: 8, position: 0 }],
       steps: [
         {
           key: 'a',
@@ -63,6 +72,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: 'g1',
         },
         {
@@ -72,6 +84,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: 'g1',
         },
         {
@@ -81,6 +96,9 @@ describe('step group drafts', () => {
           loopCount: 1,
           waitForDone: false,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
           groupId: null,
         },
       ],

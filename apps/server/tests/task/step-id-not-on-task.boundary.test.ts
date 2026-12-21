@@ -64,6 +64,8 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: expect.any(String),
@@ -74,6 +76,8 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: expect.any(String),
@@ -84,6 +88,8 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
     expect(savedIds).not.toContain(laundryStepId);
@@ -144,7 +150,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
 
     expect([staleSave.status, saved.status]).toEqual([200, 200]);
     expect(saved.body.steps).toEqual([
-      { ...dishes, status: 'ready', timeSpentSeconds: null },
+      { ...dishes, status: 'ready', timeSpentSeconds: null, finishedRounds: 0, finishedLoops: 0 },
       {
         id: floorId,
         title: 'Mop floor',
@@ -154,6 +160,8 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

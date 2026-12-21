@@ -1,6 +1,7 @@
 import {
   toLastProgressEventIds,
   toStatusChangedEvents,
+  toStepsFinishedEvents,
   toTaskEditedEvents,
 } from '@run-my-day/core/activity-log';
 import {
@@ -11,10 +12,8 @@ import {
   isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
-  type Step,
   type Task,
   type TaskIdRequest,
-  type TaskStatus,
   toLastCompletedAt,
   toStatusAfterSteps,
 } from '@run-my-day/core/task';
@@ -44,7 +43,8 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     this.taskRecurrenceService = input.taskRecurrenceService;
   }
 
-  async markStepDone({ id, stepId, timeSpentSeconds }: MarkStepDoneRequest): Promise<Task> {
+  async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
+    const { id, stepId, isInRun = false } = request;
     const before = await this.lockTaskWithStep(id, stepId);
 
     if (isLockedStatus(before.status)) {
@@ -55,16 +55,17 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       throw new StepAlreadyDoneError();
     }
 
-    const steps = markStepDone(before.steps, stepId, timeSpentSeconds);
+    const steps = markStepDone(before.steps, before.groups, request);
     const status = toStatusAfterSteps(steps, before.status);
-    return this.saveProgress(before, steps, status);
+    const toEvents = isInRun ? toStatusChangedEvents : toStepsFinishedEvents;
+    return this.saveProgress(before, { steps, status }, toEvents);
   }
 
   async completeTask({ id }: TaskIdRequest): Promise<Task> {
     const before = await this.lockCurrentTask(id);
-    const steps = completeAllSteps(before.steps);
+    const steps = completeAllSteps(before.steps, before.groups);
     const status = toStatusAfterSteps(steps, before.status);
-    return this.saveProgress(before, steps, status);
+    return this.saveProgress(before, { steps, status }, toStepsFinishedEvents);
   }
 
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
@@ -92,7 +93,10 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
     const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
-    const lastEventIds = toLastProgressEventIds(events, restoredSteps);
+    const lastEventIds = toLastProgressEventIds(events, {
+      steps: restoredSteps,
+      groups: before.groups,
+    });
 
     if (lastEventIds.length === 0) {
       const occurredAt = this.readTime();
@@ -126,7 +130,11 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return task;
   }
 
-  private async saveProgress(before: Task, steps: Step[], status: TaskStatus): Promise<Task> {
+  private async saveProgress(
+    before: Task,
+    { steps, status }: Pick<Task, 'steps' | 'status'>,
+    toEvents: typeof toStatusChangedEvents
+  ): Promise<Task> {
     const { id, title, priority, notes, due, repeat } = before;
     const occurredAt = this.readTime();
     const lastCompletedAt = toLastCompletedAt(before, status, occurredAt);
@@ -143,7 +151,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       lastCompletedAt,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
-    const events = toStatusChangedEvents(before, after, occurredAt);
+    const events = toEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     return this.taskRecurrenceService.restartIfRecurring(after, occurredAt);
   }

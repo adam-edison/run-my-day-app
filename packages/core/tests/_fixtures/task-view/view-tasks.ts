@@ -26,6 +26,8 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
     groupId: null,
     status: 'ready' as const,
     timeSpentSeconds: null,
+    finishedRounds: 0,
+    finishedLoops: 0,
   };
   return {
     id,

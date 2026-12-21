@@ -2,7 +2,8 @@ import { moveKeyedDraft } from '../../src/editor/keyed-draft.helpers';
 import { describe, expect, it } from 'vitest';
 
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
-import { deleteStepDrafts, toSelectedStepDrafts } from '../../src/task-editor/step-draft.helpers';
+import { deleteSelectedDrafts } from '../../src/task-editor/step-group-draft.helpers';
+import { toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('moving, deleting, and selecting step drafts in the task editor', () => {
   it('moves Floor to the top of Clean kitchen', () => {
@@ -15,6 +16,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'counters',
@@ -24,6 +28,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -33,6 +40,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -51,6 +61,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -60,6 +73,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
@@ -78,6 +94,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'counters',
@@ -87,6 +106,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'floor',
@@ -96,23 +118,26 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(deleteStepDrafts(steps, ['dishes', 'floor'])).toEqual({
-      type: 'deleted',
-      steps: [
-        {
-          key: 'counters',
-          title: 'Counters',
-          estimateSeconds: 300,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'ready',
-        },
-      ],
-    });
+    expect(deleteSelectedDrafts(toTaskDraft(steps), ['dishes', 'floor']).steps).toEqual([
+      {
+        key: 'counters',
+        title: 'Counters',
+        estimateSeconds: 300,
+        loopCount: 1,
+        waitForDone: false,
+        groupId: null,
+        status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
+    ]);
   });
 
   it("refuses to delete every one of a task's steps", () => {
@@ -125,6 +150,9 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         key: 'counters',
@@ -134,45 +162,14 @@ describe('moving, deleting, and selecting step drafts in the task editor', () =>
         waitForDone: false,
         groupId: null,
         status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(deleteStepDrafts(steps, ['dishes', 'counters'])).toEqual({ type: 'refused' });
-  });
+    const draft = toTaskDraft(steps);
 
-  it('lists the selected steps in list order, whatever order they were selected in', () => {
-    const steps: StepDraft[] = [
-      {
-        key: 'dishes',
-        title: 'Dishes',
-        estimateSeconds: 600,
-        loopCount: 1,
-        waitForDone: false,
-        groupId: null,
-        status: 'ready',
-      },
-      {
-        key: 'counters',
-        title: 'Counters',
-        estimateSeconds: 300,
-        loopCount: 1,
-        waitForDone: false,
-        groupId: null,
-        status: 'ready',
-      },
-      {
-        key: 'floor',
-        title: 'Floor',
-        estimateSeconds: 600,
-        loopCount: 1,
-        waitForDone: false,
-        groupId: null,
-        status: 'ready',
-      },
-    ];
-
-    const copied = toSelectedStepDrafts(steps, ['floor', 'dishes']);
-
-    expect(copied.map(step => step.title)).toEqual(['Dishes', 'Floor']);
+    expect(deleteSelectedDrafts(draft, ['dishes', 'counters'])).toBe(draft);
   });
 });

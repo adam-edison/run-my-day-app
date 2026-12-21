@@ -1,4 +1,10 @@
-import type { RoutineRunClock, RoutineRunContext, StepSave, StepEnd } from './routine-run.domain';
+import type {
+  RoutineRunClock,
+  RoutineRunContext,
+  RunStep,
+  StepSave,
+  StepEnd,
+} from './routine-run.domain';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
@@ -36,12 +42,16 @@ export function toEndedStepContents(
   }
 
   const { taskId, stepId, stepTitle } = step;
-  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds };
+  const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, isInRun: true };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
     currentIndex: currentIndex + 1,
-    saves: [...saves, { request, stepTitle }],
+    saves: [...saves, { request, stepTitle, isLooped: isLoopedStep(step) }],
   };
+}
+
+export function isLoopedStep({ loopCount, group }: RunStep): boolean {
+  return loopCount * (group?.roundCount ?? 1) > 1;
 }
 
 export function toStoppedStepContents(context: RoutineRunContext, now: number) {

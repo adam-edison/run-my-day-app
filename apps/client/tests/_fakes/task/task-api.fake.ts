@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import {
   completeAllSteps,
+  freshProgress,
   type CreateTaskInput,
   type CreateTaskResult,
   isStepDone,
@@ -14,9 +15,11 @@ import {
   restartRecurringTask,
   type RestoreProgressRequest,
   type Step,
+  type StepGroup,
   type Task,
   type TaskIdRequest,
   toLastCompletedAt,
+  toPlacedGroups,
   toStatusAfterSteps,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -95,7 +98,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       waitForDone: false,
       groupId: null,
     };
-    const steps = [{ ...step, status: 'ready' as const, timeSpentSeconds: null }];
+    const steps = [{ ...step, ...freshProgress }];
     const task = {
       id: randomUUID(),
       title,
@@ -140,7 +143,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     task.priority = request.priority ?? task.priority;
     task.notes = request.notes ?? task.notes;
     task.due = request.due;
-    task.groups = request.groups;
+    task.groups = toPlacedGroups(request.groups, request.steps);
     task.steps = steps.map(({ id, groupId = null, ...step }) => ({
       id: id ?? randomUUID(),
       groupId,
@@ -162,8 +165,8 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'alreadyDone' };
     }
 
-    const task = this.changeProgress(request.id, steps =>
-      markStepDone(steps, request.stepId, request.timeSpentSeconds)
+    const task = this.changeProgress(request.id, (steps, groups) =>
+      markStepDone(steps, groups, request)
     );
     return task === null ? notFound : { type: 'markedDone', task };
   }
@@ -188,13 +191,16 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     return { type: 'restored', task: { ...task } };
   }
 
-  private changeProgress(id: string, change: (steps: Step[]) => Step[]): Task | null {
+  private changeProgress(
+    id: string,
+    change: (steps: Step[], groups: StepGroup[]) => Step[]
+  ): Task | null {
     const task = this.savedTasks.find(savedTask => savedTask.id === id);
     if (task === undefined) {
       return null;
     }
 
-    this.saveProgress(task, change(task.steps));
+    this.saveProgress(task, change(task.steps, task.groups));
     return { ...task };
   }
 

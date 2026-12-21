@@ -6,20 +6,20 @@ import { spacing } from '../../theme/theme.domain';
 import type { MoveButtonsProps } from '../row-controls.domain';
 import { IconButton } from './IconButton.component';
 
-export function MoveButtons({ name, index, count, canMove, onMove }: MoveButtonsProps) {
+export function MoveButtons({ name, onMoveUp, onMoveDown }: MoveButtonsProps) {
   return (
     <View style={styles.actions}>
       <IconButton
         label={`Move ${name} up`}
         icon={ChevronUp}
-        disabled={!canMove || index === 0}
-        onPress={() => onMove(index - 1)}
+        disabled={onMoveUp === null}
+        onPress={() => onMoveUp?.()}
       />
       <IconButton
         label={`Move ${name} down`}
         icon={ChevronDown}
-        disabled={!canMove || index === count - 1}
-        onPress={() => onMove(index + 1)}
+        disabled={onMoveDown === null}
+        onPress={() => onMoveDown?.()}
       />
     </View>
   );

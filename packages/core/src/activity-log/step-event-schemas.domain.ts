@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { stepLoopCountSchema } from '../task/step-limits.domain';
+import { stepLoopCountSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { stepStatusSchema } from '../task/task.domain';
 
 const taskTitleValueSchema = z.string().min(1);
 const stepEstimateValueSchema = z.int().positive();
@@ -12,6 +13,18 @@ const eventFieldsSchema = z.strictObject({
 });
 
 const stepEventFieldsSchema = eventFieldsSchema.extend({ itemType: z.literal('step') });
+
+const finishedLoopsValueSchema = z.int().min(0);
+
+export const stepLoopEndedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('loopEnded'),
+  changes: z.strictObject({
+    finishedLoops: z.strictObject({ old: finishedLoopsValueSchema, new: finishedLoopsValueSchema }),
+    loopTotal: z.int().positive(),
+    timeSpentSeconds: timeSpentSecondsSchema,
+    status: z.strictObject({ old: stepStatusSchema, new: stepStatusSchema }).optional(),
+  }),
+});
 
 export const stepAddedEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('added'),

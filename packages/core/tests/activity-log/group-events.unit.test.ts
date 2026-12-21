@@ -9,7 +9,7 @@ const at = '2026-03-02T09:02:00.000Z';
 describe('group edit events', () => {
   it('records a new group named Round with 8 loops as one added event', () => {
     const before = toTask([]);
-    const after = toTask([{ id: roundId, name: 'Round', loopCount: 8 }]);
+    const after = toTask([{ id: roundId, name: 'Round', loopCount: 8, position: 0 }]);
 
     const [change] = toGroupChanges(before, after);
     const action = toGroupEditAction([], change!, at);
@@ -30,7 +30,7 @@ describe('group edit events', () => {
   });
 
   it('records an ungrouped group Round as one deleted event', () => {
-    const before = toTask([{ id: roundId, name: 'Round', loopCount: 8 }]);
+    const before = toTask([{ id: roundId, name: 'Round', loopCount: 8, position: 0 }]);
     const after = toTask([]);
 
     const [change] = toGroupChanges(before, after);
@@ -52,8 +52,8 @@ describe('group edit events', () => {
   });
 
   it('records a rename and a loop change as one edited event', () => {
-    const before = toTask([{ id: roundId, name: 'Group 1', loopCount: 1 }]);
-    const after = toTask([{ id: roundId, name: 'Round', loopCount: 8 }]);
+    const before = toTask([{ id: roundId, name: 'Group 1', loopCount: 1, position: 0 }]);
+    const after = toTask([{ id: roundId, name: 'Round', loopCount: 8, position: 0 }]);
 
     const [change] = toGroupChanges(before, after);
     const action = toGroupEditAction([], change!, at);
@@ -71,7 +71,7 @@ describe('group edit events', () => {
   });
 
   it('reports no change for a group that stays the same', () => {
-    const task = toTask([{ id: roundId, name: 'Round', loopCount: 8 }]);
+    const task = toTask([{ id: roundId, name: 'Round', loopCount: 8, position: 0 }]);
 
     expect(toGroupChanges(task, task)).toEqual([]);
   });

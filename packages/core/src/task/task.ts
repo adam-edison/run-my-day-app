@@ -24,6 +24,15 @@ export {
   toTaskSummaryText,
 } from './task-estimate.helpers';
 export {
+  finishLoop,
+  freshProgress,
+  toFinishedLoopTotal,
+  toLoopTotal,
+  toRoundCount,
+} from './step-loops.helpers';
+export { toPlacedGroups } from './step-group-rules.helpers';
+export type { StepProgress } from './step-loops.domain';
+export {
   applyStepProgress,
   completeAllSteps,
   isDoneStepChanged,

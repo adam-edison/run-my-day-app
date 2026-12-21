@@ -96,6 +96,8 @@ describe('task status API', () => {
           groupId: null,
           status: 'done',
           timeSpentSeconds: 2100,
+          finishedRounds: 1,
+          finishedLoops: 0,
         },
       ],
     });

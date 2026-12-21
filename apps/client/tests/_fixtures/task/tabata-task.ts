@@ -14,7 +14,7 @@ export function toTabataTask(isGrouped: boolean): Task {
     due: null,
     repeat: null,
     title: 'Tabata',
-    groups: isGrouped ? [{ id: roundId, name: 'Round', loopCount: 8 }] : [],
+    groups: isGrouped ? [{ id: roundId, name: 'Round', loopCount: 8, position: 0 }] : [],
     steps: [
       toTabataStep('7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', 'Work', groupId),
       toTabataStep('8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60', 'Rest', groupId),
@@ -33,5 +33,7 @@ function toTabataStep(id: string, title: string, groupId: string | null) {
     groupId,
     status: 'ready' as const,
     timeSpentSeconds: null,
+    finishedRounds: 0,
+    finishedLoops: 0,
   };
 }

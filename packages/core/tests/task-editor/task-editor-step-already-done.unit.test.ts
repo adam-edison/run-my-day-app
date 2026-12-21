@@ -36,6 +36,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: countersId,
@@ -46,6 +48,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -62,6 +66,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 1200,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         task.steps[1],
       ],
@@ -82,6 +88,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
       id: dishesId,
       status: 'done',
       timeSpentSeconds: 1200,
+      finishedRounds: 0,
+      finishedLoops: 0,
     });
     expect(context.undoEntries).toEqual([]);
   });
@@ -109,6 +117,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -125,6 +135,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -140,6 +152,8 @@ describe('a step already done elsewhere in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 600,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

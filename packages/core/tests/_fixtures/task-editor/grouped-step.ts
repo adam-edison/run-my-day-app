@@ -6,6 +6,9 @@ export function toGroupedStep(key: string, groupId: string | null) {
     loopCount: 1,
     waitForDone: false,
     status: 'ready' as const,
+    timeSpentSeconds: null,
+    finishedRounds: 0,
+    finishedLoops: 0,
     groupId,
   };
 }

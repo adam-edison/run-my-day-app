@@ -34,6 +34,8 @@ describe('the task editor after an expired session', () => {
             groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       },

@@ -22,6 +22,7 @@ export const stepGroupColumns = {
   taskId: stepGroup.taskId,
   name: stepGroup.name,
   loopCount: stepGroup.loopCount,
+  position: stepGroup.position,
 };
 
 export const stepColumns = {
@@ -35,6 +36,8 @@ export const stepColumns = {
   waitForDone: step.waitForDone,
   status: step.status,
   timeSpentSeconds: step.timeSpentSeconds,
+  finishedRounds: step.finishedRounds,
+  finishedLoops: step.finishedLoops,
 };
 
 export function toDueColumns(due: NewTask['due']) {

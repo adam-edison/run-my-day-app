@@ -49,6 +49,8 @@ describe('priority changes on the History page', () => {
               groupId: null,
               status: 'ready' as const,
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
           ],
           due: null,

@@ -6,6 +6,7 @@ import type {
   TaskUpdateMoment,
   TaskUpdateResult,
 } from './task-edit.domain';
+import { toPlacedGroups } from './step-group-rules.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import {
   isDoneStepChanged,
@@ -26,7 +27,15 @@ export function toTaskUpdate(
   const keptFields = { priority: priority ?? before.priority, notes: notes ?? before.notes };
   const savedRepeat = due === null ? null : keepCompletions(previousRepeat, repeat);
   const stepEdits = keepStepSettings(before.steps, steps);
-  const edit = { title, ...keptFields, groups, steps: stepEdits, due, repeat: savedRepeat };
+  const placedGroups = toPlacedGroups(groups, stepEdits);
+  const edit = {
+    title,
+    ...keptFields,
+    groups: placedGroups,
+    steps: stepEdits,
+    due,
+    repeat: savedRepeat,
+  };
   const [refusal] = findEditRefusals(before, edit);
 
   if (refusal !== undefined) {

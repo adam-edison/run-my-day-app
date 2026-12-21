@@ -83,6 +83,8 @@ describe('two writes to one task at once with PostgreSQL', () => {
         groupId: null,
         status: 'done',
         timeSpentSeconds: 120,
+        finishedRounds: 1,
+        finishedLoops: 0,
       },
       {
         id: expect.any(String),
@@ -93,6 +95,8 @@ describe('two writes to one task at once with PostgreSQL', () => {
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ]);
   });

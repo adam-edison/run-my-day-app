@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { openTaskApi } from '../_fixtures/task/task-api';
 
 describe('locked done steps through the API', () => {
-  it('refuses a save that renames or deletes a done step, and keeps the step as it was', async () => {
+  it('refuses a save that renames a done step, and accepts one that deletes it', async () => {
     const client = openTaskApi('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11').set('X-CSRF-Token', 'orpc');
     const create = await client
       .post('/rpc/tasks/create')
@@ -40,17 +40,6 @@ describe('locked done steps through the API', () => {
         editEventId: null,
       },
     });
-    const deleted = await client.post('/rpc/tasks/update').send({
-      json: {
-        id,
-        title: 'Clean kitchen',
-        groups: [],
-        steps: [twoSteps[1]],
-        due: null,
-        repeat: null,
-        editEventId: null,
-      },
-    });
     const openRenamed = await client.post('/rpc/tasks/update').send({
       json: {
         id,
@@ -63,11 +52,23 @@ describe('locked done steps through the API', () => {
       },
     });
     const get = await client.post('/rpc/tasks/get').send({ json: { id } });
+    const deleted = await client.post('/rpc/tasks/update').send({
+      json: {
+        id,
+        title: 'Clean kitchen',
+        groups: [],
+        steps: [twoSteps[1]],
+        due: null,
+        repeat: null,
+        editEventId: null,
+      },
+    });
 
-    expect([renamed.status, deleted.status, openRenamed.status]).toEqual([409, 409, 200]);
+    expect([renamed.status, openRenamed.status, deleted.status]).toEqual([409, 200, 200]);
     expect(get.body.json.steps).toMatchObject([
       { id: dishesId, title: 'Dishes', status: 'done', timeSpentSeconds: 720 },
       { id: countersId, title: 'Wipe counters', status: 'ready' },
     ]);
+    expect(deleted.body.json.task.steps).toMatchObject([{ id: countersId, title: 'Counters' }]);
   });
 });

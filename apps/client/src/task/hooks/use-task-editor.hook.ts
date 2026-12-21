@@ -10,7 +10,7 @@ import {
 import {
   createTaskEditorMachine,
   type SaveTiming,
-  type StepDraft,
+  type StepItem,
   type TaskDraft,
   type TaskEditorState,
   toTaskEditorStatus,
@@ -37,7 +37,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
   const [machine] = useState(() =>
     createTaskEditorMachine(
       { taskApi, dayAndTimeApi },
-      { copySteps: (copied: StepDraft[]) => copiedSteps.copy(copied) },
+      { copySteps: (copied: StepItem[]) => copiedSteps.copy(copied) },
       { id, editEventId: ids.createId() }
     )
   );

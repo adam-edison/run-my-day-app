@@ -36,6 +36,8 @@ describe('an optional due date that passes without a completion', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 120,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -75,6 +77,8 @@ describe('an optional due date that passes without a completion', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 120,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -106,6 +110,8 @@ describe('an optional due date that passes without a completion', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -141,6 +147,8 @@ describe('an optional due date that passes without a completion', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

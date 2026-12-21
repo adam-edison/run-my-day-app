@@ -1,5 +1,11 @@
 import { toTaskSummaryText } from '@run-my-day/core/task';
-import { toGroupDeleteMessage, toSelectedStepDrafts } from '@run-my-day/core/task-editor';
+import {
+  isGroupingAllowed,
+  isPasteAllowed,
+  toCopiedItems,
+  toGroupDeleteMessage,
+  type StepPastePosition,
+} from '@run-my-day/core/task-editor';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -7,6 +13,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { useOpenGroups } from '../hooks/use-open-groups.hook';
 import type { StepListProps } from '../step.domain';
 import { GroupDeleteConfirmation } from './GroupDeleteConfirmation.component';
 import { StepInsertRows } from './StepInsertRows.component';
@@ -32,6 +39,7 @@ export function StepList({
   const [settingsStepKey, setSettingsStepKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const { openGroupKeys, toggleGroupOpen } = useOpenGroups({ groups, steps });
   const isSelecting = stepMode === 'selecting';
   const isInserting = stepMode === 'inserting';
   const canEditSteps = canEdit && stepMode === 'editing';
@@ -42,17 +50,32 @@ export function StepList({
     onOpenLoopCount: setLoopStepKey,
     onOpenSettings: setSettingsStepKey,
     onOpenTimeSpent: setDoneStepKey,
-    onMoveStep: stepActions.moveStep,
   };
   const list = {
+    groups,
+    steps,
+    openGroupKeys,
+    isSortable: !isInserting,
     canEditSteps,
     canMarkDone: canMarkStepDone && stepMode === 'editing',
     isSelecting,
     selectedKeys,
     rowProps,
     stepActions,
+    onToggleGroupOpen: toggleGroupOpen,
+    onOpenGroupLoops: setLoopGroupKey,
   };
   const summaryGroups = groups.map(({ key, loopCount }) => ({ id: key, loopCount }));
+  const draft = { groups, steps };
+  const { copiedItems } = stepActions;
+  const selection = {
+    steps: steps.filter(step => selectedKeys.includes(step.key)),
+    items: toCopiedItems(draft, selectedKeys),
+    groupCount: groups.filter(group => selectedKeys.includes(group.key)).length,
+    isAllSelected: selectedKeys.length === steps.length + groups.length,
+    isGroupingAllowed: isGroupingAllowed(draft, selectedKeys),
+    isPasteAllowed: (position: StepPastePosition) => isPasteAllowed(draft, copiedItems, position),
+  };
   useScreenFooter(
     <>
       {toast}
@@ -60,10 +83,8 @@ export function StepList({
         isSelecting={isSelecting}
         isInserting={isInserting}
         undoControls={undoControls}
-        selectedSteps={toSelectedStepDrafts(steps, selectedKeys)}
-        selectedGroupCount={groups.filter(group => selectedKeys.includes(group.key)).length}
-        stepCount={steps.length}
-        copiedStepCount={stepActions.copiedStepCount}
+        selection={selection}
+        copiedItems={copiedItems}
         canEdit={canEdit}
         canEditSteps={canEditSteps}
         actions={stepActions}
@@ -81,11 +102,7 @@ export function StepList({
         <ThemedText variant="muted">{toTaskSummaryText(steps, summaryGroups)}</ThemedText>
       </View>
       <View role="list" aria-label="Steps">
-        {isInserting ? (
-          <StepInsertRows steps={steps} rowProps={rowProps} onInsert={stepActions.insertStep} />
-        ) : (
-          <StepRows steps={steps} groups={groups} list={list} onOpenGroupLoops={setLoopGroupKey} />
-        )}
+        {isInserting ? <StepInsertRows list={list} /> : <StepRows list={list} />}
       </View>
       <FormErrorMessage message={stepsError} />
       <StepListDialogs

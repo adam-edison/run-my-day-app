@@ -26,6 +26,8 @@ describe('a task that does not restart', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 2100,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -69,6 +71,8 @@ describe('a task that does not restart', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

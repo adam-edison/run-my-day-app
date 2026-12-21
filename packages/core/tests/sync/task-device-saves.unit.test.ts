@@ -13,6 +13,8 @@ const savedStep = {
   groupId: null,
   status: 'ready' as const,
   timeSpentSeconds: null,
+  finishedRounds: 0,
+  finishedLoops: 0,
 };
 
 describe('task saves on the device', () => {
@@ -59,7 +61,12 @@ describe('task saves on the device', () => {
       repeat: null,
       steps: [savedStep],
     };
-    const group = { id: '8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d', name: 'Follow up', loopCount: 2 };
+    const group = {
+      id: '8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d',
+      name: 'Follow up',
+      loopCount: 2,
+      position: 0,
+    };
     const request = {
       id: taskId,
       title: 'Call the bank about the card',

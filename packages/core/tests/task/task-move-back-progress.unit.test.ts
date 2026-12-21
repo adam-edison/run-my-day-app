@@ -24,6 +24,8 @@ describe('a Done task moves back to another status', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 720,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7081',
@@ -34,6 +36,8 @@ describe('a Done task moves back to another status', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 300,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: null,
@@ -99,6 +103,8 @@ describe('a Done task moves back to another status', () => {
       waitForDone: false,
       status: 'ready',
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     });
   });
 
@@ -115,6 +121,8 @@ describe('a Done task moves back to another status', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 240,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -146,6 +154,8 @@ describe('a Done task moves back to another status', () => {
         groupId: null,
         status: 'done' as const,
         timeSpentSeconds: 720,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const stepEdits = [

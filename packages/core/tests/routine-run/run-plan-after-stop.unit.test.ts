@@ -8,7 +8,13 @@ describe('the next run after a stopped run', () => {
   it('starts Clean kitchen at Floor once Dishes and Counters are done', () => {
     const kitchen = toTask('Clean kitchen', 600);
     const [step] = kitchen.steps;
-    const base = step ?? { loopCount: 1, waitForDone: false, groupId: null };
+    const base = step ?? {
+      loopCount: 1,
+      waitForDone: false,
+      groupId: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
+    };
     const dishes = { ...base, id: 'dishes', title: 'Dishes', estimateSeconds: 600 };
     const counters = { ...base, id: 'counters', title: 'Counters', estimateSeconds: 300 };
     const floor = { ...base, id: 'floor', title: 'Floor', estimateSeconds: 600 };

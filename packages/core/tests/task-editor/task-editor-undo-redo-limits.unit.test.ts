@@ -34,6 +34,8 @@ describe('limits on undo and redo in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -46,6 +48,9 @@ describe('limits on undo and redo in the task editor machine', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const due = { date: '', time: '', isOptional: false };
@@ -109,6 +114,8 @@ describe('limits on undo and redo in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -121,6 +128,9 @@ describe('limits on undo and redo in the task editor machine', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const due = { date: '', time: '', isOptional: false };

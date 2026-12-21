@@ -36,6 +36,8 @@ describe('undo when the task editor opens', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -48,6 +50,9 @@ describe('undo when the task editor opens', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const due = { date: '', time: '', isOptional: false };

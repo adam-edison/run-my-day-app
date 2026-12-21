@@ -9,6 +9,7 @@ import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { RunStepPanelProps } from '../routine-run.domain';
 import { Countdown } from './Countdown.component';
 import { RunControls } from './RunControls.component';
+import { RunStepNames } from './RunStepNames.component';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -24,7 +25,6 @@ export function RunStepPanel({ state, now, onDone, onPause, onResume, onStop }: 
   const stepNumber = currentIndex + 1;
   const progressPercent = (currentIndex / steps.length) * 100;
   const isPaused = pausedAt !== null;
-  const isTaskNamed = step.taskTitle !== step.stepTitle;
 
   return (
     <Card role="region" aria-label="Current step" style={styles.panel}>
@@ -48,23 +48,7 @@ export function RunStepPanel({ state, now, onDone, onPause, onResume, onStop }: 
           <View style={[styles.bar, { width: `${progressPercent}%` }]} />
         </View>
       </View>
-      <View style={styles.names}>
-        {isTaskNamed && (
-          <ThemedText variant="muted" numberOfLines={1} style={styles.centered}>
-            {step.taskTitle}
-          </ThemedText>
-        )}
-        <ThemedText
-          role="heading"
-          aria-level={2}
-          aria-label={step.stepTitle}
-          variant="pageTitle"
-          numberOfLines={2}
-          style={styles.centered}
-        >
-          {step.stepTitle}
-        </ThemedText>
-      </View>
+      <RunStepNames step={step} />
       <Countdown
         leftMilliseconds={currentEndsAt - (pausedAt ?? now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
@@ -100,6 +84,4 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.border,
   },
   bar: { height: '100%', backgroundColor: colors.mutedForeground },
-  names: { gap: spacing.xs },
-  centered: { textAlign: 'center' },
 }));

@@ -19,6 +19,8 @@ describe('loading the task editor', () => {
           estimateSeconds: 300,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -66,6 +68,8 @@ describe('loading the task editor', () => {
           estimateSeconds: 300,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

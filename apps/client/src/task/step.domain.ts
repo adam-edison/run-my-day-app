@@ -1,43 +1,19 @@
 import type {
   StepDraft,
   StepGroupDraft,
+  StepItem,
   StepMode,
   StepPastePosition,
-  StepSegment,
+  StepPlace,
 } from '@run-my-day/core/task-editor';
 import type { ReactNode } from 'react';
 
 import type { UndoControls } from '../form/editor.domain';
 
 export interface CopiedStepsInterface {
-  getSteps(): StepDraft[];
+  getItems(): StepItem[];
   subscribe(listener: () => void): () => void;
-  copy(steps: StepDraft[]): void;
-}
-
-export interface StepSelectionBarProps {
-  undoControls: UndoControls;
-  selectedSteps: StepDraft[];
-  selectedGroupCount: number;
-  stepCount: number;
-  copiedStepCount: number;
-  canEdit: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
-  onCopy: () => void;
-  onDelete: () => void;
-  onPaste: (position: StepPastePosition) => void;
-  onGroup: () => void;
-  onUngroup: () => void;
-  onDone: () => void;
-}
-
-export interface PasteMenuProps {
-  isOpen: boolean;
-  firstStep: StepDraft | undefined;
-  lastStep: StepDraft | undefined;
-  onPaste: (position: StepPastePosition) => void;
-  onClose: () => void;
+  copy(items: StepItem[]): void;
 }
 
 export interface TaskEditorBarProps {
@@ -64,7 +40,8 @@ export interface StepListProps {
 
 export interface StepRowProps {
   onRenameStep: (key: string, title: string) => void;
-  onMoveStep: (key: string, toIndex: number) => void;
+  onMoveUp: (() => void) | null;
+  onMoveDown: (() => void) | null;
   onOpenEstimate: (key: string) => void;
   onOpenLoopCount: (key: string) => void;
   onOpenSettings: (key: string) => void;
@@ -73,10 +50,23 @@ export interface StepRowProps {
   isSelected: boolean;
   step: StepDraft;
   index: number;
-  stepCount: number;
+  progressText: string;
   canEdit: boolean;
   canMarkDone: boolean;
   isSortable?: boolean;
+}
+
+export interface StepRowActionsProps extends Pick<
+  StepRowProps,
+  | 'step'
+  | 'progressText'
+  | 'canEdit'
+  | 'onOpenLoopCount'
+  | 'onOpenSettings'
+  | 'onMoveUp'
+  | 'onMoveDown'
+> {
+  name: string;
 }
 
 export interface StepInsertBarProps {
@@ -121,53 +111,6 @@ export interface StepActionButtonProps {
   children: ReactNode;
 }
 
-export interface StepGroupRowProps {
-  group: StepGroupDraft;
-  estimateSeconds: number;
-  canEdit: boolean;
-  isSelected: boolean;
-  onToggleSelected: ((key: string) => void) | null;
-  onRename: (key: string, name: string) => void;
-  onOpenLoops: (key: string) => void;
-}
-
-interface StepRowHandlers {
-  onRenameStep: StepRowProps['onRenameStep'];
-  onOpenEstimate: StepRowProps['onOpenEstimate'];
-  onOpenLoopCount: StepRowProps['onOpenLoopCount'];
-  onOpenSettings: StepRowProps['onOpenSettings'];
-  onOpenTimeSpent: StepRowProps['onOpenTimeSpent'];
-  onMoveStep: StepRowProps['onMoveStep'];
-}
-
-interface StepRowsContext {
-  canEditSteps: boolean;
-  canMarkDone: boolean;
-  isSelecting: boolean;
-  selectedKeys: string[];
-  rowProps: StepRowHandlers;
-  stepActions: StepListProps['stepActions'];
-}
-
-export interface StepRowsProps {
-  steps: StepDraft[];
-  groups: StepGroupDraft[];
-  list: StepRowsContext;
-  onOpenGroupLoops: (key: string) => void;
-}
-
-export interface StepSegmentRowsProps {
-  segment: StepSegment;
-  stepCount: number;
-  list: StepRowsContext;
-}
-
-export interface StepInsertRowsProps {
-  steps: StepDraft[];
-  rowProps: StepRowHandlers;
-  onInsert: (index: number) => void;
-}
-
 export interface StepListDialogsProps {
   steps: StepDraft[];
   stepActions: StepListProps['stepActions'];
@@ -179,25 +122,17 @@ export interface StepListDialogsProps {
   onClose: () => void;
 }
 
-export interface StepGroupButtonProps {
-  canEdit: boolean;
-  selectedGroupCount: number;
-  selectedStepCount: number;
-  onGroup: () => void;
-  onUngroup: () => void;
-}
-
 interface StepActions {
-  copiedStepCount: number;
+  copiedItems: StepItem[];
   addStep: () => void;
-  insertStep: (index: number) => void;
+  insertStep: (place: StepPlace) => void;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
   changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
-  moveStep: (key: string, toIndex: number) => void;
+  moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
-  endDrag: (key: string, toIndex: number) => void;
+  endDrag: (key: string, rowKeys: string[]) => void;
   startSelecting: () => void;
   stopSelecting: () => void;
   startInserting: () => void;

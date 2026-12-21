@@ -3,6 +3,11 @@ export interface StepGroupIdentity {
   name: string;
 }
 
+export interface PlacedGroup {
+  id: string;
+  position: number;
+}
+
 export interface StepWithGroup {
   groupId?: string | null;
 }

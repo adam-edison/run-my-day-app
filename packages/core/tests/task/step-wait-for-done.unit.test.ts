@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { toStepEditAction } from '../../src/activity-log/step-events.helpers';
-import {
-  addStepDraft,
-  pasteStepDrafts,
-  toStepRequests,
-} from '../../src/task-editor/step-draft.helpers';
+import { toStepRequests } from '../../src/task-editor/step-draft.helpers';
+import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { pasteItems } from '../../src/task-editor/step-paste.helpers';
+import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
 
 describe('wait for done on a step', () => {
   it('gives a new step in the task editor wait for done off', () => {
-    const steps = addStepDraft([], 'new-step');
+    const steps = insertStepAt(toTaskDraft([]), 'new-step', { groupKey: null, index: 0 }).steps;
 
     expect(toStepRequests(steps)).toEqual([
       {
@@ -33,15 +32,18 @@ describe('wait for done on a step', () => {
       waitForDone: true,
       groupId: null,
       status: 'done' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
 
-    const pasted = pasteStepDrafts([pack], {
+    const pasted = pasteItems(toTaskDraft([pack]), {
       position: { type: 'end' },
-      copiedSteps: [pack],
-      toKey: () => 'pasted',
-    });
+      copiedItems: toPlainItems([pack]),
+      toKey: toKeyMaker('pasted'),
+    }).steps;
 
-    expect(pasted.at(-1)).toEqual({ ...pack, key: 'pasted', status: 'ready' });
+    expect(pasted.at(-1)).toEqual({ ...pack, key: 'pasted-0', status: 'ready' });
   });
 
   it('keeps the saved setting of a step saved without one, and gives a new step wait for done off', () => {
@@ -56,6 +58,8 @@ describe('wait for done on a step', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const stepRequests = [
@@ -82,6 +86,8 @@ describe('wait for done on a step', () => {
       groupId: null,
       status: 'done' as const,
       timeSpentSeconds: 435,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const turnedOn = { id: packId, title: 'Pack gym bag', estimateSeconds: 300, loopCount: 1 };
 

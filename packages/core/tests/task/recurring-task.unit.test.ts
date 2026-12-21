@@ -31,6 +31,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 180,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a2d3e4f-5c6b-4d7e-9f0a-1b2c3d4e5f60',
@@ -41,6 +43,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'skipped' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -70,6 +74,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a2d3e4f-5c6b-4d7e-9f0a-1b2c3d4e5f60',
@@ -80,6 +86,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     });
@@ -112,6 +120,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -157,6 +167,8 @@ describe('a completed recurring task', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 60,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

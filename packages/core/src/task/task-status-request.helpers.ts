@@ -10,7 +10,6 @@ export function toStatusRequest(task: Task, status: ChosenTaskStatus): UpdateTas
     loopCount,
     groupId,
   }));
-  const groups = task.groups.map(({ id, name, loopCount }) => ({ id, name, loopCount }));
-  const { id, title, priority, notes, due, repeat } = task;
+  const { id, title, priority, notes, groups, due, repeat } = task;
   return { id, title, status, priority, notes, groups, steps, due, repeat, editEventId: null };
 }

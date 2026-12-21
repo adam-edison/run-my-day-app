@@ -34,6 +34,8 @@ describe('leaving the task editor machine before the server confirms', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -46,6 +48,9 @@ describe('leaving the task editor machine before the server confirms', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
     const saveTask = vi.fn().mockRejectedValue(new Error('Offline'));

@@ -36,6 +36,8 @@ describe('step loops dialog', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -97,6 +99,8 @@ describe('step loops dialog', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -148,6 +152,8 @@ describe('step loops dialog', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 180,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
@@ -158,6 +164,8 @@ describe('step loops dialog', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

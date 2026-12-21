@@ -50,6 +50,8 @@ describe('the next due date sliding in after a recurring task is completed', () 
             groupId: null,
             status: 'ready' as const,
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       };

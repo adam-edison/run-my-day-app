@@ -35,6 +35,8 @@ describe('retried saves in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -49,6 +51,9 @@ describe('retried saves in the task editor machine', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 

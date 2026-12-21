@@ -9,10 +9,8 @@ export function StepListBar(props: StepListBarProps) {
     return (
       <StepSelectionBar
         undoControls={props.undoControls}
-        selectedSteps={props.selectedSteps}
-        selectedGroupCount={props.selectedGroupCount}
-        stepCount={props.stepCount}
-        copiedStepCount={props.copiedStepCount}
+        selection={props.selection}
+        copiedItems={props.copiedItems}
         canEdit={props.canEdit}
         onSelectAll={actions.selectAll}
         onSelectNone={actions.selectNone}

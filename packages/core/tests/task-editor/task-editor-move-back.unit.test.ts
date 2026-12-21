@@ -35,6 +35,8 @@ describe('moving a Done task back in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 290,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -51,6 +53,8 @@ describe('moving a Done task back in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

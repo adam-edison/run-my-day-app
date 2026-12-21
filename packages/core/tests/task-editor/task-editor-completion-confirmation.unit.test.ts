@@ -40,6 +40,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -101,6 +103,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -151,6 +155,8 @@ describe('the completion confirmation of a recurring task in the task editor mac
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

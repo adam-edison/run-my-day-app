@@ -25,6 +25,8 @@ describe('steps marked done on the device', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -68,6 +70,8 @@ describe('steps marked done on the device', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 240,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d',
@@ -78,6 +82,8 @@ describe('steps marked done on the device', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

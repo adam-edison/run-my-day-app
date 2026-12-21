@@ -4,8 +4,8 @@ import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
 import { toGroupDeleteMessage } from '../../src/task-editor/task-editor';
 
 const groups = [
-  { key: 'round', name: 'Round', loopCount: 8 },
-  { key: 'stretch', name: 'Stretch', loopCount: 2 },
+  { key: 'round', name: 'Round', loopCount: 8, position: 0 },
+  { key: 'stretch', name: 'Stretch', loopCount: 2, position: 0 },
 ];
 const steps = [
   toGroupedStep('Work', 'round'),

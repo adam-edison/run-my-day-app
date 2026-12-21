@@ -14,6 +14,8 @@ describe('completing a task by hand', () => {
         groupId: null,
         status: 'done' as const,
         timeSpentSeconds: 720,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -24,6 +26,8 @@ describe('completing a task by hand', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: '9b3e4f5a-6d7c-4e8f-a0b1-2c3d4e5f6071',
@@ -34,10 +38,12 @@ describe('completing a task by hand', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const completed = completeAllSteps(steps);
+    const completed = completeAllSteps(steps, []);
 
     expect(completed.map(step => [step.title, step.status, step.timeSpentSeconds])).toEqual([
       ['Dishes', 'done', 720],
@@ -58,6 +64,8 @@ describe('completing a task by hand', () => {
         groupId: null,
         status: 'skipped' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
       {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
@@ -68,10 +76,12 @@ describe('completing a task by hand', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    const completed = completeAllSteps(steps);
+    const completed = completeAllSteps(steps, []);
 
     expect(completed.map(step => [step.title, step.status, step.timeSpentSeconds])).toEqual([
       ['Dishes', 'skipped', null],

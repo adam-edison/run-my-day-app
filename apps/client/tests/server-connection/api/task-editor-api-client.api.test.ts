@@ -30,6 +30,8 @@ describe('client RPC adapters for the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -42,6 +44,8 @@ describe('client RPC adapters for the task editor', () => {
       groupId: null,
       status: 'done' as const,
       timeSpentSeconds: 2100,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const receive = vi.fn();
     const origin = await startHttpServer(async (request, response) => {

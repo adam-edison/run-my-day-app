@@ -34,6 +34,8 @@ describe('archiving in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -83,6 +85,8 @@ describe('archiving in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 240,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -113,7 +117,13 @@ describe('archiving in the task editor machine', () => {
         id: task.id,
         status: 'done',
         steps: [
-          { id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', status: 'done', timeSpentSeconds: 240 },
+          {
+            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+            status: 'done',
+            timeSpentSeconds: 240,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
         ],
         due: null,
         repeat: null,
@@ -144,6 +154,8 @@ describe('archiving in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

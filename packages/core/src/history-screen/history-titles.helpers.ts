@@ -109,7 +109,11 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   if (event.itemType === 'routine') {
     return toRoutineTitleAfter(event, laterTitle);
   }
-  if (event.eventType === 'statusChanged' || event.eventType === 'run') {
+  if (
+    event.eventType === 'statusChanged' ||
+    event.eventType === 'run' ||
+    event.eventType === 'loopEnded'
+  ) {
     return laterTitle;
   }
   if (event.itemType === 'comment') {

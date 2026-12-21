@@ -1,8 +1,7 @@
-import type { StepGroupIdentity, StepWithGroup } from './step-group.domain';
+import type { PlacedGroup, StepGroupIdentity, StepWithGroup } from './step-group.domain';
 
 export const repeatedStepGroupMessage = 'Each step group can appear once.';
 export const unknownStepGroupMessage = 'A step can only be in a group that belongs to the task.';
-export const emptyStepGroupMessage = 'A step group needs at least one step.';
 export const separatedStepGroupMessage = 'Steps in the same group must be next to each other.';
 
 export function hasUniqueStepGroupIds(groups: StepGroupIdentity[]): boolean {
@@ -14,12 +13,6 @@ export function hasKnownStepGroups(steps: StepWithGroup[], groups: StepGroupIden
   const ids = groups.map(group => group.id);
   const groupIds = new Set(ids);
   return steps.every(step => isKnownGroup(step.groupId, groupIds));
-}
-
-export function hasUsedStepGroups(steps: StepWithGroup[], groups: StepGroupIdentity[]): boolean {
-  const ids = steps.flatMap(step => toStepGroupIds(step.groupId));
-  const usedIds = new Set(ids);
-  return groups.every(group => usedIds.has(group.id));
 }
 
 export function hasContiguousStepGroups(steps: StepWithGroup[]): boolean {
@@ -41,13 +34,28 @@ export function hasContiguousStepGroups(steps: StepWithGroup[]): boolean {
   return true;
 }
 
-function isKnownGroup(groupId: string | null | undefined, groupIds: Set<string>): boolean {
-  return groupId == null || groupIds.has(groupId);
+export function toPlacedGroups<Group extends PlacedGroup>(
+  groups: Group[],
+  steps: StepWithGroup[]
+): Group[] {
+  const placed = groups.map(group => ({ ...group, position: toGroupPosition(group, steps) }));
+  return placed.sort((first, second) => first.position - second.position);
 }
 
-function toStepGroupIds(groupId: string | null | undefined): string[] {
-  if (groupId == null) {
-    return [];
+function toGroupPosition(group: PlacedGroup, steps: StepWithGroup[]): number {
+  const firstIndex = steps.findIndex(step => step.groupId === group.id);
+
+  if (firstIndex !== -1) {
+    return firstIndex;
   }
-  return [groupId];
+
+  const nextIndex = steps.findIndex((step, index) => {
+    const groupBefore = steps[index - 1]?.groupId ?? null;
+    return index >= group.position && (groupBefore === null || groupBefore !== step.groupId);
+  });
+  return nextIndex === -1 ? steps.length : nextIndex;
+}
+
+function isKnownGroup(groupId: string | null | undefined, groupIds: Set<string>): boolean {
+  return groupId == null || groupIds.has(groupId);
 }

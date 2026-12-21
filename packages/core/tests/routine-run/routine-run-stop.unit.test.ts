@@ -30,7 +30,7 @@ describe('stopping a run', () => {
 
     expect(toRoutineRunState(run.actor.getSnapshot()).phase).toBe('stopped');
     expect(run.markStepDone.mock.calls.map(([request]) => request)).toEqual([
-      { id: shower.id, stepId: shower.steps[0]?.id, timeSpentSeconds: 600 },
+      { id: shower.id, stepId: shower.steps[0]?.id, timeSpentSeconds: 600, isInRun: true },
     ]);
     expect(run.runLogApi.recordRunEnd.mock.calls.map(([record]) => record)).toEqual([
       {

@@ -18,11 +18,11 @@ export type {
 } from './task-editor.domain';
 export type {
   DurationParts,
-  StepDeletion,
   StepDraft,
   StepGroupDraft,
+  StepItem,
+  StepPlace,
   StepPastePosition,
-  StepSegment,
 } from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
 export { toStepRefusals } from './step-refusal.helpers';
@@ -37,30 +37,40 @@ export {
   toDurationSeconds,
 } from './duration-entry.helpers';
 export {
-  addStepDraft,
-  insertStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
-  toSelectedStepDrafts,
-  deleteStepDrafts,
-  pasteStepDrafts,
   renameStepDraft,
   toStepDrafts,
 } from './step-draft.helpers';
 export {
   addGroupDraft,
+  isGroupingAllowed,
   changeGroupLoopCountDraft,
-  deleteGroupDrafts,
   deleteSelectedDrafts,
   groupStepDrafts,
+  insertStepAt,
   renameGroupDraft,
-  toCleanedGroups,
   ungroupDrafts,
 } from './step-group-draft.helpers';
 export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
-export { toStepSegments } from './step-segments.helpers';
-export { moveStepDraft } from './step-group-move.helpers';
+export type {
+  StepInsertRow,
+  StepListGapRow,
+  StepListGroupRow,
+  StepListRow,
+  StepListStepRow,
+} from './step-list-rows.domain';
+export {
+  toAllKeys,
+  toDefaultOpenGroupKeys,
+  toItemName,
+  toStepInsertRows,
+  toStepListRows,
+} from './step-list-rows.helpers';
+export { toItemKey, toItemSteps, toStepItems } from './step-items.helpers';
+export { moveDraftItem, toDropPlace, toGroupEndKey, toMovePlaces } from './step-moves.helpers';
+export { isPasteAllowed, pasteItems, toCopiedItems } from './step-paste.helpers';
 export { toDueDraft } from './task-changes.helpers';
 export { deleteLastDigit } from './digit-entry.helpers';
 export { appendLoopCountDigit, toLoopCount } from './loop-count-entry.helpers';

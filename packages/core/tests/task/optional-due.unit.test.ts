@@ -61,6 +61,8 @@ describe('an optional due date', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 60,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -103,6 +105,8 @@ describe('an optional due date', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

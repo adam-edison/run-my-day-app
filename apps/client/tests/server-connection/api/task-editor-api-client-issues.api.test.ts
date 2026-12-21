@@ -55,7 +55,15 @@ describe('client RPC adapters for task editor 400 issues', () => {
       repeat: null,
       lastCompletedAt: null,
     };
-    const restoredSteps = [{ id: stepId, status: 'done' as const, timeSpentSeconds: 300 }];
+    const restoredSteps = [
+      {
+        id: stepId,
+        status: 'done' as const,
+        timeSpentSeconds: 300,
+        finishedRounds: 1,
+        finishedLoops: 0,
+      },
+    ];
 
     const results = [
       await taskApi.saveTask(save, signal),

@@ -59,10 +59,12 @@ describe('events removed by an undo of progress', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(toLastProgressEventIds(events, restored)).toEqual([
+    expect(toLastProgressEventIds(events, { steps: restored, groups: [] })).toEqual([
       '3d9e4f5a-6b7c-4d8e-9f9a-0b1c2d3e4f5a',
       '4e0f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b',
     ]);
@@ -111,10 +113,12 @@ describe('events removed by an undo of progress', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(toLastProgressEventIds(events, restored)).toEqual([
+    expect(toLastProgressEventIds(events, { steps: restored, groups: [] })).toEqual([
       '1b7c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e',
       '2c8d3e4f-5a6b-4c7d-8e8f-9a0b1c2d3e4f',
     ]);
@@ -142,10 +146,12 @@ describe('events removed by an undo of progress', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(toLastProgressEventIds(events, restored)).toEqual([]);
+    expect(toLastProgressEventIds(events, { steps: restored, groups: [] })).toEqual([]);
   });
 
   it('picks no events when the due date moved by hand after the last completion', () => {
@@ -192,9 +198,11 @@ describe('events removed by an undo of progress', () => {
         groupId: null,
         status: 'ready' as const,
         timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
-    expect(toLastProgressEventIds(events, restored)).toEqual([]);
+    expect(toLastProgressEventIds(events, { steps: restored, groups: [] })).toEqual([]);
   });
 });

@@ -69,6 +69,8 @@ describe('step groups in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Select steps' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select group Round' }));
 
+    expect(screen.getByText('1 group selected')).toBeOnTheScreen();
+
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
 
     expect(screen.getByText('Delete the group "Round" and its 2 steps?')).toBeOnTheScreen();

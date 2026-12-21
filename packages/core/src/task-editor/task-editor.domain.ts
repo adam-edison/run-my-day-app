@@ -21,7 +21,7 @@ import type {
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-import type { StepDraft, StepGroupDraft } from './step-draft.domain';
+import type { StepDraft, StepGroupDraft, StepItem } from './step-draft.domain';
 
 export interface TaskDraft {
   title: string;
@@ -64,7 +64,7 @@ export interface TaskEditorApiInterface {
 }
 
 export interface TaskEditorEffects {
-  copySteps(steps: StepDraft[]): void;
+  copySteps(items: StepItem[]): void;
 }
 
 export type TaskEditorPhase = EditorPhase;
@@ -161,7 +161,7 @@ export type TaskEditorEvent =
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }
-  | { type: 'copied'; steps: StepDraft[] }
+  | { type: 'copied'; items: StepItem[] }
   | { type: 'pasted'; draft: TaskDraft }
   | { type: 'stepsDeleted'; draft: TaskDraft }
   | { type: 'archiveRequested' }

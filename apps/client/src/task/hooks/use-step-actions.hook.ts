@@ -1,17 +1,20 @@
 import {
-  addStepDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
-  insertStepDraft,
-  pasteStepDrafts,
+  insertStepAt,
+  pasteItems,
   renameStepDraft,
   type SaveTiming,
   type StepDraft,
   type StepMode,
   type StepPastePosition,
+  type StepPlace,
+  type TaskDraft,
   type TaskEditorActor,
-  toSelectedStepDrafts,
+  toAllKeys,
+  toCopiedItems,
+  toStepItems,
 } from '@run-my-day/core/task-editor';
 import { useSyncExternalStore } from 'react';
 
@@ -20,24 +23,24 @@ import { useGroupActions } from './use-group-actions.hook';
 
 export function useStepActions(actor: TaskEditorActor) {
   const { copiedSteps: copiedStepsStore, ids } = useAppClients();
-  const copiedSteps = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getSteps);
+  const copiedItems = useSyncExternalStore(copiedStepsStore.subscribe, copiedStepsStore.getItems);
   const groupActions = useGroupActions(actor);
 
   return {
     ...groupActions,
-    copiedStepCount: copiedSteps.length,
+    copiedItems,
     addStep(): void {
-      const steps = readSteps(actor);
+      const draft = readDraft(actor);
+      const items = toStepItems(draft);
       const key = ids.createId();
-      const added = addStepDraft(steps, key);
-      changeSteps(actor, added, 'tapped');
+      const added = insertStepAt(draft, key, { groupKey: null, index: items.length });
+      changeSteps(actor, added.steps, 'tapped');
     },
-    insertStep(index: number): void {
-      const steps = readSteps(actor);
+    insertStep(place: StepPlace): void {
+      const draft = readDraft(actor);
       const key = ids.createId();
-      const inserted = insertStepDraft(steps, key, index);
-      const draft = { ...actor.getSnapshot().context.draft, steps: inserted };
-      actor.send({ type: 'stepInserted', draft });
+      const inserted = insertStepAt(draft, key, place);
+      actor.send({ type: 'stepInserted', draft: inserted });
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);
@@ -59,15 +62,12 @@ export function useStepActions(actor: TaskEditorActor) {
       const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
       changeSteps(actor, changed, 'tapped');
     },
-    moveStep(key: string, toIndex: number): void {
-      groupActions.moveStepInGroups(key, toIndex);
-    },
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
-    endDrag(key: string, toIndex: number): void {
+    endDrag(key: string, rowKeys: string[]): void {
       actor.send({ type: 'dragEnded' });
-      groupActions.moveStepInGroups(key, toIndex);
+      groupActions.dropItem(key, rowKeys);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
@@ -85,8 +85,8 @@ export function useStepActions(actor: TaskEditorActor) {
       actor.send({ type: 'stepToggled', key });
     },
     selectAll(): void {
-      const steps = readSteps(actor);
-      const keys = steps.map(step => step.key);
+      const draft = readDraft(actor);
+      const keys = toAllKeys(draft);
       actor.send({ type: 'allSelected', keys });
     },
     selectNone(): void {
@@ -94,19 +94,14 @@ export function useStepActions(actor: TaskEditorActor) {
     },
     copySteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;
-      const steps = readSteps(actor);
-      const selected = toSelectedStepDrafts(steps, selectedKeys);
-      actor.send({ type: 'copied', steps: selected });
+      const draft = readDraft(actor);
+      const items = toCopiedItems(draft, selectedKeys);
+      actor.send({ type: 'copied', items });
     },
     pasteSteps(position: StepPastePosition): void {
-      const steps = readSteps(actor);
-      const pasted = pasteStepDrafts(steps, {
-        position,
-        copiedSteps,
-        toKey: () => ids.createId(),
-      });
-      const draft = { ...actor.getSnapshot().context.draft, steps: pasted };
-      actor.send({ type: 'pasted', draft });
+      const draft = readDraft(actor);
+      const pasted = pasteItems(draft, { position, copiedItems, toKey: () => ids.createId() });
+      actor.send({ type: 'pasted', draft: pasted });
     },
     markStepDone(key: string, timeSpentSeconds: number | null): void {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
@@ -115,6 +110,10 @@ export function useStepActions(actor: TaskEditorActor) {
       groupActions.deleteSelectedStepsAndGroups();
     },
   };
+}
+
+function readDraft(actor: TaskEditorActor): TaskDraft {
+  return actor.getSnapshot().context.draft;
 }
 
 function readSteps(actor: TaskEditorActor): StepDraft[] {

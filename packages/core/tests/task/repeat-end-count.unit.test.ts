@@ -44,6 +44,8 @@ describe('a repeat that ends after a number of times', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: 60,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

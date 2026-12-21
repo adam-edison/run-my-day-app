@@ -26,6 +26,7 @@ function toEditedFields({ title, priority, notes, groups, steps, due, repeat }: 
     id: group.id,
     name: group.name,
     loopCount: group.loopCount,
+    position: group.position,
   }));
   return JSON.stringify({
     title,

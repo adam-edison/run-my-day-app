@@ -41,6 +41,8 @@ describe('undoing the completion of a recurring task in the task editor machine'
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -73,7 +75,15 @@ describe('undoing the completion of a recurring task in the task editor machine'
       {
         id: task.id,
         status: 'ready',
-        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        steps: [
+          {
+            id: stepId,
+            status: 'ready',
+            timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
+        ],
         due: { date: '2026-12-18', time: null, isOptional: false },
         repeat: {
           type: 'dueDates',
@@ -121,6 +131,8 @@ describe('undoing the completion of a recurring task in the task editor machine'
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

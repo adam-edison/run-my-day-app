@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
+import { toPlainItems } from '../_fixtures/task-editor/task-draft';
 
 describe('step modes in the task editor machine', () => {
   it('accepts step edits only while editing, not while selecting or dragging', async () => {
@@ -25,6 +26,8 @@ describe('step modes in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -80,6 +83,8 @@ describe('step modes in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -94,14 +99,17 @@ describe('step modes in the task editor machine', () => {
         waitForDone: false,
         groupId: null,
         status: 'ready' as const,
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
       },
     ];
 
     actor.send({ type: 'selectStarted' });
     actor.send({ type: 'stepToggled', key: 'counters' });
-    actor.send({ type: 'copied', steps: copied });
+    actor.send({ type: 'copied', items: toPlainItems(copied) });
 
-    expect(copySteps).toHaveBeenCalledExactlyOnceWith(copied);
+    expect(copySteps).toHaveBeenCalledExactlyOnceWith(toPlainItems(copied));
     expect(actor.getSnapshot().context.selectedKeys).toEqual(['counters']);
   });
 
@@ -127,6 +135,8 @@ describe('step modes in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -169,6 +179,8 @@ describe('step modes in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -187,6 +199,9 @@ describe('step modes in the task editor machine', () => {
           waitForDone: false,
           groupId: null,
           status: 'ready' as const,
+          timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
       due: { date: '', time: '', isOptional: false },

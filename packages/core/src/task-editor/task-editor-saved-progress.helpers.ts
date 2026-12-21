@@ -1,5 +1,8 @@
 import { keepCompletions } from '../task/repeat-completions.helpers';
-import type { StepStatus, Task } from '../task/task.domain';
+import { toStepProgress } from '../task/step-loops.helpers';
+import type { Task } from '../task/task.domain';
+import type { StepDraft } from './step-draft.domain';
+import { toStepDrafts } from './step-draft.helpers';
 import { toDueDraft } from './task-changes.helpers';
 import type { TaskDraft, TaskEditorContext } from './task-editor.domain';
 
@@ -15,24 +18,27 @@ export function toDraftWithSavedProgress(context: TaskEditorContext, task: Task)
   const savedRepeat = isUndoPending ? draft.repeat : task.repeat;
   const repeat =
     isDueKept && isRepeatUnchanged ? task.repeat : keepCompletions(savedRepeat, draft.repeat);
-  const savedEntries = task.steps.map(step => [step.id, step.status] as const);
-  const savedStatuses = new Map(savedEntries);
-  const groups = task.groups.map(({ id, name, loopCount }) => ({ key: id, name, loopCount }));
-  return { ...withStepStatuses(draft, savedStatuses), groups, status, due, repeat };
+  const savedSteps = toStepDrafts(task.steps);
+  return { ...withStepProgress(draft, savedSteps), status, due, repeat };
 }
 
 export function keepCurrentProgress(restored: TaskDraft, current: TaskDraft): TaskDraft {
   const status = current.status === 'done' ? current.status : restored.status;
-  const currentEntries = current.steps.map(step => [step.key, step.status] as const);
-  const currentStatuses = new Map(currentEntries);
-  return { ...withStepStatuses(restored, currentStatuses), status };
+  return { ...withStepProgress(restored, current.steps), status };
 }
 
-function withStepStatuses(draft: TaskDraft, statuses: Map<string, StepStatus>): TaskDraft {
-  const steps = draft.steps.map(step => ({
-    ...step,
-    status: statuses.get(step.key) ?? step.status,
-  }));
+function withStepProgress(draft: TaskDraft, latest: StepDraft[]): TaskDraft {
+  const steps = draft.steps.map(step => {
+    const latestStep = latest.find(candidate => candidate.key === step.key);
+
+    if (latestStep === undefined) {
+      return step;
+    }
+
+    const isLoopKept = latestStep.groupId === step.groupId || latestStep.status === 'done';
+    const progress = isLoopKept ? toStepProgress(latestStep) : { status: latestStep.status };
+    return { ...step, ...progress };
+  });
   return { ...draft, steps };
 }
 

@@ -74,6 +74,8 @@ describe('task repeat API', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: waterStep.id,
@@ -84,6 +86,8 @@ describe('task repeat API', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     });

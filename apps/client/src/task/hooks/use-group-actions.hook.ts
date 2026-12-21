@@ -3,11 +3,13 @@ import {
   changeGroupLoopCountDraft,
   deleteSelectedDrafts,
   groupStepDrafts,
-  moveStepDraft,
+  moveDraftItem,
   renameGroupDraft,
   type SaveTiming,
+  type StepPlace,
   type TaskDraft,
   type TaskEditorActor,
+  toDropPlace,
   ungroupDrafts,
 } from '@run-my-day/core/task-editor';
 
@@ -34,9 +36,15 @@ export function useGroupActions(actor: TaskEditorActor) {
       const changed = changeGroupLoopCountDraft(draft, key, loopCount);
       changeDraft(actor, changed, 'tapped');
     },
-    moveStepInGroups(key: string, toIndex: number): void {
+    moveItem(key: string, place: StepPlace): void {
       const draft = readDraft(actor);
-      const moved = moveStepDraft(draft, key, toIndex);
+      const moved = moveDraftItem(draft, key, place);
+      changeDraft(actor, moved, 'tapped');
+    },
+    dropItem(key: string, rowKeys: string[]): void {
+      const draft = readDraft(actor);
+      const place = toDropPlace(draft, key, rowKeys);
+      const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
     groupSelectedSteps(): void {

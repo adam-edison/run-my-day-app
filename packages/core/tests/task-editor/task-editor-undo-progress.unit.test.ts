@@ -34,6 +34,8 @@ describe('undoing progress in the task editor machine', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -51,6 +53,8 @@ describe('undoing progress in the task editor machine', () => {
           groupId: null,
           status: 'done' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -74,7 +78,15 @@ describe('undoing progress in the task editor machine', () => {
       {
         id: task.id,
         status: 'ready',
-        steps: [{ id: stepId, status: 'ready', timeSpentSeconds: null }],
+        steps: [
+          {
+            id: stepId,
+            status: 'ready',
+            timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
+          },
+        ],
         due: null,
         repeat: null,
         lastCompletedAt: null,

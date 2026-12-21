@@ -1,54 +1,48 @@
-import { toGroupEstimateSeconds } from '@run-my-day/core/task';
-import { toStepSegments } from '@run-my-day/core/task-editor';
-import { View } from 'react-native';
+import { type StepListRow, toStepListRows } from '@run-my-day/core/task-editor';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Sortable from 'react-native-sortables';
 
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
-import type { StepRowsProps } from '../step.domain';
-import { StepGroupRow } from './StepGroupRow.component';
-import { StepSegmentRows } from './StepSegmentRows.component';
+import type { StepRowsProps } from '../step-list-row.domain';
+import { StepListRowView } from './StepListRowView.component';
 
-export function StepRows({ steps, groups, list, onOpenGroupLoops }: StepRowsProps) {
-  const styles = useStyles();
-  const { canEditSteps, isSelecting, selectedKeys, stepActions } = list;
+export function StepRows({ list }: StepRowsProps) {
+  const [draggedKey, setDraggedKey] = useState<string | null>(null);
+  const { groups, steps, openGroupKeys, canEditSteps, stepActions } = list;
+  const rows = toStepListRows({ groups, steps }, openGroupKeys);
 
   return (
-    <View style={styles.segments}>
-      {toStepSegments(steps).map(segment => {
-        const group = groups.find(candidate => candidate.key === segment.groupKey);
-        const rows = <StepSegmentRows segment={segment} stepCount={steps.length} list={list} />;
-        if (group === undefined) {
-          return <View key={segment.start}>{rows}</View>;
-        }
-        return (
-          <View key={group.key} style={styles.box} role="group" aria-label={`Group ${group.name}`}>
-            <StepGroupRow
-              group={group}
-              estimateSeconds={toGroupEstimateSeconds(steps, {
-                id: group.key,
-                loopCount: group.loopCount,
-              })}
-              canEdit={canEditSteps}
-              isSelected={selectedKeys.includes(group.key)}
-              onToggleSelected={isSelecting ? stepActions.toggleStep : null}
-              onRename={stepActions.renameGroup}
-              onOpenLoops={onOpenGroupLoops}
-            />
-            <View style={styles.inside}>{rows}</View>
-          </View>
-        );
-      })}
-    </View>
+    <Sortable.Grid
+      columns={1}
+      rowGap={0}
+      data={rows}
+      keyExtractor={(row: StepListRow) => row.key}
+      customHandle
+      dragActivationDelay={0}
+      sortEnabled={canEditSteps}
+      renderItem={({ item }) =>
+        isInDraggedGroup(item, draggedKey) ? (
+          <View style={styles.hiddenRow} />
+        ) : (
+          <StepListRowView row={item} list={list} />
+        )
+      }
+      onDragStart={({ key }) => {
+        setDraggedKey(key);
+        stepActions.startDrag();
+      }}
+      onDragEnd={({ key, indexToKey }) => {
+        setDraggedKey(null);
+        stepActions.endDrag(key, indexToKey);
+      }}
+    />
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  segments: { gap: spacing.sm },
-  box: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.mutedForeground,
-    borderRadius: radius.row,
-  },
-  inside: { paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
-}));
+function isInDraggedGroup(row: StepListRow, draggedKey: string | null): boolean {
+  return row.type !== 'group' && row.groupKey !== null && row.groupKey === draggedKey;
+}
+
+const styles = StyleSheet.create({
+  hiddenRow: { height: 1 },
+});

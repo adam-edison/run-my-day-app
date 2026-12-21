@@ -37,6 +37,8 @@ describe('task length refusals in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
         {
           id: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
@@ -47,6 +49,8 @@ describe('task length refusals in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -93,6 +97,8 @@ describe('task length refusals in the task editor', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

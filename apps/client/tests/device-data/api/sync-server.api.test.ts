@@ -55,6 +55,8 @@ describe('sync server RPC adapter', () => {
             groupId: null,
             status: 'ready',
             timeSpentSeconds: null,
+            finishedRounds: 0,
+            finishedLoops: 0,
           },
         ],
       };

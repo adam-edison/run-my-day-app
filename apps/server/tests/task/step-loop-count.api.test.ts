@@ -83,9 +83,11 @@ describe('step loop count API', () => {
     await client
       .post('/rpc/tasks/update')
       .send({ json: { id, due: null, repeat: null, title: 'Core', steps } });
-    await client
-      .post('/rpc/tasks/markStepDone')
-      .send({ json: { id, stepId: plankId, timeSpentSeconds: 180 } });
+    for (const timeSpentSeconds of [60, 60, 60]) {
+      await client
+        .post('/rpc/tasks/markStepDone')
+        .send({ json: { id, stepId: plankId, timeSpentSeconds } });
+    }
 
     const changed = await client.post('/rpc/tasks/update').send({
       json: {

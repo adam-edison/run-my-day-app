@@ -13,7 +13,7 @@ export function RunStepList({ routineName, steps, currentIndex }: RunStepListPro
       <ThemedText role="heading" aria-level={2} variant="sectionTitle">
         {routineName}
       </ThemedText>
-      <RunStepRows steps={steps} currentIndex={currentIndex} />
+      <RunStepRows routineName={routineName} steps={steps} currentIndex={currentIndex} />
     </Card>
   );
 }

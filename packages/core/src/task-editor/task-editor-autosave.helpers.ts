@@ -4,7 +4,7 @@ import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import type { TaskIdRequest, UpdateTaskRequest } from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
-import { toStepDrafts } from './step-draft.helpers';
+import { toGroupDrafts, toStepDrafts } from './step-draft.helpers';
 import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
 import {
   parseTaskChanges,
@@ -146,7 +146,7 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
     status,
     priority,
     notes,
-    groups: groups.map(({ id, name, loopCount }) => ({ key: id, name, loopCount })),
+    groups: toGroupDrafts(groups),
     steps: toStepDrafts(steps),
     due: toDueDraft(due),
     repeat,
@@ -157,7 +157,7 @@ export function toLoadedContents({ event }: TaskEditorPieceInput) {
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {
   assertEvent(event, 'copied');
-  effects.copySteps(event.steps);
+  effects.copySteps(event.items);
 }
 
 export function readTaskIdRequest({ context }: TaskEditorPieceInput): TaskIdRequest {

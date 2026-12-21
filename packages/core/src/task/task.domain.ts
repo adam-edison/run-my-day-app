@@ -4,6 +4,7 @@ import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
+  finishedLoopsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
@@ -84,10 +85,13 @@ export const dueDraftSchema = z
   )
   .pipe(optionalDueSchema);
 
+export const groupPositionSchema = z.int().min(0).default(0);
+
 export const stepGroupSchema = z.strictObject({
   id: z.uuid(),
   name: titleSchemas.stored,
   loopCount: stepLoopCountSchema,
+  position: groupPositionSchema,
 });
 
 export const stepSchema = z.strictObject({
@@ -98,6 +102,8 @@ export const stepSchema = z.strictObject({
   waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  finishedRounds: finishedLoopsSchema,
+  finishedLoops: finishedLoopsSchema,
   groupId: z.uuid().nullable(),
 });
 

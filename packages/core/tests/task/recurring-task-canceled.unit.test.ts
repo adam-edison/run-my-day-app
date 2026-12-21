@@ -35,6 +35,8 @@ describe('a canceled recurring task', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -76,6 +78,8 @@ describe('a canceled recurring task', () => {
           groupId: null,
           status: 'ready',
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     });
@@ -108,6 +112,8 @@ describe('a canceled recurring task', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };
@@ -121,7 +127,7 @@ describe('a canceled recurring task', () => {
       },
     ];
 
-    const steps = completeAllSteps(task.steps);
+    const steps = completeAllSteps(task.steps, task.groups);
     const status = toStatusAfterSteps(steps, 'ready');
     const completed = { ...task, status, steps };
 

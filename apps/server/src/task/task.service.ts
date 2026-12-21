@@ -8,6 +8,7 @@ import {
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
   defaultStepWaitForDone,
+  freshProgress,
   type SavedTask,
   type Task,
   type TaskEditRefusal,
@@ -75,8 +76,7 @@ export class TaskService implements TaskServiceInterface {
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
         waitForDone: defaultStepWaitForDone,
-        status: 'ready' as const,
-        timeSpentSeconds: null,
+        ...freshProgress,
       },
     ];
     const { task, isNew } = await this.taskRepository.createTask({

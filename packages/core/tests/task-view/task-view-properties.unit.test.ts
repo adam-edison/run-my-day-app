@@ -106,6 +106,8 @@ describe('task view properties', () => {
       groupId: null,
       status: 'ready' as const,
       timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
     };
     const tasks = [
       toViewTask({ title: 'Clean kitchen', steps: [step, { ...step, id: crypto.randomUUID() }] }),

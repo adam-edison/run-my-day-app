@@ -46,6 +46,8 @@ describe('routines screen', () => {
                   groupId: null,
                   status: 'ready',
                   timeSpentSeconds: null,
+                  finishedRounds: 0,
+                  finishedLoops: 0,
                 },
                 {
                   id: 's2',
@@ -56,6 +58,8 @@ describe('routines screen', () => {
                   groupId: null,
                   status: 'ready',
                   timeSpentSeconds: null,
+                  finishedRounds: 0,
+                  finishedLoops: 0,
                 },
               ],
             },

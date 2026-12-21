@@ -75,7 +75,13 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
     expect([first.status, second.status, task.status, log.status]).toEqual([200, 200, 200, 200]);
     expect(task.body.steps).toEqual([
       ...create.body.steps,
-      { ...addedStep, status: 'ready', timeSpentSeconds: null },
+      {
+        ...addedStep,
+        status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
     ]);
     expect(log.body).toHaveLength(2);
     expect(log.body[1]).toMatchObject({

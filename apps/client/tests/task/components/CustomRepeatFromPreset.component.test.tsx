@@ -36,6 +36,8 @@ describe('Custom chosen after a repeat preset in the due date dialog', () => {
           groupId: null,
           status: 'ready' as const,
           timeSpentSeconds: null,
+          finishedRounds: 0,
+          finishedLoops: 0,
         },
       ],
     };

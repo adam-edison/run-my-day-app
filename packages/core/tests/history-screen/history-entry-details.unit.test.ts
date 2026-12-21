@@ -178,6 +178,8 @@ describe('History entry details', () => {
               groupId: null,
               status: 'ready',
               timeSpentSeconds: null,
+              finishedRounds: 0,
+              finishedLoops: 0,
             },
           ],
         },

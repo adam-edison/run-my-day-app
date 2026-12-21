@@ -59,16 +59,19 @@ describe('the end time of a run', () => {
 
   it('shows the minute the clock reads at the end, so 07:52:59 reads 07:52', () => {
     const state = {
-      groups: [],
       steps: [
         {
+          entryKey: 't',
+          routineNames: [],
           taskId: 't',
           taskTitle: 'Shower',
           stepId: 's',
           stepTitle: 'Shower',
           estimateSeconds: 600,
           waitForDone: false,
-          groupId: null,
+          loopNumber: 1,
+          loopCount: 1,
+          group: null,
         },
       ],
       currentIndex: 0,
@@ -85,22 +88,30 @@ describe('the end time of a run', () => {
     const state = {
       steps: [
         {
+          entryKey: 't1',
+          routineNames: [],
           taskId: 't1',
           taskTitle: 'Pack',
           stepId: 's1',
           stepTitle: 'Pack',
           estimateSeconds: 300,
           waitForDone: false,
-          groupId: null,
+          loopNumber: 1,
+          loopCount: 1,
+          group: null,
         },
         {
+          entryKey: 't2',
+          routineNames: [],
           taskId: 't2',
           taskTitle: 'Go',
           stepId: 's2',
           stepTitle: 'Go',
           estimateSeconds: 600,
           waitForDone: false,
-          groupId: null,
+          loopNumber: 1,
+          loopCount: 1,
+          group: null,
         },
       ],
       currentIndex: 0,
@@ -117,13 +128,17 @@ describe('the end time of a run', () => {
     const state = {
       steps: [
         {
+          entryKey: 't',
+          routineNames: [],
           taskId: 't',
           taskTitle: 'Read',
           stepId: 's',
           stepTitle: 'Read',
           estimateSeconds: 900,
           waitForDone: false,
-          groupId: null,
+          loopNumber: 1,
+          loopCount: 1,
+          group: null,
         },
       ],
       currentIndex: 0,
