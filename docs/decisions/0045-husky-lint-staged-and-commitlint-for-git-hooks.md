@@ -1,7 +1,8 @@
 # DR-0045: Husky, lint-staged, and commitlint for Git Hooks
 
 **Status:** Accepted  
-**Date:** 2026-11-28
+**Date:** 2026-11-28  
+**Revised:** 2026-12-21
 
 ## Context
 
