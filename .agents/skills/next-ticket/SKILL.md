@@ -9,24 +9,58 @@ Build one ticket at a time. Load each skill below when its piece starts, and fin
 
 | Order | Skill               | Ends when                                                    |
 | ----- | ------------------- | ------------------------------------------------------------ |
-| 1     | `pick-ticket`       | One ticket is chosen and In Progress                         |
-| 2     | `plan-ticket`       | The ticket has a "Confirmed plan" comment                    |
-| 3     | `build-ticket`      | The ticket has a "Build finished" comment                    |
-| 4     | `verify-ticket`     | The ticket has a "Verify finished" comment                   |
+| 1     | `pick-ticket`       | One ticket is In Progress and its branch is on GitHub        |
+| 2     | `plan-ticket`       | The working comment has a "Confirmed plan" section           |
+| 3     | `build-ticket`      | The working comment has a "Build finished" section           |
+| 4     | `verify-ticket`     | The working comment has a "Verify finished" section          |
 | 5     | `open-pull-request` | The pull request is open                                     |
 | 6     | `hand-test`         | The developer merges the pull request, after any test rounds |
 
 Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
 
+## Keep working files in the repository folder
+
+Every working file, such as the flow audit, a screenshot, or a draft of a pull request, goes in `working-files/` at the root of the branch's worktree. Create the folder with `mkdir -p working-files` when it is missing. Git ignores it. Never use the system's temporary folder, because a restart empties it.
+
+## Keep one working comment on the ticket
+
+Each ticket has one working comment, which starts with the line `# Working comment`. It holds everything about the ticket that must survive a restart. Edit it in place, and never add a second comment to the ticket.
+
+Its sections, in this order, are "Answers", "Plan", the hand test steps, the automated steps, "Build finished", "Verify finished", and "Findings". Add each section when its piece of the work reaches it. The "Plan" heading becomes "Confirmed plan" when the developer confirms the plan.
+
+1. Find the comment's id:
+
+   ```bash
+   gh api "repos/{owner}/{repo}/issues/<number>/comments" --paginate --jq '.[] | select(.body | startswith("# Working comment")) | .id'
+   ```
+
+2. Download its newest text before every edit. Write the worktree's full path, because the safety hook blocks a redirect to a relative path:
+
+   ```bash
+   gh api "repos/{owner}/{repo}/issues/comments/<comment id>" --jq .body > <full path of the worktree>/working-files/ticket-<number>.md
+   ```
+
+3. Change the file, and save it over the comment:
+
+   ```bash
+   gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<comment id>" -F body=@working-files/ticket-<number>.md --jq .html_url
+   ```
+
+When step 1 finds no comment, write the file and create the comment with `gh issue comment <number> --body-file working-files/ticket-<number>.md`.
+
+The repository is public, so leave out secrets and local network addresses.
+
 ## Resume a started ticket
 
-After `pick-ticket`, read the ticket's comments and look for its pull request. Start at the first line that fits:
+After `pick-ticket`, look for the ticket's working comment. When the ticket has only older, separate comments, create the working comment first. Copy in the newest answers, plan, steps, "Build finished", and "Verify finished" from the older comments, each under its section heading.
+
+Then look for the ticket's pull request, and start at the first line that fits:
 
 1. An open pull request: `hand-test`.
-2. A "Verify finished" comment: `open-pull-request`.
-3. A "Build finished" comment: `verify-ticket`.
-4. A plan that the developer confirmed: `build-ticket`, on the ticket's branch when it has one.
-5. Anything else: `plan-ticket`, with the answers already in the comments.
+2. A "Verify finished" section: `open-pull-request`.
+3. A "Build finished" section: `verify-ticket`.
+4. A plan that the developer confirmed: `build-ticket`, on the ticket's branch.
+5. Anything else: `plan-ticket`, with the answers already in the working comment.
 
 A plan counts as confirmed only when a comment records the developer's own confirmation, under any heading, and no later question is unanswered. When that is unclear, show the developer the saved plan and ask whether to build it.
 
