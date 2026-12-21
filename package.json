@@ -18,8 +18,6 @@
   ],
   "scripts": {
     "prepare": "node .husky/install.mjs",
-    "check": "npm run check:except-boundary && npm run test:boundary",
-    "check:except-boundary": "npm run format:check && npm run lint:check && npm run typecheck && npm run unused:check && npm run duplicates:check && npm run secrets:check && npm run test:unit && npm run test:component && npm run test:api",
     "staged:check": "lint-staged",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

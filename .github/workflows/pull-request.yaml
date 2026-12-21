@@ -28,8 +28,24 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Run every check except the boundary tests
-        run: npm run check:except-boundary
+      - name: Check the formatting
+        run: npm run format:check
+      - name: Check the lint rules
+        run: npm run lint:check
+      - name: Check the types
+        run: npm run typecheck
+      - name: Check for unused code
+        run: npm run unused:check
+      - name: Check for duplicate code
+        run: npm run duplicates:check
+      - name: Check for secrets
+        run: npm run secrets:check
+      - name: Run the unit tests
+        run: npm run test:unit
+      - name: Run the component tests
+        run: npm run test:component
+      - name: Run the API tests
+        run: npm run test:api
       - name: Run the changed boundary tests
         env:
           BASE_REF: origin/${{ github.base_ref }}
