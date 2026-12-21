@@ -11,6 +11,7 @@ GitHub Actions runs the checks for Run My Day, and the repository is public. The
 ## Considered Options
 
 - Fast checks and new or changed boundary tests on each pull request, and every boundary, Playwright, and Maestro test each night and before a release
+- Fast checks and every boundary test on each pull request, and the Playwright and Maestro tests each night and before a release
 - Every check on each pull request
 
 ## Decision Outcome
@@ -32,6 +33,11 @@ Chosen option: "Fast checks and new or changed boundary tests on each pull reque
 ### Fast checks and new or changed boundary tests on each pull request, and every boundary, Playwright, and Maestro test each night and before a release
 
 - Good, because standard GitHub-hosted runners are free in public repositories, so the nightly runs cost nothing.
+
+### Fast checks and every boundary test on each pull request, and the Playwright and Maestro tests each night and before a release
+
+- Good, because a change that breaks any boundary test would be found before the merge.
+- Bad, because every pull request would wait for every boundary test.
 
 ### Every check on each pull request
 
