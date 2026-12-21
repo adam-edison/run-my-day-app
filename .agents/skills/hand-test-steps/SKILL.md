@@ -30,39 +30,47 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 - Under the title, a "Preconditions:" line says where to open the app, at what window size, and how to sign in.
 - Each test case starts with a `### <number>. <short goal>` heading.
 - Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
-- Its "Steps:" list is numbered, with exactly one action per step, such as one press, one typed text, or one reload.
-- A step names what it presses whenever the pressed text doesn't say it, such as `Press the existing task "Make bed" in the suggestions under the field.`
-- A step names each field or control by the text the developer sees on it, its label or its grey hint text, and by where it sits on the page, such as `Click the "Add a task" field at the top of the Tasks page.` A step never uses a name the screen doesn't show, such as "the box's field" or "the add field".
+- Its "Steps:" list is numbered. Each step says the result to reach, such as `Set "Work" to 20 seconds.` It never says where to click, what the button is called, or which keys to press.
+- Each thing that the developer sets is its own step.
 - Text the developer types that is longer than a few words, such as notes or a Markdown sample, goes in a fenced code block under its step, so the developer pastes it.
-- Its "Expected:" list follows, with one checkable fact per bullet. The test case has one expected result, checked after its last step.
+- Its "Expected:" list follows, with one checkable fact per bullet, checked after the last step.
+- The cases read as one continuous flow. The Expected list says everything on the screen that the next case depends on, such as `"Set Break" is below the group, not inside it.` The next case starts from there, so it has no line about its starting state.
 - An `[assumption]` goes in the Expected list as its own bullet.
 - A step that undoes a test setting, such as turning off network throttling or clearing a time zone override, goes in its own test case at the end of the hand test. It is never a note inside another case.
 
 ## Example
 
 ```markdown
-## Hand test for #199: Choose the due time on a clock dial
+## Hand test for #85: Group steps, and loop a group
 
-Preconditions: Open http://localhost:3100 and sign in as hand-test@example.com with the password a-long-test-password.
+Preconditions: Open http://localhost:3100 in a window of 393 by 659 pixels, and sign in as hand-test@example.com with the password a-long-test-password.
 
-### 1. Open the clock dial
-
-Steps:
-1. Type "Call the bank" in the add field and press Enter.
-2. Open the "Call the bank" task.
-3. Press the clock icon in the Due time field.
-
-Expected:
-- The "Due time" dialog opens with a round dial and a Set time button.
-
-### 2. Set a time on the dial
+### 1. Add a task with three steps
 
 Steps:
-1. Drag the hand to 9:30.
-2. Press Set time.
+1. Create a new task called "Tabata".
+2. Add 3 steps: "Work", "Rest", "Set Break".
 
 Expected:
-- The dial is easy to read and to drag.
-- The Due time field shows 09:30.
-- [assumption] The header and its layout follow the archived clock.
+- The "Steps" list shows "Work", "Rest", and "Set Break".
+- Each step is "5 min" long.
+
+### 2. Shorten two steps
+
+Steps:
+1. Set "Work" to 20 seconds.
+2. Set "Rest" to 10 seconds.
+
+Expected:
+- The "Steps" heading shows "3 steps · 5 min 30 s".
+
+### 3. Group two steps
+
+Steps:
+1. Put the existing steps "Work" and "Rest" into a group.
+
+Expected:
+- "Group 1" contains "Work" and "Rest", and shows "30 s".
+- "Set Break" is below the group, not inside it.
+- [assumption] A new group is named "Group" followed by the next free number in the task.
 ```
