@@ -1,6 +1,6 @@
 ---
 name: pr-screenshots
-description: Take Playwright screenshots of every screen a hand test checks, and show them in the pull request description. Use in step 15 of the next-ticket skill, and whenever a pull request with a screen changes after its screenshots were published.
+description: Take Playwright screenshots of every screen a hand test checks, and show them in the pull request description. Use in the hand-test skill, and whenever a pull request with a screen changes after its screenshots were published.
 ---
 
 # Pull request screenshots

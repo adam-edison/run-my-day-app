@@ -1,6 +1,6 @@
 ---
 name: hand-test-steps
-description: Write the developer's hand test steps for a ticket in /tmp/test-steps-<number>.md, and the automated steps in /tmp/automated-steps-<number>.md. Use in step 5 of the next-ticket skill, and whenever either file is written or changed.
+description: Write the developer's hand test steps for a ticket in /tmp/test-steps-<number>.md, and the automated steps in /tmp/automated-steps-<number>.md. Use in the plan-ticket skill, and whenever either file is written or changed.
 ---
 
 # Hand test steps
@@ -8,7 +8,7 @@ description: Write the developer's hand test steps for a ticket in /tmp/test-ste
 Write two files, where `<number>` is the ticket number:
 
 - `/tmp/test-steps-<number>.md` holds only the developer's hand test.
-- `/tmp/automated-steps-<number>.md` holds the automated steps, which become a permanent end-to-end test in step 9 of the next-ticket skill.
+- `/tmp/automated-steps-<number>.md` holds the automated steps, which become a permanent end-to-end test in the verify-ticket skill.
 
 ## Content
 
