@@ -11,7 +11,7 @@ Read the automated steps in `/tmp/automated-steps-<number>.md`. When the file is
 
 ## 1. Run the checks
 
-Run the static checks and the tests that the change touches until each one passes. The pull request workflow runs the full `npm run check` later.
+Run the static checks and the tests that the change touches until each one passes. The pull request workflow later runs every check except the unchanged boundary tests, which run nightly on `main`.
 
 - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
 - Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
