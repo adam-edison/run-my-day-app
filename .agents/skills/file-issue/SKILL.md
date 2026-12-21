@@ -35,13 +35,13 @@ gh api "repos/{owner}/{repo}/milestones" --jq '.[] | {title, description}'
 
 ## 3. Suggest the area labels
 
-The `area: ` labels name the parts of the app that a ticket changes. The harness compares them to pick tickets that do not overlap. Read the labels and what each one covers:
+The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick tickets that do not overlap. Read the labels and what each one covers:
 
 ```bash
 gh label list --search "area:" --limit 100 --json name,description --jq '.[] | select(.name | startswith("area: ")) | "\(.name) | \(.description)"'
 ```
 
-Choose every area that the issue is expected to change, and at least one. An issue that changes every screen gets every label whose description names a part of the app, and none that covers only work outside it, such as `area: harness`.
+Choose every area that the issue is expected to change, and at least one. An issue that changes every screen gets every `area: ` label except those whose description starts with "Outside the app".
 
 ## 4. Suggest a place in the build order
 
