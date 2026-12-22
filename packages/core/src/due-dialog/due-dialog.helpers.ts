@@ -12,7 +12,8 @@ import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-pres
 import { toRepeatLabel } from '../task/repeat-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
-import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
+import { dueDateSchema, type DueDraft, dueDraftSchema, type TaskStatus } from '../task/task.domain';
+import { isLockedStatus } from '../task/task-lock.helpers';
 import type {
   DialogDueInput,
   DueCalendarSettings,
@@ -44,10 +45,13 @@ export function toDueCalendarSettings({
   return { today, firstDayOfWeek };
 }
 
-export function isDraftOverdue(due: DueDraft, moment: DueCalendarSettingsInput): boolean {
+export function isDraftOverdue(
+  { due, status }: { due: DueDraft; status: TaskStatus },
+  moment: DueCalendarSettingsInput
+): boolean {
   const parsed = dueDraftSchema.safeParse(due);
 
-  if (!parsed.success || parsed.data === null) {
+  if (!parsed.success || parsed.data === null || isLockedStatus(status)) {
     return false;
   }
 

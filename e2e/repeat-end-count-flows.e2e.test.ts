@@ -1,13 +1,10 @@
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, repeatCountDialog, setRepeatCount } from './_fixtures/due';
-import {
-  createAccountWithDailyTask,
-  pressTabUntilFocused,
-  repeatIcon,
-} from './_fixtures/repeat-count';
+import { createAccountWithDailyTask, pressTabUntilFocused } from './_fixtures/repeat-count';
 import { readHistoryFieldTexts } from './_fixtures/history';
 import { completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, endsRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -21,48 +18,46 @@ test.describe('repeat end count flows', () => {
     await createAccountWithDailyTask(page, 'repeat-count-undo@example.com');
 
     await completeAllSteps(page, 'Ready');
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
     await toast.getByRole('button', { name: 'Undo the completion' }).click();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await page.reload();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
 
     await completeAllSteps(page, 'Ready');
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
     await page.reload();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Repeat, Daily' }).click();
     await page.getByRole('radio', { name: /^Weekly on / }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await expect(repeatIcon(page)).toHaveAccessibleName(
-      /^Repeats weekly on \w+, 3 times · 1 done, 2 left$/
-    );
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: /^Repeat, Weekly on / }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
     await completeAllSteps(page, 'Ready');
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 2 done, 1 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 1 left');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await expect(repeatIcon(page)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await expect(endsRow(page)).toHaveCount(0);
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await page.reload();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
 
     await openHistory(page);
     const statusRow = { title: 'Vitamins', change: 'Status changed', kind: 'Task' };
@@ -83,33 +78,29 @@ test.describe('repeat end count flows', () => {
     await createAccountWithDailyTask(page, 'repeat-count-stale-tab@example.com');
     const staleDevice = await openOtherDevice();
     await staleDevice.goto(page.url());
-    await expect(repeatIcon(staleDevice)).toHaveAccessibleName(
-      'Repeats daily, 3 times · 0 done, 3 left'
-    );
+    await expect(endsRow(staleDevice)).toHaveAccessibleName('Ends, After 3 times, 3 left');
 
     await page.bringToFront();
     await completeAllSteps(page, 'Ready');
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
 
     await staleDevice.bringToFront();
-    await staleDevice.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(staleDevice).click();
     await setRepeatCount(staleDevice, 'Ends after 3 times', '1');
     await dueDateDialog(staleDevice).getByRole('button', { name: 'Set date' }).click();
     await expect(staleDevice.getByRole('alert').filter({ hasText: refusal })).toBeVisible();
     await expect(staleDevice.getByText('Not saved.', { exact: true })).toBeVisible();
 
-    await staleDevice.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(staleDevice).click();
     await setRepeatCount(staleDevice, 'Ends after 1 time', '5');
     await dueDateDialog(staleDevice).getByRole('button', { name: 'Set date' }).click();
     await expect(staleDevice.getByText('All changes saved')).toBeVisible();
-    await expect(repeatIcon(staleDevice)).toHaveAccessibleName(
-      'Repeats daily, 5 times · 1 done, 4 left'
-    );
+    await expect(endsRow(staleDevice)).toHaveAccessibleName('Ends, After 5 times, 4 left');
     await expect(staleDevice.getByRole('alert').filter({ hasText: refusal })).toHaveCount(0);
 
     await page.bringToFront();
     await page.reload();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 5 times · 1 done, 4 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 5 times, 4 left');
   });
 
   test('sets the number with the keyboard alone, and Escape closes only the count dialog and keeps the date dialog open under the menu', async ({
@@ -122,7 +113,7 @@ test.describe('repeat end count flows', () => {
     const byCount = page.getByRole('radio', { name: 'End by a repeat count' });
     await createAccountWithDailyTask(page, 'repeat-count-keyboard@example.com');
 
-    await pressTabUntilFocused(page, page.getByLabel('Due', { exact: true }));
+    await pressTabUntilFocused(page, dueRow(page));
     await page.keyboard.press('Enter');
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(
       toIsoDate(dayFromToday(0))
@@ -159,6 +150,6 @@ test.describe('repeat end count flows', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 6 times · 0 done, 6 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 6 times, 6 left');
   });
 });

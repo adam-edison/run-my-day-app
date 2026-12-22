@@ -20,6 +20,7 @@ import {
 } from './_fixtures/shading';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
 
@@ -42,7 +43,7 @@ test.describe('repeat shading', () => {
     const calendar = dialog.getByRole('group', { name: 'Calendar' });
     const dateField = dialog.getByLabel('Date', { exact: true });
     const endCalendar = page.getByRole('dialog', { name: 'Choose the end date' });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const openDialog = dueRow(page);
     const allLaidOut = {
       isDialogOnScreen: true,
       isCalendarOnScreen: true,
@@ -59,7 +60,7 @@ test.describe('repeat shading', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
+    await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
 
     await openDialog.click();
     await expect(calendar.getByText(toMonthLabel(today))).toBeVisible();

@@ -1,4 +1,4 @@
-import { act, fireEvent, userEvent, within } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -51,14 +51,14 @@ describe('the clear button of the date field in the date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due'), 'focus');
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: 'Clear the date' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
       { due: null, repeat: null },
     ]);
@@ -101,7 +101,7 @@ describe('the clear button of the date field in the date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due'), 'focus');
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -149,8 +149,9 @@ describe('the clear button of the date field in the date dialog', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due'), 'focus');
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
 
     expect(within(dialog).getByLabelText('Date')).toHaveDisplayValue('');

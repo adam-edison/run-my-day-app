@@ -1,4 +1,4 @@
-import { userEvent, within } from '@testing-library/react-native';
+import { userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -50,62 +50,29 @@ const recycling = {
   steps,
 };
 
-describe('the last done date of a repeating task in the task list', () => {
-  it('shows "last done Dec 7" with the short repeat of a task done before, and leaves it out of a repeating task never done and a task without a repeat', async () => {
-    const tasks = [
-      {
-        id: 'a',
-        createdAt: '2026-12-01T10:00:00.000Z',
-        lastCompletedAt: '2026-12-07T15:00:00.000Z',
-        completionCount: 0,
-        status: 'ready' as const,
-        priority: 'none' as const,
-        notes: '',
-        due: { date: '2026-12-21', time: null, isOptional: false },
-        repeat,
-        title: 'Take out recycling',
-        groups: [],
-        steps,
-      },
-      {
-        id: 'b',
-        createdAt: '2026-12-01T10:00:00.000Z',
-        lastCompletedAt: null,
-        completionCount: 0,
-        status: 'ready' as const,
-        priority: 'none' as const,
-        notes: '',
-        due: { date: '2026-12-21', time: null, isOptional: false },
-        repeat,
-        title: 'Clean the gutters',
-        groups: [],
-        steps,
-      },
-      {
-        id: 'c',
-        createdAt: '2026-12-01T10:00:00.000Z',
-        lastCompletedAt: '2026-12-07T15:00:00.000Z',
-        completionCount: 0,
-        status: 'ready' as const,
-        priority: 'none' as const,
-        notes: '',
-        due: { date: '2026-12-21', time: null, isOptional: false },
-        repeat: null,
-        title: 'Buy stamps',
-        groups: [],
-        steps,
-      },
-    ];
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake(tasks) }));
+describe('the last done date of a repeating task in the task editor', () => {
+  it('shows Mon, Dec 7 in the Last done row of a repeating task completed on that day', async () => {
+    const taskApi = new TaskApiFake([recycling]);
 
-    const recycling = await screen.findByRole('link', { name: 'Take out recycling' });
-    const gutters = screen.getByRole('link', { name: 'Clean the gutters' });
-    const stamps = screen.getByRole('link', { name: 'Buy stamps' });
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
-    expect(within(recycling).getByLabelText('Repeats Mon')).toBeOnTheScreen();
-    expect(within(recycling).getByText('last done Dec 7')).toBeOnTheScreen();
-    expect(within(gutters).queryByText(/^last done/)).not.toBeOnTheScreen();
-    expect(within(stamps).queryByText(/^last done/)).not.toBeOnTheScreen();
+    expect(await screen.findByLabelText('Last done, Mon, Dec 7')).toBeOnTheScreen();
+  });
+
+  it.each([
+    { description: 'a repeating task never done', lastCompletedAt: null, repeat },
+    {
+      description: 'a completed task without a repeat',
+      lastCompletedAt: '2026-12-07T15:00:00.000Z',
+      repeat: null,
+    },
+  ])('shows no Last done row for $description', async ({ lastCompletedAt, repeat }) => {
+    const taskApi = new TaskApiFake([{ ...recycling, lastCompletedAt, repeat }]);
+
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+
+    expect(await screen.findByRole('button', { name: /^Repeat, / })).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/^Last done/)).toBeNull();
   });
 
   it('shows the date of a completion made in the task editor', async () => {
@@ -116,11 +83,9 @@ describe('the last done date of a repeating task in the task list', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
-    await screen.findByDisplayValue('2026-12-21');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
-    const row = await screen.findByRole('link', { name: 'Take out recycling' });
+    await screen.findByRole('button', { name: 'Due, Mon, Dec 21' });
 
-    expect(within(row).getByText(/^last done/)).toHaveTextContent('last done Dec 13');
+    expect(screen.getByLabelText('Last done, Sun, Dec 13')).toBeOnTheScreen();
   });
 
   it('shows the earlier date again after the completion is undone in the task editor', async () => {
@@ -131,13 +96,11 @@ describe('the last done date of a repeating task in the task list', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
-    await screen.findByDisplayValue('2026-12-21');
+    await screen.findByRole('button', { name: 'Due, Mon, Dec 21' });
     await user.press(screen.getByRole('button', { name: 'Undo' }));
-    await screen.findByDisplayValue('2026-12-14');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
-    const row = await screen.findByRole('link', { name: 'Take out recycling' });
+    await screen.findByRole('button', { name: 'Due, Mon, Dec 14, overdue' });
 
     expect(taskApi.tasks[0]?.lastCompletedAt).toBe('2026-12-07T15:00:00.000Z');
-    expect(within(row).getByText(/^last done/)).toHaveTextContent('last done Dec 7');
+    expect(screen.getByLabelText('Last done, Mon, Dec 7')).toBeOnTheScreen();
   });
 });

@@ -1,23 +1,21 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
-import type { OverduePillProps } from '../due.domain';
+import { overduePillPadding, type OverduePillProps } from '../due.domain';
 
-const pillHeight = 26;
-const pillPadding = 10;
-const compactPillHeight = 17;
-const compactPillPadding = 6;
+const pillHeight = 18;
+const largePillLineHeight = 22;
 
-export function OverduePill({ text, isCompact = false }: OverduePillProps) {
+export function OverduePill({ text, isLarge = false }: OverduePillProps) {
   const styles = useStyles();
-  return <ThemedText style={[styles.pill, isCompact && styles.compactPill]}>{text}</ThemedText>;
+  return <ThemedText style={[styles.pill, isLarge && styles.largePill]}>{text}</ThemedText>;
 }
 
 const useStyles = themedStyles(colors => ({
   pill: {
     height: pillHeight,
     lineHeight: pillHeight,
-    paddingHorizontal: pillPadding,
+    paddingHorizontal: overduePillPadding,
     borderRadius: radius.pill,
     backgroundColor: colors.destructiveTint,
     color: colors.destructive,
@@ -25,9 +23,5 @@ const useStyles = themedStyles(colors => ({
     fontSize: fontSize.caption,
     overflow: 'hidden',
   },
-  compactPill: {
-    height: compactPillHeight,
-    lineHeight: compactPillHeight,
-    paddingHorizontal: compactPillPadding,
-  },
+  largePill: { height: 'auto', lineHeight: largePillLineHeight, fontSize: fontSize.body },
 }));

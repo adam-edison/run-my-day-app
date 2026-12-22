@@ -1,16 +1,18 @@
 import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { FormField } from '../../form/components/FormField.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
+import { Card } from '../../layout/components/Card.component';
+import { EditorSection } from '../../layout/components/EditorSection.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { radius, spacing } from '../../theme/theme.domain';
 import type { TaskEditorFormProps } from '../task.domain';
 import { DueFields } from './DueFields.component';
 import { PriorityMenu } from './PriorityMenu.component';
 import { StatusMenu } from './StatusMenu.component';
 import { StepList } from './StepList.component';
 import { TaskNotes } from './TaskNotes.component';
+import { TaskTitleField } from './TaskTitleField.component';
 
 export function TaskEditorForm({
   taskId,
@@ -23,7 +25,6 @@ export function TaskEditorForm({
   isReadOnly,
   onChangeTitle,
   status,
-  isRepeating,
   onChangeStatus,
   canComplete,
   isSlidingIn,
@@ -34,8 +35,8 @@ export function TaskEditorForm({
   notesError,
   onChangeNotes,
   due,
-  completedDue,
-  isOverdue,
+  details,
+  isCompleted,
   repeat,
   dueError,
   calendarSettings,
@@ -52,69 +53,83 @@ export function TaskEditorForm({
 }: TaskEditorFormProps) {
   return (
     <View style={styles.form}>
-      <ThemedText variant="muted" aria-live="polite">
-        {saveStatusText}
-      </ThemedText>
-      <FormErrorMessage message={errorMessage} />
-      <ReadOnlyFields isReadOnly={isReadOnly}>
-        <FormField
-          label="Title"
-          value={title}
-          errorMessage={titleError}
-          onChangeText={onChangeTitle}
-          editable={canEdit}
-          focusable={canEdit}
-        />
-      </ReadOnlyFields>
-      <StatusMenu
-        status={status}
-        isRepeating={isRepeating}
-        canEdit={canChangeStatus}
-        canComplete={canComplete}
-        isSlidingIn={isSlidingIn}
-        onChangeStatus={onChangeStatus}
-        onCompleteTask={onCompleteTask}
-      />
-      <ReadOnlyFields isReadOnly={isReadOnly}>
-        <PriorityMenu priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
-        <DueFields
-          due={due}
-          completedDue={completedDue}
-          isOverdue={isOverdue}
+      <View style={styles.heading}>
+        <ReadOnlyFields isReadOnly={isReadOnly}>
+          <TaskTitleField
+            title={title}
+            errorMessage={titleError}
+            canEdit={canEdit}
+            onChangeTitle={onChangeTitle}
+          />
+        </ReadOnlyFields>
+        <ThemedText variant="muted" aria-live="polite">
+          {saveStatusText}
+        </ThemedText>
+        <FormErrorMessage message={errorMessage} />
+      </View>
+      <Card style={styles.details}>
+        <StatusMenu
+          status={status}
+          isRepeating={repeat !== null}
+          canEdit={canChangeStatus}
+          canComplete={canComplete}
           isSlidingIn={isSlidingIn}
-          repeat={repeat}
-          dueError={dueError}
-          canEdit={canEdit}
-          calendarSettings={calendarSettings}
-          onChangeDue={onChangeDue}
+          onChangeStatus={onChangeStatus}
+          onCompleteTask={onCompleteTask}
         />
-      </ReadOnlyFields>
-      <TaskNotes
-        taskId={taskId}
-        notes={notes}
-        notesError={notesError}
-        canEdit={canEdit}
-        isReadOnly={isReadOnly}
-        onChangeNotes={onChangeNotes}
-      />
-      <ReadOnlyFields isReadOnly={isReadOnly}>
-        <StepList
-          steps={steps}
-          groups={groups}
-          stepsError={stepsError}
+        <ReadOnlyFields isReadOnly={isReadOnly} hasGap={false}>
+          <PriorityMenu priority={priority} canEdit={canEdit} onChangePriority={onChangePriority} />
+          <DueFields
+            due={due}
+            details={details}
+            isCompleted={isCompleted}
+            isSlidingIn={isSlidingIn}
+            repeat={repeat}
+            dueError={dueError}
+            canEdit={canEdit}
+            calendarSettings={calendarSettings}
+            onChangeDue={onChangeDue}
+          />
+        </ReadOnlyFields>
+      </Card>
+      <EditorSection>
+        <TaskNotes
+          taskId={taskId}
+          notes={notes}
+          notesError={notesError}
           canEdit={canEdit}
-          stepMode={stepMode}
-          canMarkStepDone={canMarkStepDone}
-          selectedKeys={selectedKeys}
-          stepActions={stepActions}
-          undoControls={undoControls}
-          toast={toast}
+          isReadOnly={isReadOnly}
+          onChangeNotes={onChangeNotes}
         />
-      </ReadOnlyFields>
+      </EditorSection>
+      <EditorSection>
+        <ReadOnlyFields isReadOnly={isReadOnly}>
+          <StepList
+            steps={steps}
+            groups={groups}
+            stepsError={stepsError}
+            canEdit={canEdit}
+            stepMode={stepMode}
+            canMarkStepDone={canMarkStepDone}
+            selectedKeys={selectedKeys}
+            stepActions={stepActions}
+            undoControls={undoControls}
+            toast={toast}
+          />
+        </ReadOnlyFields>
+      </EditorSection>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
+  heading: { gap: spacing.xs },
+  details: {
+    gap: 0,
+    padding: 0,
+    borderRadius: radius.base,
+    boxShadow: 'none',
+    overflow: 'hidden',
+  },
 });

@@ -1,4 +1,4 @@
-import { isDraftOverdue, toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import {
   type ChosenTaskStatus,
   type DueDraft,
@@ -13,6 +13,7 @@ import {
   type StepItem,
   type TaskDraft,
   type TaskEditorState,
+  toTaskEditorDetails,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
 import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
@@ -47,6 +48,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const { lastCompletedAt } = snapshot.context.savedProgress;
   const timeZone = deviceTimeZone.readTimeZone();
   const moment = {
     dayAndTimeHistory,
@@ -103,7 +105,10 @@ export function useTaskEditor(id: string, onDone: () => void) {
     calendarSettings,
     dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
     completion,
-    isOverdue: completion.completedDue === null && isDraftOverdue(draft.due, moment),
+    details: toTaskEditorDetails(
+      { ...draft, completedDue: completion.completedDue, lastCompletedAt },
+      moment
+    ),
     retryLoad(): void {
       send({ type: 'retried' });
     },

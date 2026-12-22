@@ -33,7 +33,6 @@ describe('due statuses while the task list stays open', () => {
 
     const row = await screen.findByRole('link', { name: 'Call the bank' });
     expect(within(row).getByLabelText('Today 10:00')).toBeOnTheScreen();
-    expect(row).not.toHaveStyle({ borderLeftColor: '#A8321F' });
 
     await act(() => jest.advanceTimersByTimeAsync(60_000));
 
@@ -43,7 +42,6 @@ describe('due statuses while the task list stays open', () => {
 
     expect(within(row).getByLabelText('Today 10:00, overdue')).toBeOnTheScreen();
     expect(within(row).getByText('Today 10:00')).toHaveStyle({ color: '#A8321F' });
-    expect(row).toHaveStyle({ borderLeftWidth: 4, borderLeftColor: '#A8321F' });
   });
 
   it("shows tomorrow's task as due today and today's task with no due time as overdue once the open list passes the 4:00 day start", async () => {
@@ -89,8 +87,6 @@ describe('due statuses while the task list stays open', () => {
     await act(() => jest.advanceTimersByTimeAsync(271 * 60_000));
 
     expect(within(rent).getByLabelText('Today')).toBeOnTheScreen();
-    expect(rent).not.toHaveStyle({ borderLeftColor: '#A8321F' });
     expect(within(plants).getByLabelText('Fri, overdue')).toBeOnTheScreen();
-    expect(plants).toHaveStyle({ borderLeftWidth: 4, borderLeftColor: '#A8321F' });
   });
 });

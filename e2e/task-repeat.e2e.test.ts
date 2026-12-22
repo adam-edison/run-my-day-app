@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
@@ -16,7 +17,7 @@ test.describe('repeating tasks', () => {
     await page.getByLabel('Task title').fill('Take out recycling');
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
-    await page.getByLabel('Due', { exact: true }).click();
+    await dueRow(page).click();
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -32,8 +33,10 @@ test.describe('repeating tasks', () => {
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
 
-    const dueDate = page.getByLabel('Due', { exact: true });
-    await expect(dueDate).toHaveValue('2026-12-21');
+    const dueDate = dueRow(page);
+    await expect(dueDate).toHaveAccessibleName(
+      new RegExp(`^${toDueRowName(new Date(2026, 11, 21))}`)
+    );
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(
       page.getByRole('checkbox', { name: 'Mark Take out recycling done' })
@@ -41,11 +44,15 @@ test.describe('repeating tasks', () => {
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
-    await expect(dueDate).toHaveValue('2026-12-14');
+    await expect(dueDate).toHaveAccessibleName(
+      new RegExp(`^${toDueRowName(new Date(2026, 11, 14))}`)
+    );
 
     await page.reload();
 
-    await expect(dueDate).toHaveValue('2026-12-14');
+    await expect(dueDate).toHaveAccessibleName(
+      new RegExp(`^${toDueRowName(new Date(2026, 11, 14))}`)
+    );
   });
 
   test('chooses a weekly repeat and finds its repeat text in the editor after Set date, after the save, and after a reload', async ({
@@ -63,20 +70,20 @@ test.describe('repeating tasks', () => {
     await page.getByLabel('Task title').fill('Water plants');
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
-    await page.getByLabel('Due', { exact: true }).click();
+    await dueRow(page).click();
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
-    const repeatText = page.getByRole('img', { name: 'Repeats weekly on Monday' });
-    await expect(repeatText).toHaveText('weekly on Monday');
+    const repeatText = page.getByRole('button', { name: 'Repeat, Weekly on Monday' });
+    await expect(repeatText).toContainText('Weekly on Monday');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(repeatText).toHaveText('weekly on Monday');
+    await expect(repeatText).toContainText('Weekly on Monday');
 
     await page.reload();
 
-    await expect(repeatText).toHaveText('weekly on Monday');
+    await expect(repeatText).toContainText('Weekly on Monday');
   });
 });

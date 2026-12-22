@@ -4,6 +4,7 @@ import { readDueDialogFrame, readDueDialogLayout } from './_fixtures/due-layout'
 import { isInsideScreen } from './_fixtures/boxes';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 const endBeforeDue = 'Choose an end date after the due date.';
 
@@ -24,7 +25,7 @@ test.describe('due date dialog at phone size', () => {
     await createAccount(page, 'due-dialog-sizes-plain@example.com');
     await addAndOpenTask(page, 'Call the bank');
     await page.setViewportSize({ width: 393, height: 659 });
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(dialog).toBeVisible();
     await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
     expect(await isInsideScreen(page, dialog)).toBe(true);

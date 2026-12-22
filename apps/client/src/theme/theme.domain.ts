@@ -28,6 +28,7 @@ export interface ThemeColors {
   keyHint: string;
   priorityUrgent: string;
   priorityHigh: string;
+  priorityHighOutline: string;
   priorityMedium: string;
   priorityLow: string;
 }
@@ -78,7 +79,8 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     input: '#EADFC9',
     keyHint: '#F5EEDF',
     priorityUrgent: '#D14339',
-    priorityHigh: '#AB6407',
+    priorityHigh: '#FFD21F',
+    priorityHighOutline: '#806000',
     priorityMedium: '#246FE0',
     priorityLow: '#757575',
   },
@@ -102,7 +104,8 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     input: '#575651',
     keyHint: '#42413D',
     priorityUrgent: '#E69994',
-    priorityHigh: '#F69617',
+    priorityHigh: '#FFD21F',
+    priorityHighOutline: '#FFD21F',
     priorityMedium: '#84AEEE',
     priorityLow: '#ADADAD',
   },

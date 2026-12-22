@@ -7,14 +7,16 @@ import {
   toWeekdayName,
 } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
-import { readEditorRepeatLayout, readTaskRowLayout } from './_fixtures/layout';
+import { readEditorRepeatLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('repeat in the task editor', () => {
-  test('shows the repeat under the Due field after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and fits the overdue task list row on one line', async ({
+  test('shows the repeat in the row under Due after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and fits the overdue task list row', async ({
     page,
   }) => {
     const account = {
@@ -25,13 +27,13 @@ test.describe('repeat in the task editor', () => {
     const threeDaysAgo = dayFromToday(-3);
     const weekday = toWeekdayName(threeDaysAgo);
     const shortWeekday = toShortWeekdayName(threeDaysAgo);
-    const weekly = `weekly on ${weekday}`;
+    const weekly = `Weekly on ${weekday}`;
     const dialog = dueDateDialog(page);
-    const dueDate = page.getByLabel('Due', { exact: true });
+    const dueDate = dueRow(page);
     const saved = page.getByText('All changes saved');
     const card = page.getByRole('form', { name: 'Edit task' });
-    const repeat = card.getByRole('img', { name: /^Repeats / });
-    const repeatIcon = repeat.locator('svg');
+    const repeat = repeatRow(page);
+    const rowIcon = repeat.locator('svg').first();
     const repeatText = repeat.getByText(weekly, { exact: true });
     const recycling = page.getByRole('link', { name: 'Take out recycling', exact: true });
     const rowRepeat = recycling.getByRole('img', { name: `Repeats ${shortWeekday}` });
@@ -39,17 +41,15 @@ test.describe('repeat in the task editor', () => {
     const editorParts = {
       card,
       repeat,
-      dueFields: [dueDate, page.getByRole('button', { name: 'Open the due date dialog' })],
+      dueFields: [dueDate],
       steps: card.getByText('Steps', { exact: true }),
     };
     const rowParts = {
       row: recycling,
-      lineParts: [
-        rowDue.getByText(shortWeekday, { exact: true }),
-        rowRepeat.locator('svg'),
-        rowRepeat.getByText(shortWeekday, { exact: true }),
+      lines: [
+        [rowDue.getByText(shortWeekday, { exact: true }), recycling.getByText(/^\d+ steps? · /)],
+        [rowRepeat.locator('svg'), rowRepeat.getByText(shortWeekday, { exact: true })],
       ],
-      estimate: recycling.getByText(/^\d+ min$/),
     };
     const editorLaidOut = {
       isRepeatOnScreen: true,
@@ -66,6 +66,7 @@ test.describe('repeat in the task editor', () => {
       arePartsInsideRow: true,
       arePartsSideBySide: true,
       areLinePartsCentered: true,
+      areLinesStacked: true,
       isEachPartOnOneLine: true,
     };
 
@@ -75,10 +76,10 @@ test.describe('repeat in the task editor', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
-    await expect(dueDate).toHaveValue('');
-    await expect(repeat).toHaveCount(0);
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
+    await expect(repeat).toHaveAccessibleName("Repeat, Doesn't repeat");
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
 
@@ -97,9 +98,9 @@ test.describe('repeat in the task editor', () => {
 
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
-    await expect(dueDate).toHaveValue(toIsoDate(threeDaysAgo));
-    await expect(repeat).toHaveAccessibleName(`Repeats ${weekly}`);
-    await expect(repeatIcon).toBeVisible();
+    await expect(dueDate).toHaveAccessibleName(`${toDueRowName(threeDaysAgo)}, overdue`);
+    await expect(repeat).toHaveAccessibleName(`Repeat, ${weekly}`);
+    await expect(rowIcon).toBeVisible();
     await expect(repeatText).toBeVisible();
 
     await expect(saved).toBeVisible();
@@ -107,18 +108,18 @@ test.describe('repeat in the task editor', () => {
 
     await page.reload();
     await expect(card.getByLabel('Title', { exact: true })).toHaveValue('Take out recycling');
-    await expect(repeat).toHaveAccessibleName(`Repeats ${weekly}`);
-    await expect(repeatIcon).toBeVisible();
+    await expect(repeat).toHaveAccessibleName(`Repeat, ${weekly}`);
+    await expect(rowIcon).toBeVisible();
     await expect(repeatText).toBeVisible();
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
 
     await page.getByRole('button', { name: 'Clear the due date' }).click();
-    await expect(dueDate).toHaveValue('');
-    await expect(repeat).toHaveCount(0);
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
+    await expect(repeat).toHaveAccessibleName("Repeat, Doesn't repeat");
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(dueDate).toHaveValue(toIsoDate(threeDaysAgo));
-    await expect(repeatIcon).toBeVisible();
+    await expect(dueDate).toHaveAccessibleName(`${toDueRowName(threeDaysAgo)}, overdue`);
+    await expect(rowIcon).toBeVisible();
     await expect(repeatText).toBeVisible();
     await expect(saved).toBeVisible();
 

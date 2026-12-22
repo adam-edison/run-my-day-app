@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the repeat in the task editor', () => {
-  it('shows the repeat icon and text under the Due fields of a repeating task', async () => {
+  it('shows the repeat and that it never ends in the rows under Due of a repeating task', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -44,11 +44,12 @@ describe('the repeat in the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
-    const repeatMark = await screen.findByLabelText('Repeats weekly on Monday');
-    expect(within(repeatMark).getByText('weekly on Monday')).toBeOnTheScreen();
+    const repeatRow = await screen.findByRole('button', { name: 'Repeat, Weekly on Monday' });
+    expect(within(repeatRow).getByText('Weekly on Monday')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ends, Never' })).toBeOnTheScreen();
   });
 
-  it('shows no repeat under the Due fields of a one-time task', async () => {
+  it('says that a one-time task does not repeat, with no row for its end', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'b',
@@ -81,11 +82,12 @@ describe('the repeat in the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/b');
 
-    expect(await screen.findByDisplayValue('2026-12-19')).toBeOnTheScreen();
-    expect(screen.queryByLabelText(/^Repeats/)).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });
 
-  it('shows the chosen repeat under the Due fields as soon as Set date is pressed', async () => {
+  it('shows the chosen repeat in the Repeat row as soon as Set date is pressed', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'c',
@@ -118,14 +120,13 @@ describe('the repeat in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/c');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: 'Repeat, Does not repeat' }));
     await user.press(screen.getByRole('radio', { name: 'Weekly on Monday' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
 
-    const repeatMark = screen.getByLabelText('Repeats weekly on Monday');
-    expect(within(repeatMark).getByText('weekly on Monday')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Repeat, Weekly on Monday' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 });

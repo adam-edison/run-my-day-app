@@ -19,7 +19,6 @@ export {
   toTwoDigits,
 } from './due-clock.helpers';
 export {
-  isDraftOverdue,
   isEndsShown,
   isIfMissedShown,
   isLastTimeChosen,

@@ -7,7 +7,7 @@ describe('due dialog machine', () => {
     const { actor } = startDueDialog();
 
     actor.send({
-      type: 'fieldFocused',
+      type: 'opened',
       due: { date: '2026-12-20', time: '', isOptional: false },
       today: '2026-12-13',
       repeat: null,

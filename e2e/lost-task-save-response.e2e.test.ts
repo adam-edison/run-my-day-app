@@ -1,9 +1,10 @@
 import { createAccount } from './_fixtures/account';
 import { loseNextResponse } from './_fixtures/lost-response';
 import { readServerTasks } from './_fixtures/offline';
-import { createAccountWithDailyTask, repeatIcon } from './_fixtures/repeat-count';
+import { createAccountWithDailyTask } from './_fixtures/repeat-count';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { endsRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -64,7 +65,7 @@ test.describe('a new task whose server response is lost', () => {
     await completeAllSteps(page, 'Ready');
     await resent;
 
-    await expect(repeatIcon(page)).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
     const [task] = await readServerTasks(page);
     expect(task?.repeat?.ends).toEqual({ type: 'afterCount', count: 3, completedCount: 1 });
   });

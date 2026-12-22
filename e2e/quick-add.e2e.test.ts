@@ -3,6 +3,7 @@ import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -100,7 +101,7 @@ test.describe('Quick add', () => {
     await row.click();
     await expect(page.getByRole('button', { name: 'Status, Started' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Priority, P2 - High' })).toBeVisible();
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue(`${toIsoDate(dueDay)} 12:00`);
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(dueDay, '12:00'));
     await back.click();
 
     await plants.click();

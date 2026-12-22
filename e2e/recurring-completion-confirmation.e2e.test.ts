@@ -16,6 +16,7 @@ import {
 import { readCompletionToastLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -36,7 +37,7 @@ test.describe('the completion confirmation of a recurring task', () => {
     const nextYear = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
     const weeklyToast = `Completed. Next due ${toShortWeekdayName(nextWeek)}, ${toShortDayLabel(nextWeek)}.`;
     const yearlyToast = `Completed. Next due ${toShortWeekdayName(nextYear)}, ${toShortDayLabel(nextYear)} 09:30.`;
-    const dueDate = page.getByLabel('Due', { exact: true });
+    const dueDate = dueRow(page);
     const title = page.getByLabel('Title', { exact: true });
     const saved = page.getByText('All changes saved');
     const toast = page.getByRole('status').filter({ hasText: 'Completed. Next due' });
@@ -51,7 +52,7 @@ test.describe('the completion confirmation of a recurring task', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Take out recycling');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue('');
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
 
     await chooseDueDateWithRepeat(
       page,
@@ -59,18 +60,18 @@ test.describe('the completion confirmation of a recurring task', () => {
       `Weekly on ${toWeekdayName(today)}`
     );
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await expect(saved).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     expect(await readDueTextDecoration(page)).toBe('line-through');
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await expect(undoCompletion).toBeVisible();
 
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
     expect(await readDueTextDecoration(page)).toBe('none');
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
@@ -81,45 +82,45 @@ test.describe('the completion confirmation of a recurring task', () => {
 
     await undoCompletion.click();
     await expect(toast).toHaveCount(0);
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await page.reload();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
 
     await completeAllSteps(page, 'Ready');
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await title.fill('Take out the recycling');
     await expect(toast).toHaveCount(0);
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(title).toHaveValue('Take out recycling');
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await expect(saved).toBeVisible();
     await page.getByRole('checkbox', { name: 'Mark Take out recycling done' }).click();
     await page.getByRole('button', { name: 'Mark done' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
 
     await undoCompletion.click();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     await toast.getByRole('button', { name: 'Close' }).click();
     await expect(toast).toHaveCount(0);
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await page.reload();
-    await expect(dueDate).toHaveValue(toIsoDate(nextWeek));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextWeek));
 
     await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Call the bank');
@@ -135,7 +136,7 @@ test.describe('the completion confirmation of a recurring task', () => {
     await expect(saved).toBeVisible();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await expect(toast).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -143,11 +144,11 @@ test.describe('the completion confirmation of a recurring task', () => {
     await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), /^Yearly on /);
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await expect(dueDate).toHaveValue(`${toIsoDate(today)} 09:30`);
+    await expect(dueDate).toHaveAccessibleName(new RegExp(`^${toDueRowName(today, '09:30')}`));
     await expect(saved).toBeVisible();
     await page.setViewportSize({ width: 360, height: 680 });
     await completeAllSteps(page, 'Ready');
-    await expect(dueDate).toHaveValue(`${toIsoDate(nextYear)} 09:30`);
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(nextYear, '09:30'));
     await expect(toast.getByText(yearlyToast, { exact: true })).toBeVisible();
     await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
 

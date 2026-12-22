@@ -6,13 +6,15 @@ import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { addTask } from './_fixtures/routine-run';
 import { completeTaskThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
+import { focusAtEnd } from './_fixtures/caret';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
 const shownUnderSaveLine = {
   isPageInsideScreenWidth: true,
   isReasonInsideScreen: true,
-  isReasonBetweenSaveLineAndTitle: true,
+  isReasonBelowTitleAndSaveLine: true,
 };
 
 const endCountRefusal =
@@ -53,7 +55,7 @@ test.describe('task editor refusal placement', () => {
       await expect(page.getByText('All changes saved')).toBeVisible();
       await completeTaskThroughApi(page, id);
 
-      await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+      await dueRow(page).click();
       await setRepeatCount(page, 'Ends after 3 times', '1');
       await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 
@@ -76,7 +78,7 @@ test.describe('task editor refusal placement', () => {
       ...body,
       json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
     }));
-    await title.click();
+    await focusAtEnd(title);
     await title.pressSequentially(' today');
 
     await expect(page.getByRole('alert')).toHaveText(repeatedStepRefusal);

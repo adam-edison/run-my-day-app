@@ -123,7 +123,7 @@ test.describe('routine editor', () => {
 
     const firstRow = parts.rows.first();
     await expect(firstRow.getByRole('img', { name: 'Ready' })).toBeVisible();
-    await expect(firstRow.getByRole('img', { name: 'No priority' })).toBeVisible();
+    await expect(firstRow.getByRole('img', { name: 'No priority' })).toHaveCount(0);
     await expect(firstRow.getByText('1 step · 5 min')).toBeVisible();
     await expect(firstRow.getByLabel(`Move Shower ${longPart}`, { exact: true })).toBeVisible();
 

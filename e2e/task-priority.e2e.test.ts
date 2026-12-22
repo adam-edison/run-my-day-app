@@ -2,10 +2,11 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
 import { historyField, openHistoryEntry } from './_fixtures/history';
-import { readTaskRowLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { readPriorityMenuLayout } from './_fixtures/priority-layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -24,7 +25,7 @@ test.describe('task priority', () => {
     const menu = page.getByRole('menu', { name: 'Priority' });
     const flagFills = [
       ['P1 - Urgent', 'rgb(209, 67, 57)'],
-      ['P2 - High', 'rgb(171, 100, 7)'],
+      ['P2 - High', 'rgb(255, 210, 31)'],
       ['P3 - Medium', 'rgb(36, 111, 224)'],
       ['P4 - Low', 'rgb(117, 117, 117)'],
       ['No priority', 'none'],
@@ -76,7 +77,7 @@ test.describe('task priority', () => {
     await page.reload();
     await expect(mark).toBeVisible();
     await expect(bank).toHaveAccessibleName('Call the bank, Priority 1, Urgent');
-    await expect(mark.getByText('P1', { exact: true })).toHaveCSS('color', 'rgb(209, 67, 57)');
+    await expect(mark.getByText('P1', { exact: true })).toHaveCSS('color', 'rgb(42, 33, 22)');
     await expect(mark.locator('svg path').first()).toHaveCSS('fill', 'rgb(209, 67, 57)');
 
     await bank.click();
@@ -110,22 +111,26 @@ test.describe('task priority', () => {
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });
     const bankRow = {
       row: bank,
-      lineParts: [
-        bank.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
-        bank.getByText('P1', { exact: true }),
+      lines: [
+        [
+          bank.getByText('Call the bank', { exact: true }),
+          bank.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
+          bank.getByText('P1', { exact: true }),
+        ],
+        [bank.getByText('No due date', { exact: true }), bank.getByText(/^\d+ steps? · /)],
       ],
-      estimate: bank.getByText(/^\d+ min$/),
     };
     const claimRow = {
       row: claim,
-      lineParts: [
-        claim.getByText(overdueDate, { exact: true }),
-        claimRepeat.locator('svg'),
-        claimRepeat.getByText('weekdays', { exact: true }),
-        claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
-        claim.getByText('P1', { exact: true }),
+      lines: [
+        [
+          claim.getByText(longTitle, { exact: true }),
+          claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
+          claim.getByText('P1', { exact: true }),
+        ],
+        [claim.getByText(overdueDate, { exact: true }), claim.getByText(/^\d+ steps? · /)],
+        [claimRepeat.locator('svg'), claimRepeat.getByText('weekdays', { exact: true })],
       ],
-      estimate: claim.getByText(/^\d+ min$/),
     };
     const rowLaidOut = {
       isRowOnScreen: true,
@@ -133,6 +138,7 @@ test.describe('task priority', () => {
       arePartsInsideRow: true,
       arePartsSideBySide: true,
       areLinePartsCentered: true,
+      areLinesStacked: true,
       isEachPartOnOneLine: true,
     };
     const menuLaidOut = {
@@ -152,7 +158,7 @@ test.describe('task priority', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, longTitle);
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
@@ -185,7 +191,6 @@ test.describe('task priority', () => {
       { width: 375, height: 660 },
     ]) {
       await page.setViewportSize(viewport);
-      await expect(claim).toHaveCSS('border-left-width', '4px');
       await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
     }
 

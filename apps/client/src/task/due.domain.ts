@@ -6,12 +6,13 @@ import type {
   DialRadii,
   DueCalendarSettings,
 } from '@run-my-day/core/due-dialog';
-import type { DateShortcut, Due, DueDraft, Repeat } from '@run-my-day/core/task';
-import type { SaveTiming } from '@run-my-day/core/task-editor';
+import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
+import type { SaveTiming, TaskEditorDetails } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextStyle } from 'react-native';
+import type { View } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
+import type { DetailRowProps } from '../layout/detail-row.domain';
 import type {
   CustomRepeatControls,
   IfMissedControls,
@@ -23,8 +24,8 @@ type DueChange = (due: DueDraft, timing: SaveTiming, repeat?: Repeat | null) => 
 
 export interface DueFieldsProps {
   due: DueDraft;
-  completedDue: Due | null;
-  isOverdue: boolean;
+  details: TaskEditorDetails;
+  isCompleted: boolean;
   isSlidingIn: boolean;
   repeat: Repeat | null;
   dueError: string | null;
@@ -33,7 +34,39 @@ export interface DueFieldsProps {
   onChangeDue: DueChange;
 }
 
-export type DueFieldRef = RefObject<ComponentRef<typeof TextInput> | null>;
+type OpenRowProps = Required<Pick<DetailRowProps, 'arrow' | 'canPress' | 'onPress'>> &
+  Pick<DetailRowProps, 'ref'>;
+
+export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOverdue'> {
+  openProps: OpenRowProps;
+  isCompleted: boolean;
+  isSlidingIn: boolean;
+  errorMessage: string | null;
+  onClear: () => void;
+}
+
+export interface RepeatRowsProps extends Pick<
+  TaskEditorDetails,
+  'repeatText' | 'repeatEndText' | 'lastDoneText'
+> {
+  repeatProps: OpenRowProps;
+  endsProps: OpenRowProps;
+}
+
+export interface DetailIconProps {
+  icon: ComponentType<IconProps>;
+}
+
+export type DueFieldRef = RefObject<ComponentRef<typeof View> | null>;
+
+export type DueDialogPart = 'date' | 'repeat' | 'ends';
+
+export interface DueDialogOpener {
+  openedPart: DueDialogPart;
+  setOpenedPart: (part: DueDialogPart) => void;
+  dialog: { fieldRef: DueFieldRef; open: () => void };
+  canEdit: boolean;
+}
 
 export interface DueDialogInput {
   due: DueDraft;
@@ -83,7 +116,7 @@ export interface DueDialogProps {
   repeatEnds: RepeatEndsControls | null;
   custom: CustomRepeatControls | null;
   setPresses: number;
-  isRepeatFocused?: boolean;
+  focusedPart?: DueDialogPart;
   onChangeDraft: (draft: string) => void;
   onClearDraft: () => void;
   onSet: () => void;
@@ -172,17 +205,7 @@ export interface DueClockHeaderProps {
 
 export interface OverduePillProps {
   text: string;
-  isCompact?: boolean;
+  isLarge?: boolean;
 }
 
-export interface DueFieldInputProps {
-  fieldRef: DueFieldRef;
-  value: string;
-  valueStyle: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
-  isOverdue: boolean;
-  errorMessage: string | null;
-  canEdit: boolean;
-  onFocus: () => void;
-  onOpen: () => void;
-  onClear: () => void;
-}
+export const overduePillPadding = 7;

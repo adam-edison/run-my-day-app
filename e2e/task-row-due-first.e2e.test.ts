@@ -2,14 +2,15 @@ import { fillNewAccount } from './_fixtures/account';
 import { countTextLines } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, typeDueTime } from './_fixtures/due';
-import { readTaskRowLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test.describe('due date first in the task list row', () => {
-  test('leads with the due date, then the short repeat, fits one line at each width, and cuts a long title to one line', async ({
+test.describe('the due date and the repeat in the task list row', () => {
+  test('shows the due date on the second line and the short repeat on the third, fits each detail on its line at each width, and cuts a long title to one line', async ({
     page,
   }) => {
     const account = {
@@ -34,21 +35,19 @@ test.describe('due date first in the task list row', () => {
     const claimRepeat = claim.getByRole('img', { name: `Repeats ${weekdaysText}`, exact: true });
     const bankRow = {
       row: bank,
-      lineParts: [
-        bankDue.getByText('Tomorrow 13:55', { exact: true }),
-        bankRepeat.locator('svg'),
-        bankRepeat.getByText('daily', { exact: true }),
+      lines: [
+        [bank.getByText('Call the bank', { exact: true })],
+        [bankDue.getByText('Tomorrow 13:55', { exact: true }), bank.getByText(/^\d+ steps? · /)],
+        [bankRepeat.locator('svg'), bankRepeat.getByText('daily', { exact: true })],
       ],
-      estimate: bank.getByText(/^\d+ min$/),
     };
     const claimRow = {
       row: claim,
-      lineParts: [
-        claimDue.getByText(overdueDate, { exact: true }),
-        claimRepeat.locator('svg'),
-        claimRepeat.getByText(weekdaysText, { exact: true }),
+      lines: [
+        [claim.getByText(longTitle, { exact: true })],
+        [claimDue.getByText(overdueDate, { exact: true }), claim.getByText(/^\d+ steps? · /)],
+        [claimRepeat.locator('svg'), claimRepeat.getByText(weekdaysText, { exact: true })],
       ],
-      estimate: claim.getByText(/^\d+ min$/),
     };
     const laidOut = {
       isRowOnScreen: true,
@@ -56,6 +55,7 @@ test.describe('due date first in the task list row', () => {
       arePartsInsideRow: true,
       arePartsSideBySide: true,
       areLinePartsCentered: true,
+      areLinesStacked: true,
       isEachPartOnOneLine: true,
     };
 
@@ -65,7 +65,7 @@ test.describe('due date first in the task list row', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(tomorrow));
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
@@ -75,8 +75,7 @@ test.describe('due date first in the task list row', () => {
     await backToTasks.click();
     await expect(bankDue).toBeVisible();
     await expect(bankRepeat).toBeVisible();
-    await expect(bank).not.toHaveCSS('border-left-width', '4px');
-    await expect(bankDue.getByText('Tomorrow 13:55')).toHaveCSS('color', 'rgb(135, 81, 0)');
+    await expect(bankDue.getByText('Tomorrow 13:55')).toHaveCSS('color', 'rgb(107, 92, 71)');
 
     await page.getByLabel('Task title').fill('Buy stamps');
     await page.getByLabel('Task title').press('Enter');
@@ -91,7 +90,7 @@ test.describe('due date first in the task list row', () => {
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
 
     await addAndOpenTask(page, longTitle);
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
@@ -101,8 +100,6 @@ test.describe('due date first in the task list row', () => {
     await backToTasks.click();
     await expect(claimDue).toBeVisible();
     await expect(claim.getByText('overdue', { exact: true })).toHaveCount(0);
-    await expect(claim).toHaveCSS('border-left-width', '4px');
-    await expect(claim).toHaveCSS('border-left-color', 'rgb(168, 50, 31)');
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('color', 'rgb(168, 50, 31)');
 
     await page.setViewportSize({ width: 360, height: 640 });

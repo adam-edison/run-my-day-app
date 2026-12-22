@@ -23,8 +23,6 @@ import type {
   RoutineListLayout,
   RoutineListParts,
   StepLengthDialogLayout,
-  TaskRowLayout,
-  TaskRowParts,
 } from './layout.domain';
 import { readDigitDialogLayout } from './step-layout';
 
@@ -52,33 +50,11 @@ export async function scrollToEndAndMeasureGap(
   return isUpperOnScreen && lowerBox !== null ? lowerBox.y - (upperBox.y + upperBox.height) : 0;
 }
 
-export async function readTaskRowLayout(
-  page: Page,
-  { row, lineParts, estimate }: TaskRowParts
-): Promise<TaskRowLayout> {
-  const parts = [...lineParts, estimate];
-  const rowBox = await row.boundingBox();
-  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
-  const lineBoxes = boxes.slice(0, lineParts.length);
-  const lineCounts = await Promise.all(parts.map(countTextLines));
-
-  return {
-    isRowOnScreen: await isInsideScreen(page, row),
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    arePartsInsideRow: boxes.every(box => isBoxWithin(box, rowBox)),
-    arePartsSideBySide: boxes
-      .slice(1)
-      .every((right, index) => isBoxLeftOf(boxes[index] ?? null, right)),
-    areLinePartsCentered: hasLevelCenters(lineBoxes),
-    isEachPartOnOneLine: lineCounts.every(count => count <= 1),
-  };
-}
-
 export async function readEditorRepeatLayout(
   page: Page,
   { card, repeat, dueFields, steps }: EditorRepeatParts
 ): Promise<EditorRepeatLayout> {
-  const parts = [repeat.locator('svg'), repeat.getByText(/./)];
+  const parts = [repeat.locator('svg').first(), repeat.getByText(/./).last()];
   const cardBox = await card.boundingBox();
   const repeatBox = await repeat.boundingBox();
   const partBoxes = await Promise.all(parts.map(part => part.boundingBox()));

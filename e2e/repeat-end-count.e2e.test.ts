@@ -11,6 +11,7 @@ import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readEditorRepeatLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, endsRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -28,14 +29,14 @@ test.describe('repeat end count', () => {
     const dialog = dueDateDialog(page);
     const countPanel = repeatCountDialog(page);
     const times = countPanel.getByRole('textbox', { name: 'Number of times' });
-    const dueDate = page.getByLabel('Due', { exact: true });
+    const dueDate = dueRow(page);
     const saved = page.getByText('All changes saved');
     const card = page.getByRole('form', { name: 'Edit task' });
-    const repeat = card.getByRole('img', { name: /^Repeats / });
+    const repeat = endsRow(page);
     const editorParts = {
       card,
       repeat,
-      dueFields: [dueDate, page.getByRole('button', { name: 'Open the due date dialog' })],
+      dueFields: [dueDate],
       steps: card.getByText('Steps', { exact: true }),
     };
     const oneLineLayout = {
@@ -58,14 +59,14 @@ test.describe('repeat end count', () => {
     await setRepeatCount(page, 'Never', '3');
     await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
+    await expect(repeat).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await expect(saved).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 3 times · 1 done, 2 left');
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
+    await expect(repeat).toHaveAccessibleName('Ends, After 3 times, 2 left');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
     await setRepeatCount(page, 'Ends after 3 times', '1');
     await expect(
@@ -79,11 +80,11 @@ test.describe('repeat end count', () => {
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
     await expect(repeatEndsBox(page, 'Ends after 10 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 10 times · 1 done, 9 left');
+    await expect(repeat).toHaveAccessibleName('Ends, After 10 times, 9 left');
     await expect(saved).toBeVisible();
 
     await page.reload();
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 10 times · 1 done, 9 left');
+    await expect(repeat).toHaveAccessibleName('Ends, After 10 times, 9 left');
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(oneLineLayout);
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(oneLineLayout);
@@ -95,15 +96,13 @@ test.describe('repeat end count', () => {
 
     await openPlan(page);
     await addAndOpenTask(page, 'Write the weekly report');
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(today));
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await setRepeatCount(page, 'Never', '999');
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(repeat).toHaveAccessibleName(
-      'Repeats every weekday, 999 times · 0 done, 999 left'
-    );
+    await expect(repeat).toHaveAccessibleName('Ends, After 999 times, 999 left');
 
     for (const viewport of [
       { width: 393, height: 659 },

@@ -1,4 +1,3 @@
-import { toTaskSummaryText } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
@@ -43,12 +42,7 @@ export function EntryRow({
   return (
     <View role="listitem" aria-label={name}>
       {'task' in item ? (
-        <TaskRow
-          task={item.task}
-          captionLines={[toTaskSummaryText(item.task.steps, item.task.groups)]}
-          leading={leading}
-          isLinkDisabled={onToggleSelected !== null}
-        />
+        <TaskRow task={item.task} leading={leading} isLinkDisabled={onToggleSelected !== null} />
       ) : (
         <IncludedRoutineRow
           routine={item.routine}

@@ -54,7 +54,7 @@ describe('clearing the due date of a repeating task', () => {
     await user.press(await screen.findByRole('button', { name: 'Clear the due date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
       { due: null, repeat: null },
     ]);

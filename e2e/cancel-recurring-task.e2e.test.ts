@@ -4,6 +4,7 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, chooseDueDateWithRepeat } from './_fixtures/due';
 import { addAndOpenTask, chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -13,11 +14,10 @@ test.describe('canceling a recurring task', () => {
   }) => {
     const title = 'Water the plants on the balcony and in the kitchen window';
     const dialog = page.getByRole('dialog', { name: 'Cancel this recurring task?' });
-    const due = page.getByLabel('Due', { exact: true });
-    const repeat = page.getByRole('form', { name: 'Edit task' }).getByRole('img', {
-      name: 'Repeats daily',
-      exact: true,
-    });
+    const due = dueRow(page);
+    const repeat = page
+      .getByRole('form', { name: 'Edit task' })
+      .getByRole('button', { name: 'Repeat, Daily', exact: true });
     const saved = page.getByText('All changes saved');
     const row = page.getByRole('listitem').filter({ hasText: title });
     const laidOut = {
@@ -47,7 +47,7 @@ test.describe('canceling a recurring task', () => {
     await chooseStatus(page, 'Ready', 'Canceled');
     await dialog.getByRole('button', { name: 'Cancel task' }).click();
     await expect(page.getByRole('button', { name: 'Status, Canceled' })).toBeVisible();
-    await expect(due).toHaveValue(toIsoDate(dayFromToday(0)));
+    await expect(due).toHaveAccessibleName(toDueRowName(dayFromToday(0)));
     await expect(repeat).toBeVisible();
     await expect(saved).toBeVisible();
 
@@ -72,11 +72,11 @@ test.describe('canceling a recurring task', () => {
     await expect(repeat).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue(toIsoDate(dayFromToday(1)));
+    await expect(due).toHaveAccessibleName(toDueRowName(dayFromToday(1)));
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Clear the due date' }).click();
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
     await expect(repeat).toHaveCount(0);
   });
 });

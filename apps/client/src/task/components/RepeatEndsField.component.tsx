@@ -11,6 +11,7 @@ export function RepeatEndsField({
   note,
   calendar,
   count,
+  buttonRef,
   canEdit,
   onChooseEnds,
 }: RepeatEndsFieldProps) {
@@ -18,6 +19,7 @@ export function RepeatEndsField({
     <>
       <ChoiceField
         label="Repeat ends"
+        buttonRef={buttonRef}
         choices={repeatEndsChoices}
         selectedValue={ends.choice}
         emptyLabel="Endless"

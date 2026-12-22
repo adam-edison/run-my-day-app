@@ -1,15 +1,16 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, setRepeatCount, typeDueTime } from './_fixtures/due';
-import { readEditorRepeatLayout, readTaskRowLayout } from './_fixtures/layout';
-import { isLevelWithRow } from './_fixtures/task-row-layout';
+import { readEditorRepeatLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('the same task details in the task list and the task editor', () => {
-  test('shows the overdue date, the repeat, the status, the priority, and the step count in the row and the editor, hides the empty priority flag, and fits from desktop to small phone width', async ({
+  test('shows the overdue date, the repeat, the status, the priority, the step count, and the times left in the row and the editor, hides the empty priority flag, and fits from desktop to small phone width', async ({
     page,
   }) => {
     const account = {
@@ -27,28 +28,38 @@ test.describe('the same task details in the task list and the task editor', () =
     const saved = page.getByText('All changes saved');
     const backToTasks = page.getByRole('button', { name: 'Back' });
     const card = page.getByRole('form', { name: 'Edit task' });
-    const dueField = card.getByRole('textbox', { name: 'Due', exact: true });
-    const overduePill = card.getByText(`${toIsoDate(threeDaysAgo)} 08:00`, { exact: true });
-    const editorRepeat = card.getByRole('img', { name: /^Repeats / });
+    const dueField = dueRow(page);
+    const overduePill = dueField.getByText(`${toFullDayText(threeDaysAgo)}, 08:00`, {
+      exact: true,
+    });
+    const editorRepeat = repeatRow(page);
     const stamps = page.getByRole('link', { name: 'Buy stamps', exact: true });
     const claim = page.getByRole('link', { name: `${longTitle}, Priority 1, Urgent` });
     const claimDue = claim.getByRole('img', { name: `${overdueDate}, overdue`, exact: true });
     const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });
     const claimRow = {
       row: claim,
-      lineParts: [
-        claimDue.getByText(overdueDate, { exact: true }),
-        claimRepeat.locator('svg'),
-        claimRepeat.getByText('weekdays', { exact: true }),
-        claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
-        claim.getByText('P1', { exact: true }),
+      lines: [
+        [
+          claim.getByText(longTitle, { exact: true }),
+          claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
+          claim.getByText('P1', { exact: true }),
+        ],
+        [
+          claimDue.getByText(overdueDate, { exact: true }),
+          claim.getByText('2 steps · 10 min', { exact: true }),
+        ],
+        [
+          claimRepeat.locator('svg'),
+          claimRepeat.getByText('weekdays', { exact: true }),
+          claim.getByText('3 left', { exact: true }),
+        ],
       ],
-      estimate: claim.getByText('2 steps', { exact: true }),
     };
     const editorParts = {
       card,
       repeat: editorRepeat,
-      dueFields: [dueField, page.getByRole('button', { name: 'Open the due date dialog' })],
+      dueFields: [dueField],
       steps: card.getByText('Steps', { exact: true }),
     };
     const rowLaidOut = {
@@ -57,6 +68,7 @@ test.describe('the same task details in the task list and the task editor', () =
       arePartsInsideRow: true,
       arePartsSideBySide: true,
       areLinePartsCentered: true,
+      areLinesStacked: true,
       isEachPartOnOneLine: true,
     };
     const editorLaidOut = {
@@ -74,31 +86,28 @@ test.describe('the same task details in the task list and the task editor', () =
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.getByLabel('Task title').fill('Buy stamps');
     await page.getByLabel('Task title').press('Enter');
-    await expect(stamps.getByText('1 step', { exact: true })).toBeVisible();
-    await expect(stamps.getByText('5 min', { exact: true })).toBeVisible();
+    await expect(stamps.getByText('No due date', { exact: true })).toBeVisible();
+    await expect(stamps.getByText("Doesn't repeat", { exact: true })).toBeVisible();
+    await expect(stamps.getByText('1 step · 5 min', { exact: true })).toBeVisible();
     await expect(stamps.getByRole('img', { name: 'No priority' })).toHaveCount(0);
-    await expect.poll(() => isLevelWithRow(stamps, stamps.getByText('Buy stamps'))).toBe(true);
 
     await addAndOpenTask(page, longTitle);
     await expect(card.getByText('1 step · 5 min', { exact: true })).toBeVisible();
-    await expect(dueField).toHaveValue('');
-    await expect(dueField).not.toHaveAccessibleDescription('Overdue');
+    await expect(dueField).toHaveAccessibleName('Due, No due date');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');
-    await expect(dueField).toHaveValue(`${toIsoDate(threeDaysAgo)} 08:00`);
-    await expect(dueField).toHaveAccessibleDescription('Overdue');
+    await expect(dueField).toHaveAccessibleName(`${toDueRowName(threeDaysAgo, '08:00')}, overdue`);
     await expect(overduePill).toBeVisible();
     await expect(overduePill).toHaveCSS('color', red);
     await expect(overduePill).toHaveCSS('background-color', redTint);
-    await expect(editorRepeat).toHaveAccessibleName(
-      'Repeats every weekday, 3 times · 0 done, 3 left'
-    );
+    await expect(editorRepeat).toHaveAccessibleName('Repeat, Every weekday');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await expect(card.getByText('overdue', { exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Add step' }).click();
@@ -113,16 +122,12 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(claimDue).toBeVisible();
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('color', red);
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('background-color', redTint);
-    await expect(claim.getByText('10 min', { exact: true })).toBeVisible();
-    await expect(claim).toHaveCSS('border-left-width', '4px');
     await expect(claim.getByRole('img', { name: 'Ready', exact: true })).toBeVisible();
-    await expect(claim.getByText(/3 left/)).toHaveCount(0);
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await claim.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
-    await expect.poll(() => isLevelWithRow(stamps, stamps.getByText('Buy stamps'))).toBe(true);
 
     for (const viewport of [
       { width: 360, height: 680 },
@@ -133,19 +138,18 @@ test.describe('the same task details in the task list and the task editor', () =
       await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
       await claim.click();
       await expect(overduePill).toBeVisible();
+      await editorRepeat.scrollIntoViewIfNeeded();
       await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
       await backToTasks.click();
     }
 
     await stamps.click();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(tomorrow));
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(dueField).toHaveValue(toIsoDate(tomorrow));
-    await expect(dueField).not.toHaveAccessibleDescription('Overdue');
+    await expect(dueField).toHaveAccessibleName(toDueRowName(tomorrow));
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(stamps.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
-    await expect(stamps).not.toHaveCSS('border-left-width', '4px');
   });
 });

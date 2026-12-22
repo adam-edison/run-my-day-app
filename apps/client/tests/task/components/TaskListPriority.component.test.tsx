@@ -64,7 +64,7 @@ describe('priority on task list rows', () => {
     ]);
   });
 
-  it('shows the priority after the due date', async () => {
+  it('shows the priority on the title line, before the due date', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -101,6 +101,6 @@ describe('priority on task list rows', () => {
       .getAllByLabelText(/08:00|^Priority /)
       .map(element => element.props['aria-label']);
 
-    expect(labels.slice(-2)).toEqual([expect.stringMatching(/08:00/), 'Priority 1, Urgent']);
+    expect(labels).toEqual(['Priority 1, Urgent', 'Mon 08:00']);
   });
 });

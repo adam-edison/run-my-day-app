@@ -40,7 +40,7 @@ describe('task list items', () => {
     });
 
     expect(items).toEqual([
-      { ...task, dueStatus: 'dueToday', dueText: 'Thu', repeatText: null, lastDoneText: null },
+      { ...task, dueStatus: 'dueToday', dueText: 'Thu', repeatText: null, repeatEndText: '' },
     ]);
   });
 
@@ -168,6 +168,41 @@ describe('task list items', () => {
 
     expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
       { dueStatus: 'overdue', dueText: 'Today 09:00' },
+    ]);
+  });
+
+  it('keeps the due date of "Pay rent", due Monday, but is overdue on Tuesday only while its status is not terminal or archived', () => {
+    const payRent = {
+      id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      lastCompletedAt: null,
+      completionCount: 0,
+      priority: 'none' as const,
+      notes: '',
+      groups: [],
+      title: 'Pay rent',
+      steps: [],
+      due: { date: '2026-12-21', time: null, isOptional: false },
+      repeat: null,
+    };
+
+    const items = toTaskListItems({
+      tasks: [
+        { ...payRent, status: 'ready' },
+        { ...payRent, status: 'canceled' },
+        { ...payRent, status: 'done' },
+        { ...payRent, status: 'archived' },
+      ],
+      dayAndTimeHistory: [],
+      deviceTimeZone: 'America/New_York',
+      now: '2026-12-22T15:00:00.000Z',
+    });
+
+    expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
+      { dueStatus: 'overdue', dueText: 'Mon' },
+      { dueStatus: null, dueText: 'Mon' },
+      { dueStatus: null, dueText: 'Mon' },
+      { dueStatus: null, dueText: 'Mon' },
     ]);
   });
 });

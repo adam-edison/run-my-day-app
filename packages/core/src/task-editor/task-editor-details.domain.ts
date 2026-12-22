@@ -1,0 +1,19 @@
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { Due } from '../task/task.domain';
+import type { TaskDraft } from './task-editor.domain';
+
+export interface TaskEditorDetailsInput {
+  task: Pick<TaskDraft, 'due' | 'status' | 'repeat'> & {
+    completedDue: Due | null;
+    lastCompletedAt: string | null;
+  };
+  moment: { dayAndTimeHistory: DayAndTimeVersion[]; deviceTimeZone: string; now: string };
+}
+
+export interface TaskEditorDetails {
+  dueText: string;
+  isOverdue: boolean;
+  repeatText: string;
+  repeatEndText: string;
+  lastDoneText: string;
+}

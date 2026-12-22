@@ -9,6 +9,7 @@ import {
 } from './_fixtures/custom-repeat';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, repeatRow } from './_fixtures/detail-rows';
 
 const sameWeekday =
   'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
@@ -113,14 +114,14 @@ test.describe('custom repeat page', () => {
     await chooseInField(page, unitBox(page, 'Years'), 'Weeks');
     await backToDateDialog(page).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    const repeatText = page.getByRole('img', { name: 'Repeats every 2 weeks on Friday' });
+    const repeatText = page.getByRole('button', { name: 'Repeat, Every 2 weeks on Friday' });
     await expect(repeatText).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
     await expect(repeatText).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await chooseCustom(page, 'Every 2 weeks on Friday');
     await expect(everyField(page)).toHaveValue('2');
     await expect(unitBox(page, 'Weeks')).toBeVisible();
@@ -168,22 +169,22 @@ test.describe('custom repeat page', () => {
     await expect(dialog.getByRole('button', { name: 'Repeat, On 2 specific dates' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(page.getByRole('img', { name: 'Repeats on 2 specific dates' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Repeat, On 2 specific dates' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await chooseCustom(page, 'On 2 specific dates');
     await chooseInField(page, repeatByBox(page, 'By specific dates'), 'By due dates');
     await backToDateDialog(page).click();
     await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(page.getByRole('img', { name: 'Repeats on 2 specific dates' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Repeat, On 2 specific dates' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Clear the date' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
-    await expect(page.getByRole('img', { name: /^Repeats / })).toHaveCount(0);
+    await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
+    await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");
   });
 });

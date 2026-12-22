@@ -13,12 +13,14 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FieldDescriptionInput, FieldMessageInput } from '../field-description.domain';
-import { type FormFieldProps, inputPaddingHorizontal } from '../form.domain';
+import {
+  type FieldDescriptionInput,
+  type FieldMessageInput,
+  type FormFieldProps,
+  inputPaddingHorizontal,
+} from '../form.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { FormFieldMessage } from './FormFieldMessage.component';
-
-const badgeInset = 10;
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -32,23 +34,14 @@ export function FormField({
   aboveInput,
   isRequired = true,
   valueStyle,
-  valueBadge,
   ...inputProps
 }: FormFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   const messageId = useId();
-  const badgeId = useId();
   const [trailingWidth, setTrailingWidth] = useState(trailingButtonWidth);
-  const description = describeField({
-    hint,
-    errorMessage,
-    id: messageId,
-    isRequired,
-    badge: valueBadge,
-    badgeId,
-  });
+  const description = describeField({ hint, errorMessage, id: messageId, isRequired });
   const multiline = toMultilineParts(styles, inputProps);
   const inputStyle = [
     styles.input,
@@ -74,17 +67,6 @@ export function FormField({
           placeholderTextColor={colors.mutedForeground}
           style={inputStyle}
         />
-        {valueBadge !== undefined && (
-          <View
-            nativeID={badgeId}
-            aria-label={valueBadge.description}
-            aria-hidden
-            pointerEvents="none"
-            style={styles.badge}
-          >
-            {valueBadge.content}
-          </View>
-        )}
         {trailing !== undefined && (
           <View
             style={styles.trailing}
@@ -125,32 +107,20 @@ function toMessageSlots({ hint, errorMessage, id }: FieldMessageInput) {
   return { aboveInput: message, belowInput: null };
 }
 
-function describeField({
-  hint,
-  errorMessage,
-  id,
-  isRequired,
-  badge,
-  badgeId,
-}: FieldDescriptionInput) {
+function describeField({ hint, errorMessage, id, isRequired }: FieldDescriptionInput) {
   const message = errorMessage ?? hint ?? null;
-  const parts = [
-    { id, text: message },
-    { id: badgeId, text: badge?.description ?? null },
-  ].filter(part => part.text !== null);
 
   if (Platform.OS === 'web') {
-    const ids = parts.map(part => part.id).join(' ');
-    const described = ids === '' ? {} : { 'aria-describedby': ids };
+    const described = message === null ? {} : { 'aria-describedby': id };
     const invalid = errorMessage === null ? {} : { 'aria-invalid': true };
     return { 'aria-required': isRequired, ...described, ...invalid };
   }
 
-  if (parts.length === 0) {
+  if (message === null) {
     return {};
   }
 
-  return { accessibilityHint: parts.map(part => part.text).join(' ') };
+  return { accessibilityHint: message };
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
@@ -179,7 +149,6 @@ const useStyles = themedStyles((colors, sizes) => ({
   inputWithLeading: { paddingLeft: 46 },
   leading: { position: 'absolute', left: inputPaddingHorizontal, zIndex: 1 },
   trailing: { position: 'absolute', right: 4, zIndex: 1, flexDirection: 'row' },
-  badge: { position: 'absolute', left: inputPaddingHorizontal - badgeInset, zIndex: 1 },
 }));
 
 const trailingButtonWidth = 32;

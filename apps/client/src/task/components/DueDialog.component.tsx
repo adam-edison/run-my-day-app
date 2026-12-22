@@ -32,13 +32,14 @@ export function DueDialog({
   onClearDraft,
   onSet,
   setPresses,
-  isRepeatFocused = false,
+  focusedPart = 'date',
   onDismiss,
 }: DueDialogProps) {
   const enterProps = useEnterKey(onSet);
   const dateRef = useRef<ComponentRef<typeof TextInput>>(null);
   const isPhone = useScreenSizeName() === 'phone';
   const repeatRef = useRef<ComponentRef<typeof View>>(null);
+  const endsRef = useRef<ComponentRef<typeof View>>(null);
   const isCustomOpen = custom !== null;
   const wasCustomOpen = useRef(isCustomOpen);
 
@@ -51,12 +52,14 @@ export function DueDialog({
   }, [isCustomOpen]);
 
   useEffect(() => {
-    if (isRepeatFocused) {
+    if (focusedPart === 'repeat') {
       repeatRef.current?.focus();
+    } else if (focusedPart === 'ends') {
+      endsRef.current?.focus();
     } else if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isPhone, isRepeatFocused]);
+  }, [isPhone, focusedPart]);
 
   return (
     <Dialog
@@ -125,6 +128,7 @@ export function DueDialog({
           ifMissed={ifMissed}
           repeatEnds={repeatEnds}
           buttonRef={repeatRef}
+          endsRef={endsRef}
           canEdit={canEdit}
         />
       </View>

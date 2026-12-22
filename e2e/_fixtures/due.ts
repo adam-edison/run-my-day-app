@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { fillNewAccount } from './account';
 import { toDayLabel } from './dates';
 import { addAndOpenTask } from './tasks';
+import { dueRow } from './detail-rows';
 
 export function dueDateDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Choose the due date' });
@@ -13,7 +14,7 @@ export function dueTimeDialog(page: Page): Locator {
 }
 
 export async function typeDueDate(page: Page, date: string): Promise<void> {
-  await page.getByLabel('Due', { exact: true }).click();
+  await dueRow(page).click();
   await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
@@ -31,13 +32,13 @@ export async function dragClockHandTo(page: Page, x: number, y: number): Promise
 }
 
 export async function typeDueTime(page: Page, time: string): Promise<void> {
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
 export async function typeDueDateAndTime(page: Page, date: string, time: string): Promise<void> {
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
   await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
@@ -45,7 +46,7 @@ export async function typeDueDateAndTime(page: Page, date: string, time: string)
 
 export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {
   const dialog = dueDateDialog(page);
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dialog.getByRole('button', { name: toDayLabel(today) }).click();
   await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
   await page.getByRole('radio', { name: 'Daily' }).click();
@@ -95,7 +96,7 @@ export async function openDueDialogOnDate(page: Page, email: string, date: strin
   await expect(page.getByLabel('Task title')).toBeVisible();
   await addAndOpenTask(page, 'Call the bank');
 
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dialog.getByLabel('Date', { exact: true }).fill(date);
   await dialog.getByLabel('Date', { exact: true }).blur();
 }
@@ -124,7 +125,7 @@ export async function chooseDueDateWithRepeat(
   repeat: string | RegExp
 ): Promise<void> {
   const dialog = dueDateDialog(page);
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dialog.getByLabel('Date', { exact: true }).fill(date);
   await dialog.getByLabel('Date', { exact: true }).blur();
   await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -132,14 +133,14 @@ export async function chooseDueDateWithRepeat(
 }
 
 export function readDueTextDecoration(page: Page): Promise<string> {
-  return page
-    .getByLabel('Due', { exact: true })
+  return dueRow(page)
+    .getByText(/\d/)
     .evaluate(element => getComputedStyle(element).textDecorationLine);
 }
 
 export async function reopenDueDialog(page: Page): Promise<void> {
   await page.reload();
-  await expect(page.getByLabel('Due', { exact: true })).toHaveValue(/\d{4}-\d{2}-\d{2}/);
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await expect(dueRow(page)).toHaveAccessibleName(/\d/);
+  await dueRow(page).click();
   await expect(dueDateDialog(page)).toBeVisible();
 }

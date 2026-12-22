@@ -60,6 +60,7 @@ export interface DueRepeatSettingsProps {
   ifMissed: IfMissedControls | null;
   repeatEnds: RepeatEndsControls | null;
   buttonRef: RefObject<ComponentRef<typeof View> | null>;
+  endsRef: RefObject<ComponentRef<typeof View> | null>;
   canEdit: boolean;
 }
 
@@ -95,6 +96,7 @@ export interface RepeatEndsControls {
 }
 
 export interface RepeatEndsFieldProps extends RepeatEndsControls {
+  buttonRef: RefObject<ComponentRef<typeof View> | null>;
   canEdit: boolean;
 }
 

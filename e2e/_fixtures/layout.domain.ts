@@ -13,26 +13,13 @@ export interface TaskRowLayout {
   arePartsInsideRow: boolean;
   arePartsSideBySide: boolean;
   areLinePartsCentered: boolean;
+  areLinesStacked: boolean;
   isEachPartOnOneLine: boolean;
-}
-
-export interface CrowdedTaskRowLayout {
-  isRowOnScreen: boolean;
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideRow: boolean;
-  arePartsApart: boolean;
-  isEachPartOnOneLine: boolean;
-}
-
-export interface CrowdedTaskRowParts {
-  row: Locator;
-  parts: Locator[];
 }
 
 export interface TaskRowParts {
   row: Locator;
-  lineParts: Locator[];
-  estimate: Locator;
+  lines: Locator[][];
 }
 
 export interface EditorRepeatLayout {

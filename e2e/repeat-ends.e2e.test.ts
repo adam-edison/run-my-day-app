@@ -1,11 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import {
-  dayFromToday,
-  toDayLabel,
-  toIsoDate,
-  toMonthLabel,
-  toShortDayLabel,
-} from './_fixtures/dates';
+import { dayFromToday, toDayLabel, toMonthLabel, toShortDayLabel } from './_fixtures/dates';
 import {
   chooseRepeatEnds,
   chooseTodayAndDaily,
@@ -19,6 +13,7 @@ import { isInsideScreen } from './_fixtures/boxes';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -35,7 +30,7 @@ test.describe('repeat ends', () => {
     const lastMonthMiddle = new Date(today.getFullYear(), today.getMonth() - 1, 15);
     const tomorrow = dayFromToday(1);
     const dialog = dueDateDialog(page);
-    const dueDate = page.getByLabel('Due', { exact: true });
+    const dueDate = dueRow(page);
     const endCalendar = endDateDialog(page);
     const countPanel = repeatCountDialog(page);
     const timesLeft = countPanel.getByRole('textbox', { name: 'Number of times' });
@@ -48,9 +43,9 @@ test.describe('repeat ends', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Take antibiotics');
-    await expect(dueDate).toHaveValue('');
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
@@ -97,11 +92,11 @@ test.describe('repeat ends', () => {
 
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
-    await expect(dueDate).toHaveValue(toIsoDate(today));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(today));
     await expect(saved).toBeVisible();
 
     await page.reload();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
     await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
 
@@ -109,34 +104,34 @@ test.describe('repeat ends', () => {
     await expect(repeatEndsBox(page, 'Never')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
-    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
+    await expect(dueRow(page)).toBeDisabled();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
+    await dueRow(page).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
     await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
+    await expect(dueRow(page)).toBeDisabled();
     await expect(saved).toBeVisible();
 
     await openHistory(page);
@@ -173,7 +168,7 @@ test.describe('repeat ends', () => {
     await pressCalendarDay(dialog.getByRole('group', { name: 'Calendar' }), tomorrow);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog.getByText('Choose an end date after the due date.')).toBeVisible();
-    await expect(dueDate).toHaveValue('');
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
 
     await pressCalendarDay(dialog.getByRole('group', { name: 'Calendar' }), today);
     await expect(dialog.getByText('Choose an end date after the due date.')).toBeHidden();
@@ -186,11 +181,11 @@ test.describe('repeat ends', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueDate).toHaveValue(toIsoDate(tomorrow));
+    await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
+    await expect(dueRow(page)).toBeDisabled();
     await expect(saved).toBeVisible();
     await openHistory(page);
     const garden = await openHistoryEntry(page, { title: 'Water the garden', change: 'Edited' });

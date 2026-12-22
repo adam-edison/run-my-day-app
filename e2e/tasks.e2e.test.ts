@@ -1,6 +1,7 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.describe('task list', () => {
   test('adds a task after signing back in and sees it after reloading', async ({ page }) => {
@@ -77,7 +78,7 @@ test.describe('task list', () => {
 
     await page.reload();
 
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('2099-01-15 17:00');
+    await expect(dueRow(page)).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
 
     await page.getByRole('button', { name: 'Back' }).click();
 

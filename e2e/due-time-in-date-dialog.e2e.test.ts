@@ -7,6 +7,7 @@ import {
 } from './_fixtures/due-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -21,17 +22,17 @@ test.describe('due time inside the date dialog', () => {
     };
     const dialog = dueDateDialog(page);
     const clock = dueTimeDialog(page);
-    const due = page.getByLabel('Due', { exact: true });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const due = dueRow(page);
+    const openDialog = dueRow(page);
     const dateField = dialog.getByLabel('Date', { exact: true });
     const timeField = dialog.getByLabel('Time', { exact: true });
     const openClock = dialog.getByRole('button', { name: 'Open the clock' });
     const setDate = dialog.getByRole('button', { name: 'Set date' });
     const setTime = clock.getByRole('button', { name: 'Set time' });
     const saved = page.getByText('All changes saved');
-    const repeat = page.getByRole('form', { name: 'Edit task' }).getByRole('img', {
-      name: 'Repeats daily',
-    });
+    const repeat = page
+      .getByRole('form', { name: 'Edit task' })
+      .getByRole('button', { name: 'Repeat, Daily' });
     const dialogLaidOut = {
       isDialogOnScreen: true,
       isCalendarOnScreen: true,
@@ -62,7 +63,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
     await expect(page.getByLabel('Due time', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Open the due time dialog' })).toHaveCount(0);
 
@@ -76,7 +77,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Set the due date first.')).toBeVisible();
     await expect(timeField).toHaveValue('08:00');
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
 
     await dateField.fill('2099-01-15');
     await timeField.fill('8');
@@ -107,20 +108,20 @@ test.describe('due time inside the date dialog', () => {
 
     await setDate.click();
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveValue('2099-01-15 08:00');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
 
     await expect(saved).toBeVisible();
     await page.reload();
-    await expect(due).toHaveValue('2099-01-15 08:00');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
 
     await openDialog.click();
     await timeField.fill('');
     await expect(timeField).toHaveValue('');
     await setDate.click();
-    await expect(due).toHaveValue('2099-01-15');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(due).toHaveValue('2099-01-15 08:00');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
 
     await openDialog.click();
     await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
@@ -142,11 +143,11 @@ test.describe('due time inside the date dialog', () => {
     await expect(clock).toBeHidden();
 
     await setDate.click();
-    await expect(due).toHaveValue('2099-01-15 08:00');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
     await expect(repeat).toBeVisible();
 
     await page.getByRole('button', { name: 'Clear the due date' }).click();
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
     await expect(repeat).toHaveCount(0);
   });
 
@@ -160,7 +161,7 @@ test.describe('due time inside the date dialog', () => {
     };
     const dialog = dueDateDialog(page);
     const clock = dueTimeDialog(page);
-    const due = page.getByLabel('Due', { exact: true });
+    const due = dueRow(page);
     const dateField = dialog.getByLabel('Date', { exact: true });
     const timeField = dialog.getByLabel('Time', { exact: true });
     const phoneFrame = {
@@ -178,7 +179,6 @@ test.describe('due time inside the date dialog', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
-    await expect(due).toHaveAttribute('inputmode', 'none');
     await due.click();
     await expect(dialog).toBeVisible();
     await expect(dateField).not.toBeFocused();
@@ -209,9 +209,9 @@ test.describe('due time inside the date dialog', () => {
     await dateField.fill('2099-01-15');
     await dateField.press('Enter');
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveValue('2099-01-15');
+    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByRole('img', { name: 'Repeats daily' })
+      page.getByRole('form', { name: 'Edit task' }).getByRole('button', { name: 'Repeat, Daily' })
     ).toBeVisible();
   });
 });

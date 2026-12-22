@@ -43,7 +43,9 @@ test.describe('step loops', () => {
 
     await expect(firstLoop).toHaveAccessibleName('Change the loop count of Push-ups, 1 loop');
     await expect(steps.nth(0).getByText(/^× /)).toHaveCount(0);
-    await expect(page.getByText('1 step · 5 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 5 min')
+    ).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
@@ -100,7 +102,9 @@ test.describe('step loops', () => {
     await dialog.getByRole('button', { name: 'OK' }).click();
 
     await expect(steps.nth(0).getByText(/^× /)).toHaveCount(0);
-    await expect(page.getByText('1 step · 5 min')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 5 min')
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo' }).click();
 

@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task details in the task list and the task editor', () => {
-  it('shows an overdue daily task due Wed 08:00 as overdue, repeating, Ready, P2, with 2 steps of 15 min in the row and in the editor, and its end only in the editor', async () => {
+  it('shows an overdue daily task due Wed 08:00 as overdue, repeating with 3 times left, Ready, P2, with 2 steps of 15 min in the row and in the editor', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -60,23 +60,22 @@ describe('task details in the task list and the task editor', () => {
     expect(within(row).getByLabelText('Repeats daily')).toBeOnTheScreen();
     expect(within(row).getByLabelText('Ready')).toBeOnTheScreen();
     expect(within(row).getByLabelText('Priority 2, High')).toBeOnTheScreen();
-    expect(within(row).getByText('2 steps')).toBeOnTheScreen();
-    expect(within(row).getByText('15 min')).toBeOnTheScreen();
-    expect(within(row).queryByText(/3 left/)).toBeNull();
+    expect(within(row).getByText('2 steps · 15 min')).toBeOnTheScreen();
+    expect(within(row).getByText('3 left')).toBeOnTheScreen();
 
     await userEvent.setup().press(row);
-    const dueField = await screen.findByLabelText('Due');
 
-    expect(dueField).toHaveDisplayValue('2026-12-16 08:00');
-    expect(dueField.props.accessibilityHint).toBe('Overdue');
-    expect(screen.getByText('2026-12-16 08:00', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.getByLabelText('Repeats daily, 3 times · 0 done, 3 left')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('button', { name: 'Due, Wed, Dec 16, 08:00, overdue' })
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Repeat, Daily' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ends, After 3 times, 3 left' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
     expect(screen.getByText('2 steps · 15 min')).toBeOnTheScreen();
   });
 
-  it('does not mark the Due field overdue for a task due later', async () => {
+  it('does not mark the Due row overdue for a task due later', async () => {
     const task = {
       id: 'b',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -108,7 +107,6 @@ describe('task details in the task list and the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]), clock }), '/tasks/b');
 
-    expect(await screen.findByLabelText('Due')).toHaveDisplayValue('2026-12-21');
-    expect(screen.getByLabelText('Due').props.accessibilityHint).toBeUndefined();
+    expect(await screen.findByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
   });
 });

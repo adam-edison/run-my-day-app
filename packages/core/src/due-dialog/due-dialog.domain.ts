@@ -28,7 +28,6 @@ interface DueDialogContext {
   timeError: string | null;
   clockStartTime: string;
   clockStartError: string | null;
-  isReturningFocus: boolean;
   month: string;
   repeat: Repeat | null;
   preset: RepeatPreset | null;
@@ -49,7 +48,6 @@ export interface DialogDueInput {
 }
 
 type DueDialogEvent =
-  | { type: 'fieldFocused'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'customChosen' }
@@ -182,7 +180,6 @@ export const initialDueDialogContents: DueDialogContext = {
   timeError: null,
   clockStartTime: '',
   clockStartError: null,
-  isReturningFocus: false,
   month: '',
   repeat: null,
   preset: null,

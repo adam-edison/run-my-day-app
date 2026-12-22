@@ -3,7 +3,7 @@ import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routi
 import type { ReactNode } from 'react';
 
 import type { UndoControls } from '../form/editor.domain';
-import type { TaskSummary } from '../task/task.domain';
+import type { TaskSummary } from '../task/task-row.domain';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 

@@ -11,7 +11,6 @@ import type {
 
 import type { ViewElement } from '../layout/layout.domain';
 
-import type { ValueBadge } from './field-description.domain';
 import type { UnconfirmedSave } from './save-status.domain';
 
 export interface FormErrorMessageProps {
@@ -32,13 +31,22 @@ export interface FormFieldProps extends TextInputProps {
   aboveInput?: ReactNode;
   isRequired?: boolean;
   valueStyle?: Animated.WithAnimatedValue<StyleProp<TextStyle>>;
-  valueBadge?: ValueBadge;
 }
 
 export interface FormFieldMessageProps {
   hint: string;
   errorMessage: string | null;
   nativeID: string;
+}
+
+export interface FieldMessageInput {
+  hint: string | undefined;
+  errorMessage: string | null;
+  id: string;
+}
+
+export interface FieldDescriptionInput extends FieldMessageInput {
+  isRequired: boolean;
 }
 
 export interface SearchFieldProps {
@@ -215,9 +223,4 @@ export interface LeaveConfirmationProps {
 export interface ElementKeyDownInput {
   elementRef: RefObject<ViewElement | null>;
   onKeyDown: ((event: KeyboardEvent) => void) | undefined;
-}
-
-export interface ReadOnlyFieldsProps {
-  isReadOnly: boolean;
-  children: ReactNode;
 }

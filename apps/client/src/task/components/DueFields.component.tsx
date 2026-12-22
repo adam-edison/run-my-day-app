@@ -1,21 +1,15 @@
-import { toDueDraft } from '@run-my-day/core/task-editor';
-import { toRepeatText } from '@run-my-day/core/task';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 
-import { inputPaddingHorizontal } from '../../form/form.domain';
-import { useSlideIn } from '../../theme/hooks/use-slide-in.hook';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { slideInDistance, spacing } from '../../theme/theme.domain';
+import type { DueDialogOpener, DueDialogPart, DueFieldsProps } from '../due.domain';
 import { useDueDialog } from '../hooks/use-due-dialog.hook';
-import type { DueFieldsProps } from '../due.domain';
 import { DueDialog } from './DueDialog.component';
-import { DueFieldInput } from './DueFieldInput.component';
-import { RepeatLabel } from './RepeatLabel.component';
+import { DueRow } from './DueRow.component';
+import { RepeatRows } from './RepeatRows.component';
 
 export function DueFields({
   due,
-  completedDue,
-  isOverdue,
+  details,
+  isCompleted,
   isSlidingIn,
   repeat,
   dueError,
@@ -24,49 +18,46 @@ export function DueFields({
   onChangeDue,
 }: DueFieldsProps) {
   const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
-  const colors = useThemeColors();
-  const slide = useSlideIn(isSlidingIn);
-  const shownDue = completedDue === null ? due : toDueDraft(completedDue);
-  const dueText = shownDue.time === '' ? shownDue.date : `${shownDue.date} ${shownDue.time}`;
-  const slideStyle = {
-    paddingLeft: slide.interpolate({
-      inputRange: [0, 1],
-      outputRange: [inputPaddingHorizontal + slideInDistance, inputPaddingHorizontal],
-    }),
-    color: slide.interpolate({ inputRange: [0, 1], outputRange: [colors.card, colors.foreground] }),
-  };
-  const valueStyle = [
-    completedDue !== null && styles.completed,
-    isOverdue && styles.underBadge,
-    isSlidingIn && slideStyle,
-  ];
+  const [openedPart, setOpenedPart] = useState<DueDialogPart>('date');
+
+  const opener = { openedPart, setOpenedPart, dialog, canEdit };
 
   return (
-    <View style={styles.fields}>
-      <DueFieldInput
-        fieldRef={dialog.fieldRef}
-        value={dueText}
-        valueStyle={valueStyle}
-        isOverdue={isOverdue}
+    <>
+      <DueRow
+        openProps={toOpenProps('date', opener)}
+        dueText={details.dueText}
+        isOverdue={details.isOverdue}
+        isCompleted={isCompleted}
+        isSlidingIn={isSlidingIn}
         errorMessage={dueError}
-        canEdit={canEdit}
-        onFocus={() => canEdit && dialog.focusField()}
-        onOpen={() => canEdit && dialog.open()}
         onClear={() => onChangeDue({ date: '', time: '', isOptional: false }, 'tapped')}
       />
-      {repeat !== null && (
-        <View style={styles.repeat}>
-          <RepeatLabel repeatText={toRepeatText(repeat)} />
-        </View>
+      <RepeatRows
+        repeatProps={toOpenProps('repeat', opener)}
+        endsProps={toOpenProps('ends', opener)}
+        repeatText={details.repeatText}
+        repeatEndText={details.repeatEndText}
+        lastDoneText={details.lastDoneText}
+      />
+      {dialog.isOpen && (
+        <DueDialog {...dialog.dialogProps} focusedPart={openedPart} canEdit={canEdit} />
       )}
-      {dialog.isOpen && <DueDialog {...dialog.dialogProps} canEdit={canEdit} />}
-    </View>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  fields: { gap: spacing.md },
-  completed: { textDecorationLine: 'line-through' },
-  underBadge: { color: 'transparent' },
-  repeat: { flexDirection: 'row' },
-});
+function toOpenProps(
+  part: DueDialogPart,
+  { openedPart, setOpenedPart, dialog, canEdit }: DueDialogOpener
+) {
+  return {
+    ref: openedPart === part ? dialog.fieldRef : undefined,
+    arrow: 'dialog' as const,
+    canPress: canEdit,
+    onPress: () => {
+      setOpenedPart(part);
+      dialog.open();
+    },
+  };
+}
