@@ -5,6 +5,7 @@ The app is down while no device runs your day, such as when the phone's battery 
 While a run is going, the device saves the current time every 30 seconds. When the app runs again, the time since the last save is downtime. Nothing is announced or recorded during downtime.
 
 - Downtime does not count toward the current step's elapsed time. The step resumes with the elapsed time it had, the same as after a pause.
+- Time on the sign-in page after the session ends is downtime. After you sign in, the step resumes with the elapsed time it had when the session ended.
 - A block that should have started during downtime starts when the app runs again, with its end unchanged.
 - A block with an event that ended during downtime ends at its event end. The step that was running gets the Interrupted status with the elapsed time it had when the app stopped.
 - A block started by hand, with a length and no event, ends at its end when that end passed during downtime. The step that was running gets the Interrupted status with the elapsed time it had, and unreached tasks stay due.
@@ -46,4 +47,8 @@ Dentist 09:30-09:45 (appointment)
 Laundry run, on demand
 14:10  paused for 30 min, until 14:40; the app stops
 14:30  the app runs again -> still paused, resumes at 14:40
+
+Shower run, on demand
+08:02  Shower running, 2 min elapsed; the session ends
+08:07  you sign in again -> Shower resumes with 2 min elapsed
 ```
