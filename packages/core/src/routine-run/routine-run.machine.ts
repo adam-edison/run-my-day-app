@@ -8,7 +8,6 @@ import {
   emptyRunContents,
   isRunEnded,
   isRunGoing,
-  keptRun,
   requestedRun,
   RUN_SAVE_MILLISECONDS,
 } from './routine-run-actions.helpers';
@@ -185,7 +184,14 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             initial: 'waiting',
             states: {
               waiting: {
-                after: { runSaveInterval: keptRun },
+                after: {
+                  runSaveInterval: {
+                    guard: isRunGoing,
+                    target: 'waiting',
+                    reenter: true,
+                    actions: 'saveRun',
+                  },
+                },
               },
             },
           },

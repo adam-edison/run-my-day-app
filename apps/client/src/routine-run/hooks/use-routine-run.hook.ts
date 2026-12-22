@@ -49,11 +49,11 @@ export function useRoutineRun(id: string) {
   };
 }
 
-export function useRunningRoutine() {
+export function useRunningRoutine(isShown: boolean) {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
-  const now = useRunTicker(isGoing);
+  const now = useRunTicker(isShown && isGoing);
   return { state, now, isGoing };
 }
 

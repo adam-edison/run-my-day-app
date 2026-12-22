@@ -94,13 +94,14 @@ describe('a run across app downtime', () => {
     reopened.stop();
   });
 
-  it('does not count 5 min on the sign-in page after the session ends 2 min into Shower', async () => {
+  it('resumes Shower with 2 min elapsed when the session ends at 08:02 and the sign-in is at 08:07', async () => {
+    vi.setSystemTime(new Date('2026-12-16T08:00:00.000Z'));
     const runStore = toRunStore();
     const { actor } = startKeptRun([toTask('Shower', 5 * 60)], runStore);
     await vi.advanceTimersByTimeAsync(2 * MINUTE);
 
     actor.send({ type: 'closed' });
-    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    vi.setSystemTime(new Date('2026-12-16T08:07:00.000Z'));
     const signedOut = toRoutineRunState(actor.getSnapshot());
     actor.send({ type: 'opened' });
     await vi.advanceTimersByTimeAsync(0);

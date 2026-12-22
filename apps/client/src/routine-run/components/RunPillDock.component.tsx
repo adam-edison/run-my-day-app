@@ -9,7 +9,7 @@ import { RunPill } from './RunPill.component';
 
 export function RunPillDock({ isShown, bottom, onHeightChange }: RunPillDockProps) {
   const styles = useStyles();
-  const { state, now, isGoing } = useRunningRoutine();
+  const { state, now, isGoing } = useRunningRoutine(isShown);
   const isPillShown = isShown && isGoing;
 
   useEffect(() => {

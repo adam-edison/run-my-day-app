@@ -1,4 +1,9 @@
-import { toCountdownText, toOvertimeLabel, toOvertimeText } from '@run-my-day/core/routine-run';
+import {
+  toCountdownText,
+  toFillPercent,
+  toOvertimeLabel,
+  toOvertimeText,
+} from '@run-my-day/core/routine-run';
 import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -32,9 +37,8 @@ export function Countdown({
     );
   }
 
-  const positiveLeft = Math.max(leftMilliseconds, 0);
-  const left = Math.min(positiveLeft, totalMilliseconds);
-  const fillPercent = totalMilliseconds === 0 ? 0 : (left / totalMilliseconds) * 100;
+  const fillPercent = toFillPercent(leftMilliseconds, totalMilliseconds);
+  const left = Math.min(leftMilliseconds, totalMilliseconds);
 
   return (
     <View style={styles.box}>

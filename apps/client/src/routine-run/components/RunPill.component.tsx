@@ -1,10 +1,4 @@
-import {
-  type RoutineRunState,
-  toCountdownText,
-  toOvertimeLabel,
-  toOvertimeText,
-  toTimeLeftLabel,
-} from '@run-my-day/core/routine-run';
+import { toRunPillTime } from '@run-my-day/core/routine-run';
 import { Link } from 'expo-router';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
@@ -15,7 +9,6 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { RunPillProps } from '../routine-run.domain';
 
-const MILLISECONDS_PER_SECOND = 1000;
 const ICON_CIRCLE_SIZE = 44;
 
 export function RunPill({ state, now }: RunPillProps) {
@@ -23,7 +16,7 @@ export function RunPill({ state, now }: RunPillProps) {
   const colors = useThemeColors();
   const { routineId, routineName, steps, currentIndex } = state;
   const stepTitle = steps[currentIndex]?.stepTitle ?? '';
-  const time = toPillTime(state, now);
+  const time = toRunPillTime(state, now);
 
   return (
     <Link href={{ pathname: '/routines/[id]/run', params: { id: routineId } }} asChild>
@@ -55,28 +48,6 @@ export function RunPill({ state, now }: RunPillProps) {
       </Pressable>
     </Link>
   );
-}
-
-function toPillTime(state: RoutineRunState, now: number) {
-  const { steps, currentIndex, currentEndsAt, pausedAt, isOvertime } = state;
-  const leftMilliseconds = currentEndsAt - (pausedAt ?? now);
-  const estimateSeconds = steps[currentIndex]?.estimateSeconds ?? 0;
-  const totalMilliseconds = estimateSeconds * MILLISECONDS_PER_SECOND;
-  const positiveLeft = Math.max(leftMilliseconds, 0);
-  const left = Math.min(positiveLeft, totalMilliseconds);
-  const fillPercent = isOvertime || totalMilliseconds === 0 ? 0 : (left / totalMilliseconds) * 100;
-
-  if (pausedAt !== null) {
-    return { text: 'Paused', label: 'paused', fillPercent };
-  }
-
-  if (isOvertime) {
-    const text = toOvertimeText(-leftMilliseconds);
-    return { text, label: toOvertimeLabel(-leftMilliseconds), fillPercent };
-  }
-
-  const label = toTimeLeftLabel(leftMilliseconds);
-  return { text: toCountdownText(leftMilliseconds), label, fillPercent };
 }
 
 const useStyles = themedStyles(colors => ({

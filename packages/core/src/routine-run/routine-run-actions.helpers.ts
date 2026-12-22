@@ -30,13 +30,6 @@ export const RUN_SAVE_MILLISECONDS = 30_000;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
-export const keptRun = {
-  guard: isRunGoing,
-  target: 'waiting',
-  reenter: true,
-  actions: 'saveRun',
-} as const;
-
 export const emptyRunContents = {
   runId: '',
   routineId: '',
