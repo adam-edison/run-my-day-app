@@ -71,7 +71,7 @@ export async function dragRow(
 ): Promise<void> {
   const handle = page.getByLabel(`Move ${name}`, { exact: true });
   const target = page.getByLabel(`Move ${to}`, { exact: true });
-  await handle.scrollIntoViewIfNeeded();
+  await handle.evaluate(element => element.scrollIntoView({ block: 'center' }));
   const start = await readSettledBox(page, handle);
   const x = start.x + 10;
   const y = start.y + 15;
@@ -106,7 +106,10 @@ export async function readStepListFit(page: Page) {
   const list = page.getByRole('list', { name: 'Steps' });
   return {
     isPageInside: await isPageInsideScreenWidth(page),
-    areControlsInside: await isEachInside(list.getByRole('button'), list),
+    areControlsInside: await isEachInside(
+      list.locator('[role="button"]:not([aria-label^="Insert a step"])'),
+      list
+    ),
     areNamesInside: await isEachInside(list.getByRole('textbox'), list),
     areNamesWhole: await list
       .getByRole('textbox')

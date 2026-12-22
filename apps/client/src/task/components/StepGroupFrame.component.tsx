@@ -2,9 +2,15 @@ import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import type { StepGroupFrameProps } from '../step-list-row.domain';
-
-const BORDER_WIDTH = 1.5;
+import {
+  GROUP_BORDER_WIDTH,
+  GROUP_END_ROOM,
+  GROUP_RIGHT_INSET,
+  GROUP_ROW_GAP,
+  GROUP_RULE_GAP,
+  GROUP_RULE_INSET,
+  type StepGroupFrameProps,
+} from '../step-list-row.domain';
 
 export function StepGroupFrame({ part, isSelected, children }: StepGroupFrameProps) {
   const styles = useStyles();
@@ -17,6 +23,7 @@ export function StepGroupFrame({ part, isSelected, children }: StepGroupFramePro
         styles.frame,
         hasTop && styles.top,
         hasBottom && styles.bottom,
+        part === 'bottom' && styles.room,
         isSelected && styles.selected,
       ]}
     >
@@ -34,28 +41,34 @@ export function StepGroupFrame({ part, isSelected, children }: StepGroupFramePro
 
 const useStyles = themedStyles(colors => ({
   frame: {
-    borderLeftWidth: BORDER_WIDTH,
-    borderRightWidth: BORDER_WIDTH,
+    borderLeftWidth: GROUP_BORDER_WIDTH,
+    borderRightWidth: GROUP_BORDER_WIDTH,
     borderStyle: 'dashed',
     borderColor: colors.mutedForeground,
   },
   top: {
-    borderTopWidth: BORDER_WIDTH,
+    borderTopWidth: GROUP_BORDER_WIDTH,
     borderTopLeftRadius: radius.row,
     borderTopRightRadius: radius.row,
   },
   bottom: {
     minHeight: spacing.sm,
-    borderBottomWidth: BORDER_WIDTH,
+    borderBottomWidth: GROUP_BORDER_WIDTH,
     borderBottomLeftRadius: radius.row,
     borderBottomRightRadius: radius.row,
   },
+  room: { minHeight: GROUP_END_ROOM },
   selected: {
     borderStyle: 'solid',
     borderColor: colors.primary,
     backgroundColor: colors.accent,
   },
-  inside: { flexDirection: 'row', gap: spacing.sm, paddingLeft: spacing.md },
-  rule: { width: BORDER_WIDTH, backgroundColor: colors.border },
-  content: { flex: 1, minWidth: 0, paddingRight: spacing.xs, paddingBottom: spacing.xs },
+  inside: { flexDirection: 'row', gap: GROUP_RULE_GAP, paddingLeft: GROUP_RULE_INSET },
+  rule: { width: GROUP_BORDER_WIDTH, backgroundColor: colors.border },
+  content: {
+    flex: 1,
+    minWidth: 0,
+    paddingRight: GROUP_RIGHT_INSET,
+    paddingBottom: GROUP_ROW_GAP,
+  },
 }));
