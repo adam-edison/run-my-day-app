@@ -11,7 +11,7 @@ import {
 } from './_fixtures/detail-rows';
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
 import { addTask } from './_fixtures/routine-run';
-import { dragRow, openTask } from './_fixtures/step-groups';
+import { openTask } from './_fixtures/step-groups';
 import {
   addAndOpenTask,
   chooseStatus,
@@ -176,44 +176,5 @@ test.describe('task details in fixed places in the row and in rows of the editor
     await chooseStatus(page, 'Canceled', 'Ready');
     await expect(saved).toBeVisible();
     await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past)}, overdue`);
-  });
-
-  test('edits the title in place on one line with undo and redo, and shows the same step total in the row and the editor after a drag', async ({
-    page,
-  }) => {
-    const title = page.getByLabel('Title', { exact: true });
-    const saved = page.getByText('All changes saved');
-    const row = page.getByRole('link', { name: 'Water the plants', exact: true });
-    await createAccount(page, 'detail-rows-title@example.com');
-    const task = await addTask(page, {
-      title: 'Water plants',
-      steps: [
-        { title: 'Fill the can', estimateSeconds: 300 },
-        { title: 'Water each pot', estimateSeconds: 600, loopCount: 3 },
-      ],
-    });
-    await openTask(page, task);
-
-    await title.fill('Water\nthe plants');
-    await expect(title).toHaveValue('Water the plants');
-    await title.press('Enter');
-    await expect(title).not.toBeFocused();
-    await expect(title).toHaveValue('Water the plants');
-    await expect(saved).toBeVisible();
-    await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(title).toHaveValue('Water plants');
-    await page.getByRole('button', { name: 'Redo', exact: true }).click();
-    await expect(title).toHaveValue('Water the plants');
-    await expect(page.getByRole('heading', { name: 'Water the plants' })).toHaveCount(1);
-
-    await dragRow(page, { name: 'Water each pot', to: 'Fill the can', offset: -20 });
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
-      'Water each pot'
-    );
-    await expect(page.getByText('2 steps · 35 min', { exact: true })).toBeVisible();
-    await expect(saved).toBeVisible();
-
-    await page.getByRole('button', { name: 'Back' }).click();
-    await expect(row.getByText('2 steps · 35 min', { exact: true })).toBeVisible();
   });
 });

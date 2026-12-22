@@ -98,7 +98,7 @@ export const themeColors: Record<ColorSchemeName, ThemeColors> = {
     accentForeground: '#EBD28E',
     highlight: '#71664D',
     destructive: '#F6B0A0',
-    destructiveTint: '#42413D',
+    destructiveTint: '#6B2A20',
     newBadge: '#F29A4E',
     border: 'rgba(255, 248, 238, 0.08)',
     input: '#575651',

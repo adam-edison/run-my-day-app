@@ -69,7 +69,7 @@ export interface TaskEditorFormProps
 
 export interface TaskTitleFieldProps {
   title: string;
-  errorMessage: string | null;
+  errorId: string | null;
   canEdit: boolean;
   onChangeTitle: (title: string) => void;
 }

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -51,13 +52,15 @@ export function TaskEditorForm({
   undoControls,
   toast,
 }: TaskEditorFormProps) {
+  const titleErrorId = useId();
+
   return (
     <View style={styles.form}>
       <View style={styles.heading}>
         <ReadOnlyFields isReadOnly={isReadOnly}>
           <TaskTitleField
             title={title}
-            errorMessage={titleError}
+            errorId={titleError === null ? null : titleErrorId}
             canEdit={canEdit}
             onChangeTitle={onChangeTitle}
           />
@@ -65,6 +68,7 @@ export function TaskEditorForm({
         <ThemedText variant="muted" aria-live="polite">
           {saveStatusText}
         </ThemedText>
+        <FormErrorMessage message={titleError} nativeID={titleErrorId} />
         <FormErrorMessage message={errorMessage} />
       </View>
       <Card style={styles.details}>
