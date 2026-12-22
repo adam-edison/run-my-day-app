@@ -1,4 +1,3 @@
-import { toUserDate } from '../day-and-time/user-date.helpers';
 import {
   dateField,
   numberField,
@@ -27,7 +26,7 @@ export const trackFields: Record<TrackProperty, ListFieldDefinition<LibraryTrack
   language: textField(track => track.language),
   length: numberField(track => Math.round(track.lengthInSeconds)),
   addedAt: dateField(
-    (track, moment) => toUserDate(moment.history, track.addedAt),
+    (track, moment) => moment.addedDates.get(track.addedAt) ?? null,
     track => track.addedAt
   ),
 };

@@ -2,6 +2,8 @@ import type { ListGroupMatch, ListOperator, ListSort } from '@run-my-day/core/li
 
 import type { FilterChoice, FilterFields } from './list-query.domain';
 
+const SECONDS_PER_MINUTE = 60;
+
 const FILTER_OPERATOR_LABELS: Record<ListOperator, string> = {
   contains: 'contains',
   doesNotContain: 'does not contain',
@@ -80,6 +82,13 @@ export function toOptionChoices<Property extends string>(
 ): FilterChoice<string>[] {
   const { options } = fieldSet.fields[property];
   return options.map(option => ({ value: option, label: optionLabels[option] ?? option }));
+}
+
+export function toNumberScale<Property extends string>(
+  { minuteFields }: FilterFields<Property>,
+  property: Property
+): number {
+  return minuteFields.includes(property) ? SECONDS_PER_MINUTE : 1;
 }
 
 export function toFilterCountLabel(count: number): string {

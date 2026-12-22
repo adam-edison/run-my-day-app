@@ -1,11 +1,5 @@
-import type {
-  ListConditionChange,
-  ListFilterEdit,
-  ListSortEdit,
-} from '../list-query/list-query.domain';
+import type { ListFilterEdit, ListSortEdit } from '../list-query/list-query.domain';
 import type { TaskViewProperty, TaskViewSort } from '../task-view/task-view.domain';
-
-export type TaskViewConditionChange = ListConditionChange<TaskViewProperty>;
 
 export type TaskViewFilterEdit = ListFilterEdit<TaskViewProperty>;
 

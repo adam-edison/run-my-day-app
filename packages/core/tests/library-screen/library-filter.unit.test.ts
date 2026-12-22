@@ -63,6 +63,8 @@ describe('library search and filters', () => {
     ['morning', 'Slow Kettle'],
     ['jazz', 'Green Hour'],
     [' energizing ', 'Night Drive'],
+    ['\u00e9lan', '\u00c9lan Vital'],
+    ['e\u0301lan', '\u00c9lan Vital'],
   ])('finds for the search "%s" only "%s"', (search, title) => {
     const tracks = [
       toCatalogTrack('01 - first coffee.mp3'),
@@ -70,6 +72,7 @@ describe('library search and filters', () => {
       toCatalogTrack('c.mp3', { title: 'Slow Kettle', album: 'Morning' }),
       toCatalogTrack('d.mp3', { title: 'Green Hour', genre: 'Jazz' }),
       toCatalogTrack('e.mp3', { title: 'Night Drive', mood: 'energizing' }),
+      toCatalogTrack('E\u0301lan vital.mp3'),
     ];
 
     const found = toFoundTracks(toFoundTracksInput(tracks, { search }));

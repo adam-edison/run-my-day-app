@@ -1,3 +1,4 @@
+import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
 import { toFinishedListFilter } from '../list-query/finished-filter.helpers';
 import { toQueriedItems } from '../list-query/list-items.helpers';
@@ -30,11 +31,12 @@ export function toFoundTracks({
 }: FoundTracksInput): LibraryTrack[] {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
   const today = toUserDate(history, now);
+  const addedDates = toAddedDates(tracks, history);
   const query = { filter: toFinishedListFilter(trackFieldSet, filter), sorts };
   const searchedTracks = toSearchedTracks(tracks, search);
   return toQueriedItems(query, searchedTracks, {
     fields: trackFields,
-    moment: { history, today },
+    moment: { addedDates, today },
     compareTies,
   });
 }
@@ -64,8 +66,21 @@ export function toTracksPerPage(storedChoice: string | null): TracksPerPage {
   );
 }
 
+function toAddedDates(tracks: LibraryTrack[], history: DayAndTimeHistory): Map<string, string> {
+  const dates = new Map<string, string>();
+
+  for (const { addedAt } of tracks) {
+    if (!dates.has(addedAt)) {
+      const date = toUserDate(history, addedAt);
+      dates.set(addedAt, date);
+    }
+  }
+
+  return dates;
+}
+
 function toSearchedTracks(tracks: LibraryTrack[], search: string): LibraryTrack[] {
-  const text = search.trim().toLocaleLowerCase();
+  const text = search.trim().normalize('NFC').toLocaleLowerCase();
   return tracks.filter(({ shownTitle, artist, album, genre, mood }) =>
     [shownTitle, artist, album, genre, mood].some(value =>
       (value ?? '').toLocaleLowerCase().includes(text)

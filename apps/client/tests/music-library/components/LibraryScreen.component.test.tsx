@@ -55,6 +55,30 @@ describe('library page', () => {
     expect(screen.queryByText('Slow Kettle')).not.toBeOnTheScreen();
   });
 
+  it('filters by a length of more than 3 minutes, and names those minutes on Remove', async () => {
+    const tracks = [
+      toCatalogTrack('short.mp3', { lengthInSeconds: 170 }),
+      toCatalogTrack('long.mp3', { lengthInSeconds: 190 }),
+    ];
+    const musicCatalog = new MusicCatalogFake([], [], tracks);
+    await openTasks(createAppClientsFake({ musicCatalog }), '/library');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: /^Filter/ }));
+    await user.press(screen.getByRole('button', { name: 'Add filter' }));
+    await user.press(screen.getByRole('button', { name: 'Field, Title' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Length' }));
+    await user.press(screen.getByRole('button', { name: /^Condition/ }));
+    await user.press(await screen.findByRole('menuitem', { name: 'more than' }));
+    await user.type(screen.getByPlaceholderText('Minutes'), '3');
+
+    expect(screen.getByText('1 of 2 tracks')).toBeOnTheScreen();
+    expect(screen.getByText('Long')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Remove filter Length more than 3' })
+    ).toBeOnTheScreen();
+  });
+
   it('says that no tracks match a search for "polka"', async () => {
     const musicCatalog = new MusicCatalogFake([], [], [toCatalogTrack('a.mp3')]);
     await openTasks(createAppClientsFake({ musicCatalog }), '/library');

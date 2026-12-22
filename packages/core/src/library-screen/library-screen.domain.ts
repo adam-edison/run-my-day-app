@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type {
   ListFilterEdit,
   ListGroup,
@@ -40,7 +40,7 @@ export interface LibraryTrack extends CatalogTrack {
 }
 
 export interface TrackMoment {
-  history: DayAndTimeHistory;
+  addedDates: ReadonlyMap<string, string>;
   today: string;
 }
 

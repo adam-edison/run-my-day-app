@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { FilterConditionRowProps } from '../list-query.domain';
-import { toOperatorChoice } from '../list-query.messages';
+import { toNumberScale, toOperatorChoice } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterValueField } from './FilterValueField.component';
 import { RemoveButton } from './RemoveButton.component';
@@ -26,7 +26,8 @@ export function FilterConditionRow<Property extends string>({
   const propertyLabel = labels[condition.property];
   const chosenOperator = operatorChoices.find(choice => choice.value === condition.operator);
   const operatorLabel = chosenOperator?.spokenLabel ?? chosenOperator?.label ?? '';
-  const valueText = toValueText(condition.value);
+  const scale = toNumberScale(fields, condition.property);
+  const valueText = toValueText(condition.value, scale);
 
   const valueField = (
     <FilterValueField
@@ -72,8 +73,12 @@ export function FilterConditionRow<Property extends string>({
   );
 }
 
-function toValueText(value: ListOperand | undefined): string {
-  return typeof value === 'string' || typeof value === 'number' ? ` ${value}` : '';
+function toValueText(value: ListOperand | undefined, scale: number): string {
+  if (typeof value === 'number') {
+    return ` ${value / scale}`;
+  }
+
+  return typeof value === 'string' ? ` ${value}` : '';
 }
 
 const LIST_VALUE_KINDS: readonly string[] = ['options', 'ids'];

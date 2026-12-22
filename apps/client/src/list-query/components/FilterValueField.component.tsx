@@ -5,13 +5,12 @@ import type { FilterValueFieldProps } from '../list-query.domain';
 import {
   FILTER_DATE_CHOICES,
   FILTER_YES_NO_CHOICES,
+  toNumberScale,
   toOptionChoices,
 } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterTextInput } from './FilterTextInput.component';
 import { ToggleChoices } from './ToggleChoices.component';
-
-const SECONDS_PER_MINUTE = 60;
 
 export function FilterValueField<Property extends string>(props: FilterValueFieldProps<Property>) {
   const { property, operator } = props.condition;
@@ -47,8 +46,8 @@ function NumberValue<Property extends string>({
   fields,
   onChange,
 }: FilterValueFieldProps<Property>) {
-  const isMinutes = fields.minuteFields.includes(condition.property);
-  const scale = isMinutes ? SECONDS_PER_MINUTE : 1;
+  const scale = toNumberScale(fields, condition.property);
+  const isMinutes = scale !== 1;
   const valueText = typeof condition.value === 'number' ? String(condition.value / scale) : '';
   const [text, setText] = useState(valueText);
   const typedNumber = toTypedNumber(text);
@@ -59,6 +58,7 @@ function NumberValue<Property extends string>({
     <FilterTextInput
       label={isMinutes ? 'Minutes' : 'Value'}
       value={isTextCurrent ? text : valueText}
+      placeholder={isMinutes ? 'Minutes' : undefined}
       onChangeText={nextText => {
         setText(nextText);
         const number = toTypedNumber(nextText);

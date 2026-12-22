@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toConditionCount, toEditedFilter } from '../../src/task-view-builder/filter-edits.helpers';
+import { toConditionCount } from '../../src/list-query/filter-edits.helpers';
+import { toEditedFilter } from '../../src/task-view-builder/filter-edits.helpers';
 import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
 
 describe('editing a task view filter', () => {
