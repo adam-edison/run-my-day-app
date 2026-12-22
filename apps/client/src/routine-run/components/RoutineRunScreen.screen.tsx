@@ -1,4 +1,4 @@
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -19,17 +19,17 @@ import { RunStepList } from './RunStepList.component';
 import { RunStepPanel } from './RunStepPanel.component';
 import { RunStopped } from './RunStopped.component';
 
-export function RoutineRunScreen({ id, onLeave }: RoutineRunScreenProps) {
+export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
   const { state, now, screenOn, confirmDone, pause, resume, stop, retry } = useRoutineRun(id);
   const { phase, routineName, steps, currentIndex } = state;
   useScreenHeaderActions({
-    start: <IconButton label="Back to routines" icon={ArrowLeft} onPress={onLeave} />,
+    start: <IconButton label="Minimize routine" icon={ChevronDown} onPress={onMinimize} />,
     end: phase === 'running' ? <KeepScreenOnButton screenOn={screenOn} /> : null,
   });
 
-  if (phase === 'loading') {
+  if (phase === 'idle' || phase === 'loading') {
     return <ThemedText aria-live="polite">Loading the routine…</ThemedText>;
   }
 

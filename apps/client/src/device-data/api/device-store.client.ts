@@ -83,6 +83,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
+  queueChange(change: DeviceChange): void {
+    this.database.transaction(transaction => queueChange(transaction, change));
+  }
+
   saveHistory(history: DayAndTimeVersion[]): void {
     this.database.transaction(transaction => writeHistory(transaction, history));
   }

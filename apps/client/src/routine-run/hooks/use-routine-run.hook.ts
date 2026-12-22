@@ -1,30 +1,31 @@
-import { createRoutineRunMachine, toRoutineRunState } from '@run-my-day/core/routine-run';
-import { useMachine } from '@xstate/react';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  type RoutineRunActor,
+  type RoutineRunEvent,
+  toRoutineRunState,
+} from '@run-my-day/core/routine-run';
+import { useSelector } from '@xstate/react';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { ClockClientInterface } from '../../clock/clock.domain';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { RoutineRunContext } from '../routine-run.context';
 import { useRefusedRunSteps } from './use-refused-run-steps.hook';
-
-const TICK_MILLISECONDS = 250;
+import { useRunTicker } from './use-run-ticker.hook';
 
 export function useRoutineRun(id: string) {
-  const { routineApi, taskApi, dayAndTimeApi, runLogApi, deviceTimeZone, clock, ids } =
-    useAppClients();
-  const [machine] = useState(() =>
-    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi }, clock)
-  );
-  const [runId] = useState(() => ids.createId());
-  const [snapshot, send] = useMachine(machine, {
-    input: { runId, routineId: id, deviceTimeZone: deviceTimeZone.readTimeZone() },
-  });
-  const state = toRoutineRunState(snapshot);
+  const { ids } = useAppClients();
+  const actor = useRoutineRunActorRef();
+  const state = useRunningRoutineState(actor);
+  const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
   const isRunning = state.phase === 'running';
-  const now = useTicker(clock, isRunning || state.phase === 'paused');
+  const now = useRunTicker(isRunning || state.phase === 'paused');
   const screenOn = useKeptScreenOn(isRunning);
+
+  useEffect(() => {
+    send({ type: 'runRequested', routineId: id, runId: ids.createId() });
+  }, [send, id, ids]);
 
   return {
     state,
@@ -48,28 +49,25 @@ export function useRoutineRun(id: string) {
   };
 }
 
-function useTicker(clock: ClockClientInterface, isTicking: boolean): number {
-  const [now, setNow] = useState(() => readTime(clock));
-
-  useEffect(() => {
-    if (!isTicking) {
-      return;
-    }
-
-    showTime(clock, setNow);
-    const timer = setInterval(() => showTime(clock, setNow), TICK_MILLISECONDS);
-    return () => clearInterval(timer);
-  }, [clock, isTicking]);
-
-  return now;
+export function useRunningRoutine() {
+  const actor = useRoutineRunActorRef();
+  const state = useRunningRoutineState(actor);
+  const isGoing = state.phase === 'running' || state.phase === 'paused';
+  const now = useRunTicker(isGoing);
+  return { state, now, isGoing };
 }
 
-function readTime(clock: ClockClientInterface): number {
-  const moment = clock.now();
-  return moment.getTime();
+function useRunningRoutineState(actor: RoutineRunActor) {
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => toRoutineRunState(snapshot), [snapshot]);
 }
 
-function showTime(clock: ClockClientInterface, setNow: (time: number) => void): void {
-  const time = readTime(clock);
-  setNow(time);
+function useRoutineRunActorRef(): RoutineRunActor {
+  const actor = useContext(RoutineRunContext);
+
+  if (actor === null) {
+    throw new Error('RoutineRunContext provider is missing');
+  }
+
+  return actor;
 }

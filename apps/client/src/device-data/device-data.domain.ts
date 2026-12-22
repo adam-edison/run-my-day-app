@@ -11,6 +11,7 @@ import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { IdClientInterface } from '../id/id.domain';
+import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -34,6 +35,7 @@ export interface DeviceStoreInterface {
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
+  queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
 }
@@ -72,6 +74,7 @@ export interface DeviceServerApis {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  runLogApi: RunLogServerInterface;
 }
 
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };

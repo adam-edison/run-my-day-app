@@ -1,7 +1,7 @@
 import { createBottomBarMachine } from '@run-my-day/core/bottom-bar';
 import { useMachine } from '@xstate/react';
 import { usePathname } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function useBottomBarVisibility(hasBottomBar: boolean) {
   const pathname = usePathname();
@@ -19,9 +19,16 @@ export function useBottomBarVisibility(hasBottomBar: boolean) {
     [send]
   );
 
+  const isBottomBarShown = hasBottomBar && snapshot.matches('shown');
+  const height = hasBottomBar ? bottomBarHeight : 0;
+  const bottomBarSpace = useMemo(
+    () => ({ height, isShown: isBottomBarShown }),
+    [height, isBottomBarShown]
+  );
+
   return {
-    isBottomBarShown: hasBottomBar && snapshot.matches('shown'),
-    bottomBarSpace: hasBottomBar ? bottomBarHeight : 0,
+    isBottomBarShown,
+    bottomBarSpace,
     reportScroll,
     reportBottomBarHeight: setBottomBarHeight,
   };

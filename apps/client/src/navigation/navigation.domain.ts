@@ -53,7 +53,19 @@ export type ScreenLayoutProps = PropsWithChildren<{
   isWide?: boolean;
   breadcrumbs?: ReactNode;
   hasList?: boolean;
+  hidesRunPill?: boolean;
 }>;
+
+export interface BottomBarSpace {
+  height: number;
+  isShown: boolean;
+}
+
+export interface CoveredParts {
+  footerHeight: number;
+  pillHeight: number;
+  bottomBar: BottomBarSpace;
+}
 
 export interface ScreenListPage {
   header: ReactNode;

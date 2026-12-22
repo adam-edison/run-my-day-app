@@ -6,11 +6,28 @@ import type {
   SaveNote,
 } from '@run-my-day/core/routine-run';
 
+import type { PropsWithChildren } from 'react';
+
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
+
+export type RoutineRunProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
 export interface RoutineRunScreenProps {
   id: string;
   onLeave: () => void;
+  onMinimize: () => void;
+}
+
+export interface RunPillDockProps {
+  isShown: boolean;
+  bottom: number;
+  onHeightChange: (height: number) => void;
+}
+
+export interface RunPillProps {
+  state: RoutineRunState;
+  now: number;
+  onOpen: () => void;
 }
 
 export interface RunStepPanelProps {
