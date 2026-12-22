@@ -47,7 +47,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(await screen.findByRole('button', { name: 'Status, Archived' })).toBeEnabled();
     expect(screen.getByLabelText('Title')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeDisabled();
-    expect(screen.getByLabelText('Due')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Archive task' })).toBeDisabled();
   });
@@ -91,8 +91,8 @@ describe('a Done or Canceled task in the task editor', () => {
 
     expect(screen.getByLabelText('Title')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeDisabled();
-    expect(screen.getByLabelText('Due')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: 'Pay rent done' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Select steps' })).toBeDisabled();

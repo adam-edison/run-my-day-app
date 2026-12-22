@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { hasNoOverlaps, isPageInsideScreenWidth } from './boxes';
 import { bottomEdge } from './layout';
 import type { ReadOnlyEditorLayout } from './layout.domain';
+import { dueRow } from './detail-rows';
 
 export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEditorLayout> {
   const form = page.getByRole('form', { name: 'Edit task' });
@@ -10,7 +11,7 @@ export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEdit
   const fields = [
     form.getByLabel('Title', { exact: true }),
     page.getByRole('button', { name: /^Priority, / }),
-    page.getByLabel('Due', { exact: true }),
+    dueRow(page),
     page.getByRole('list', { name: 'Steps' }),
   ];
   const opacities = await Promise.all(fields.map(readShownOpacity));

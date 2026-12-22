@@ -2,6 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
 
@@ -12,8 +13,8 @@ test.describe('due date shortcuts and calendar months', () => {
     const dialog = dueDateDialog(page);
     const calendar = dialog.getByRole('group', { name: 'Calendar' });
     const shortcuts = dialog.getByRole('toolbar', { name: 'Date shortcuts' });
-    const due = page.getByLabel('Due', { exact: true });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const due = dueRow(page);
+    const openDialog = dueRow(page);
     const dateField = dialog.getByLabel('Date', { exact: true });
     await page.clock.setFixedTime(new Date('2027-01-31T17:00:00.000Z'));
 
@@ -37,7 +38,7 @@ test.describe('due date shortcuts and calendar months', () => {
       'aria-pressed',
       'true'
     );
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
 
     await shortcuts.getByRole('button', { name: 'Tomorrow' }).click();
     await expect(dateField).toHaveValue('2027-02-01');
@@ -62,7 +63,7 @@ test.describe('due date shortcuts and calendar months', () => {
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveValue('');
+    await expect(due).toHaveAccessibleName('Due, No due date');
 
     await openDialog.click();
     await shortcuts.getByRole('button', { name: 'Today' }).click();
@@ -70,7 +71,7 @@ test.describe('due date shortcuts and calendar months', () => {
     await dateField.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveValue('2027-01-31');
+    await expect(due).toHaveAccessibleName('Due, Sun, Jan 31');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 });

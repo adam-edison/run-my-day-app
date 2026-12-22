@@ -12,7 +12,7 @@ export async function readEditorRefusalLayout(page: Page): Promise<EditorRefusal
   return {
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     isReasonInsideScreen: await isInsideScreen(page, reason),
-    isReasonBetweenSaveLineAndTitle:
-      (await isAbove(saveLine, reason)) && (await isAbove(reason, title)),
+    isReasonBelowTitleAndSaveLine:
+      (await isAbove(title, saveLine)) && (await isAbove(saveLine, reason)),
   };
 }

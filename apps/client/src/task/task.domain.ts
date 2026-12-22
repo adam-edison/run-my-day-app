@@ -1,9 +1,8 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
-import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { PropsWithChildren } from 'react';
 
-import { rowMinHeight, spacing } from '../theme/theme.domain';
+import { spacing } from '../theme/theme.domain';
 import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
@@ -14,20 +13,6 @@ import type { StepListProps } from './step.domain';
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
-
-export type TaskSummary = Pick<
-  TaskListItem,
-  | 'id'
-  | 'title'
-  | 'status'
-  | 'priority'
-  | 'steps'
-  | 'groups'
-  | 'dueStatus'
-  | 'dueText'
-  | 'repeatText'
-  | 'lastDoneText'
->;
 
 export interface KeptNewTaskDraft {
   draft: NewTaskDraft;
@@ -61,38 +46,15 @@ export interface TaskListFooterProps {
   onRetry: () => void;
 }
 
-export interface TaskItemProps {
-  task: TaskSummary;
-  indent: number;
-}
-
-export interface TaskRowProps {
-  task: TaskSummary;
-  caption: string;
-  leading?: ReactNode;
-  isLinkDisabled?: boolean;
-}
-
 export interface TaskEditorScreenProps {
   id: string;
   onDone: () => void;
 }
 
-export interface DueLineProps {
-  dueText: string;
-  isOverdue: boolean;
-  repeatText: string | null;
-  lastDoneText: string | null;
-}
-
-export interface RepeatLabelProps {
-  repeatText: string;
-}
-
 export interface TaskEditorFormProps
   extends
     StepListProps,
-    Omit<StatusMenuProps, 'canEdit'>,
+    Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
     Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
     Omit<DueFieldsProps, 'canEdit'> {
@@ -102,6 +64,13 @@ export interface TaskEditorFormProps
   titleError: string | null;
   saveStatusText: string;
   errorMessage: string | null;
+  onChangeTitle: (title: string) => void;
+}
+
+export interface TaskTitleFieldProps {
+  title: string;
+  errorId: string | null;
+  canEdit: boolean;
   onChangeTitle: (title: string) => void;
 }
 
@@ -138,8 +107,6 @@ export interface TaskCaptureDialogProps {
 }
 
 export const TASK_VIEW_PANEL_WIDTH = 260;
-
-export const TASK_ITEM_HEIGHT = rowMinHeight + spacing.sm;
 
 export function toTaskListIndent(isPhone: boolean): number {
   return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;

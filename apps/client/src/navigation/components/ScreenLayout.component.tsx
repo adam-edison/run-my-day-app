@@ -38,11 +38,12 @@ export function ScreenLayout({
   const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [shownTitle, setTitle] = useState<string | null>(null);
+  const [isTitleHidden, setTitleHidden] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
   const [pillHeight, setPillHeight] = useState(0);
   const slots = useMemo(
-    () => ({ setFooter, setHeaderActions, setCount, setTitle, setSaveStatus }),
+    () => ({ setFooter, setHeaderActions, setCount, setTitle, setTitleHidden, setSaveStatus }),
     []
   );
   const reportScroll = useContext(PageScrollContext);
@@ -58,6 +59,7 @@ export function ScreenLayout({
   const header = (
     <ScreenHeader
       title={shownTitle ?? title}
+      isTitleHidden={isTitleHidden}
       breadcrumbs={breadcrumbs}
       count={count}
       actions={headerActions}

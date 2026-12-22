@@ -23,7 +23,7 @@ const weekdays = [
 export const rows = [
   {
     title: 'Every 3 days',
-    label: 'Repeats 3 days',
+    label: 'Repeats every 3 days',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -57,7 +57,7 @@ export const rows = [
   },
   {
     title: 'Every 2 weeks',
-    label: 'Repeats 2 wks',
+    label: 'Repeats every 2 wks, Mon, Thu',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -71,7 +71,7 @@ export const rows = [
   },
   {
     title: 'Monthly',
-    label: 'Repeats monthly',
+    label: 'Repeats monthly, 15th',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -85,7 +85,7 @@ export const rows = [
   },
   {
     title: 'Yearly',
-    label: 'Repeats yearly',
+    label: 'Repeats yearly, Mar 9',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -133,7 +133,7 @@ export const rows = [
   },
   {
     title: 'Every 2 months',
-    label: 'Repeats 2 mos',
+    label: 'Repeats every 2 mos, last day',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -143,7 +143,7 @@ export const rows = [
   },
   {
     title: 'Every 2 years',
-    label: 'Repeats 2 yrs',
+    label: 'Repeats every 2 yrs, Mar 9',
     repeat: {
       type: 'dueDates' as const,
       ifMissed: 'oweAll' as const,
@@ -163,7 +163,7 @@ export const rows = [
   },
   {
     title: 'Specific dates',
-    label: 'Repeats dates',
+    label: 'Repeats on 2 dates',
     repeat: { type: 'specificDates' as const, dates: ['2026-12-21', '2026-12-30'] },
   },
   { title: 'One time', label: null, repeat: null },

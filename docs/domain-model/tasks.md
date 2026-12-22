@@ -289,6 +289,16 @@ A task has one status. There are five fixed statuses, in this order: Ready, Star
 
 Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
 
+A task with a terminal status, or an archived task, is never due or overdue. It keeps its due date.
+
+```text
+"Pay rent" is due Monday.
+
+Tue  still Ready            -> overdue
+     status set to Canceled -> not overdue, due date still Monday
+     status set to Ready    -> overdue
+```
+
 ```text
 "Pay rent", Done
   you rename it "Pay March rent"  -> refused, it stays "Pay rent"

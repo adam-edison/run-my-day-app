@@ -4,6 +4,7 @@ import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { isFocusInReadOnlyFields, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -19,7 +20,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     const form = page.getByRole('form', { name: 'Edit task' });
     const title = form.getByLabel('Title', { exact: true });
     const priority = page.getByRole('button', { name: 'Priority, No priority' });
-    const due = page.getByLabel('Due', { exact: true });
+    const due = dueRow(page);
     const saved = page.getByText('All changes saved');
     const greyed = {
       areFieldsGreyed: true,
@@ -43,7 +44,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
     await expect(title).not.toBeEditable();
     await expect(priority).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Open the due date dialog' })).toBeDisabled();
+    await expect(dueRow(page)).toBeDisabled();
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).not.toBeEditable();
     await expect(page.getByRole('checkbox', { name: 'Mark Call the bank done' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Add step' })).toBeDisabled();

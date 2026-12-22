@@ -17,10 +17,6 @@ export async function createAccountWithDailyTask(page: Page, email: string): Pro
   await expect(page.getByText('All changes saved')).toBeVisible();
 }
 
-export function repeatIcon(page: Page): Locator {
-  return page.getByRole('form', { name: 'Edit task' }).getByRole('img', { name: /^Repeats / });
-}
-
 export async function pressTabUntilFocused(page: Page, target: Locator): Promise<void> {
   await expect(async () => {
     await page.keyboard.press('Tab');

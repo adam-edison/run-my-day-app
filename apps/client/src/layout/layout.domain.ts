@@ -12,6 +12,7 @@ export interface ScreenSlots {
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setCount: (count: number | null) => void;
   setTitle: (title: string | null) => void;
+  setTitleHidden: (isHidden: boolean) => void;
   setSaveStatus: (status: SaveStatus | null) => void;
 }
 
@@ -116,7 +117,9 @@ export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onClose'>;
 export type MenuFieldProps = PropsWithChildren<{
   label: string;
   valueLabel: string;
-  leading?: ReactNode;
+  leading: ReactNode;
+  isEmpty?: boolean;
+  isFirst?: boolean;
   canChoose: boolean;
   isSlidingIn?: boolean;
   isOpen: boolean;

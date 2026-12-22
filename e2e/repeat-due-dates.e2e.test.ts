@@ -18,6 +18,7 @@ import { historyField, historyRow } from './_fixtures/history';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -27,7 +28,7 @@ test.describe('due dates of a repeating task', () => {
   }) => {
     const threeDaysAgo = dayFromToday(-3);
     const twoDaysAgo = dayFromToday(-2);
-    const due = page.getByLabel('Due', { exact: true });
+    const due = dueRow(page);
     const row = page.getByRole('link', { name: /^Take vitamins/ });
 
     await createAccount(page, 'repeat-owed-dates@example.com');
@@ -37,7 +38,7 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue(toIsoDate(twoDaysAgo));
+    await expect(due).toHaveAccessibleName(`${toDueRowName(twoDaysAgo)}, overdue`);
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
@@ -62,7 +63,7 @@ test.describe('due dates of a repeating task', () => {
     page,
   }) => {
     const dialog = dueDateDialog(page);
-    const due = page.getByLabel('Due', { exact: true });
+    const due = dueRow(page);
 
     await createAccount(page, 'repeat-month-end@example.com');
     await addAndOpenTask(page, 'Pay rent');
@@ -70,18 +71,18 @@ test.describe('due dates of a repeating task', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill('2027-04-30');
     await dialog.getByLabel('Date', { exact: true }).blur();
     await expect(dialog.getByRole('button', { name: 'Repeat, Monthly on the 31st' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(due).toHaveValue('2027-04-30');
+    await expect(due).toHaveAccessibleName(toDueRowName(new Date(2027, 3, 30)));
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue('2027-05-31');
+    await expect(due).toHaveAccessibleName(toDueRowName(new Date(2027, 4, 31)));
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(due).toHaveValue('2027-04-30');
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await expect(due).toHaveAccessibleName(toDueRowName(new Date(2027, 3, 30)));
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Repeat, Monthly on the 31st' }).click();
     await expect(page.getByRole('radio')).toHaveText([
       'Daily',
@@ -95,21 +96,21 @@ test.describe('due dates of a repeating task', () => {
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue('2027-05-30');
+    await expect(due).toHaveAccessibleName(toDueRowName(new Date(2027, 4, 30)));
   });
 
   test('moves a task that repeats 7 days after completion to 7 days from today when completed', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
-    const due = page.getByLabel('Due', { exact: true });
+    const due = dueRow(page);
 
     await createAccount(page, 'repeat-after-completion@example.com');
     await addAndOpenTask(page, 'Clean the fridge');
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromUserToday(-1)));
     await dialog.getByLabel('Date', { exact: true }).blur();
-    await chooseCustom(page, 'Does not repeat');
+    await chooseCustom(page, "Doesn't repeat");
     await everyField(page).fill('7');
     await chooseInField(page, unitBox(page, 'Days'), 'Days');
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');
@@ -121,6 +122,6 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveValue(toIsoDate(dayFromUserToday(7)));
+    await expect(due).toHaveAccessibleName(toDueRowName(dayFromUserToday(7)));
   });
 });

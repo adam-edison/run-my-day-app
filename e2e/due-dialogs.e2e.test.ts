@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
@@ -21,7 +22,7 @@ test.describe('due date dialog', () => {
     await page.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
-    const dueDate = page.getByLabel('Due', { exact: true });
+    const dueDate = dueRow(page);
     const timeField = dueDateDialog(page).getByLabel('Time', { exact: true });
 
     await dueDate.click();
@@ -35,7 +36,7 @@ test.describe('due date dialog', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveValue('2099-01-15');
+    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
     await expect(dueDate).toBeFocused();
 
     await page.keyboard.press('Enter');
@@ -48,23 +49,23 @@ test.describe('due date dialog', () => {
     await timeField.fill('17:00');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveValue('2099-01-15 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
     await expect(dueDate).toBeFocused();
 
     await dueDate.click();
     await timeField.fill('18:00');
     await page.keyboard.press('Escape');
-    await expect(dueDate).toHaveValue('2099-01-15 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dueDateDialog(page).getByLabel('Date', { exact: true }).fill('2099-02-20');
     await page.mouse.click(5, 5);
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveValue('2099-01-15 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
 
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await expect(dueDate).toHaveValue('2099-01-15 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
   });
 });

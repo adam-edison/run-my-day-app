@@ -86,6 +86,7 @@ export interface PageListProps<Item> {
 
 export interface ScreenHeaderProps {
   title: string;
+  isTitleHidden: boolean;
   breadcrumbs: ReactNode;
   count: number | null;
   actions: ScreenHeaderActions | null;

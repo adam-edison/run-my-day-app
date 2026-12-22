@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toDayLabel } from './_fixtures/dates';
 import { dueDateDialog, repeatCountDialog, repeatEndsBox } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, endsRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
 
@@ -12,10 +13,8 @@ test.describe('repeat end count by touch', () => {
     const dialog = dueDateDialog(page);
     const countPanel = repeatCountDialog(page);
     const times = countPanel.getByRole('textbox', { name: 'Number of times' });
-    const repeat = page
-      .getByRole('form', { name: 'Edit task' })
-      .getByRole('img', { name: /^Repeats / });
-    const openDueDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const repeat = endsRow(page);
+    const openDueDialog = dueRow(page);
 
     await page.goto('/create-account');
     await fillNewAccount(page, {
@@ -30,7 +29,7 @@ test.describe('repeat end count by touch', () => {
 
     await openDueDialog.tap();
     await dialog.getByRole('button', { name: toDayLabel(dayFromToday(0)) }).tap();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).tap();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).tap();
     await page.getByRole('radio', { name: 'Daily' }).tap();
     await dialog.getByRole('button', { name: 'Repeat ends, Never' }).tap();
     await page.getByRole('radio', { name: 'End by a repeat count' }).tap();
@@ -39,7 +38,7 @@ test.describe('repeat end count by touch', () => {
     await countPanel.getByRole('button', { name: 'Set', exact: true }).tap();
     await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).tap();
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 3 times · 0 done, 3 left');
+    await expect(repeat).toHaveAccessibleName('Ends, After 3 times, 3 left');
 
     await openDueDialog.tap();
     await repeatEndsBox(page, 'Ends after 3 times').tap();
@@ -50,6 +49,6 @@ test.describe('repeat end count by touch', () => {
     await dialog.getByRole('button', { name: 'Set date' }).tap();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await expect(repeat).toHaveAccessibleName('Repeats daily, 5 times · 0 done, 5 left');
+    await expect(repeat).toHaveAccessibleName('Ends, After 5 times, 5 left');
   });
 });

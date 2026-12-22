@@ -20,6 +20,7 @@ import {
 } from './_fixtures/shading';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
 
@@ -42,7 +43,7 @@ test.describe('repeat shading', () => {
     const calendar = dialog.getByRole('group', { name: 'Calendar' });
     const dateField = dialog.getByLabel('Date', { exact: true });
     const endCalendar = page.getByRole('dialog', { name: 'Choose the end date' });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const openDialog = dueRow(page);
     const allLaidOut = {
       isDialogOnScreen: true,
       isCalendarOnScreen: true,
@@ -59,7 +60,7 @@ test.describe('repeat shading', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
+    await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
 
     await openDialog.click();
     await expect(calendar.getByText(toMonthLabel(today))).toBeVisible();
@@ -70,7 +71,7 @@ test.describe('repeat shading', () => {
     await expect(chosenToday).toHaveCSS('background-color', 'rgb(226, 163, 59)');
     await expect(shadedDays(calendar)).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: `Weekly on ${toWeekdayName(today)}` }).click();
     await expect.poll(() => readShadedLabels(calendar)).toEqual(toShadedLabels(thisMonth, weekly));
     await expect(shadedDays(calendar).first()).toHaveCSS('background-color', 'rgb(247, 232, 207)');
@@ -117,17 +118,17 @@ test.describe('repeat shading', () => {
     await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
     await expect(shadedDays(calendar)).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: `Weekly on ${toWeekdayName(laterDue)}` }).click();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await openDialog.click();
     await expect(dateField).toHaveValue('');
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
     await expect(shadedDays(calendar)).toHaveCount(0);
 
     await pressCalendarDay(calendar, laterDue);
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: /^Monthly on the / }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();

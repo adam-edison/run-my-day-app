@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+
+import { toTaskEditorDetails } from '../../src/task-editor/task-editor-details.helpers';
+
+const moment = {
+  dayAndTimeHistory: [],
+  deviceTimeZone: 'America/New_York',
+  now: '2026-12-21T15:00:00.000Z',
+};
+
+const daily = {
+  type: 'dueDates' as const,
+  ifMissed: 'oweAll' as const,
+  rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+};
+
+describe('task details in the editor', () => {
+  it('describes an overdue daily task that ends after 3 times and was done once, by the date in the user time zone', () => {
+    const details = toTaskEditorDetails(
+      {
+        due: { date: '2026-12-18', time: '08:00', isOptional: false },
+        completedDue: null,
+        status: 'ready',
+        repeat: { ...daily, ends: { type: 'afterCount', count: 3, completedCount: 1 } },
+        lastCompletedAt: '2026-12-21T03:30:00.000Z',
+      },
+      moment
+    );
+
+    expect(details).toEqual({
+      dueText: 'Fri, Dec 18, 08:00',
+      isOverdue: true,
+      repeatText: 'Daily',
+      repeatEndText: 'After 3 times, 2 left',
+      lastDoneText: 'Sun, Dec 20',
+    });
+  });
+
+  it('names the year of a date in another year, and the end date or Never of a repeat', () => {
+    const task = {
+      due: { date: '2027-01-14', time: '', isOptional: false },
+      completedDue: null,
+      status: 'ready' as const,
+      lastCompletedAt: null,
+    };
+    const onDate = toTaskEditorDetails(
+      { ...task, repeat: { ...daily, ends: { type: 'onDate', date: '2027-12-31' } } },
+      moment
+    );
+    const never = toTaskEditorDetails(
+      { ...task, repeat: { ...daily, ends: { type: 'never' } } },
+      moment
+    );
+
+    expect(onDate.dueText).toBe('Thu, Jan 14, 2027');
+    expect(onDate.repeatEndText).toBe('On December 31, 2027');
+    expect(never.repeatEndText).toBe('Never');
+    expect(never.lastDoneText).toBe('');
+  });
+
+  it('has no text for a task without a due date or a repeat, even when it was done before', () => {
+    const details = toTaskEditorDetails(
+      {
+        due: { date: '', time: '', isOptional: false },
+        completedDue: null,
+        status: 'done',
+        repeat: null,
+        lastCompletedAt: '2026-12-15T15:00:00.000Z',
+      },
+      moment
+    );
+
+    expect(details).toEqual({
+      dueText: '',
+      isOverdue: false,
+      repeatText: '',
+      repeatEndText: '',
+      lastDoneText: '',
+    });
+  });
+
+  it('shows the due date just completed, and not as overdue, while the next one is on its way', () => {
+    const details = toTaskEditorDetails(
+      {
+        due: { date: '2026-12-19', time: '', isOptional: false },
+        completedDue: { date: '2026-12-18', time: null, isOptional: false },
+        status: 'ready',
+        repeat: { ...daily, ends: { type: 'never' } },
+        lastCompletedAt: '2026-12-21T14:00:00.000Z',
+      },
+      moment
+    );
+
+    expect(details.dueText).toBe('Fri, Dec 18');
+    expect(details.isOverdue).toBe(false);
+  });
+});

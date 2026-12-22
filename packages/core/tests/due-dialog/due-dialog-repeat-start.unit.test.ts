@@ -68,7 +68,7 @@ describe('choosing a repeat for a task with no due date', () => {
     );
   });
 
-  it('keeps the date empty when Does not repeat is chosen with no due date', () => {
+  it("keeps the date empty when Doesn't repeat is chosen with no due date", () => {
     const { actor } = startDueDialog();
 
     actor.send({

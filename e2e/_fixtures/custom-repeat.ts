@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { fillNewAccount } from './account';
 import { dueDateDialog } from './due';
 import { addAndOpenTask } from './tasks';
+import { dueRow } from './detail-rows';
 
 export async function openDateDialogOnNewTask(page: Page, email: string, date: string) {
   const dialog = dueDateDialog(page);
@@ -12,7 +13,7 @@ export async function openDateDialogOnNewTask(page: Page, email: string, date: s
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByLabel('Task title')).toBeVisible();
   await addAndOpenTask(page, 'Water plants');
-  await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+  await dueRow(page).click();
   await dialog.getByLabel('Date', { exact: true }).fill(date);
   await dialog.getByLabel('Date', { exact: true }).blur();
 }

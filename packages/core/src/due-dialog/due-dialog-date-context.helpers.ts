@@ -34,13 +34,8 @@ export function toDraftContents({ context, event }: DueDialogPieceInput) {
   return { draft: event.draft, error: null, endsError: null, month };
 }
 
-export function isReturningFocus({ context, event }: DueDialogPieceInput): boolean {
-  assertEvent(event, 'fieldFocused');
-  return context.isReturningFocus;
-}
-
 export function toOpenContents({ event }: DueDialogPieceInput) {
-  assertEvent(event, ['fieldFocused', 'opened']);
+  assertEvent(event, 'opened');
   const { date, time, isOptional } = event.due;
   const todayMonth = toCalendarMonth(event.today);
   return {

@@ -3,6 +3,7 @@ import { dueDateDialog, dueTimeDialog } from './_fixtures/due';
 import { readDueClockLayout } from './_fixtures/due-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -26,7 +27,7 @@ test.describe('due time clock header', () => {
     await createAccount(page, 'due-clock-header@example.com');
     await addAndOpenTask(page, 'Call the bank');
     await page.setViewportSize({ width: 393, height: 659 });
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill('2099-01-15');
     await openClock.click();
 

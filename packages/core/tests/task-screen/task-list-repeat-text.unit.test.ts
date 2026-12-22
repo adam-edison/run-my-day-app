@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
 
 describe('repeat text in task list items', () => {
-  it('gives each repeat its shortest rule without how it ends, and a one-time task none', () => {
+  it('gives each repeat a short rule with its days, without how it ends, and a one-time task none', () => {
     const steps = [
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -161,19 +161,19 @@ describe('repeat text in task list items', () => {
 
     expect(items.map(item => item.repeatText)).toEqual([
       'daily',
-      '3 days',
+      'every 3 days',
       'Wed',
       'Mon, Thu',
-      '2 wks',
-      'monthly',
-      'yearly',
+      'every 2 wks, Mon, Thu',
+      'monthly, 15th',
+      'yearly, Mar 9',
       'weekdays',
       'weekdays',
       'daily',
-      '2 mos',
-      '2 yrs',
+      'every 2 mos, last day',
+      'every 2 yrs, Mar 9',
       '3 wks after done',
-      'dates',
+      'on 2 dates',
       null,
     ]);
   });

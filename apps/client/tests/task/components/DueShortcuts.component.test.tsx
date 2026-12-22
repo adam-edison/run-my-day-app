@@ -47,7 +47,7 @@ describe('date shortcuts in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     const dateField = within(dialog).getByLabelText('Date');
     await user.press(within(dialog).getByRole('button', { name: 'Today' }));
@@ -61,7 +61,7 @@ describe('date shortcuts in the due date dialog', () => {
 
     expect(dateField).toHaveDisplayValue('2027-01-18');
     expect(within(dialog).getByText('January 2027')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due', { exact: true })).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 
@@ -106,7 +106,7 @@ describe('date shortcuts in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi, dayAndTimeApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: 'Today' }));
 

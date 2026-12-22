@@ -15,7 +15,7 @@ export function RepeatField({
       buttonRef={buttonRef}
       choices={choices}
       selectedValue={preset}
-      emptyLabel="Does not repeat"
+      emptyLabel="Doesn't repeat"
       shownValue={boxText}
       disabled={!canEdit}
       isStacked

@@ -7,7 +7,7 @@ export function ScreenBackgroundGlow() {
   const colorSchemeName = useColorSchemeName();
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="screen-background-glow">
+    <View pointerEvents="none" style={styles.frame} testID="screen-background-glow">
       {screenBackgroundGlows[colorSchemeName].map((glow, index) => (
         <View
           key={index}
@@ -32,6 +32,7 @@ export function ScreenBackgroundGlow() {
 }
 
 const styles = StyleSheet.create({
+  frame: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   glow: {
     position: 'absolute',
     borderRadius: 9999,

@@ -3,6 +3,7 @@ import { dayFromToday, toDayLabel } from './_fixtures/dates';
 import { dueDateDialog, reopenDueDialog } from './_fixtures/due';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -24,11 +25,11 @@ test.describe('the if-missed setting and the optional due date', () => {
     await expect(page.getByLabel('Task title')).toBeVisible();
     await addAndOpenTask(page, 'Push-ups');
 
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dialog.getByRole('button', { name: toDayLabel(dayFromToday(0)) }).click();
     await expect(ifMissed).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(ifMissed).toHaveText(/Owe all/);
 

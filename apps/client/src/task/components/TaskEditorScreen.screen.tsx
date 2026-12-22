@@ -8,7 +8,6 @@ import { EditorConfirmations } from '../../form/components/EditorConfirmations.c
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
-import { Card } from '../../layout/components/Card.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
@@ -31,7 +30,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection } = state;
   const saveStatusText = useSaveStatusText(saveStatus);
-  useScreenTitle(state.title);
+  const isOpen = phase !== 'loading' && phase !== 'loadFailed' && phase !== 'done';
+  useScreenTitle(state.title, isOpen);
   useScreenSaveStatus(saveStatus);
   const header = (
     <EditorHeaderActions
@@ -89,7 +89,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   );
 
   return (
-    <Card role="form" aria-label="Edit task">
+    <View role="form" aria-label="Edit task" style={styles.editor}>
       {header}
       <TaskEditorForm
         taskId={id}
@@ -102,7 +102,6 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         isReadOnly={access.isReadOnly}
         onChangeTitle={editor.changeTitle}
         status={completion.status}
-        isRepeating={state.repeat !== null}
         onChangeStatus={editor.changeStatus}
         canComplete={access.canComplete}
         isSlidingIn={completion.isSlidingIn}
@@ -113,7 +112,8 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         notesError={state.notesError}
         onChangeNotes={editor.changeNotes}
         due={state.due}
-        completedDue={completion.completedDue}
+        details={editor.details}
+        isCompleted={completion.completedDue !== null}
         repeat={state.repeat}
         dueError={state.dueDateError ?? state.dueTimeError}
         calendarSettings={editor.calendarSettings}
@@ -143,7 +143,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
         onLeave={editor.leaveWithoutChange}
         onCancelLeave={editor.cancelLeave}
       />
-    </Card>
+    </View>
   );
 }
 
@@ -188,4 +188,5 @@ function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState)
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
+  editor: { gap: spacing.xl },
 });

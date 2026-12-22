@@ -6,13 +6,14 @@ import { useState } from 'react';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import { useDueDialog } from '../hooks/use-due-dialog.hook';
+import type { DueDialogPart } from '../due.domain';
 import type { DueChipsProps } from '../quick-add.domain';
 import { DueDialog } from './DueDialog.component';
 import { QuickAddChip } from './QuickAddChip.component';
 
 export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue }: DueChipsProps) {
   const colors = useThemeColors();
-  const [isRepeatFocused, setRepeatFocused] = useState(false);
+  const [focusedPart, setFocusedPart] = useState<DueDialogPart>('date');
   const dialog = useDueDialog({
     due,
     repeat,
@@ -40,7 +41,7 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
         isChosen={parsedDue !== null}
         canChoose={canChoose}
         onPress={() => {
-          setRepeatFocused(false);
+          setFocusedPart('date');
           dialog.open();
         }}
       />
@@ -51,12 +52,12 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
         isChosen={repeat !== null}
         canChoose={canChoose}
         onPress={() => {
-          setRepeatFocused(true);
+          setFocusedPart('repeat');
           dialog.open();
         }}
       />
       {dialog.isOpen && (
-        <DueDialog {...dialog.dialogProps} isRepeatFocused={isRepeatFocused} canEdit={canChoose} />
+        <DueDialog {...dialog.dialogProps} focusedPart={focusedPart} canEdit={canChoose} />
       )}
     </>
   );

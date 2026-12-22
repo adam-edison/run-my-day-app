@@ -13,6 +13,7 @@ import {
   type StepItem,
   type TaskDraft,
   type TaskEditorState,
+  toTaskEditorDetails,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
 import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
@@ -47,12 +48,14 @@ export function useTaskEditor(id: string, onDone: () => void) {
     snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue, tooLongRoutineNames } = snapshot.context;
+  const { lastCompletedAt } = snapshot.context.savedProgress;
   const timeZone = deviceTimeZone.readTimeZone();
-  const calendarSettings = toDueCalendarSettings({
+  const moment = {
     dayAndTimeHistory,
     deviceTimeZone: timeZone,
     now: clock.now().toISOString(),
-  });
+  };
+  const calendarSettings = toDueCalendarSettings(moment);
   const stepActions = useStepActions(actor);
   const isOpen = snapshot.matches('open');
   const showRefusal = useCallback(
@@ -93,13 +96,19 @@ export function useTaskEditor(id: string, onDone: () => void) {
     send,
   });
 
+  const completion = toCompletionView(state, calendarSettings.today);
+
   return {
     ...leaveActions,
     stepActions,
     state,
     calendarSettings,
     dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
-    completion: toCompletionView(state, calendarSettings.today),
+    completion,
+    details: toTaskEditorDetails(
+      { ...draft, completedDue: completion.completedDue, lastCompletedAt },
+      moment
+    ),
     retryLoad(): void {
       send({ type: 'retried' });
     },

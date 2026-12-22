@@ -5,6 +5,7 @@ import { readDueDialogFrame } from './_fixtures/due-layout';
 import { quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -38,7 +39,7 @@ test.describe('choosing a repeat before a date', () => {
     await expect(repeatChip).toBeEnabled();
     await repeatChip.click();
     await expect(dateField).toHaveValue('');
-    const repeatField = dialog.getByRole('button', { name: 'Repeat, Does not repeat' });
+    const repeatField = dialog.getByRole('button', { name: "Repeat, Doesn't repeat" });
     await expect(repeatField).toBeFocused();
     expect(await readDueDialogFrame(page)).toEqual(frame);
 
@@ -75,7 +76,7 @@ test.describe('choosing a repeat before a date', () => {
     await expect(repeatChip).toBeEnabled();
 
     await repeatChip.click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Add task' }).click();
@@ -102,7 +103,7 @@ test.describe('choosing a repeat before a date', () => {
     await form.getByLabel('Task title').fill('Water the plants');
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Custom' }).click();
     await dialog.getByRole('button', { name: 'Back' }).click();
 
@@ -128,7 +129,7 @@ test.describe('choosing a repeat before a date', () => {
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeFocused();
     await page.keyboard.press('Enter');
     await page.getByRole('radio', { name: 'Daily' }).focus();
     await page.keyboard.press('Enter');
@@ -155,17 +156,17 @@ test.describe('choosing a repeat before a date', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Pay rent');
 
-    await page.getByLabel('Due', { exact: true }).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dueRow(page).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Monthly' }).click();
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue(toIsoDate(today));
-    await expect(page.getByRole('img', { name: /^Repeats monthly on the / })).toBeVisible();
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(today));
+    await expect(page.getByRole('button', { name: /^Repeat, Monthly on the / })).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByLabel('Due', { exact: true })).toHaveValue('');
-    await expect(page.getByRole('img', { name: /^Repeats monthly on the / })).toHaveCount(0);
+    await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
+    await expect(page.getByRole('button', { name: /^Repeat, Monthly on the / })).toHaveCount(0);
   });
 });

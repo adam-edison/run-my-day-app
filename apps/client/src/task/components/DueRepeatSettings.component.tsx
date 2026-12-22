@@ -8,13 +8,16 @@ export function DueRepeatSettings({
   ifMissed,
   repeatEnds,
   buttonRef,
+  endsRef,
   canEdit,
 }: DueRepeatSettingsProps) {
   return (
     <>
       <RepeatField {...repeat} buttonRef={buttonRef} canEdit={canEdit} />
       {ifMissed !== null && <IfMissedField {...ifMissed} canEdit={canEdit} />}
-      {repeatEnds !== null && <RepeatEndsField {...repeatEnds} canEdit={canEdit} />}
+      {repeatEnds !== null && (
+        <RepeatEndsField {...repeatEnds} buttonRef={endsRef} canEdit={canEdit} />
+      )}
     </>
   );
 }

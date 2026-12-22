@@ -11,7 +11,13 @@ import { AccountMenu } from './AccountMenu.component';
 import { AreaTabs } from './AreaTabs.component';
 import { CaptureButton } from './CaptureButton.component';
 
-export function ScreenHeader({ title, breadcrumbs, count, actions }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  isTitleHidden,
+  breadcrumbs,
+  count,
+  actions,
+}: ScreenHeaderProps) {
   const styles = useStyles();
   const { area, page } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
@@ -23,7 +29,11 @@ export function ScreenHeader({ title, breadcrumbs, count, actions }: ScreenHeade
           <View style={styles.grow} />
         </ActionRow>
         {breadcrumbs}
-        <ThemedText role="heading" variant="pageTitle">
+        <ThemedText
+          role="heading"
+          variant="pageTitle"
+          style={isTitleHidden && styles.hiddenHeading}
+        >
           {title}
         </ThemedText>
       </View>

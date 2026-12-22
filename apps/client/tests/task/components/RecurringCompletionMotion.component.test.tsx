@@ -16,11 +16,11 @@ afterEach(() => {
 
 describe('the next due date sliding in after a recurring task is completed', () => {
   it.each([
-    { setting: 'off', isReduceMotionEnabled: false, paddingLeft: 34 },
-    { setting: 'on', isReduceMotionEnabled: true, paddingLeft: 18 },
+    { setting: 'off', isReduceMotionEnabled: false, distance: 16 },
+    { setting: 'on', isReduceMotionEnabled: true, distance: 0 },
   ])(
-    'starts the next due date at a left padding of $paddingLeft with reduce motion $setting',
-    async ({ isReduceMotionEnabled, paddingLeft }) => {
+    'starts the next due date $distance pixels to the right with reduce motion $setting',
+    async ({ isReduceMotionEnabled, distance }) => {
       jest
         .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
         .mockResolvedValue(isReduceMotionEnabled);
@@ -67,7 +67,9 @@ describe('the next due date sliding in after a recurring task is completed', () 
 
       await act(() => jest.advanceTimersByTimeAsync(1000));
 
-      expect(screen.getByDisplayValue('2026-12-21')).toHaveStyle({ paddingLeft });
+      expect(screen.getByText('Mon, Dec 21').parent).toHaveStyle({
+        transform: [{ translateX: distance }],
+      });
     }
   );
 });

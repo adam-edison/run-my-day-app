@@ -11,7 +11,7 @@ import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-pres
 import { toRepeatLabel } from '../task/repeat-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
-import { dueDateSchema, type DueDraft, dueDraftSchema } from '../task/task.domain';
+import { type DueDraft, dueDateSchema, dueDraftSchema } from '../task/task.domain';
 import type {
   DialogDueInput,
   DueCalendarSettings,

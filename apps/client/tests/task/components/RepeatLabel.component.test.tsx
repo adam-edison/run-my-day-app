@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('repeats in the task list', () => {
-  it('shows the due date, then the repeat icon and the shortest rule without how it ends', async () => {
+  it('shows the due date, then the repeat icon with the short rule, then when the repeat ends', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -49,9 +49,8 @@ describe('repeats in the task list', () => {
     const repeatMark = within(row).getByLabelText('Repeats daily');
     expect(within(repeatMark).getByText('daily')).toBeOnTheScreen();
     const rowTexts = within(row)
-      .getAllByText(/^(daily|Tomorrow 13:55)$/)
+      .getAllByText(/^(daily|Tomorrow 13:55|until Dec 20)$/)
       .map(text => text.props.children);
-    expect(rowTexts).toEqual(['Tomorrow 13:55', 'daily']);
-    expect(within(row).queryByText(/until/)).toBeNull();
+    expect(rowTexts).toEqual(['Tomorrow 13:55', 'daily', 'until Dec 20']);
   });
 });

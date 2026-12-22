@@ -68,20 +68,23 @@ const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
 const workdays = daysOfTheWeek.slice(0, 5).join();
 
 export function toRepeatText(repeat: Repeat): string {
+  const endsText = repeat.type === 'specificDates' ? '' : toEndsText(repeat.ends);
+  return `${toRepeatPatternText(repeat)}${endsText}`;
+}
+
+export function toRepeatPatternText(repeat: Repeat): string {
   if (repeat.type === 'specificDates') {
     const count = repeat.dates.length;
     return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
   }
 
-  const endsText = toEndsText(repeat.ends);
-
   if (repeat.type === 'completionDate') {
     const names = unitNames[repeat.unit];
     const unit = repeat.interval === 1 ? names.one : names.many;
-    return `${repeat.interval} ${unit} after completion${endsText}`;
+    return `${repeat.interval} ${unit} after completion`;
   }
 
-  return `${toRuleText(repeat.rule)}${endsText}`;
+  return toRuleText(repeat.rule);
 }
 
 export function toShortRepeatText(repeat: Repeat): string {
@@ -106,7 +109,7 @@ export function toRepeatLabel(repeat: Repeat): string {
   return toSentence(text);
 }
 
-export function toMonthlyText(on: MonthlyOn): string {
+export function toMonthlyText(on: MonthlyOn, names = dayNames): string {
   if (on.type === 'day') {
     return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
   }
@@ -115,7 +118,7 @@ export function toMonthlyText(on: MonthlyOn): string {
     return 'last day';
   }
 
-  return `${positionNames[on.position]} ${dayNames[on.day]}`;
+  return `${positionNames[on.position]} ${names[on.day]}`;
 }
 
 export function toSentence(text: string): string {

@@ -133,12 +133,11 @@ export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
   const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });
   return {
     row,
-    lineParts: [
-      due.getByText('Today', { exact: true }),
-      repeat.locator('svg'),
-      repeat.getByText('daily', { exact: true }),
+    lines: [
+      [row.getByText(title, { exact: true })],
+      [due.getByText('Today', { exact: true }), row.getByText('1 step · 5 min')],
+      [repeat.locator('svg'), repeat.getByText('daily', { exact: true })],
     ],
-    estimate: row.getByText('1 step · 5 min'),
   };
 }
 
