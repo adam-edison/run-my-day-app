@@ -31,6 +31,7 @@ import type {
 } from './app-update/app-update.domain';
 import type { AuthorizationPageInterface } from './calendar/calendar.domain';
 import type { ConnectionEventsInterface } from './connection/connection.domain';
+import type { ClipboardInterface } from './clipboard/clipboard.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { DeviceDataInterface, TabLockInterface } from './device-data/device-data.domain';
@@ -61,6 +62,7 @@ export interface AppClients {
   deviceData: DeviceDataInterface;
   tabLock: TabLockInterface;
   syncApis: SyncApis;
+  clipboard: ClipboardInterface;
   clock: ClockClientInterface;
   screenWakeLock: ScreenWakeLockInterface;
   ids: IdClientInterface;

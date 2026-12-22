@@ -19,7 +19,11 @@ export async function useMusicFolders(page: Page, browser: MusicBrowser): Promis
     musicPage.refusedMusicFolders = [];
     musicPage.heldMusicFiles = null;
 
-    if (startBrowser === 'unsupported') {
+    if (startBrowser === 'brave') {
+      Object.defineProperty(navigator, 'brave', { value: {} });
+    }
+
+    if (startBrowser === 'unsupported' || startBrowser === 'brave') {
       Reflect.deleteProperty(window, 'showDirectoryPicker');
       return;
     }

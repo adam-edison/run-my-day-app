@@ -9,10 +9,32 @@ afterEach(() => {
 });
 
 describe('music folders in the browser', () => {
-  it('is not supported in a browser without a folder picker', () => {
+  it('asks for the Brave setting in Brave on a computer without a folder picker', () => {
     vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh)', brave: {} });
 
-    expect(new MusicFolderAccessClient().isSupported()).toBe(false);
+    expect(new MusicFolderAccessClient().readSupport()).toBe('needsBraveSetting');
+  });
+
+  it('is supported in Brave after the setting adds the folder picker', () => {
+    vi.stubGlobal('window', { showDirectoryPicker: () => undefined });
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh)', brave: {} });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('supported');
+  });
+
+  it('asks for Chrome in Brave on Android', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 10; K)', brave: {} });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('needsChromeOnAndroid');
+  });
+
+  it('is unsupported in Firefox on a computer', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh) Firefox/150.0' });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('unsupported');
   });
 
   it('stores the picked folder "Rock" under its new id', async () => {

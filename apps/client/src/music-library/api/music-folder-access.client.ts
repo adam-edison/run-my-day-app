@@ -1,12 +1,13 @@
 import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
+  MusicFolderSupport,
   OpenedMusicFolder,
 } from '@run-my-day/core/music-library-screen';
 
 export class MusicFolderAccessClient implements MusicFolderAccessInterface {
-  isSupported(): boolean {
-    return false;
+  readSupport(): MusicFolderSupport {
+    return 'unsupported';
   }
 
   async pickFolder(): Promise<MusicFolderPick> {

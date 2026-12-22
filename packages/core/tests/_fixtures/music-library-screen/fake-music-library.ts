@@ -12,6 +12,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
   MusicFolderPick,
+  MusicFolderSupport,
   OpenedMusicFolder,
   TagsRead,
 } from '../../../src/music-library-screen/music-library-screen.domain';
@@ -86,8 +87,8 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
     this.folders.set(folderId, { type: 'notOpened', problem: 'noAccess' });
   }
 
-  isSupported(): boolean {
-    return true;
+  readSupport(): MusicFolderSupport {
+    return 'supported';
   }
 
   async pickFolder(): Promise<MusicFolderPick> {

@@ -41,8 +41,11 @@ export type OpenedMusicFolder =
   | { type: 'opened'; files: MusicFileEntry[]; checkAccess(): Promise<MusicFolderProblem | 'open'> }
   | { type: 'notOpened'; problem: MusicFolderProblem };
 
+export type MusicFolderSupport =
+  'supported' | 'needsBraveSetting' | 'needsChromeOnAndroid' | 'unsupported';
+
 export interface MusicFolderAccessInterface {
-  isSupported(): boolean;
+  readSupport(): MusicFolderSupport;
   pickFolder(listedFolders: MusicFolder[]): Promise<MusicFolderPick>;
   forgetFolder(folderId: string): Promise<void>;
   openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]>;

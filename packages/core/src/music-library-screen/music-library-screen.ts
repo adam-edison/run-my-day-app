@@ -5,6 +5,7 @@ export type {
   MusicFileEntry,
   MusicFolderAccessInterface,
   MusicFolderPick,
+  MusicFolderSupport,
   MusicLibraryNotice,
   MusicLibraryScreenState,
   OpenedMusicFolder,

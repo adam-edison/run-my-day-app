@@ -1,6 +1,7 @@
 import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
+  MusicFolderSupport,
   OpenedMusicFolder,
   TagsRead,
 } from '@run-my-day/core/music-library-screen';
@@ -19,8 +20,8 @@ export class MusicFolderAccessFake implements MusicFolderAccessInterface {
     this.filesByFolder = filesByFolder;
   }
 
-  isSupported(): boolean {
-    return true;
+  readSupport(): MusicFolderSupport {
+    return 'supported';
   }
 
   async pickFolder(): Promise<MusicFolderPick> {

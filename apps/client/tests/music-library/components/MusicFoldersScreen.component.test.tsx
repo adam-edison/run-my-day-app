@@ -108,19 +108,6 @@ describe('music library in settings', () => {
     expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(20);
   });
 
-  it('says to use Chrome, with no buttons, in a browser that cannot read folders', async () => {
-    const musicFolderAccess = new MusicFolderAccessFake();
-    jest.spyOn(musicFolderAccess, 'isSupported').mockReturnValue(false);
-    await openSettings(createAppClientsFake({ musicFolderAccess }));
-
-    expect(
-      await screen.findByText(
-        "This browser can't read music folders. Use Chrome on Android or a computer."
-      )
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Scan' })).not.toBeOnTheScreen();
-  });
-
   it('lists each file not added with its folder, its path, and its reason', async () => {
     const musicCatalog = new MusicCatalogFake(
       [{ id: 'workout', name: 'Workout mixes', problem: null }],

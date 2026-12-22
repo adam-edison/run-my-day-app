@@ -2,6 +2,7 @@ import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-lib
 import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
+  MusicFolderSupport,
   OpenedMusicFolder,
   TagsRead,
 } from '@run-my-day/core/music-library-screen';
@@ -38,8 +39,16 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
     this.handles = handles;
   }
 
-  isSupported(): boolean {
-    return (window as FolderPickerWindow).showDirectoryPicker !== undefined;
+  readSupport(): MusicFolderSupport {
+    if ((window as FolderPickerWindow).showDirectoryPicker !== undefined) {
+      return 'supported';
+    }
+
+    if (navigator.userAgent.includes('Android')) {
+      return 'needsChromeOnAndroid';
+    }
+
+    return 'brave' in navigator ? 'needsBraveSetting' : 'unsupported';
   }
 
   async pickFolder(listedFolders: MusicFolder[]): Promise<MusicFolderPick> {

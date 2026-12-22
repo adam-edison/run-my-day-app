@@ -18,7 +18,7 @@ export function useMusicLibrary() {
 
   return {
     state,
-    isSupported: musicFolderAccess.isSupported(),
+    support: musicFolderAccess.readSupport(),
     retryLoad(): void {
       actor.send({ type: 'retried' });
     },

@@ -1,10 +1,12 @@
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
+import { isPageInsideScreenWidth } from './_fixtures/boxes';
 import {
   chooseNextMusicFolder,
   pickMusicFolder,
   useMusicFolders,
   writeMusicFile,
 } from './_fixtures/music-folders';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -81,7 +83,42 @@ test.describe('music folder flows', () => {
     await expect(remove).toHaveCount(0);
   });
 
-  test('says to use Chrome, with no buttons, in a browser without a folder picker', async ({
+  test('opens the Brave instructions in a new tab, copies the address, and leaves the app running in the first tab', async ({
+    page,
+    context,
+  }, testInfo) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await useMusicFolders(page, 'brave');
+    await createAccount(page, 'music-brave@example.com');
+    await chooseFromAccountMenu(page, 'Settings');
+    const link = page.getByRole('link', { name: 'Show me how' });
+    await expect(link).toBeVisible();
+    await savePullRequestScreenshot(page, testInfo, '01-brave-needs-one-setting');
+
+    const [instructions] = await Promise.all([context.waitForEvent('page'), link.click()]);
+
+    await expect(
+      instructions.getByRole('heading', { name: 'Music folders in Brave' })
+    ).toBeVisible();
+    await expect(instructions.getByRole('listitem')).toHaveCount(4);
+    await instructions.setViewportSize({ width: 393, height: 659 });
+    expect(await isPageInsideScreenWidth(instructions)).toBe(true);
+    await savePullRequestScreenshot(instructions, testInfo, '02-brave-instructions-in-a-new-tab');
+
+    await instructions.getByRole('button', { name: 'Copy' }).click();
+
+    await expect(instructions.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await instructions.evaluate(() => navigator.clipboard.readText())).toBe(
+      'brave://flags/#file-system-access-api'
+    );
+
+    await page.reload();
+
+    await expect(link).toBeVisible();
+    await expect(page.getByText('Run My Day is open in another tab.')).toHaveCount(0);
+  });
+
+  test('says to use Chrome or Brave, with no buttons, in a browser without a folder picker', async ({
     page,
   }) => {
     await useMusicFolders(page, 'unsupported');
@@ -90,7 +127,7 @@ test.describe('music folder flows', () => {
     await chooseFromAccountMenu(page, 'Settings');
 
     await expect(
-      page.getByText("This browser can't read music folders. Use Chrome on Android or a computer.")
+      page.getByText("This browser can't read music folders. Use Chrome or Brave on a computer.")
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add folder' })).toHaveCount(0);
   });

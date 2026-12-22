@@ -2,6 +2,7 @@ import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
 import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
 import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
 import { useFonts } from 'expo-font';
+import { Slot, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -32,13 +33,25 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <AppClientsContext value={clients}>
         <ThemeChoiceProvider>
-          <TabLockGate>
-            <UpdateBar />
-            <ProtectedStack />
-          </TabLockGate>
+          <AppPages />
         </ThemeChoiceProvider>
       </AppClientsContext>
     </GestureHandlerRootView>
+  );
+}
+
+function AppPages() {
+  const isOutsideTheApp = usePathname() === '/brave-music-folders';
+
+  if (isOutsideTheApp) {
+    return <Slot />;
+  }
+
+  return (
+    <TabLockGate>
+      <UpdateBar />
+      <ProtectedStack />
+    </TabLockGate>
   );
 }
 

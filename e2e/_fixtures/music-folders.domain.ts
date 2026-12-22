@@ -1,4 +1,4 @@
-export type MusicBrowser = 'computer' | 'android' | 'unsupported';
+export type MusicBrowser = 'computer' | 'android' | 'unsupported' | 'brave';
 
 export type MusicFileKind = 'song' | 'noLength' | 'broken' | 'text';
 

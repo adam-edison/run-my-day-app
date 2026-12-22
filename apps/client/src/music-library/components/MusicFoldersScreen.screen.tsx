@@ -5,18 +5,19 @@ import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
+import { SUPPORT_TEXTS } from '../music-library.messages';
+import { BraveSettingLink } from './BraveSettingLink.component';
 import { MusicFolderList } from './MusicFolderList.component';
 import { MusicLoadFailure } from './MusicLoadFailure.component';
 
 export function MusicFoldersScreen() {
-  const { state, isSupported, retryLoad, ...actions } = useMusicLibrary();
+  const { state, support, retryLoad, ...actions } = useMusicLibrary();
 
-  if (!isSupported) {
+  if (support !== 'supported') {
     return (
       <MusicLibraryCard>
-        <ThemedText variant="muted">
-          This browser can&apos;t read music folders. Use Chrome on Android or a computer.
-        </ThemedText>
+        <ThemedText variant="muted">{SUPPORT_TEXTS[support]}</ThemedText>
+        {support === 'needsBraveSetting' && <BraveSettingLink />}
       </MusicLibraryCard>
     );
   }

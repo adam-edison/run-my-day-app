@@ -3,7 +3,11 @@ import {
   type MusicFolderProblem,
   type UnaddedFileReason,
 } from '@run-my-day/core/music-library';
-import type { MusicLibraryNotice, ScanProgress } from '@run-my-day/core/music-library-screen';
+import type {
+  MusicFolderSupport,
+  MusicLibraryNotice,
+  ScanProgress,
+} from '@run-my-day/core/music-library-screen';
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -12,6 +16,16 @@ const numberFormat = new Intl.NumberFormat('en-US');
 export const PROBLEM_TEXTS: Record<MusicFolderProblem, string> = {
   notFound: 'Not found',
   noAccess: 'No access',
+};
+
+export const SUPPORT_TEXTS: Record<Exclude<MusicFolderSupport, 'supported'>, string> = {
+  needsBraveSetting:
+    'Brave turns off access to folders until you change one setting. ' +
+    'You do this once on each computer.',
+  needsChromeOnAndroid:
+    "This browser can't read music folders. " +
+    'Open Run My Day in Chrome on this phone to use your music.',
+  unsupported: "This browser can't read music folders. Use Chrome or Brave on a computer.",
 };
 
 export const REASON_TEXTS: Record<UnaddedFileReason, string> = {
