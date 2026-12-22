@@ -10,6 +10,8 @@ import {
   createRoutineRunMachine,
   type RoutineRunApis,
   type RunLogApiInterface,
+  type RunStoreInterface,
+  type SavedRun,
 } from '../../../src/routine-run/routine-run';
 import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
 import {
@@ -21,6 +23,8 @@ import {
 import { toRoutine, toTask } from '../routine-editor/ready-routine-editor';
 
 type MarkStepDone = RoutineRunApis['taskApi']['markStepDone'];
+
+const RUN_ID = '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d';
 
 export const newYorkHistory: DayAndTimeHistory = [
   {
@@ -123,23 +127,57 @@ export function startRunOf(routine: Routine, fakes: RunFakes) {
   return startRunWith(routine, toApis(fakes));
 }
 
+export function toRunStore() {
+  const kept: { runs: SavedRun[] } = { runs: [] };
+  return {
+    readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
+    saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
+      kept.runs = [run];
+      return Promise.resolve();
+    }),
+    removeRun: vi.fn<RunStoreInterface['removeRun']>(() => {
+      kept.runs = [];
+      return Promise.resolve();
+    }),
+  };
+}
+
+export function startKeptRun(tasks: Task[], runStore: RunStoreInterface) {
+  const routine = toRoutine('Morning routine', tasks);
+  const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
+  const [task = toTask('Shower', 60)] = tasks;
+  const runLogApi = toRunLogApi();
+  const markStepDone = toMarkedDone(task);
+  const apis = { ...toApis({ getRoutine, markStepDone, runLogApi }), runStore };
+  return { actor: startRunWith(routine, apis), runLogApi };
+}
+
+export function reopenKeptRun(runStore: RunStoreInterface) {
+  const runLogApi = toRunLogApi();
+  const apis = toApis({ getRoutine: vi.fn(), markStepDone: vi.fn(), runLogApi });
+  return { actor: openRunActor({ ...apis, runStore }), runLogApi };
+}
+
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
     routineApi: { getRoutine },
     taskApi: { markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
+    runStore: toRunStore(),
   };
 }
 
 function startRunWith(routine: Routine, apis: RoutineRunApis) {
+  const actor = openRunActor(apis);
+  actor.send({ type: 'runRequested', routineId: routine.id, runId: RUN_ID });
+  return actor;
+}
+
+function openRunActor(apis: RoutineRunApis) {
   const machine = createRoutineRunMachine(apis, { now: () => new Date() });
-  const input = {
-    runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
-    routineId: routine.id,
-    deviceTimeZone: 'America/New_York',
-  };
-  const actor = createActor(machine, { input });
+  const actor = createActor(machine, { input: { deviceTimeZone: 'America/New_York' } });
   actor.start();
+  actor.send({ type: 'opened' });
   return actor;
 }

@@ -2,11 +2,13 @@ import type { RoutineRunPhase, RoutineRunSnapshot, RoutineRunState } from './rou
 import { toCurrentEndsAt } from './run-time.helpers';
 
 export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState {
-  const { routineName, timeZone, steps, currentIndex, pausedAt, notes } = snapshot.context;
+  const { routineId, routineName, timeZone, steps, currentIndex, pausedAt, notes } =
+    snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
     phase: toPhase(snapshot),
+    routineId,
     routineName,
     steps,
     currentIndex,
@@ -20,7 +22,8 @@ export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState
 
 function toPhase(snapshot: RoutineRunSnapshot): RoutineRunPhase {
   if (typeof snapshot.value === 'string') {
-    return snapshot.value;
+    const { value } = snapshot;
+    return value === 'closed' || value === 'restoring' ? 'loading' : value;
   }
 
   const { run } = snapshot.value.active;

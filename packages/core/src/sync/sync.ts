@@ -19,6 +19,7 @@ export {
   findRefusedEntryIds,
   findRefusedItemIds,
   findRemovedOnAcceptance,
+  isSentWithoutChangeId,
   toItemId,
   toSendableEntries,
 } from './refused-entries.helpers';

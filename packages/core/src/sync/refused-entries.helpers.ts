@@ -3,7 +3,15 @@ import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain
 const itemSaveTypes: OutboxChange['type'][] = ['updateTask', 'updateRoutine'];
 
 export function toItemId({ id, change }: OutboxEntry): string {
-  return isCreation(change) ? id : change.request.id;
+  if (isCreation(change)) {
+    return id;
+  }
+
+  return isRunRecord(change) ? change.request.runId : change.request.id;
+}
+
+export function isSentWithoutChangeId(change: OutboxChange): boolean {
+  return isCreation(change) || isRunRecord(change);
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {
@@ -74,4 +82,10 @@ function isCreation(
   change: OutboxChange
 ): change is Extract<OutboxChange, { type: 'createTask' | 'createRoutine' }> {
   return change.type === 'createTask' || change.type === 'createRoutine';
+}
+
+function isRunRecord(
+  change: OutboxChange
+): change is Extract<OutboxChange, { type: 'recordRunStart' | 'recordRunEnd' }> {
+  return change.type === 'recordRunStart' || change.type === 'recordRunEnd';
 }

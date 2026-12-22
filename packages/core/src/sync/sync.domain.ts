@@ -3,6 +3,7 @@ import type {
   RoutineIdRequest,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
+import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
@@ -20,7 +21,9 @@ export type OutboxChange =
   | { type: 'createRoutine'; request: CreateRoutineRequest }
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }
   | { type: 'archiveRoutine'; request: RoutineIdRequest }
-  | { type: 'restoreRoutine'; request: RoutineIdRequest };
+  | { type: 'restoreRoutine'; request: RoutineIdRequest }
+  | { type: 'recordRunStart'; request: RunStartRecord }
+  | { type: 'recordRunEnd'; request: RunEndRecord };
 
 export interface OutboxEntry {
   id: string;

@@ -59,6 +59,16 @@ export function toOvertimeText(overMilliseconds: number): string {
 
 export function toOvertimeLabel(overMilliseconds: number): string {
   const totalSeconds = toOvertimeSeconds(overMilliseconds);
+  return `${toSpokenDuration(totalSeconds)} overtime`;
+}
+
+export function toTimeLeftLabel(leftMilliseconds: number): string {
+  const leftSeconds = Math.ceil(leftMilliseconds / MILLISECONDS_PER_SECOND);
+  const totalSeconds = Math.max(0, leftSeconds);
+  return `${toSpokenDuration(totalSeconds)} left`;
+}
+
+function toSpokenDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
   const seconds = totalSeconds % SECONDS_PER_MINUTE;
@@ -67,8 +77,7 @@ export function toOvertimeLabel(overMilliseconds: number): string {
     toUnitText(minutes, 'minute'),
     toUnitText(seconds, 'second'),
   ].filter(part => part !== '');
-  const amount = parts.length === 0 ? '0 seconds' : parts.join(' ');
-  return `${amount} overtime`;
+  return parts.length === 0 ? '0 seconds' : parts.join(' ');
 }
 
 function toOvertimeSeconds(overMilliseconds: number): number {

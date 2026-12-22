@@ -1,0 +1,139 @@
+import { assertEvent, or, stateIn } from 'xstate';
+
+import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
+import type { RoutineRunApis, RoutineRunClock, RoutineRunPieceInput } from './routine-run.domain';
+import {
+  readNow,
+  toCurrentRealSeconds,
+  toEndedStepContents,
+  toResumedContents,
+  toStoppedStepContents,
+  toTimeLeft,
+} from './routine-run-steps.helpers';
+import { writeRun } from './routine-run-requests.helpers';
+import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
+import { toCurrentEndsAt } from './run-time.helpers';
+import { toRestoredContents, toSavedRun } from './saved-run.helpers';
+
+export const isRunGoing = or([
+  stateIn({ active: { run: 'running' } }),
+  stateIn({ active: { run: 'overtime' } }),
+  stateIn({ active: { run: 'paused' } }),
+]);
+
+export const isRunEnded = or([
+  stateIn({ active: { run: 'complete' } }),
+  stateIn({ active: { run: 'stopped' } }),
+]);
+
+export const RUN_SAVE_MILLISECONDS = 30_000;
+
+export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
+
+export const keptRun = {
+  guard: isRunGoing,
+  target: 'waiting',
+  reenter: true,
+  actions: 'saveRun',
+} as const;
+
+export const emptyRunContents = {
+  runId: '',
+  routineId: '',
+  routineName: '',
+  timeZone: '',
+  steps: [],
+  currentIndex: 0,
+  currentStartedAt: 0,
+  pausedAt: null,
+  pausedMilliseconds: 0,
+  runStartedAt: '',
+  stepRuns: [],
+  saves: [],
+  notes: [],
+  isRunRequested: false,
+  isRestored: false,
+};
+
+export function createRunGuards(clock: RoutineRunClock) {
+  return {
+    isRunRequested: ({ context }: RoutineRunPieceInput) => context.isRunRequested,
+    isRestored: ({ context }: RoutineRunPieceInput) => context.isRestored,
+    isPaused: ({ context }: RoutineRunPieceInput) => context.pausedAt !== null,
+    isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,
+    hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
+    isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
+      context.steps[context.currentIndex]?.waitForDone === true,
+    isTimeUp: ({ context }: RoutineRunPieceInput) =>
+      context.steps[context.currentIndex]?.waitForDone === false &&
+      toTimeLeft(context, clock) === 0,
+  };
+}
+
+export function createRunContents(clock: RoutineRunClock) {
+  return {
+    requested: ({ event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'runRequested');
+      return { routineId: event.routineId, runId: event.runId, isRunRequested: true };
+    },
+    restored: ({ event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'restored');
+      const now = readNow(clock);
+      return toRestoredContents(event.run, now);
+    },
+    started: (input: RoutineRunPieceInput) => {
+      const now = clock.now();
+      return toStartedContents(input, now);
+    },
+    endedAtTimeUp: ({ context }: RoutineRunPieceInput) => {
+      const endedAt = toCurrentEndsAt(context);
+      const realSeconds = toCurrentRealSeconds(context, endedAt);
+      return toEndedStepContents(context, realSeconds, endedAt);
+    },
+    endedByDone: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const realSeconds = toCurrentRealSeconds(context, now);
+      return toEndedStepContents(context, realSeconds, now);
+    },
+    paused: () => ({ pausedAt: readNow(clock) }),
+    resumed: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      return toResumedContents(context, now);
+    },
+    stopped: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      return toStoppedStepContents(context, now);
+    },
+    saveSent: ({ context }: RoutineRunPieceInput) => ({ saves: context.saves.slice(1) }),
+  };
+}
+
+export function createRunWrites({ runStore }: RoutineRunApis, clock: RoutineRunClock) {
+  return {
+    saveRun: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const run = toSavedRun(context, now);
+      writeRun(() => runStore.saveRun(run));
+    },
+    removeRun: ({ context }: RoutineRunPieceInput) => {
+      writeRun(() => runStore.removeRun(context.runId));
+    },
+  };
+}
+
+function toStartedContents({ context, event }: RoutineRunPieceInput, now: Date) {
+  assertEvent(event, 'loaded');
+  const moment = now.toISOString();
+  const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
+  return {
+    ...emptyRunContents,
+    runId: context.runId,
+    routineId: context.routineId,
+    routineName: event.routine.name,
+    timeZone: toTimeZoneAt(history, moment),
+    steps: toRunSteps(event.routine, history, moment),
+    saves: toLooplessStepSaves(event.routine, history, moment),
+    currentStartedAt: now.getTime(),
+    runStartedAt: moment,
+  };
+}

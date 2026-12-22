@@ -1,9 +1,12 @@
 export type {
+  RoutineRunActor,
   RoutineRunApis,
   RoutineRunEvent,
   RoutineRunState,
   RunStep,
+  RunStoreInterface,
   SaveNote,
+  SavedRun,
 } from './routine-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export { toLoopText, toRunOutline } from './run-outline.helpers';
@@ -15,6 +18,7 @@ export {
   toOvertimeText,
   toRunEndText,
   toStepTimeText,
+  toTimeLeftLabel,
 } from './run-time.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';
 export type {
