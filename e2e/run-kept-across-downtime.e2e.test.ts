@@ -101,7 +101,7 @@ test.describe('a run kept across downtime', () => {
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
   });
 
-  test('keeps Shower through a closed app, an edit from another device, and a new sign-in, then stops offline and shows the run once in History', async ({
+  test('keeps Shower through a closed app, an edit from another device, and a new sign-in, stops offline, shows the run once in History, and starts a new run at Get dressed', async ({
     page,
     context,
   }) => {

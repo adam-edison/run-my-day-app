@@ -7,7 +7,7 @@ const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
 const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
 
 describe('device run on SQLite', () => {
-  it('reads back the run it saved, with the steps from the run start', async () => {
+  it('reads back the run it saved', async () => {
     const { runs } = await openDeviceRun();
     const run = toSavedRun(morningRunId, 'Morning routine');
 
