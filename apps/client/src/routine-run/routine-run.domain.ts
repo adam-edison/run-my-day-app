@@ -27,7 +27,6 @@ export interface RunPillDockProps {
 export interface RunPillProps {
   state: RoutineRunState;
   now: number;
-  onOpen: () => void;
 }
 
 export interface RunStepPanelProps {

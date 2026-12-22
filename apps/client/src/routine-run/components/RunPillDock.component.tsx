@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
@@ -28,11 +27,7 @@ export function RunPillDock({ isShown, bottom, onHeightChange }: RunPillDockProp
       style={[styles.dock, { bottom }]}
       onLayout={event => onHeightChange(event.nativeEvent.layout.height)}
     >
-      <RunPill
-        state={state}
-        now={now}
-        onOpen={() => router.push(`/routines/${state.routineId}/run`)}
-      />
+      <RunPill state={state} now={now} />
     </View>
   );
 }

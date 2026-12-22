@@ -5,6 +5,7 @@ import {
   toOvertimeText,
   toTimeLeftLabel,
 } from '@run-my-day/core/routine-run';
+import { Link } from 'expo-router';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import { Pressable, Text, View } from 'react-native';
@@ -17,42 +18,42 @@ import type { RunPillProps } from '../routine-run.domain';
 const MILLISECONDS_PER_SECOND = 1000;
 const ICON_CIRCLE_SIZE = 44;
 
-export function RunPill({ state, now, onOpen }: RunPillProps) {
+export function RunPill({ state, now }: RunPillProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { routineName, steps, currentIndex } = state;
+  const { routineId, routineName, steps, currentIndex } = state;
   const stepTitle = steps[currentIndex]?.stepTitle ?? '';
   const time = toPillTime(state, now);
 
   return (
-    <Pressable
-      role="link"
-      aria-label={`Open the run of ${routineName}, ${stepTitle}, ${time.label}`}
-      style={styles.pill}
-      onPress={onOpen}
-    >
-      <View style={styles.iconCircle}>
-        <View style={[styles.fill, { height: `${time.fillPercent}%` }]} />
-        <View>
-          <RefreshCw
-            size={18}
-            color={colors.accentForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
+    <Link href={{ pathname: '/routines/[id]/run', params: { id: routineId } }} asChild>
+      <Pressable
+        aria-label={`Open the run of ${routineName}, ${stepTitle}, ${time.label}`}
+        style={styles.pill}
+      >
+        <View style={styles.iconCircle}>
+          <View style={[styles.fill, { height: `${time.fillPercent}%` }]} />
+          <View>
+            <RefreshCw
+              size={18}
+              color={colors.accentForeground}
+              strokeWidth={iconStrokeWidth}
+              aria-hidden
+            />
+          </View>
         </View>
-      </View>
-      <View style={styles.texts}>
-        <Text numberOfLines={1} style={styles.stepTitle}>
-          {stepTitle}
-        </Text>
-        <Text numberOfLines={1} style={styles.place}>
-          {`${routineName} · step ${currentIndex + 1} of ${steps.length}`}
-        </Text>
-      </View>
-      <Text style={styles.time}>{time.text}</Text>
-      <ChevronUp size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-    </Pressable>
+        <View style={styles.texts}>
+          <Text numberOfLines={1} style={styles.stepTitle}>
+            {stepTitle}
+          </Text>
+          <Text numberOfLines={1} style={styles.place}>
+            {`${routineName} · step ${currentIndex + 1} of ${steps.length}`}
+          </Text>
+        </View>
+        <Text style={styles.time}>{time.text}</Text>
+        <ChevronUp size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
+      </Pressable>
+    </Link>
   );
 }
 
