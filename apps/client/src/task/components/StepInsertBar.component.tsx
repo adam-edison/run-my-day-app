@@ -15,7 +15,7 @@ export function StepInsertBar({ onCancel }: StepInsertBarProps) {
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
         Tap where the new step goes.
       </ThemedText>
-      <View style={styles.row}>
+      <View style={styles.cancel}>
         <LabeledIconButton label="Cancel" shortLabel="Cancel" icon={X} onPress={onCancel} />
       </View>
     </View>
@@ -23,7 +23,7 @@ export function StepInsertBar({ onCancel }: StepInsertBarProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingTop: spacing.md, gap: spacing.xs },
-  status: { paddingHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  bar: { flexDirection: 'row', alignItems: 'center' },
+  status: { flex: 1, paddingHorizontal: spacing.md },
+  cancel: { flexDirection: 'row', width: spacing.xxxl * 2 },
 });

@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { InsertLineProps } from '../row-controls.domain';
+import { INSERT_LINE_HEIGHT, type InsertLineProps } from '../row-controls.domain';
 
 export function InsertLine({ label, onPress }: InsertLineProps) {
   const styles = useStyles();
@@ -35,7 +35,12 @@ export function InsertLine({ label, onPress }: InsertLineProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  target: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 44 },
+  target: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: INSERT_LINE_HEIGHT,
+  },
   line: { flex: 1, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary },
   activeLine: { borderTopWidth: 3, borderStyle: 'solid' },
   plus: {
