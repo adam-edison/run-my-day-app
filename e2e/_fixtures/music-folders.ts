@@ -83,10 +83,14 @@ export async function deleteMusicEntry(page: Page, path: string): Promise<void> 
 }
 
 export async function pickMusicFolder(page: Page, path: string | null): Promise<void> {
+  await chooseNextMusicFolder(page, path);
+  await page.getByRole('button', { name: 'Add folder' }).click();
+}
+
+export async function chooseNextMusicFolder(page: Page, path: string | null): Promise<void> {
   await page.evaluate(nextFolder => {
     (window as unknown as MusicFolderPage).nextMusicFolder = nextFolder;
   }, path);
-  await page.getByRole('button', { name: 'Add folder' }).click();
 }
 
 export async function refuseMusicFolder(page: Page, name: string): Promise<void> {

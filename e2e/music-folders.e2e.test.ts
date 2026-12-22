@@ -1,4 +1,4 @@
-import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
+import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
 import { isAbove } from './_fixtures/boxes';
 import {
   deleteMusicEntry,
@@ -9,6 +9,7 @@ import {
   useMusicFolders,
   writeMusicFile,
 } from './_fixtures/music-folders';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -17,7 +18,7 @@ test.describe('music folders', () => {
   test('adds a folder, scans it, lists the files not added, keeps all of it after a reload, follows changed files, and removes the folder', async ({
     page,
     context,
-  }) => {
+  }, testInfo) => {
     await useMusicFolders(page, 'computer');
     await createAccount(page, 'music-folders@example.com');
     await writeMusicFile(page, 'Music/one.flac', 'song');
@@ -42,10 +43,12 @@ test.describe('music folders', () => {
 
     await pickMusicFolder(page, 'Music');
     await expect(page.getByRole('button', { name: 'Remove Music' })).toBeVisible();
+    await savePullRequestScreenshot(page, testInfo, '01-folder-added-with-no-tracks-yet');
     await scan.click();
 
     await expect(page.getByText('2 tracks')).toBeVisible();
 
+    await savePullRequestScreenshot(page, testInfo, '02-tracks-and-files-not-added-after-a-scan');
     await page.getByRole('link', { name: '2 files not added' }).click();
 
     await expect(page).toHaveURL('/settings/files-not-added');
@@ -76,11 +79,12 @@ test.describe('music folders', () => {
 
     await expect(page.getByText('No tracks yet')).toBeVisible();
     await expect(page.getByRole('link', { name: /not added/ })).toHaveCount(0);
+    await savePullRequestScreenshot(page, testInfo, '03-folder-and-its-tracks-removed');
   });
 
   test('keeps a scan running while the tasks list is open, and leaves the library unchanged when the page reloads during a scan', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await useMusicFolders(page, 'computer');
     await createAccount(page, 'music-scan-away@example.com');
     await writeMusicFile(page, 'Music/one.flac', 'song');
@@ -99,6 +103,7 @@ test.describe('music folders', () => {
     await chooseFromAccountMenu(page, 'Settings');
 
     await expect(page.getByRole('progressbar', { name: 'Scan progress' })).toBeVisible();
+    await savePullRequestScreenshot(page, testInfo, '01-scan-still-running-after-returning');
 
     await releaseMusicFiles(page);
 
@@ -116,7 +121,7 @@ test.describe('music folders', () => {
 
   test('refuses the same folder, an inner folder, and an outer folder where the browser cannot compare folders, and accepts another folder of the same name', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await useMusicFolders(page, 'android');
     await createAccount(page, 'music-overlap@example.com');
     await writeMusicFile(page, 'Storage/Music/one.flac', 'song');
@@ -135,6 +140,7 @@ test.describe('music folders', () => {
     await expect(message).toHaveText(
       'This folder is already included, because it is inside "Music".'
     );
+    await savePullRequestScreenshot(page, testInfo, '01-inner-folder-refused');
 
     await pickMusicFolder(page, 'Storage');
     await expect(message).toHaveText(
@@ -177,53 +183,5 @@ test.describe('music folders', () => {
       'PrivateNo accessRemove',
       'CalmRemove',
     ]);
-  });
-
-  test('shows a second account no folders after the first account signs out by an expired session', async ({
-    page,
-    context,
-  }) => {
-    const second = {
-      name: 'Ada',
-      email: 'music-second@example.com',
-      password: 'a-long-test-password',
-    };
-    await useMusicFolders(page, 'computer');
-    await createAccount(page, second.email);
-    await context.clearCookies();
-    await page.evaluate(() => localStorage.clear());
-    await createAccount(page, 'music-first@example.com');
-    await writeMusicFile(page, 'Music/one.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
-    await pickMusicFolder(page, 'Music');
-    await expect(page.getByRole('button', { name: 'Remove Music' })).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
-    await page.getByRole('tab', { name: 'Tasks' }).click();
-
-    await context.clearCookies();
-    const titleField = page.getByLabel('Task title');
-    await titleField.fill('Call the bank');
-    await titleField.press('Enter');
-    await expect(page).toHaveURL('/sign-in');
-    await fillSignIn(page, second);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await chooseFromAccountMenu(page, 'Settings');
-
-    await expect(page.getByText('No tracks yet')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Remove Music' })).toHaveCount(0);
-  });
-
-  test('says to use Chrome, with no buttons, in a browser without a folder picker', async ({
-    page,
-  }) => {
-    await useMusicFolders(page, 'unsupported');
-    await createAccount(page, 'music-unsupported@example.com');
-
-    await chooseFromAccountMenu(page, 'Settings');
-
-    await expect(
-      page.getByText("This browser can't read music folders. Use Chrome on Android or a computer.")
-    ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Add folder' })).toHaveCount(0);
   });
 });

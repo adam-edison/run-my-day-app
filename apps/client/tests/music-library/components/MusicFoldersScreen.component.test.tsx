@@ -136,4 +136,10 @@ describe('music library in settings', () => {
     expect(screen.getByText('Workout mixes/broken-download.m4a')).toBeOnTheScreen();
     expect(screen.getByText('Its tags could not be read')).toBeOnTheScreen();
   });
+
+  it('says that no files were left out when "Files not added" opens before any scan', async () => {
+    await openSettings(createAppClientsFake(), '/settings/files-not-added');
+
+    expect(await screen.findByText('No files were left out.')).toBeOnTheScreen();
+  });
 });

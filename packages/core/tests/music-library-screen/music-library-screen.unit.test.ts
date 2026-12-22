@@ -198,6 +198,23 @@ describe('scan of music folders', () => {
     expect(summary.unaddedFiles).toEqual([]);
   });
 
+  it('keeps the tracks of the last scan and says the scan failed when the catalog cannot save', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.setFolder('Workout', {
+      'song.mp3': { type: 'read', tags: { lengthInSeconds: 200 } },
+    });
+    const actor = await startScreen(catalog, folderAccess);
+    await scan(actor);
+    vi.spyOn(catalog, 'saveScan').mockRejectedValue(new Error('The disk is full'));
+
+    const context = await scan(actor);
+
+    expect(context.notice).toEqual({ type: 'scanFailed' });
+    expect(context.progress).toBeNull();
+    expect(context.summary.trackCount).toBe(1);
+  });
+
   it('leaves the catalog unchanged when the app closes during a scan', async () => {
     const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();

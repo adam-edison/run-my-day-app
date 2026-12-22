@@ -19,7 +19,7 @@ export function UnaddedFilesScreen() {
   }
 
   if (unaddedFiles.length === 0) {
-    return <ThemedText variant="muted">Your last scan added every music file.</ThemedText>;
+    return <ThemedText variant="muted">No files were left out.</ThemedText>;
   }
 
   return (
