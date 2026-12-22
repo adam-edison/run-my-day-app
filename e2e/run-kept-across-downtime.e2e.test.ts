@@ -104,7 +104,7 @@ test.describe('a run kept across downtime', () => {
   test('keeps Shower through a closed app, an edit from another device, and a new sign-in, stops offline, shows the run once in History, and starts a new run at Get dressed', async ({
     page,
     context,
-  }) => {
+  }, testInfo) => {
     const account = {
       name: 'Ada',
       email: 'kept-run-sign-in@example.com',
@@ -151,6 +151,7 @@ test.describe('a run kept across downtime', () => {
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
     await expect(current.getByText('Step 2 of 3')).toBeVisible();
     expect(secondsBeforeSignIn - (await readTimerSeconds(timeLeft))).toBeLessThan(10);
+    await savePullRequestScreenshot(page, testInfo, '01-shower-resumed-after-signing-in-again');
 
     await context.setOffline(true);
     await done.click();
@@ -176,6 +177,8 @@ test.describe('a run kept across downtime', () => {
     await expect(
       entries.filter({ hasText: 'Get dressed' }).filter({ hasText: /real 30 s · Interrupted/ })
     ).toHaveCount(1);
+    await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
+    await savePullRequestScreenshot(page, testInfo, '02-history-shows-the-stopped-run-once');
 
     await startRoutine(page, 'Morning routine');
 
@@ -210,7 +213,7 @@ test.describe('a run kept across downtime', () => {
     await expect(current.getByRole('heading', { name: longTitle })).toBeVisible();
     await expect(overtime).toHaveText(/^\+1:0\d$/);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
-    await savePullRequestScreenshot(page, testInfo, '04-overtime-kept-with-the-longest-title');
+    await savePullRequestScreenshot(page, testInfo, '01-overtime-kept-with-the-longest-title');
 
     await minimize.click();
     await tasksTab.click();
@@ -219,7 +222,7 @@ test.describe('a run kept across downtime', () => {
     await expect
       .poll(() => readRunPillLayout(page, bottomBar))
       .toEqual({ ...pillLaidOut, isStepTitleCut: true });
-    await savePullRequestScreenshot(page, testInfo, '05-pill-in-overtime-with-the-longest-title');
+    await savePullRequestScreenshot(page, testInfo, '02-pill-in-overtime-with-the-longest-title');
 
     await pill.click();
     await done.click();
