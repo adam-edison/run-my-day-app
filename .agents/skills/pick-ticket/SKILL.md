@@ -6,20 +6,30 @@ description: Clean up finished branches, check the pull request queue, and choos
 # Pick a ticket
 
 1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
-2. Remove every finished branch. First run `git switch main` and `git pull --prune`.
+2. Remove every finished branch, and free every finished stream. First run `git switch main` and `git pull --prune`.
    - For each local branch other than `main`, skip it when `gh pr list --state open --head <branch>` lists a pull request. Also skip it when the ticket number at the start of its name belongs to an open ticket, because that work resumes later.
    - Otherwise, check that its worktree, if it has one, has no uncommitted changes with `git -C <worktree> status --porcelain`. Also check that `git branch -r --contains <branch>` lists at least one branch. When a check fails, tell the developer which branch holds work that is not on GitHub, and stop.
    - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
    - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
    - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
+   - List the ticket that each harness stream holds. For each held ticket, run `gh issue view <number> --json state`. When the ticket is closed, free its stream:
+
+     ```bash
+     node_modules/.bin/tsx tools/harness/run-harness-status.script.ts
+     ```
+
+     ```bash
+     node_modules/.bin/tsx tools/harness/run-harness-free.script.ts <stream>
+     ```
+
 3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
-4. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, finish started work first: take the first ticket in the "Run My Day build order" GitHub project whose status is In Progress. Take the first Todo ticket only when no ticket is In Progress. The project's order is the build order:
+4. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, finish started work first: when step 2 shows that a stream still holds a ticket, take that ticket. When no stream holds one, let the harness pick:
 
    ```bash
-   gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '([.items[] | select(.status == "In Progress")] + [.items[] | select(.status == "Todo")])[0] | {number: .content.number, title: .content.title, status: .status}'
+   node_modules/.bin/tsx tools/harness/run-harness-pick.script.ts
    ```
 
-   An In Progress ticket whose issue is closed is set to Done, and the next one is taken.
+   The harness finishes one milestone before it starts the next. Within a milestone, it takes In Progress tickets first, and then Todo tickets in the order of the "Run My Day build order" GitHub project. It saves the ticket it picks as held by a stream. When it prints "Nothing picked", tell the developer the reason it gives, and stop. Never choose a ticket in another way.
 
 5. Set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
 
