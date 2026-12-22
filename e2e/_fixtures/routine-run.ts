@@ -11,6 +11,7 @@ import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
+  RoutineSetup,
   RunScreenLayout,
   RunStepSheetLayout,
   SavedTask,
@@ -26,6 +27,14 @@ export async function addTask(page: Page, setup: TaskSetup): Promise<CreatedTask
     failOnStatusCode: true,
   });
   const task: CreatedTask = await created.json();
+  return saveTask(page, task, setup);
+}
+
+export async function saveTask(
+  page: Page,
+  task: CreatedTask,
+  setup: TaskSetup
+): Promise<CreatedTask> {
   const [firstStep] = task.steps;
   const steps = setup.steps?.map((step, index) => ({
     ...(index === 0 ? { id: firstStep?.id } : {}),
@@ -58,12 +67,16 @@ export async function addRoutine(
     failOnStatusCode: true,
   });
   const routine: { id: string } = await created.json();
-  await page.request.patch(`/api/routines/${routine.id}`, {
+  await saveRoutine(page, { id: routine.id, name, contents });
+  return routine.id;
+}
+
+export async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Promise<void> {
+  await page.request.patch(`/api/routines/${id}`, {
     data: { name, entries: contents.map(toEntryRequest) },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });
-  return routine.id;
 }
 
 export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<void> {
