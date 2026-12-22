@@ -44,6 +44,7 @@ import { RunLogApiFake } from '../_fakes/routine-run/run-log-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
+import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
 import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
@@ -100,7 +101,6 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const appUpdateClients = createAppUpdateClientsFake(fakes);
   const runLogApi = fakes.runLogApi ?? new RunLogApiFake();
   const calendarClients = createCalendarClientsFake(fakes);
-  const connectionEvents = fakes.connectionEvents ?? new ConnectionEventsFake();
   return {
     ...dataClients,
     ...deviceClients,
@@ -108,7 +108,7 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
     ...authenticationClients,
     ...appUpdateClients,
     ...calendarClients,
-    connectionEvents,
+    connectionEvents: fakes.connectionEvents ?? new ConnectionEventsFake(),
     ...createMusicClientsFake(fakes),
   };
 }
@@ -124,7 +124,7 @@ function createMusicClientsFake({
   musicCatalog = new MusicCatalogFake(),
   musicFolderAccess = new MusicFolderAccessFake(),
 }: AppClientFakes) {
-  return { musicCatalog, musicFolderAccess };
+  return { musicCatalog, musicFolderAccess, tracksPerPage: new TracksPerPageFake() };
 }
 
 function createAppUpdateClientsFake({

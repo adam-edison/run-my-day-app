@@ -1,4 +1,6 @@
+import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import {
+  type CatalogTrack,
   type MusicLibrarySummary,
   type PickedMusicFolder,
   toCatalogTracks,
@@ -15,7 +17,7 @@ import { catalogTracks, musicFolders, unaddedFiles } from '../music-library.sche
 
 const ROWS_PER_INSERT = 50;
 
-export class MusicCatalogClient implements MusicCatalogInterface {
+export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogInterface {
   private readonly deviceData: DeviceDataInterface;
 
   constructor({ deviceData }: MusicCatalogClientInput) {
@@ -45,6 +47,11 @@ export class MusicCatalogClient implements MusicCatalogInterface {
     const trackCount = count();
     const trackTotal = database.select({ trackCount }).from(catalogTracks).get();
     return { folders, trackCount: trackTotal?.trackCount ?? 0, unaddedFiles: files };
+  }
+
+  async listTracks(): Promise<CatalogTrack[]> {
+    const { database } = await this.deviceData.whenOpen();
+    return database.select().from(catalogTracks).all();
   }
 
   async addFolder(folder: PickedMusicFolder): Promise<void> {

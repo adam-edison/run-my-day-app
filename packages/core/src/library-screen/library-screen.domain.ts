@@ -1,0 +1,104 @@
+import { z } from 'zod';
+
+import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type {
+  ListFilterEdit,
+  ListGroup,
+  ListSort,
+  ListSortEdit,
+} from '../list-query/list-query.domain';
+import type { CatalogTrack } from '../music-library/music-library.domain';
+
+export const missingTagSchema = z.enum([
+  'title',
+  'artist',
+  'album',
+  'genre',
+  'mood',
+  'year',
+  'bpm',
+  'key',
+  'language',
+]);
+
+export type MissingTag = z.infer<typeof missingTagSchema>;
+
+export type TrackSortProperty = MissingTag | 'length' | 'addedAt';
+
+export type TrackProperty = TrackSortProperty | 'missingMetadata';
+
+export type TrackFilter = ListGroup<TrackProperty>;
+
+export type TrackSort = ListSort<TrackSortProperty>;
+
+export type TrackFilterEdit = ListFilterEdit<TrackProperty>;
+
+export type TrackSortEdit = ListSortEdit<TrackSortProperty>;
+
+export interface LibraryTrack extends CatalogTrack {
+  shownTitle: string;
+}
+
+export interface TrackMoment {
+  history: DayAndTimeHistory;
+  today: string;
+}
+
+export const tracksPerPageChoices = [50, 100, 200, 500] as const;
+
+export type TracksPerPage = (typeof tracksPerPageChoices)[number];
+
+export const defaultTracksPerPage: TracksPerPage = 100;
+
+export interface TrackCatalogInterface {
+  listTracks(): Promise<CatalogTrack[]>;
+}
+
+export interface TrackDayAndTimeInterface {
+  listDayAndTimeHistory(signal: AbortSignal): Promise<DayAndTimeVersion[]>;
+}
+
+export interface LibraryScreenPorts {
+  catalog: TrackCatalogInterface;
+  dayAndTimeApi: TrackDayAndTimeInterface;
+}
+
+export interface LibraryScreenContext {
+  tracks: LibraryTrack[];
+  dayAndTimeHistory: DayAndTimeVersion[];
+  search: string;
+  filter: TrackFilter;
+  sorts: TrackSort[];
+  pageNumber: number;
+}
+
+export type LibraryScreenEvent =
+  | { type: 'loaded'; tracks: CatalogTrack[]; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'loadFailed' }
+  | { type: 'refreshed' }
+  | { type: 'searched'; search: string }
+  | { type: 'filterEdited'; edit: TrackFilterEdit }
+  | { type: 'sortsEdited'; edit: TrackSortEdit }
+  | { type: 'pageChosen'; pageNumber: number }
+  | { type: 'tracksPerPageChanged' };
+
+export interface LibraryScreenMachineTypes {
+  context: LibraryScreenContext;
+  events: LibraryScreenEvent;
+}
+
+export interface FoundTracksInput extends Pick<
+  LibraryScreenContext,
+  'tracks' | 'dayAndTimeHistory' | 'search' | 'filter' | 'sorts'
+> {
+  deviceTimeZone: string;
+  now: string;
+}
+
+export interface TrackPage {
+  tracks: LibraryTrack[];
+  firstPosition: number;
+  lastPosition: number;
+  pageNumber: number;
+  pageCount: number;
+}

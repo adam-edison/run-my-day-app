@@ -33,6 +33,7 @@ import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
+import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
 import { RunLogApiClient } from './routine-run/api/run-log-api.client';
 import { ClipboardClient } from './clipboard/api/clipboard.client';
@@ -116,5 +117,6 @@ export function createAppClients(): AppClients {
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
+    tracksPerPage: new TracksPerPageClient(),
   };
 }
