@@ -84,7 +84,7 @@ test.describe('task details in fixed places in the row and in rows of the editor
     expect(await isPageInsideScreenWidth(page)).toBe(true);
   });
 
-  test('opens the due date dialog at the due date, the repeat, or the end from its row, returns the focus to that row, and brings back a cleared due date with Undo', async ({
+  test('opens the due date dialog at the due date, the repeat, or the end from its row, returns the focus to that row or to the row that is left, and brings back a cleared due date with Undo', async ({
     page,
   }) => {
     const today = dayFromToday(0);
@@ -120,6 +120,7 @@ test.describe('task details in fixed places in the row and in rows of the editor
     await page.getByRole('button', { name: 'Clear the due date' }).click();
     await expect(dialog).toBeHidden();
     await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
+    await expect(dueRow(page)).toBeFocused();
     await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");
     await expect(endsRow(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -131,6 +132,12 @@ test.describe('task details in fixed places in the row and in rows of the editor
     await expect(page.getByRole('group', { name: /^Last done, / })).toHaveAccessibleName(
       `Last done, ${toFullDayText(today)}`
     );
+
+    await endsRow(page).click();
+    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await expect(endsRow(page)).toHaveCount(0);
+    await expect(repeatRow(page)).toBeFocused();
   });
 
   test('marks a past due date overdue in the row and the editor while the task is Ready, and not while it is Canceled, Done, Archived, or optional', async ({

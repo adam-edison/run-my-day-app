@@ -77,9 +77,9 @@ test.describe('repeat in the task list', () => {
 
     await pressCalendarDay(dialog, tomorrow);
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(tomorrow));
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
 
@@ -148,7 +148,7 @@ test.describe('repeat in the task list', () => {
     await plants.click();
     await openDialog.click();
     await pressCalendarDay(dialog, tomorrow);
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await setDate.click();
     await expect(saved).toBeVisible();

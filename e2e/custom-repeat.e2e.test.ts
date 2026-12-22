@@ -25,7 +25,7 @@ test.describe('custom repeat page', () => {
     const skipWeekends = dialog.getByRole('checkbox', { name: 'Skip weekends' });
 
     await openDateDialogOnNewTask(page, 'custom-repeat@example.com', '2027-01-14');
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await expect(page.getByRole('radio')).toHaveText([
       'Daily',
       'Weekly on Thursday',
@@ -137,7 +137,7 @@ test.describe('custom repeat page', () => {
     const dialog = dueDateDialog(page);
 
     await openDateDialogOnNewTask(page, 'custom-repeat-types@example.com', '2027-01-14');
-    await chooseCustom(page, 'Does not repeat');
+    await chooseCustom(page, "Doesn't repeat");
     await everyField(page).fill('2');
     await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Days' }), 'Years');
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');

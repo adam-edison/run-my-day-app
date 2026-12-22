@@ -8,7 +8,14 @@ const largePillLineHeight = 22;
 
 export function OverduePill({ text, isLarge = false }: OverduePillProps) {
   const styles = useStyles();
-  return <ThemedText style={[styles.pill, isLarge && styles.largePill]}>{text}</ThemedText>;
+  return (
+    <ThemedText
+      numberOfLines={isLarge ? undefined : 1}
+      style={[styles.pill, isLarge && styles.largePill]}
+    >
+      {text}
+    </ThemedText>
+  );
 }
 
 const useStyles = themedStyles(colors => ({

@@ -62,7 +62,7 @@ export type DueFieldRef = RefObject<ComponentRef<typeof View> | null>;
 export type DueDialogPart = 'date' | 'repeat' | 'ends';
 
 export interface DueDialogOpener {
-  openedPart: DueDialogPart;
+  focusedPart: DueDialogPart;
   setOpenedPart: (part: DueDialogPart) => void;
   dialog: { fieldRef: DueFieldRef; open: () => void };
   canEdit: boolean;

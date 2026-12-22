@@ -160,6 +160,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     fieldRef,
     isOpen: snapshot.matches('open'),
     dialogProps,
+    returnFocus: () => setFocusRequests(count => count + 1),
     open: () => send({ type: 'opened', due, repeat, today }),
   };
 }

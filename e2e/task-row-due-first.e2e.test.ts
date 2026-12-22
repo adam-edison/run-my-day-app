@@ -67,7 +67,7 @@ test.describe('the due date and the repeat in the task list row', () => {
     await addAndOpenTask(page, 'Call the bank');
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(tomorrow));
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '13:55');
@@ -92,7 +92,7 @@ test.describe('the due date and the repeat in the task list row', () => {
     await addAndOpenTask(page, longTitle);
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');

@@ -29,7 +29,7 @@ test.describe('repeat end count by touch', () => {
 
     await openDueDialog.tap();
     await dialog.getByRole('button', { name: toDayLabel(dayFromToday(0)) }).tap();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).tap();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).tap();
     await page.getByRole('radio', { name: 'Daily' }).tap();
     await dialog.getByRole('button', { name: 'Repeat ends, Never' }).tap();
     await page.getByRole('radio', { name: 'End by a repeat count' }).tap();

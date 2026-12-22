@@ -20,7 +20,9 @@ export function DueFields({
   const dialog = useDueDialog({ due, repeat, calendarSettings, onChangeDue });
   const [openedPart, setOpenedPart] = useState<DueDialogPart>('date');
 
-  const opener = { openedPart, setOpenedPart, dialog, canEdit };
+  const isEndsGone = openedPart === 'ends' && details.repeatEndText === '';
+  const focusedPart = isEndsGone ? 'repeat' : openedPart;
+  const opener = { focusedPart, setOpenedPart, dialog, canEdit };
 
   return (
     <>
@@ -31,7 +33,11 @@ export function DueFields({
         isCompleted={isCompleted}
         isSlidingIn={isSlidingIn}
         errorMessage={dueError}
-        onClear={() => onChangeDue({ date: '', time: '', isOptional: false }, 'tapped')}
+        onClear={() => {
+          onChangeDue({ date: '', time: '', isOptional: false }, 'tapped');
+          setOpenedPart('date');
+          dialog.returnFocus();
+        }}
       />
       <RepeatRows
         repeatProps={toOpenProps('repeat', opener)}
@@ -49,10 +55,10 @@ export function DueFields({
 
 function toOpenProps(
   part: DueDialogPart,
-  { openedPart, setOpenedPart, dialog, canEdit }: DueDialogOpener
+  { focusedPart, setOpenedPart, dialog, canEdit }: DueDialogOpener
 ) {
   return {
-    ref: openedPart === part ? dialog.fieldRef : undefined,
+    ref: focusedPart === part ? dialog.fieldRef : undefined,
     arrow: 'dialog' as const,
     canPress: canEdit,
     onPress: () => {

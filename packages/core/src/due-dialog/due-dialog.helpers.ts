@@ -5,15 +5,13 @@ import {
   toDayAndTimeHistory,
   toFirstDayOfWeekAt,
 } from '../day-and-time/user-date.helpers';
-import { toDueStatus } from '../task/due-status.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { IfMissed, Repeat, RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
 import { toRepeatLabel } from '../task/repeat-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
-import { dueDateSchema, type DueDraft, dueDraftSchema, type TaskStatus } from '../task/task.domain';
-import { isLockedStatus } from '../task/task-lock.helpers';
+import { type DueDraft, dueDateSchema, dueDraftSchema } from '../task/task.domain';
 import type {
   DialogDueInput,
   DueCalendarSettings,
@@ -43,20 +41,6 @@ export function toDueCalendarSettings({
   const today = toCalendarDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
   return { today, firstDayOfWeek };
-}
-
-export function isDraftOverdue(
-  { due, status }: { due: DueDraft; status: TaskStatus },
-  moment: DueCalendarSettingsInput
-): boolean {
-  const parsed = dueDraftSchema.safeParse(due);
-
-  if (!parsed.success || parsed.data === null || isLockedStatus(status)) {
-    return false;
-  }
-
-  const history = toDayAndTimeHistory(moment.dayAndTimeHistory, moment.deviceTimeZone);
-  return toDueStatus({ due: parsed.data, history, now: moment.now }) === 'overdue';
 }
 
 export function toDraftMonth(draft: string, shownMonth: string): string {

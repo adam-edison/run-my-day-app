@@ -20,7 +20,6 @@ export {
   formatGroupEstimate,
   isTaskTooLong,
   toGroupEstimateSeconds,
-  toStepCountText,
   toTaskEstimateSeconds,
   toTaskEstimateText,
   toTaskSummaryText,

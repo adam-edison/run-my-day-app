@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDraftOverdue } from '../../src/due-dialog/due-dialog.helpers';
+import { isDraftOverdue } from '../../src/task-editor/task-editor-details.helpers';
 
 describe('overdue due draft in the task editor', () => {
   it('makes a draft due Thu 08:00 overdue at 09:00 on Thursday, but not due Thu without a time, no date, or a broken time', () => {

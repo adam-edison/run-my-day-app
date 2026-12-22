@@ -21,7 +21,7 @@ test.describe('due date dialog fit on phones', () => {
     await openDueDialogOnDate(page, 'due-dialog-fit@example.com', '2027-05-10');
 
     await expect(dialog.getByRole('switch', { name: 'Optional' })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
     expect(await readDueDialogScroll(page)).toEqual(noScroll);
     expect(await isInsideScreen(page, dialog.getByRole('button', { name: /^May 31, 2027/ }))).toBe(
       true

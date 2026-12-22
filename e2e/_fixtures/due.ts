@@ -48,7 +48,7 @@ export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void
   const dialog = dueDateDialog(page);
   await dueRow(page).click();
   await dialog.getByRole('button', { name: toDayLabel(today) }).click();
-  await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+  await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
   await page.getByRole('radio', { name: 'Daily' }).click();
 }
 
@@ -106,7 +106,7 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
   const endCalendar = endDateDialog(page);
 
   await openDueDialogOnDate(page, email, '2027-05-10');
-  await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+  await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
   await page.getByRole('radio', { name: /^Every weekday/ }).click();
   await chooseRepeatEnds(page, 'Never', 'End by a date');
   await expect(endCalendar.getByText('Choose a date on or after May 10 2027')).toBeVisible();
@@ -128,7 +128,7 @@ export async function chooseDueDateWithRepeat(
   await dueRow(page).click();
   await dialog.getByLabel('Date', { exact: true }).fill(date);
   await dialog.getByLabel('Date', { exact: true }).blur();
-  await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+  await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
   await page.getByRole('radio', { name: repeat }).click();
 }
 

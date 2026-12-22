@@ -81,14 +81,14 @@ test.describe('repeat in the task editor', () => {
 
     await dueRow(page).click();
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
 
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await expect(
       dialog.getByRole('button', { name: toDayLabel(threeDaysAgo), exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await expect(page.getByRole('radio', { name: `Weekly on ${weekday}` })).toBeVisible();
 
     await page.getByRole('radio', { name: `Weekly on ${weekday}` }).click();

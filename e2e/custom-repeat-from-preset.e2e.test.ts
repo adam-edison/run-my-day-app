@@ -21,7 +21,7 @@ test.describe('Custom chosen after a repeat preset', () => {
     const checkedDays = dialog.getByRole('checkbox', { checked: true });
 
     await openDateDialogOnNewTask(page, 'custom-from-preset@example.com', '2027-01-14');
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Weekly on Thursday' }).click();
     await chooseCustom(page, 'Weekly on Thursday');
     await expect(dialog.getByRole('button', { name: 'Repeat by, By due dates' })).toBeVisible();
@@ -93,7 +93,7 @@ test.describe('Custom chosen after a repeat preset', () => {
     page,
   }) => {
     const dialog = dueDateDialog(page);
-    const repeatBox = dialog.getByRole('button', { name: 'Repeat, Does not repeat' });
+    const repeatBox = dialog.getByRole('button', { name: "Repeat, Doesn't repeat" });
 
     await openDateDialogOnNewTask(page, 'custom-from-preset-keys@example.com', '2027-01-14');
     await repeatBox.focus();

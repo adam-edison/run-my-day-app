@@ -39,7 +39,7 @@ test.describe('choosing a repeat before a date', () => {
     await expect(repeatChip).toBeEnabled();
     await repeatChip.click();
     await expect(dateField).toHaveValue('');
-    const repeatField = dialog.getByRole('button', { name: 'Repeat, Does not repeat' });
+    const repeatField = dialog.getByRole('button', { name: "Repeat, Doesn't repeat" });
     await expect(repeatField).toBeFocused();
     expect(await readDueDialogFrame(page)).toEqual(frame);
 
@@ -76,7 +76,7 @@ test.describe('choosing a repeat before a date', () => {
     await expect(repeatChip).toBeEnabled();
 
     await repeatChip.click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Add task' }).click();
@@ -103,7 +103,7 @@ test.describe('choosing a repeat before a date', () => {
     await form.getByLabel('Task title').fill('Water the plants');
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Custom' }).click();
     await dialog.getByRole('button', { name: 'Back' }).click();
 
@@ -129,7 +129,7 @@ test.describe('choosing a repeat before a date', () => {
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeFocused();
     await page.keyboard.press('Enter');
     await page.getByRole('radio', { name: 'Daily' }).focus();
     await page.keyboard.press('Enter');
@@ -157,7 +157,7 @@ test.describe('choosing a repeat before a date', () => {
     await addAndOpenTask(page, 'Pay rent');
 
     await dueRow(page).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Monthly' }).click();
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
     await dialog.getByRole('button', { name: 'Set date' }).click();

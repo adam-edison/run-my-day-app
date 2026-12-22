@@ -49,7 +49,7 @@ test.describe('task details from the editor to the task list', () => {
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(past));
     await dialog.getByLabel('Time', { exact: true }).fill('08:00');
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();

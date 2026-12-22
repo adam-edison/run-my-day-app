@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 
+import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { TaskTitleFieldProps } from '../task.domain';
@@ -8,6 +9,7 @@ import type { TaskTitleFieldProps } from '../task.domain';
 export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskTitleFieldProps) {
   const styles = useStyles();
   const inputRef = useRef<TextInputInstance>(null);
+  const enterProps = useEnterKey(() => inputRef.current?.blur());
   const errorProps = errorId === null ? {} : { 'aria-invalid': true, 'aria-describedby': errorId };
 
   return (
@@ -18,20 +20,14 @@ export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskT
       <TextInput
         ref={inputRef}
         {...errorProps}
+        {...enterProps}
         aria-label="Title"
         aria-required
         multiline
-        submitBehavior="blurAndSubmit"
         value={title}
         editable={canEdit}
         focusable={canEdit}
         style={[styles.title, StyleSheet.absoluteFill]}
-        onKeyPress={event => {
-          if (event.nativeEvent.key === 'Enter') {
-            event.preventDefault();
-            inputRef.current?.blur();
-          }
-        }}
         onChangeText={text => {
           const oneLine = text.replace(/\s*\n\s*/g, ' ');
           onChangeTitle(oneLine);

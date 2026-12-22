@@ -10,6 +10,7 @@ const trailingWidth = 32;
 export function DetailRow({
   ref,
   spokenValue,
+  errorId,
   trailing,
   isFirst = false,
   isMenuOpen,
@@ -19,6 +20,7 @@ export function DetailRow({
   const styles = useStyles();
   const { label, value, arrow, canPress = false } = contents;
   const name = `${label}, ${spokenValue ?? value}`;
+  const errorProps = errorId === undefined ? {} : { 'aria-describedby': errorId };
   const trailingSpace = trailing === undefined ? 0 : trailingWidth;
   const row = <DetailRowContents {...contents} trailingSpace={trailingSpace} />;
 
@@ -33,6 +35,7 @@ export function DetailRow({
           ref={ref}
           role="button"
           aria-label={name}
+          {...errorProps}
           aria-haspopup={arrow}
           aria-expanded={isMenuOpen}
           disabled={!canPress}

@@ -29,7 +29,7 @@ test.describe('the if-missed setting and the optional due date', () => {
     await dialog.getByRole('button', { name: toDayLabel(dayFromToday(0)) }).click();
     await expect(ifMissed).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(ifMissed).toHaveText(/Owe all/);
 

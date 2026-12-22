@@ -42,7 +42,7 @@ test.describe('custom repeat page fit', () => {
 
       await page.setViewportSize(size);
       await openDateDialogOnNewTask(page, `custom-fit-${size.width}@example.com`, '2027-01-14');
-      await chooseCustom(page, 'Does not repeat');
+      await chooseCustom(page, "Doesn't repeat");
 
       expect(await readDueDialogScroll(page, repeatBy)).toEqual(noScroll);
       expect(await isPageInsideScreenWidth(page)).toBe(true);
@@ -68,7 +68,7 @@ test.describe('custom repeat page fit', () => {
 
       await page.setViewportSize(size);
       await openDateDialogOnNewTask(page, `custom-fit-${size.width}@example.com`, '2027-05-10');
-      await chooseCustom(page, 'Does not repeat');
+      await chooseCustom(page, "Doesn't repeat");
       await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Day' }), 'Month');
       await everyField(page).fill('0');
       await backToDateDialog(page).click();
@@ -104,7 +104,7 @@ test.describe('custom repeat page fit', () => {
 
       await page.setViewportSize(size);
       await openDateDialogOnNewTask(page, `custom-skip-${size.width}@example.com`, '2027-05-10');
-      await chooseCustom(page, 'Does not repeat');
+      await chooseCustom(page, "Doesn't repeat");
       await everyField(page).fill('7');
       await skipWeekends.click();
       await backToDateDialog(page).click();
@@ -134,7 +134,7 @@ test.describe('custom repeat page fit', () => {
 
       await page.setViewportSize(size);
       await openDateDialogOnNewTask(page, `custom-gap-${size.width}@example.com`, '2027-05-10');
-      await chooseCustom(page, 'Does not repeat');
+      await chooseCustom(page, "Doesn't repeat");
       await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');
       await everyField(page).fill('12');
       await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Days' }), 'Months');
@@ -158,7 +158,7 @@ test.describe('custom repeat page fit', () => {
 
       await page.setViewportSize(size);
       await openDateDialogOnNewTask(page, `custom-days-${size.width}@example.com`, '2027-05-10');
-      await chooseCustom(page, 'Does not repeat');
+      await chooseCustom(page, "Doesn't repeat");
       await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Day' }), 'Week');
       await dialog.getByRole('checkbox', { name: 'Monday' }).click();
       await backToDateDialog(page).click();

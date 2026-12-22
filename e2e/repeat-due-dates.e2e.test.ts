@@ -110,7 +110,7 @@ test.describe('due dates of a repeating task', () => {
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromUserToday(-1)));
     await dialog.getByLabel('Date', { exact: true }).blur();
-    await chooseCustom(page, 'Does not repeat');
+    await chooseCustom(page, "Doesn't repeat");
     await everyField(page).fill('7');
     await chooseInField(page, unitBox(page, 'Days'), 'Days');
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');

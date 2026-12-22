@@ -97,7 +97,7 @@ test.describe('the same task details in the task list and the task editor', () =
 
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();

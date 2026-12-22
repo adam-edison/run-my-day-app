@@ -1,5 +1,6 @@
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import X from 'lucide-react-native/icons/x';
+import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -19,6 +20,7 @@ export function DueRow({
   errorMessage,
   onClear,
 }: DueRowProps) {
+  const errorId = useId();
   const isEmpty = dueText === '';
   const pill = (
     <View style={styles.pill}>
@@ -39,6 +41,7 @@ export function DueRow({
       <DetailRow
         {...openProps}
         label="Due"
+        errorId={errorMessage === null ? undefined : errorId}
         value={isEmpty ? 'No due date' : dueText}
         spokenValue={isOverdue ? `${dueText}, overdue` : undefined}
         icon={<DetailIcon icon={CalendarDays} />}
@@ -50,7 +53,7 @@ export function DueRow({
       />
       {errorMessage !== null && (
         <View style={styles.error}>
-          <FormErrorMessage message={errorMessage} />
+          <FormErrorMessage message={errorMessage} nativeID={errorId} />
         </View>
       )}
     </>

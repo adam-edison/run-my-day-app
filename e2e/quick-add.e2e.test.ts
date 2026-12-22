@@ -59,7 +59,7 @@ test.describe('Quick add', () => {
     await expect(form.getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
     const repeatField = dueDateDialog(page).getByRole('button', {
-      name: 'Repeat, Does not repeat',
+      name: "Repeat, Doesn't repeat",
     });
     await expect(repeatField).toBeFocused();
     await repeatField.click();
@@ -150,7 +150,7 @@ test.describe('Quick add', () => {
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Started' }).click();
     await chooseQuickAddDate(form, page, toIsoDate(dayFromToday(10)));
-    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dueDateDialog(page).getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Priority', exact: true }).click();
@@ -175,7 +175,7 @@ test.describe('Quick add', () => {
     await captureForm.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Started' }).click();
     await chooseQuickAddDate(captureForm, page, `${new Date().getFullYear() + 1}-12-18`);
-    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dueDateDialog(page).getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await captureForm.getByRole('button', { name: 'More properties' }).click();

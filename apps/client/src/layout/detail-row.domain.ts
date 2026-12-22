@@ -27,6 +27,7 @@ export type DetailRowValueProps = Omit<
 export interface DetailRowProps extends DetailRowContent {
   ref?: Ref<ViewElement>;
   spokenValue?: string;
+  errorId?: string;
   trailing?: ReactNode;
   isFirst?: boolean;
   isMenuOpen?: boolean;

@@ -47,10 +47,10 @@ test.describe('repeat ends', () => {
 
     await dueRow(page).click();
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(repeatEndsBox(page, 'Never')).toBeVisible();
 

@@ -49,7 +49,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     expect(within(dialog).queryByRole('button', { name: /^Repeat ends, / })).toBeNull();
-    await user.press(within(dialog).getByRole('button', { name: 'Repeat, Does not repeat' }));
+    await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
     expect(screen.getByRole('radio', { name: 'Endless' })).toBeOnTheScreen();

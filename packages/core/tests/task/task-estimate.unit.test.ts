@@ -5,7 +5,6 @@ import {
   formatGroupEstimate,
   toTaskEstimateSeconds,
   toTaskEstimateText,
-  toStepCountText,
   toTaskSummaryText,
 } from '../../src/task/task-estimate.helpers';
 
@@ -79,11 +78,5 @@ describe('task summary text', () => {
     ];
 
     expect(toTaskSummaryText(steps)).toBe('1 step · 5 min');
-  });
-
-  it('counts the steps of Clean kitchen for the task list row', () => {
-    const steps = [{ title: 'Dishes' }, { title: 'Counters' }, { title: 'Floor' }];
-
-    expect(toStepCountText(steps)).toBe('3 steps');
   });
 });

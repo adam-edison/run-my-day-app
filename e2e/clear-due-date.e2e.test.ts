@@ -56,7 +56,7 @@ test.describe('clear button of the date field in the date dialog', () => {
     await expect(clearDate).toHaveCount(0);
 
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await chooseRepeatEnds(page, 'Never', 'End by a date');
     await pressCalendarDay(endDateDialog(page), dayFromToday(10));
@@ -102,10 +102,10 @@ test.describe('clear button of the date field in the date dialog', () => {
 
     await clearDate.click();
     await expect(dateField).toHaveValue('');
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(repeatEndsBox(page, 'Never')).toBeVisible();
     await expect(dateField).toHaveValue(toIsoDate(today));

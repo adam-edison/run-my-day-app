@@ -160,7 +160,7 @@ test.describe('task priority', () => {
     await addAndOpenTask(page, longTitle);
     await dueRow(page).click();
     await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
-    await dueDateDialog(page).getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dueDateDialog(page).getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');

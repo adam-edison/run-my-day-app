@@ -37,13 +37,9 @@ export function toTaskSummaryText(
   steps: EstimatedStep[],
   groups: EstimatedStepGroup[] = []
 ): string {
-  const stepCount = toStepCountText(steps);
+  const stepCount = toCountText(steps.length, 'step');
   const estimate = toTaskEstimateText(steps, groups);
   return `${stepCount} · ${estimate}`;
-}
-
-export function toStepCountText(steps: unknown[]): string {
-  return toCountText(steps.length, 'step');
 }
 
 export function formatGroupEstimate(seconds: number): string {

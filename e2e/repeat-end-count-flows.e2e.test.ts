@@ -51,7 +51,7 @@ test.describe('repeat end count flows', () => {
     await expect(saved).toBeVisible();
     await expect(endsRow(page)).toHaveCount(0);
     await dueRow(page).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await setRepeatCount(page, 'Never', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
