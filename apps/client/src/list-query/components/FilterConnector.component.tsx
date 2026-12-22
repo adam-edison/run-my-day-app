@@ -2,11 +2,16 @@ import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import type { FilterConnectorProps } from '../task-view.domain';
-import { FILTER_MATCH_CHOICES } from '../task-view.messages';
+import type { FilterConnectorProps } from '../list-query.domain';
+import { FILTER_MATCH_CHOICES } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 
-export function FilterConnector({ index, group, groupPath, onEdit }: FilterConnectorProps) {
+export function FilterConnector<Property extends string>({
+  index,
+  group,
+  groupPath,
+  onEdit,
+}: FilterConnectorProps<Property>) {
   const styles = useStyles();
   const match = FILTER_MATCH_CHOICES.find(choice => choice.value === group.match);
 

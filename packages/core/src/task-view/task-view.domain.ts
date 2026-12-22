@@ -11,7 +11,15 @@ import {
   optionListOperators,
   relativeDateSchema,
   textOperators,
-} from './task-view-property-types.helpers';
+} from '../list-query/list-field-types.helpers';
+import type {
+  ListCondition,
+  ListFieldDefinition,
+  ListGroup,
+  ListOperator,
+  ListOperand,
+  ListSingleValue,
+} from '../list-query/list-query.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -109,9 +117,9 @@ export const taskViewListSchema = z.array(taskViewSchema);
 
 export type TaskViewProperty = z.infer<typeof taskViewPropertySchema>;
 
-export type TaskViewOperator = z.infer<typeof taskViewOperatorSchema>;
+export type TaskViewOperator = ListOperator;
 
-export type TaskViewOperand = z.infer<typeof operandSchema>;
+export type TaskViewOperand = ListOperand;
 
 export interface TaskViewOperationInput {
   property: TaskViewProperty;
@@ -119,15 +127,9 @@ export interface TaskViewOperationInput {
   value?: TaskViewOperand;
 }
 
-export type TaskViewCondition = z.infer<typeof taskViewConditionSchema>;
+export type TaskViewCondition = ListCondition<TaskViewProperty>;
 
-export type TaskViewGroupMatch = z.infer<typeof groupMatchSchema>;
-
-export interface TaskViewGroup {
-  type: 'group';
-  match: TaskViewGroupMatch;
-  conditions: (TaskViewCondition | TaskViewGroup)[];
-}
+export type TaskViewGroup = ListGroup<TaskViewProperty>;
 
 export type TaskViewFilter = z.infer<typeof taskViewFilterSchema>;
 
@@ -145,9 +147,7 @@ export type TaskView = z.infer<typeof taskViewSchema>;
 
 export type TaskViewQuery = Pick<TaskView, 'filter' | 'sorts'>;
 
-export type TaskViewValue = string | number | boolean | null;
-
-export type TaskViewResolvedOperand = string | number | boolean | string[] | undefined;
+export type TaskViewValue = ListSingleValue;
 
 export interface TaskViewContext {
   history: DayAndTimeHistory;
@@ -162,43 +162,7 @@ export interface TaskViewMoment {
   routineTaskIds: ReadonlySet<string>;
 }
 
-export type TaskViewRead = (task: Task, moment: TaskViewMoment) => TaskViewValue;
-
-export type TaskViewValueKind =
-  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids';
-
-export interface TaskViewOperatorChoice {
-  operator: TaskViewOperator;
-  valueKind: TaskViewValueKind;
-}
-
-export interface TaskViewPropertyDefinition {
-  operationSchema: z.ZodType;
-  operators: TaskViewOperatorChoice[];
-  options: readonly string[];
-  read: TaskViewRead;
-  sortValue: TaskViewRead;
-}
-
-export interface TaskViewSortedTask<ViewTask extends Task = Task> {
-  task: ViewTask;
-  values: TaskViewValue[];
-}
-
-export interface TaskViewSortValuePair {
-  first: TaskViewValue;
-  second: TaskViewValue;
-}
-
-export interface TaskViewTextPair {
-  text: string;
-  part: string;
-}
-
-export type TaskViewOperatorTest = (
-  value: TaskViewValue,
-  operand: TaskViewResolvedOperand
-) => boolean;
+export type TaskViewPropertyDefinition = ListFieldDefinition<Task, TaskViewMoment>;
 
 function toGroupSchema<Item extends z.ZodType>(item: Item) {
   const conditions = z.array(item);

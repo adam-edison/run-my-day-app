@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { FilterValueFieldProps } from '../task-view.domain';
-import { ToggleChoices } from './ToggleChoices.component';
+import type { FilterTaskValueProps } from '../task-view.domain';
+import { ToggleChoices } from '../../list-query/components/ToggleChoices.component';
 
-export function FilterTaskValue({ condition, tasks, onChange }: FilterValueFieldProps) {
+export function FilterTaskValue({ condition, tasks, onChange }: FilterTaskValueProps) {
   const styles = useStyles();
   const chosenIds = Array.isArray(condition.value) ? condition.value : [];
   const choices = tasks.map(task => ({ value: task.id, label: task.title }));

@@ -3,7 +3,7 @@ import { TextInput } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FilterTextInputProps } from '../task-view.domain';
+import type { FilterTextInputProps } from '../list-query.domain';
 
 export function FilterTextInput({ label, value, placeholder, onChangeText }: FilterTextInputProps) {
   const styles = useStyles();

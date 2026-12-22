@@ -1,12 +1,15 @@
 import type {
-  TaskViewOperator,
-  TaskViewOperatorTest,
-  TaskViewResolvedOperand,
-  TaskViewTextPair,
-  TaskViewValue,
-} from './task-view.domain';
+  ListOperator,
+  ListOperatorTest,
+  ListResolvedOperand,
+  ListSingleValue,
+  ListTextPair,
+  ListValue,
+} from './list-query.domain';
 
-export const taskViewOperators: Record<TaskViewOperator, TaskViewOperatorTest> = {
+const textOrder = new Intl.Collator();
+
+export const listOperators: Record<ListOperator, ListOperatorTest> = {
   is: isSameValue,
   isNot: (value, operand) => !isSameValue(value, operand),
   contains: (value, operand) => {
@@ -39,18 +42,18 @@ export const taskViewOperators: Record<TaskViewOperator, TaskViewOperatorTest> =
   lessThanOrEqualTo: (value, operand) => compareOrdered(value, operand) <= 0,
 };
 
-export function compareTaskViewValues(
-  first: Exclude<TaskViewValue, null>,
-  second: Exclude<TaskViewValue, null>
+export function compareListValues(
+  first: Exclude<ListSingleValue, null>,
+  second: Exclude<ListSingleValue, null>
 ): number {
   if (typeof first === 'string' && typeof second === 'string') {
-    return first.localeCompare(second);
+    return textOrder.compare(first, second);
   }
 
   return Number(first) - Number(second);
 }
 
-function isSameValue(value: TaskViewValue, operand: TaskViewResolvedOperand): boolean {
+function isSameValue(value: ListValue, operand: ListResolvedOperand): boolean {
   if (typeof value === 'string' && typeof operand === 'string') {
     return toText(value) === toText(operand);
   }
@@ -58,24 +61,26 @@ function isSameValue(value: TaskViewValue, operand: TaskViewResolvedOperand): bo
   return value === operand;
 }
 
-function isInList(value: TaskViewValue, operand: TaskViewResolvedOperand): boolean {
-  return Array.isArray(operand) && typeof value === 'string' && operand.includes(value);
+function isInList(value: ListValue, operand: ListResolvedOperand): boolean {
+  const values = Array.isArray(value) ? value : [value];
+  return (
+    Array.isArray(operand) &&
+    values.some(item => typeof item === 'string' && operand.includes(item))
+  );
 }
 
-function compareOrdered(value: TaskViewValue, operand: TaskViewResolvedOperand): number {
-  const isSameKind =
-    typeof value === typeof operand && (typeof value === 'string' || typeof value === 'number');
-  return isSameKind && value !== null && !Array.isArray(operand) && operand !== undefined
-    ? compareTaskViewValues(value, operand)
-    : Number.NaN;
+function compareOrdered(value: ListValue, operand: ListResolvedOperand): number {
+  const isText = typeof value === 'string' && typeof operand === 'string';
+  const isNumber = typeof value === 'number' && typeof operand === 'number';
+  return isText || isNumber ? compareListValues(value, operand) : Number.NaN;
 }
 
-function toTextPair(value: TaskViewValue, operand: TaskViewResolvedOperand): TaskViewTextPair {
+function toTextPair(value: ListValue, operand: ListResolvedOperand): ListTextPair {
   const text = toText(value);
   const part = toText(operand);
   return { text, part };
 }
 
-function toText(value: TaskViewValue | TaskViewResolvedOperand): string {
+function toText(value: ListValue | ListResolvedOperand): string {
   return typeof value === 'string' ? value.toLocaleLowerCase() : '';
 }

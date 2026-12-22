@@ -1,35 +1,29 @@
-import type {
-  TaskViewOperand,
-  TaskViewOperator,
-  TaskViewProperty,
-} from '@run-my-day/core/task-view';
-import { toOperators, toValueKind } from '@run-my-day/core/task-view-builder';
+import { type ListOperand, toListOperators, toListValueKind } from '@run-my-day/core/list-query';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { FilterConditionRowProps } from '../task-view.domain';
-import {
-  FILTER_PROPERTY_LABELS,
-  FILTER_PROPERTY_ORDER,
-  toOperatorChoice,
-} from '../task-view.messages';
+import type { FilterConditionRowProps } from '../list-query.domain';
+import { toOperatorChoice } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterValueField } from './FilterValueField.component';
 import { RemoveButton } from './RemoveButton.component';
 
-const propertyChoices = FILTER_PROPERTY_ORDER.map(property => ({
-  value: property,
-  label: FILTER_PROPERTY_LABELS[property],
-}));
-
-export function FilterConditionRow({ condition, place, tasks, onEdit }: FilterConditionRowProps) {
+export function FilterConditionRow<Property extends string>({
+  condition,
+  place,
+  fields,
+  onEdit,
+}: FilterConditionRowProps<Property>) {
   const styles = useStyles();
-  const operators = toOperators(condition.property);
-  const operatorChoices = operators.map(operator =>
-    toPropertyOperatorChoice(condition.property, operator)
-  );
-  const propertyLabel = FILTER_PROPERTY_LABELS[condition.property];
+  const { fieldSet, labels, order } = fields;
+  const propertyChoices = order.map(property => ({ value: property, label: labels[property] }));
+  const operators = toListOperators(fieldSet, condition.property);
+  const operatorChoices = operators.map(operator => {
+    const kind = toListValueKind(fieldSet, condition.property, operator);
+    return toOperatorChoice(operator, kind === 'date');
+  });
+  const propertyLabel = labels[condition.property];
   const chosenOperator = operatorChoices.find(choice => choice.value === condition.operator);
   const operatorLabel = chosenOperator?.spokenLabel ?? chosenOperator?.label ?? '';
   const valueText = toValueText(condition.value);
@@ -37,11 +31,11 @@ export function FilterConditionRow({ condition, place, tasks, onEdit }: FilterCo
   const valueField = (
     <FilterValueField
       condition={condition}
-      tasks={tasks}
+      fields={fields}
       onChange={change => onEdit({ type: 'conditionChanged', place, change })}
     />
   );
-  const valueKind = toValueKind(condition.property, condition.operator);
+  const valueKind = toListValueKind(fieldSet, condition.property, condition.operator);
   const isListValue = LIST_VALUE_KINDS.includes(valueKind);
 
   return (
@@ -76,12 +70,7 @@ export function FilterConditionRow({ condition, place, tasks, onEdit }: FilterCo
   );
 }
 
-function toPropertyOperatorChoice(property: TaskViewProperty, operator: TaskViewOperator) {
-  const valueKind = toValueKind(property, operator);
-  return toOperatorChoice(operator, valueKind === 'date');
-}
-
-function toValueText(value: TaskViewOperand | undefined): string {
+function toValueText(value: ListOperand | undefined): string {
   return typeof value === 'string' || typeof value === 'number' ? ` ${value}` : '';
 }
 

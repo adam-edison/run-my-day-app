@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 import type {
-  TaskViewOperatorChoice,
-  TaskViewPropertyDefinition,
-  TaskViewRead,
-  TaskViewValueKind,
-} from './task-view.domain';
+  ListFieldDefinition,
+  ListOperatorChoice,
+  ListRead,
+  ListValueKind,
+} from './list-query.domain';
 
 export const textOperators = [
   'contains',
@@ -43,7 +43,9 @@ export const relativeDateSchema = z.strictObject({
 
 const dateOperandSchema = z.union([z.iso.date(), relativeDateSchema]);
 
-export function textProperty(read: TaskViewRead): TaskViewPropertyDefinition {
+export function textField<Item, Moment>(
+  read: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const operationSchema = z.discriminatedUnion('operator', [
     z.strictObject({ operator: z.enum(textOperators), value: z.string() }),
     emptyOperation,
@@ -52,10 +54,10 @@ export function textProperty(read: TaskViewRead): TaskViewPropertyDefinition {
   return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
-export function optionProperty<Option extends string>(
+export function optionField<Item, Moment, Option extends string>(
   option: z.ZodEnum<Record<Option, Option>>,
-  read: (...input: Parameters<TaskViewRead>) => Option
-): TaskViewPropertyDefinition {
+  read: ListRead<Item, Moment, Option>
+): ListFieldDefinition<Item, Moment> {
   const optionList = z.array(option).min(1);
   const operationSchema = z.discriminatedUnion('operator', [
     z.strictObject({ operator: z.enum(optionOperators), value: option }),
@@ -72,17 +74,29 @@ export function optionProperty<Option extends string>(
     operators,
     options: option.options,
     read,
-    sortValue: (task, moment) => {
-      const value = read(task, moment);
+    sortValue: (item, moment) => {
+      const value = read(item, moment);
       return option.options.indexOf(value);
     },
   };
 }
 
-export function dateProperty(
-  read: TaskViewRead,
-  sortValue: TaskViewRead
-): TaskViewPropertyDefinition {
+export function optionListField<Item, Moment, Option extends string>(
+  option: z.ZodEnum<Record<Option, Option>>,
+  read: ListRead<Item, Moment, Option[]>
+): ListFieldDefinition<Item, Moment> {
+  const optionList = z.array(option).min(1);
+  const operator = z.enum(optionListOperators);
+  const operationSchema = z.strictObject({ operator, value: optionList });
+  const operators = toChoices(optionListOperators, 'options');
+  const { options } = option;
+  return { operationSchema, operators, options, read, sortValue: () => null };
+}
+
+export function dateField<Item, Moment>(
+  read: ListRead<Item, Moment>,
+  sortValue: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const operationSchema = z.discriminatedUnion('operator', [
     z.strictObject({ operator: z.enum(dateOperators), value: dateOperandSchema }),
     emptyOperation,
@@ -91,7 +105,9 @@ export function dateProperty(
   return { operationSchema, operators, options: [], read, sortValue };
 }
 
-export function numberProperty(read: TaskViewRead): TaskViewPropertyDefinition {
+export function numberField<Item, Moment>(
+  read: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const operationSchema = z.discriminatedUnion('operator', [
     z.strictObject({ operator: z.enum(numberOperators), value: z.number() }),
     emptyOperation,
@@ -100,13 +116,17 @@ export function numberProperty(read: TaskViewRead): TaskViewPropertyDefinition {
   return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
-export function checkboxProperty(read: TaskViewRead): TaskViewPropertyDefinition {
+export function checkboxField<Item, Moment>(
+  read: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const operationSchema = z.strictObject({ operator: z.literal('is'), value: z.boolean() });
   const operators = toChoices(['is'], 'boolean');
   return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
-export function idProperty(read: TaskViewRead): TaskViewPropertyDefinition {
+export function idField<Item, Moment>(
+  read: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const id = z.uuid();
   const ids = z.array(id).min(1);
   const operationSchema = z.strictObject({ operator: z.enum(optionListOperators), value: ids });
@@ -115,8 +135,8 @@ export function idProperty(read: TaskViewRead): TaskViewPropertyDefinition {
 }
 
 function toChoices(
-  operators: readonly TaskViewOperatorChoice['operator'][],
-  valueKind: TaskViewValueKind
-): TaskViewOperatorChoice[] {
+  operators: readonly ListOperatorChoice['operator'][],
+  valueKind: ListValueKind
+): ListOperatorChoice[] {
   return operators.map(operator => ({ operator, valueKind }));
 }

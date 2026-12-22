@@ -1,7 +1,9 @@
-import type { TaskViewSort } from '../task-view/task-view.domain';
-import type { TaskViewSortEdit } from './task-view-builder.domain';
+import type { ListSort, ListSortEdit } from './list-query.domain';
 
-export function toEditedSorts(sorts: TaskViewSort[], edit: TaskViewSortEdit): TaskViewSort[] {
+export function toEditedSorts<Property extends string>(
+  sorts: ListSort<Property>[],
+  edit: ListSortEdit<Property>
+): ListSort<Property>[] {
   if (edit.type === 'sortAdded') {
     const isSorted = sorts.some(sort => sort.property === edit.property);
     return isSorted ? sorts : [...sorts, { property: edit.property, direction: 'ascending' }];

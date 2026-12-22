@@ -4,7 +4,7 @@ import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { FilterAddButtonProps } from '../task-view.domain';
+import type { FilterAddButtonProps } from '../list-query.domain';
 
 export function FilterAddButton({ label, onPress }: FilterAddButtonProps) {
   const styles = useStyles();

@@ -1,14 +1,19 @@
-import { isGroupAllowedIn } from '@run-my-day/core/task-view-builder';
+import { isGroupAllowedIn } from '@run-my-day/core/list-query';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius, spacing } from '../../theme/theme.domain';
-import type { FilterGroupProps } from '../task-view.domain';
+import type { FilterGroupProps } from '../list-query.domain';
 import { FilterAddButton } from './FilterAddButton.component';
 import { FilterConditionRow } from './FilterConditionRow.component';
 import { FilterConnector } from './FilterConnector.component';
 
-export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProps) {
+export function FilterGroup<Property extends string>({
+  group,
+  groupPath,
+  fields,
+  onEdit,
+}: FilterGroupProps<Property>) {
   const styles = useStyles();
 
   return (
@@ -30,7 +35,7 @@ export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProp
               <FilterConditionRow
                 condition={item}
                 place={{ groupPath, index }}
-                tasks={tasks}
+                fields={fields}
                 onEdit={onEdit}
               />
             </View>
@@ -44,7 +49,7 @@ export function FilterGroup({ group, groupPath, tasks, onEdit }: FilterGroupProp
               <FilterConnector index={index} group={group} groupPath={groupPath} onEdit={onEdit} />
             )}
             <View role="group" aria-label="Filter group" style={styles.nested}>
-              <FilterGroup group={item} groupPath={nestedPath} tasks={tasks} onEdit={onEdit} />
+              <FilterGroup group={item} groupPath={nestedPath} fields={fields} onEdit={onEdit} />
               <View style={styles.actions}>
                 <FilterAddButton
                   label="Add filter"

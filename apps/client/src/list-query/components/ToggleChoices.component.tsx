@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { ToggleChoicesProps } from '../task-view.domain';
+import type { ToggleChoicesProps } from '../list-query.domain';
 
 export function ToggleChoices({ label, values, choices, onChange }: ToggleChoicesProps) {
   const styles = useStyles();

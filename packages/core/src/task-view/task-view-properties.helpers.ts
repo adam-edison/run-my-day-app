@@ -4,13 +4,13 @@ import { taskPrioritySchema } from '../task/task-priority.domain';
 import { toTaskEstimateSeconds } from '../task/task-estimate.helpers';
 import { type Due, taskStatusSchema } from '../task/task.domain';
 import {
-  checkboxProperty,
-  dateProperty,
-  idProperty,
-  numberProperty,
-  optionProperty,
-  textProperty,
-} from './task-view-property-types.helpers';
+  checkboxField,
+  dateField,
+  idField,
+  numberField,
+  optionField,
+  textField,
+} from '../list-query/list-field-types.helpers';
 import type {
   TaskViewMoment,
   TaskViewProperty,
@@ -18,22 +18,22 @@ import type {
 } from './task-view.domain';
 
 export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefinition> = {
-  title: textProperty(task => task.title),
-  status: optionProperty(taskStatusSchema, task => task.status),
-  priority: optionProperty(taskPrioritySchema, task => task.priority),
-  due: dateProperty(
+  title: textField(task => task.title),
+  status: optionField(taskStatusSchema, task => task.status),
+  priority: optionField(taskPrioritySchema, task => task.priority),
+  due: dateField(
     (task, moment) => (task.due === null ? null : toDueDay(task.due, moment)),
     task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)
   ),
-  repeat: checkboxProperty(task => task.repeat !== null),
-  estimate: numberProperty(task => toTaskEstimateSeconds(task.steps, task.groups)),
-  steps: numberProperty(task => task.steps.length),
-  createdAt: dateProperty(
+  repeat: checkboxField(task => task.repeat !== null),
+  estimate: numberField(task => toTaskEstimateSeconds(task.steps, task.groups)),
+  steps: numberField(task => task.steps.length),
+  createdAt: dateField(
     (task, moment) => toUserDate(moment.history, task.createdAt),
     task => task.createdAt
   ),
-  id: idProperty(task => task.id),
-  routine: checkboxProperty((task, moment) => moment.routineTaskIds.has(task.id)),
+  id: idField(task => task.id),
+  routine: checkboxField((task, moment) => moment.routineTaskIds.has(task.id)),
 };
 
 function toDueDay(due: Due, { history, now }: TaskViewMoment): string {

@@ -3,8 +3,8 @@ import { Temporal } from 'temporal-polyfill';
 import { type NewTaskDraft, newTaskStatusSchema } from '../task/new-task.domain';
 import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import { taskPrioritySchema } from '../task/task-priority.domain';
-import { taskViewOperators } from '../task-view/task-view-operators.helpers';
-import { resolveTaskViewOperand } from '../task-view/task-view-tasks.helpers';
+import { resolveListOperand } from '../list-query/list-items.helpers';
+import { listOperators } from '../list-query/list-operators.helpers';
 import type {
   TaskViewCondition,
   TaskViewGroup,
@@ -121,7 +121,7 @@ function toRepeatValues({ isRepeated, due, dueConditions, today }: NewTaskRepeat
 
 function toFieldValue({ conditions, fallback, options, today }: NewTaskFieldInput): TaskViewValue {
   const candidates = conditions.flatMap(({ operator, value }) => {
-    const operand = resolveTaskViewOperand(value, today);
+    const operand = resolveListOperand(value, today);
     return candidatesByOperator[operator]({ operand, options, today });
   });
   const allowed = [fallback, ...candidates].filter(value => isAllowed(value, options));
@@ -148,8 +148,8 @@ function toShiftedDate(operand: unknown, days: number): string[] {
 
 function isEveryMatch(value: TaskViewValue, conditions: TaskViewCondition[], today: string) {
   return conditions.every(({ operator, value: operandValue }) => {
-    const operand = resolveTaskViewOperand(operandValue, today);
-    return taskViewOperators[operator](value, operand);
+    const operand = resolveListOperand(operandValue, today);
+    return listOperators[operator](value, operand);
   });
 }
 

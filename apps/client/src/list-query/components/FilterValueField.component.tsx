@@ -1,19 +1,21 @@
-import type { TaskViewOperand } from '@run-my-day/core/task-view';
-import { toValueKind } from '@run-my-day/core/task-view-builder';
+import { type ListOperand, toListValueKind } from '@run-my-day/core/list-query';
 import { useState } from 'react';
 
-import type { FilterValueFieldProps } from '../task-view.domain';
-import { FILTER_DATE_CHOICES, FILTER_YES_NO_CHOICES, toOptionChoices } from '../task-view.messages';
+import type { FilterValueFieldProps } from '../list-query.domain';
+import {
+  FILTER_DATE_CHOICES,
+  FILTER_YES_NO_CHOICES,
+  toOptionChoices,
+} from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
-import { FilterTaskValue } from './FilterTaskValue.component';
 import { FilterTextInput } from './FilterTextInput.component';
 import { ToggleChoices } from './ToggleChoices.component';
 
 const SECONDS_PER_MINUTE = 60;
 
-export function FilterValueField(props: FilterValueFieldProps) {
+export function FilterValueField<Property extends string>(props: FilterValueFieldProps<Property>) {
   const { property, operator } = props.condition;
-  const valueKind = toValueKind(property, operator);
+  const valueKind = toListValueKind(props.fields.fieldSet, property, operator);
   const fields = {
     none: () => null,
     text: () => <TextValue {...props} />,
@@ -22,12 +24,15 @@ export function FilterValueField(props: FilterValueFieldProps) {
     option: () => <OptionValue {...props} />,
     options: () => <OptionsValue {...props} />,
     boolean: () => <YesNoValue {...props} />,
-    ids: () => <FilterTaskValue {...props} />,
+    ids: () => props.fields.renderIds?.(props) ?? null,
   };
   return fields[valueKind]();
 }
 
-function TextValue({ condition, onChange }: FilterValueFieldProps) {
+function TextValue<Property extends string>({
+  condition,
+  onChange,
+}: FilterValueFieldProps<Property>) {
   return (
     <FilterTextInput
       label="Value"
@@ -37,8 +42,13 @@ function TextValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function NumberValue({ condition, onChange }: FilterValueFieldProps) {
-  const scale = condition.property === 'estimate' ? SECONDS_PER_MINUTE : 1;
+function NumberValue<Property extends string>({
+  condition,
+  fields,
+  onChange,
+}: FilterValueFieldProps<Property>) {
+  const isMinutes = fields.minuteFields.includes(condition.property);
+  const scale = isMinutes ? SECONDS_PER_MINUTE : 1;
   const valueText = typeof condition.value === 'number' ? String(condition.value / scale) : '';
   const [text, setText] = useState(valueText);
   const typedNumber = toTypedNumber(text);
@@ -47,7 +57,7 @@ function NumberValue({ condition, onChange }: FilterValueFieldProps) {
 
   return (
     <FilterTextInput
-      label={condition.property === 'estimate' ? 'Minutes' : 'Value'}
+      label={isMinutes ? 'Minutes' : 'Value'}
       value={isTextCurrent ? text : valueText}
       onChangeText={nextText => {
         setText(nextText);
@@ -60,7 +70,10 @@ function NumberValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function DateValue({ condition, onChange }: FilterValueFieldProps) {
+function DateValue<Property extends string>({
+  condition,
+  onChange,
+}: FilterValueFieldProps<Property>) {
   const { value } = condition;
   const isExact = typeof value === 'string';
   const choice = isExact ? 'exact' : toDaysChoice(value);
@@ -85,8 +98,12 @@ function DateValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function OptionValue({ condition, onChange }: FilterValueFieldProps) {
-  const choices = toOptionChoices(condition.property);
+function OptionValue<Property extends string>({
+  condition,
+  fields,
+  onChange,
+}: FilterValueFieldProps<Property>) {
+  const choices = toOptionChoices(fields, condition.property);
   const value = typeof condition.value === 'string' ? condition.value : '';
   return (
     <ChoiceMenuButton
@@ -98,8 +115,12 @@ function OptionValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function OptionsValue({ condition, onChange }: FilterValueFieldProps) {
-  const choices = toOptionChoices(condition.property);
+function OptionsValue<Property extends string>({
+  condition,
+  fields,
+  onChange,
+}: FilterValueFieldProps<Property>) {
+  const choices = toOptionChoices(fields, condition.property);
   const values = Array.isArray(condition.value) ? condition.value : [];
   return (
     <ToggleChoices
@@ -111,7 +132,10 @@ function OptionsValue({ condition, onChange }: FilterValueFieldProps) {
   );
 }
 
-function YesNoValue({ condition, onChange }: FilterValueFieldProps) {
+function YesNoValue<Property extends string>({
+  condition,
+  onChange,
+}: FilterValueFieldProps<Property>) {
   return (
     <ChoiceMenuButton
       label="Value"
@@ -127,11 +151,11 @@ function toTypedNumber(text: string): number | undefined {
   return text.trim() !== '' && Number.isFinite(number) ? number : undefined;
 }
 
-function toDaysChoice(value: TaskViewOperand | undefined): string {
+function toDaysChoice(value: ListOperand | undefined): string {
   const isRelative = typeof value === 'object' && !Array.isArray(value);
   return isRelative ? String(value.daysFromToday) : '0';
 }
 
-function toDateValue(choice: string): TaskViewOperand {
+function toDateValue(choice: string): ListOperand {
   return choice === 'exact' ? '' : { daysFromToday: Number(choice) };
 }

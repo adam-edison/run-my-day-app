@@ -3,31 +3,29 @@ import { View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { SortListProps } from '../task-view.domain';
-import {
-  FILTER_PROPERTY_LABELS,
-  SORT_DIRECTION_CHOICES,
-  SORT_PROPERTY_ORDER,
-} from '../task-view.messages';
+import type { SortListProps } from '../list-query.domain';
+import { SORT_DIRECTION_CHOICES } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterAddButton } from './FilterAddButton.component';
 import { RemoveButton } from './RemoveButton.component';
 
-export function SortList({ sorts, onEdit }: SortListProps) {
+export function SortList<Property extends string>({
+  sorts,
+  fields,
+  onEdit,
+}: SortListProps<Property>) {
   const styles = useStyles();
-  const unsorted = SORT_PROPERTY_ORDER.filter(property =>
-    sorts.every(sort => sort.property !== property)
-  );
+  const unsorted = fields.order.filter(property => sorts.every(sort => sort.property !== property));
   const [nextProperty] = unsorted;
 
   return (
     <View role="group" aria-label="Sorts" style={styles.list}>
-      {sorts.length === 0 && <ThemedText variant="muted">Sorted by date created.</ThemedText>}
+      {sorts.length === 0 && <ThemedText variant="muted">{fields.noSortText}</ThemedText>}
       {sorts.length > 0 && <ThemedText variant="muted">Sort by</ThemedText>}
       {sorts.map((sort, index) => {
         const choices = [sort.property, ...unsorted].map(property => ({
           value: property,
-          label: FILTER_PROPERTY_LABELS[property],
+          label: fields.labels[property],
         }));
         return (
           <View key={index} style={styles.row}>
@@ -48,7 +46,7 @@ export function SortList({ sorts, onEdit }: SortListProps) {
               }
             />
             <RemoveButton
-              label={`Remove sort ${FILTER_PROPERTY_LABELS[sort.property]}`}
+              label={`Remove sort ${fields.labels[sort.property]}`}
               onPress={() => onEdit({ type: 'sortRemoved', index })}
             />
           </View>

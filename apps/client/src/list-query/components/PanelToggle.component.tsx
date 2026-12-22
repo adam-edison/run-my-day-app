@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
-import type { PanelToggleProps } from '../task-view.domain';
+import type { PanelToggleProps } from '../list-query.domain';
 
 export function PanelToggle({
   label,

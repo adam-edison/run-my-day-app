@@ -37,6 +37,8 @@
     "./history-screen": "./src/history-screen/history-screen.ts",
     "./task-screen": "./src/task-screen/task-screen.ts",
     "./task-view": "./src/task-view/task-view.ts",
+    "./library-screen": "./src/library-screen/library-screen.ts",
+    "./list-query": "./src/list-query/list-query.ts",
     "./music-library": "./src/music-library/music-library.ts",
     "./music-library-screen": "./src/music-library-screen/music-library-screen.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",

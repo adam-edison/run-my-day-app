@@ -3,25 +3,23 @@ import { Pressable, Text, View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { FilterBuilderProps } from '../task-view.domain';
-import { toMatchCountText } from '../task-view.messages';
+import type { FilterBuilderProps } from '../list-query.domain';
 import { FilterAddButton } from './FilterAddButton.component';
 import { FilterGroup } from './FilterGroup.component';
 
-export function FilterBuilder({
+export function FilterBuilder<Property extends string>({
   filter,
-  tasks,
-  matchCount,
-  taskCount,
+  fields,
+  matchText,
   onEdit,
-}: FilterBuilderProps) {
+}: FilterBuilderProps<Property>) {
   const styles = useStyles();
 
   return (
     <View role="group" aria-label="Filters" style={styles.builder}>
       {filter.conditions.length > 0 && <ThemedText variant="muted">Where</ThemedText>}
       {filter.conditions.length > 0 && (
-        <FilterGroup group={filter} groupPath={[]} tasks={tasks} onEdit={onEdit} />
+        <FilterGroup group={filter} groupPath={[]} fields={fields} onEdit={onEdit} />
       )}
       <View style={styles.actions}>
         <FilterAddButton
@@ -42,9 +40,11 @@ export function FilterBuilder({
           <Text style={styles.clearText}>Clear</Text>
         </Pressable>
       </View>
-      <ThemedText variant="muted" aria-live="polite">
-        {toMatchCountText(matchCount, taskCount)}
-      </ThemedText>
+      {matchText !== null && (
+        <ThemedText variant="muted" aria-live="polite">
+          {matchText}
+        </ThemedText>
+      )}
     </View>
   );
 }

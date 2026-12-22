@@ -1,7 +1,7 @@
 import { assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
-import { toEditedSorts } from '../task-view-builder/sort-edits.helpers';
+import { toEditedSorts } from '../list-query/sort-edits.helpers';
 import { isChosenViewSaved, toChosenView, toDraftQuery } from './picked-tasks.helpers';
 import {
   createTaskViewAutosaveRequest,

@@ -4,7 +4,7 @@ import { Pressable } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, radius } from '../../theme/theme.domain';
-import type { RemoveButtonProps } from '../task-view.domain';
+import type { RemoveButtonProps } from '../list-query.domain';
 
 export function RemoveButton({ label, onPress }: RemoveButtonProps) {
   const styles = useStyles();
