@@ -33,12 +33,14 @@ export function RunPill({ state, now, onOpen }: RunPillProps) {
     >
       <View style={styles.iconCircle}>
         <View style={[styles.fill, { height: `${time.fillPercent}%` }]} />
-        <RefreshCw
-          size={18}
-          color={colors.accentForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
+        <View>
+          <RefreshCw
+            size={18}
+            color={colors.accentForeground}
+            strokeWidth={iconStrokeWidth}
+            aria-hidden
+          />
+        </View>
       </View>
       <View style={styles.texts}>
         <Text numberOfLines={1} style={styles.stepTitle}>
