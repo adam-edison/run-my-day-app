@@ -1,20 +1,26 @@
-import type { ReadFileTags } from '@run-my-day/core/music-library';
 import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
   OpenedMusicFolder,
+  TagsRead,
 } from '@run-my-day/core/music-library-screen';
+
+type FakeFiles = Record<string, TagsRead | Promise<TagsRead>>;
 
 export class MusicFolderAccessFake implements MusicFolderAccessInterface {
   private readonly picks: MusicFolderPick[];
-  private readonly filesByFolder: Record<string, Record<string, ReadFileTags>>;
+  private readonly filesByFolder: Record<string, FakeFiles | 'refused'>;
 
   constructor(
-    picks: MusicFolderPick[],
-    filesByFolder: Record<string, Record<string, ReadFileTags>> = {}
+    picks: MusicFolderPick[] = [],
+    filesByFolder: Record<string, FakeFiles | 'refused'> = {}
   ) {
     this.picks = picks;
     this.filesByFolder = filesByFolder;
+  }
+
+  isSupported(): boolean {
+    return true;
   }
 
   async pickFolder(): Promise<MusicFolderPick> {
@@ -23,17 +29,19 @@ export class MusicFolderAccessFake implements MusicFolderAccessInterface {
 
   async forgetFolder(): Promise<void> {}
 
-  async openFolder(folderId: string): Promise<OpenedMusicFolder> {
-    const files = this.filesByFolder[folderId];
-
-    if (files === undefined) {
-      return { type: 'missing' };
-    }
-
-    const entries = Object.entries(files).map(([path, tags]) => ({
-      path,
-      readTags: async () => tags,
-    }));
-    return { type: 'opened', files: entries };
+  async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
+    return folderIds.map(folderId => toOpenedFolder(this.filesByFolder[folderId]));
   }
+}
+
+function toOpenedFolder(files: FakeFiles | 'refused' | undefined): OpenedMusicFolder {
+  if (files === undefined || files === 'refused') {
+    return { type: 'notOpened', problem: files === undefined ? 'notFound' : 'noAccess' };
+  }
+
+  const entries = Object.entries(files).map(([path, read]) => ({
+    path,
+    readTags: async () => read,
+  }));
+  return { type: 'opened', files: entries, isStillThere: async () => true };
 }

@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   hasRoomForMusicFolder,
   isAudioFile,
-  toCatalogTrack,
+  toCatalogTracks,
+  toScannedFile,
 } from '../../src/music-library/music-library.helpers';
 
-describe('music catalog tracks', () => {
-  it('turns every tag of "Eye of the Tiger" into a catalog track', () => {
+describe('scanned music files', () => {
+  it('turns every tag of "Eye of the Tiger" into a track', () => {
     const tags = {
       title: 'Eye of the Tiger',
       artist: 'Survivor',
@@ -21,26 +22,75 @@ describe('music catalog tracks', () => {
       lengthInSeconds: 245.6,
     };
 
-    expect(toCatalogTrack('folder-1', 'Music/Eye of the Tiger.mp3', tags)).toEqual({
-      folderId: 'folder-1',
-      path: 'Music/Eye of the Tiger.mp3',
-      title: 'Eye of the Tiger',
-      artist: 'Survivor',
-      album: 'Eye of the Tiger',
-      genre: 'Rock',
-      year: 1982,
-      bpm: 109,
-      key: 'Cm',
-      language: 'eng',
-      mood: 'energizing',
-      lengthInSeconds: 245.6,
+    expect(toScannedFile('folder-1', 'Music/Eye of the Tiger.mp3', tags)).toEqual({
+      type: 'track',
+      track: {
+        folderId: 'folder-1',
+        path: 'Music/Eye of the Tiger.mp3',
+        title: 'Eye of the Tiger',
+        artist: 'Survivor',
+        album: 'Eye of the Tiger',
+        genre: 'Rock',
+        year: 1982,
+        bpm: 109,
+        key: 'Cm',
+        language: 'eng',
+        mood: 'energizing',
+        lengthInSeconds: 245.6,
+      },
     });
   });
 
-  it('adds a file with no tags, with every tag blank', () => {
-    expect(toCatalogTrack('folder-1', 'no-tags.mp3', {})).toEqual({
-      folderId: 'folder-1',
-      path: 'no-tags.mp3',
+  it('adds a file whose only tag is its length, with every other tag blank', () => {
+    expect(toScannedFile('folder-1', 'no-tags.mp3', { lengthInSeconds: 200 })).toEqual({
+      type: 'track',
+      track: {
+        folderId: 'folder-1',
+        path: 'no-tags.mp3',
+        title: null,
+        artist: null,
+        album: null,
+        genre: null,
+        year: null,
+        bpm: null,
+        key: null,
+        language: null,
+        mood: null,
+        lengthInSeconds: 200,
+      },
+    });
+  });
+
+  it('does not add a file with no length', () => {
+    expect(toScannedFile('folder-1', 'live.mp3', { title: 'Live' })).toEqual({
+      type: 'unadded',
+      file: { folderId: 'folder-1', path: 'live.mp3', reason: 'noLength' },
+    });
+  });
+
+  it('does not add a file with a length of zero', () => {
+    expect(toScannedFile('folder-1', 'empty.wav', { lengthInSeconds: 0 })).toEqual({
+      type: 'unadded',
+      file: { folderId: 'folder-1', path: 'empty.wav', reason: 'noLength' },
+    });
+  });
+
+  it('leaves a blank title and a zero year blank, joins two genres, and rounds a BPM of 127.6', () => {
+    const tags = {
+      title: '   ',
+      genres: ['Rock', ' ', ' Pop '],
+      year: 0,
+      bpm: 127.6,
+      lengthInSeconds: 200,
+    };
+
+    expect(toScannedFile('folder-1', 'mix.mp3', tags)).toMatchObject({
+      track: { title: null, genre: 'Rock, Pop', year: null, bpm: 128 },
+    });
+  });
+
+  it('keeps the first added date of a known file, and dates a new file by the scan', () => {
+    const blankTags = {
       title: null,
       artist: null,
       album: null,
@@ -50,39 +100,22 @@ describe('music catalog tracks', () => {
       key: null,
       language: null,
       mood: null,
-      lengthInSeconds: null,
-    });
-  });
+      lengthInSeconds: 200,
+    };
+    const tracks = [
+      { folderId: 'folder-1', path: 'known.mp3', ...blankTags },
+      { folderId: 'folder-1', path: 'new.mp3', ...blankTags },
+    ];
 
-  it('keeps the title blank and the artist when only the title tag is missing', () => {
-    const track = toCatalogTrack('folder-1', 'Survivor.flac', { artist: 'Survivor' });
-
-    expect([track.title, track.artist]).toEqual([null, 'Survivor']);
-  });
-
-  it('leaves blank text, a zero year, and a zero length blank', () => {
-    const track = toCatalogTrack('folder-1', 'blank.mp3', {
-      title: '   ',
-      genres: ['', ' '],
-      year: 0,
-      lengthInSeconds: 0,
+    const catalogTracks = toCatalogTracks(tracks, {
+      addedAtByPath: new Map([['known.mp3', '2026-12-01T08:00:00.000Z']]),
+      scannedAt: '2026-12-21T09:00:00.000Z',
     });
 
-    expect([track.title, track.genre, track.year, track.lengthInSeconds]).toEqual([
-      null,
-      null,
-      null,
-      null,
+    expect(catalogTracks.map(track => [track.path, track.addedAt])).toEqual([
+      ['known.mp3', '2026-12-01T08:00:00.000Z'],
+      ['new.mp3', '2026-12-21T09:00:00.000Z'],
     ]);
-  });
-
-  it('joins two genres and rounds a BPM of 127.6 to 128', () => {
-    const track = toCatalogTrack('folder-1', 'mix.mp3', {
-      genres: ['Rock', ' Pop '],
-      bpm: 127.6,
-    });
-
-    expect([track.genre, track.bpm]).toEqual(['Rock, Pop', 128]);
   });
 });
 
@@ -115,6 +148,7 @@ describe('music folder limit', () => {
     const folders = Array.from({ length: 19 }, (_, index) => ({
       id: `folder-${index + 1}`,
       name: `Folder ${index + 1}`,
+      problem: null,
     }));
 
     expect(hasRoomForMusicFolder(folders)).toBe(true);
@@ -124,6 +158,7 @@ describe('music folder limit', () => {
     const folders = Array.from({ length: 20 }, (_, index) => ({
       id: `folder-${index + 1}`,
       name: `Folder ${index + 1}`,
+      problem: null,
     }));
 
     expect(hasRoomForMusicFolder(folders)).toBe(false);

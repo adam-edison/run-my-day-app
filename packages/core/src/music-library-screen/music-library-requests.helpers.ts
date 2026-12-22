@@ -1,16 +1,17 @@
 import { fromCallback } from 'xstate';
 
 import type {
-  CatalogTrack,
+  FilesRead,
   MusicFolder,
-  ReadFileTags,
+  PickedMusicFolder,
 } from '../music-library/music-library.domain';
-import { isAudioFile, toCatalogTrack } from '../music-library/music-library.helpers';
+import { toTimeLeft } from '../music-library/music-library.helpers';
+import { countFiles, readFolder, toFolderScans } from './folder-scan.helpers';
 import type {
-  FolderScan,
-  MusicFileEntry,
+  FolderScanResult,
   MusicFolderChange,
   MusicFolderPick,
+  MusicLibraryClock,
   MusicLibraryPorts,
   MusicLibraryRequestEvent,
   ScanReport,
@@ -27,8 +28,8 @@ export function createLibraryLoadRequest({ catalog }: MusicLibraryPorts) {
 }
 
 export function createFolderPickRequest({ folderAccess }: MusicLibraryPorts) {
-  return fromCallback<MusicLibraryRequestEvent>(({ sendBack }) => {
-    const answer = folderAccess.pickFolder().then(toPickEvent, toChangeFailedEvent);
+  return fromCallback<MusicLibraryRequestEvent, MusicFolder[]>(({ input, sendBack }) => {
+    const answer = folderAccess.pickFolder(input).then(toPickEvent, toChangeFailedEvent);
     void answer.then(sendBack);
   });
 }
@@ -46,7 +47,7 @@ export function createFolderChangeRequest(ports: MusicLibraryPorts) {
 export function createScanRequest(ports: MusicLibraryPorts) {
   return fromCallback<MusicLibraryRequestEvent, MusicFolder[]>(({ input, sendBack }) => {
     const controller = new AbortController();
-    const report = { sendBack, signal: controller.signal };
+    const report = createScanReport(ports.clock, controller.signal, sendBack);
     const answer = scanFolders(ports, input, report).catch((): MusicLibraryRequestEvent => ({
       type: 'scanFailed',
     }));
@@ -65,7 +66,9 @@ function toPickEvent(pick: MusicFolderPick): MusicLibraryRequestEvent {
     return { type: 'picked', folder: pick.folder };
   }
 
-  return pick.type === 'canceled' ? { type: 'pickCanceled' } : { type: 'alreadyAdded' };
+  return pick.type === 'canceled'
+    ? { type: 'pickCanceled' }
+    : { type: 'pickRefused', refusal: pick };
 }
 
 function toChangeFailedEvent(): MusicLibraryRequestEvent {
@@ -77,7 +80,7 @@ async function changeFolders(
   change: MusicFolderChange
 ) {
   if (change.type === 'add') {
-    await catalog.addFolder(change.folder);
+    await addPickedFolder({ catalog, folderAccess }, change.folder);
   } else {
     await catalog.removeFolder(change.folderId);
     await folderAccess.forgetFolder(change.folderId);
@@ -86,68 +89,70 @@ async function changeFolders(
   return catalog.readSummary();
 }
 
+async function addPickedFolder(
+  { catalog, folderAccess }: Pick<MusicLibraryPorts, 'catalog' | 'folderAccess'>,
+  folder: PickedMusicFolder
+): Promise<void> {
+  try {
+    await catalog.addFolder(folder);
+  } catch (error) {
+    await folderAccess.forgetFolder(folder.id);
+    throw error;
+  }
+}
+
+function createScanReport(
+  clock: MusicLibraryClock,
+  signal: AbortSignal,
+  sendBack: (event: MusicLibraryRequestEvent) => void
+): ScanReport {
+  let startedAt = 0;
+  let files = { readCount: 0, fileCount: 0 };
+
+  return {
+    signal,
+    startFiles(fileCount) {
+      startedAt = clock.now().getTime();
+      files = { readCount: 0, fileCount };
+      const event = toProgressEvent(files, 0);
+      sendBack(event);
+    },
+    countFile() {
+      signal.throwIfAborted();
+      files = { ...files, readCount: files.readCount + 1 };
+      const elapsedMilliseconds = clock.now().getTime() - startedAt;
+      const event = toProgressEvent(files, elapsedMilliseconds);
+      sendBack(event);
+    },
+  };
+}
+
+function toProgressEvent(files: FilesRead, elapsedMilliseconds: number): MusicLibraryRequestEvent {
+  const timeLeft = toTimeLeft(files, elapsedMilliseconds);
+  return { type: 'progressed', progress: { ...files, timeLeft } };
+}
+
 async function scanFolders(
-  { catalog, folderAccess }: MusicLibraryPorts,
+  { catalog, folderAccess, clock }: MusicLibraryPorts,
   folders: MusicFolder[],
   report: ScanReport
 ): Promise<MusicLibraryRequestEvent> {
-  const scans: FolderScan[] = [];
+  const folderIds = folders.map(folder => folder.id);
+  const openedFolders = await folderAccess.openFolders(folderIds);
+  report.signal.throwIfAborted();
+  const scans = toFolderScans(folderIds, openedFolders);
+  const fileCount = countFiles(scans);
+  report.startFiles(fileCount);
+  const results: FolderScanResult[] = [];
 
-  for (const folder of folders) {
-    const opened = await folderAccess.openFolder(folder.id);
-
-    if (opened.type === 'refused') {
-      return { type: 'accessRefused', folderName: folder.name };
-    }
-
-    scans.push({ folder, opened });
+  for (const scan of scans) {
+    const result = await readFolder(scan, report);
+    results.push(result);
   }
 
-  const tracksByFolder = await readTracks(scans, report);
-
-  for (const [folderId, tracks] of tracksByFolder) {
-    await catalog.replaceFolderTracks(folderId, tracks);
-  }
-
+  report.signal.throwIfAborted();
+  const scannedAt = clock.now().toISOString();
+  await catalog.saveScan(results, scannedAt);
   const summary = await catalog.readSummary();
-  const missingFolderIds = scans
-    .filter(scan => scan.opened.type === 'missing')
-    .map(scan => scan.folder.id);
-  return { type: 'scanned', summary, missingFolderIds };
-}
-
-async function readTracks(scans: FolderScan[], { sendBack, signal }: ScanReport) {
-  const filesByFolder = scans.map(({ folder, opened }) => ({
-    folderId: folder.id,
-    files: opened.type === 'opened' ? opened.files.filter(file => isAudioFile(file.path)) : [],
-  }));
-  const fileCount = filesByFolder.reduce((count, { files }) => count + files.length, 0);
-  const tracksByFolder = new Map<string, CatalogTrack[]>();
-  let readCount = 0;
-  sendBack({ type: 'progressed', progress: { readCount, fileCount } });
-
-  for (const { folderId, files } of filesByFolder) {
-    const tracks: CatalogTrack[] = [];
-
-    for (const file of files) {
-      signal.throwIfAborted();
-      const tags = await readTagsOrNone(file);
-      const track = toCatalogTrack(folderId, file.path, tags);
-      tracks.push(track);
-      readCount += 1;
-      sendBack({ type: 'progressed', progress: { readCount, fileCount } });
-    }
-
-    tracksByFolder.set(folderId, tracks);
-  }
-
-  return tracksByFolder;
-}
-
-async function readTagsOrNone(file: MusicFileEntry): Promise<ReadFileTags> {
-  try {
-    return await file.readTags();
-  } catch {
-    return {};
-  }
+  return { type: 'scanned', summary };
 }

@@ -121,7 +121,7 @@ function createCalendarClientsFake({
 
 function createMusicClientsFake({
   musicCatalog = new MusicCatalogFake(),
-  musicFolderAccess = new MusicFolderAccessFake([]),
+  musicFolderAccess = new MusicFolderAccessFake(),
 }: AppClientFakes) {
   return { musicCatalog, musicFolderAccess };
 }

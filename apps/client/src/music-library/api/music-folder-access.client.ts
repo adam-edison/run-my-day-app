@@ -5,13 +5,17 @@ import type {
 } from '@run-my-day/core/music-library-screen';
 
 export class MusicFolderAccessClient implements MusicFolderAccessInterface {
+  isSupported(): boolean {
+    return false;
+  }
+
   async pickFolder(): Promise<MusicFolderPick> {
     return { type: 'canceled' };
   }
 
   async forgetFolder(): Promise<void> {}
 
-  async openFolder(): Promise<OpenedMusicFolder> {
-    return { type: 'missing' };
+  async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
+    return folderIds.map(() => ({ type: 'notOpened', problem: 'notFound' }));
   }
 }

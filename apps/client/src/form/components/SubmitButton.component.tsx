@@ -1,4 +1,4 @@
-import type { SubmitButtonProps } from '../button.domain';
+import type { SubmitButtonProps } from '../form.domain';
 import { Button } from './Button.component';
 
 export function SubmitButton({

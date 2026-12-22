@@ -56,6 +56,26 @@ export interface SearchFieldProps {
   onChangeText: (value: string) => void;
 }
 
+type ButtonVariant = 'primary' | 'secondary' | 'destructive';
+
+export interface ButtonProps {
+  title: string;
+  variant?: ButtonVariant;
+  disabled?: boolean;
+  'aria-busy'?: boolean;
+  'aria-label'?: string;
+  onPress: () => void;
+}
+
+export interface SubmitButtonProps {
+  title: string;
+  busyTitle: string;
+  variant?: ButtonVariant;
+  isBusy: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
 export interface Choice {
   value: string;
   label: string;

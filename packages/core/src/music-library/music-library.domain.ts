@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
-export interface MusicFolder {
+export type MusicFolderProblem = 'notFound' | 'noAccess';
+
+export interface PickedMusicFolder {
   id: string;
   name: string;
+}
+
+export interface MusicFolder extends PickedMusicFolder {
+  problem: MusicFolderProblem | null;
 }
 
 export interface ReadFileTags {
@@ -18,7 +24,7 @@ export interface ReadFileTags {
   lengthInSeconds?: number;
 }
 
-export interface CatalogTrack {
+export interface ScannedTrack {
   folderId: string;
   path: string;
   title: string | null;
@@ -30,12 +36,40 @@ export interface CatalogTrack {
   key: string | null;
   language: string | null;
   mood: string | null;
-  lengthInSeconds: number | null;
+  lengthInSeconds: number;
 }
+
+export interface CatalogTrack extends ScannedTrack {
+  addedAt: string;
+}
+
+export type UnaddedFileReason = 'noLength' | 'unreadableTags';
+
+export interface UnaddedFile {
+  folderId: string;
+  path: string;
+  reason: UnaddedFileReason;
+}
+
+export type ScannedFile =
+  { type: 'track'; track: ScannedTrack } | { type: 'unadded'; file: UnaddedFile };
 
 export interface MusicLibrarySummary {
   folders: MusicFolder[];
   trackCount: number;
+  unaddedFiles: UnaddedFile[];
+}
+
+export interface AddedDates {
+  addedAtByPath: ReadonlyMap<string, string>;
+  scannedAt: string;
+}
+
+export type TimeLeft = { type: 'unknown' } | { type: 'estimated'; seconds: number };
+
+export interface FilesRead {
+  readCount: number;
+  fileCount: number;
 }
 
 const tagText = z.string().trim().min(1).nullable().catch(null);

@@ -1,57 +1,75 @@
 import type {
-  CatalogTrack,
+  FilesRead,
   MusicFolder,
+  MusicFolderProblem,
   MusicLibrarySummary,
+  PickedMusicFolder,
   ReadFileTags,
+  ScannedTrack,
+  TimeLeft,
+  UnaddedFile,
 } from '../music-library/music-library.domain';
+
+export type FolderScanResult =
+  | { type: 'read'; folderId: string; tracks: ScannedTrack[]; unaddedFiles: UnaddedFile[] }
+  | { type: 'notOpened'; folderId: string; problem: MusicFolderProblem };
 
 export interface MusicCatalogInterface {
   readSummary(): Promise<MusicLibrarySummary>;
-  addFolder(folder: MusicFolder): Promise<void>;
+  addFolder(folder: PickedMusicFolder): Promise<void>;
   removeFolder(folderId: string): Promise<void>;
-  replaceFolderTracks(folderId: string, tracks: CatalogTrack[]): Promise<void>;
+  saveScan(results: FolderScanResult[], scannedAt: string): Promise<void>;
 }
 
+type MusicFolderRefusal =
+  | { type: 'alreadyAdded'; folderName: string }
+  | { type: 'insideListed'; folderName: string }
+  | { type: 'containsListed'; folderName: string }
+  | { type: 'listedNotAllowed'; folderName: string };
+
 export type MusicFolderPick =
-  { type: 'picked'; folder: MusicFolder } | { type: 'canceled' } | { type: 'alreadyAdded' };
+  { type: 'picked'; folder: PickedMusicFolder } | { type: 'canceled' } | MusicFolderRefusal;
+
+export type TagsRead = { type: 'read'; tags: ReadFileTags } | { type: 'unreadable' | 'gone' };
 
 export interface MusicFileEntry {
   path: string;
-  readTags(): Promise<ReadFileTags>;
+  readTags(): Promise<TagsRead>;
 }
 
 export type OpenedMusicFolder =
-  { type: 'opened'; files: MusicFileEntry[] } | { type: 'refused' } | { type: 'missing' };
+  | { type: 'opened'; files: MusicFileEntry[]; isStillThere(): Promise<boolean> }
+  | { type: 'notOpened'; problem: MusicFolderProblem };
 
 export interface MusicFolderAccessInterface {
-  pickFolder(): Promise<MusicFolderPick>;
+  isSupported(): boolean;
+  pickFolder(listedFolders: MusicFolder[]): Promise<MusicFolderPick>;
   forgetFolder(folderId: string): Promise<void>;
-  openFolder(folderId: string): Promise<OpenedMusicFolder>;
+  openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]>;
+}
+
+export interface MusicLibraryClock {
+  now(): Date;
 }
 
 export interface MusicLibraryPorts {
   catalog: MusicCatalogInterface;
   folderAccess: MusicFolderAccessInterface;
+  clock: MusicLibraryClock;
 }
 
-export interface ScanProgress {
-  readCount: number;
-  fileCount: number;
+export interface ScanProgress extends FilesRead {
+  timeLeft: TimeLeft;
 }
 
 export type MusicLibraryNotice =
-  | { type: 'folderLimit' }
-  | { type: 'alreadyAdded' }
-  | { type: 'accessRefused'; folderName: string }
-  | { type: 'changeFailed' }
-  | { type: 'scanFailed' };
+  MusicFolderRefusal | { type: 'folderLimit' } | { type: 'changeFailed' } | { type: 'scanFailed' };
 
 type MusicLibraryScreenPhase =
-  'loading' | 'loadFailed' | 'ready' | 'picking' | 'saving' | 'scanning';
+  'closed' | 'loading' | 'loadFailed' | 'ready' | 'picking' | 'saving' | 'scanning';
 
 interface MusicLibraryScreenContext {
   summary: MusicLibrarySummary;
-  missingFolderIds: string[];
   progress: ScanProgress | null;
   notice: MusicLibraryNotice | null;
 }
@@ -63,17 +81,18 @@ export interface MusicLibraryScreenState extends MusicLibraryScreenContext {
 export type MusicLibraryRequestEvent =
   | { type: 'loaded'; summary: MusicLibrarySummary }
   | { type: 'loadFailed' }
-  | { type: 'picked'; folder: MusicFolder }
+  | { type: 'picked'; folder: PickedMusicFolder }
   | { type: 'pickCanceled' }
-  | { type: 'alreadyAdded' }
+  | { type: 'pickRefused'; refusal: MusicFolderRefusal }
   | { type: 'changed'; summary: MusicLibrarySummary }
   | { type: 'changeFailed' }
   | { type: 'progressed'; progress: ScanProgress }
   | { type: 'scanFailed' }
-  | { type: 'scanned'; summary: MusicLibrarySummary; missingFolderIds: string[] }
-  | { type: 'accessRefused'; folderName: string };
+  | { type: 'scanned'; summary: MusicLibrarySummary };
 
 type MusicLibraryScreenEvent =
+  | { type: 'opened' }
+  | { type: 'closed' }
   | { type: 'retried' }
   | { type: 'addRequested' }
   | { type: 'removeRequested'; folderId: string }
@@ -91,14 +110,15 @@ export interface MusicLibraryScreenPieceInput {
 }
 
 export type MusicFolderChange =
-  { type: 'add'; folder: MusicFolder } | { type: 'remove'; folderId: string };
+  { type: 'add'; folder: PickedMusicFolder } | { type: 'remove'; folderId: string };
 
 export interface FolderScan {
-  folder: MusicFolder;
+  folderId: string;
   opened: OpenedMusicFolder;
 }
 
 export interface ScanReport {
-  sendBack: (event: MusicLibraryRequestEvent) => void;
   signal: AbortSignal;
+  startFiles(fileCount: number): void;
+  countFile(): void;
 }

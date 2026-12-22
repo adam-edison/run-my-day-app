@@ -1,33 +1,35 @@
-import {
-  createMusicLibraryScreenMachine,
-  type MusicLibraryScreenState,
-} from '@run-my-day/core/music-library-screen';
-import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import type { MusicLibraryScreenState } from '@run-my-day/core/music-library-screen';
+import { useSelector } from '@xstate/react';
+import { useContext } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { MusicLibraryContext } from '../music-library.context';
 
 export function useMusicLibrary() {
-  const { musicCatalog, musicFolderAccess } = useAppClients();
-  const [machine] = useState(() =>
-    createMusicLibraryScreenMachine({ catalog: musicCatalog, folderAccess: musicFolderAccess })
-  );
-  const [snapshot, send] = useMachine(machine);
+  const { musicFolderAccess } = useAppClients();
+  const actor = useContext(MusicLibraryContext);
+
+  if (actor === null) {
+    throw new Error('MusicLibraryContext provider is missing');
+  }
+
+  const snapshot = useSelector(actor, current => current);
   const state: MusicLibraryScreenState = { phase: snapshot.value, ...snapshot.context };
 
   return {
     state,
+    isSupported: musicFolderAccess.isSupported(),
     retryLoad(): void {
-      send({ type: 'retried' });
+      actor.send({ type: 'retried' });
     },
     addFolder(): void {
-      send({ type: 'addRequested' });
+      actor.send({ type: 'addRequested' });
     },
     removeFolder(folderId: string): void {
-      send({ type: 'removeRequested', folderId });
+      actor.send({ type: 'removeRequested', folderId });
     },
     scan(): void {
-      send({ type: 'scanRequested' });
+      actor.send({ type: 'scanRequested' });
     },
   };
 }

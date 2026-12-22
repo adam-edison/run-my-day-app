@@ -1,18 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   FakeMusicFolderAccess,
+  holdTagsRead,
   MemoryMusicCatalog,
 } from '../_fixtures/music-library-screen/fake-music-library';
-import { startScreen, waitUntilReady } from '../_fixtures/music-library-screen/music-library-actor';
+import {
+  scan,
+  startScreen,
+  waitUntilReady,
+} from '../_fixtures/music-library-screen/music-library-actor';
 
-describe('music library screen', () => {
+describe('music folders', () => {
   it('refuses a 21st music folder without opening the folder picker', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = Array.from({ length: 20 }, (_, index) => ({
-      id: `folder-${index}`,
-      name: `Folder ${index}`,
-    }));
+    const names = Array.from({ length: 20 }, (_, index) => `Folder ${index + 1}`);
+    const catalog = new MemoryMusicCatalog(names);
     const folderAccess = new FakeMusicFolderAccess();
     const actor = await startScreen(catalog, folderAccess);
 
@@ -24,7 +26,32 @@ describe('music library screen', () => {
   });
 
   it('adds a picked folder "Workout" to the list', async () => {
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.nextPick = { type: 'picked', folder: { id: 'workout', name: 'Workout' } };
+    const actor = await startScreen(new MemoryMusicCatalog(), folderAccess);
+
+    actor.send({ type: 'addRequested' });
+    const context = await waitUntilReady(actor);
+
+    expect(context.summary.folders).toEqual([{ id: 'workout', name: 'Workout', problem: null }]);
+  });
+
+  it('keeps the list unchanged and says why when the picked folder is inside "Music"', async () => {
+    const catalog = new MemoryMusicCatalog(['Music']);
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.nextPick = { type: 'insideListed', folderName: 'Music' };
+    const actor = await startScreen(catalog, folderAccess);
+
+    actor.send({ type: 'addRequested' });
+    const context = await waitUntilReady(actor);
+
+    expect(context.notice).toEqual({ type: 'insideListed', folderName: 'Music' });
+    expect(catalog.folders.map(folder => folder.name)).toEqual(['Music']);
+  });
+
+  it('forgets the picked folder and says the change failed when the catalog cannot save it', async () => {
     const catalog = new MemoryMusicCatalog();
+    vi.spyOn(catalog, 'addFolder').mockRejectedValue(new Error('The disk is full'));
     const folderAccess = new FakeMusicFolderAccess();
     folderAccess.nextPick = { type: 'picked', folder: { id: 'workout', name: 'Workout' } };
     const actor = await startScreen(catalog, folderAccess);
@@ -32,170 +59,160 @@ describe('music library screen', () => {
     actor.send({ type: 'addRequested' });
     const context = await waitUntilReady(actor);
 
-    expect(context.summary.folders).toEqual([{ id: 'workout', name: 'Workout' }]);
+    expect(context.notice).toEqual({ type: 'changeFailed' });
+    expect(context.summary.folders).toEqual([]);
+    expect(folderAccess.forgottenIds).toEqual(['workout']);
   });
 
-  it('keeps the list unchanged and says so when the picked folder is already in the list', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
+  it('removes a folder with its tracks and its files not added at once, without a scan', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.nextPick = { type: 'alreadyAdded' };
+    folderAccess.setFolder('Workout', {
+      'song.mp3': { type: 'read', tags: { lengthInSeconds: 200 } },
+      'broken.mp3': { type: 'unreadable' },
+    });
     const actor = await startScreen(catalog, folderAccess);
+    await scan(actor);
 
-    actor.send({ type: 'addRequested' });
+    actor.send({ type: 'removeRequested', folderId: 'Workout' });
     const context = await waitUntilReady(actor);
 
-    expect(context.notice).toEqual({ type: 'alreadyAdded' });
-    expect(catalog.folders).toEqual([{ id: 'workout', name: 'Workout' }]);
+    expect(context.summary).toEqual({ folders: [], trackCount: 0, unaddedFiles: [] });
+    expect(folderAccess.forgottenIds).toEqual(['Workout']);
   });
+});
 
-  it('scans 2 tagged files and 1 untagged file, skips a text file, and counts 3 tracks', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
+describe('scan of music folders', () => {
+  it('adds 2 files with a length, lists 2 files not added, and skips a text file', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('workout', [
-      { path: 'Eye of the Tiger.mp3', tags: { title: 'Eye of the Tiger', artist: 'Survivor' } },
-      { path: 'Rock/Thunderstruck.flac', tags: { title: 'Thunderstruck', bpm: 134 } },
-      { path: 'no-tags.mp3', tags: {} },
-      { path: 'notes.txt', tags: {} },
-    ]);
+    folderAccess.setFolder('Workout', {
+      'Eye of the Tiger.mp3': {
+        type: 'read',
+        tags: { title: 'Eye of the Tiger', lengthInSeconds: 245 },
+      },
+      'Rock/no-title.flac': { type: 'read', tags: { lengthInSeconds: 292 } },
+      'no-length.mp3': { type: 'read', tags: { title: 'Intervals' } },
+      'broken.m4a': { type: 'unreadable' },
+      'notes.txt': { type: 'unreadable' },
+    });
     const actor = await startScreen(catalog, folderAccess);
 
-    actor.send({ type: 'scanRequested' });
-    const context = await waitUntilReady(actor);
+    const { summary } = await scan(actor);
 
-    expect(context.summary.trackCount).toBe(3);
     expect(catalog.tracks.map(track => [track.path, track.title])).toEqual([
       ['Eye of the Tiger.mp3', 'Eye of the Tiger'],
-      ['Rock/Thunderstruck.flac', 'Thunderstruck'],
-      ['no-tags.mp3', null],
+      ['Rock/no-title.flac', null],
+    ]);
+    expect(summary.trackCount).toBe(2);
+    expect(summary.unaddedFiles).toEqual([
+      { folderId: 'Workout', path: 'no-length.mp3', reason: 'noLength' },
+      { folderId: 'Workout', path: 'broken.m4a', reason: 'unreadableTags' },
     ]);
   });
 
-  it('counts each file read during a scan, from 0 / 2 files to 2 / 2 files', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
+  it('counts each file read, and estimates the time left after 2 of 4 files take 60 seconds', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('workout', [
-      { path: 'one.mp3', tags: {} },
-      { path: 'two.mp3', tags: {} },
-    ]);
-    const actor = await startScreen(catalog, folderAccess);
-    const progress: unknown[] = [];
-    actor.subscribe(snapshot => {
-      const last = progress.at(-1);
-
-      if (snapshot.context.progress !== null && snapshot.context.progress !== last) {
-        progress.push(snapshot.context.progress);
-      }
+    const read = { type: 'read' as const, tags: { lengthInSeconds: 200 } };
+    folderAccess.setFolder('Workout', {
+      'a.mp3': read,
+      'b.mp3': read,
+      'c.mp3': read,
+      'd.mp3': read,
     });
+    let seconds = 0;
+    const clock = {
+      now: () => {
+        const now = new Date(seconds * 1000);
+        seconds += 30;
+        return now;
+      },
+    };
+    const actor = await startScreen(catalog, folderAccess, clock);
+    const progress = new Set<unknown>();
+    actor.subscribe(({ context }) => progress.add(context.progress));
 
-    actor.send({ type: 'scanRequested' });
-    const context = await waitUntilReady(actor);
+    const context = await scan(actor);
 
-    expect(progress).toEqual([
-      { readCount: 0, fileCount: 2 },
-      { readCount: 1, fileCount: 2 },
-      { readCount: 2, fileCount: 2 },
+    expect([...progress].filter(step => step !== null)).toEqual([
+      { readCount: 0, fileCount: 4, timeLeft: { type: 'unknown' } },
+      { readCount: 1, fileCount: 4, timeLeft: { type: 'estimated', seconds: 90 } },
+      { readCount: 2, fileCount: 4, timeLeft: { type: 'estimated', seconds: 60 } },
+      { readCount: 3, fileCount: 4, timeLeft: { type: 'estimated', seconds: 30 } },
+      { readCount: 4, fileCount: 4, timeLeft: { type: 'estimated', seconds: 0 } },
     ]);
     expect(context.progress).toBeNull();
   });
 
-  it('adds a truncated file whose tags cannot be read, with every tag blank', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
+  it('drops the track of a deleted file and adds the track of a new file', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('workout', [{ path: 'truncated.mp3', tags: 'unreadable' }]);
+    const read = { type: 'read' as const, tags: { lengthInSeconds: 200 } };
+    folderAccess.setFolder('Workout', { 'old.mp3': read });
     const actor = await startScreen(catalog, folderAccess);
+    await scan(actor);
+    folderAccess.setFolder('Workout', { 'new.mp3': read });
 
-    actor.send({ type: 'scanRequested' });
-    await waitUntilReady(actor);
-
-    expect(catalog.tracks.map(track => [track.path, track.title, track.artist])).toEqual([
-      ['truncated.mp3', null, null],
-    ]);
-  });
-
-  it("replaces a folder's tracks on a rescan: a new file joins and a deleted file leaves", async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
-    const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('workout', [{ path: 'old.mp3', tags: {} }]);
-    const actor = await startScreen(catalog, folderAccess);
-    actor.send({ type: 'scanRequested' });
-    await waitUntilReady(actor);
-    folderAccess.setFolder('workout', [{ path: 'new.mp3', tags: {} }]);
-
-    actor.send({ type: 'scanRequested' });
-    await waitUntilReady(actor);
+    await scan(actor);
 
     expect(catalog.tracks.map(track => track.path)).toEqual(['new.mp3']);
   });
 
-  it('stops a scan when access to "Workout" is refused, and leaves the catalog unchanged', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [
-      { id: 'workout', name: 'Workout' },
-      { id: 'calm', name: 'Calm' },
-    ];
-    catalog.tracks = [{ ...emptyTrack, folderId: 'calm', path: 'kept.mp3' }];
+  it('keeps the tracks of a missing folder and a refused folder, marks both, and scans the third', async () => {
+    const catalog = new MemoryMusicCatalog(['Card', 'Private', 'Calm']);
+    const read = { type: 'read' as const, tags: { lengthInSeconds: 200 } };
+    const firstAccess = new FakeMusicFolderAccess();
+    firstAccess.setFolder('Card', { 'card.mp3': read });
+    firstAccess.setFolder('Private', { 'private.mp3': read });
+    const firstActor = await startScreen(catalog, firstAccess);
+    await scan(firstActor);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('workout', 'refused');
-    folderAccess.setFolder('calm', [{ path: 'new.mp3', tags: {} }]);
+    folderAccess.refuseFolder('Private');
+    folderAccess.setFolder('Calm', { 'calm.mp3': read });
     const actor = await startScreen(catalog, folderAccess);
 
-    actor.send({ type: 'scanRequested' });
-    const context = await waitUntilReady(actor);
+    const { summary } = await scan(actor);
 
-    expect(context.notice).toEqual({ type: 'accessRefused', folderName: 'Workout' });
-    expect(catalog.tracks.map(track => track.path)).toEqual(['kept.mp3']);
+    expect(summary.folders.map(folder => [folder.name, folder.problem])).toEqual([
+      ['Card', 'notFound'],
+      ['Private', 'noAccess'],
+      ['Calm', null],
+    ]);
+    expect(catalog.tracks.map(track => track.path)).toEqual([
+      'card.mp3',
+      'private.mp3',
+      'calm.mp3',
+    ]);
   });
 
-  it('marks a deleted folder as missing, removes its tracks, and scans the other folders', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [
-      { id: 'workout', name: 'Workout' },
-      { id: 'calm', name: 'Calm' },
-    ];
-    catalog.tracks = [{ ...emptyTrack, folderId: 'workout', path: 'gone.mp3' }];
+  it('marks a folder that disappears during its scan as not found, and lists none of its files', async () => {
+    const catalog = new MemoryMusicCatalog(['Card']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('calm', [{ path: 'calm.mp3', tags: {} }]);
+    folderAccess.setFolder('Card', { 'a.mp3': { type: 'gone' } }, false);
     const actor = await startScreen(catalog, folderAccess);
 
-    actor.send({ type: 'scanRequested' });
-    const context = await waitUntilReady(actor);
+    const { summary } = await scan(actor);
 
-    expect(context.missingFolderIds).toEqual(['workout']);
-    expect(context.summary.folders).toHaveLength(2);
-    expect(catalog.tracks.map(track => track.path)).toEqual(['calm.mp3']);
+    expect(summary.folders).toEqual([{ id: 'Card', name: 'Card', problem: 'notFound' }]);
+    expect(summary.unaddedFiles).toEqual([]);
   });
 
-  it('removes a folder and its tracks at once, without a scan', async () => {
-    const catalog = new MemoryMusicCatalog();
-    catalog.folders = [{ id: 'workout', name: 'Workout' }];
-    catalog.tracks = [{ ...emptyTrack, folderId: 'workout', path: 'song.mp3' }];
+  it('leaves the catalog unchanged when the app closes during a scan', async () => {
+    const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
+    const { heldRead, finishRead } = holdTagsRead();
+    folderAccess.setFolder('Workout', { 'song.mp3': heldRead });
     const actor = await startScreen(catalog, folderAccess);
+    actor.send({ type: 'scanRequested' });
 
-    actor.send({ type: 'removeRequested', folderId: 'workout' });
-    const context = await waitUntilReady(actor);
+    actor.send({ type: 'closed' });
+    finishRead({ type: 'read', tags: { lengthInSeconds: 200 } });
+    await heldRead;
+    actor.send({ type: 'opened' });
+    const { summary } = await waitUntilReady(actor);
 
-    expect(context.summary).toEqual({ folders: [], trackCount: 0 });
-    expect(folderAccess.forgottenIds).toEqual(['workout']);
+    expect(summary.trackCount).toBe(0);
+    expect(catalog.tracks).toEqual([]);
   });
 });
-
-const emptyTrack = {
-  folderId: '',
-  path: '',
-  title: null,
-  artist: null,
-  album: null,
-  genre: null,
-  year: null,
-  bpm: null,
-  key: null,
-  language: null,
-  mood: null,
-  lengthInSeconds: null,
-};

@@ -14,6 +14,12 @@ import type {
   MusicLibraryScreenPieceInput,
 } from './music-library-screen.domain';
 
+const emptyLibrary: MusicLibraryScreenMachineTypes['context'] = {
+  summary: { folders: [], trackCount: 0, unaddedFiles: [] },
+  progress: null,
+  notice: null,
+};
+
 export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
   return setup({
     types: {} as MusicLibraryScreenMachineTypes,
@@ -27,25 +33,22 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
       folderLimitReached: ({ context }) => !hasRoomForMusicFolder(context.summary.folders),
     },
     actions: {
+      emptyLibrary: assign(emptyLibrary),
       clearNotice: assign({ notice: null }),
       recordFolderLimit: assign({ notice: { type: 'folderLimit' } }),
-      recordAlreadyAdded: assign({ notice: { type: 'alreadyAdded' } }),
       recordChangeFailed: assign({ notice: { type: 'changeFailed' } }),
       recordScanFailed: assign({ notice: { type: 'scanFailed' }, progress: null }),
       recordSummary: assign(toSummaryContents),
       recordProgress: assign(toProgressContents),
       recordScan: assign(toScanContents),
-      recordRefusal: assign(toRefusalContents),
+      recordPickRefusal: assign(toPickRefusalContents),
     },
   }).createMachine({
-    context: {
-      summary: { folders: [], trackCount: 0 },
-      missingFolderIds: [],
-      progress: null,
-      notice: null,
-    },
-    initial: 'loading',
+    context: emptyLibrary,
+    initial: 'closed',
+    on: { closed: { target: '.closed', actions: 'emptyLibrary' } },
     states: {
+      closed: { on: { opened: 'loading' } },
       loading: {
         invoke: { src: 'loadLibrary' },
         on: {
@@ -65,11 +68,11 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
         },
       },
       picking: {
-        invoke: { src: 'pickFolder' },
+        invoke: { src: 'pickFolder', input: ({ context }) => context.summary.folders },
         on: {
           picked: 'saving',
           pickCanceled: 'ready',
-          alreadyAdded: { target: 'ready', actions: 'recordAlreadyAdded' },
+          pickRefused: { target: 'ready', actions: 'recordPickRefusal' },
           changeFailed: { target: 'ready', actions: 'recordChangeFailed' },
         },
       },
@@ -85,7 +88,6 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
         on: {
           progressed: { actions: 'recordProgress' },
           scanned: { target: 'ready', actions: 'recordScan' },
-          accessRefused: { target: 'ready', actions: 'recordRefusal' },
           scanFailed: { target: 'ready', actions: 'recordScanFailed' },
         },
       },
@@ -102,12 +104,9 @@ function toFolderChange({ event }: MusicLibraryScreenPieceInput): MusicFolderCha
   return { type: 'remove', folderId: event.folderId };
 }
 
-function toSummaryContents({ context, event }: MusicLibraryScreenPieceInput) {
+function toSummaryContents({ event }: MusicLibraryScreenPieceInput) {
   assertEvent(event, ['loaded', 'changed']);
-  const ids = event.summary.folders.map(folder => folder.id);
-  const folderIds = new Set(ids);
-  const missingFolderIds = context.missingFolderIds.filter(id => folderIds.has(id));
-  return { summary: event.summary, missingFolderIds };
+  return { summary: event.summary };
 }
 
 function toProgressContents({ event }: MusicLibraryScreenPieceInput) {
@@ -117,11 +116,10 @@ function toProgressContents({ event }: MusicLibraryScreenPieceInput) {
 
 function toScanContents({ event }: MusicLibraryScreenPieceInput) {
   assertEvent(event, 'scanned');
-  return { summary: event.summary, missingFolderIds: event.missingFolderIds, progress: null };
+  return { summary: event.summary, progress: null };
 }
 
-function toRefusalContents({ event }: MusicLibraryScreenPieceInput) {
-  assertEvent(event, 'accessRefused');
-  const notice = { type: 'accessRefused' as const, folderName: event.folderName };
-  return { notice, progress: null };
+function toPickRefusalContents({ event }: MusicLibraryScreenPieceInput) {
+  assertEvent(event, 'pickRefused');
+  return { notice: event.refusal };
 }
