@@ -1,11 +1,12 @@
 # DR-0109: File System Access API for Music Folders
 
 **Status:** Accepted  
-**Date:** 2026-12-21
+**Date:** 2026-12-21  
+**Revised:** 2026-12-22
 
 ## Context and Problem Statement
 
-Run My Day plays music from folders that stay on each device (DR-0003), and the first version runs in Chrome on an Android phone and on a computer. A web page cannot read a folder until the user allows it. How does the web app read the user's music folders?
+Run My Day plays music from folders that stay on each device (DR-0003), and the first version runs in Chrome on an Android phone, and in Chrome and Brave on a computer. A web page cannot read a folder until the user allows it. How does the web app read the user's music folders?
 
 ## Considered Options
 
@@ -24,6 +25,8 @@ Chosen option: "The File System Access API", because the app then remembers each
 - Good, because on a computer, Chrome can keep the access across visits.
 - Bad, because on Android, Chrome asks the user to allow each folder again on each new visit.
 - Bad, because on Android, Chrome does not tell the app that one folder is inside another, so the app compares the folders' contents to refuse overlapping folders.
+- Bad, because Brave on a computer hides the folder picker until the user changes one Brave setting, so the app shows the steps.
+- Bad, because Brave on Android has no such setting, so music on an Android phone needs Chrome until the Android app replaces the browser there.
 - Bad, because Safari and Firefox do not have the folder picker.
 
 ## Pros and Cons of the Options
@@ -87,6 +90,22 @@ Retrieved 2026-12-21.
 - Chrome does not keep the access across visits on Android.
 
   > TODO(crbug.com/40101963): Enable when android persisted permissions are implemented.
+
+### [Brave source: the list of settings](https://github.com/brave/brave-core/blob/master/browser/about_flags.cc)
+
+Retrieved 2026-12-22.
+
+- Brave has a setting for the folder picker, and offers it only on computers (`kOsDesktop`).
+
+  > Enables the File System Access API, giving websites access to the file system
+
+### [File System Access: a per-site permission instead of a global flag | Brave issue 59862](https://github.com/brave/brave-browser/issues/59862)
+
+Retrieved 2026-12-22.
+
+- The folder picker is off in Brave until the user changes the setting.
+
+  > Brave disables the File System Access API (`showOpenFilePicker`, `showSaveFilePicker`, `showDirectoryPicker`) by default (#11407), and the only way to enable it is the global flag
 
 ### [HTMLInputElement: webkitdirectory property | MDN](https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/webkitdirectory)
 
