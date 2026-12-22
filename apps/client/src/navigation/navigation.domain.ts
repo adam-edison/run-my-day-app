@@ -120,6 +120,10 @@ export interface RowLinkProps extends PropsWithChildren {
   style: StyleProp<ViewStyle>;
 }
 
+export interface BackButtonProps {
+  fallback?: Href;
+}
+
 export interface CrumbRoot {
   name: string;
   path: '/routines' | '/tasks';

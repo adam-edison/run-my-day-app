@@ -8,6 +8,13 @@
       "when": 1797494241743,
       "tag": "0000_device_data",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797897773169,
+      "tag": "0001_music_catalog",
+      "breakpoints": true
     }
   ]
 }

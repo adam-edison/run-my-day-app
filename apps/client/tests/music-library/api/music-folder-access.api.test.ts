@@ -1,0 +1,99 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { MusicFolderAccessClient } from '../../../src/music-library/api/music-folder-access.client.web';
+import { createFolderHandleFake } from '../../_fakes/music-library/folder-handle.fake';
+import { FolderHandleStoreFake } from '../../_fakes/music-library/folder-handle-store.fake';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('music folders in the browser', () => {
+  it('asks for the Brave setting in Brave on a computer without a folder picker', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh)', brave: {} });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('needsBraveSetting');
+  });
+
+  it('is supported in Brave after the setting adds the folder picker', () => {
+    vi.stubGlobal('window', { showDirectoryPicker: () => undefined });
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh)', brave: {} });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('supported');
+  });
+
+  it('asks for Chrome in Brave on Android', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 10; K)', brave: {} });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('needsChromeOnAndroid');
+  });
+
+  it('is unsupported in Firefox on a computer', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh) Firefox/150.0' });
+
+    expect(new MusicFolderAccessClient().readSupport()).toBe('unsupported');
+  });
+
+  it('stores the picked folder "Rock" under its new id', async () => {
+    const rock = createFolderHandleFake('Rock', {});
+    vi.stubGlobal('window', { showDirectoryPicker: async () => rock });
+    const handles = new FolderHandleStoreFake();
+    const access = new MusicFolderAccessClient({ handles });
+
+    const pick = await access.pickFolder([]);
+
+    expect(pick).toEqual({ type: 'picked', folder: { id: expect.any(String), name: 'Rock' } });
+    const folderId = pick.type === 'picked' ? pick.folder.id : '';
+    expect(await handles.read(folderId)).toBe(rock);
+  });
+
+  it('answers canceled when the folder picker is closed', async () => {
+    const canceled = new DOMException('The user aborted a request.', 'AbortError');
+    vi.stubGlobal('window', { showDirectoryPicker: () => Promise.reject(canceled) });
+
+    expect(await new MusicFolderAccessClient().pickFolder([])).toEqual({ type: 'canceled' });
+  });
+
+  it('refuses a new folder when access to the listed folder "Music" is denied', async () => {
+    const rock = createFolderHandleFake('Rock', {});
+    const music = createFolderHandleFake('Music', {}, 'denied');
+    vi.stubGlobal('window', { showDirectoryPicker: async () => rock });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+    const pick = await access.pickFolder([{ id: 'music', name: 'Music', problem: null }]);
+
+    expect(pick).toEqual({ type: 'listedNotAllowed', folderName: 'Music' });
+  });
+
+  it('adds a new folder when the listed folder "Card" has no stored handle', async () => {
+    const rock = createFolderHandleFake('Rock', {});
+    vi.stubGlobal('window', { showDirectoryPicker: async () => rock });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake() });
+
+    const pick = await access.pickFolder([{ id: 'card', name: 'Card', problem: 'notFound' }]);
+
+    expect(pick).toMatchObject({ type: 'picked', folder: { name: 'Rock' } });
+  });
+
+  it('opens a folder with its subfolder files, and answers no access and not found for two others', async () => {
+    const song = { size: 500, lastModified: 1 };
+    const music = createFolderHandleFake('Music', { 'a.mp3': song, Rock: { 'b.mp3': song } });
+    const locked = createFolderHandleFake('Locked', {}, 'denied');
+    const handles = new FolderHandleStoreFake({ music, locked });
+    const access = new MusicFolderAccessClient({ handles });
+
+    const [opened, ...others] = await access.openFolders(['music', 'locked', 'missing']);
+
+    expect(opened).toMatchObject({
+      type: 'opened',
+      files: [{ path: 'a.mp3' }, { path: 'Rock/b.mp3' }],
+    });
+    expect(others).toEqual([
+      { type: 'notOpened', problem: 'noAccess' },
+      { type: 'notOpened', problem: 'notFound' },
+    ]);
+  });
+});

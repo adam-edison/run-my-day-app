@@ -1,9 +1,10 @@
 import { createSyncMachine, type SyncActor } from '@run-my-day/core/sync';
 import { useActorRef } from '@xstate/react';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
+import { useSignedInUserId } from './use-signed-in-user-id.hook';
 
 export function useDeviceSync(isShown: boolean): void {
   const { syncApis, deviceData, connectionEvents } = useAppClients();
@@ -35,17 +36,6 @@ export function useDeviceSync(isShown: boolean): void {
       appState.remove();
     };
   }, [actor, connectionEvents, deviceData]);
-}
-
-function useSignedInUserId(): string | null {
-  const { sessionState, deviceData } = useAppClients();
-  const subscribe = useCallback(
-    (onChange: () => void) => sessionState.subscribe(onChange),
-    [sessionState]
-  );
-  const readUserId = useCallback(() => sessionState.getUserId(), [sessionState]);
-  const sessionUserId = useSyncExternalStore(subscribe, readUserId, readUserId);
-  return sessionUserId ?? deviceData.readRememberedUser();
 }
 
 function sendQueuedChange(actor: SyncActor, event: string): void {

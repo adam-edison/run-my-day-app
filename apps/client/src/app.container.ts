@@ -31,8 +31,11 @@ import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
+import { MusicCatalogClient } from './music-library/api/music-catalog.client';
+import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
 import { RoutineApiClient } from './routine/api/routine-api.client';
 import { RunLogApiClient } from './routine-run/api/run-log-api.client';
+import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
 import { TaskApiClient } from './task/api/task-api.client';
@@ -94,11 +97,14 @@ export function createAppClients(): AppClients {
     dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
     calendarApi: new CalendarApiClient({ serverConnection }),
     authorizationPage: new AuthorizationPageClient(),
+    musicCatalog: new MusicCatalogClient({ deviceData }),
+    musicFolderAccess: new MusicFolderAccessClient(),
     deviceTimeZone: new DeviceTimeZoneClient(),
     deviceData,
     tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     clock,
+    clipboard: new ClipboardClient(),
     screenWakeLock: new ScreenWakeLockClient(),
     ids,
     authentication,

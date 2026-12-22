@@ -1,0 +1,35 @@
+import type { MusicLibraryScreenState } from '@run-my-day/core/music-library-screen';
+import { useSelector } from '@xstate/react';
+import { useContext } from 'react';
+
+import { useAppClients } from '../../app.context';
+import { MusicLibraryContext } from '../music-library.context';
+
+export function useMusicLibrary() {
+  const { musicFolderAccess } = useAppClients();
+  const actor = useContext(MusicLibraryContext);
+
+  if (actor === null) {
+    throw new Error('MusicLibraryContext provider is missing');
+  }
+
+  const snapshot = useSelector(actor, current => current);
+  const state: MusicLibraryScreenState = { phase: snapshot.value, ...snapshot.context };
+
+  return {
+    state,
+    support: musicFolderAccess.readSupport(),
+    retryLoad(): void {
+      actor.send({ type: 'retried' });
+    },
+    addFolder(): void {
+      actor.send({ type: 'addRequested' });
+    },
+    removeFolder(folderId: string): void {
+      actor.send({ type: 'removeRequested', folderId });
+    },
+    scan(): void {
+      actor.send({ type: 'scanRequested' });
+    },
+  };
+}

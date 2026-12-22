@@ -70,5 +70,5 @@ async function openDeviceStores(userId: string, appVersion: string): Promise<Dev
   await migrate(database, deviceMigrations);
   const outbox = new DeviceOutboxClient(database);
   outbox.startVersion(appVersion);
-  return { store: new DeviceStoreClient(database), outbox };
+  return { database, store: new DeviceStoreClient(database), outbox };
 }

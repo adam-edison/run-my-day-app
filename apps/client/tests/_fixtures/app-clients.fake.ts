@@ -25,7 +25,6 @@ import type { ConnectionEventsInterface } from '../../src/connection/connection.
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
-import type { ScreenWakeLockInterface } from '../../src/screen-wake-lock/screen-wake-lock.domain';
 import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
 import { PasswordStrengthFake } from '../_fakes/authentication/password-strength.fake';
 import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
@@ -43,6 +42,9 @@ import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { RunLogApiFake } from '../_fakes/routine-run/run-log-api.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
+import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
+import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
+import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
@@ -72,11 +74,14 @@ interface AppClientFakes {
   historyApi?: HistoryApiInterface;
   runLogApi?: RunLogApiInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
+  musicCatalog?: AppClients['musicCatalog'];
+  musicFolderAccess?: AppClients['musicFolderAccess'];
   calendarApi?: CalendarApiInterface;
   authorizationPage?: AuthorizationPageInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;
-  screenWakeLock?: ScreenWakeLockInterface;
+  clipboard?: AppClients['clipboard'];
+  screenWakeLock?: AppClients['screenWakeLock'];
   ids?: IdClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
@@ -104,6 +109,7 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
     ...appUpdateClients,
     ...calendarClients,
     connectionEvents,
+    ...createMusicClientsFake(fakes),
   };
 }
 
@@ -112,6 +118,13 @@ function createCalendarClientsFake({
   authorizationPage = new AuthorizationPageFake(),
 }: AppClientFakes) {
   return { calendarApi, authorizationPage };
+}
+
+function createMusicClientsFake({
+  musicCatalog = new MusicCatalogFake(),
+  musicFolderAccess = new MusicFolderAccessFake(),
+}: AppClientFakes) {
+  return { musicCatalog, musicFolderAccess };
 }
 
 function createAppUpdateClientsFake({
@@ -156,6 +169,7 @@ function createSettingClientsFake({
 function createDeviceClientsFake({
   deviceTimeZone = new DeviceTimeZoneFake('America/New_York'),
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+  clipboard = new ClipboardFake(),
   screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
   themeChoice = new ThemeChoiceFake(),
@@ -166,6 +180,7 @@ function createDeviceClientsFake({
     syncApis: createSyncApisFake(),
     deviceTimeZone,
     clock,
+    clipboard,
     screenWakeLock,
     ids,
     themeChoice,

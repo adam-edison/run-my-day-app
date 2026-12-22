@@ -1,6 +1,10 @@
 # Music library
 
-Each device scans its own music folders into its own catalog. A device scans only when you press Scan. Each device has at most 20 music folders. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A file with a missing tag is still added, with that tag blank.
+Each device scans its own music folders into its own catalog. A device scans only when you press Scan. Each device has at most 20 music folders. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A file with a missing tag is still added, with that tag blank, unless the missing tag is its length. A scan does not add a file whose length or tags it cannot read. Instead, the device lists that file with its reason as not added, so you can fix its tags in another app and scan again.
+
+A music folder includes its subfolders. A device refuses a folder that is already on its list, a folder inside a listed folder, and a folder that contains a listed folder. Removing a folder takes its tracks out of the catalog at once and leaves its files on the device.
+
+A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. A scan keeps running while you use other pages. Closing or reloading the app stops the scan and leaves the catalog as it was before the scan. Run My Day reads music files where they are and never copies them.
 
 Run My Day plays only files that are stored on the device. In the browser, the music folders are on the browser's computer. Run My Day ships free music as samples. Run My Day suggests sync and download apps for copying files from cloud storage, such as Google Drive and OneDrive, to each device.
 

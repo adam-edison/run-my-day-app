@@ -48,6 +48,7 @@ export interface DeviceOutboxInterface {
 }
 
 export interface DeviceStores {
+  database: DeviceDatabase;
   store: DeviceStoreInterface;
   outbox: DeviceOutboxInterface;
 }

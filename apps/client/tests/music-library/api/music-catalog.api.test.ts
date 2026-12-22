@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+
+import { MusicCatalogClient } from '../../../src/music-library/api/music-catalog.client';
+import { catalogTracks } from '../../../src/music-library/music-library.schema';
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
+import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+
+describe('music catalog on SQLite', () => {
+  it('keeps the added date of a known file, updates its title, and drops a deleted file', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    const kept = toScannedTrack('music', 'kept.mp3');
+    const deleted = toScannedTrack('music', 'deleted.mp3');
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    await catalog.saveScan(
+      [{ type: 'read', folderId: 'music', tracks: [kept, deleted], unaddedFiles: [] }],
+      '2026-12-01T08:00:00.000Z'
+    );
+
+    await catalog.saveScan(
+      [
+        {
+          type: 'read',
+          folderId: 'music',
+          tracks: [{ ...kept, title: 'New title' }, toScannedTrack('music', 'new.mp3')],
+          unaddedFiles: [],
+        },
+      ],
+      '2026-12-21T09:00:00.000Z'
+    );
+
+    const rows = database.select().from(catalogTracks).orderBy(catalogTracks.path).all();
+    expect(rows.map(({ path, title, addedAt }) => [path, title, addedAt])).toEqual([
+      ['kept.mp3', 'New title', '2026-12-01T08:00:00.000Z'],
+      ['new.mp3', null, '2026-12-21T09:00:00.000Z'],
+    ]);
+  });
+
+  it('keeps the tracks of a folder that is not found, and clears its mark after the next scan', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    const tracks = [toScannedTrack('card', 'song.mp3')];
+    const readResult = { type: 'read' as const, folderId: 'card', tracks, unaddedFiles: [] };
+    await catalog.addFolder({ id: 'card', name: 'Card' });
+    await catalog.saveScan([readResult], '2026-12-01T08:00:00.000Z');
+
+    await catalog.saveScan(
+      [{ type: 'notOpened', folderId: 'card', problem: 'notFound' }],
+      '2026-12-02T08:00:00.000Z'
+    );
+    const missing = await catalog.readSummary();
+    await catalog.saveScan([readResult], '2026-12-03T08:00:00.000Z');
+    const found = await catalog.readSummary();
+
+    expect([missing.folders[0]?.problem, missing.trackCount]).toEqual(['notFound', 1]);
+    expect([found.folders[0]?.problem, found.trackCount]).toEqual([null, 1]);
+  });
+
+  it('removes the tracks and the files not added of a removed folder, and keeps the other folder', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    await catalog.addFolder({ id: 'calm', name: 'Calm' });
+    await catalog.saveScan(
+      ['music', 'calm'].map(folderId => ({
+        type: 'read',
+        folderId,
+        tracks: [toScannedTrack(folderId, 'song.mp3')],
+        unaddedFiles: [{ folderId, path: 'live.mp3', reason: 'noLength' }],
+      })),
+      '2026-12-01T08:00:00.000Z'
+    );
+
+    await catalog.removeFolder('music');
+
+    expect(await catalog.readSummary()).toEqual({
+      folders: [{ id: 'calm', name: 'Calm', problem: null }],
+      trackCount: 1,
+      unaddedFiles: [{ folderId: 'calm', path: 'live.mp3', reason: 'noLength' }],
+    });
+  });
+
+  it('saves 1,234 tracks from one scan', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    const tracks = Array.from({ length: 1234 }, (_, index) =>
+      toScannedTrack('music', `song-${index}.mp3`)
+    );
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+
+    await catalog.saveScan(
+      [{ type: 'read', folderId: 'music', tracks, unaddedFiles: [] }],
+      '2026-12-01T08:00:00.000Z'
+    );
+
+    expect((await catalog.readSummary()).trackCount).toBe(1234);
+  });
+});

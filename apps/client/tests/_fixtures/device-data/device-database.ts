@@ -8,14 +8,20 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import journal from '../../../drizzle/meta/_journal.json';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
 
-const migrationUrl = new URL('../../../drizzle/0000_device_data.sql', import.meta.url);
+const migrationFolder = new URL('../../../drizzle/', import.meta.url);
 
 export async function openDeviceDatabase(onStatement?: () => void): Promise<DeviceDatabase> {
   const sqlite = new DatabaseSync(':memory:');
   const database = drizzle(toExpoClient(sqlite, onStatement));
-  const m0000 = readFileSync(migrationUrl, 'utf8');
-  await migrate(database, { journal, migrations: { m0000 } });
+  const migrations = journal.entries.map(readMigration);
+  await migrate(database, { journal, migrations: Object.fromEntries(migrations) });
   return database;
+}
+
+function readMigration({ idx, tag }: { idx: number; tag: string }): [string, string] {
+  const url = new URL(`${tag}.sql`, migrationFolder);
+  const name = `m${String(idx).padStart(4, '0')}`;
+  return [name, readFileSync(url, 'utf8')];
 }
 
 function toExpoClient(sqlite: DatabaseSync, onStatement?: () => void): SQLiteDatabase {
