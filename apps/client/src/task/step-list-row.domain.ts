@@ -1,6 +1,8 @@
 import type { StepListGroupRow, StepListRow, StepListStepRow } from '@run-my-day/core/task-editor';
 import type { ReactNode } from 'react';
 
+import { spacing } from '../theme/theme.domain';
+
 import type { StepListProps, StepRowProps } from './step.domain';
 
 type StepRowHandlers = Pick<
@@ -56,3 +58,11 @@ export interface MoveHandlers {
   onMoveUp: (() => void) | null;
   onMoveDown: (() => void) | null;
 }
+
+export const GROUP_BORDER_WIDTH = 1.5;
+export const ROW_GAP = spacing.sm;
+export const GROUP_ROW_GAP = spacing.xs;
+export const GROUP_RULE_INSET = spacing.md;
+export const GROUP_RULE_GAP = spacing.sm;
+export const GROUP_RIGHT_INSET = spacing.xs;
+export const GROUP_END_ROOM = spacing.xxxl + spacing.sm;

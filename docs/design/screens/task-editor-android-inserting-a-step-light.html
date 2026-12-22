@@ -52,7 +52,7 @@ body { margin: 0; font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; c
 .drag-gap { height: 50px; display: flex; align-items: center; }
 .drag-gap .drop-line { width: calc(100% + 12px); }
 
-.slot { display: flex; align-items: center; gap: 8px; height: 44px; margin: -9px 0; }
+.slot { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; height: 44px; margin: -26.5px 0; }
 .slot-line { flex: 1; border-top: 1.5px dashed #E2A33B; }
 .slot-plus { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #E2A33B; color: #875100; display: flex; align-items: center; justify-content: center; background: #FFFDF8; }
 .slot.pressed .slot-line { border-top: 3px solid #E2A33B; }
@@ -68,6 +68,9 @@ body { margin: 0; font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; c
 
 .bar { position: absolute; left: 16px; right: 16px; bottom: 0; background: #FFFDF8; border: 1px solid #EADFC9; border-bottom: none; border-radius: 28px 28px 0 0; padding: 12px 8px 8px; }
 .status { color: #6B5C47; padding: 4px 12px 2px; font-size: 16px; }
+.bar.inserting { display: flex; align-items: center; }
+.bar.inserting .status { flex: 1; padding: 0 12px; }
+.bar.inserting .btn { padding: 12px 16px; }
 .bar-actions { display: flex; align-items: center; }
 .btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 0; border-radius: 12px; font-size: 12px; font-weight: 500; }
 .btn.disabled { opacity: 0.4; }
@@ -136,7 +139,7 @@ body { margin: 0; font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; c
 </div><div class="slot "><span class="slot-line"></span><span class="slot-plus"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span><span class="slot-line"></span></div></div>
     </div>
   </div>
-  <div class="bar"><div class="status">Tap where the new step goes.</div><div class="bar-actions"><div class="btn"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></div></div></div>
+  <div class="bar inserting"><div class="status">Tap where the new step goes.</div><div class="bar-actions"><div class="btn"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></div></div></div>
   
 </div></figure><figure class="state"><figcaption>3. Finger on the gap after Neck rolls</figcaption><div class="phone">
   <div class="scroll">
@@ -160,7 +163,7 @@ body { margin: 0; font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif; c
 </div><div class="slot "><span class="slot-line"></span><span class="slot-plus"><svg class="ic " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span><span class="slot-line"></span></div></div>
     </div>
   </div>
-  <div class="bar"><div class="status">Tap where the new step goes.</div><div class="bar-actions"><div class="btn"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></div></div></div>
+  <div class="bar inserting"><div class="status">Tap where the new step goes.</div><div class="bar-actions"><div class="btn"><svg class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Cancel</span></div></div></div>
   <div class="touch" style="top:342px;left:176px"></div>
 </div></figure><figure class="state"><figcaption>4. New step inserted</figcaption><div class="phone">
   <div class="scroll">

@@ -12,6 +12,10 @@ description: Check the domain model, the designs, and the developer's earlier an
 2. When a rule, a design, or an answer settles the question, quote it and follow it. Do not ask the developer.
    - The developer's newest statement replaces an older rule, design, or answer. When the two conflict, quote the old rule, say that it changes, and follow the statement.
 3. Ask the developer only what those files leave open. Ask one decision at a time, and name the domain files you read in full.
-4. Save each answer right away, before the next question. Add the question and the answer to the "Answers" section of the ticket's working comment, as the `next-ticket` skill describes.
+4. Save each answer right away, before the next question, in the "Answers" section of the ticket's working comment, as the `next-ticket` skill describes. Write it as one bullet. Start with the decision as a short question in bold. Then give the chosen option in one or two sentences, with only the context needed to understand it. End with the developer and the date. Leave out the full question, the options that were not chosen, and the research.
    - When the developer approves work, such as a design, commit it and push it to the ticket's branch right away.
+
+   ```markdown
+   - **Should the harness commands be package scripts?** No. Package scripts are only for things the developer runs regularly. The harness uses plain TypeScript scripts, and skills run them. (Developer, 2026-12-21)
+   ```
 5. When the answer sets or changes a rule during planning, write the new rule in the plan, and the `build-ticket` skill puts it into `docs/domain-model`. After planning, correct `docs/domain-model` on the ticket's branch before changing the code.

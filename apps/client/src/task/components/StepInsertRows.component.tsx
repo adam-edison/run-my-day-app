@@ -1,10 +1,18 @@
-import { type StepInsertRow, toStepInsertRows } from '@run-my-day/core/task-editor';
+import { type StepListGapRow, toStepInsertRows } from '@run-my-day/core/task-editor';
 import { StyleSheet, View } from 'react-native';
 
 import { InsertLine } from '../../form/components/InsertLine.component';
-import { spacing } from '../../theme/theme.domain';
-import type { StepRowsContext, StepRowsProps } from '../step-list-row.domain';
-import { StepGroupFrame } from './StepGroupFrame.component';
+import { INSERT_LINE_HEIGHT } from '../../form/row-controls.domain';
+import {
+  GROUP_BORDER_WIDTH,
+  GROUP_RIGHT_INSET,
+  GROUP_ROW_GAP,
+  GROUP_RULE_GAP,
+  GROUP_RULE_INSET,
+  ROW_GAP,
+  type StepRowsContext,
+  type StepRowsProps,
+} from '../step-list-row.domain';
 import { StepListRowView } from './StepListRowView.component';
 
 export function StepInsertRows({ list }: StepRowsProps) {
@@ -13,31 +21,36 @@ export function StepInsertRows({ list }: StepRowsProps) {
 
   return (
     <View>
-      {rows.map(row => (
-        <InsertRow key={row.key} row={row} list={list} />
-      ))}
+      {rows.map(row =>
+        row.type === 'gap' ? (
+          <GapLine key={row.key} row={row} list={list} />
+        ) : (
+          <StepListRowView key={row.key} row={row} list={list} />
+        )
+      )}
     </View>
   );
 }
 
-function InsertRow({ row, list }: { row: StepInsertRow; list: StepRowsContext }) {
-  if (row.type !== 'gap') {
-    return <StepListRowView row={row} list={list} />;
-  }
+function GapLine({ row, list }: { row: StepListGapRow; list: StepRowsContext }) {
+  const isInGroup = row.place.groupKey !== null;
 
-  const { groupKey } = row.place;
-  const line = (
-    <InsertLine label={row.label} onPress={() => list.stepActions.insertStep(row.place)} />
-  );
-  return groupKey === null ? (
-    <View style={styles.spaced}>{line}</View>
-  ) : (
-    <StepGroupFrame part="middle" isSelected={false}>
-      {line}
-    </StepGroupFrame>
+  return (
+    <View style={styles.gap}>
+      <View style={[styles.line, isInGroup ? styles.groupLine : styles.outerLine]}>
+        <InsertLine label={row.label} onPress={() => list.stepActions.insertStep(row.place)} />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  spaced: { paddingBottom: spacing.sm },
+  gap: { height: 0, zIndex: 1 },
+  line: { position: 'absolute' },
+  outerLine: { top: -(ROW_GAP + INSERT_LINE_HEIGHT) / 2, left: 0, right: 0 },
+  groupLine: {
+    top: -(GROUP_ROW_GAP + INSERT_LINE_HEIGHT) / 2,
+    left: GROUP_BORDER_WIDTH * 2 + GROUP_RULE_INSET + GROUP_RULE_GAP,
+    right: GROUP_BORDER_WIDTH + GROUP_RIGHT_INSET,
+  },
 });

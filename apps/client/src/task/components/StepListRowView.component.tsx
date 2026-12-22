@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { spacing } from '../../theme/theme.domain';
-import type { StepListRowViewProps } from '../step-list-row.domain';
+import { ROW_GAP, type StepListRowViewProps } from '../step-list-row.domain';
 import { StepGroupFrame } from './StepGroupFrame.component';
 import { StepGroupRow } from './StepGroupRow.component';
 import { StepListItemRow } from './StepListItemRow.component';
@@ -39,5 +38,5 @@ export function StepListRowView({ row, list }: StepListRowViewProps) {
 }
 
 const styles = StyleSheet.create({
-  spaced: { paddingBottom: spacing.sm },
+  spaced: { paddingBottom: ROW_GAP },
 });
