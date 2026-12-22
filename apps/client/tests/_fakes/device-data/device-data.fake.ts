@@ -9,7 +9,7 @@ export class DeviceDataFake implements DeviceDataInterface {
   private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
 
   readRememberedUser(): string | null {
-    return null;
+    return 'device-user';
   }
 
   whenOpen(): Promise<DeviceStores> {
