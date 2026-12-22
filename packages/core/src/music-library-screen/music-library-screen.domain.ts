@@ -38,7 +38,7 @@ export interface MusicFileEntry {
 }
 
 export type OpenedMusicFolder =
-  | { type: 'opened'; files: MusicFileEntry[]; isStillThere(): Promise<boolean> }
+  | { type: 'opened'; files: MusicFileEntry[]; checkAccess(): Promise<MusicFolderProblem | 'open'> }
   | { type: 'notOpened'; problem: MusicFolderProblem };
 
 export interface MusicFolderAccessInterface {

@@ -1,12 +1,19 @@
 import type { TagsRead } from '@run-my-day/core/music-library-screen';
-import { parseBlob } from 'music-metadata';
+import { type IAudioMetadata, parseBlob } from 'music-metadata';
 
 import type { MusicTagsInterface } from '../music-library.domain';
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+const headerOptions = { skipCovers: true, id3v23Separator: '' };
+
+const lengthTagIds = new Set(['TLEN', 'TLE']);
 
 export class MusicTagsClient implements MusicTagsInterface {
   async readTags(file: Blob): Promise<TagsRead> {
     try {
-      const { common, format } = await parseBlob(file, { skipCovers: true });
+      const metadata = await readMetadata(file);
+      const { common } = metadata;
       const tags = {
         title: common.title,
         artist: common.artist,
@@ -17,11 +24,29 @@ export class MusicTagsClient implements MusicTagsInterface {
         key: common.key,
         language: common.language,
         mood: common.mood,
-        lengthInSeconds: format.duration,
+        lengthInSeconds: metadata.format.duration ?? readLengthTag(metadata),
       };
       return { type: 'read', tags };
     } catch {
       return { type: 'unreadable' };
     }
   }
+}
+
+async function readMetadata(file: Blob): Promise<IAudioMetadata> {
+  const metadata = await parseBlob(file, headerOptions);
+  const isLengthAtFileEnd = metadata.format.container === 'Ogg';
+
+  if (metadata.format.duration !== undefined || !isLengthAtFileEnd) {
+    return metadata;
+  }
+
+  return parseBlob(file, { ...headerOptions, duration: true });
+}
+
+function readLengthTag({ native }: IAudioMetadata): number | undefined {
+  const tags = Object.values(native).flat();
+  const lengthTag = tags.find(tag => lengthTagIds.has(tag.id));
+  const milliseconds = Number(lengthTag?.value);
+  return milliseconds > 0 ? milliseconds / MILLISECONDS_PER_SECOND : undefined;
 }

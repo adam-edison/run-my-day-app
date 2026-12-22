@@ -33,9 +33,11 @@ export function hasRoomForMusicFolder(folders: MusicFolder[]): boolean {
 }
 
 export function isAudioFile(path: string): boolean {
-  const extensionStart = path.lastIndexOf('.');
-  const extension = path.slice(extensionStart + 1).toLowerCase();
-  return extensionStart > 0 && audioFileExtensions.has(extension);
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const extensionStart = name.lastIndexOf('.');
+  const extension = name.slice(extensionStart + 1).toLowerCase();
+  const isHidden = name.startsWith('.');
+  return !isHidden && extensionStart > 0 && audioFileExtensions.has(extension);
 }
 
 export function toScannedFile(folderId: string, path: string, tags: ReadFileTags): ScannedFile {

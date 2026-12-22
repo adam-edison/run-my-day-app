@@ -83,7 +83,7 @@ async function changeFolders(
     await addPickedFolder({ catalog, folderAccess }, change.folder);
   } else {
     await catalog.removeFolder(change.folderId);
-    await folderAccess.forgetFolder(change.folderId);
+    await folderAccess.forgetFolder(change.folderId).catch(() => undefined);
   }
 
   return catalog.readSummary();

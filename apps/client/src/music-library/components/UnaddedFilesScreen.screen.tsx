@@ -6,16 +6,21 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
 import { REASON_TEXTS } from '../music-library.messages';
+import { MusicLoadFailure } from './MusicLoadFailure.component';
 
 export function UnaddedFilesScreen() {
   const styles = useStyles();
-  const { state } = useMusicLibrary();
+  const { state, retryLoad } = useMusicLibrary();
   const { folders, unaddedFiles } = state.summary;
   const pairs = folders.map(folder => [folder.id, folder.name] as const);
   const folderNames = new Map(pairs);
 
   if (state.phase === 'closed' || state.phase === 'loading') {
     return <ThemedText aria-live="polite">Loading your files…</ThemedText>;
+  }
+
+  if (state.phase === 'loadFailed') {
+    return <MusicLoadFailure retryLoad={retryLoad} />;
   }
 
   if (unaddedFiles.length === 0) {

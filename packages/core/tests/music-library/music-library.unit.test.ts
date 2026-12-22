@@ -164,3 +164,11 @@ describe('music folder limit', () => {
     expect(hasRoomForMusicFolder(folders)).toBe(false);
   });
 });
+
+describe('hidden files', () => {
+  it('skips the hidden files "._song.mp3" and "Rock/.mp3", and reads "Rock/song.mp3"', () => {
+    const paths = ['._song.mp3', 'Rock/.mp3', 'Rock/song.mp3'];
+
+    expect(paths.filter(isAudioFile)).toEqual(['Rock/song.mp3']);
+  });
+});

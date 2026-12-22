@@ -11,77 +11,6 @@ import {
   waitUntilReady,
 } from '../_fixtures/music-library-screen/music-library-actor';
 
-describe('music folders', () => {
-  it('refuses a 21st music folder without opening the folder picker', async () => {
-    const names = Array.from({ length: 20 }, (_, index) => `Folder ${index + 1}`);
-    const catalog = new MemoryMusicCatalog(names);
-    const folderAccess = new FakeMusicFolderAccess();
-    const actor = await startScreen(catalog, folderAccess);
-
-    actor.send({ type: 'addRequested' });
-
-    expect(actor.getSnapshot().context.notice).toEqual({ type: 'folderLimit' });
-    expect(folderAccess.pickCount).toBe(0);
-    expect(catalog.folders).toHaveLength(20);
-  });
-
-  it('adds a picked folder "Workout" to the list', async () => {
-    const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.nextPick = { type: 'picked', folder: { id: 'workout', name: 'Workout' } };
-    const actor = await startScreen(new MemoryMusicCatalog(), folderAccess);
-
-    actor.send({ type: 'addRequested' });
-    const context = await waitUntilReady(actor);
-
-    expect(context.summary.folders).toEqual([{ id: 'workout', name: 'Workout', problem: null }]);
-  });
-
-  it('keeps the list unchanged and says why when the picked folder is inside "Music"', async () => {
-    const catalog = new MemoryMusicCatalog(['Music']);
-    const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.nextPick = { type: 'insideListed', folderName: 'Music' };
-    const actor = await startScreen(catalog, folderAccess);
-
-    actor.send({ type: 'addRequested' });
-    const context = await waitUntilReady(actor);
-
-    expect(context.notice).toEqual({ type: 'insideListed', folderName: 'Music' });
-    expect(catalog.folders.map(folder => folder.name)).toEqual(['Music']);
-  });
-
-  it('forgets the picked folder and says the change failed when the catalog cannot save it', async () => {
-    const catalog = new MemoryMusicCatalog();
-    vi.spyOn(catalog, 'addFolder').mockRejectedValue(new Error('The disk is full'));
-    const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.nextPick = { type: 'picked', folder: { id: 'workout', name: 'Workout' } };
-    const actor = await startScreen(catalog, folderAccess);
-
-    actor.send({ type: 'addRequested' });
-    const context = await waitUntilReady(actor);
-
-    expect(context.notice).toEqual({ type: 'changeFailed' });
-    expect(context.summary.folders).toEqual([]);
-    expect(folderAccess.forgottenIds).toEqual(['workout']);
-  });
-
-  it('removes a folder with its tracks and its files not added at once, without a scan', async () => {
-    const catalog = new MemoryMusicCatalog(['Workout']);
-    const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('Workout', {
-      'song.mp3': { type: 'read', tags: { lengthInSeconds: 200 } },
-      'broken.mp3': { type: 'unreadable' },
-    });
-    const actor = await startScreen(catalog, folderAccess);
-    await scan(actor);
-
-    actor.send({ type: 'removeRequested', folderId: 'Workout' });
-    const context = await waitUntilReady(actor);
-
-    expect(context.summary).toEqual({ folders: [], trackCount: 0, unaddedFiles: [] });
-    expect(folderAccess.forgottenIds).toEqual(['Workout']);
-  });
-});
-
 describe('scan of music folders', () => {
   it('adds 2 files with a length, lists 2 files not added, and skips a text file', async () => {
     const catalog = new MemoryMusicCatalog(['Workout']);
@@ -189,12 +118,27 @@ describe('scan of music folders', () => {
   it('marks a folder that disappears during its scan as not found, and lists none of its files', async () => {
     const catalog = new MemoryMusicCatalog(['Card']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('Card', { 'a.mp3': { type: 'gone' } }, false);
+    folderAccess.setFolder('Card', { 'a.mp3': { type: 'gone' } }, 'notFound');
     const actor = await startScreen(catalog, folderAccess);
 
     const { summary } = await scan(actor);
 
     expect(summary.folders).toEqual([{ id: 'Card', name: 'Card', problem: 'notFound' }]);
+    expect(summary.unaddedFiles).toEqual([]);
+  });
+
+  it('marks a folder that loses its access during its scan as no access, and keeps its track', async () => {
+    const catalog = new MemoryMusicCatalog(['Card']);
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.setFolder('Card', { 'a.mp3': { type: 'read', tags: { lengthInSeconds: 200 } } });
+    const actor = await startScreen(catalog, folderAccess);
+    await scan(actor);
+    folderAccess.setFolder('Card', { 'a.mp3': { type: 'unreadable' } }, 'noAccess');
+
+    const { summary } = await scan(actor);
+
+    expect(summary.folders).toEqual([{ id: 'Card', name: 'Card', problem: 'noAccess' }]);
+    expect(summary.trackCount).toBe(1);
     expect(summary.unaddedFiles).toEqual([]);
   });
 

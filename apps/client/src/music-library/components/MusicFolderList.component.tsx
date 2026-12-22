@@ -51,7 +51,7 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
       </View>
       {progress === null ? (
         <ThemedText variant="muted" aria-live="polite" style={styles.count}>
-          {toTrackCountText(trackCount)}
+          {phase === 'scanning' ? 'Finding your music files…' : toTrackCountText(trackCount)}
         </ThemedText>
       ) : (
         <ScanStatus progress={progress} />

@@ -1,6 +1,7 @@
 import type {
   CatalogTrack,
   MusicFolder,
+  MusicFolderProblem,
   MusicLibrarySummary,
   PickedMusicFolder,
   UnaddedFile,
@@ -71,13 +72,13 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
   setFolder(
     folderId: string,
     files: Record<string, TagsRead | Promise<TagsRead>>,
-    isStillThere = true
+    access: MusicFolderProblem | 'open' = 'open'
   ): void {
     const entries = Object.entries(files).map(([path, read]) => ({
       path,
       readTags: async () => read,
     }));
-    const opened = { files: entries, isStillThere: async () => isStillThere };
+    const opened = { files: entries, checkAccess: async () => access };
     this.folders.set(folderId, { type: 'opened', ...opened });
   }
 

@@ -43,5 +43,5 @@ function toOpenedFolder(files: FakeFiles | 'refused' | undefined): OpenedMusicFo
     path,
     readTags: async () => read,
   }));
-  return { type: 'opened', files: entries, isStillThere: async () => true };
+  return { type: 'opened', files: entries, checkAccess: async () => 'open' };
 }

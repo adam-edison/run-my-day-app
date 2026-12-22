@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
 import { MusicFolderList } from './MusicFolderList.component';
+import { MusicLoadFailure } from './MusicLoadFailure.component';
 
 export function MusicFoldersScreen() {
   const { state, isSupported, retryLoad, ...actions } = useMusicLibrary();
@@ -33,8 +32,7 @@ export function MusicFoldersScreen() {
   if (state.phase === 'loadFailed') {
     return (
       <MusicLibraryCard>
-        <FormErrorMessage message="Your music folders could not be loaded." />
-        <Button title="Try again" onPress={retryLoad} />
+        <MusicLoadFailure retryLoad={retryLoad} />
       </MusicLibraryCard>
     );
   }

@@ -1,4 +1,4 @@
-import type { MusicFolder } from '@run-my-day/core/music-library';
+import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-library';
 import type {
   MusicFolderAccessInterface,
   MusicFolderPick,
@@ -111,9 +111,9 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
         path,
         readTags: () => this.readTags(handle),
       }));
-      return { type: 'opened', files, isStillThere: () => isListable(access.handle) };
+      return { type: 'opened', files, checkAccess: () => checkFolderAccess(access.handle) };
     } catch (error) {
-      return { type: 'notOpened', problem: isNotAllowed(error) ? 'noAccess' : 'notFound' };
+      return { type: 'notOpened', problem: toFolderProblem(error) };
     }
   }
 
@@ -154,21 +154,23 @@ async function readOverlap(picked: FolderHandle, listed: FolderHandle): Promise<
   }
 }
 
-async function isListable(folder: FileSystemDirectoryHandle): Promise<boolean> {
+async function checkFolderAccess(
+  folder: FileSystemDirectoryHandle
+): Promise<MusicFolderProblem | 'open'> {
   try {
     await folder.keys().next();
-    return true;
-  } catch {
-    return false;
+    return 'open';
+  } catch (error) {
+    return toFolderProblem(error);
   }
+}
+
+function toFolderProblem(error: unknown): MusicFolderProblem {
+  return hasName(error, 'NotAllowedError') ? 'noAccess' : 'notFound';
 }
 
 function isNotFound(error: unknown): boolean {
   return hasName(error, 'NotFoundError');
-}
-
-function isNotAllowed(error: unknown): boolean {
-  return hasName(error, 'NotAllowedError');
 }
 
 function hasName(error: unknown, name: string): boolean {

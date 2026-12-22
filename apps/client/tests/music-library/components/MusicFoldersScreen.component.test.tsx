@@ -142,4 +142,29 @@ describe('music library in settings', () => {
 
     expect(await screen.findByText('No files were left out.')).toBeOnTheScreen();
   });
+
+  it('says that loading failed on "Files not added", and shows the page after Try again', async () => {
+    const musicCatalog = new MusicCatalogFake();
+    jest.spyOn(musicCatalog, 'readSummary').mockRejectedValueOnce(new Error('The disk is full'));
+    await openSettings(createAppClientsFake({ musicCatalog }), '/settings/files-not-added');
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Your music folders could not be loaded.')).toBeOnTheScreen();
+    expect(screen.queryByText('No files were left out.')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByText('No files were left out.')).toBeOnTheScreen();
+  });
+
+  it('says "Finding your music files…" while a scan lists the folders', async () => {
+    const musicCatalog = new MusicCatalogFake([{ id: 'workout', name: 'Workout', problem: null }]);
+    const musicFolderAccess = new MusicFolderAccessFake();
+    jest.spyOn(musicFolderAccess, 'openFolders').mockReturnValue(new Promise(() => undefined));
+    await openSettings(createAppClientsFake({ musicCatalog, musicFolderAccess }));
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Scan' }));
+
+    expect(await screen.findByText('Finding your music files…')).toBeOnTheScreen();
+  });
 });

@@ -43,8 +43,10 @@ export async function readFolder(
     report.countFile();
   }
 
-  if (hasFailedRead && !(await opened.isStillThere())) {
-    return { type: 'notOpened', folderId, problem: 'notFound' };
+  const problem = hasFailedRead ? await opened.checkAccess() : 'open';
+
+  if (problem !== 'open') {
+    return { type: 'notOpened', folderId, problem };
   }
 
   const tracks = scannedFiles.flatMap(file => (file.type === 'track' ? [file.track] : []));
