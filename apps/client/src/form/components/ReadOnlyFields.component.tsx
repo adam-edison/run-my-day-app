@@ -1,14 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '../../theme/theme.domain';
-import type { ReadOnlyFieldsProps } from '../form.domain';
+import type { ReadOnlyFieldsProps } from '../read-only-fields.domain';
 
-export function ReadOnlyFields({ isReadOnly, children }: ReadOnlyFieldsProps) {
+export function ReadOnlyFields({ isReadOnly, hasGap = true, children }: ReadOnlyFieldsProps) {
   return (
     <View
       aria-disabled={isReadOnly}
       pointerEvents={isReadOnly ? 'none' : 'auto'}
-      style={[styles.fields, isReadOnly && styles.readOnly]}
+      style={[hasGap && styles.fields, isReadOnly && styles.readOnly]}
     >
       {children}
     </View>

@@ -45,7 +45,7 @@ describe('shaded repeat dates on the due date calendar', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     const calendar = within(dialog).getByLabelText('Calendar');
     const shadedName = /, comes due again$/;

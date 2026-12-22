@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { typeDueDate, typeDueDateAndTime } from './_fixtures/due';
-import { readTaskRowLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -12,6 +12,7 @@ const laidOut = {
   arePartsInsideRow: true,
   arePartsSideBySide: true,
   areLinePartsCentered: true,
+  areLinesStacked: true,
   isEachPartOnOneLine: true,
 };
 
@@ -28,18 +29,16 @@ test.describe('due statuses while the task list stays open', () => {
     const rent = page.getByRole('link', { name: 'Pay rent', exact: true });
     const titleField = page.getByLabel('Task title');
     const red = 'rgb(168, 50, 31)';
-    const accent = 'rgb(135, 81, 0)';
+    const muted = 'rgb(107, 92, 71)';
     const saved = page.getByText('All changes saved');
     const backToTasks = page.getByRole('button', { name: 'Back' });
     const bankRow = {
       row: bank,
-      lineParts: [bank.getByText('Fri 10:00', { exact: true })],
-      estimate: bank.getByText(/^\d+ min$/),
+      lines: [[bank.getByText('Fri 10:00', { exact: true }), bank.getByText(/^\d+ steps? · /)]],
     };
     const rentRow = {
       row: rent,
-      lineParts: [rent.getByText('Sat', { exact: true })],
-      estimate: rent.getByText(/^\d+ min$/),
+      lines: [[rent.getByText('Sat', { exact: true }), rent.getByText(/^\d+ steps? · /)]],
     };
     await page.clock.install({ time: new Date('2026-12-18T14:58:00.000Z') });
 
@@ -53,15 +52,14 @@ test.describe('due statuses while the task list stays open', () => {
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(bank.getByRole('img', { name: 'Today 10:00', exact: true })).toBeVisible();
-    await expect(bank.getByText('Today 10:00')).toHaveCSS('color', accent);
-    await expect(bank).not.toHaveCSS('border-left-width', '4px');
+    await expect(bank.getByText('Today 10:00')).toHaveCSS('color', muted);
 
     await addAndOpenTask(page, 'Pay rent');
     await typeDueDate(page, '2026-12-19');
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
-    await expect(rent.getByText('Tomorrow')).toHaveCSS('color', accent);
+    await expect(rent.getByText('Tomorrow')).toHaveCSS('color', muted);
 
     await titleField.fill('Buy stamps');
     await page.clock.runFor(2 * 60_000);
@@ -70,22 +68,17 @@ test.describe('due statuses while the task list stays open', () => {
       bank.getByRole('img', { name: 'Today 10:00, overdue', exact: true })
     ).toBeVisible();
     await expect(bank.getByText('Today 10:00')).toHaveCSS('color', red);
-    await expect(bank).toHaveCSS('border-left-width', '4px');
-    await expect(bank).toHaveCSS('border-left-color', red);
     await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
     await expect(titleField).toHaveValue('Buy stamps');
 
     await page.clock.fastForward('18:01:00');
 
     await expect(rent.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
-    await expect(rent.getByText('Today')).toHaveCSS('color', accent);
-    await expect(rent).not.toHaveCSS('border-left-width', '4px');
+    await expect(rent.getByText('Today')).toHaveCSS('color', muted);
 
     await page.clock.fastForward('24:00:00');
 
     await expect(rent.getByRole('img', { name: 'Sat, overdue', exact: true })).toBeVisible();
-    await expect(rent).toHaveCSS('border-left-width', '4px');
-    await expect(rent).toHaveCSS('border-left-color', red);
     await expect(titleField).toHaveValue('Buy stamps');
 
     for (const viewport of [

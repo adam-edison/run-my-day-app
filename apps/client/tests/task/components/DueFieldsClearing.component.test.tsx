@@ -46,7 +46,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.type(within(dialog).getByLabelText('Date'), '2026-13-40');
@@ -57,7 +57,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     expect(
       within(dialog).getByText('Enter the date as year-month-day, such as 2026-12-18.')
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19');
+    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 
@@ -93,7 +93,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.type(within(dialog).getByLabelText('Time'), '17:00');
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -102,7 +102,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     expect(screen.getByLabelText('Choose the due date')).toBeOnTheScreen();
     expect(within(dialog).getByText('Set the due date first.')).toBeOnTheScreen();
     expect(within(dialog).getByLabelText('Time')).toHaveDisplayValue('17:00');
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 
@@ -138,13 +138,13 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
   });
@@ -185,7 +185,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('');
+    expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([null]);
   });

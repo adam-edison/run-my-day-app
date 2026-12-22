@@ -20,7 +20,7 @@ export function PriorityFlag({ priority, size = 16 }: PriorityFlagProps) {
   return (
     <Flag
       size={size}
-      color={color}
+      color={priority === 'high' ? colors.priorityHighOutline : color}
       fill={priority === 'none' ? 'none' : color}
       strokeWidth={iconStrokeWidth}
       aria-hidden

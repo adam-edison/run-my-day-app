@@ -53,7 +53,7 @@ describe('the Repeat control in the due date dialog', () => {
       'Yearly on December 14',
     ];
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     for (const preset of presets) {
       await user.press(within(dialog).getByRole('button', { name: /^Repeat, / }));
@@ -110,14 +110,14 @@ describe('the Repeat control in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     expect(
       within(dialog).getByRole('button', { name: 'Repeat, Weekly on Monday' })
     ).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Remove the repeat' }));
     expect(
-      within(dialog).getByRole('button', { name: 'Repeat, Does not repeat' })
+      within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" })
     ).toBeOnTheScreen();
     expect(within(dialog).queryByRole('button', { name: 'Remove the repeat' })).toBeNull();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -160,9 +160,9 @@ describe('the Repeat control in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
-    await user.press(within(dialog).getByRole('button', { name: 'Repeat, Does not repeat' }));
+    await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
     await user.press(screen.getByRole('radio', { name: 'Daily' }));
     await user.press(within(dialog).getByRole('button', { name: 'Close' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));

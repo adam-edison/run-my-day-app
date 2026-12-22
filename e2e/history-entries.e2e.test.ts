@@ -5,6 +5,7 @@ import { historyField } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
 import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -23,7 +24,7 @@ test.describe('History entries', () => {
 
     await title.fill('Pay December rent');
     await expect(saved).toBeVisible();
-    await page.getByRole('button', { name: 'Open the due date dialog' }).click();
+    await dueRow(page).click();
     await dueDateDialog(page)
       .getByLabel('Date', { exact: true })
       .fill(toIsoDate(dayFromToday(1)));

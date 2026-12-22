@@ -1,9 +1,10 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName, toWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, pressCalendarDay } from './_fixtures/due';
-import { readTaskRowLayout } from './_fixtures/layout';
+import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -19,8 +20,8 @@ test.describe('repeat in the task list', () => {
     const tomorrow = dayFromToday(1);
     const weekly = toShortWeekdayName(tomorrow);
     const dialog = dueDateDialog(page);
-    const dueDate = page.getByLabel('Due', { exact: true });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
+    const dueDate = dueRow(page);
+    const openDialog = dueRow(page);
     const setDate = dialog.getByRole('button', { name: 'Set date' });
     const saved = page.getByText('All changes saved');
     const backToTasks = page.getByRole('button', { name: 'Back' });
@@ -29,28 +30,33 @@ test.describe('repeat in the task list', () => {
     const plantsRepeat = plants.getByRole('img', { name: /^Repeats / });
     const plantsDue = plants.getByText('Tomorrow', { exact: true });
     const stampsDue = stamps.getByText('Tomorrow', { exact: true });
-    const plantsEstimate = plants.getByText(/^\d+ min$/);
-    const stampsEstimate = stamps.getByText(/^\d+ min$/);
+    const plantsEstimate = plants.getByText(/^\d+ steps? · /);
+    const stampsEstimate = stamps.getByText(/^\d+ steps? · /);
     const plantsIcon = plantsRepeat.locator('svg');
     const plantsDaily = plantsRepeat.getByText('daily', { exact: true });
     const plantsWeekly = plantsRepeat.getByText(weekly, { exact: true });
     const dailyRow = {
       row: plants,
-      lineParts: [plantsDue, plantsIcon, plantsDaily],
-      estimate: plantsEstimate,
+      lines: [
+        [plantsDue, plantsEstimate],
+        [plantsIcon, plantsDaily],
+      ],
     };
     const weeklyRow = {
       row: plants,
-      lineParts: [plantsDue, plantsIcon, plantsWeekly],
-      estimate: plantsEstimate,
+      lines: [
+        [plantsDue, plantsEstimate],
+        [plantsIcon, plantsWeekly],
+      ],
     };
-    const stampsRow = { row: stamps, lineParts: [stampsDue], estimate: stampsEstimate };
+    const stampsRow = { row: stamps, lines: [[stampsDue, stampsEstimate]] };
     const allLaidOut = {
       isRowOnScreen: true,
       isPageInsideScreenWidth: true,
       arePartsInsideRow: true,
       arePartsSideBySide: true,
       areLinePartsCentered: true,
+      areLinesStacked: true,
       isEachPartOnOneLine: true,
     };
 
@@ -71,9 +77,9 @@ test.describe('repeat in the task list', () => {
 
     await pressCalendarDay(dialog, tomorrow);
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(tomorrow));
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
 
@@ -131,7 +137,7 @@ test.describe('repeat in the task list', () => {
 
     await plants.click();
     await page.getByRole('button', { name: 'Clear the due date' }).click();
-    await expect(dueDate).toHaveValue('');
+    await expect(dueDate).toHaveAccessibleName('Due, No due date');
     await expect(saved).toBeVisible();
     await backToTasks.click();
     await expect(plants).toBeVisible();
@@ -142,7 +148,7 @@ test.describe('repeat in the task list', () => {
     await plants.click();
     await openDialog.click();
     await pressCalendarDay(dialog, tomorrow);
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await setDate.click();
     await expect(saved).toBeVisible();

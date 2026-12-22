@@ -81,6 +81,8 @@ test.describe('step length focus', () => {
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('1 step · 34 min 56 s')).toBeVisible();
+    await expect(
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 34 min 56 s')
+    ).toBeVisible();
   });
 });

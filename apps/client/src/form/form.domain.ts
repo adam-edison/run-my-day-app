@@ -224,8 +224,3 @@ export interface ElementKeyDownInput {
   elementRef: RefObject<ViewElement | null>;
   onKeyDown: ((event: KeyboardEvent) => void) | undefined;
 }
-
-export interface ReadOnlyFieldsProps {
-  isReadOnly: boolean;
-  children: ReactNode;
-}

@@ -33,7 +33,7 @@ export async function readDigitDialogLayout(
 export async function readStepRowsLayout(page: Page): Promise<StepRowsLayout> {
   const rows = await page.getByRole('list', { name: 'Steps' }).getByRole('listitem').all();
   const rowLayouts = await Promise.all(rows.map(readStepRowLayout));
-  const summary = page.getByText(/^\d+ steps? · /);
+  const summary = page.getByRole('form', { name: 'Edit task' }).getByText(/^\d+ steps? · /);
 
   return {
     areRowsInsideScreenWidth: await isPageInsideScreenWidth(page),

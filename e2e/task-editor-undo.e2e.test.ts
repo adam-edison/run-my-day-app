@@ -1,6 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { focusAtEnd } from './_fixtures/caret';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -18,8 +19,7 @@ test.describe('undo and redo in the task editor', () => {
     await expect(undo).toBeDisabled();
     await expect(redo).toBeDisabled();
 
-    await title.focus();
-    await title.press('End');
+    await focusAtEnd(title);
     await title.pressSequentially(' the');
     await expect(saved).toBeVisible();
     await title.pressSequentially(' bank');
@@ -36,8 +36,7 @@ test.describe('undo and redo in the task editor', () => {
     await expect(title).toHaveValue('Call the');
     await expect(redo).toBeEnabled();
 
-    await title.focus();
-    await title.press('End');
+    await focusAtEnd(title);
     await title.pressSequentially(' office');
     await expect(title).toHaveValue('Call the office');
     await expect(redo).toBeDisabled();

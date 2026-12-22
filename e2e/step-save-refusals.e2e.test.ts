@@ -3,6 +3,7 @@ import { changeNextRequest } from './_fixtures/changed-request';
 import { rightEdge } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { focusAtEnd } from './_fixtures/caret';
 
 test.describe('step save refusals', () => {
   test('shows each refused step save with its own message, saves a step ID of another task as a new step, and keeps a refused step done after a reload', async ({
@@ -30,8 +31,7 @@ test.describe('step save refusals', () => {
       ...body,
       json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
     }));
-    await title.focus();
-    await title.press('End');
+    await focusAtEnd(title);
     await title.pressSequentially(' now');
 
     await expect(alert).toHaveText(

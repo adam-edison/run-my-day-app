@@ -1,4 +1,4 @@
-import { act, fireEvent, userEvent, within } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -60,7 +60,7 @@ describe('a recurring task marked done in the task editor', () => {
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(
       screen.getByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
@@ -105,7 +105,7 @@ describe('a recurring task marked done in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await fireEvent(await screen.findByLabelText('Due'), 'focus');
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Date'));
     await user.type(within(dialog).getByLabelText('Date'), '2026-12-23');
@@ -119,7 +119,7 @@ describe('a recurring task marked done in the task editor', () => {
       await screen.findByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
     ).toBeOnTheScreen();
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-28');
+    expect(screen.getByRole('button', { name: 'Due, Mon, Dec 28' })).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([
       { date: '2026-12-28', time: null, isOptional: false },
     ]);

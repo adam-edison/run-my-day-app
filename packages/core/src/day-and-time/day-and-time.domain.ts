@@ -68,6 +68,21 @@ export const dayNames: Record<DayOfTheWeek, string> = {
   sunday: 'Sunday',
 };
 
+export const shortMonthNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
 export const shortDayNames: Record<DayOfTheWeek, string> = {
   monday: 'Mon',
   tuesday: 'Tue',

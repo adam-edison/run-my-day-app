@@ -30,7 +30,6 @@ import {
   toShiftedEndMonthContents,
 } from './due-dialog-ends-context.helpers';
 import {
-  isReturningFocus,
   toDraftContents,
   toIfMissedContents,
   toOpenContents,
@@ -54,7 +53,6 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     types: {} as DueDialogMachineTypes,
     actors: { customRepeat: customRepeatMachine },
     guards: {
-      isReturningFocus: isReturningFocus,
       isDraftInvalid: isDraftInvalid,
       isRepeatDateMissing: isRepeatDateMissing,
       isEndsInvalid: isEndsInvalid,
@@ -65,7 +63,6 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     },
     actions: {
       openDialog: assign(toOpenContents),
-      forgetReturningFocus: assign({ isReturningFocus: false }),
       recordDraft: assign(toDraftContents),
       clearDate: assign(toDateClearedContents),
       recordRepeatDateError: assign(toRepeatDateErrorContents),
@@ -93,7 +90,6 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       restoreEnds: assign(toRestoredEndsContents),
       setDue: piece => setDialogDue(piece, effects),
       returnFocus: () => effects.returnFocus(),
-      recordReturningFocus: assign({ isReturningFocus: true }),
     },
   }).createMachine({
     context: initialDueDialogContents,
@@ -101,10 +97,6 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     states: {
       closed: {
         on: {
-          fieldFocused: [
-            { guard: 'isReturningFocus', actions: 'forgetReturningFocus' },
-            { target: 'open', actions: 'openDialog' },
-          ],
           opened: { target: 'open', actions: 'openDialog' },
         },
       },
@@ -189,9 +181,9 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
             { guard: 'isDraftInvalid', actions: 'recordDraftError' },
             { guard: 'isRepeatDateMissing', actions: 'recordRepeatDateError' },
             { guard: 'isEndsInvalid', actions: 'recordEndsError' },
-            { target: 'closed', actions: ['setDue', 'recordReturningFocus', 'returnFocus'] },
+            { target: 'closed', actions: ['setDue', 'returnFocus'] },
           ],
-          dismissed: { target: 'closed', actions: ['recordReturningFocus', 'returnFocus'] },
+          dismissed: { target: 'closed', actions: ['returnFocus'] },
         },
       },
     },

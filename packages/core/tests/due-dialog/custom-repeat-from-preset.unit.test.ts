@@ -102,7 +102,7 @@ describe('the custom repeat page opened after a preset', () => {
     });
   });
 
-  it('opens at every 1 day when Does not repeat comes before Custom', () => {
+  it("opens at every 1 day when Doesn't repeat comes before Custom", () => {
     const { actor } = startDueDialog();
 
     actor.send({

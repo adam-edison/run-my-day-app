@@ -56,11 +56,13 @@ describe('undoing the completion of a recurring task in the task editor', () => 
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
 
-    expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(await screen.findByDisplayValue('2026-12-14')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('button', { name: 'Due, Mon, Dec 14, overdue' })
+    ).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({
       status: 'ready',
       due: { date: '2026-12-14' },
@@ -69,7 +71,7 @@ describe('undoing the completion of a recurring task in the task editor', () => 
 
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
-    expect(await screen.findByDisplayValue('2026-12-21')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]?.steps[0]).toMatchObject({ status: 'ready', timeSpentSeconds: null });
   });
 });

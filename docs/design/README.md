@@ -85,9 +85,12 @@ with the decisions next to each screen.
   - Missed steps offer `Run now`, `Make a task`, and `Dismiss`.
 - History and the task screens show a `skipped` or `missed` pill on the row instead of a line
   through the text.
-- A recurring task shows a repeat mark and the date of the last completion, such as
-  `last done 17 Nov`.
-  - An overdue recurring task shows the date in a red pill, such as `last done 4 Nov`.
+- A task row has three lines of a fixed height, and each detail has a fixed place.
+  - The first line shows the title and the priority.
+  - The second line shows the due date, or `No due date`, and the steps with the total time.
+  - The third line shows the repeat, or `Doesn't repeat`, and when the repeat ends.
+  - An overdue due date shows in a red pill.
+- The task editor shows the same details as rows, and also shows when a recurring task was last done.
 - Habits show how often the user met each habit. Habits do not show a streak.
 - A block does not have a schedule. A block runs with each calendar event that has the exact name of
   the block.

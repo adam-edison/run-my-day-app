@@ -45,7 +45,10 @@ test.describe('offline tasks', () => {
     await expect
       .poll(async () => (await readServerTasks(page)).map(({ title, due }) => ({ title, due })))
       .toEqual([
-        { title: 'Call the bank about the card', due: { date: '2099-01-15', time: null } },
+        {
+          title: 'Call the bank about the card',
+          due: { date: '2099-01-15', time: null, isOptional: false },
+        },
       ]);
   });
 });

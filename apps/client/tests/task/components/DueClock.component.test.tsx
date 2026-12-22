@@ -46,7 +46,7 @@ describe('the clock dial in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dateDialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
@@ -61,7 +61,7 @@ describe('the clock dial in the due date dialog', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 17:15');
+    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19, 17:15' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '17:15', isOptional: false },
     ]);
@@ -99,7 +99,7 @@ describe('the clock dial in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dateDialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
@@ -109,7 +109,7 @@ describe('the clock dial in the due date dialog', () => {
     await user.press(within(dateDialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 09:00');
+    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19, 09:00' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '09:00', isOptional: false },
     ]);
@@ -147,7 +147,7 @@ describe('the clock dial in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dateDialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
@@ -193,7 +193,7 @@ describe('the clock dial in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dateDialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dateDialog).getByRole('button', { name: 'Open the clock' }));
     const dialog = screen.getByLabelText('Choose the due time');
@@ -205,6 +205,6 @@ describe('the clock dial in the due date dialog', () => {
     await user.press(within(dateDialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-19 08:00');
+    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19, 08:00' })).toBeOnTheScreen();
   });
 });

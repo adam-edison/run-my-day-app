@@ -46,7 +46,7 @@ describe('calendar in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     expect(within(dialog).getByText('December 2026')).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'December 24, 2026' }));
@@ -61,7 +61,7 @@ describe('calendar in the due date dialog', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByLabelText('Due')).toHaveDisplayValue('2026-12-24');
+    expect(screen.getByRole('button', { name: 'Due, Thu, Dec 24' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-24', time: null, isOptional: false },
     ]);
@@ -98,7 +98,7 @@ describe('calendar in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     const dateField = within(dialog).getByLabelText('Date');
     await user.clear(dateField);
@@ -142,7 +142,7 @@ describe('calendar in the due date dialog', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Open the due date dialog' }));
+    await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     expect(within(dialog).getByText('March 2027')).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Show the next month' }));

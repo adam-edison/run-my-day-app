@@ -24,7 +24,7 @@ describe('routine editor', () => {
     expect(screen.getByText('2 tasks · 3 steps · 16 min')).toBeOnTheScreen();
     const list = screen.getByLabelText('Tasks and routines in this routine');
     const texts = within(list)
-      .getAllByText(/./)
+      .getAllByText(/^(Shower|Vitamins)$| · /)
       .map(text => text.props.children);
     expect(texts).toEqual(['Shower', '2 steps · 15 min', 'Vitamins', '1 step · 1 min']);
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
@@ -102,7 +102,7 @@ describe('routine editor', () => {
 
     const list = await screen.findByLabelText('Tasks and routines in this routine');
     const texts = within(list)
-      .getAllByText(/./)
+      .getAllByText(/^(Shower|Take vitamins)$| · /)
       .map(text => text.props.children);
     expect(texts).toEqual(['Shower', '1 step · 10 min', 'Take vitamins', '1 step · 1 min']);
     expect(routineApi.savedRequests).toEqual([]);

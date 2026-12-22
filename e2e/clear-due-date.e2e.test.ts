@@ -15,6 +15,7 @@ import {
 import { isEachInside, isInsideScreen } from './_fixtures/boxes';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { dueRow, endsRow } from './_fixtures/detail-rows';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -28,9 +29,9 @@ test.describe('clear button of the date field in the date dialog', () => {
     const timeField = dialog.getByLabel('Time', { exact: true });
     const clearDate = dialog.getByRole('button', { name: 'Clear the date' });
     const setDate = dialog.getByRole('button', { name: 'Set date' });
-    const openDialog = page.getByRole('button', { name: 'Open the due date dialog' });
-    const dueField = page.getByLabel('Due', { exact: true });
-    const repeatLine = page.getByRole('img', { name: /^Repeats / });
+    const openDialog = dueRow(page);
+    const dueField = dueRow(page);
+    const repeatLine = endsRow(page);
     const message = dialog.getByText(
       'A repeating task needs a due date. Enter a date, or remove the repeat.'
     );
@@ -55,14 +56,14 @@ test.describe('clear button of the date field in the date dialog', () => {
     await expect(clearDate).toHaveCount(0);
 
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await chooseRepeatEnds(page, 'Never', 'End by a date');
     await pressCalendarDay(endDateDialog(page), dayFromToday(10));
     await expect(endDateDialog(page)).toBeHidden();
     await setDate.click();
     await expect(dialog).toBeHidden();
-    await expect(dueField).not.toHaveValue('');
+    await expect(dueField).not.toHaveAccessibleName('Due, No due date');
     await expect(repeatLine).toBeVisible();
     await expect(saved).toBeVisible();
 
@@ -101,10 +102,10 @@ test.describe('clear button of the date field in the date dialog', () => {
 
     await clearDate.click();
     await expect(dateField).toHaveValue('');
-    await expect(dialog.getByRole('button', { name: 'Repeat, Does not repeat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
 
-    await dialog.getByRole('button', { name: 'Repeat, Does not repeat' }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(repeatEndsBox(page, 'Never')).toBeVisible();
     await expect(dateField).toHaveValue(toIsoDate(today));
@@ -113,12 +114,12 @@ test.describe('clear button of the date field in the date dialog', () => {
     await clearDate.click();
     await setDate.click();
     await expect(dialog).toBeHidden();
-    await expect(dueField).toHaveValue('');
+    await expect(dueField).toHaveAccessibleName('Due, No due date');
     await expect(repeatLine).toHaveCount(0);
     await expect(saved).toBeVisible();
 
     await page.reload();
-    await expect(dueField).toHaveValue('');
+    await expect(dueField).toHaveAccessibleName('Due, No due date');
     await expect(repeatLine).toHaveCount(0);
 
     await openDialog.click();
@@ -126,7 +127,7 @@ test.describe('clear button of the date field in the date dialog', () => {
     await clearDate.click();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
-    await expect(dueField).toHaveValue('');
+    await expect(dueField).toHaveAccessibleName('Due, No due date');
     await expect(repeatLine).toHaveCount(0);
   });
 });

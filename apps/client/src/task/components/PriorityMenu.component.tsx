@@ -13,6 +13,7 @@ export function PriorityMenu({ priority, canEdit, onChangePriority }: PriorityMe
       label="Priority"
       valueLabel={PRIORITY_MENU_LABELS[priority]}
       leading={<PriorityFlag priority={priority} />}
+      isEmpty={priority === 'none'}
       canChoose={canEdit}
       isOpen={menu.isOpen}
       onOpen={menu.open}
