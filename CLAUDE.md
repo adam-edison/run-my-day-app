@@ -2,6 +2,7 @@
 
 - `docs/domain-model/` is the product specification
 - `docs/decisions/` has the technology and architecture decision records
+- Never write a decision record for an implementation detail or a temporary design. The code, its tests, and the commit bodies hold those.
 - `.agents/skills/` has the skills, linked from `.claude/skills/`
 
 # Testing
