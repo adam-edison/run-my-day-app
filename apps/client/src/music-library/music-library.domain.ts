@@ -85,10 +85,6 @@ export interface TracksPerPageState {
   chooseTracksPerPage: (choice: TracksPerPage) => void;
 }
 
-export interface TracksPerPageMenuProps {
-  unit?: string;
-}
-
 export type LibraryView = 'loading' | 'loadFailed' | 'empty' | 'noMatch' | 'tracks';
 
 export type LibraryToolsProps = ListToolsProps<TrackProperty, TrackSortProperty>;

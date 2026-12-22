@@ -41,25 +41,27 @@ export function FilterConditionRow<Property extends string>({
   return (
     <View style={styles.condition}>
       <View style={styles.row}>
-        <View style={styles.field}>
+        <View style={isListValue ? styles.wrappingChoices : styles.choices}>
+          <View style={styles.field}>
+            <ChoiceMenuButton
+              label="Field"
+              value={condition.property}
+              choices={propertyChoices}
+              onChoose={property =>
+                onEdit({ type: 'conditionChanged', place, change: { type: 'property', property } })
+              }
+            />
+          </View>
           <ChoiceMenuButton
-            label="Field"
-            value={condition.property}
-            choices={propertyChoices}
-            onChoose={property =>
-              onEdit({ type: 'conditionChanged', place, change: { type: 'property', property } })
+            label="Condition"
+            value={condition.operator}
+            choices={operatorChoices}
+            onChoose={operator =>
+              onEdit({ type: 'conditionChanged', place, change: { type: 'operator', operator } })
             }
           />
+          {!isListValue && <View style={styles.value}>{valueField}</View>}
         </View>
-        <ChoiceMenuButton
-          label="Condition"
-          value={condition.operator}
-          choices={operatorChoices}
-          onChoose={operator =>
-            onEdit({ type: 'conditionChanged', place, change: { type: 'operator', operator } })
-          }
-        />
-        <View style={styles.value}>{!isListValue && valueField}</View>
         <RemoveButton
           label={`Remove filter ${propertyLabel} ${operatorLabel}${valueText}`}
           onPress={() => onEdit({ type: 'itemRemoved', place })}
@@ -80,5 +82,13 @@ const useStyles = themedStyles(() => ({
   condition: { gap: spacing.xs },
   field: { flexShrink: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  choices: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  wrappingChoices: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
   value: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 64, gap: spacing.xs },
 }));

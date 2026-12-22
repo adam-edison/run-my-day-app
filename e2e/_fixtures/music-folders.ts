@@ -1,13 +1,16 @@
 import type { Page } from '@playwright/test';
 
-import type { MusicBrowser, MusicFileKind, MusicFolderPage } from './music-folders.domain';
-
-const SAMPLES_PER_SECOND = 44_100;
-const FLAC_INFO_LENGTH = 34;
+import type {
+  MusicBrowser,
+  MusicFileKind,
+  MusicFolderPage,
+  MusicTags,
+} from './music-folders.domain';
+import { createSong } from './music-song';
 
 const musicFileContents: Record<MusicFileKind, () => Buffer> = {
-  song: () => createFlacHeader(SAMPLES_PER_SECOND * 200),
-  noLength: () => createFlacHeader(0),
+  song: () => createSong(200),
+  noLength: () => createSong(0),
   broken: () => Buffer.from('not music'),
   text: () => Buffer.from('a note'),
 };
@@ -60,19 +63,36 @@ export async function useMusicFolders(page: Page, browser: MusicBrowser): Promis
 }
 
 export async function writeMusicFile(page: Page, path: string, kind: MusicFileKind): Promise<void> {
-  const content = musicFileContents[kind]();
+  await writeMusicContent(page, path, musicFileContents[kind]());
+}
+
+export async function writeTaggedSong(
+  page: Page,
+  path: string,
+  { lengthInSeconds = 200, ...tags }: MusicTags & { lengthInSeconds?: number }
+): Promise<void> {
+  await writeMusicContent(page, path, createSong(lengthInSeconds, tags));
+}
+
+export async function writeNumberedSongs(
+  page: Page,
+  folderName: string,
+  count: number
+): Promise<void> {
+  const content = createSong(200);
   await page.evaluate(
-    async ({ names, bytes }) => {
-      let folder = await navigator.storage.getDirectory();
-      for (const name of names.slice(0, -1)) {
-        folder = await folder.getDirectoryHandle(name, { create: true });
+    async ({ name, songCount, bytes }) => {
+      const root = await navigator.storage.getDirectory();
+      const folder = await root.getDirectoryHandle(name, { create: true });
+      for (let number = 1; number <= songCount; number += 1) {
+        const fileName = `Song ${String(number).padStart(4, '0')}.flac`;
+        const file = await folder.getFileHandle(fileName, { create: true });
+        const writer = await file.createWritable();
+        await writer.write(new Uint8Array(bytes));
+        await writer.close();
       }
-      const file = await folder.getFileHandle(names.at(-1) ?? '', { create: true });
-      const writer = await file.createWritable();
-      await writer.write(new Uint8Array(bytes));
-      await writer.close();
     },
-    { names: path.split('/'), bytes: [...content] }
+    { name: folderName, songCount: count, bytes: [...content] }
   );
 }
 
@@ -116,14 +136,18 @@ export async function releaseMusicFiles(page: Page): Promise<void> {
   await page.evaluate(() => (window as unknown as MusicFolderPage).releaseMusicFiles());
 }
 
-function createFlacHeader(sampleCount: number): Buffer {
-  const info = Buffer.alloc(FLAC_INFO_LENGTH);
-  const blockSize = 4096;
-  const stereo = 1 << 9;
-  const sixteenBits = 15 << 4;
-  info.writeUInt16BE(blockSize, 0);
-  info.writeUInt16BE(blockSize, 2);
-  info.writeUInt32BE(((SAMPLES_PER_SECOND << 12) | stereo | sixteenBits) >>> 0, 10);
-  info.writeUInt32BE(sampleCount, 14);
-  return Buffer.concat([Buffer.from('fLaC'), Buffer.from([0x80, 0, 0, FLAC_INFO_LENGTH]), info]);
+async function writeMusicContent(page: Page, path: string, content: Buffer): Promise<void> {
+  await page.evaluate(
+    async ({ names, bytes }) => {
+      let folder = await navigator.storage.getDirectory();
+      for (const name of names.slice(0, -1)) {
+        folder = await folder.getDirectoryHandle(name, { create: true });
+      }
+      const file = await folder.getFileHandle(names.at(-1) ?? '', { create: true });
+      const writer = await file.createWritable();
+      await writer.write(new Uint8Array(bytes));
+      await writer.close();
+    },
+    { names: path.split('/'), bytes: [...content] }
+  );
 }

@@ -25,6 +25,6 @@ export function LibraryHeader({ view, countText, toolsProps }: LibraryHeaderProp
 }
 
 const useStyles = themedStyles(() => ({
-  card: { marginTop: spacing.lg, gap: spacing.md },
+  card: { gap: spacing.md },
   count: { fontSize: fontSize.caption },
 }));

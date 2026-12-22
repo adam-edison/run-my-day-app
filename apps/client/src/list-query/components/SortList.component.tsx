@@ -45,6 +45,7 @@ export function SortList<Property extends string>({
                 onEdit({ type: 'sortChanged', index, sort: { ...sort, direction } })
               }
             />
+            <View style={styles.space} />
             <RemoveButton
               label={`Remove sort ${fields.labels[sort.property]}`}
               onPress={() => onEdit({ type: 'sortRemoved', index })}
@@ -65,4 +66,5 @@ export function SortList<Property extends string>({
 const useStyles = themedStyles(() => ({
   list: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  space: { flexGrow: 1 },
 }));

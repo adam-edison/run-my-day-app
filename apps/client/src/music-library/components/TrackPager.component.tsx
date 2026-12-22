@@ -16,7 +16,7 @@ export function TrackPager({ page, foundCount, onChoosePage }: TrackPagerProps) 
         <ThemedText variant="muted" style={styles.range}>
           {toPageRangeText(page, foundCount)}
         </ThemedText>
-        <TracksPerPageMenu unit=" per page" />
+        <TracksPerPageMenu />
       </View>
       <View style={styles.row}>
         <Button

@@ -1,23 +1,28 @@
-import { StyleSheet, View } from 'react-native';
+import { toTracksPerPage, tracksPerPageChoices } from '@run-my-day/core/library-screen';
 
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
-import { TracksPerPageMenu } from './TracksPerPageMenu.component';
+import { ChoiceField } from '../../form/components/ChoiceField.component';
+import type { Choice } from '../../form/form.domain';
+import { useTracksPerPage } from '../hooks/use-tracks-per-page.hook';
+
+const choices: Choice[] = tracksPerPageChoices.map(choice => ({
+  value: String(choice),
+  label: String(choice),
+}));
 
 export function TracksPerPageSetting() {
+  const { tracksPerPage, chooseTracksPerPage } = useTracksPerPage();
+
   return (
-    <View style={styles.row}>
-      <ThemedText variant="label">Tracks per page</ThemedText>
-      <TracksPerPageMenu />
-    </View>
+    <ChoiceField
+      label="Tracks per page"
+      choices={choices}
+      selectedValue={String(tracksPerPage)}
+      emptyLabel="Choose a number"
+      disabled={false}
+      onChoose={value => {
+        const chosen = toTracksPerPage(value);
+        chooseTracksPerPage(chosen);
+      }}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-});
