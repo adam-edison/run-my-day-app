@@ -1,0 +1,60 @@
+import type {
+  RunEndRecord,
+  RunLogApiInterface,
+  RunStartRecord,
+  RunStoreInterface,
+  SavedRun,
+} from '@run-my-day/core/routine-run';
+import type { OutboxChange } from '@run-my-day/core/sync';
+import { eq } from 'drizzle-orm';
+
+import type { IdClientInterface } from '../../id/id.domain';
+import type { DeviceLoaderInterface } from '../device-data.domain';
+import { deviceRun } from '../device-data.schema';
+
+export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
+  private readonly deviceLoader: DeviceLoaderInterface;
+  private readonly ids: IdClientInterface;
+
+  constructor(deviceLoader: DeviceLoaderInterface, ids: IdClientInterface) {
+    this.deviceLoader = deviceLoader;
+    this.ids = ids;
+  }
+
+  async readRuns(): Promise<SavedRun[]> {
+    const { database } = await this.deviceLoader.whenOpen();
+    const rows = database.select().from(deviceRun).all();
+    return rows.map(row => row.run);
+  }
+
+  async saveRun(run: SavedRun): Promise<void> {
+    const { database } = await this.deviceLoader.whenOpen();
+    database.transaction(transaction => {
+      transaction.delete(deviceRun).run();
+      transaction.insert(deviceRun).values({ id: run.runId, run }).run();
+    });
+  }
+
+  async removeRun(runId: string): Promise<void> {
+    const { database } = await this.deviceLoader.whenOpen();
+    const isRun = eq(deviceRun.id, runId);
+    database.delete(deviceRun).where(isRun).run();
+  }
+
+  async recordRunStart(request: RunStartRecord): Promise<void> {
+    await this.queueRecord({ type: 'recordRunStart', request });
+  }
+
+  async recordRunEnd(request: RunEndRecord): Promise<void> {
+    await this.queueRecord({ type: 'recordRunEnd', request });
+  }
+
+  private async queueRecord(
+    change: Extract<OutboxChange, { type: 'recordRunStart' | 'recordRunEnd' }>
+  ): Promise<void> {
+    const { store } = await this.deviceLoader.whenOpen();
+    const entry = { id: this.ids.createId(), change };
+    store.queueChange({ entry, itemId: change.request.runId });
+    this.deviceLoader.queueChange();
+  }
+}

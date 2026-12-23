@@ -134,7 +134,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     expect(movedBack.steps.map(step => step.timeSpentSeconds)).toEqual([null, null]);
   });
 
-  test('starts a partly done task at its next step, and starts the run again after a reload', async ({
+  test('starts a partly done task at its next step, and keeps the step and its time left after a reload', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
@@ -167,9 +167,9 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await page.reload();
 
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expect(current.getByText('Step 2 of 2')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
-    await expect(timer).toHaveText(/^9:5\d$|^10:00$/);
+    await expect(timer).toHaveText(/^7:5\d$|^8:00$/);
   });
 
   test('keeps running when a task is archived elsewhere or a save cannot reach the server, says which step was not saved, and sends the other step later', async ({
@@ -222,11 +222,12 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(page).toHaveURL('/routines');
 
     const otherDevice = await openOtherDevice();
-    await failNextRequest(otherDevice, '**/rpc/routines/list');
+    await otherDevice.route('**/rpc/routines/list', route => route.abort('internetdisconnected'));
     await otherDevice.goto(`/routines/${routineId}/run`);
 
     await expect(otherDevice.getByText('The routine could not be loaded.')).toBeVisible();
 
+    await otherDevice.unroute('**/rpc/routines/list');
     await otherDevice.getByRole('button', { name: 'Try again' }).click();
 
     await expect(otherDevice.getByRole('heading', { name: 'Shower' })).toBeVisible();

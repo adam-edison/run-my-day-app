@@ -1,16 +1,20 @@
-import { assertEvent, assign, setup, stateIn } from 'xstate';
+import { assign, setup } from 'xstate';
 
-import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
 import {
+  createRunContents,
+  createRunGuards,
+  createRunWrites,
+  emptyRunContents,
+  isRunEnded,
+  isRunGoing,
+  requestedRun,
+  RUN_SAVE_MILLISECONDS,
+} from './routine-run-actions.helpers';
+import {
   readFirstSave,
-  readNow,
-  toCurrentRealSeconds,
-  toEndedStepContents,
-  toResumedContents,
   toRunEndRecord,
   toRunStartRecord,
-  toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
 import {
@@ -18,127 +22,105 @@ import {
   toSaveRefusalContents,
   toStepRefusalContents,
 } from './routine-run-requests.helpers';
-import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
-import { toCurrentEndsAt } from './run-time.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
+  const contents = createRunContents(clock);
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
     delays: {
       stepTimeLeft: ({ context }) => toTimeLeft(context, clock),
+      runSaveInterval: RUN_SAVE_MILLISECONDS,
     },
-    guards: {
-      isRunOver: ({ context }) => context.currentIndex >= context.steps.length,
-      hasSaveWaiting: ({ context }) => context.saves.length > 0,
-      isWaitingForDone: ({ context }) => context.steps[context.currentIndex]?.waitForDone === true,
-      isTimeUp: ({ context }) =>
-        context.steps[context.currentIndex]?.waitForDone === false &&
-        toTimeLeft(context, clock) === 0,
-    },
+    guards: createRunGuards(clock),
     actions: {
-      startRun: assign(({ context, event }) => {
-        assertEvent(event, 'loaded');
-        const now = clock.now();
-        const moment = now.toISOString();
-        const history = toDayAndTimeHistory(event.dayAndTimeHistory, context.deviceTimeZone);
-        const steps = toRunSteps(event.routine, history, moment);
-        const saves = toLooplessStepSaves(event.routine, history, moment);
-        const timeZone = toTimeZoneAt(history, moment);
-        return {
-          routineName: event.routine.name,
-          timeZone,
-          steps,
-          saves,
-          currentStartedAt: now.getTime(),
-          runStartedAt: moment,
-        };
-      }),
-      endStepAtTimeUp: assign(({ context }) => {
-        const endedAt = toCurrentEndsAt(context);
-        const realSeconds = toCurrentRealSeconds(context, endedAt);
-        return toEndedStepContents(context, realSeconds, endedAt);
-      }),
-      endStepByDone: assign(({ context }) => {
-        const now = readNow(clock);
-        const realSeconds = toCurrentRealSeconds(context, now);
-        return toEndedStepContents(context, realSeconds, now);
-      }),
-      pauseStep: assign(() => ({ pausedAt: readNow(clock) })),
-      resumeStep: assign(({ context }) => {
-        const now = readNow(clock);
-        return toResumedContents(context, now);
-      }),
-      stopStep: assign(({ context }) => {
-        const now = readNow(clock);
-        return toStoppedStepContents(context, now);
-      }),
-      dropSentSave: assign(({ context }) => ({ saves: context.saves.slice(1) })),
+      ...createRunWrites(apis, clock),
+      requestRun: assign(contents.requested),
+      restoreRun: assign(contents.restored),
+      startRun: assign(contents.started),
+      endStepAtTimeUp: assign(contents.endedAtTimeUp),
+      endStepByDone: assign(contents.endedByDone),
+      pauseStep: assign(contents.paused),
+      resumeStep: assign(contents.resumed),
+      stopStep: assign(contents.stopped),
+      dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
-    context: ({ input }) => ({
-      ...input,
-      routineName: '',
-      timeZone: '',
-      steps: [],
-      currentIndex: 0,
-      currentStartedAt: 0,
-      pausedAt: null,
-      pausedMilliseconds: 0,
-      runStartedAt: '',
-      stepRuns: [],
-      saves: [],
-      notes: [],
-    }),
-    initial: 'loading',
+    context: ({ input }) => ({ ...input, ...emptyRunContents }),
+    initial: 'closed',
+    on: {
+      closed: [{ guard: isRunGoing, target: '.closed', actions: 'saveRun' }, { target: '.closed' }],
+    },
     states: {
+      closed: { on: { opened: 'restoring', runRequested: { actions: 'requestRun' } } },
+      restoring: {
+        invoke: { src: 'readSavedRun' },
+        on: {
+          runRequested: { actions: 'requestRun' },
+          restored: { target: 'active', actions: ['restoreRun', 'saveRun'] },
+          nothingSaved: [{ guard: 'isRunRequested', target: 'loading' }, { target: 'idle' }],
+        },
+      },
+      idle: { on: { runRequested: requestedRun } },
       loading: {
         invoke: { src: 'loadRoutine', input: ({ context }) => context.routineId },
         on: {
-          loaded: { target: 'active', actions: 'startRun' },
+          loaded: { target: 'active', actions: ['startRun', 'saveRun'] },
           loadRefused: 'notFound',
           loadFailed: 'loadFailed',
         },
       },
-      loadFailed: { on: { retried: 'loading' } },
-      notFound: {},
+      loadFailed: { on: { retried: 'loading', runRequested: requestedRun } },
+      notFound: { on: { runRequested: requestedRun } },
       active: {
         type: 'parallel',
-        on: { stepRefused: { actions: 'recordStepRefusal' } },
+        on: {
+          stepRefused: { actions: 'recordStepRefusal' },
+          pageHidden: { guard: isRunGoing, actions: 'saveRun' },
+          runRequested: { ...requestedRun, guard: isRunEnded },
+        },
         states: {
           run: {
             initial: 'advancing',
             states: {
               advancing: {
-                always: [{ guard: 'isRunOver', target: 'complete' }, { target: 'running' }],
+                always: [
+                  { guard: 'isRunOver', target: 'complete' },
+                  { guard: 'isPaused', target: 'paused' },
+                  { target: 'running' },
+                ],
               },
               running: {
                 after: {
                   stepTimeLeft: [
                     { guard: 'isWaitingForDone', target: 'overtime' },
-                    { target: 'advancing', actions: 'endStepAtTimeUp' },
+                    { target: 'advancing', actions: ['endStepAtTimeUp', 'saveRun'] },
                   ],
                 },
                 on: {
-                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
+                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   paused: [
-                    { guard: 'isTimeUp', target: 'advancing', actions: 'endStepAtTimeUp' },
-                    { target: 'paused', actions: 'pauseStep' },
+                    {
+                      guard: 'isTimeUp',
+                      target: 'advancing',
+                      actions: ['endStepAtTimeUp', 'saveRun'],
+                    },
+                    { target: 'paused', actions: ['pauseStep', 'saveRun'] },
                   ],
                 },
               },
               overtime: {
                 on: {
-                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
-                  paused: { target: 'paused', actions: 'pauseStep' },
+                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+                  paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
                 },
               },
               paused: {
                 on: {
-                  doneConfirmed: { target: 'advancing', actions: 'endStepByDone' },
-                  resumed: { target: 'running', actions: 'resumeStep' },
+                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+                  resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
                   stopConfirmed: { target: 'stopped', actions: 'stopStep' },
                 },
               },
@@ -147,8 +129,14 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             },
           },
           logging: {
-            initial: 'recordingStart',
+            initial: 'starting',
             states: {
+              starting: {
+                always: [
+                  { guard: 'isRestored', target: 'waitingForEnd' },
+                  { target: 'recordingStart' },
+                ],
+              },
               recordingStart: {
                 invoke: {
                   src: 'recordRunStart',
@@ -157,14 +145,16 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               waitingForEnd: {
-                always: [
-                  { guard: stateIn({ active: { run: 'complete' } }), target: 'recordingEnd' },
-                  { guard: stateIn({ active: { run: 'stopped' } }), target: 'recordingEnd' },
-                ],
+                always: { guard: isRunEnded, target: 'recordingEnd' },
               },
               recordingEnd: {
-                invoke: { src: 'recordRunEnd', input: ({ context }) => toRunEndRecord(context) },
+                invoke: {
+                  src: 'recordRunEnd',
+                  input: ({ context }) => toRunEndRecord(context),
+                  onDone: { target: 'recorded', actions: 'removeRun' },
+                },
               },
+              recorded: {},
             },
           },
           saving: {
@@ -174,8 +164,33 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               sending: {
                 invoke: { src: 'saveStep', input: ({ context }) => readFirstSave(context) },
                 on: {
-                  saved: { target: 'idle', actions: 'dropSentSave' },
-                  saveRefused: { target: 'idle', actions: ['recordSaveRefusal', 'dropSentSave'] },
+                  saved: [
+                    { guard: isRunGoing, target: 'idle', actions: ['dropSentSave', 'saveRun'] },
+                    { target: 'idle', actions: 'dropSentSave' },
+                  ],
+                  saveRefused: [
+                    {
+                      guard: isRunGoing,
+                      target: 'idle',
+                      actions: ['recordSaveRefusal', 'dropSentSave', 'saveRun'],
+                    },
+                    { target: 'idle', actions: ['recordSaveRefusal', 'dropSentSave'] },
+                  ],
+                },
+              },
+            },
+          },
+          keeping: {
+            initial: 'waiting',
+            states: {
+              waiting: {
+                after: {
+                  runSaveInterval: {
+                    guard: isRunGoing,
+                    target: 'waiting',
+                    reenter: true,
+                    actions: 'saveRun',
+                  },
                 },
               },
             },

@@ -1,14 +1,19 @@
 export type {
+  RoutineRunActor,
   RoutineRunApis,
   RoutineRunEvent,
   RoutineRunState,
+  RunPillTime,
   RunStep,
+  RunStoreInterface,
   SaveNote,
+  SavedRun,
 } from './routine-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export { toLoopText, toRunOutline } from './run-outline.helpers';
 export { createRoutineRunMachine } from './routine-run.machine';
 export { toRoutineRunState } from './routine-run-state.helpers';
+export { toFillPercent, toRunPillTime } from './run-pill.helpers';
 export {
   toCountdownText,
   toOvertimeLabel,

@@ -3,7 +3,7 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
-import type { RunLogApiInterface } from '@run-my-day/core/routine-run';
+import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/routine-run';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
@@ -40,7 +40,7 @@ import { createSyncApisFake } from '../_fakes/device-data/sync-apis.fake';
 import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
-import { RunLogApiFake } from '../_fakes/routine-run/run-log-api.fake';
+import { createRunClientsFake } from '../_fakes/routine-run/run-clients.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
@@ -74,6 +74,7 @@ interface AppClientFakes {
   connectionEvents?: ConnectionEventsInterface;
   historyApi?: HistoryApiInterface;
   runLogApi?: RunLogApiInterface;
+  runStore?: RunStoreInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
@@ -99,12 +100,11 @@ export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const deviceClients = createDeviceClientsFake(fakes);
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
-  const runLogApi = fakes.runLogApi ?? new RunLogApiFake();
   const calendarClients = createCalendarClientsFake(fakes);
   return {
     ...dataClients,
     ...deviceClients,
-    runLogApi,
+    ...createRunClientsFake(fakes),
     ...authenticationClients,
     ...appUpdateClients,
     ...calendarClients,

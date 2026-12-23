@@ -17,7 +17,8 @@ import type { ScreenHeaderActions } from '../../layout/layout.domain';
 import { SaveStatusContext } from '../../layout/save-status.context';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { BottomBarSpaceContext } from '../bottom-bar-space.context';
-import type { ScreenLayoutProps } from '../navigation.domain';
+import { RunPillDock } from '../../routine-run/components/RunPillDock.component';
+import type { BottomBarSpace, CoveredParts, ScreenLayoutProps } from '../navigation.domain';
 import { PageScrollContext } from '../page-scroll.context';
 import { ScreenListContext } from '../screen-list.context';
 import { ScreenHeader } from './ScreenHeader.component';
@@ -27,6 +28,7 @@ export function ScreenLayout({
   isWide = false,
   breadcrumbs,
   hasList = false,
+  hidesRunPill,
   children,
 }: ScreenLayoutProps) {
   const styles = useStyles();
@@ -39,14 +41,16 @@ export function ScreenLayout({
   const [isTitleHidden, setTitleHidden] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null);
   const [footerHeight, setFooterHeight] = useState(0);
+  const [pillHeight, setPillHeight] = useState(0);
   const slots = useMemo(
     () => ({ setFooter, setHeaderActions, setCount, setTitle, setTitleHidden, setSaveStatus }),
     []
   );
   const reportScroll = useContext(PageScrollContext);
-  const bottomBarSpace = useContext(BottomBarSpaceContext);
+  const bottomBar = useContext(BottomBarSpaceContext);
   const hasFooter = footer !== null;
-  const coveredHeight = (hasFooter ? footerHeight : 0) + bottomBarSpace;
+  const covered = { footerHeight: hasFooter ? footerHeight : 0, pillHeight, bottomBar };
+  const { coveredHeight, pillBottom } = toCoveredSpace(covered, bottom);
   const bottomSpace = spacing.xxxl + coveredHeight;
   const scrollPadding: object = { scrollPaddingBottom: coveredHeight + spacing.md };
 
@@ -100,8 +104,29 @@ export function ScreenLayout({
           </View>
         </View>
       )}
+      <RunPillDock
+        isShown={hidesRunPill !== true}
+        bottom={pillBottom}
+        onHeightChange={setPillHeight}
+      />
     </KeyboardAvoidingView>
   );
+}
+
+function toCoveredSpace({ footerHeight, pillHeight, bottomBar }: CoveredParts, inset: number) {
+  const pillSpace = pillHeight === 0 ? 0 : pillHeight + spacing.sm;
+  return {
+    coveredHeight: footerHeight + bottomBar.height + pillSpace,
+    pillBottom: toPillBottom(footerHeight, bottomBar, inset),
+  };
+}
+
+function toPillBottom(footerHeight: number, bottomBar: BottomBarSpace, inset: number): number {
+  if (footerHeight > 0) {
+    return footerHeight + spacing.sm;
+  }
+
+  return bottomBar.isShown ? bottomBar.height + spacing.sm : spacing.md + inset;
 }
 
 function toScrollPosition({

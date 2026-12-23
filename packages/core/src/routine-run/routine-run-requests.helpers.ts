@@ -13,6 +13,10 @@ import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
+    readSavedRun: fromCallback<RoutineRunEvent>(({ sendBack }) => {
+      const answer = attemptRunRead(apis.runStore);
+      void answer.then(sendBack);
+    }),
     loadRoutine: fromCallback<RoutineRunEvent, string>(({ input, sendBack }) => {
       const controller = new AbortController();
       const answer = attemptRoutineLoad(apis, input, controller.signal);
@@ -49,6 +53,10 @@ export function toStepRefusalContents({ context, event }: RoutineRunPieceInput) 
     : { notes: [...context.notes, { stepTitle: step.stepTitle, reason }] };
 }
 
+export function writeRun(write: () => Promise<void>): void {
+  void attemptRecord(write);
+}
+
 function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
   if (rejection === 'notFound') {
     return 'deleted';
@@ -62,6 +70,15 @@ async function attemptRecord(record: () => Promise<void>): Promise<void> {
     await record();
   } catch {
     return;
+  }
+}
+
+async function attemptRunRead(runStore: RoutineRunApis['runStore']): Promise<RoutineRunEvent> {
+  try {
+    const [run] = await runStore.readRuns();
+    return run === undefined ? { type: 'nothingSaved' } : { type: 'restored', run };
+  } catch {
+    return { type: 'nothingSaved' };
   }
 }
 

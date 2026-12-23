@@ -76,7 +76,7 @@ test.describe('pausing and stopping a run in each way', () => {
     expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
   });
 
-  test('leaves a paused run with the back arrow without stopping it, so the step stays Ready', async ({
+  test('minimizes a paused run with the down arrow without stopping it, so the step stays Ready and Start opens the paused run', async ({
     page,
   }) => {
     await createAccount(page, 'stop-run-back@example.com');
@@ -84,14 +84,17 @@ test.describe('pausing and stopping a run in each way', () => {
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
     await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    const timeLeft = await page.getByRole('timer', { name: 'Time left' }).innerText();
 
-    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await page.getByRole('button', { name: 'Minimize routine' }).click();
 
-    await expect(page.getByRole('button', { name: 'Start Morning routine' })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Open the run of Morning routine, Shower, paused' })
+    ).toBeVisible();
     expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
-    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(/^5:00$|^4:5\d$/);
-    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(timeLeft);
+    await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
   });
 
   test('stops a run offline, and starts the step over once the app is back online', async ({

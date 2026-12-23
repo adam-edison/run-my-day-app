@@ -1,5 +1,6 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { SavedRoutine } from '@run-my-day/core/routine';
+import type { SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
@@ -26,6 +27,11 @@ export const outboxEntry = sqliteTable('outbox_entry', {
   id: text('id').notNull().unique(),
   change: text('change', { mode: 'json' }).$type<OutboxChange>().notNull(),
   refusal: text('refusal'),
+});
+
+export const deviceRun = sqliteTable('routine_run', {
+  id: text('id').primaryKey(),
+  run: text('run', { mode: 'json' }).$type<SavedRun>().notNull(),
 });
 
 export const deviceAppVersion = sqliteTable('app_version', {

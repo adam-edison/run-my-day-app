@@ -25,11 +25,11 @@ describe('screen wake lock on the run screen', () => {
     });
   });
 
-  it('lets the screen turn off when the run screen is left mid-run', async () => {
+  it('lets the screen turn off when the run screen is minimized mid-run', async () => {
     const screenWakeLock = new ScreenWakeLockFake();
     await openShowerRun(screenWakeLock);
 
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Back to routines' }));
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Minimize routine' }));
 
     expect(await screen.findByText('Morning routine')).toBeOnTheScreen();
     expect(screenWakeLock.events).toEqual(['taken 1', 'released 1']);

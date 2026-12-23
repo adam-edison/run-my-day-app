@@ -1,8 +1,9 @@
-import type {
-  OutboxChange,
-  OutboxEntry,
-  SendResult,
-  SyncServerInterface,
+import {
+  isSentWithoutChangeId,
+  type OutboxChange,
+  type OutboxEntry,
+  type SendResult,
+  type SyncServerInterface,
 } from '@run-my-day/core/sync';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
@@ -74,7 +75,7 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi }: DeviceServerApis,
+  { taskApi, routineApi, runLogApi }: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
@@ -88,8 +89,9 @@ function sendChange(
     updateRoutine: request => routineApi.saveRoutine(request, signal),
     archiveRoutine: request => routineApi.archiveRoutine(request, signal),
     restoreRoutine: request => routineApi.restoreRoutine(request, signal),
+    recordRunStart: request => runLogApi.recordRunStart(request, signal),
+    recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
   };
   const send = senders[change.type] as (request: OutboxChange['request']) => Promise<ServerResult>;
-  const isCreation = change.type === 'createTask' || change.type === 'createRoutine';
-  return send(isCreation ? change.request : { ...change.request, changeId: id });
+  return send(isSentWithoutChangeId(change) ? change.request : { ...change.request, changeId: id });
 }

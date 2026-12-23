@@ -29,6 +29,31 @@ const stepDoneEntry: OutboxEntry = {
   },
 };
 
+const runRecord = {
+  runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+  routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+  routineName: 'Morning routine',
+};
+const runStartEntry: OutboxEntry = {
+  id: 'a1b2c3d4-0000-4000-8000-000000000003',
+  change: {
+    type: 'recordRunStart',
+    request: { ...runRecord, startedAt: '2026-12-16T07:00:00.000Z' },
+  },
+};
+const runEndEntry: OutboxEntry = {
+  id: 'a1b2c3d4-0000-4000-8000-000000000004',
+  change: {
+    type: 'recordRunEnd',
+    request: {
+      ...runRecord,
+      endedAt: '2026-12-16T07:05:00.000Z',
+      outcome: 'complete',
+      stepRuns: [],
+    },
+  },
+};
+
 describe('sync server RPC adapter', () => {
   it('sends a change with its outbox entry ID as the change ID', async () => {
     const receive = vi.fn();
@@ -97,5 +122,28 @@ describe('sync server RPC adapter', () => {
     const result = await syncServer.sendEntry(stepDoneEntry, new AbortController().signal);
 
     expect(result).toEqual({ type: 'sent' });
+  });
+
+  it('sends a run start as it was recorded, without a change ID', async () => {
+    const receive = vi.fn();
+    const syncServer = await startSyncServer(async (url, body) => {
+      receive(url, body);
+      return { status: 200, body: { json: {} } };
+    });
+
+    const result = await syncServer.sendEntry(runStartEntry, new AbortController().signal);
+
+    expect(result).toEqual({ type: 'sent' });
+    expect(receive).toHaveBeenCalledWith('/rpc/activityLog/recordRunStart', {
+      json: runStartEntry.change.request,
+    });
+  });
+
+  it('reports a rejected session for a run end without refusing it', async () => {
+    const syncServer = await startSyncServer(async () => toError(401, 'UNAUTHORIZED'));
+
+    const result = await syncServer.sendEntry(runEndEntry, new AbortController().signal);
+
+    expect(result).toEqual({ type: 'sessionRejected' });
   });
 });

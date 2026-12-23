@@ -43,6 +43,12 @@ export interface IncludedRoutine {
   routineId: string;
 }
 
+export interface RoutineSetup {
+  id: string;
+  name: string;
+  contents: (CreatedTask | IncludedRoutine)[];
+}
+
 export interface RunScreenLayout {
   isPageInsideScreenWidth: boolean;
   arePartsOnScreen: boolean;

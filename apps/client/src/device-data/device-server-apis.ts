@@ -1,0 +1,17 @@
+import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
+import { RoutineApiClient } from '../routine/api/routine-api.client';
+import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
+import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import { TaskApiClient } from '../task/api/task-api.client';
+import type { DeviceServerApis } from './device-data.domain';
+
+export function createDeviceServerApis(
+  serverConnection: ServerConnectionInterface
+): DeviceServerApis {
+  return {
+    taskApi: new TaskApiClient({ serverConnection }),
+    routineApi: new RoutineApiClient({ serverConnection }),
+    dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
+    runLogApi: new RunLogApiClient({ serverConnection }),
+  };
+}

@@ -29,7 +29,7 @@ const laidOut = {
 };
 
 test.describe('keep the screen on while a routine runs', () => {
-  test('holds a screen wake lock from the run start, lets Keep screen awake turn it off and on, and releases it when the run ends or the screen is left', async ({
+  test('holds a screen wake lock from the run start, lets Keep screen awake turn it off and on, and releases it when the run ends or is minimized', async ({
     page,
   }) => {
     await watchScreenWakeLocks(page, 'allowed');
@@ -91,7 +91,7 @@ test.describe('keep the screen on while a routine runs', () => {
     await expect(page.getByRole('heading', { name: 'Brush teeth' })).toBeVisible();
     await expect(keepAwake).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await page.getByRole('button', { name: 'Minimize routine' }).click();
 
     await expect(page).toHaveURL('/routines');
     await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(0);
@@ -200,6 +200,9 @@ test.describe('keep the screen on while a routine runs', () => {
     expect(await isInsideScreen(page, tooltip)).toBe(true);
     expect(await isOnTop(tooltip)).toBe(true);
     await expect(keepAwake).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Short routine complete' })).toBeVisible();
 
     await startRoutine(page, 'Long routine');
     await expect(page.getByRole('heading', { name: 'Smooth the sheet' })).toBeVisible();
