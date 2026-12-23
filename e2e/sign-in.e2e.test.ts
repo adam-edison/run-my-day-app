@@ -117,6 +117,7 @@ test.describe('email sign-in', () => {
     await endAccountSessions(new URL(page.url()).origin, account);
     await page.evaluate(() => localStorage.removeItem('run-my-day-signed-in'));
     const sessionPath = '**/api/auth/get-session**';
+    await page.goto('about:blank');
     const releaseSessionCheck = await holdNextRequest(page, sessionPath);
 
     await page.goto('/sign-in');
