@@ -2,7 +2,8 @@
   "developerAccount": "adam-edison",
   "buildOrderProject": {
     "owner": "adam-edison",
-    "number": 4
+    "number": 4,
+    "statusFieldId": 458520445
   },
   "streams": {
     "macMini": 4,

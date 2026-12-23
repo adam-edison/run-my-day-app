@@ -25,6 +25,7 @@ interface ContainerPrograms {
 interface BuildOrderProject {
   owner: string;
   number: number;
+  statusFieldId: number;
 }
 
 export interface HarnessSettings {

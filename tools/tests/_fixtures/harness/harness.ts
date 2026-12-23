@@ -7,6 +7,7 @@ import { createEmptyFolder } from '../secret-scan-folders';
 import { createFakeProgram } from '../secret-values/secret-value-check';
 import { createContainerPrograms } from './containers';
 import { createOriginalCopy } from './original-copy';
+import { STATUS_FIELD_ID, toBuildOrderItems } from './project-items';
 
 const PROGRAM_TIMEOUT_MILLISECONDS = 4000;
 const FAKE_CLAUDE_PATH = resolve(import.meta.dirname, 'run-fake-claude.script.ts');
@@ -44,8 +45,8 @@ export async function createHarness(
   const buildOrderPath = join(stateFolder, 'build-order.json');
   const githubScript = [
     `printf '%s\\n' "$*" >> '${join(stateFolder, 'gh-calls.log')}'`,
-    `if [ "$1" = api ]; then exec '${process.execPath}' '${FAKE_GITHUB_PATH}' '${stateFolder}' "$@"; fi`,
-    `if [ "$1" = project ] && [ -f '${buildOrderPath}' ]; then cat '${buildOrderPath}'; exit 0; fi`,
+    `case "$2" in repos/*) exec '${process.execPath}' '${FAKE_GITHUB_PATH}' '${stateFolder}' "$@";; esac`,
+    `if [ -f '${buildOrderPath}' ]; then cat '${buildOrderPath}'; exit 0; fi`,
     ghScript,
   ].join('\n');
   const programs = {
@@ -57,7 +58,11 @@ export async function createHarness(
   return {
     settings: {
       developerAccount: DEVELOPER_ACCOUNT,
-      buildOrderProject: { owner: 'project-owner', number: 4 },
+      buildOrderProject: {
+        owner: 'project-owner',
+        number: 4,
+        statusFieldId: STATUS_FIELD_ID,
+      },
       streams,
       macMini: { sshAlias: 'mac-mini' },
     },
@@ -93,7 +98,7 @@ export function printJson(output: unknown): string {
 }
 
 export function printTickets(titles: Record<number, string>): string {
-  return printJson({ items: toBuildOrderItems(titles) });
+  return printJson([toBuildOrderItems(titles)]);
 }
 
 export async function listFakeSessions(harness: Harness): Promise<ListedFakeSession[]> {
@@ -193,7 +198,7 @@ export async function changeBuildOrder(
   titles: Record<number, string>
 ): Promise<void> {
   const items = toBuildOrderItems(titles);
-  await writeFile(join(toStateFolder(harness), 'build-order.json'), JSON.stringify({ items }));
+  await writeFile(join(toStateFolder(harness), 'build-order.json'), JSON.stringify([items]));
 }
 
 export async function listGhCalls(harness: Harness): Promise<string[]> {
@@ -205,15 +210,6 @@ export async function listGhCalls(harness: Harness): Promise<string[]> {
 async function readGitHubState(statePath: string): Promise<Record<string, unknown>> {
   const text = await readFile(statePath, 'utf8').catch(() => '{}');
   return JSON.parse(text) as Record<string, unknown>;
-}
-
-function toBuildOrderItems(titles: Record<number, string>): object[] {
-  return Object.entries(titles).map(([number, title]) => ({
-    content: { number: Number(number), title, type: 'Issue' },
-    status: 'Todo',
-    milestone: { title: '3. Alpha 0' },
-    labels: [`area: ${number}`],
-  }));
 }
 
 function toStateFolder(harness: Harness): string {

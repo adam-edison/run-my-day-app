@@ -21,6 +21,11 @@ export function readSettingsFile(path: string): HarnessSettings {
     buildOrderProject: {
       owner: readText({ ...projectValue, key: 'owner', label: 'buildOrderProject.' }),
       number: readWholeNumber({ ...projectValue, key: 'number', label: 'buildOrderProject.' }),
+      statusFieldId: readWholeNumber({
+        ...projectValue,
+        key: 'statusFieldId',
+        label: 'buildOrderProject.',
+      }),
     },
     streams: readStreamNumbers(settings, path),
     macMini: {

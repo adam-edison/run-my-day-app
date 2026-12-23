@@ -8,7 +8,7 @@ import { createEmptyFolder } from '../_fixtures/secret-scan-folders';
 
 const FILLED_SETTINGS = {
   developerAccount: 'someone',
-  buildOrderProject: { owner: 'some-team', number: 9 },
+  buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
   streams: { macMini: 3, macBookPro: 0 },
   macMini: { sshAlias: 'small-computer' },
 };
@@ -19,7 +19,7 @@ describe('reading the harness settings file', () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
-          buildOrderProject: { owner: 'some-team', number: 9 },
+          buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
           streams: { macMini: 3, macBookPro: 0 },
           macMini: { sshAlias: 'small-computer' },
         })
@@ -29,7 +29,7 @@ describe('reading the harness settings file', () => {
 
       expect(settings).toEqual({
         developerAccount: 'someone',
-        buildOrderProject: { owner: 'some-team', number: 9 },
+        buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
         streams: { macMini: 3, macBookPro: 0 },
         macMini: { sshAlias: 'small-computer' },
       });
@@ -41,8 +41,13 @@ describe('reading the harness settings file', () => {
     ['buildOrderProject', undefined, 'needs "buildOrderProject" as an object.'],
     [
       'buildOrderProject',
-      { owner: 'some-team', number: '9' },
+      { owner: 'some-team', number: '9', statusFieldId: 70 },
       'needs "buildOrderProject.number" as a whole number, 1 or more.',
+    ],
+    [
+      'buildOrderProject',
+      { owner: 'some-team', number: 9 },
+      'needs "buildOrderProject.statusFieldId" as a whole number, 1 or more.',
     ],
     [
       'streams',

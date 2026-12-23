@@ -3,31 +3,42 @@ import { describe, expect, it } from 'vitest';
 import { readBuildOrder } from '../../harness/build-order';
 import { createHarness, printJson } from '../_fixtures/harness/harness';
 
-describe('reading the build order with gh', () => {
-  describe('when gh lists open issues and other items', () => {
+describe('reading the build order from GitHub', () => {
+  describe('when GitHub lists the tickets on two pages', () => {
     it('reads each issue with its status, milestone and labels, in build order', async () => {
-      const output = {
-        items: [
-          {
-            content: { number: 267, title: 'Show details', type: 'Issue' },
-            status: 'In Progress',
+      const firstPage = [
+        {
+          content_type: 'Issue',
+          content: {
+            number: 267,
+            title: 'Show details',
             milestone: { title: '3. Alpha 0' },
-            labels: ['area: tasks list', 'bug'],
+            labels: [{ name: 'area: tasks list' }, { name: 'bug' }],
           },
-          {
-            content: { number: 900, title: 'A pull request', type: 'PullRequest' },
-            status: 'Todo',
-            milestone: { title: '3. Alpha 0' },
-            labels: [],
+          fields: [
+            { id: 6, name: 'Size', value: { name: { raw: 'Large' } } },
+            { id: 7, name: 'Status', value: { name: { raw: 'In Progress' } } },
+          ],
+        },
+        {
+          content_type: 'PullRequest',
+          content: { number: 900, title: 'A pull request', milestone: null, labels: [] },
+          fields: [{ id: 7, name: 'Status', value: { name: { raw: 'Todo' } } }],
+        },
+      ];
+      const secondPage = [
+        {
+          content_type: 'Issue',
+          content: {
+            number: 38,
+            title: 'Scan music',
+            milestone: null,
+            labels: [{ name: 'area: music' }],
           },
-          {
-            content: { number: 38, title: 'Scan music', type: 'Issue' },
-            status: 'Todo',
-            labels: ['area: music'],
-          },
-        ],
-      };
-      const harness = await createHarness(printJson(output));
+          fields: [{ id: 7, name: 'Status', value: { name: { raw: 'Todo' } } }],
+        },
+      ];
+      const harness = await createHarness(printJson([firstPage, secondPage]));
 
       const buildOrder = await readBuildOrder(harness);
 
@@ -50,23 +61,32 @@ describe('reading the build order with gh', () => {
     });
   });
 
-  describe('when gh is asked for the build order', () => {
-    it('asks for open issues only', async () => {
-      const answer =
-        `case "$*" in *"--query is:issue is:open"*) printf '{"items":[]}';; ` + `*) exit 1;; esac`;
-      const harness = await createHarness(answer);
+  describe('when a ticket has no status', () => {
+    it('reads the status as empty', async () => {
+      const item = {
+        content_type: 'Issue',
+        content: { number: 38, title: 'Scan music', milestone: null, labels: [] },
+        fields: [{ id: 7, name: 'Status', value: null }],
+      };
+      const harness = await createHarness(printJson([[item]]));
 
       const buildOrder = await readBuildOrder(harness);
 
-      expect(buildOrder).toEqual([]);
+      expect(buildOrder).toEqual([
+        { number: 38, title: 'Scan music', status: '', milestone: null, labels: [] },
+      ]);
     });
+  });
 
-    it('asks for the project that the settings name', async () => {
+  describe('when the settings name a project and its status field', () => {
+    it('asks the REST API for the open issues of that project, with that field', async () => {
+      const query = 'q=is%3Aissue+is%3Aopen&fields=70&per_page=100';
+      const endpoint = `users/someone/projectsV2/9/items?${query}`;
       const answer =
-        `case "$*" in *"item-list 9 --owner some-team "*) printf '{"items":[]}';; ` +
-        `*) exit 1;; esac`;
+        `if [ "$*" = 'api ${endpoint} --paginate --slurp' ]; ` +
+        `then printf '[[]]'; else exit 1; fi`;
       const created = await createHarness(answer);
-      const buildOrderProject = { owner: 'some-team', number: 9 };
+      const buildOrderProject = { owner: 'someone', number: 9, statusFieldId: 70 };
       const harness = { ...created, settings: { ...created.settings, buildOrderProject } };
 
       const buildOrder = await readBuildOrder(harness);
@@ -75,15 +95,26 @@ describe('reading the build order with gh', () => {
     });
   });
 
-  describe('when gh fails', () => {
-    it('reports that the build order cannot be read, and how to check the sign-in', async () => {
-      const harness = await createHarness('exit 1');
+  describe('when GitHub refuses the request', () => {
+    it('gives the reason from GitHub', async () => {
+      const harness = await createHarness(`echo 'gh: API rate limit exceeded' >&2; exit 1`);
 
       const reading = readBuildOrder(harness);
 
       await expect(reading).rejects.toThrow(
-        'Cannot read the build order with gh: the command failed. ' +
-          'Check the sign-in with: gh auth status'
+        'Cannot read the build order: gh failed: gh: API rate limit exceeded'
+      );
+    });
+  });
+
+  describe('when gh is not signed in', () => {
+    it('says how to sign in', async () => {
+      const harness = await createHarness(`echo 'Alternatively, set GH_TOKEN.' >&2; exit 4`);
+
+      const reading = readBuildOrder(harness);
+
+      await expect(reading).rejects.toThrow(
+        'Cannot read the build order: gh is not signed in. Sign in with: gh auth login'
       );
     });
   });
@@ -96,19 +127,19 @@ describe('reading the build order with gh', () => {
       const reading = readBuildOrder({ ...harness, gh });
 
       await expect(reading).rejects.toThrow(
-        'Cannot read the build order with gh: the command did not answer within 0.2 seconds'
+        'Cannot read the build order: gh did not answer within 0.2 seconds'
       );
     });
   });
 
-  describe('when gh prints something that is not the expected JSON', () => {
-    it('reports that the build order cannot be read', async () => {
+  describe('when gh prints something that is not JSON', () => {
+    it('reports that the answer cannot be read', async () => {
       const harness = await createHarness(`printf 'not json'`);
 
       const reading = readBuildOrder(harness);
 
       await expect(reading).rejects.toThrow(
-        'Cannot read the build order with gh: the output is not the expected JSON'
+        'Cannot read the build order: Cannot read the answer from GitHub'
       );
     });
   });

@@ -196,7 +196,7 @@ describe('starting the harness', () => {
       const result = await startHarness({ ...harness, gh });
 
       expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
-      expect(result).toContain('Nothing more picked. Cannot read the build order with gh');
+      expect(result).toContain('Nothing more picked. Cannot read the build order: ');
     });
   });
 });
