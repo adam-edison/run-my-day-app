@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeStreams, parseStreamNumber, pickNextTicket } from '../../harness/harness.domain';
+import { listStreamChoices, parseStreamNumber, pickNextTicket } from '../../harness/harness.domain';
 
 describe('choosing a stream', () => {
   describe('when all four streams hold a ticket', () => {
@@ -21,7 +21,7 @@ describe('choosing a stream', () => {
         { stream: 4, ticketNumber: 104, ticketTitle: 'Sign in' },
       ];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'none', reason: 'All 4 streams hold a ticket.' });
     });
@@ -29,7 +29,7 @@ describe('choosing a stream', () => {
 
   describe('when the build order has no open ticket', () => {
     it('picks nothing and says so', () => {
-      const pick = pickNextTicket([], []);
+      const pick = pickNextTicket([], [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'none', reason: 'The build order has no open ticket.' });
     });
@@ -51,7 +51,7 @@ describe('choosing a stream', () => {
         { stream: 3, ticketNumber: 112, ticketTitle: 'Show details' },
       ];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[0] });
     });
@@ -60,29 +60,22 @@ describe('choosing a stream', () => {
 
 describe('reading a stream number', () => {
   it('accepts the stream number 4', () => {
-    expect(parseStreamNumber('4')).toBe(4);
+    expect(parseStreamNumber('4', [1, 2, 3, 4])).toBe(4);
   });
 
-  it('refuses a number outside 1 to 4', () => {
-    expect(parseStreamNumber('5')).toBeUndefined();
+  it('refuses a number that no stream has', () => {
+    expect(parseStreamNumber('5', [1, 2, 3, 4])).toBeUndefined();
   });
 
   it('refuses a missing number', () => {
-    expect(parseStreamNumber(undefined)).toBeUndefined();
+    expect(parseStreamNumber(undefined, [1, 2, 3, 4])).toBeUndefined();
   });
 });
 
-describe('describing the streams', () => {
-  it('lists each stream with its ticket, or as free', () => {
-    const heldTickets = [{ stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' }];
-
-    const lines = describeStreams(heldTickets);
-
-    expect(lines).toEqual([
-      'Stream 1: free',
-      'Stream 2: #38 Scan music folders',
-      'Stream 3: free',
-      'Stream 4: free',
-    ]);
+describe('listing the streams to choose from', () => {
+  it('writes one, two, and more streams as a sentence part', () => {
+    expect(listStreamChoices([1])).toBe('1');
+    expect(listStreamChoices([1, 2])).toBe('1 or 2');
+    expect(listStreamChoices([1, 2, 6])).toBe('1, 2, or 6');
   });
 });

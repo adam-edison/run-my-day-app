@@ -2,8 +2,11 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import type { Harness } from '../../../harness/harness.domain';
-import { commitAllFiles, createEmptyFolder, runGit } from '../secret-scan-folders';
+import type { StreamNumbers } from '../../../harness/stream-place.domain';
+import { createEmptyFolder } from '../secret-scan-folders';
 import { createFakeProgram } from '../secret-values/secret-value-check';
+import { createContainerPrograms } from './containers';
+import { createOriginalCopy } from './original-copy';
 import { STATUS_FIELD_ID, toBuildOrderItems } from './project-items';
 
 const PROGRAM_TIMEOUT_MILLISECONDS = 4000;
@@ -27,7 +30,10 @@ export async function createDatabasePath(): Promise<string> {
   return join(folder, '.harness', 'progress.sqlite');
 }
 
-export async function createHarness(ghScript: string): Promise<Harness> {
+export async function createHarness(
+  ghScript: string,
+  streams: StreamNumbers = { macMini: 0, macBookPro: 4 }
+): Promise<Harness> {
   const folder = await createEmptyFolder();
   const repositoryFolder = join(folder, 'original');
   await createOriginalCopy(repositoryFolder);
@@ -57,6 +63,8 @@ export async function createHarness(ghScript: string): Promise<Harness> {
         number: 4,
         statusFieldId: STATUS_FIELD_ID,
       },
+      streams,
+      macMini: { sshAlias: 'mac-mini' },
     },
     repositoryFolder,
     databasePath: join(repositoryFolder, '.harness', 'progress.sqlite'),
@@ -68,11 +76,14 @@ export async function createHarness(ghScript: string): Promise<Harness> {
       scriptPath: join(repositoryFolder, 'check.mjs'),
       logPath: join(repositoryFolder, '.harness', 'check.log'),
     },
+    containers: await createContainerPrograms(stateFolder),
     gh: toProgram(programs.gh),
     claude: toProgram(programs.claude),
     git: toProgram('git'),
     npm: toProgram(programs.npm),
     ps: toProgram(programs.ps),
+    quickShell: toProgram('bash'),
+    shell: toProgram('bash'),
   };
 }
 
@@ -191,13 +202,6 @@ export async function changeBuildOrder(
   await writeFile(join(toStateFolder(harness), 'build-order.json'), JSON.stringify([items]));
 }
 
-export async function writeSettingsFile(text: string): Promise<string> {
-  const folder = await createEmptyFolder();
-  const path = join(folder, 'harness.settings.json');
-  await writeFile(path, text);
-  return path;
-}
-
 export async function listGhCalls(harness: Harness): Promise<string[]> {
   const callsPath = join(toStateFolder(harness), 'gh-calls.log');
   const text = await readFile(callsPath, 'utf8').catch(() => '');
@@ -215,12 +219,4 @@ function toStateFolder(harness: Harness): string {
 
 function toProgram(path: string): { path: string; timeoutMilliseconds: number } {
   return { path, timeoutMilliseconds: PROGRAM_TIMEOUT_MILLISECONDS };
-}
-
-async function createOriginalCopy(folder: string): Promise<void> {
-  await mkdir(join(folder, '.harness'), { recursive: true });
-  await writeFile(join(folder, 'README.md'), 'Run My Day\n');
-  runGit(folder, ['init', '--quiet']);
-  runGit(folder, ['remote', 'add', 'origin', folder]);
-  commitAllFiles(folder);
 }

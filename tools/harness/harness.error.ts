@@ -5,6 +5,27 @@ export class HarnessError extends Error {
   }
 }
 
+export class ProgramError extends HarnessError {
+  constructor(
+    programName: string,
+    readonly reason: string,
+    readonly exitCode: number | undefined
+  ) {
+    super(`${programName} failed: ${reason}`);
+    this.name = 'ProgramError';
+  }
+}
+
+export class ProgramTimeoutError extends HarnessError {
+  constructor(
+    programName: string,
+    readonly seconds: number
+  ) {
+    super(`${programName} did not answer within ${seconds} seconds`);
+    this.name = 'ProgramTimeoutError';
+  }
+}
+
 export function describeHarnessError(error: unknown): string {
   if (!(error instanceof HarnessError)) {
     throw error;

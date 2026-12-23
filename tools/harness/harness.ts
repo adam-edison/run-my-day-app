@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 import { readBuildOrder } from './build-order';
+import { removeLeftoverContainers } from './containers';
 import {
-  describeStreams,
   describeTicket,
   listStreamChoices,
   parseStreamNumber,
@@ -12,7 +12,7 @@ import {
   type HeldTicket,
   type TicketPick,
 } from './harness.domain';
-import { HarnessError } from './harness.error';
+import { describeHarnessError, HarnessError } from './harness.error';
 import {
   freeStream,
   holdTicket,
@@ -20,17 +20,20 @@ import {
   listHeldTickets,
   withProgressStore,
 } from './progress-store';
+import { readPlaces, renewAppCopy } from './place-store';
 import { removeStreamSession } from './session-store';
 import { stopStreams } from './stop-streams';
 import type { StreamWithSession } from './stream-session.domain';
 import { readStreams } from './stream-sessions';
+import { listUsedComputers } from './used-computers';
 
 const FAILED_EXIT_CODE = 1;
 
 export async function pickTicketForFreeStream(harness: Harness): Promise<string> {
   const buildOrder = await readBuildOrder(harness);
+  const streams = readPlaces(harness).map(place => place.stream);
   const pick = withProgressStore(harness.databasePath, database =>
-    holdNextTicket(database, buildOrder)
+    holdNextTicket(database, buildOrder, streams)
   );
 
   if (pick.kind === 'none') {
@@ -40,10 +43,14 @@ export async function pickTicketForFreeStream(harness: Harness): Promise<string>
   return `Stream ${pick.stream} takes ${describeTicket(pick.ticket.number, pick.ticket.title)}`;
 }
 
-export function holdNextTicket(database: DatabaseSync, buildOrder: BuildOrderTicket[]): TicketPick {
+export function holdNextTicket(
+  database: DatabaseSync,
+  buildOrder: BuildOrderTicket[],
+  streams: number[]
+): TicketPick {
   return inTransaction(database, () => {
     const heldTickets = listHeldTickets(database);
-    const pick = pickNextTicket(buildOrder, heldTickets);
+    const pick = pickNextTicket(buildOrder, heldTickets, streams);
 
     if (pick.kind === 'picked') {
       const { stream, ticket } = pick;
@@ -54,27 +61,25 @@ export function holdNextTicket(database: DatabaseSync, buildOrder: BuildOrderTic
   });
 }
 
-export function listStreams(harness: Harness): string {
-  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
-  const lines = describeStreams(heldTickets);
-  return lines.join('\n');
-}
-
 export async function freeStreamByNumber(
   harness: Harness,
   streamText: string | undefined
 ): Promise<string> {
-  const stream = parseStreamNumber(streamText);
+  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
+  const listed = [...readPlaces(harness), ...heldTickets].map(({ stream }) => stream);
+  const choices = [...new Set(listed)].sort((first, second) => first - second);
+  const stream = parseStreamNumber(streamText, choices);
 
   if (stream === undefined) {
-    throw new HarnessError(`Name a stream to free: ${listStreamChoices()}.`);
+    throw new HarnessError(`Name a stream to free: ${listStreamChoices(choices)}.`);
   }
 
   const streams = await readStreams(harness);
   const ownStreams = streams.filter(({ saved }) => saved.stream === stream);
   const held = await freeHeldStream(harness, stream, ownStreams);
   const before = held === undefined ? 'It held no ticket.' : `It held #${held.ticketNumber}.`;
-  return `Stream ${stream} is free. ${before}`;
+  const appCopyLines = await removeFreedAppCopy(harness);
+  return [`Stream ${stream} is free. ${before}`, ...appCopyLines].join('\n');
 }
 
 export async function freeHeldStream(
@@ -85,6 +90,7 @@ export async function freeHeldStream(
   const held = withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
       removeStreamSession(database, stream);
+      renewAppCopy(database, stream);
       return freeStream(database, stream);
     })
   );
@@ -93,9 +99,16 @@ export async function freeHeldStream(
 }
 
 export async function printResult(run: () => Promise<string> | string): Promise<void> {
-  try {
+  await exitWithResult(async () => {
     const message = await run();
     process.stdout.write(`${message}\n`);
+    return 0;
+  });
+}
+
+export async function exitWithResult(run: () => Promise<number>): Promise<void> {
+  try {
+    process.exitCode = await run();
   } catch (error) {
     if (!(error instanceof HarnessError)) {
       throw error;
@@ -104,4 +117,18 @@ export async function printResult(run: () => Promise<string> | string): Promise<
     process.stderr.write(`${error.message}\n`);
     process.exitCode = FAILED_EXIT_CODE;
   }
+}
+
+async function removeFreedAppCopy(harness: Harness): Promise<string[]> {
+  const removals = listUsedComputers(harness).map(async computer => {
+    try {
+      await removeLeftoverContainers(harness, computer);
+      return [];
+    } catch (error) {
+      const reason = describeHarnessError(error);
+      return [`Its app copy was not removed. The next check removes it. ${reason}`];
+    }
+  });
+  const lines = await Promise.all(removals);
+  return lines.flat();
 }

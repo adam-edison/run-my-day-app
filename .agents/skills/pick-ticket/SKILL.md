@@ -22,7 +22,7 @@ description: Clean up finished branches, check the pull request queue, and choos
      node_modules/.bin/tsx tools/harness/run-harness-free.script.ts <stream>
      ```
 
-3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
+3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. The status in step 2 lists one line for each stream that runs. When as many pull requests are open as streams run, or more, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
 4. Choose the ticket. When the developer or the harness names a ticket, take that ticket. The harness names it in the first message of a stream's session. Otherwise, finish started work first: when step 2 shows a stream that holds a ticket, take that ticket only when no session works on it. A stream's session has the ticket's number at the start of its name in `claude agents --json --all`. When no held ticket is left without a session, let the harness pick:
 
    ```bash

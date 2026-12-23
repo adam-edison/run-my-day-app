@@ -1,57 +1,135 @@
+import { existsSync } from 'node:fs';
+
 import { readBuildOrder } from './build-order';
-import { startCheckProgram } from './check-program';
+import { startCheckProgram, stopCheckProgram } from './check-program';
+import { removeLeftoverContainers } from './containers';
 import { holdNextTicket } from './harness';
-import { describeTicket, STREAM_NUMBERS, type Harness, type HeldTicket } from './harness.domain';
+import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { describeHarnessError } from './harness.error';
-import { linkReconnectSkill } from './personal-skill';
+import { checkMacMini } from './mac-mini-check';
+import { linkHarnessSkills } from './personal-skills';
+import { listSavedPlaces, readPlaces, savePlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
-import { prepareClone } from './stream-clones';
+import { listStreamSessions } from './session-store';
+import { removeUnusedParts } from './shared-parts';
+import { stopStreams } from './stop-streams';
+import { findWorkFolder, prepareClone, toCloneFolder } from './stream-clones';
+import {
+  COMPUTER_NAMES,
+  listComputers,
+  parseStreamNumbers,
+  type Computer,
+  type StreamPlace,
+} from './stream-place.domain';
 import {
   chooseStreamStep,
   readStreams,
+  saveRunningWork,
   startStreamSession,
   takeStreamStep,
 } from './stream-sessions';
+import { listTicketsWithoutPlace } from './stream-status';
+import { listUsedComputers } from './used-computers';
 
-export async function startHarness(harness: Harness): Promise<string> {
+export async function startHarness(harness: Harness, numbersText?: string): Promise<string> {
+  const { streams: defaultNumbers } = harness.settings;
+  const numbers = numbersText === undefined ? defaultNumbers : parseStreamNumbers(numbersText);
+  const warningLines = numbers.macMini > 0 ? await checkMacMini(harness) : [];
+  const places = savePlaces(harness, numbers);
+  await stopStreamsWithoutPlace(harness);
+
   const stopReason = await holdTicketsForFreeStreams(harness);
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
-  const starts = STREAM_NUMBERS.map(stream => {
-    const held = heldTickets.find(ticket => ticket.stream === stream);
-    return startStream(harness, stream, held);
+  const starts = places.map(place => {
+    const held = heldTickets.find(ticket => ticket.stream === place.stream);
+    return startStream(harness, place, held);
   });
   const streamLines = await Promise.all(starts);
-  const skillLines = await linkReconnectSkill(harness);
+  const waitingLines = listTicketsWithoutPlace(harness);
+  const partsLines = await removePartsOfOldWork(harness);
+  const skillLines = await linkHarnessSkills(harness);
   await startCheckProgram(harness);
 
-  const hasFreeStream = heldTickets.length < STREAM_NUMBERS.length;
+  const hasFreeStream = places.some(
+    ({ stream }) => !heldTickets.some(held => held.stream === stream)
+  );
   const reasonLines = hasFreeStream ? [`Nothing more picked. ${stopReason}`] : [];
-  return [...streamLines, ...reasonLines, ...skillLines].join('\n');
+  const extraLines = [...reasonLines, ...warningLines, ...partsLines, ...skillLines];
+  return [...streamLines, ...waitingLines, ...extraLines].join('\n');
 }
 
 export async function startFreeStreams(harness: Harness): Promise<string[]> {
   const heldBefore = withProgressStore(harness.databasePath, listHeldTickets);
+  const places = readPlaces(harness);
+  const freePlaces = places.filter(
+    ({ stream }) => !heldBefore.some(held => held.stream === stream)
+  );
 
-  if (heldBefore.length === STREAM_NUMBERS.length) {
+  if (freePlaces.length === 0) {
     return [];
   }
 
   await holdTicketsForFreeStreams(harness);
   const heldAfter = withProgressStore(harness.databasePath, listHeldTickets);
-  const heldStreams = new Set(heldBefore.map(held => held.stream));
-  const newlyHeld = heldAfter.filter(held => !heldStreams.has(held.stream));
-  const starts = newlyHeld.map(held => startStream(harness, held.stream, held));
+  const starts = freePlaces.flatMap(place => {
+    const held = heldAfter.find(ticket => ticket.stream === place.stream);
+    return held === undefined ? [] : [startStream(harness, place, held)];
+  });
   return Promise.all(starts);
+}
+
+async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
+  const placed = new Set(readPlaces(harness).map(place => place.stream));
+  const sessions = withProgressStore(harness.databasePath, listStreamSessions);
+
+  if (sessions.every(({ stream }) => placed.has(stream))) {
+    return;
+  }
+
+  await stopCheckProgram(harness);
+  const streams = await readStreams(harness);
+  const withoutPlace = streams.filter(({ saved }) => !placed.has(saved.stream));
+  withoutPlace.forEach(stream => saveRunningWork(harness, stream));
+  await stopStreams(harness, withoutPlace);
+}
+
+async function removePartsOfOldWork(harness: Harness): Promise<string[]> {
+  const placed = listComputers(readPlaces(harness));
+  const computers = [...new Set([...placed, ...listUsedComputers(harness)])];
+  const removals = computers.map(computer => removeOldWork(harness, computer));
+  const lines = await Promise.all(removals);
+  return lines.flat();
+}
+
+async function removeOldWork(harness: Harness, computer: Computer): Promise<string[]> {
+  try {
+    await removeLeftoverContainers(harness, computer);
+    const folders = await listWorkFolders(harness);
+    await removeUnusedParts(harness, computer, folders);
+    return [];
+  } catch (error) {
+    const reason = describeHarnessError(error);
+    return [`The ${COMPUTER_NAMES[computer]} still holds containers of old work. ${reason}`];
+  }
+}
+
+async function listWorkFolders(harness: Harness): Promise<string[]> {
+  const cloneFolders = listSavedPlaces(harness).map(({ stream }) => toCloneFolder(harness, stream));
+  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
+  const cloned = heldTickets.filter(({ stream }) => existsSync(toCloneFolder(harness, stream)));
+  const workFolders = await Promise.all(cloned.map(held => findWorkFolder(harness, held)));
+  return [harness.repositoryFolder, ...cloneFolders, ...workFolders];
 }
 
 async function holdTicketsForFreeStreams(harness: Harness): Promise<string> {
   try {
     const buildOrder = await readBuildOrder(harness);
+    const streams = readPlaces(harness).map(place => place.stream);
     return withProgressStore(harness.databasePath, database => {
-      let pick = holdNextTicket(database, buildOrder);
+      let pick = holdNextTicket(database, buildOrder, streams);
 
       while (pick.kind === 'picked') {
-        pick = holdNextTicket(database, buildOrder);
+        pick = holdNextTicket(database, buildOrder, streams);
       }
 
       return pick.reason;
@@ -63,18 +141,19 @@ async function holdTicketsForFreeStreams(harness: Harness): Promise<string> {
 
 async function startStream(
   harness: Harness,
-  stream: number,
+  { stream, computer }: StreamPlace,
   held: HeldTicket | undefined
 ): Promise<string> {
+  const label = `Stream ${stream} on the ${COMPUTER_NAMES[computer]}`;
   const ticket = held === undefined ? 'free' : describeTicket(held.ticketNumber, held.ticketTitle);
 
   try {
     await prepareClone(harness, stream);
     const result = held === undefined ? '' : await startHeldTicket(harness, held);
-    return `Stream ${stream}: ${result}${ticket}`;
+    return `${label}: ${result}${ticket}`;
   } catch (error) {
     const reason = describeHarnessError(error);
-    return `Stream ${stream}: ${ticket}, but it did not start. ${reason}`;
+    return `${label}: ${ticket}, but it did not start. ${reason}`;
   }
 }
 

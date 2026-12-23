@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { listStreams } from '../../harness/harness';
 import { checkStreams } from '../../harness/stream-check';
+import { listStreams } from '../../harness/stream-status';
 import {
   makeGitHubComment,
   makeGitHubPull,
@@ -35,10 +35,10 @@ describe('watching GitHub for merges and closed tickets', () => {
       const sessions = await listFakeSessions(harness);
       expect(lines).toEqual([
         'Stream 1: freed, because its pull request #801 merged',
-        'Stream 1: started #399 Keep a run',
+        'Stream 1 on the MacBook Pro: started #399 Keep a run',
       ]);
       expect(sessions.find(session => session.id === id)?.state).toBe('stopped');
-      expect(listStreams(harness)).toContain('Stream 1: #399 Keep a run');
+      expect(await listStreams(harness)).toContain('Stream 1 on the MacBook Pro: #399 Keep a run');
     });
   });
 
@@ -52,7 +52,7 @@ describe('watching GitHub for merges and closed tickets', () => {
 
       expect(firstLines).toEqual([
         'Stream 1: freed, because its pull request #801 merged',
-        'Stream 1: started #38 Scan folders',
+        'Stream 1 on the MacBook Pro: started #38 Scan folders',
       ]);
       expect(secondLines).toEqual([]);
     });
@@ -69,7 +69,7 @@ describe('watching GitHub for merges and closed tickets', () => {
       const secondLines = await checkStreams(harness);
 
       expect(firstLines).toEqual(['Stream 1: freed, because its pull request #801 merged']);
-      expect(secondLines).toEqual(['Stream 1: started #399 Keep a run']);
+      expect(secondLines).toEqual(['Stream 1 on the MacBook Pro: started #399 Keep a run']);
     });
   });
 
@@ -85,7 +85,7 @@ describe('watching GitHub for merges and closed tickets', () => {
       expect(await readLastMessage(harness)).toContain(
         `1. ${PULL_URL}\nThe developer wrote:\nI closed this pull request without a merge.\n`
       );
-      expect(listStreams(harness)).toContain('Stream 1: #38 Scan folders');
+      expect(await listStreams(harness)).toContain('Stream 1 on the MacBook Pro: #38 Scan folders');
     });
   });
 
@@ -98,7 +98,7 @@ describe('watching GitHub for merges and closed tickets', () => {
       const lines = await checkStreams(harness);
 
       expect(lines).toEqual(['Stream 1: freed, because its ticket is closed']);
-      expect(listStreams(harness)).toContain('Stream 1: free');
+      expect(await listStreams(harness)).toContain('Stream 1 on the MacBook Pro: free');
     });
   });
 
