@@ -12,7 +12,7 @@ describe('reading the harness settings file', () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
-          buildOrderProject: { owner: 'some-team', number: 9 },
+          buildOrderProject: { owner: 'someone', number: 9, statusFieldId: 70 },
         })
       );
 
@@ -20,7 +20,7 @@ describe('reading the harness settings file', () => {
 
       expect(settings).toEqual({
         developerAccount: 'someone',
-        buildOrderProject: { owner: 'some-team', number: 9 },
+        buildOrderProject: { owner: 'someone', number: 9, statusFieldId: 70 },
       });
     });
   });
@@ -28,7 +28,7 @@ describe('reading the harness settings file', () => {
   describe('when the developer account is missing', () => {
     it('names the missing value', async () => {
       const path = await writeSettingsFile(
-        JSON.stringify({ buildOrderProject: { owner: 'some-team', number: 9 } })
+        JSON.stringify({ buildOrderProject: { owner: 'someone', number: 9, statusFieldId: 70 } })
       );
 
       expect(() => readSettingsFile(path)).toThrow(
@@ -42,12 +42,27 @@ describe('reading the harness settings file', () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
-          buildOrderProject: { owner: 'some-team', number: '9' },
+          buildOrderProject: { owner: 'someone', number: '9', statusFieldId: 70 },
         })
       );
 
       expect(() => readSettingsFile(path)).toThrow(
         `The harness settings file ${path} needs "buildOrderProject.number" as a whole number above 0.`
+      );
+    });
+  });
+
+  describe('when the status field is missing', () => {
+    it('names the missing value', async () => {
+      const path = await writeSettingsFile(
+        JSON.stringify({
+          developerAccount: 'someone',
+          buildOrderProject: { owner: 'someone', number: 9 },
+        })
+      );
+
+      expect(() => readSettingsFile(path)).toThrow(
+        `The harness settings file ${path} needs "buildOrderProject.statusFieldId" as a whole number above 0.`
       );
     });
   });
