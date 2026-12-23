@@ -12,7 +12,7 @@ description: Clean up finished branches, check the pull request queue, and choos
    - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
    - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
    - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
-   - List the ticket that each harness stream holds. For each held ticket, run `gh issue view <number> --json state`. When the ticket is closed, free its stream:
+   - List the ticket that each harness stream holds. For each held ticket, run `gh issue view <number> --json state`. When the ticket is closed, free its stream, which also stops the stream's session and its programs:
 
      ```bash
      node_modules/.bin/tsx tools/harness/run-harness-status.script.ts
@@ -23,7 +23,7 @@ description: Clean up finished branches, check the pull request queue, and choos
      ```
 
 3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. When 4 or more pull requests are open, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
-4. Choose the ticket. When the developer names a ticket, take that ticket. Otherwise, finish started work first: when step 2 shows that a stream still holds a ticket, take that ticket. When no stream holds one, let the harness pick:
+4. Choose the ticket. When the developer or the harness names a ticket, take that ticket. The harness names it in the first message of a stream's session. Otherwise, finish started work first: when step 2 shows that a stream still holds a ticket, take that ticket. When no stream holds one, let the harness pick:
 
    ```bash
    node_modules/.bin/tsx tools/harness/run-harness-pick.script.ts
