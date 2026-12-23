@@ -1,6 +1,6 @@
 ---
 name: decision-records
-description: Write or revise this repository's technology and architecture decision records in docs/decisions/. Use before creating or changing any file in docs/decisions/, when the user chooses a technology or an architecture, or when a change contradicts an existing decision record.
+description: Write or revise this repository's technology and architecture decision records in docs/decisions/. Use only when the developer specifically asks for a decision record or a change to one. Never propose one, not even when the developer chooses a technology or an architecture.
 ---
 
 # Decision records

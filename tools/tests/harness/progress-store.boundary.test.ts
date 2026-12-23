@@ -1,4 +1,7 @@
-import { existsSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 import { describe, expect, it } from 'vitest';
 
@@ -8,6 +11,7 @@ import {
   listHeldTickets,
   openProgressStore,
 } from '../../harness/progress-store';
+import { listStreamSessions } from '../../harness/session-store';
 import { createDatabasePath } from '../_fixtures/harness/harness';
 
 describe('the harness progress store', () => {
@@ -36,6 +40,75 @@ describe('the harness progress store', () => {
       expect(heldTickets).toEqual([
         { stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' },
       ]);
+    });
+  });
+
+  describe('when the database was made before streams had sessions', () => {
+    it('opens it, and keeps its held tickets', async () => {
+      const databasePath = await createDatabasePath();
+      const databaseFolder = dirname(databasePath);
+      mkdirSync(databaseFolder, { recursive: true });
+      const olderDatabase = new DatabaseSync(databasePath);
+      olderDatabase.exec(`
+        CREATE TABLE held_tickets (
+          stream INTEGER PRIMARY KEY,
+          ticket_number INTEGER NOT NULL UNIQUE,
+          ticket_title TEXT NOT NULL
+        );
+        INSERT INTO held_tickets VALUES (4, 38, 'Scan music folders');
+      `);
+      olderDatabase.close();
+
+      const database = openProgressStore(databasePath);
+      const heldTickets = listHeldTickets(database);
+      const sessions = listStreamSessions(database);
+      database.close();
+
+      expect(heldTickets).toEqual([
+        { stream: 4, ticketNumber: 38, ticketTitle: 'Scan music folders' },
+      ]);
+      expect(sessions).toEqual([]);
+    });
+  });
+
+  describe('when a harness script runs in the clone of a stream', () => {
+    it('reads the progress of the original copy', async () => {
+      const databasePath = await createDatabasePath();
+      const originalFolder = resolve(databasePath, '../..');
+      const database = openProgressStore(databasePath);
+      holdTicket(database, { stream: 3, ticketNumber: 38, ticketTitle: 'Scan music folders' });
+      database.close();
+      const codeFolder = resolve(import.meta.dirname, '../../..');
+      const scriptPath = 'tools/harness/run-harness-status.script.ts';
+      const environment = { ...process.env, RUN_MY_DAY_HARNESS_FOLDER: originalFolder };
+
+      const output = execFileSync('node_modules/.bin/tsx', [scriptPath], {
+        cwd: codeFolder,
+        env: environment,
+        encoding: 'utf8',
+        timeout: 4000,
+      });
+
+      expect(output).toContain('Stream 3: #38 Scan music folders');
+    });
+  });
+
+  describe('when a harness script takes the clone of a stream as the original copy', () => {
+    it('refuses, and names the clone', () => {
+      const codeFolder = resolve(import.meta.dirname, '../../..');
+      const cloneFolder = '/repositories/run-my-day-app-stream-2';
+      const environment = { ...process.env, RUN_MY_DAY_HARNESS_FOLDER: cloneFolder };
+
+      const run = spawnSync(
+        'node_modules/.bin/tsx',
+        ['tools/harness/run-harness-status.script.ts'],
+        { cwd: codeFolder, env: environment, encoding: 'utf8', timeout: 4000 }
+      );
+
+      expect(run.status).toBe(1);
+      expect(run.stderr).toBe(
+        `${cloneFolder} is the clone of a work stream. Run the harness from the original copy.\n`
+      );
     });
   });
 

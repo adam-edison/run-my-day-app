@@ -4,3 +4,11 @@ export class HarnessError extends Error {
     this.name = 'HarnessError';
   }
 }
+
+export function describeHarnessError(error: unknown): string {
+  if (!(error instanceof HarnessError)) {
+    throw error;
+  }
+
+  return error.message;
+}

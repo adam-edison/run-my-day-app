@@ -1,12 +1,43 @@
-import { resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 
 import type { Harness } from './harness.domain';
+import { HarnessError } from './harness.error';
+import { HARNESS_FOLDER_VARIABLE } from './stream-session.domain';
 
-const REPOSITORY_FOLDER = resolve(import.meta.dirname, '../..');
-const DATABASE_PATH = resolve(REPOSITORY_FOLDER, '.harness/progress.sqlite');
-const GH_TIMEOUT_MILLISECONDS = 30_000;
+const CODE_FOLDER = resolve(import.meta.dirname, '../..');
+const CLONE_NAME = 'run-my-day-app-stream-';
+const CLONE_FOLDER = new RegExp(`/${CLONE_NAME}\\d+$`);
+const SHORT_TIMEOUT_MILLISECONDS = 30_000;
+const CLAUDE_TIMEOUT_MILLISECONDS = 90_000;
+const DOWNLOAD_TIMEOUT_MILLISECONDS = 600_000;
 
-export const HARNESS: Harness = {
-  databasePath: DATABASE_PATH,
-  gh: { path: 'gh', timeoutMilliseconds: GH_TIMEOUT_MILLISECONDS },
-};
+export function readHarness(): Harness {
+  const repositoryFolder = process.env[HARNESS_FOLDER_VARIABLE] ?? CODE_FOLDER;
+
+  if (CLONE_FOLDER.test(repositoryFolder)) {
+    const problem = `${repositoryFolder} is the clone of a work stream`;
+    throw new HarnessError(`${problem}. Run the harness from the original copy.`);
+  }
+
+  const repositoriesFolder = dirname(repositoryFolder);
+  const homeFolder = homedir();
+  const claudeFolder = join(homeFolder, '.claude');
+  return {
+    repositoryFolder,
+    databasePath: join(repositoryFolder, '.harness/progress.sqlite'),
+    cloneFolderPrefix: join(repositoriesFolder, CLONE_NAME),
+    sessionRecordsFolder: join(claudeFolder, 'sessions'),
+    personalSkillsFolder: join(claudeFolder, 'skills'),
+    check: {
+      path: join(repositoryFolder, 'node_modules/.bin/tsx'),
+      scriptPath: join(repositoryFolder, 'tools/harness/run-harness-check.script.ts'),
+      logPath: join(repositoryFolder, '.harness/check.log'),
+    },
+    gh: { path: 'gh', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+    claude: { path: 'claude', timeoutMilliseconds: CLAUDE_TIMEOUT_MILLISECONDS },
+    git: { path: 'git', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
+    npm: { path: 'npm', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
+    ps: { path: 'ps', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+  };
+}

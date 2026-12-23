@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { freeStreamByNumber, listStreams, pickTicketForFreeStream } from '../../harness/harness';
-import { createHarness, printJson } from '../_fixtures/harness/harness';
+import { startHarness } from '../../harness/start-harness';
+import { checkStreams } from '../../harness/stream-check';
+import {
+  createHarness,
+  failForSession,
+  findFakeSession,
+  printJson,
+} from '../_fixtures/harness/harness';
 
 const TWO_ALPHA_ZERO_TICKETS = {
   items: [
@@ -48,7 +55,7 @@ describe('the harness commands', () => {
         pickTicketForFreeStream(harness),
       ]);
 
-      expect(picks).toEqual([
+      expect(picks.sort()).toEqual([
         'Stream 1 takes #38 Scan music folders',
         'Stream 2 takes #267 Show the same task details',
       ]);
@@ -74,7 +81,7 @@ describe('the harness commands', () => {
       await pickTicketForFreeStream(harness);
       await pickTicketForFreeStream(harness);
 
-      const freed = freeStreamByNumber(harness, '1');
+      const freed = await freeStreamByNumber(harness, '1');
       const nextPick = await pickTicketForFreeStream(harness);
 
       expect(freed).toBe('Stream 1 is free. It held #38.');
@@ -86,9 +93,36 @@ describe('the harness commands', () => {
     it('says that it held no ticket', async () => {
       const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
 
-      const freed = freeStreamByNumber(harness, '3');
+      const freed = await freeStreamByNumber(harness, '3');
 
       expect(freed).toBe('Stream 3 is free. It held no ticket.');
+    });
+  });
+
+  describe('when a stream with a running session is freed', () => {
+    it('stops the session, and the check no longer wakes it', async () => {
+      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      await startHarness(harness);
+
+      await freeStreamByNumber(harness, '1');
+      const checkLines = await checkStreams(harness);
+
+      const session = await findFakeSession(harness, '#38 Scan music folders');
+      expect(session.state).toBe('stopped');
+      expect(checkLines).toEqual([]);
+    });
+  });
+
+  describe('when the session of a freed stream does not stop', () => {
+    it('frees the ticket first, and then says so', async () => {
+      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      await startHarness(harness);
+      await failForSession(harness, 'stop', '#38 Scan music folders');
+
+      const free = freeStreamByNumber(harness, '1');
+
+      await expect(free).rejects.toThrow('Stream 1 did not stop.');
+      expect(listStreams(harness)).toContain('Stream 1: free');
     });
   });
 
@@ -96,9 +130,9 @@ describe('the harness commands', () => {
     it('refuses it', async () => {
       const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
 
-      expect(() => freeStreamByNumber(harness, '7')).toThrow(
-        'Name a stream to free: 1, 2, 3, or 4.'
-      );
+      const free = freeStreamByNumber(harness, '7');
+
+      await expect(free).rejects.toThrow('Name a stream to free: 1, 2, 3, or 4.');
     });
   });
 });

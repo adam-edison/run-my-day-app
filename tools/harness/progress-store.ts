@@ -14,10 +14,33 @@ const CREATE_HELD_TICKETS = `
   )
 `;
 
+const CREATE_STREAM_SESSIONS = `
+  CREATE TABLE IF NOT EXISTS stream_sessions (
+    stream INTEGER PRIMARY KEY,
+    tag TEXT NOT NULL UNIQUE,
+    session_id TEXT,
+    was_working INTEGER NOT NULL,
+    is_reconnect_waiting INTEGER NOT NULL
+  )
+`;
+
 interface HeldTicketRow {
   stream: number;
   ticket_number: number;
   ticket_title: string;
+}
+
+export function withProgressStore<Result>(
+  databasePath: string,
+  work: (database: DatabaseSync) => Result
+): Result {
+  const database = openProgressStore(databasePath);
+
+  try {
+    return work(database);
+  } finally {
+    database.close();
+  }
 }
 
 export function openProgressStore(databasePath: string): DatabaseSync {
@@ -25,6 +48,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   mkdirSync(folder, { recursive: true });
   const database = new DatabaseSync(databasePath, { timeout: BUSY_TIMEOUT_MILLISECONDS });
   database.exec(CREATE_HELD_TICKETS);
+  database.exec(CREATE_STREAM_SESSIONS);
   return database;
 }
 

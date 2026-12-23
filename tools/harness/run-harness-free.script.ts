@@ -1,6 +1,9 @@
 import { freeStreamByNumber, printResult } from './harness';
-import { HARNESS } from './harness-settings';
+import { readHarness } from './harness-settings';
 
 const [, , streamText] = process.argv;
 
-await printResult(() => freeStreamByNumber(HARNESS, streamText));
+await printResult(() => {
+  const harness = readHarness();
+  return freeStreamByNumber(harness, streamText);
+});

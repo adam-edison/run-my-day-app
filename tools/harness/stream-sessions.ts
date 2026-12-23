@@ -1,0 +1,167 @@
+import { randomUUID } from 'node:crypto';
+import { existsSync, realpathSync } from 'node:fs';
+
+import {
+  isConnectedToPhone,
+  launchSession,
+  listClaudeSessions,
+  restartSession,
+  wakeSession,
+} from './claude-sessions';
+import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
+import { listHeldTickets, withProgressStore } from './progress-store';
+import {
+  listStreamSessions,
+  saveReconnectWaiting,
+  saveStreamSession,
+  saveWasWorking,
+} from './session-store';
+import { stopTaggedPrograms } from './stop-streams';
+import { toCloneFolder } from './stream-clones';
+import {
+  chooseSessionStep,
+  type ClaudeSession,
+  type SessionStep,
+  type StartedSession,
+  type StreamSession,
+  type StreamWithSession,
+} from './stream-session.domain';
+
+const CONTINUE_MESSAGE = 'Continue the work that the restart interrupted.';
+
+export async function readStreams(harness: Harness): Promise<StreamWithSession[]> {
+  const sessions = await listClaudeSessions(harness);
+  const savedSessions = withProgressStore(harness.databasePath, listStreamSessions);
+  return savedSessions.flatMap(saved => {
+    if (isStarted(saved)) {
+      const session = sessions.find(({ sessionId }) => sessionId === saved.sessionId);
+      return [{ saved, session }];
+    }
+
+    return adoptUnsavedSession(harness, saved, sessions);
+  });
+}
+
+export async function startStreamSession(harness: Harness, held: HeldTicket): Promise<void> {
+  const { stream, ticketNumber } = held;
+  const tag = randomUUID();
+  const unstarted = { stream, tag, wasWorking: true, isReconnectWaiting: false };
+  saveSession(harness, { ...unstarted, sessionId: null });
+
+  const sessionId = await launchSession(harness, {
+    folder: toCloneFolder(harness, stream),
+    name: nameSession(harness, stream),
+    tag,
+    message: `/next-ticket ${ticketNumber}`,
+  });
+  saveSession(harness, { ...unstarted, sessionId });
+}
+
+export function saveRunningWork(harness: Harness, { saved, session }: StreamWithSession): void {
+  if (session?.pid === undefined) {
+    return;
+  }
+
+  const { stream } = saved;
+  const wasWorking = session.isWorking;
+  withProgressStore(harness.databasePath, database =>
+    saveWasWorking(database, { stream, wasWorking })
+  );
+}
+
+export async function chooseStreamStep(
+  harness: Harness,
+  { saved, session }: StreamWithSession
+): Promise<SessionStep> {
+  const pid = session?.pid;
+  const isConnected = pid !== undefined && (await isConnectedToPhone(harness, pid));
+  const { isReconnectWaiting } = saved;
+  return chooseSessionStep({ session, isConnected, isReconnectWaiting, now: Date.now() });
+}
+
+export async function takeStreamStep(
+  harness: Harness,
+  { saved, session }: StreamWithSession,
+  step: SessionStep
+): Promise<void> {
+  if (step === 'leave') {
+    return;
+  }
+
+  if (step === 'restart' && session !== undefined) {
+    await restartSession(harness, session);
+  } else {
+    await wakeStreamSession(harness, saved);
+  }
+
+  const { stream } = saved;
+  withProgressStore(harness.databasePath, database =>
+    saveReconnectWaiting(database, { stream, isReconnectWaiting: false })
+  );
+}
+
+async function wakeStreamSession(harness: Harness, saved: StartedSession): Promise<void> {
+  const { stream, tag, sessionId, wasWorking } = saved;
+  const folder = toCloneFolder(harness, stream);
+  const message = wasWorking ? CONTINUE_MESSAGE : undefined;
+  const sessions = await listClaudeSessions(harness);
+  const session = sessions.find(listed => listed.sessionId === sessionId);
+
+  if (session?.pid !== undefined) {
+    return;
+  }
+
+  if (wasWorking) {
+    await stopTaggedPrograms(harness, programTag => programTag === tag);
+  }
+
+  if (session !== undefined) {
+    await wakeSession(harness, session, { folder, message });
+    return;
+  }
+
+  const name = nameSession(harness, stream);
+  const launch = { folder, name, tag, resumedSessionId: sessionId, message };
+  const resumedId = await launchSession(harness, launch);
+  saveSession(harness, { ...saved, sessionId: resumedId });
+}
+
+function adoptUnsavedSession(
+  harness: Harness,
+  saved: StreamSession,
+  sessions: ClaudeSession[]
+): StreamWithSession[] {
+  const cloneFolder = toCloneFolder(harness, saved.stream);
+
+  if (!existsSync(cloneFolder)) {
+    return [];
+  }
+
+  const folder = realpathSync(cloneFolder);
+  const name = nameSession(harness, saved.stream);
+  const session = sessions.find(listed => listed.folder === folder && listed.name === name);
+
+  if (session === undefined) {
+    return [];
+  }
+
+  const adopted = { ...saved, sessionId: session.sessionId };
+  saveSession(harness, adopted);
+  return [{ saved: adopted, session }];
+}
+
+function nameSession(harness: Harness, stream: number): string {
+  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
+  const held = heldTickets.find(ticket => ticket.stream === stream);
+  return held === undefined
+    ? `Stream ${stream}`
+    : describeTicket(held.ticketNumber, held.ticketTitle);
+}
+
+function isStarted(session: StreamSession): session is StartedSession {
+  return session.sessionId !== null;
+}
+
+function saveSession(harness: Harness, session: StreamSession): void {
+  withProgressStore(harness.databasePath, database => saveStreamSession(database, session));
+}

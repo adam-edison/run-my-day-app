@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+
+import { chooseSessionStep } from '../../harness/stream-session.domain';
+
+const NOW = 1_800_000_000_000;
+const RUNNING = {
+  id: 'a1b2c3d4',
+  sessionId: 'a1b2c3d4-0000',
+  name: '#38 Scan folders',
+  folder: '/repositories/run-my-day-app-stream-1',
+  pid: 501,
+  isWorking: false,
+  startedAt: NOW - 600_000,
+};
+
+describe('choosing what to do with a stream session', () => {
+  it('leaves an idle session that is connected to the phone', () => {
+    const view = { session: RUNNING, isConnected: true, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('leave');
+  });
+
+  it('restarts an idle session that lost the phone', () => {
+    const view = { session: RUNNING, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('restart');
+  });
+
+  it('leaves a session in the middle of work, even without the phone and with a reconnect waiting', () => {
+    const session = { ...RUNNING, isWorking: true };
+    const view = { session, isConnected: false, isReconnectWaiting: true, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('leave');
+  });
+
+  it('restarts a connected idle session when a reconnect waits', () => {
+    const view = { session: RUNNING, isConnected: true, isReconnectWaiting: true, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('restart');
+  });
+
+  it('gives a session that started 4 minutes ago time to connect', () => {
+    const session = { ...RUNNING, startedAt: NOW - 240_000 };
+    const view = { session, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('leave');
+  });
+
+  it('leaves a session that started 30 seconds ago and has no process yet', () => {
+    const session = { ...RUNNING, pid: undefined, isWorking: true, startedAt: NOW - 30_000 };
+    const view = { session, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('leave');
+  });
+
+  it('wakes a session whose process stopped in the middle of work', () => {
+    const session = { ...RUNNING, pid: undefined, isWorking: true };
+    const view = { session, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('wake');
+  });
+
+  it('wakes a session that was stopped 30 seconds after it started', () => {
+    const session = { ...RUNNING, pid: undefined, startedAt: NOW - 30_000 };
+    const view = { session, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('wake');
+  });
+
+  it('wakes a session that claude no longer lists', () => {
+    const view = { session: undefined, isConnected: false, isReconnectWaiting: false, now: NOW };
+
+    expect(chooseSessionStep(view)).toBe('wake');
+  });
+});
