@@ -50,6 +50,10 @@ When step 1 finds no comment, write the file and create the comment with `gh iss
 
 The repository is public, so leave out secrets and local network addresses.
 
+## Mark every post on GitHub
+
+End every comment, review, and reply that you post on GitHub with the line `<!-- run-my-day-harness -->`, the working comment included. The harness wakes a stream when the developer posts on its ticket, its pull request, or a commit of its branch. GitHub shows the same account for the developer and the streams, so this hidden line is how the harness tells a stream's own post from the developer's.
+
 ## Resume a started ticket
 
 After `pick-ticket`, look for the ticket's working comment. When the ticket has only older, separate comments, create the working comment first. Copy in the newest answers, plan, steps, "Build finished", and "Verify finished" from the older comments, each under its section heading.
