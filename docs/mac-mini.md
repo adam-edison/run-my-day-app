@@ -27,24 +27,17 @@ Stay signed in on the Mac mini, because Docker Desktop runs only while a user is
 
 ## The development settings
 
-The hand test copies read the development settings from Doppler. The Mac mini uses its own token, which can only read them.
+The hand test copies read the development settings from Doppler. Sign in to Doppler once for the harness, because it cannot use a login in the keychain of the Mac mini over SSH.
 
-1. In Doppler, open the `run-my-day` project and its `dev` config. Under Access, create a service token with read access.
-2. Open a terminal on the Mac mini, and run this command. It waits for the token without showing it.
-
-   ```sh
-   read -rs token
-   ```
-
-3. Paste the token, and press Return. Then save it in the Docker volume that the harness reads:
+1. Open a terminal on the Mac mini, and run this command:
 
    ```sh
-   printf %s "$token" | docker run --rm --interactive --volume run-my-day-harness-doppler:/root/.doppler dopplerhq/cli:3 configure set token --scope /
+   docker run --rm --interactive --tty --volume run-my-day-harness-doppler:/root/.doppler dopplerhq/cli:3 login --scope / --yes
    ```
 
-4. Run `unset token`.
+2. Open the address that it prints in a browser, and enter the code that it shows.
 
-To replace the token, repeat these steps with a new one, and revoke the old one in Doppler.
+The login stays in a Docker volume on the Mac mini, and every stream there uses it. It is not encrypted, and it can do everything that your Doppler account can. To sign in again, add `--overwrite` to the command.
 
 ## Google Calendar
 
