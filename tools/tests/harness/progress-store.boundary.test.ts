@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as wait } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
 
@@ -46,7 +47,7 @@ describe('the harness progress store', () => {
   });
 
   describe('when a ticket was held before the harness watched GitHub', () => {
-    it('starts its post times when they are first read', async () => {
+    it('starts its post times when the harness opens the database, not at the first check', async () => {
       const databasePath = await createDatabasePath();
       mkdirSync(dirname(databasePath), { recursive: true });
       const olderDatabase = new DatabaseSync(databasePath);
@@ -59,16 +60,16 @@ describe('the harness progress store', () => {
         INSERT INTO held_tickets VALUES (1, 38, 'Scan music folders');
       `);
       olderDatabase.close();
-      const before = Date.now();
 
+      openProgressStore(databasePath).close();
+      const openedBy = Date.now();
+      await wait(50);
       const database = openProgressStore(databasePath);
-      const firstTimes = readPostTimes(database, 38);
-      const secondTimes = readPostTimes(database, 38);
+      const times = readPostTimes(database, 38);
       database.close();
 
-      expect(Date.parse(firstTimes.heldAt)).toBeGreaterThanOrEqual(before - 1000);
-      expect(firstTimes.seenAt).toBe(firstTimes.heldAt);
-      expect(secondTimes).toEqual(firstTimes);
+      expect(Date.parse(times.heldAt)).toBeLessThanOrEqual(openedBy);
+      expect(times.seenAt).toBe(times.heldAt);
     });
   });
 

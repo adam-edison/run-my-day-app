@@ -33,7 +33,15 @@ const CREATE_TICKET_POST_TIMES = `
 `;
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
-const START_POST_TIMES = `INTO ticket_post_times (ticket_number, held_at, seen_at) VALUES (?, ${NOW}, ${NOW})`;
+const START_POST_TIMES = `
+  INSERT OR REPLACE INTO ticket_post_times (ticket_number, held_at, seen_at)
+  VALUES (?, ${NOW}, ${NOW})
+`;
+
+const START_MISSING_POST_TIMES = `
+  INSERT OR IGNORE INTO ticket_post_times (ticket_number, held_at, seen_at)
+  SELECT ticket_number, ${NOW}, ${NOW} FROM held_tickets
+`;
 
 export interface PostTimes {
   heldAt: string;
@@ -66,6 +74,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
   database.exec(CREATE_TICKET_POST_TIMES);
+  database.exec(START_MISSING_POST_TIMES);
   return database;
 }
 
@@ -93,7 +102,7 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
     'INSERT INTO held_tickets (stream, ticket_number, ticket_title) VALUES (?, ?, ?)'
   );
   insert.run(held.stream, held.ticketNumber, held.ticketTitle);
-  const startPostTimes = database.prepare(`INSERT OR REPLACE ${START_POST_TIMES}`);
+  const startPostTimes = database.prepare(START_POST_TIMES);
   startPostTimes.run(held.ticketNumber);
 }
 
@@ -101,15 +110,8 @@ export function readPostTimes(database: DatabaseSync, ticketNumber: number): Pos
   const query = database.prepare(
     'SELECT held_at, seen_at FROM ticket_post_times WHERE ticket_number = ?'
   );
-  const row = query.get(ticketNumber) as { held_at: string; seen_at: string } | undefined;
-
-  if (row !== undefined) {
-    return { heldAt: row.held_at, seenAt: row.seen_at };
-  }
-
-  const start = database.prepare(`INSERT ${START_POST_TIMES} RETURNING held_at, seen_at`);
-  const started = start.get(ticketNumber) as { held_at: string; seen_at: string };
-  return { heldAt: started.held_at, seenAt: started.seen_at };
+  const row = query.get(ticketNumber) as { held_at: string; seen_at: string };
+  return { heldAt: row.held_at, seenAt: row.seen_at };
 }
 
 export function savePostsSeenAt(
