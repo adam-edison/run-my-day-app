@@ -38,7 +38,7 @@ A missed slot stays due until you do it, and every later slot shifts by a day. A
 ## Levels in your day
 
 - The active level's sessions are due on the days its rotation sets.
-- Inactive levels' sessions are hidden everywhere except the progression editor and the level choice for one run. A move back down to a level makes that level's same sessions active again.
+- Inactive levels' sessions are hidden everywhere except the progression editor. A move back down to a level makes that level's same sessions active again.
 
 A progression runs as a routine entry or on demand. A routine runs from a block or on demand. An on-demand run of the due session counts as doing its slot, and the rotation moves to the next slot. An on-demand run of any other session leaves the rotation on the same slot. An on-demand run on a rest day leaves the rotation on the rest day, and the rest day passes when the day passes. A routine entry that is a progression plays the active level's session due that day and is passed over on a rest day. The routine itself does not change when the level changes.
 
@@ -67,12 +67,3 @@ L3  sets/reps   <- goal         L3  4x a week   <- still active
 ```
 
 A move up does not happen while the new level would not fit in the blocks that run it. The move happens once the blocks have room. This rule applies only to progressions. A habit move up happens as soon as its move-up conditions pass.
-
-When a progression's session is about to start, you can choose a lower level for that one run, such as level 2 instead of level 5. Only levels below the active level can be chosen. Run My Day then lists the chosen level's sessions, and you pick the one to run, such as "Wall push-ups". The choice changes only that run. A lower-level run records its metrics like any other run. Move-up and move-down conditions are metric conditions, so each condition counts the run only if the run's metrics meet it. The active level stays the same, and the next run uses the active level again. The active level's rotation stays on the same slot, so the session that was due plays at the next run.
-
-```text
-Push-ups, active level L5
-Tue 07:00  "Diamond push-ups" (L5) is due
-           you choose L2, then "Wall push-ups"
-Wed 07:00  "Diamond push-ups" (L5) runs
-```
