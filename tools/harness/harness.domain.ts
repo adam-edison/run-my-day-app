@@ -1,7 +1,7 @@
 import type { StreamNumbers } from './stream-place.domain';
 
 const AREA_LABEL_PREFIX = 'area: ';
-const IN_PROGRESS = 'In Progress';
+export const IN_PROGRESS = 'In Progress';
 const TODO = 'Todo';
 
 export interface OutsideProgram {
@@ -26,6 +26,7 @@ interface BuildOrderProject {
   owner: string;
   number: number;
   statusFieldId: number;
+  inProgressOptionId: string;
 }
 
 export interface HarnessSettings {
@@ -61,14 +62,18 @@ export interface BuildOrderTicket {
   labels: string[];
 }
 
+export interface ProjectTicket extends BuildOrderTicket {
+  itemId: number;
+}
+
 export interface HeldTicket {
   stream: number;
   ticketNumber: number;
   ticketTitle: string;
 }
 
-export type TicketPick =
-  { kind: 'picked'; stream: number; ticket: BuildOrderTicket } | { kind: 'none'; reason: string };
+export type TicketPick<Ticket extends BuildOrderTicket> =
+  { kind: 'picked'; stream: number; ticket: Ticket } | { kind: 'none'; reason: string };
 
 interface SkippedTickets {
   held: number[];
@@ -77,11 +82,11 @@ interface SkippedTickets {
   otherStatus: number[];
 }
 
-export function pickNextTicket(
-  buildOrder: BuildOrderTicket[],
+export function pickNextTicket<Ticket extends BuildOrderTicket>(
+  buildOrder: Ticket[],
   heldTickets: HeldTicket[],
   streams: number[]
-): TicketPick {
+): TicketPick<Ticket> {
   const freeStream = findFreeStream(heldTickets, streams);
 
   if (freeStream === undefined) {
@@ -175,7 +180,7 @@ function compareMilestones(first: string | null, second: string | null): number 
   return first.localeCompare(second);
 }
 
-function listCandidates(milestoneTickets: BuildOrderTicket[]): BuildOrderTicket[] {
+function listCandidates<Ticket extends BuildOrderTicket>(milestoneTickets: Ticket[]): Ticket[] {
   const inProgress = milestoneTickets.filter(ticket => ticket.status === IN_PROGRESS);
   const todo = milestoneTickets.filter(ticket => ticket.status === TODO);
   return [...inProgress, ...todo];

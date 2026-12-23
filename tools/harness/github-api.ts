@@ -57,6 +57,14 @@ export async function postApiBody(
   return parsed;
 }
 
+export async function patchEndpoint(
+  harness: Harness,
+  endpoint: string,
+  fieldArgs: string[]
+): Promise<void> {
+  await runApi(harness, [endpoint, '--method', 'PATCH', ...fieldArgs]);
+}
+
 export function isRecord(value: unknown): value is ApiRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

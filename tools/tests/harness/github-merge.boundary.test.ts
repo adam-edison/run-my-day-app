@@ -15,8 +15,8 @@ import {
   changeBuildOrder,
   findFakeSession,
   listFakeSessions,
-  listGhCalls,
 } from '../_fixtures/harness/harness';
+import { listGhCalls } from '../_fixtures/harness/program-calls';
 
 const ONE_TICKET = { 38: 'Scan folders' };
 const TWO_TICKETS = { 38: 'Scan folders', 267: 'Show tasks' };

@@ -26,6 +26,11 @@ export function readSettingsFile(path: string): HarnessSettings {
         key: 'statusFieldId',
         label: 'buildOrderProject.',
       }),
+      inProgressOptionId: readText({
+        ...projectValue,
+        key: 'inProgressOptionId',
+        label: 'buildOrderProject.',
+      }),
     },
     streams: readStreamNumbers(settings, path),
     macMini: {

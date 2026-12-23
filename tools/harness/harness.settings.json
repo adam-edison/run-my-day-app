@@ -3,7 +3,8 @@
   "buildOrderProject": {
     "owner": "adam-edison",
     "number": 4,
-    "statusFieldId": 458520445
+    "statusFieldId": 458520445,
+    "inProgressOptionId": "47fc9ee4"
   },
   "streams": {
     "macMini": 4,

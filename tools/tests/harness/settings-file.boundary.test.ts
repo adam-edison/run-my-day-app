@@ -12,7 +12,12 @@ describe('reading the harness settings file', () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
-          buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
+          buildOrderProject: {
+            owner: 'some-team',
+            number: 9,
+            statusFieldId: 70,
+            inProgressOptionId: 'started',
+          },
           streams: { macMini: 3, macBookPro: 0 },
           macMini: { sshAlias: 'small-computer' },
         })
@@ -22,7 +27,12 @@ describe('reading the harness settings file', () => {
 
       expect(settings).toEqual({
         developerAccount: 'someone',
-        buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
+        buildOrderProject: {
+          owner: 'some-team',
+          number: 9,
+          statusFieldId: 70,
+          inProgressOptionId: 'started',
+        },
         streams: { macMini: 3, macBookPro: 0 },
         macMini: { sshAlias: 'small-computer' },
       });
@@ -34,13 +44,18 @@ describe('reading the harness settings file', () => {
     ['buildOrderProject', undefined, 'needs "buildOrderProject" as an object.'],
     [
       'buildOrderProject',
-      { owner: 'some-team', number: '9', statusFieldId: 70 },
+      { owner: 'some-team', number: '9', statusFieldId: 70, inProgressOptionId: 'started' },
       'needs "buildOrderProject.number" as a whole number, 1 or more.',
     ],
     [
       'buildOrderProject',
       { owner: 'some-team', number: 9 },
       'needs "buildOrderProject.statusFieldId" as a whole number, 1 or more.',
+    ],
+    [
+      'buildOrderProject',
+      { owner: 'some-team', number: 9, statusFieldId: 70 },
+      'needs "buildOrderProject.inProgressOptionId" as a text value.',
     ],
     [
       'streams',
@@ -61,7 +76,12 @@ describe('reading the harness settings file', () => {
   ])('names a missing or wrong value of %s: %j', async (key, value, problem) => {
     const filled = {
       developerAccount: 'someone',
-      buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
+      buildOrderProject: {
+        owner: 'some-team',
+        number: 9,
+        statusFieldId: 70,
+        inProgressOptionId: 'started',
+      },
       streams: { macMini: 3, macBookPro: 0 },
       macMini: { sshAlias: 'small-computer' },
     };

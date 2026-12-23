@@ -8,6 +8,7 @@ describe('reading the build order from GitHub', () => {
     it('reads each issue with its status, milestone and labels, in build order', async () => {
       const firstPage = [
         {
+          id: 9267,
           content_type: 'Issue',
           content: {
             number: 267,
@@ -21,6 +22,7 @@ describe('reading the build order from GitHub', () => {
           ],
         },
         {
+          id: 9900,
           content_type: 'PullRequest',
           content: { number: 900, title: 'A pull request', milestone: null, labels: [] },
           fields: [{ id: 7, name: 'Status', value: { name: { raw: 'Todo' } } }],
@@ -28,6 +30,7 @@ describe('reading the build order from GitHub', () => {
       ];
       const secondPage = [
         {
+          id: 9038,
           content_type: 'Issue',
           content: {
             number: 38,
@@ -44,6 +47,7 @@ describe('reading the build order from GitHub', () => {
 
       expect(buildOrder).toEqual([
         {
+          itemId: 9267,
           number: 267,
           title: 'Show details',
           status: 'In Progress',
@@ -51,6 +55,7 @@ describe('reading the build order from GitHub', () => {
           labels: ['area: tasks list', 'bug'],
         },
         {
+          itemId: 9038,
           number: 38,
           title: 'Scan music',
           status: 'Todo',
@@ -64,6 +69,7 @@ describe('reading the build order from GitHub', () => {
   describe('when a ticket has no status', () => {
     it('reads the status as empty', async () => {
       const item = {
+        id: 9038,
         content_type: 'Issue',
         content: { number: 38, title: 'Scan music', milestone: null, labels: [] },
         fields: [{ id: 7, name: 'Status', value: null }],
@@ -73,7 +79,14 @@ describe('reading the build order from GitHub', () => {
       const buildOrder = await readBuildOrder(harness);
 
       expect(buildOrder).toEqual([
-        { number: 38, title: 'Scan music', status: '', milestone: null, labels: [] },
+        {
+          itemId: 9038,
+          number: 38,
+          title: 'Scan music',
+          status: '',
+          milestone: null,
+          labels: [],
+        },
       ]);
     });
   });
@@ -86,8 +99,10 @@ describe('reading the build order from GitHub', () => {
         `if [ "$*" = 'api ${endpoint} --paginate --slurp' ]; ` +
         `then printf '[[]]'; else exit 1; fi`;
       const created = await createHarness(answer);
-      const buildOrderProject = { owner: 'someone', number: 9, statusFieldId: 70 };
-      const harness = { ...created, settings: { ...created.settings, buildOrderProject } };
+      const { settings } = created;
+      const project = { owner: 'someone', number: 9, statusFieldId: 70 };
+      const buildOrderProject = { ...settings.buildOrderProject, ...project };
+      const harness = { ...created, settings: { ...settings, buildOrderProject } };
 
       const buildOrder = await readBuildOrder(harness);
 
