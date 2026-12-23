@@ -219,7 +219,6 @@ const icon = (name, size = 18, color = 'currentColor', width = 1.75) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;stroke:${color}">${ICONS[name]}</svg>`;
 const FLAGS = { 1: ['var(--p1)', 'var(--p1)', 'P1', 'Urgent'], 2: ['var(--p2fill)', 'var(--p2)', 'P2', 'High'], 3: ['var(--p3)', 'var(--p3)', 'P3', 'Medium'], 4: ['var(--p4)', 'var(--p4)', 'P4', 'Low'] };
 const flagIcon = (p, size = 14) => p ? `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" style="flex:none;fill:${FLAGS[p][0]};stroke:${FLAGS[p][1]}">${ICONS.flag}</svg>` : icon('flag', size, SOFT);
-const flag = (p, long) => p ? `<span class="r" style="gap:4px;color:${INK};font-weight:500">${flagIcon(p)}${FLAGS[p][2]}${long ? ' - ' + FLAGS[p][3] : ''}</span>` : '';
 const BARS = `<svg width="14" height="14" viewBox="0 0 14 14" style="flex:none;fill:${DEEP}"><rect x="1" y="5" width="2.5" height="8" rx="1"/><rect x="5.75" y="1" width="2.5" height="12" rx="1"/><rect x="10.5" y="7" width="2.5" height="6" rx="1"/></svg>`;
 const clock = (s) => (s < 0 ? '+' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.abs(s) % 60).padStart(2, '0');
 const mins = (s) => (s < 60 ? `${s} s` : `${Math.round(s / 60)} min`);
@@ -234,7 +233,6 @@ const toggle = (on) => `<span class="switch ${on ? 'on' : ''}"><i></i></span>`;
 const box = (text, name, value, extra = '') => `<button class="box" ${act(name, value)} ${extra}><span class="e">${text}</span>${icon('down', 14)}</button>`;
 const empty = (text) => `<p class="m" style="padding:18px 15px;font-size:14px;margin:0">${text}</p>`;
 const list = (html) => `<div class="list" id="list">${html}</div>`;
-
 const TODAY = '2026-12-23';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -251,7 +249,6 @@ const nth = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 
 const place = (text) => Math.ceil(day(text).getDate() / 7);
 const isLastOfMonth = (text) => day(addDays(text, 7)).getMonth() !== day(text).getMonth();
 const monday = (text) => addDays(text, -((day(text).getDay() + 6) % 7));
-
 const rule = (unit, extra = {}) => ({ by: 'due', every: 1, unit, days: [], on: 'day', skip: false, dates: [], ...extra });
 const SHORT_UNIT = { day: 'days', week: 'wks', month: 'mos', year: 'yrs' };
 const isWeekdays = (r) => r.unit === 'week' && r.every === 1 && [1, 2, 3, 4, 5].every((n) => r.days.includes(n)) && r.days.length === 5;
@@ -260,7 +257,7 @@ function repeatShort(r, start) {
   if (r.by === 'done') return `${r.every === 1 ? '1 ' + r.unit : r.every + ' ' + SHORT_UNIT[r.unit]} after done`;
   if (r.by === 'dates') return `on ${plural(r.dates.length, 'date')}`;
   const date = day(start);
-  const on = { day: '', week: r.days.map((n) => WEEK[n]).join(', '), month: r.on === 'day' ? nth(date.getDate()) : `${r.on === 'last' ? 'last' : nth(place(start))} ${WEEK[date.getDay()]}`, year: `${MONTHS[date.getMonth()].slice(0, 3)} ${date.getDate()}` }[r.unit];
+  const on = { day: '', week: r.days.map((n) => WEEK[n]).join(', '), month: r.on === 'lastDay' ? 'last day' : r.on === 'day' ? nth(date.getDate()) : `${r.on === 'last' ? 'last' : nth(place(start))} ${WEEK[date.getDay()]}`, year: `${MONTHS[date.getMonth()].slice(0, 3)} ${date.getDate()}` }[r.unit];
   if (isWeekdays(r)) return 'every weekday';
   if (r.every > 1) return `every ${r.every} ${SHORT_UNIT[r.unit]}${on ? ', ' + on : ''}`;
   return { day: r.skip ? 'daily, no weekends' : 'daily', week: r.days.length > 1 ? on : `weekly, ${on}`, month: `monthly, ${on}`, year: `yearly, ${on}` }[r.unit];
@@ -271,7 +268,7 @@ function repeatLong(r, start) {
   if (r.by === 'dates') return `On ${plural(r.dates.length, 'specific date')}`;
   const date = day(start), names = r.days.map((n) => (r.days.length > 2 ? WEEK : WEEKLONG)[n]);
   if (isWeekdays(r)) return 'Every weekday';
-  const on = { day: '', week: ' on ' + names.join(names.length > 2 ? ', ' : ' and '), month: r.on === 'day' ? ` on the ${nth(date.getDate())}` : ` on the ${r.on === 'last' ? 'last' : nth(place(start))} ${WEEKLONG[date.getDay()]}`, year: ` on ${MONTHS[date.getMonth()]} ${date.getDate()}` }[r.unit];
+  const on = { day: '', week: ' on ' + names.join(names.length > 2 ? ', ' : ' and '), month: r.on === 'lastDay' ? ' on the last day' : r.on === 'day' ? ` on the ${nth(date.getDate())}` : ` on the ${r.on === 'last' ? 'last' : nth(place(start))} ${WEEKLONG[date.getDay()]}`, year: ` on ${MONTHS[date.getMonth()]} ${date.getDate()}` }[r.unit];
   return (r.every === 1 ? { day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' }[r.unit] : `Every ${r.every} ${r.unit}s`) + on;
 }
 function isRepeatDate(r, start, text) {
@@ -280,7 +277,7 @@ function isRepeatDate(r, start, text) {
   const from = day(start), date = day(text), months = (date.getFullYear() - from.getFullYear()) * 12 + date.getMonth() - from.getMonth();
   if (r.unit === 'day') return between(start, text) % r.every === 0 && !(r.skip && [0, 6].includes(date.getDay()));
   if (r.unit === 'week') return r.days.includes(date.getDay()) && (between(monday(start), monday(text)) / 7) % r.every === 0;
-  if (r.unit === 'month') return months % r.every === 0 && (r.on === 'day' ? date.getDate() === from.getDate() : date.getDay() === from.getDay() && (r.on === 'last' ? isLastOfMonth(text) : place(text) === place(start)));
+  if (r.unit === 'month') return months % r.every === 0 && (r.on === 'lastDay' ? day(addDays(text, 1)).getDate() === 1 : r.on === 'day' ? date.getDate() === from.getDate() : date.getDay() === from.getDay() && (r.on === 'last' ? isLastOfMonth(text) : place(text) === place(start)));
   return months % (12 * r.every) === 0 && date.getDate() === from.getDate();
 }
 function nextDate(r, start) {
@@ -288,9 +285,7 @@ function nextDate(r, start) {
   for (let n = 1; n < 1500; n += 1) if (isRepeatDate(r, start, addDays(start, n))) return addDays(start, n);
   return null;
 }
-const endShort = (ends) => !ends || ends.type === 'never' ? '' : ends.type === 'date' ? `until ${dateText(ends.date)}` : `${ends.count - (ends.done ?? 0)} left`;
 const endLong = (ends) => !ends || ends.type === 'never' ? 'Endless' : ends.type === 'date' ? `On ${dateText(ends.date)}` : `After ${plural(ends.count, 'time')}, ${ends.count - (ends.done ?? 0)} left`;
-
 const state = {
   area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
   chip: {}, metricList: 'My metrics', calm: true, run: null, ended: null, paused: [], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, openStep: null, copied: [], toast: null,
@@ -300,26 +295,23 @@ const state = {
 const TABS = { Plan: ['Routines', 'Blocks', 'Tasks', 'Notes'], Progress: ['Progress', 'Reports', 'Trophies', 'History', 'Metrics'], Music: ['Library', 'Playlists'] };
 const top = () => state.stack[state.stack.length - 1];
 const here = () => state.signedOut ?? top()?.page ?? (state.area === 'Home' ? 'Home' : state.tab[state.area]);
-
 const account = () => `<button class="b" aria-label="Account" title="Account" ${act('menu', 'account')}><span class="av">A</span></button>`;
 const offline = () => state.offline ? `<button class="off" ${act('menu', 'offline')}>${icon('offline', 14)}<span>Offline</span></button>` : state.connecting ? `<span class="off" style="border:0;background:none"><i class="spin"></i><span>Connecting…</span></span>` : '';
 const tabBar = () => `<header class="r top"><div class="r g tabs" role="tablist">${TABS[state.area].map((name) => `<button role="tab" class="tab ${name === here() ? 'on' : ''}" aria-selected="${name === here()}" ${act('tab', name)}>${name}</button>`).join('')}</div>${offline()}${account()}</header>`;
 const crumbs = (trail) => trail.map((name, index) => `<button class="crumbbtn" ${act('crumb', index)}>${esc(name)}</button>`).join(`<span class="m" style="padding:0 4px">›</span>`);
 const subHeader = (crumb, title, buttons = '') => `<header class="r top sub"><button class="b" aria-label="Back" title="Back" ${act('back')}>${icon('back', 20)}</button><div class="g"><div class="crumb e">${crumb}</div><div class="e" style="font-size:17px;line-height:21px;font-weight:600">${esc(title)}</div></div>${offline()}${buttons}</header>`;
-const editHeader = (trail, status, buttons) => `<header class="r top sub"><button class="b" aria-label="Back" title="Back" ${act('back')}>${icon('back', 20)}</button><div class="g"><div class="r crumb" style="height:19px;font-size:13.5px">${crumbs(trail)}</div><div class="m e" style="line-height:16px" role="status">${status}</div></div>${offline()}${buttons}${account()}</header>`;
 const viewLine = (name, count, opens, buttons) => state.query !== null
   ? `<div class="r view">${icon('search', 17, SOFT)}${field('find', state.query, 'Search', 'find', 'class="g" placeholder="Search"')}<button class="b" aria-label="Close search" title="Close search" ${act('search')}>${icon('close', 18)}</button></div>`
   : `<div class="r view">${opens ? `<button class="r g vname" ${act(...opens)}><b class="e">${esc(name)}</b><span class="count">${count}</span>${icon('down', 16)}</button>` : `<span class="r g vname"><b class="e">${esc(name)}</b><span class="count">${count}</span></span>`}${buttons}</div>`;
 const chips = (key, names, extra = '') => `<div class="r view" style="gap:6px;padding-left:12px">${names.map((name) => `<button class="chip ${(state.chip[key] ?? names[0]) === name ? 'on' : ''}" ${act('chip', key + '|' + name)}>${name}</button>`).join('')}<span class="g"></span>${extra}</div>`;
 const match = (text) => state.query === null || text.toLowerCase().includes(state.query.toLowerCase());
-function detail(glyph, label, value, end = 'right', action = ['soon'], off = false) {
+function detail(glyph, label, value, end = 'right', action = null, off = false) {
   return `<div class="r detail" ${end && !off ? act(...action) : ''}>${glyph[0] === '<' ? glyph : icon(glyph, 16, SOFT)}<span class="m" style="width:70px;font-size:14px">${label}</span><span class="g e" style="font-size:14.5px">${value}</span>${end && !off ? icon(end, 16, SOFT) : ''}</div>`;
 }
 function sectionLine(name, info, buttons = '') {
   return `<div class="r section"><b style="font-size:15px;font-weight:600">${name}</b><span class="m g e">&nbsp; ${info}</span>${buttons}</div>`;
 }
 const tool = (glyph, label, name, value, off) => `<button ${off ? 'disabled' : act(name, value)}>${icon(glyph, 19)}${label}</button>`;
-
 let toastTimer;
 function toast(text, undo) {
   clearTimeout(toastTimer);
@@ -334,7 +326,6 @@ const keypad = (title, sub, mode, digits, ok, save) => { state.dialog = { type: 
 const keysText = (dialog) => dialog.mode === 'count' ? dialog.digits || '<span class="m" style="font-weight:500">Type a number</span>' : dialog.digits.padStart(6, '0').replace(/(\d\d)(\d\d)(\d\d)/, '$1h $2m $3s');
 const keysValue = (dialog) => { if (dialog.mode === 'count') return Number(dialog.digits); const [h, m, s] = dialog.digits.padStart(6, '0').match(/\d\d/g).map(Number); return h * 3600 + m * 60 + s; };
 const toDigits = (s) => (String(Math.floor(s / 3600)).padStart(2, '0') + String(Math.floor(s / 60) % 60).padStart(2, '0') + String(s % 60).padStart(2, '0')).replace(/^0+/, '');
-
 function openPick(node, title, options, value, choose) {
   const phone = $('#phone').getBoundingClientRect(), at = node.getBoundingClientRect();
   const left = at.left - phone.left, height = options.length * 40 + 10, under = at.bottom - phone.top + 3;
@@ -375,7 +366,6 @@ function calendar(month, chosen, isShaded, action) {
   const order = state.firstDay === 'Monday' ? 'MTWTFSS' : 'SMTWTFS';
   return `<div class="r" style="padding-left:3px;height:38px"><b class="g" style="font-weight:600;font-size:15px">${MONTHS[first.getMonth()]} ${first.getFullYear()}</b>${button('left', 'Show the previous month', 'month', -1, 'style="height:38px"')}<button class="b" style="height:38px" aria-label="Show this month" title="Show this month" ${act('month', 0)}>${icon('circle', 15)}</button>${button('right', 'Show the next month', 'month', 1, 'style="height:38px"')}</div><div class="cal">${[...order].map((name) => `<span class="m">${name}</span>`).join('')}${Array.from({ length: 42 }, (_, n) => { const date = addDays(start, n); return `<button class="${(Array.isArray(chosen) ? chosen.includes(date) : date === chosen) ? 'chosen' : isShaded(date) ? 'again' : ''} ${date === TODAY ? 'today' : ''}" style="${date.slice(0, 7) === month ? '' : `color:${SOFT}`}" ${act(action, date)}>${day(date).getDate()}</button>`; }).join('')}</div>`;
 }
-
 const step = (n, t, extra = {}) => ({ n, t, ...extra });
 const due = (date, time = '', optional = false) => ({ date, time, optional });
 const daily = () => rule('day');
@@ -424,7 +414,6 @@ const routines = [
   { name: 'Travel packing', last: 'Oct 2', tag: 'Travel', entries: [], archived: true },
 ].map((routine, index) => ({ id: index, ...routine }));
 const routineNamed = (name) => routines.find((routine) => routine.name === name);
-
 const isOpen = (task) => ['Ready', 'Started', 'Session'].includes(task.status);
 const isLate = (task) => isOpen(task) && task.due && !task.due.optional && task.due.date < TODAY;
 const everyItem = (items, path = []) => items.flatMap((item, index) => [{ item, id: [...path, index].join('.') }, ...(item.c ? everyItem(item.c, [...path, index]) : [])]);
@@ -434,15 +423,12 @@ const taskTime = (task) => task.steps.reduce((sum, item) => sum + itemTime(item)
 const stepText = (task) => { const all = allSteps(task), done = all.filter((item) => item.done).length; return `${done && isOpen(task) ? `${done} of ` : ''}${plural(all.length, 'step')}, ${hours(taskTime(task))}`; };
 const routineTotals = (routine, seen = []) => routine.entries.reduce((sum, entry) => { if (entry.task) { const task = tasks.find((one) => one.id === entry.task); return { tasks: sum.tasks + 1, steps: sum.steps + allSteps(task).length, time: sum.time + taskTime(task) }; } if (seen.includes(entry.routine)) return sum; const inner = routineTotals(routineNamed(entry.routine), [...seen, routine.name]); return { tasks: sum.tasks + inner.tasks, steps: sum.steps + inner.steps, time: sum.time + inner.time }; }, { tasks: 0, steps: 0, time: 0 });
 const routineText = (routine) => { const total = routineTotals(routine); return total.tasks ? `${plural(total.tasks, 'task')}, ${plural(total.steps, 'step')}, ${hours(total.time)}` : 'No tasks yet'; };
-
 const pie = (share, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;fill:none"><circle cx="12" cy="12" r="9" stroke-width="1.9" style="stroke:var(--ring)"/><circle cx="12" cy="12" r="3" stroke-width="6" stroke-dasharray="${share * 18.85} 18.85" transform="rotate(-90 12 12)" style="stroke:var(--pie)"/></svg>`;
 const shareDone = (task) => { const all = allSteps(task); return all.filter((entry) => entry.done).length / all.length; };
 const statusIcon = (status, share = 0, size = 21) => ({ Ready: icon('circle', size, SOFT), Started: pie(share, size), Done: icon('doneCircle', size, DEEP), Canceled: icon('cancelCircle', size, SOFT), Archived: icon('archive', size - 2, SOFT) })[status];
 const dueWords = (task) => (task.due ? `${dateText(task.due.date)}${task.due.time ? ' ' + task.due.time : ''}` : 'No due date');
 const dueText = (task) => (isLate(task) ? `<span class="red" style="margin-left:-7px">${dueWords(task)}</span>` : `<span ${task.status === 'Done' && task.due ? 'style="text-decoration:line-through"' : ''}>${dueWords(task)}</span>`);
-
 const taskRow = (task) => `<div class="r row plain task ${state.fresh === 'Tasks|' + task.id ? 'fresh' : ''}" ${act('task', task.id)}><button class="circle" aria-label="${task.status}, complete ${esc(task.title)}" title="Complete" ${act('complete', task.id)}>${statusIcon(task.status, shareDone(task))}</button><span class="g t wrap" style="${isOpen(task) ? '' : 'color:' + SOFT}">${esc(task.title)}</span><span class="m side">${task.due ? dueText(task) : ''}</span></div>`;
-
 const blocks = [
   { name: 'Morning', next: 'Thu 6:30', plan: '2 h 2 min of 2 h, buffer 10 min', over: 'over by 12 min', entries: [['routine', 'Morning routine', '1 h 32 min'], ['check', 'Due today', '15 min'], ['view', 'Reading or journal', '15 min']] },
   { name: 'Deep work', next: 'today 14:00', plan: '2 h of 2 h 30 min', entries: [['check', 'Work › Focus', '2 h']] },
@@ -461,7 +447,6 @@ const tracks = [
   ['Green Hour', 'Hollow Pine', 'calm', 72, '5:41', 'Still Water', 'Ambient', 2021], ['Harbor Lights', 'Mara Lindqvist', 'calm', 80, '4:18', 'Tides', 'Piano', 2020], ['Slow Kettle', 'Mara Lindqvist', 'warm', 88, '3:47', 'Tides', 'Piano', 2020], ['Sunday Socks', 'Lumen Trio', 'upbeat', 124, '2:58', 'Daylight', 'Jazz', 2023],
   ['Two Stairs Up', 'The Long Mornings', 'focus', 102, '3:33', 'Porch Light', 'Folk', 2019], ['Window Seat', 'Hollow Pine', 'focus', 90, '4:44', 'Still Water', 'Ambient', 2021],
 ];
-const playlists = [['Calm mornings', '64 tracks, 4 h 2 min', 'Dynamic'], ['Evening wind-down', '28 tracks, 1 h 51 min'], ['Focus', '212 tracks, 13 h 40 min', 'Dynamic'], ['Gym', '22 tracks, 1 h 14 min'], ['Kitchen', '17 tracks, 58 min']];
 const history = [
   ['Today, Wed, Dec 23', [
     ['9:20', 'gauge', 'Water', 'Entry added, 16 fl oz', 'Metric', '', [['Amount', '16 fl oz'], ['Added', 'By hand']]],
@@ -478,7 +463,6 @@ const history = [
   ]],
 ];
 const trophies = [['December', [['Standing, level 3', 'Level-up, Dec 17', 'Level-ups', true], ['Water 2 L, 20 days', 'Goal, Dec 14', 'Goals', true], ['Push-ups, level 5', 'Level-up, Dec 10', 'Level-ups'], ['Read 4 books', 'Goal, Dec 3', 'Goals']]], ['November', [['Wake by 7:00, 14 days', 'Goal, Nov 28', 'Goals'], ['Standing, level 2', 'Level-up, Nov 21', 'Level-ups'], ['Mobility, level 2', 'Level-up, Nov 15', 'Level-ups']]]];
-
 const statusNames = ['Ready', 'Started', 'Done', 'Canceled', 'Archived'];
 const PRIORITY_NAMES = ['No priority', 'P1 - Urgent', 'P2 - High', 'P3 - Medium', 'P4 - Low'];
 const seconds = (text) => { const [m, s] = text.split(':').map(Number); return m * 60 + s; };
@@ -520,7 +504,6 @@ function passes(key, thing, item) {
 const PRIORITY_RANK = [9, 1, 2, 3, 4];
 const sortValue = (key, name, thing) => (key === 'tasks' && name === 'priority' ? PRIORITY_RANK[thing.p] : key === 'tasks' && name === 'status' ? statusNames.indexOf(thing.status) : FIELDS[key][name][2](thing));
 const sorted = (key, things, sorts) => [...things].sort((a, b) => { for (const { field: name, down } of sorts) { const x = sortValue(key, name, a), y = sortValue(key, name, b); if (x === y) continue; if (x === '' || y === '') return x === '' ? 1 : -1; return (x > y ? 1 : -1) * (down ? -1 : 1); } return 0; });
-
 const query = (items = [], sorts = [], match = 'And') => ({ filter: { match, items }, sorts });
 const queries = { tasks: query(), tracks: query() };
 const views = [
@@ -536,7 +519,6 @@ const isShownByStatus = (task) => state.showDone || isOpen(task) || task.justDon
 const visibleTasks = () => sorted('tasks', tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)), queries.tasks.sorts);
 const viewCount = (name) => { const view = views.find((one) => one.name === name); return tasks.filter((task) => (name === 'Archived' || isOpen(task)) && inView(task, name) && (!view || passes('tasks', task, view.query.filter))).length; };
 const visibleTracks = () => { const found = tracks.filter((track) => match(track[0] + ' ' + track[1] + ' ' + track[5]) && passes('tracks', track, queries.tracks.filter)); return queries.tracks.sorts.length ? sorted('tracks', found, queries.tracks.sorts) : found; };
-
 const queryLine = (key) => {
   const { filter, sorts } = queries[key], count = countFilters(filter), view = key === 'tasks' && savedView();
   if (!count && !sorts.length) return '';
@@ -563,15 +545,8 @@ const adders = (key, path) => `<button class="word deep" style="height:38px;padd
 const filterSheet = (key) => ['Filter', `<div style="padding:0 15px 6px">${queries[key].filter.items.length ? '<div class="m" style="padding-bottom:2px">Where</div>' : ''}${filterRows(key, queries[key].filter, [])}<div class="r">${adders(key, [])}<span class="g"></span><button class="word" style="height:38px;padding-right:0" ${act('fClear', key)}>Clear</button></div><div class="m" role="status" style="border-top:1px solid ${LINE};padding:9px 0 3px">${key === 'routines' ? `${visibleRoutines().length} of ${plural(routines.filter((one) => !one.archived).length, 'routine')} match` : key === 'tasks' ? `${visibleTasks().length} of ${plural(tasks.length, 'task')} match` : `${(key === 'tracks' ? visibleTracks() : tracks.filter((track) => passes(key, track, queries[key].filter))).length} of ${plural(tracks.length, 'track')} match`}</div></div>`];
 const sortSheet = (key) => ['Sort', `<div style="padding:0 15px 6px"><div class="m">${queries[key].sorts.length ? 'Sort by' : key === 'tasks' ? 'Sorted by date created.' : 'Sorted by title.'}</div>${queries[key].sorts.map((sort, index) => `<div class="r" style="gap:5px;height:40px">${box(FIELDS[key][sort.field][0], 'sField', key + '|' + index)}${box(sort.down ? 'Descending' : 'Ascending', 'sWay', key + '|' + index)}<span class="g"></span><button class="b" style="margin-right:-12px" aria-label="Remove sort" title="Remove sort" ${act('sRemove', key + '|' + index)}>${icon('close', 16)}</button></div>`).join('')}<button class="word deep" style="height:38px;padding-left:0" ${act('sAdd', key)}>${icon('plus', 15)}Add sort</button></div>`];
 const sortFields = (key) => Object.keys(FIELDS[key]).filter((name) => !['task', 'missing'].includes(name));
-
 const LIST_PAGES = {
   Tasks: () => { const found = visibleTasks(); return tabBar() + viewLine(state.view, found.length, ['drawer', 'tasks'], button('search', 'Search tasks', 'search') + button('more', 'More', 'menu', 'tasks')) + queryLine('tasks') + list(found.map(taskRow).join('') || empty('No tasks match.')); },
-  Routines: () => { const shown = routines.filter((routine) => !routine.archived); return tabBar() + viewLine('All routines', shown.length, ['drawer', 'routines'], button('search', 'Search', 'search') + button('more', 'More', 'menu', 'routines')) + list(shown.map((routine) => {
-    if (!match(routine.name)) return '';
-    const running = state.run?.name === routine.name, paused = state.paused.some((run) => run.name === routine.name);
-    const end = running ? `<button class="b live" aria-label="Open the run" title="Open the run" ${act('openRun')}>${BARS}</button>` : paused ? `<button class="b" style="color:${DEEP}" aria-label="Resume ${esc(routine.name)}" title="Resume" ${act('resumeNamed', routine.name)}>${icon('pause', 19, DEEP, 2.25)}</button>` : button('play', 'Start ' + routine.name, 'start', routine.id);
-    return `<div class="r row" style="height:52px;gap:11px;padding-right:2px" ${act('routine', routine.id)}><span class="kind">${icon('routine', 15)}</span><div class="g m two"><span class="e t" style="color:${INK}">${esc(routine.name)}</span><span></span><span class="e">${routineText(routine)}</span><span>${running || paused ? `<b class="live" style="color:${DEEP};font-weight:600">${running ? 'Running' : 'Paused'}</b>` : routine.last ? 'ran ' + routine.last : 'not run yet'}</span></div>${end}</div>`;
-  }).join('') || empty('No routines match.')); },
   Library: () => {
     if (!state.folders.length) return tabBar() + list(`<div style="padding:20px 15px"><b style="font-size:17px;font-weight:600">No tracks yet</b><p class="m" style="font-size:14px;line-height:19px;margin:5px 0 14px">Add a music folder in Settings and scan it to see your tracks here.</p><button class="ghost fill" style="width:100%" ${act('settings')}>Open Music Library settings</button></div>`);
     const found = visibleTracks(), narrowed = state.query || countFilters(queries.tracks.filter), total = narrowed ? found.length : 2418, last = Math.min(total, state.page * state.perPage), pages = Math.ceil(total / state.perPage);
@@ -581,11 +556,8 @@ const LIST_PAGES = {
 const viewRow = (name) => `<div class="r choice ${state.view === name ? 'on' : ''}" ${act('setView', name)}><span class="g e">${esc(name)}</span><span class="m">${viewCount(name)}</span>${views.some((view) => view.name === name) ? `<button class="b" style="margin-right:-12px" aria-label="More for ${esc(name)}" title="Rename or delete" ${act('viewMore', name)}>${icon('more', 17)}</button>` : ''}</div>`;
 const DRAWERS = {
   tasks: () => { const find = (state.overlay.find ?? '').toLowerCase(), fits = (name) => name.toLowerCase().includes(find); const mine = views.map((view) => view.name).filter(fits), tags = ['#Kitchen', '#Calls', '#Travel'].filter(fits); return ['Choose a view', `<div style="padding:0 15px 6px">${field('viewfind', state.overlay.find ?? '', 'Find a view', 'viewfind', 'class="input" placeholder="Find a view"')}</div>${BUILT_IN.map(viewRow).join('')}<h3>Views</h3>${mine.map(viewRow).join('') || empty(views.length ? 'No view matches.' : 'No views yet.')}${tags.length ? `<h3>Tags</h3>${tags.map(viewRow).join('')}` : ''}`]; },
-  routines: () => ['Choose a view', ['All routines', 'Quick ones', 'Health', 'Not run lately'].map((name, index) => `<button class="r choice ${index ? '' : 'on'}" ${index ? act('soon') : act('close')}><span class="g">${name}</span></button>`).join('')],
   metrics: () => ['Choose a list', ['My metrics', 'System metrics'].map((name) => `<button class="r choice ${state.metricList === name ? 'on' : ''}" ${act('setMetrics', name)}><span class="g">${name}</span><span class="m">${name === 'My metrics' ? metrics.length : systemMetrics.length}</span></button>`).join('')],
-  library: () => ['Browse', ['All tracks', 'Artists', 'Albums', 'Genres', 'Inexact matches'].map((name, index) => `<button class="r choice ${index ? '' : 'on'}" ${index ? act('soon') : act('close')}><span class="g">${name}</span></button>`).join('')],
 };
-
 const edited = () => { const view = savedView(); if (view) { view.base ??= clone(view.query); view.query = queries.tasks; } };
 const touch = (key, change) => { if (key === 'tasks' && savedView() && !savedView().base) savedView().base = clone(queries.tasks); change(); if (key === 'tasks') edited(); state.page = 1; };
 const setView = (name) => { const view = views.find((one) => one.name === name); views.forEach((one) => { delete one.base; }); state.view = name; queries.tasks = view ? clone(view.query) : query(); };
@@ -619,7 +591,6 @@ const LIST_BINDS = {
   pickfind: (value) => { state.pick.find = value; },
   fValue: (value, id) => { const [key, path] = split(id); touch(key, () => { conditionAt(key, path).value = value; }); },
 };
-
 const onTask = () => ['Task', 'TaskNotes', 'Session'].includes(here());
 const currentTask = () => findTask(top()?.id);
 const current = () => (onTask() ? currentTask() : routines[top()?.id]);
@@ -631,7 +602,6 @@ function change(target, fn) { const { undo } = pastOf(target); undo.push(JSON.st
 function typed(target, id, fn) { if (burst !== id) { change(target, () => {}); burst = id; } fn(target); }
 const stepBack = (target) => { const { undo, redo } = pastOf(target); if (!undo.length) return; redo.push(JSON.stringify(target)); restore(target, undo.pop()); burst = null; };
 const stepForward = (target) => { const { undo, redo } = pastOf(target); if (!redo.length) return; undo.push(JSON.stringify(target)); restore(target, redo.pop()); burst = null; };
-
 const markdown = (text) => esc(text).replace(/!\[([^\]]*)\]\([^)]*\)/g, '<span class="photo">' + icon('image', 18, SOFT) + '$1</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[(.+?)\]\((.+?)\)/g, `<u style="color:${DEEP}">$1</u>`).split('\n').map((line) => /^#+ /.test(line) ? `<b style="font-size:16px">${line.replace(/^#+ /, '')}</b>` : /^- /.test(line) ? '• ' + line.slice(2) : line).join('<br>');
 const pathOf = (id) => String(id).split('.').map(Number);
 const findStep = (id, task = currentTask()) => pathOf(id).reduce((found, index) => (found.c ?? found)[index], task.steps);
@@ -644,7 +614,6 @@ const stepName = (item, task) => item.n.trim() || (item.c ? 'group' : `step ${al
 const isLocked = (target) => (onTask() ? !isOpen(target) : target.archived);
 const trail = () => here() === 'Session' ? ['Progress', progressions[state.stack[0].id].name] : [state.area, state.tab[state.area], ...state.stack.slice(0, -1).filter((page) => ['Routine', 'Task'].includes(page.page)).map((page) => (page.page === 'Task' ? tasks.find((task) => task.id === page.id).title : routines[page.id].name))];
 const historyTools = (target, off) => { const { undo, redo } = pastOf(target); return tool('undo', 'Undo', 'undo', undefined, off || !undo.length) + tool('redo', 'Redo', 'redo', undefined, off || !redo.length); };
-
 function stepRows(task, off) {
   const rows = [], picked = state.selecting;
   let number = 0;
@@ -680,9 +649,7 @@ const selectionTools = () => {
 };
 const insertTools = () => `<div class="r nav" style="padding:0 6px 0 15px"><span class="g" style="font-size:14px">Tap where the new step goes.</span><button class="word" ${act('inserting')}>${icon('close', 17)}Cancel</button></div>`;
 const entryTools = () => { const routine = current(), isAll = state.selecting.length === routine.entries.length; return `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${state.selecting.length} selected</div><div class="r">${tool(isAll ? 'none' : 'all', isAll ? 'None' : 'All', isAll ? 'selectNone' : 'selectAll')}${tool('trash', 'Remove', 'removeEntries', undefined, !state.selecting.length)}${historyTools(routine)}${tool('close', 'Done', 'select')}</div></div>`; };
-
 const EDITOR_PAGES = {};
-
 function finish(task) {
   if (task.repeat) {
     const next = nextDate(task.repeat, task.due?.date ?? TODAY), counted = task.ends.type === 'count' ? (task.ends.done ?? 0) + 1 : 0;
@@ -718,11 +685,6 @@ function dropOn(from, to) {
   home.splice(home.indexOf(target) + (isDown ? 1 : 0), 0, item);
   return idOf(item, task);
 }
-function nudge(id, way) {
-  const task = currentTask(), item = findStep(id), path = pathOf(id), home = homeOf(id), at = path.at(-1) + way;
-  if (at >= 0 && at < home.length) { home.splice(path.at(-1), 1); home.splice(at, 0, item); } else if (path.length > 1) { const outer = homeOf(path.slice(0, -1).join('.')), spot = path.at(-2) + (way > 0 ? 1 : 0); home.splice(path.at(-1), 1); outer.splice(spot, 0, item); }
-  state.openStep = idOf(item);
-}
 const leadsBack = (name, inside, seen = []) => name === inside || (!seen.includes(name) && routineNamed(name).entries.some((entry) => entry.routine && leadsBack(entry.routine, inside, [...seen, name])));
 const pickerPage = () => {
   const routine = current(), find = state.overlay.find ?? '', fits = (name) => name.toLowerCase().includes(find.toLowerCase());
@@ -739,7 +701,6 @@ const outlineSheet = () => {
   return ['Outline', rows.join('')];
 };
 const showRow = (selector) => setTimeout(() => $(selector)?.scrollIntoView({ block: 'nearest' }));
-
 const EDITOR_ACTIONS = {
   undo: () => { stepBack(current()); state.selecting &&= []; state.openStep = null; }, redo: () => { stepForward(current()); state.selecting &&= []; },
   undoDone: () => { stepBack(state.toast.undo); state.toast = null; },
@@ -760,7 +721,6 @@ const EDITOR_ACTIONS = {
   loops: (id) => { const item = findStep(id); keypad(item.c ? 'Group loops' : 'Step loops', esc(stepName(item, currentTask())), 'count', String(item.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; change(currentTask(), () => { item.loops = n; }); return null; }); },
   wait: (id) => { const item = findStep(id); change(currentTask(), () => { item.wait = !item.wait; }); },
   fold: (id) => { const item = findStep(id); item.open = !item.open; },
-  moveUp: (id) => change(currentTask(), () => nudge(id, -1)), moveDown: (id) => change(currentTask(), () => nudge(id, 1)),
   ungroup: (id) => change(currentTask(), () => { const group = findStep(id); homeOf(id).splice(pathOf(id).at(-1), 1, ...group.c); state.openStep = null; }),
   addStep: () => { change(currentTask(), (task) => task.steps.push(step('', 300))); const id = String(currentTask().steps.length - 1); state.openStep = id; focusLater('st-' + id); showRow(`[data-row="${id}"]`); },
   addGroup: () => { change(currentTask(), (task) => task.steps.push({ n: '', loops: 1, open: true, c: [] })); const id = String(currentTask().steps.length - 1); state.openStep = id; focusLater('st-' + id); showRow(`[data-row="${id}"]`); },
@@ -796,7 +756,6 @@ const EDITOR_BINDS = {
   pickerfind: (value) => { state.overlay.find = value; state.overlay.error = null; },
 };
 const showSteps = () => setTimeout(() => { const area = $('#list'), heading = $$('.section').find((node) => node.textContent.startsWith('Steps')); if (heading) area.scrollTop += heading.getBoundingClientRect().top - area.getBoundingClientRect().top; });
-
 const openDueFor = (values, save) => {
   const from = clone(values);
   state.overlay = { kind: 'full', name: from.custom ? 'custom' : 'due' };
@@ -811,17 +770,17 @@ const duePage = () => {
   return ['Due', `<div class="r" style="gap:8px;padding:0 15px 4px"><span class="r input g" style="padding:0 0 0 12px">${field('duedate', draft.date, 'Date', 'dueDate', 'class="bare g" placeholder="YYYY-MM-DD"')}${draft.date ? `<button class="b" style="width:36px;height:38px" aria-label="Clear the date" title="Clear the date" ${act('dueClear')}>${icon('close', 15)}</button>` : ''}</span><span class="r input g" style="padding:0 0 0 12px">${field('duetime', draft.time, 'Time', 'dueTime', 'class="bare g" placeholder="HH:MM"')}<button class="b" style="width:38px;height:38px" aria-label="Open the clock" title="Open the clock" ${act('openClock')}>${icon('timer', 17)}</button></span></div>${draft.error ? `<p style="color:${RED};margin:0 15px 4px;font-size:13.5px">${draft.error}</p>` : ''}
     <div class="r" style="padding:0 9px">${[['sun', 'Today', TODAY], ['sunrise', 'Tomorrow', addDays(TODAY, 1)], ['nextweek', 'Next week', addDays(monday(TODAY), 7)], ['moon', 'Next month', addMonths(TODAY, 1)]].map(([glyph, label, date]) => `<button class="short" ${act('dueDay', date)}>${icon(glyph, 17)}${label}</button>`).join('')}</div>
     <div style="padding:0 12px 5px;border-bottom:1px solid ${LINE}">${calendar(draft.month, draft.date, (date) => isRepeatDate(draft.repeat, start, date) && !(draft.ends.type === 'date' && date > draft.ends.date), 'dueDay')}</div>
-    ${optionRow('Optional', 'never overdue', toggle(draft.optional), act('dueOptional'))}${optionRow('Repeat', '', arrow(repeatLong(draft.repeat, start)), act('pickRepeat'))}${draft.repeat ? optionRow('If missed', draft.missed === 'Owe all' ? 'every missed date stays owed' : 'missed dates are not owed', arrow(draft.missed), act('pickMissed')) + optionRow('Repeat ends', '', arrow(endLong(draft.ends)), act('pickEnds')) : ''}`, 'Set date', 'dueSet'];
+    ${optionRow('Optional', 'never overdue', toggle(draft.optional), act('dueOptional'))}${optionRow('Repeat', '', arrow(repeatLong(draft.repeat, start)), act('pickRepeat'))}${draft.repeat?.by === 'due' && !draft.optional ? optionRow('If missed', draft.missed === 'Owe all' ? 'every missed date stays owed' : 'missed dates are not owed', arrow(draft.missed), act('pickMissed')) : ''}${draft.repeat && draft.repeat.by !== 'dates' ? optionRow('Repeat ends', '', arrow(endLong(draft.ends)), act('pickEnds')) : ''}`, 'Set date', 'dueSet'];
 };
 const customPage = () => {
   const rule = state.due.custom, start = isDate(state.due.date) ? state.due.date : TODAY, date = day(start);
   const kinds = { due: 'By due dates', done: 'By completion date', dates: 'By specific dates' };
   const unit = rule.unit[0].toUpperCase() + rule.unit.slice(1) + (rule.every === 1 ? '' : 's');
-  const on = { day: `Day ${date.getDate()}`, nth: `${nth(place(start))} ${WEEKLONG[date.getDay()]}`, last: `Last ${WEEKLONG[date.getDay()]}` };
+  const on = { day: `Day ${date.getDate()}`, nth: `${nth(place(start))} ${WEEKLONG[date.getDay()]}`, last: `Last ${WEEKLONG[date.getDay()]}`, lastDay: 'Last day' };
   return ['Custom repeat', `${optionRow('Repeat by', '', arrow(kinds[rule.by]), act('pickBy'))}${rule.by === 'dates' ? `<p class="m" style="margin:9px 15px 0">Press each date the task is due on.</p><div style="padding:0 12px">${calendar(state.due.month, rule.dates, () => false, 'toggleDate')}</div>` : `<div class="r detail" style="height:52px"><span class="g" style="font-size:14.5px;font-weight:500">Every</span>${field('every', rule.every, 'Every', 'every', 'class="input" style="width:58px;text-align:center" inputmode="numeric"')}<span style="width:4px"></span>${box(unit, 'pickUnit', undefined, 'style="height:40px"')}</div>`}
     ${rule.by === 'due' && rule.unit === 'day' ? optionRow('Skip weekends', '', toggle(rule.skip), act('skipWeekends')) + '<p class="m" style="margin:8px 15px;white-space:normal">Saturday and Sunday dates are dropped, and counting goes on.</p>' : ''}
     ${rule.by === 'due' && rule.unit === 'week' ? `<div style="padding:10px 15px"><div style="font-size:14.5px;font-weight:500;margin-bottom:7px">On days</div><div class="r" style="gap:4px">${MON_FIRST.map((n) => `<button class="chip g ${rule.days.includes(n) ? 'on' : ''}" style="padding:0;text-align:center;height:38px" aria-pressed="${rule.days.includes(n)}" ${act('toggleDay', n)}>${WEEK[n]}</button>`).join('')}</div></div>` : ''}
-    ${rule.by === 'due' && rule.unit === 'month' ? optionRow('On', '', arrow(on[rule.on]), act('pickOn')) + '<p class="m" style="margin:8px 15px;white-space:normal">A month without this day, such as the 31st in April, is skipped.</p>' : ''}
+    ${rule.by === 'due' && rule.unit === 'month' ? optionRow('On', '', arrow(on[rule.on]), act('pickOn')) + (rule.on === 'day' && date.getDate() > 28 ? '<p class="m" style="margin:8px 15px;white-space:normal">A month without this day, such as the 31st in April, is skipped.</p>' : '') : ''}
     <div class="r detail"><span class="m g e">${repeatLong(rule, start)}</span></div>${state.due.error ? `<p style="color:${RED};margin:8px 15px;font-size:13.5px">${state.due.error}</p>` : ''}`, 'Set repeat', 'customSet', 'customBack'];
 };
 const FULL = { due: duePage, custom: customPage, picker: pickerPage };
@@ -840,10 +799,10 @@ const DUE_ACTIONS = {
   pickMissed: (_, node) => openPick(node, 'If missed', ['Owe all', 'Stay overdue'], state.due.missed, (value) => { state.due.missed = value; }),
   pickEnds: (_, node) => openPick(node, 'Repeat ends', [{ v: 'never', label: 'Endless' }, { v: 'date', label: 'End by a date' }, { v: 'count', label: 'End by a repeat count' }], state.due.ends.type, (type) => { if (type === 'never') state.due.ends = { type }; else if (type === 'date') state.dialog = { type: 'calendar', title: 'Choose the end date', month: (state.due.ends.date ?? state.due.date ?? TODAY).slice(0, 7), date: state.due.ends.date ?? '', save: (date) => { state.due.ends = { type, date }; } }; else keypad('Number of times', 'Choose the repeat count', 'count', String(state.due.ends.count ?? ''), 'Set', (count) => { const done = state.due.ends.done ?? 0; if (count <= done || count > 999) return `Use a number from ${done + 1} to 999.`; state.due.ends = { type, count, done }; return null; }); }),
   endDate: (date) => { const { save } = state.dialog; state.dialog = null; save(date); },
-  dueSet: () => { const draft = state.due; if (draft.date && !isDate(draft.date)) { draft.error = 'This date does not exist. Use YYYY-MM-DD.'; return; } if (draft.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) { draft.error = 'This time does not exist. Use HH:MM.'; return; } if (draft.ends.type === 'date' && draft.ends.date < draft.date) { draft.error = 'The repeat ends before the due date.'; return; } draft.save({ due: draft.date ? due(draft.date, draft.time, draft.optional) : null, repeat: draft.date ? draft.repeat : null, ends: draft.repeat ? draft.ends : { type: 'never' }, missed: draft.missed }); state.overlay = draft.back ?? null; },
+  dueSet: () => { const draft = state.due; if (draft.date && !isDate(draft.date)) { draft.error = 'This date does not exist. Use YYYY-MM-DD.'; return; } if (draft.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) { draft.error = 'This time does not exist. Use HH:MM.'; return; } if (draft.ends.type === 'date' && draft.ends.date < draft.date) { draft.error = 'The repeat ends before the due date.'; return; } draft.save({ due: draft.date ? due(draft.date, draft.time, draft.optional) : null, repeat: draft.date ? draft.repeat : null, ends: draft.repeat && draft.repeat.by !== 'dates' ? draft.ends : { type: 'never' }, missed: draft.missed }); state.overlay = draft.back ?? null; },
   pickBy: (_, node) => openPick(node, 'Repeat by', [{ v: 'due', label: 'By due dates' }, { v: 'done', label: 'By completion date' }, { v: 'dates', label: 'By specific dates' }], state.due.custom.by, (by) => { state.due.custom.by = by; }),
   pickUnit: (_, node) => openPick(node, 'Unit', ['day', 'week', 'month', 'year'].map((unit) => ({ v: unit, label: unit[0].toUpperCase() + unit.slice(1) })), state.due.custom.unit, (unit) => { state.due.custom.unit = unit; if (unit === 'week' && !state.due.custom.days.length) state.due.custom.days = [day(isDate(state.due.date) ? state.due.date : TODAY).getDay()]; }),
-  pickOn: (_, node) => { const start = isDate(state.due.date) ? state.due.date : TODAY; openPick(node, 'On', [{ v: 'day', label: `Day ${day(start).getDate()}` }, { v: 'nth', label: `${nth(place(start))} ${WEEKLONG[day(start).getDay()]}` }, ...(isLastOfMonth(start) ? [{ v: 'last', label: `Last ${WEEKLONG[day(start).getDay()]}` }] : [])], state.due.custom.on, (on) => { state.due.custom.on = on; }); },
+  pickOn: (_, node) => { const start = isDate(state.due.date) ? state.due.date : TODAY; openPick(node, 'On', [{ v: 'day', label: `Day ${day(start).getDate()}` }, ...(place(start) < 5 ? [{ v: 'nth', label: `${nth(place(start))} ${WEEKLONG[day(start).getDay()]}` }] : []), ...(isLastOfMonth(start) ? [{ v: 'last', label: `Last ${WEEKLONG[day(start).getDay()]}` }] : []), { v: 'lastDay', label: 'Last day' }], state.due.custom.on, (on) => { state.due.custom.on = on; }); },
   skipWeekends: () => { state.due.custom.skip = !state.due.custom.skip; },
   toggleDay: (n) => { const { custom } = state.due, value = Number(n); custom.days = custom.days.includes(value) ? custom.days.filter((one) => one !== value) : MON_FIRST.filter((one) => one === value || custom.days.includes(one)); },
   toggleDate: (date) => { const { custom } = state.due; custom.dates = custom.dates.includes(date) ? custom.dates.filter((one) => one !== date) : [...custom.dates, date].sort(); },
@@ -855,7 +814,6 @@ const DUE_BINDS = {
   dueTime: (value) => { state.due.time = value; },
   every: (value) => { state.due.custom.every = Number(value.replace(/\D/g, '')) || ''; },
 };
-
 const itemNode = (item) => (item.c ? { k: 'group', n: item.n, loops: item.loops, t: itemTime(item), c: item.c.map(itemNode) } : { k: 'timer', n: item.n, s: item.t, loops: item.loops, wait: item.wait, metrics: item.metrics, done: item.done });
 const taskNode = (task) => ({ k: 'check', n: task.title, m: plural(allSteps(task).length, 'step'), t: taskTime(task), c: task.steps.map(itemNode) });
 const routineNode = (routine) => ({ k: 'routine', n: routine.name, m: plural(routineTotals(routine).steps, 'step'), t: routineTotals(routine).time, c: routine.entries.map((entry) => (entry.task ? taskNode(tasks.find((task) => task.id === entry.task)) : routineNode(routineNamed(entry.routine)))) });
@@ -879,7 +837,6 @@ const morning = () => {
 const endsAt = (run) => { const seconds = run.left + run.plays.slice(run.i + 1).reduce((sum, play) => sum + play.item.s, 0), minutes = 7 * 60 + 52 + Math.max(0, Math.round(seconds / 60)); return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`; };
 const playsOf = (run, node) => run.plays.filter((play) => play.item === node || play.path.includes(node));
 const dashes = (at, of) => of > 12 ? `<div class="meter g" style="height:5px"><i style="width:${((at - 1) / of) * 100}%"></i></div>` : Array.from({ length: of }, (_, n) => `<i class="dash ${n + 1 === at ? 'on' : n + 1 < at ? 'past' : ''}"></i>`).join('');
-
 const RUN_PAGES = {
   Run: () => {
     const run = state.run;
@@ -936,7 +893,6 @@ const RUN_ACTIONS = {
   pauseRun: () => { state.run.paused = !state.run.paused; delete state.run.pausedFor; },
   stopRun: () => ask(`Stop ${esc(state.run.name)}?`, '', [['Stop', 'danger', () => endRun('stopped')], ['Keep running', 'fill', () => {}]]),
   extend: (s) => { state.run.left += Number(s); },
-  moreTime: (_, node) => openPick(node.parentElement, 'Add more time', [2, 5, 10, 15].map((n) => ({ v: n, label: `${n} min`, lead: icon('plus', 16, SOFT) })), null, (n) => { state.run.left += n * 60; }),
   runFold: (name) => { const { opened } = state.run; state.run.opened = opened.includes(name) ? opened.filter((one) => one !== name) : [...opened, name]; },
   resumeNamed: (name) => RUN_ACTIONS.resume(state.paused.findIndex((run) => run.name === name)),
   resume: (index) => { const [picked] = state.paused.splice(index, 1); state.run.paused = true; state.paused.push(state.run); state.run = picked; picked.paused = false; },
@@ -944,7 +900,6 @@ const RUN_ACTIONS = {
   startTask: () => { const task = currentTask(); startRun(task.title, [taskNode(task)]); },
   awake: () => { state.awake = !state.awake; },
 };
-
 const ZONES = ['Automatic: (GMT-5) Eastern Time', '(GMT-10) Honolulu', '(GMT-9) Anchorage', '(GMT-8) Los Angeles', '(GMT-7) Denver', '(GMT-6) Chicago', '(GMT-5) New York', '(GMT-3) São Paulo', '(GMT+0) London', '(GMT+1) Paris', '(GMT+2) Cairo', '(GMT+3) Nairobi', '(GMT+5:30) Kolkata', '(GMT+8) Singapore', '(GMT+9) Tokyo', '(GMT+11) Sydney'];
 const RANGES = ['Today', 'Last 7 days', 'Last 30 days', 'All time'];
 const setting = (glyph, label, value, end, press) => `<div class="r detail" ${press}>${icon(glyph, 16, SOFT)}<span class="g e" style="font-size:14.5px">${label}</span><span class="m e">${value}</span>${end ? icon(end, 16, SOFT) : ''}</div>`;
@@ -958,34 +913,11 @@ const signForm = (isNew) => {
 };
 const REST_PAGES = {
   SignIn: () => signForm(false), CreateAccount: () => signForm(true),
-  History: () => {
-    const shown = history.slice(0, state.range === 'Today' ? 1 : 2).map(([name, rows]) => [name, rows.map((row, index) => [row, index]).filter(([row]) => ['All', undefined].includes(state.chip.History) ? match(row[2] + row[3]) : row[4] + 's' === state.chip.History && match(row[2] + row[3]))]).filter(([, rows]) => rows.length);
-    const line = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}</div>` : viewLine('', '', null, '');
-    return tabBar() + line + chips('History', ['All', 'Routines', 'Steps', 'Tasks', 'Metrics']) + list(shown.map(([name, rows]) => `<h3>${name}</h3>` + rows.map(([row, index]) => `<div class="r row" style="height:48px;gap:10px;padding-left:8px" ${act('entry', name + '|' + index)}><span class="num m" style="width:38px;text-align:right">${row[0]}</span><span class="kind">${icon(row[1], 15)}</span><div class="g m two" style="grid-template-rows:20px 17px"><span class="e t" style="color:${INK}">${esc(row[2])}</span><span>${row[4]}</span><span class="e">${row[3]}</span><span>${row[5]}</span></div></div>`).join('')).join('') || empty('Nothing matches the search and filters.'));
-  },
-  Settings: () => {
-    const scan = state.scan, tracksText = folderTotal() ? `${folderTotal().toLocaleString('en-US')} tracks` : 'No tracks yet';
-    return subHeader('Account', 'Settings') + list(`
-      <h3>Calendar</h3>${state.calendar ? setting('calendar', 'Google Calendar', 'Connected', '', '') + setting('routine', 'Blocks calendar', state.blocksCalendar, 'down', act('pickBlocks')) + setting('timer', 'Last read', 'today at 10:42', '', '') + `<div class="r detail"><button class="word" style="padding:0" ${act('disconnect')}>Disconnect Google Calendar</button></div>` : `<div class="r detail"><span class="m g" style="font-size:14px">Google Calendar is not connected.</span></div><div class="r detail"><button class="word deep" style="padding:0" ${act('connect')}>Connect Google Calendar</button></div>`}
-      <h3>Music Library</h3>${state.folders.map((folder, index) => `<div class="r detail" style="padding-right:4px">${icon('folder', 16, SOFT)}<span class="g e" style="font-size:14.5px">${folder.name}</span>${folder.problem ? `<span style="color:${RED}">${folder.problem}</span>` : ''}<button class="word" ${scan === null ? act('removeFolder', index) : 'disabled'}>Remove</button></div>`).join('')}<div class="r detail" style="height:54px;gap:8px;padding-right:15px"><button class="ghost" style="height:40px" ${scan === null ? act('addFolder') : 'disabled'}>${icon('folder', 16)}Add folder</button><button class="ghost fill" style="height:40px" ${scan === null && state.folders.length ? act('scan') : 'disabled'}>${icon('routine', 16, ON)}Scan</button></div>${scan === null ? setting('music', 'Library', tracksText, '', '') : `<div class="r detail"><div class="meter g"><i style="width:${scan}%"></i></div><span class="m num">${Math.round(scan * 24.18).toLocaleString('en-US')} / 2,418 files</span></div>`}${folderTotal() && scan === null ? setting('alert', '3 files not added', '', 'right', act('unadded')) : ''}
-      <h3>Day and time</h3>${setting('timer', 'Day starts at', state.dayStart, 'down', act('pickDayStart'))}${setting('device', 'Time zone', state.zone, 'down', act('pickZone'))}${setting('calendar', 'First day of the week', state.firstDay, 'down', act('pickFirstDay'))}
-      <h3>Display</h3><div class="r detail" style="gap:6px"><span class="g" style="font-size:14.5px">Theme</span>${['System', 'Light', 'Dark'].map((name) => `<button class="chip ${state.theme === name ? 'on' : ''}" aria-pressed="${state.theme === name}" ${act('theme', name)}>${name}</button>`).join('')}</div>${setting('queue', 'Tracks per page', state.perPage, 'down', act('pickPerPage'))}
-      <h3>Not built yet</h3>${setting('key', 'Passkeys', '', 'right', act('soon'))}${setting('shield', 'Multi-factor authentication', 'Off', 'right', act('soon'))}${setting('device', 'Sign out on all devices', '', 'right', act('soon'))}${setting('gauge', 'Custom units', '2', 'right', act('soon'))}
-      <p class="m" style="margin:0;padding:12px 15px 16px">The server is running version 0.1.0</p>`);
-  },
   Unadded: () => subHeader('Settings › Music Library', 'Files not added') + list([['Music/Demos/untitled 3.mp3', 'No length in its tags'], ['Music/Old/side b.ogg', 'Its tags could not be read'], ['Workout mixes/warmup.wav', 'No length in its tags']].map(([path, why]) => `<div class="row" style="padding-top:7px;padding-bottom:7px"><div class="t e">${path}</div><div class="m">${why}</div></div>`).join('')),
 };
-
 const item = (glyph, label, action, right = '') => `<button class="r mitem" role="menuitem" ${action}>${icon(glyph, 18, SOFT)}<span class="g">${label}</span>${right}</button>`;
 const MENUS = {
-  awake: () => item('bulb', 'Keep screen awake', act('awake'), toggle(state.awake)) + '<div class="m" style="padding:2px 15px 9px;white-space:normal">When this is off, the screen may turn off during the run.</div>',
   tasks: () => item('filter', 'Filter', act('sheet', 'tasksFilter'), countFilters(queries.tasks.filter) ? `<span class="count">${countFilters(queries.tasks.filter)}</span>` : '') + item('sort', 'Sort', act('sheet', 'tasksSort'), queries.tasks.sorts.length ? `<span class="count">${queries.tasks.sorts.length}</span>` : '') + item('tick', 'Show Done and Canceled tasks', act('showDone'), toggle(state.showDone)),
-  routines: () => item('filter', 'Filter', act('soon')) + item('sort', 'Sort', act('soon')) + item('archive', 'Archived routines', act('sheet', 'archivedRoutines')),
-  metrics: () => item('gauge', 'Custom units', act('soon')),
-  playlists: () => item('archive', 'Archived playlists', act('soon')),
-  playlist: () => item('pencil', 'Edit the name', act('soon')) + item('archive', 'Archive playlist', act('soon')),
-  metric: () => item('pencil', 'Edit the name', act('soon')) + item('archive', 'Archive metric', act('soon')),
-  block: () => item('pencil', 'Edit the name', act('soon')) + item('archive', 'Archive block', act('soon')),
   account: () => item('sliders', 'Settings', act('settings')) + item('signout', 'Sign out', act('signOut')),
   offline: () => '<div style="padding:10px 14px;white-space:normal"><b style="font-weight:600">Offline</b><div class="m" style="margin-top:4px">This device lost the network connection.</div><div class="m" style="margin-top:4px">The server is not answering.</div></div>',
 };
@@ -994,16 +926,10 @@ const line = (glyph, name, right) => `<div class="r row" style="height:44px;gap:
 const SHEETS = {
   tasksFilter: () => filterSheet('tasks'), tasksSort: () => sortSheet('tasks'), tracksFilter: () => filterSheet('tracks'), tracksSort: () => sortSheet('tracks'), outline: outlineSheet,
   archivedRoutines: () => ['Archived routines', routines.filter((routine) => routine.archived).map((routine) => choice(esc(routine.name), false, act('routine', routine.id), icon('right', 16, SOFT))).join('') || empty('No archived routines.')],
-  metricFilter: () => ['Filter by kind', ['All', 'Count', 'Balance', 'Interval', 'Measurement'].map((name) => choice(name, (state.chip.Kind ?? 'All') === name, act('chip', 'Kind|' + name))).join('')],
-  addTrack: () => ['Add to a playlist', playlists.map(([name, info]) => choice(name, false, act('toast', 'Added to ' + name + '.'), `<span class="m">${info.split(', ')[0]}</span>`)).join('')],
-  queue: () => ['Queue', [0, 1, 2, 3].map((n) => (state.song + n) % 10).map((index) => trackRow(tracks[index], index, true)).join('')],
-  missed: () => ['2 steps missed', line('timer', 'Take vitamins', 'Morning routine') + line('timer', 'Check calendar', 'Morning routine')],
   waiting: () => ['Waiting', line('timer', 'Dishwasher', '24 min left') + line('timer', 'Laundry', '41 min left')],
   energy: () => ['Planned energy', line('bolt', 'Planned for today', '95') + line('bolt', 'Your limit', '100')],
   plan: () => ['Plan view, Thu, Dec 24', [['6:30', 'Morning', '2 h 25 min of 2 h', 'over by 35 min'], ['9:30', 'Deep work', '2 h of 2 h 30 min'], ['12:00', 'Movement', '35 min of 45 min'], ['20:30', 'Evening', '55 min of 1 h']].map(([time, name, plan, over]) => `<div class="r row" style="height:44px;gap:10px"><span class="num m" style="width:38px">${time}</span><span class="g t">${name}</span>${over ? `<span class="red">${over}</span>` : ''}<span class="m">${plan}</span></div>`).join('')],
-  trophy: () => [state.overlay.id, `<p style="padding:0 15px 8px;margin:0;font-size:14px;line-height:19px;white-space:normal">Hold the pose for 60 seconds or more on 10 runs in a row.</p>` + [['Dec 17, 7:14', '66 s'], ['Dec 14, 7:12', '63 s'], ['Dec 13, 7:15', '65 s']].map(([when, value]) => line('tick', when, value)).join('')],
 };
-
 const ADDS = { Tasks: 'a task', Routines: 'a routine', Blocks: 'a block', Metrics: 'a metric', Playlists: 'a playlist' };
 const adder = () => {
   const page = state.adding, what = ADDS[page], isTask = page === 'Tasks', draft = draftOf(page), isMore = draft.more || draft.p || draft.repeat || draft.status !== 'Ready';
@@ -1030,27 +956,27 @@ const REST_ACTIONS = {
   tab: (name) => { state.overlay = null; state.tab[state.area] = name; state.query = null; },
   crumb: (index) => { state.overlay = null; if (here() === 'Session' && Number(index)) { state.stack = state.stack.slice(0, 1); return; } state.stack = state.stack.filter((page) => page.page !== 'Run').slice(0, Math.max(0, Number(index) - 1)); state.selecting = null; state.inserting = false; state.openStep = null; },
   back: () => { state.overlay = null; state.songPicks = null; if (state.ended) return RUN_ACTIONS.leaveRun(); state.stack.pop(); state.selecting = null; state.inserting = false; state.openStep = null; },
-  close: () => { state.overlay = null; }, closeDialog: () => { state.dialog = null; }, closePick: () => { state.pick = null; },
+  close: () => { state.overlay = null; },  closePick: () => { state.pick = null; },
   pickOne: (index) => { const { options, choose } = state.pick; state.pick = null; choose(options[index].v); },
   askOne: (index) => { const { buttons } = state.dialog; state.dialog = null; buttons[index][2](); },
   nameSave: () => { const { value, save } = state.dialog; if (!value.trim()) return; state.dialog = null; save(value.trim()); },
   key: (n) => { const { dialog } = state; if (n === 'x') dialog.digits = dialog.digits.slice(0, -1); else dialog.digits = ((dialog.fresh ? '' : dialog.digits) + n).replace(/^0+/, '').slice(0, dialog.mode === 'count' ? 3 : 6); dialog.fresh = false; dialog.error = null; },
   keysDone: () => { const { dialog } = state; const error = dialog.save(keysValue(dialog)); if (typeof error === 'string') dialog.error = error; else if (state.dialog === dialog) state.dialog = null; },
-  menu: (name) => { state.overlay = { kind: 'menu', name }; }, sheet: (name) => { state.overlay = { kind: 'sheet', name }; }, drawer: (name) => { state.overlay = { kind: 'drawer', name }; },
-  soon: () => { state.overlay = null; toast('This part comes with a later ticket.'); }, toast: (text) => { state.overlay = null; toast(text); },
+   sheet: (name) => { state.overlay = { kind: 'sheet', name }; }, drawer: (name) => { state.overlay = { kind: 'drawer', name }; },
+  toast: (text) => { state.overlay = null; toast(text); },
   search: () => { state.query = state.query === null ? '' : null; state.page = 1; if (state.query !== null) focusLater('find'); },
   chip: (value) => { const [name, picked] = value.split('|'); state.chip[name] = picked; if (name === 'Kind') state.overlay = null; },
   task: (id) => enter('Task', Number(id)), routine: (id) => enter('Routine', Number(id)), block: (id) => enter('Block', Number(id)), metric: (id) => enter('Metric', id), playlist: (id) => enter('Playlist', id),
-  routineNamed: (name) => { const routine = routineNamed(name); if (routine) enter('Routine', routine.id); else REST_ACTIONS.soon(); },
+  routineNamed: (name) => { const routine = routineNamed(name); if (routine) enter('Routine', routine.id); },
   settings: () => enter('Settings'), unadded: () => enter('Unadded'),
   trophy: (id) => { state.overlay = { kind: 'sheet', name: 'trophy', id }; },
   entry: (value) => { const [name, index] = value.split('|'), row = history.find(([day]) => day === name)[1][index]; state.dialog = { type: 'entry', title: `<span class="r" style="gap:9px"><span class="kind">${icon(row[1], 15)}</span><span style="white-space:normal">${esc(row[2])}</span></span>`, info: `${row[4]}, ${name}, ${row[0]}`, fields: row[6] }; },
   pickRange: (_, node) => openPick(node, 'Date range', RANGES, state.range, (range) => { state.range = range; }),
-  adder: () => { state.overlay = { kind: 'add' }; draftOf(state.adding); focusLater('new'); }, add: () => addThing(false), addOpen: () => addThing(true),
+   add: () => addThing(false), addOpen: () => addThing(true),
   draftClear: () => { delete state.drafts[state.adding]; draftOf(state.adding); focusLater('new'); }, draftMore: () => { const draft = draftOf(state.adding); draft.more = !draft.more; },
   draftStatus: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Status', ['Ready', 'Started'].map((name) => ({ v: name, label: name, lead: statusIcon(name, 0.3, 17) })), draft.status, (name) => { draft.status = name; }); },
   draftPriority: (_, node) => { const draft = draftOf(state.adding); openPick(node, 'Priority', [1, 2, 3, 4, 0].map((p) => ({ v: p, label: PRIORITY_NAMES[p], lead: flagIcon(p, 16) })), draft.p, (p) => { draft.p = p; }); },
-  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else { state.song = Number(index); state.playing = true; } }, playlistPlay: () => { state.song = 5; state.playing = true; }, music: () => { state.playing = !state.playing; },
+  play: (index) => { if (state.song === Number(index)) state.playing = !state.playing; else { state.song = Number(index); state.playing = true; } },  music: () => { state.playing = !state.playing; },
   theme: (name) => { state.theme = name; state.dark = name === 'Dark'; },
   pickBlocks: (_, node) => openPick(node, 'Blocks calendar', ['Run My Day blocks', 'Personal', 'Family', 'Work'], state.blocksCalendar, (name) => { state.blocksCalendar = name; }), disconnect: () => { state.calendar = false; }, connect: () => { state.calendar = true; },
   removeFolder: (index) => { state.folders.splice(index, 1); }, addFolder: () => { state.folders.push({ name: 'Audiobooks', tracks: 0 }); },
@@ -1058,7 +984,6 @@ const REST_ACTIONS = {
   pickDayStart: (_, node) => openPick(node, 'Day starts at', Array.from({ length: 24 }, (_, n) => String(n).padStart(2, '0') + ':00'), state.dayStart, (time) => { state.dayStart = time; }),
   pickZone: (_, node) => { openPick(node, 'Time zone', ZONES, state.zone, (zone) => { state.zone = zone; }); state.pick.search = 'Search time zones'; },
   pickFirstDay: (_, node) => openPick(node, 'First day of the week', [...WEEKLONG.slice(1), 'Sunday'], state.firstDay, (name) => { state.firstDay = name; }),
-  pickPerPage: (_, node) => openPick(node, 'Tracks per page', [50, 100, 200], state.perPage, (n) => { state.perPage = n; }),
   signOut: () => { state.overlay = null; state.signedOut = 'SignIn'; }, signSwitch: () => { state.signedOut = state.signedOut === 'SignIn' ? 'CreateAccount' : 'SignIn'; state.sign = undefined; }, showPassword: () => { state.sign.shown = !state.sign.shown; },
   sign: (kind) => { const { sign } = state; const missing = [kind === 'new' && !sign.name && 'Name', !sign.email && 'Email', !sign.password && 'Password'].filter(Boolean); if (missing.length) { sign.error = `Fill in: ${missing.join(', ')}`; return; } if (kind === 'new' && sign.password.length < 16) { sign.error = 'Use at least 16 characters.'; return; } state.signedOut = null; state.sign = undefined; },
   useHere: () => { state.otherTab = false; }, updateApp: () => { state.update = false; toast('Updated.'); },
@@ -1068,7 +993,6 @@ function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
   return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] ? `<div class="e m">${track[1]}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
 }
-
 tracks.push(
   ['Paper Boats', 'Mara Lindqvist', 'warm', 76, '4:44', 'Quiet Rooms', 'Piano', 2022], ['Open Road, Slowly', 'Inés Calder', 'upbeat', 112, '3:31', 'Long Way Home', 'Folk', 2018], ['Window Light', 'Teo Abara', 'calm', 70, '3:48', 'North Room', 'Ambient', 2024], ['Lindenstrasse', 'Odessa Fields', 'warm', 94, '5:10', 'Late Train Home', 'Jazz', 2017],
   ['Kettle Song', 'Teo Abara', 'warm', 82, '3:09', 'North Room', 'Ambient', 2024], ['Stair Runner', 'Marlow Kids', 'upbeat', 148, '2:51', 'Fast Shoes', 'Rock', 2021], ['Last Set', 'Marlow Kids', 'upbeat', 152, '3:02', 'Fast Shoes', 'Rock', 2021], ['Low Tide', 'Mara Lindqvist', 'calm', 68, '4:01', 'Tides', 'Piano', 2020],
@@ -1091,7 +1015,6 @@ function groupInfo(kind, name) {
   if (kind === 'Albums') return [found[0][0][5] ? `${found[0][0][1]}, ${found[0][0][7]}` : '', count];
   return [kind === 'Artists' && albumsOf(found) ? plural(albumsOf(found), 'album') : '', count];
 }
-
 const browseLine = (total) => {
   if (state.query !== null) return viewLine('', '', null, '');
   const shown = state.browse ?? 'Tracks', count = shown === 'Tracks' ? total.toLocaleString('en-US') : groupNames(shown).length;
@@ -1116,14 +1039,12 @@ LIST_PAGES.TrackGroup = () => {
   return subHeader('Music › Library › ' + kind, name) + `<div class="r view"><span class="g m">${plural(found.length, 'track')}, ${songTime(found.map(([, index]) => index))}</span><button class="r word" ${act('playGroup', top().id)}>${icon('play', 16)}Play all</button></div>` + list(parts.map(([album, rows]) => (album ? `<h3>${esc(album)}${rows[0][0][7] ? ', ' + rows[0][0][7] : ''}</h3>` : '') + rows.map(([track, index]) => trackRow(track, index)).join('')).join(''));
 };
 LIST_PAGES.Inexact = () => subHeader('Music › Library', 'Inexact matches') + list(`<p class="m" style="margin:0;padding:10px 15px;font-size:14px;line-height:19px;white-space:normal;border-bottom:1px solid var(--line)">This device plays the closest file for each of these tracks. Accept it, or pick the right file.</p>${(state.accepted ? [] : [['Open Road, Slowly', 'Plays Long Way Home/open road (live).mp3', 'In Kitchen']]).map(([name, file, where]) => `<div class="row pad"><div class="t e">${name}</div><div class="m e">${file}</div><div class="r" style="gap:8px;margin-top:7px"><span class="m g">${where}</span><button class="ghost" style="flex:none;height:36px;padding:0 13px" ${act('pickFile')}>Pick a file</button><button class="ghost" style="flex:none;height:36px;padding:0 13px" ${act('acceptMatch')}>Accept</button></div></div>`).join('') || empty('Every track matches its file.')}`);
-
 const playlistRow = (one) => `<div class="r row" style="height:50px;gap:11px;padding-right:2px" ${act('playlist', one.name)}><span class="kind">${icon('queue', 15)}</span><div class="g"><div class="t e">${esc(one.name)}</div><div class="m r"><span class="g e">${songInfo(one)}</span>${one.isDynamic ? 'Dynamic' : ''}</div></div>${one.archived ? `<span class="b">${icon('right', 16, SOFT)}</span>` : button('play', 'Play ' + one.name, 'playlistPlay', one.name)}</div>`;
 const LIST_MORE = {
-  Playlists: () => { const shown = songLists.filter((one) => !one.archived && match(one.name)); return tabBar() + viewLine('Playlists', shown.length, null, button('search', 'Search playlists', 'search') + button('more', 'More', 'menu', 'playlists')) + list(shown.map(playlistRow).join('') || empty(state.query ? 'No playlists match.' : 'No playlists yet.')); },
   ArchivedPlaylists: () => subHeader('Music › Playlists', 'Archived playlists') + list(songLists.filter((one) => one.archived).map(playlistRow).join('') || empty('No archived playlists.')),
   Playlist: () => {
     const one = songListNamed(top().id), off = one.archived, picking = state.songPicks;
-    const rules = one.isDynamic ? detail('filter', 'Filter', one.name === 'Focus' ? 'Mood is focus' : 'Mood is any of calm, warm', 'right', ['sheet', 'dynamicFilter'], off) + detail('sort', 'Sort', 'Date added, newest first', 'right', ['sheet', 'dynamicSort'], off) + detail('timer', 'Limit', one.limit ?? '60 minutes', 'down', ['dynamicLimit'], off) + detail('loop', 'Order', one.order ?? 'In order', 'down', ['playOrder'], off) : detail('loop', 'Order', one.order ?? 'In order', 'down', ['playOrder'], off);
+    const rules = one.isDynamic ? detail('filter', 'Filter', (queries.dynamic = one.query ??= query([{ field: 'mood', op: 'is any of', value: one.name === 'Focus' ? ['focus'] : ['calm', 'warm'] }], [{ field: 'added', down: true }])).filter.items.length === 1 && queries.dynamic.filter.items[0].field === 'mood' ? `Mood is ${queries.dynamic.filter.items[0].value.join(' or ')}` : plural(countFilters(queries.dynamic.filter), 'filter'), 'right', ['sheet', 'dynamicFilter'], off) + detail('sort', 'Sort', 'Date added, newest first', 'right', ['sheet', 'dynamicSort'], off) + detail('timer', 'Limit', one.limit ?? '60 minutes', 'down', ['dynamicLimit'], off) + detail('loop', 'Order', one.order ?? 'In order', 'down', ['playOrder'], off) : detail('loop', 'Order', one.order ?? 'In order', 'down', ['playOrder'], off);
     const rows = one.songs.map((index, spot) => {
       const track = tracks[index], now = state.song === index, isPicked = picking?.includes(spot), mark = one.inexact === index && !state.accepted ? `<button class="b" style="width:34px" aria-label="Inexact match" title="Inexact match" ${act('inexact')}>${icon('alert', 16, SOFT)}</button>` : '';
       return `<div class="r row ${now ? 'now-slot' : ''}" style="height:48px;gap:8px;padding:0 15px 0 ${picking ? 12 : 3}px" data-row="${spot}" ${picking ? act('songPick', spot) : act('play', index)}>${picking ? `<span class="tickbox ${isPicked ? 'on' : ''}" style="margin-right:4px">${isPicked ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m tall" ${off || one.isDynamic ? 'style="visibility:hidden"' : `data-grip="${spot}"`} title="Drag to move">${icon('grip', 15)}</span>`}<div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div><div class="e m">${track[1] || 'No artist'}, ${track[5] || 'No album'}</div></div>${mark}${now && state.playing && !picking ? BARS : ''}<span class="m num">${track[4]}</span></div>`;
@@ -1132,7 +1053,6 @@ const LIST_MORE = {
   },
 };
 const songTools = () => `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${state.songPicks.length} selected</div><div class="r">${tool('all', 'All', 'songAll')}${tool('trash', 'Remove', 'songRemove', undefined, !state.songPicks.length)}${tool('close', 'Done', 'songSelect')}</div></div>`;
-
 FIELDS.dynamic = FIELDS.tracks;
 queries.dynamic = query([{ field: 'mood', op: 'is any of', value: ['calm', 'warm'] }], [{ field: 'added', down: true }]);
 Object.assign(MENUS, {
@@ -1158,33 +1078,7 @@ Object.assign(REST_ACTIONS, {
   dynamicLimit: (_, node) => { const one = songListNamed(top().id); openPick(node, 'Limit', ['No limit', '30 minutes', '60 minutes', '25 tracks', '50 tracks'], one.limit ?? '60 minutes', (limit) => { one.limit = limit; }); },
   playOrder: (_, node) => { const one = songListNamed(top().id); openPick(node, 'Order', ['In order', 'Shuffle', 'Random', 'Rotation', 'Mixed'], one.order ?? 'In order', (order) => { one.order = order; }); },
 });
-
 const OTHER_PAGES = {
-  Home: () => `<header class="r top"><button class="b" style="width:34px" aria-label="Previous day" title="Previous day" ${act('soon')}>${icon('left', 18)}</button><b style="font-size:18px;font-weight:600">Today</b><span class="m" style="font-size:14px;padding-left:7px">Wed, Dec 23</span><button class="b" style="width:34px" aria-label="Next day" title="Next day" ${act('soon')}>${icon('right', 18)}</button><span class="g"></span>${offline()}${account()}</header>
-    <div class="r view home" style="padding:0 6px"><button class="r" ${act('sheet', 'energy')}>${icon('bolt', 15)}<b>95 / 100</b>&nbsp;planned</button><button class="r" ${act('sheet', 'missed')}><b>2 steps</b>&nbsp;missed</button><button class="r" ${act('sheet', 'waiting')}>${icon('timer', 15)}Dishwasher&nbsp;<b>24 min</b>&nbsp;+1</button></div>
-    ${list([
-      ['6:30', 'Morning', `<span class="r" style="gap:4px;color:${DEEP}">${icon('tick', 15, DEEP, 2.25)}done, 1 h 58 min</span>`, [], 0], ['8:40', 'Free time', '1 h 12 min left', [], null],
-      ['10:00', 'Housework', '80 of 90 min', [['routine', 'Cleaning routine', '40 steps, 1 h'], ['check', 'Chores and admin', '20 min']], 4], ['12:00', 'Dentist', `<span class="r" style="gap:4px">${icon('calendar', 14)}appointment, 45 min</span>`, [], null],
-      ['14:00', 'Deep work', '<span class="red">over by 15 min</span>', [['check', 'Prep slides', '1 h 30 min'], ['check', 'Work › Focus', '45 min']], 1], ['18:00', 'Evening', '55 of 60 min', [['target', 'Standing, level 3', '20 min'], ['routine', 'Evening wind-down', '35 min']], 3], ['21:30', 'Bedtime', '20 of 30 min', [['routine', 'Bedtime', '20 min']], null],
-    ].map(([time, name, right, rows, block], index) => `<div class="r slot ${index === 1 ? 'now-slot' : ''}" ${block === null ? act('soon') : act('block', block)}><span class="num time">${time}</span><div class="g"><div class="r" style="gap:8px"><span class="g e t" style="font-weight:600">${index === 1 ? `<span style="color:${DEEP}">Now</span>&nbsp; ` : ''}${name}</span><span class="m">${right}</span></div>${rows.map(([glyph, label, length]) => `<div class="r entry">${icon(glyph, 14, SOFT)}<span class="g e">${label}</span><span class="m">${length}</span></div>`).join('')}</div></div>`).join(''))}`,
-
-  Blocks: () => tabBar() + viewLine('Blocks', blocks.length, null, button('search', 'Search', 'search') + `<button class="r word" ${act('sheet', 'plan')}>${icon('calendar', 16)}Plan view</button>`) + list(blocks.map((block, index) => match(block.name) ? `<div class="row" style="padding-top:7px;padding-bottom:5px" ${act('block', index)}><div class="r" style="gap:8px"><span class="g e t" style="font-weight:600">${esc(block.name)}</span><span class="m">Next: ${block.next}</span></div><div class="r m" style="height:19px"><span class="g">${block.plan}</span>${block.over ? `<span class="red">${block.over}</span>` : ''}</div>${block.entries.map(([glyph, name, time]) => `<div class="r entry" style="height:28px">${icon(glyph, 15, SOFT)}<span class="g e">${name}</span><span class="m">${time}</span></div>`).join('')}</div>` : '').join('')),
-
-  Progress: () => tabBar() + chips('Progress', ['Week', 'Day', 'Month']) + list(`<h3>Goals</h3><div class="row pad"><div class="r"><span class="g t">Wake by 6:30</span><span class="m">by Jan 15</span></div><div class="r" style="gap:8px;margin:3px 0"><b class="num" style="font-size:20px;line-height:24px">6</b><span class="m g">of 14 days</span><span class="pill">Plan: ahead</span><span class="pill">Last 30 days: on track</span></div><div class="meter"><i style="width:43%"></i></div></div><h3>Progressions</h3><div class="row pad"><div class="r" style="gap:8px"><span class="kind">${icon('shield', 16)}</span><div class="g"><span class="t">Standing</span><div class="m">Level 3 of 8, slot 9 of 14, 7 of 10 in a row</div></div></div><div class="r" style="gap:3px;margin-top:6px">${Array.from({ length: 10 }, (_, i) => `<i class="dash ${i < 7 ? 'on' : ''}"></i>`).join('')}</div></div><div class="row pad"><div class="r" style="gap:8px"><span class="kind">${icon('shield', 16)}</span><div class="g"><span class="t">Push-ups</span><div class="m">Level 5 of 12, slot 2 of 7, 3 of 6 in a row</div></div></div><div class="r" style="gap:3px;margin-top:6px">${Array.from({ length: 6 }, (_, i) => `<i class="dash ${i < 3 ? 'on' : ''}"></i>`).join('')}</div></div><h3>Habits</h3>${[['Water', 'met 5 of the last 7 days', '1110110'], ['Read', 'met 6 of the last 7 days', '1111011'], ['Walk', 'met 3 of the last 7 days', '0101001']].map(([name, info, days]) => `<div class="r row" style="height:50px"><div class="g"><div class="t">${name}</div><div class="m">${info}</div></div><span class="r" style="gap:4px">${[...days].map((mark) => `<i class="dot ${mark === '1' ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}`),
-
-  Reports: () => tabBar() + chips('Reports', ['7 days', '30 days', '90 days', 'Year']) + list([['Energy used, rolling 5 days', 'Dec 18 to 22, 5 days to date', '436 energy', [62, 70, 58, 81, 77, 90, 87]], ['Push-ups per week', 'Week of Dec 21', '285 repetitions', [40, 48, 44, 60, 66, 72, 80]], ['Water per day', 'Today', '24 fl oz', [70, 64, 80, 52, 76, 81, 30]]].map(([name, when, value, data]) => `<div class="row pad" ${act('soon')}><div class="r" style="gap:8px"><span class="g e t">${name}</span><b class="num" style="font-size:15px;font-weight:600">${value}</b></div><div class="m">${when}</div><div class="r" style="align-items:flex-end;gap:6px;height:62px;margin-top:6px">${data.map((n, i) => `<i style="flex:1;border-radius:2px 2px 0 0;height:${n * 0.65}px;background:${i === 6 ? HONEY : 'var(--water)'}"></i>`).join('')}</div></div>`).join('')),
-
-  Trophies: () => tabBar() + chips('Trophies', ['All', 'Goals', 'Level-ups']) + list(trophies.map(([month, rows]) => `<h3>${month}</h3>` + rows.filter((row) => ['All', row[2], undefined].includes(state.chip.Trophies)).map((row) => `<div class="r row" style="height:52px;gap:11px" ${act('trophy', row[0])}><span class="kind" style="width:34px;height:34px">${icon(row[2] === 'Goals' ? 'medal' : 'shield', 19)}</span><div class="g"><div class="t e">${row[0]}</div><div class="m">${row[1]}</div></div>${row[3] ? '<span class="pill">New</span>' : ''}</div>`).join('')).join('')),
-
-  Metrics: () => { const source = state.metricList === 'My metrics' ? metrics : systemMetrics, kind = state.chip.Kind; const found = source.filter((metric) => match(metric[0]) && (!kind || kind === 'All' || metric[1] === kind)); return tabBar() + viewLine(state.metricList, found.length, ['drawer', 'metrics'], button('search', 'Search', 'search') + button('filter', 'Filter', 'sheet', 'metricFilter') + button('more', 'More', 'menu', 'metrics')) + list(found.map((metric) => `<div class="r row" style="height:50px;gap:10px" ${act('metric', metric[0])}><div class="g"><div class="e t">${esc(metric[0])}</div><div class="e m">Kind: ${metric[1]}, dimension: ${metric[2]}</div></div><div style="text-align:right"><div><b class="num" style="font-size:17px;line-height:20px;font-weight:600">${metric[3]}</b> <span class="m">${metric[4]}</span></div><div class="m">${metric[5]}</div></div></div>`).join('') || empty('No metrics match.')); },
-
-  Playlists: () => tabBar() + viewLine('Playlists', playlists.length, null, button('search', 'Search', 'search') + button('more', 'More', 'menu', 'playlists')) + list(playlists.map(([name, info, kind]) => match(name) ? `<div class="r row" style="height:50px;gap:11px;padding-right:2px" ${act('playlist', name)}><span class="kind">${icon('queue', 15)}</span><div class="g"><div class="t e">${esc(name)}</div><div class="m r"><span class="g e">${info}</span>${kind ?? ''}</div></div>${button('play', 'Play ' + name, 'playlistPlay', name)}</div>` : '').join('')),
-
-  Playlist: () => subHeader('Music › Playlists', top().id, button('more', 'More', 'menu', 'playlist')) + `<div class="r view"><span class="g m">4 tracks shown</span><button class="r word" ${act('soon')}>${icon('select', 16)}Select</button><button class="r word deep" ${act('soon')}>${icon('plus', 16)}Add a track</button></div>` + list([6, 5, 1, 9].map((index) => trackRow(tracks[index], index, true)).join('')),
-
-  Metric: () => { const metric = [...metrics, ...systemMetrics].find((one) => one[0] === top().id); return subHeader('Progress › Metrics', metric[0], button('more', 'More', 'menu', 'metric')) + `<div class="r view" style="height:56px"><div class="g"><b class="num" style="font-size:22px;line-height:26px">${metric[3]}</b> <span class="m">${metric[4]}, ${metric[5]}</span><div class="m">Kind: ${metric[1]}, dimension: ${metric[2]}</div></div><button class="r word deep" ${act('soon')}>${icon('plus', 16)}Add entry</button></div>` + list(`<h3>Today, Wed, Dec 23</h3>${[['7:14', '12'], ['7:12', '10'], ['7:10', '9']].map(([time, value]) => `<div class="r row" style="height:44px;gap:10px"><span class="num m" style="width:38px">${time}</span><span class="t g">${metric[0] === 'Push-ups' ? value + ' repetitions' : metric[3] + ' ' + metric[4]}</span><span class="m">Morning workout</span></div>`).slice(0, metric[0] === 'Push-ups' ? 3 : 1).join('')}<h3>Yesterday, Tue, Dec 22</h3><div class="r row" style="height:44px;gap:10px"><span class="num m" style="width:38px">7:20</span><span class="t g">${metric[0] === 'Push-ups' ? '7 repetitions' : metric[3] + ' ' + metric[4]}</span><span class="m">Added by hand</span></div>`); },
-
-  Block: () => { const block = blocks[top().id]; return subHeader('Plan › Blocks', block.name, button('more', 'More', 'menu', 'block')) + list(detail('calendar', 'Runs with', `Events named "${esc(block.name)}"`) + detail('timer', 'Next', block.next) + detail('wait', 'Buffer', block.plan.includes('buffer') ? block.plan.split('buffer ')[1] : '0 min') + detail('gauge', 'Planned', block.plan.split(', buffer')[0] + (block.over ? ` <span class="red">${block.over}</span>` : ''), null) + sectionLine('In this block', plural(block.entries.length, 'item')) + block.entries.map(([glyph, name, time]) => `<div class="r row steprow" style="padding-left:9px;gap:8px" ${act('soon')}><span class="m">${icon('grip', 15)}</span>${icon(glyph, 16, SOFT)}<span class="g e t" style="font-size:14.5px">${name}</span><span>${time}</span></div>`).join('')); },
 };
 const PAGES = { ...LIST_PAGES, ...EDITOR_PAGES, ...RUN_PAGES, ...REST_PAGES, ...OTHER_PAGES };
 const BINDS = { ...LIST_BINDS, ...EDITOR_BINDS, ...DUE_BINDS, ...REST_BINDS };
@@ -1193,7 +1087,6 @@ const ACTIONS = {
   menu: (name, node) => { const phone = $('#phone').getBoundingClientRect(); state.overlay = { kind: 'menu', name, top: node.getBoundingClientRect().bottom - phone.top }; },
   closeFull: () => { state.overlay = !['due', 'custom'].includes(state.overlay.name) ? null : state.due.back ?? null; },
 };
-
 const overlay = () => {
   const open = state.overlay;
   if (!open) return '';
@@ -1224,7 +1117,6 @@ const nav = () => {
 };
 const updateBar = () => (state.update ? `<div class="r updatebar" role="status"><span class="g e">A new version of Run My Day is ready.</span><button class="startbtn" style="height:30px;padding:0 10px;font-size:13px" ${act('updateApp')}>Click Here to Update</button></div>` : '');
 const otherTab = () => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--page);font-size:16px">Run My Day is open in another tab.<button class="startbtn" style="height:44px;padding:0 24px" ${act('useHere')}>Use here</button></div>`;
-
 const scrolls = {};
 let lastKey = '';
 const key = () => here() + (top()?.id ?? '') + (here() === 'Tasks' ? state.view : '');
@@ -1268,54 +1160,53 @@ function paintWater() {
   $$('[data-water]').forEach((node) => { node.style.background = run.left < 0 ? 'var(--over)' : `linear-gradient(to top,var(--water) ${level}%,var(--drain) ${level}%)`; });
   $$('.level').forEach((node) => { node.style.background = `linear-gradient(to top,var(--water) ${level}%,var(--drain) ${level}%)`; });
 }
-
-const PILLS = ['Running routine and music', 'Two tall rounded bars floating above the bottom bar.', 'Two slim lines above the bottom bar. Tap the first to open the run, and the second to see the queue.', '.runbar,.musicbar'];
-const TABMOVE = ['Page names', 'A rounded box under the area name.', 'The top line. The bold one is where you are.', '.tabs'];
-const AREAMOVE = ['Area name, such as "Plan"', 'A word at the top left.', 'Gone from the top. The bold button in the bottom bar says it.', '.nav .now'];
-const MOVED = {
-  Home: ['Home, in the bottom bar', [['Day and arrows', 'Two lines.', 'One line at the top.', '.top'], ['Energy, missed steps, waiting', 'Three rounded boxes on two lines.', 'One line under the date. Tap each one.', '.home'], ['The day', 'A rounded card for each block.', 'One list from edge to edge, with the time on the left.', '#list'], PILLS]],
-  Tasks: ['Plan in the bottom bar, then Tasks at the top', [TABMOVE, AREAMOVE, ['Each task', 'Three lines, with a set place for each detail.', 'The same three lines in the same places. Only the space around them is smaller.', '#list'], ['View name and count', 'A wide rounded box.', 'Plain text. Tap it to choose, find, rename, or delete a view.', '.vname'], ['Filter, sort, show Done tasks', 'Buttons above the list.', 'In the three-dot menu. A thin line under the view name shows when a filter or sort is on, with Save view.', '[title="More"],.queryline'], ['Quick add', 'A box above the list.', 'The + in the bottom bar.', '.add'], PILLS]],
-  Task: ['Tasks, then a task', [['Title and details', 'A card with one row for each detail.', 'The same rows from edge to edge. Tap the title to edit it.', '.titlerow,.detail'], ['A step', 'Its buttons take a second line in every step.', 'One line. Tap a step to open its Loops, Wait for done, and arrows.', '.steprow,.stepmore'], ['Bottom bar', 'Add, Add group, Insert, Select, Undo, Redo, Outline.', 'The same seven buttons in the same order.', '.tools'], ['Archive', 'At the top right.', 'At the top right, beside a button that starts this task. [assumption]', '[title="Archive task"],[title="Start this task"]']]],
-  Routines: ['Plan in the bottom bar, then Routines at the top', [TABMOVE, AREAMOVE, ['Tasks, steps, and time', 'Under the name.', 'Under the name.', '.two>:nth-child(3)'], ['Last run, Running, or Paused', 'After the steps and time.', 'Bottom right of each row, always at the same edge.', '.two>:nth-child(4)'], ['Start', 'A round button.', 'A plain button at the right edge.', '[data-a="start"]'], PILLS]],
-  Routine: ['Routines, then a routine', [['Tasks in the routine', 'Three-line rows with a drag handle.', 'The same three-line rows with a drag handle.', '.task'], ['Add a task or routine', 'A box under the list.', 'A line under the list, and Add in the bottom bar.', '.addrow,.tools button:first-child'], ['Bottom bar', 'Select, Undo, Redo, Outline.', 'Add, Select, Undo, Redo, Outline, Settings.', '.tools'], ['Start', 'Only on the Routines page.', 'Also beside the name. [assumption]', '.startbtn']]],
-  Run: ['The running line above the bottom bar', [['Timer', 'A large square in the middle.', 'At the top left, beside the step name.', '.water'], ['Pause, Skip, +1 min', 'On two lines.', 'On one line. Pause turns into Resume and Stop.', '.ghost,.split'], ['The list of steps', 'Hidden in a sheet at the bottom.', 'Always visible under the buttons.', '#list'], ['Keep screen awake', 'At the top right.', 'At the top right.', '[title="Keep screen awake"]']]],
-  Blocks: ['Plan in the bottom bar, then Blocks at the top', [TABMOVE, AREAMOVE, ['New block', 'A "New" button beside the search.', 'The + in the bottom bar, which adds what the page shows.', '.add'], ['Plan view', 'Has no design yet.', 'A button on the right. [assumption]', '.word'], ['Planned time and "over by"', 'Not shown.', 'Under each block name.', '#list']]],
-  Block: ['Blocks, then a block', [['Event name, next run, buffer', 'Lines of text at the top.', 'One row for each, like the top of the task editor.', '#list']]],
-  Progress: ['Progress, in the bottom bar', [TABMOVE, AREAMOVE, ['Goals, progressions, habits', 'A rounded card for each.', 'One list with small headings.', '#list']]],
-  Reports: ['Progress in the bottom bar, then Reports at the top', [TABMOVE, ['Reports', 'One large card.', 'A shorter chart for each, so three fit.', '#list'], ['New report', 'A page of its own.', 'The + in the bottom bar.', '.add']]],
-  Trophies: ['Progress in the bottom bar, then Trophies at the top', [TABMOVE, ['Trophies', 'Rows 89 pixels tall.', 'Rows 52 pixels tall. Tap one for its details.', '#list']]],
-  History: ['Progress in the bottom bar, then History at the top', [TABMOVE, ['Date range', 'A box above the list.', 'Top left. Tap it to change the range.', '.vname'], ['Search', 'Always open.', 'Behind the search button.', '[title="Search history"]'], ['Entries', 'Inside a rounded card.', 'From edge to edge. Tap one for its Before and After.', '#list']]],
-  Metrics: ['Progress in the bottom bar, then Metrics at the top', [TABMOVE, ['My metrics and System metrics', 'A two-way switch.', 'Behind the list name.', '.vname'], ['New metric', 'A button above the list.', 'The + in the bottom bar.', '.add'], ['Kind and dimension filters', 'Two boxes above the list.', 'Behind the filter button.', '[title="Filter"]'], ['Custom units', 'A button above the list.', 'In the three-dot menu.', '[title="More"]']]],
-  Metric: ['Metrics, then a metric', [['Where you are', 'A line of its own.', 'Small text above the name.', '.crumb'], ['Today and Add entry', 'A large card.', 'One line under the name.', '.view']]],
-  Library: ['Music in the bottom bar, then Library at the top', [TABMOVE, ['Search, filter, sort', 'A search box and two buttons.', 'Three buttons on one line.', '[title="Search tracks"],[title="Filter"],[title="Sort"]'], ['Page buttons', 'Under the list.', 'Under the list. Scroll to the end.', '.pager'], ['Artists, albums, genres', 'Not drawn.', 'Behind "All tracks". [assumption]', '.vname']]],
-  Playlists: ['Music in the bottom bar, then Playlists at the top', [TABMOVE, ['New playlist', 'A "New" button above the list.', 'The + in the bottom bar.', '.add'], ['Archived playlists', 'In the three-dot menu.', 'In the same three-dot menu.', '[title="More"]']]],
-  Playlist: ['Playlists, then a playlist', [['Where you are', 'A line of its own above the name.', 'Small text above the name, beside the back arrow.', '.crumb'], ['Archive playlist', 'In the three-dot menu.', 'In the same three-dot menu.', '[title="More"]']]],
-  Settings: ['The A at the top right, then Settings', [['Settings', 'Rounded cards.', 'The same settings in one list from edge to edge.', '#list']]],
-  Unadded: ['Settings, then "3 files not added"', [['Files', 'Rounded cards.', 'One list with the reason under each file.', '#list']]],
-  SignIn: ['The A at the top right, then Sign out', [['Form', 'A rounded card.', 'The same form without a card.', '.list']]],
-  CreateAccount: ['Sign in, then "Create an account"', [['Form', 'A rounded card.', 'The same form without a card.', '.list']]],
+const PLACES = {
+  Home: "Home, in the bottom bar",
+  Tasks: "Plan in the bottom bar, then Tasks at the top",
+  Task: "Tasks, then a task",
+  Routines: "Plan in the bottom bar, then Routines at the top",
+  Routine: "Routines, then a routine",
+  Run: "The running line above the bottom bar",
+  Blocks: "Plan in the bottom bar, then Blocks at the top",
+  Block: "Blocks, then a block",
+  Progress: "Progress, in the bottom bar",
+  Reports: "Progress in the bottom bar, then Reports at the top",
+  Trophies: "Progress in the bottom bar, then Trophies at the top",
+  History: "Progress in the bottom bar, then History at the top",
+  Metrics: "Progress in the bottom bar, then Metrics at the top",
+  Metric: "Metrics, then a metric",
+  Library: "Music in the bottom bar, then Library at the top",
+  Playlists: "Music in the bottom bar, then Playlists at the top",
+  Playlist: "Playlists, then a playlist",
+  Settings: "The A at the top right, then Settings",
+  Unadded: "Settings, then \"3 files not added\"",
+  SignIn: "The A at the top right, then Sign out",
+  CreateAccount: "Sign in, then \"Create an account\"",
+  Day: "Home, then \"See the whole day\"",
+  TaskNotes: "A task, then Notes",
+  RunSteps: "The run, then the next step",
+  Report: "Reports, then a report",
+  Setting: "Settings, then a section",
+  TrackGroup: "Library, then an artist, album, or genre",
+  Inexact: "Library, then the three-dot menu",
+  ArchivedPlaylists: "Playlists, then the three-dot menu",
+  Units: "Metrics, then the three-dot menu",
 };
 const PAGE_TITLES = { Run: 'Running routine', Settings: 'Settings', Unadded: 'Settings › Files not added', SignIn: 'Sign in', CreateAccount: 'Create an account' };
 function guide() {
-  const [path, moves] = MOVED[here()] ?? ['Tap your way here from the bottom bar', []], page = state.tab[state.area];
+  const path = PLACES[here()] ?? 'Tap your way here from the bottom bar', page = state.tab[state.area];
   const title = PAGE_TITLES[here()] ?? [state.area, state.area !== 'Home' && page !== state.area && page, top() && 'One ' + here().toLowerCase()].filter(Boolean).join(' › ');
-  const html = `<p class="label">You are on</p><h1>${title}</h1><p class="how">How to get here: ${path}.</p><p class="label">What moved on this page</p><ol>${moves.map(([name, was, now, target]) => `<li tabindex="0" data-target="${esc(target)}"><b>${name}</b><span><i>Before</i>${was}</span><span><i>Now</i>${now}</span></li>`).join('')}</ol>`;
+  const html = `<p class="label">You are on</p><h1>${title}</h1><p class="how">How to get here: ${path}.</p>`;
   if ($('#guide').dataset.html !== html) { $('#guide').innerHTML = html; $('#guide').dataset.html = html; }
-}
-function point(target) {
-  $$('.pointed').forEach((node) => node.classList.remove('pointed'));
-  if (target) $$(target, $('#phone')).forEach((node) => node.classList.add('pointed'));
 }
 const SETTINGS = {
   calm: () => { state.calm = !state.calm; },
   run: () => { state.run = state.run ? null : morning(); state.paused = []; leaveRun(); }, music: () => { state.song = state.song === null ? 6 : null; }, offline: () => { state.offline = !state.offline; },
   dark: () => { state.dark = !state.dark; state.theme = state.dark ? 'Dark' : 'Light'; }, update: () => { state.update = !state.update; }, otherTab: () => { state.otherTab = !state.otherTab; },
 };
-
 const isFresh = (page, id) => (state.fresh === page + '|' + id ? 'fresh' : '');
 const plain = (page, id, press, name, right, extra = {}) => `<div class="r row plain ${isFresh(page, id)} ${extra.now ? 'now-slot' : ''}" ${press}>${extra.lead ?? ''}<span class="g t wrap" ${extra.quiet ? `style="color:${SOFT}"` : ''}>${name}</span><span class="${extra.strong ? '' : 'm'} side">${right}</span>${extra.end ?? ''}</div>`;
 const more = (label, press) => `<button class="r morerow" ${press}><span class="g">${label}</span>${icon('right', 18, SOFT)}</button>`;
-
 const DAYS = {
   today: [['6:30', 'Morning', 'done', 0], ['8:40', 'Free time', '1 h 20 min', null], ['10:00', 'Housework', '1 h 30 min', 4], ['12:00', 'Dentist', '45 min', null], ['14:00', 'Deep work', '<span class="red">over by 15 min</span>', 1], ['20:30', 'Evening', '1 h', 3], ['22:00', 'Bedtime', '30 min', null]],
   other: [['6:30', 'Morning', '<span class="red">over by 12 min</span>', 0], ['9:30', 'Deep work', '2 h 30 min', 1], ['12:00', 'Movement', '45 min', 2], ['20:30', 'Evening', '1 h', 3]],
@@ -1336,45 +1227,11 @@ PAGES.Day = () => {
     return `<div class="r row plain ${isNow ? 'now-slot' : ''}" ${block === null ? '' : act('block', block)}><span class="num ${isNow ? '' : 'm'}" style="width:42px">${time}</span><span class="g t">${name}</span><span class="m">${date < TODAY ? 'done' : right}</span></div>`;
   }).join('') + (isToday ? `<h3>Also today</h3>${plain('', '', act('sheet', 'missed'), '2 steps missed', icon('right', 16, SOFT))}${plain('', '', act('sheet', 'waiting'), 'Dishwasher', '24 min left')}` : ''));
 };
-
-PAGES.Routines = () => {
-  const shown = routines.filter((routine) => !routine.archived && match(routine.name));
-  return tabBar() + viewLine('All routines', shown.length, ['drawer', 'routines'], button('search', 'Search', 'search') + button('more', 'More', 'menu', 'routines')) + list(shown.map((routine) => {
-    const running = state.run?.name === routine.name, paused = state.paused.some((run) => run.name === routine.name), time = routineTotals(routine).time;
-    const end = running ? `<button class="b live" aria-label="Open the run" title="Open the run" ${act('openRun')}>${BARS}</button>` : paused ? `<button class="b" aria-label="Resume ${esc(routine.name)}" title="Resume" ${act('resumeNamed', routine.name)}>${icon('pause', 19, 'currentColor', 2.25)}</button>` : button('play', 'Start ' + routine.name, 'start', routine.id);
-    return plain('Routines', routine.id, act('routine', routine.id), esc(routine.name), running ? `<b class="live" style="color:${DEEP};font-weight:600">Running</b>` : paused ? 'Paused' : time ? hours(time) : '', { end });
-  }).join('') || empty('No routines match.'));
-};
 PAGES.Blocks = () => tabBar() + viewLine('Blocks', blocks.length, null, button('search', 'Search', 'search') + button('calendar', 'Plan view', 'planView')) + list(blocks.map((block, index) => (match(block.name) ? plain('Blocks', block.name, act('block', index), esc(block.name), block.over ? `<span class="red">${block.over}</span>` : block.next) : '')).join('') || empty('No blocks match.'));
-PAGES.Metrics = () => {
-  const source = state.metricList === 'My metrics' ? metrics : systemMetrics, kind = state.chip.Kind, found = source.filter((metric) => match(metric[0]) && (!kind || kind === 'All' || metric[1] === kind));
-  return tabBar() + viewLine(state.metricList, found.length, ['drawer', 'metrics'], button('search', 'Search', 'search') + button('plus', 'New metric', 'addNew', 'Metrics') + button('more', 'More', 'menu', 'metrics')) + list(found.map((metric) => plain('Metrics', metric[0], act('metric', metric[0]), esc(metric[0]), `<b class="num" style="font-weight:600;font-size:15px;color:${INK}">${metric[3]}</b> ${metric[4]}`)).join('') || empty('No metrics match.'));
-};
 PAGES.Playlists = () => { const shown = songLists.filter((one) => !one.archived && match(one.name)); return tabBar() + viewLine('Playlists', shown.length, null, button('search', 'Search playlists', 'search') + button('plus', 'New playlist', 'addNew', 'Playlists') + button('more', 'More', 'menu', 'playlists')) + list(shown.map((one) => plain('Playlists', one.name, act('playlist', one.name), esc(one.name), plural(one.songs.length, 'track'), { end: button('play', 'Play ' + one.name, 'playlistPlay', one.name) })).join('') || empty(state.query ? 'No playlists match.' : 'No playlists yet.')); };
 PAGES.ArchivedPlaylists = LIST_MORE.ArchivedPlaylists;
 PAGES.Playlist = LIST_MORE.Playlist;
-PAGES.Trophies = () => tabBar() + chips('Trophies', ['All', 'Goals', 'Level-ups']) + list(trophies.map(([month, rows]) => `<h3>${month}</h3>` + rows.filter((row) => ['All', row[2], undefined].includes(state.chip.Trophies)).map((row) => plain('', '', act('trophy', row[0]), row[0], row[1].split(', ')[1], { lead: icon(row[2] === 'Goals' ? 'medal' : 'shield', 19, SOFT) })).join('')).join(''));
-PAGES.History = () => {
-  const chip = state.chip.History ?? 'All', kinds = { All: null, Routines: ['Routine'], Steps: ['Step', 'Step group'], Tasks: ['Task', 'Comment'], Metrics: ['Metric'] }[chip];
-  const shown = history.slice(0, state.range === 'Today' ? 1 : 2).map(([name, rows]) => [name, rows.map((row, index) => [row, index]).filter(([row]) => (!kinds || kinds.includes(row[4])) && match([row[2], row[3], row[4], row[5]].join(' ')))]).filter(([, rows]) => rows.length);
-  const line = state.query === null ? `<div class="r view"><button class="r g vname" aria-label="Date range, ${state.range}" ${act('pickRange')}><b>${state.range}</b>${icon('down', 16)}</button>${button('search', 'Search history', 'search')}</div>` : viewLine('', '', null, '');
-  return tabBar() + line + chips('History', ['All', 'Routines', 'Steps', 'Tasks', 'Metrics']) + list(shown.map(([name, rows]) => `<h3>${name}</h3>` + rows.map(([row, index]) => `<div class="r row plain" ${act('entry', name + '|' + index)}><span class="num m" style="width:36px">${row[0]}</span><span class="g t e">${esc(row[2])}</span><span class="m side">${row[3].split(',')[0]}</span></div>`).join('')).join('') || empty('Nothing matches the search and filters.'));
-};
-
-const PROGRESS = {
-  Goals: [['Wake by 6:30', '6 of 14 days', [['Due', 'Jan 15'], ['Plan', 'Ahead'], ['Last 30 days', 'On track']], 43]],
-  Progressions: [['Standing', 'Level 3 of 8', [['This level', '7 of 10 in a row'], ['Rotation', 'Slot 9 of 14'], ['Next session', 'Today, in Evening']], 70], ['Push-ups', 'Level 5 of 12', [['This level', '3 of 6 in a row'], ['Rotation', 'Slot 2 of 7'], ['Next session', 'Tomorrow, in Movement']], 50]],
-  Habits: [['Water', '5 of 7 days', [['Target', '64 fl oz a day'], ['Best run', '12 days']], 71], ['Read', '6 of 7 days', [['Target', '15 min a day'], ['Best run', '20 days']], 86], ['Walk', '3 of 7 days', [['Target', '1 mile a day'], ['Best run', '6 days']], 43]],
-};
-PAGES.Progress = () => tabBar() + list(Object.entries(PROGRESS).map(([kind, rows]) => `<h3>${kind}</h3>` + rows.map(([name, info]) => plain('', '', act('fact', kind + '|' + name), name, info)).join('')).join(''));
-SHEETS.fact = () => { const [kind, name] = state.overlay.id.split('|'), [, info, facts, share] = PROGRESS[kind].find((row) => row[0] === name); return [name, `<div style="padding:0 15px 12px"><div style="font-size:21px;line-height:27px;font-weight:600;margin-bottom:8px">${info}</div><div class="meter"><i style="width:${share}%"></i></div></div>${facts.map(([label, value]) => `<div class="r detail"><span class="m g" style="font-size:14px">${label}</span><span style="font-size:14.5px">${value}</span></div>`).join('')}`]; };
 const REPORTS = [['Energy used', '436', 'energy', 'Rolling 5 days', [62, 70, 58, 81, 77, 90, 87]], ['Push-ups per week', '285', 'repetitions', 'Week of Dec 21', [40, 48, 44, 60, 66, 72, 80]], ['Water per day', '24', 'fl oz', 'Today', [70, 64, 80, 52, 76, 81, 30]]];
-PAGES.Reports = () => tabBar() + viewLine('Reports', REPORTS.length, null, button('plus', 'New report', 'addNew', 'Reports')) + list(REPORTS.map(([name, value, unit]) => plain('Reports', name, act('report', name), name, `<b class="num" style="font-weight:600;font-size:15px;color:${INK}">${value}</b> ${unit}`)).join(''));
-PAGES.Report = () => {
-  const [name, value, unit, when, data] = REPORTS.find((one) => one[0] === top().id), labels = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
-  return subHeader('Progress › Reports', name) + chips('Reports', ['7 days', '30 days', '90 days', 'Year']) + list(`<div style="padding:20px 18px"><div class="m" style="font-size:14px">${when}</div><div style="font-size:30px;line-height:38px;font-weight:600">${value} <span class="m" style="font-size:16px;font-weight:400">${unit}</span></div><div class="r" style="align-items:flex-end;gap:9px;height:180px;margin-top:18px">${data.map((n, i) => `<i style="flex:1;border-radius:3px 3px 0 0;height:${n * 1.9}px;background:${i === 6 ? HONEY : 'var(--water)'}"></i>`).join('')}</div><div class="r m" style="gap:9px;margin-top:6px">${labels.map((label) => `<span style="flex:1;text-align:center">${label}</span>`).join('')}</div></div>`);
-};
-
 const editorHeader = (target, off, menu) => { const { undo, redo } = pastOf(target); return `<header class="r top sub"><button class="b" aria-label="Back" title="Back" ${act('back')}>${icon('back', 20)}</button><div class="g"><div class="r crumb" style="height:19px;font-size:13.5px">${crumbs(trail())}</div><div class="m e" style="line-height:16px" role="status">${off ? (onTask() ? target.status : 'Archived') + ', read-only' : 'All changes saved'}</div></div>${offline()}${button('undo', 'Undo', 'undo', undefined, off || !undo.length ? 'disabled style="width:38px"' : 'style="width:38px"')}${button('redo', 'Redo', 'redo', undefined, off || !redo.length ? 'disabled style="width:38px"' : 'style="width:38px"')}${button('more', 'More', 'menu', menu, 'style="width:38px"')}</header>`; };
 PAGES.Task = () => {
   const task = currentTask(), off = isLocked(task), comments = task.comments.length, note = task.notes.split('\n')[0].replace(/[*#]|!?\[|\]\([^)]*\)/g, '');
@@ -1418,27 +1275,23 @@ PAGES.Run = () => {
   const { item, rounds, loop } = run.plays[run.i], shown = [...rounds].reverse().find((round) => round.of > 1), bars = loop.of > 1 ? ['Loop', loop.n, loop.of] : shown ? [esc(shown.node.n), shown.n, shown.of] : null, next = run.plays[run.i + 1];
   const outer = rounds.filter((round) => round.of > 1 && round !== shown).map((round) => `${esc(round.node.n)} ${round.n} of ${round.of}`).join(', ');
   const middle = run.paused ? `<button class="ghost" ${act('pauseRun')}>${icon('play', 17)}Resume</button><button class="ghost danger" ${act('stopRun')}>${icon('stop', 16)}Stop</button>` : `<button class="ghost" ${act('pauseRun')}>${icon('pause', 17)}Pause</button><button class="ghost" ${act('skip')}>${icon('skip', 17)}Skip</button>`;
-  return `<header class="r top"><button class="b" aria-label="Minimize routine" title="Minimize routine" ${act('minimize')}>${icon('down', 20)}</button><b class="g e" style="font-weight:600;font-size:15px">${esc(run.name)}</b><button class="b" aria-label="Keep screen awake" title="Keep screen awake" aria-pressed="${state.awake}" ${act('menu', 'awake')}>${icon('bulb', 18, state.awake ? INK : SOFT)}</button>${button('plus', 'Add', 'adder')}${button('more', 'More', 'menu', 'run')}</header>
+  return `<header class="r top"><button class="b" aria-label="Minimize routine" title="Minimize routine" ${act('minimize')}>${icon('down', 20)}</button><div class="g"><b class="e" style="display:block;font-weight:600;font-size:15px">${esc(run.name)}</b><span class="m" data-ends style="font-size:13px">ends ${endsAt(run)}</span></div><button class="b" aria-label="Keep screen awake" title="Keep screen awake" aria-pressed="${state.awake}" ${act('menu', 'awake')}>${icon('bulb', 18, state.awake ? INK : SOFT)}</button>${button('plus', 'Add', 'adder')}${button('more', 'More', 'menu', 'run')}</header>
     <div class="list runpage" id="list"><div class="runname wrap">${esc(item.n)}</div><div class="m" style="font-size:15px;line-height:20px;text-align:center;height:20px">${[outer, bars && `${bars[0]} ${bars[1]} of ${bars[2]}`].filter(Boolean).join(', ')}</div><div class="water num" data-water><span data-clock>${clock(run.left)}</span>${run.paused ? `<small>${run.pausedFor ? `Paused for ${run.pausedFor} min` : 'Paused'}</small>` : ''}</div><button class="done" ${act('done')}>${icon('tick', 20, ON, 2.25)}Done</button><div class="r" style="gap:8px">${middle}<span class="split"><button ${act('extend', 60)}>${icon('plus', 16)}1 min</button><button aria-label="Add more time" title="Add more time" aria-haspopup="menu" ${act('moreTime')}>${icon('down', 17)}</button></span></div><div class="g"></div>${more(next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
 };
-
 const SETTING_PAGES = {
   Calendar: ['calendar', () => (state.calendar ? 'Connected' : 'Not connected'), () => (state.calendar ? setting('calendar', 'Google Calendar', 'Connected', '', '') + setting('routine', 'Blocks calendar', state.blocksCalendar, 'down', act('pickBlocks')) + setting('timer', 'Last read', 'today at 10:42', '', '') + `<div class="r detail"><button class="word" style="padding:0" ${act('disconnect')}>Disconnect Google Calendar</button></div>` : `<div class="r detail"><span class="m g" style="font-size:14px">Google Calendar is not connected.</span></div><div class="r detail"><button class="word deep" style="padding:0" ${act('connect')}>Connect Google Calendar</button></div>`)],
   'Music library': ['music', () => (folderTotal() ? `${folderTotal().toLocaleString('en-US')} tracks` : 'No tracks yet'), () => { const scan = state.scan; return `${state.folders.map((folder, index) => `<div class="r detail" style="padding-right:4px">${icon('folder', 16, SOFT)}<span class="g e" style="font-size:14.5px">${folder.name}</span>${folder.problem ? `<span style="color:${RED}">${folder.problem}</span>` : ''}<button class="word" ${scan === null ? act('removeFolder', index) : 'disabled'}>Remove</button></div>`).join('')}<div class="r detail" style="height:54px;gap:8px;padding-right:15px"><button class="ghost" style="height:40px" ${scan === null ? act('addFolder') : 'disabled'}>${icon('folder', 16)}Add folder</button><button class="ghost fill" style="height:40px" ${scan === null && state.folders.length ? act('scan') : 'disabled'}>${icon('routine', 16, ON)}Scan</button></div>${scan === null ? setting('music', 'Library', folderTotal() ? `${folderTotal().toLocaleString('en-US')} tracks` : 'No tracks yet', '', '') : `<div class="r detail"><div class="meter g"><i style="width:${scan}%"></i></div><span class="m num">${Math.round(scan * 24.18).toLocaleString('en-US')} / 2,418 files</span></div>`}${folderTotal() && scan === null ? setting('alert', '3 files not added', '', 'right', act('unadded')) : ''}${setting('queue', 'Tracks per page', state.perPage, 'down', act('pickPerPage'))}`; }],
   'Day and time': ['timer', () => 'Day starts at ' + state.dayStart, () => setting('timer', 'Day starts at', state.dayStart, 'down', act('pickDayStart')) + setting('device', 'Time zone', state.zone, 'down', act('pickZone')) + setting('calendar', 'First day of the week', state.firstDay, 'down', act('pickFirstDay'))],
   Display: ['sun', () => state.theme, () => `<div class="r detail" style="gap:6px;height:50px"><span class="g" style="font-size:14.5px">Theme</span>${['System', 'Light', 'Dark'].map((name) => `<button class="chip ${state.theme === name ? 'on' : ''}" aria-pressed="${state.theme === name}" ${act('theme', name)}>${name}</button>`).join('')}</div>`],
-  'Sign-in and security': ['key', () => '', () => setting('key', 'Passkeys', '', 'right', act('soon')) + setting('shield', 'Multi-factor authentication', 'Off', 'right', act('soon')) + setting('device', 'Sign out on all devices', '', 'right', act('soon'))],
+  'Sign-in and security': ['key', () => '', null],
 };
 PAGES.Settings = () => subHeader('Account', 'Settings') + list(Object.entries(SETTING_PAGES).map(([name, [glyph, value]]) => plain('', '', act('settingPage', name), name, value(), { lead: icon(glyph, 18, SOFT), end: icon('right', 16, SOFT) })).join('') + '<p class="m" style="margin:0;padding:14px 15px">The server is running version 0.1.0</p>');
 PAGES.Setting = () => subHeader('Settings', top().id) + list(SETTING_PAGES[top().id][2]());
-
 Object.assign(MENUS, {
   task: () => { const task = currentTask(), off = isLocked(task); return (off ? '' : item('select', 'Select steps', act('select')) + item('insert', 'Insert between steps', act('inserting'))) + item('outline', 'Outline', act('sheet', 'outline')) + (task.status === 'Archived' ? '' : item('archive', 'Archive task', act('archiveTask'))); },
   routine: () => { const routine = current(); return (routine.archived || !routine.entries.length ? '' : item('select', 'Select', act('select'))) + item('outline', 'Outline', act('sheet', 'outline')) + item('archive', routine.archived ? 'Restore routine' : 'Archive routine', act('archiveRoutine')); },
-  metrics: () => item('filter', 'Filter', act('sheet', 'metricFilter')) + item('gauge', 'Custom units', act('soon')),
 });
 SHEETS.missed = () => ['2 steps missed', [['Take vitamins', 0], ['Check calendar', 1]].filter(([, index]) => !(state.dismissed ?? []).includes(index)).map(([name, index]) => plain('', '', act('missedMore', index), name, 'Morning routine', { end: icon('down', 16, SOFT) })).join('') || empty('Nothing is missed.')];
-
 let freshTimer;
 function goTo(page, id) {
   clearTimeout(freshTimer);
@@ -1453,7 +1306,7 @@ function goTo(page, id) {
 }
 const closing = (action) => (...values) => { state.overlay = null; return action(...values); };
 Object.assign(ACTIONS, {
-  day: (id) => enter('Day', Number(id)), dayMove: (way) => { top().id = Number(top().id) + Number(way); }, fact: (id) => { state.overlay = { kind: 'sheet', name: 'fact', id }; }, report: (id) => enter('Report', id),
+  day: (id) => enter('Day', Number(id)), dayMove: (way) => { top().id = Number(top().id) + Number(way); },  report: (id) => enter('Report', id),
   taskNotes: (id) => enter('TaskNotes', Number(id)), runSteps: () => { state.stack.push({ page: 'RunSteps' }); showNow(); }, settingPage: (id) => enter('Setting', id),
   select: closing(ACTIONS.select), inserting: closing(ACTIONS.inserting), archiveTask: closing(ACTIONS.archiveTask), archiveRoutine: closing(ACTIONS.archiveRoutine),
   addMenu: (_, node) => openPick(node, 'Add', [['Step', 'timer'], ['Step group', 'group']].map(([name, glyph]) => ({ v: name, label: name, lead: icon(glyph, 17, SOFT) })), null, (name) => (name === 'Step' ? ACTIONS.addStep() : ACTIONS.addGroup())),
@@ -1461,28 +1314,7 @@ Object.assign(ACTIONS, {
   missedMore: (index, node) => openPick(node, 'Missed step', ['Run now', 'Make a task', 'Dismiss'], null, (choice) => { state.dismissed = [...(state.dismissed ?? []), Number(index)]; const name = ['Take vitamins', 'Check calendar'][index]; if (choice === 'Run now') startRun(name, [{ k: 'timer', n: name, s: 60 }]); if (choice === 'Make a task') { const task = newTask({ title: name, due: due(TODAY) }); goTo('Tasks', task.id); } }),
   adder: () => { state.adding = ['Routines', 'Blocks'].includes(here()) ? here() : 'Tasks'; state.overlay = { kind: 'add' }; draftOf(state.adding); focusLater('new'); },
   addKind: (page) => { const { title } = draftOf(state.adding); state.adding = page; draftOf(page).title = title; focusLater('new'); },
-  addNew: (page) => { if (page === 'Reports') return ACTIONS.soon(); state.adding = page; state.overlay = { kind: 'add' }; focusLater('new'); },
-});
-
-const DENSE = ['How much each row shows', 'Two or three lines of details.', 'The name and one detail. Tap a row for the rest.', '#list'];
-const ONEBAR = ['Running routine and music', 'Two bars above the bottom bar.', 'One bar. Its note button opens the music.', '.runbar,.musicbar'];
-const PLUS = ['The + button', 'Always adds a task.', 'Adds a task, routine, or block from any page. Then it takes you there and highlights what you added.', '.add'];
-Object.assign(MOVED, {
-  Home: ['Home, in the bottom bar', [['What to do now', 'One line in a full day.', 'The first thing on the page.', '.nowcard'], ['The whole day', 'All of it, on this page.', 'One tap away.', '.morerow'], PLUS]],
-  Day: ['Home, then "See the whole day"', [['Each block', 'With everything inside it.', 'One line. Tap a block to see what is in it.', '#list'], ['Missed steps and waiting', 'Boxes at the top of Home.', 'At the end of the day, and only when there are some.', '#list h3'], ['Another day', 'Arrows on Home.', 'Arrows at the top right.', '[title="Next day"]']]],
-  Tasks: ['Plan in the bottom bar, then Tasks at the top', [DENSE, ['Priority, repeat, steps, and time', 'On every row.', 'Inside the task.', '#list'], PLUS, ONEBAR]],
-  Routines: ['Plan in the bottom bar, then Routines at the top', [DENSE, PLUS, ONEBAR]], Blocks: ['Plan in the bottom bar, then Blocks at the top', [DENSE, PLUS]],
-  Task: ['Tasks, then a task', [['Notes and comments', 'On this page.', 'Behind the Notes row, which also shows how many comments there are.', '[data-a="taskNotes"]'], ['Move up and Move down', 'Two arrows on each step.', 'Gone. Drag the dots on the left.', '.grip'], ['Select, Insert, Outline, Archive', 'Seven buttons in the bottom bar.', 'In the three-dot menu.', '[title="More"]'], ['Bottom bar', 'Not on this page.', 'Here too, so + works from anywhere.', '.nav']]],
-  TaskNotes: ['A task, then Notes', [['Notes and comments', 'On the task page.', 'On a page of their own.', '#list']]],
-  Routine: ['Routines, then a routine', [['Each task or routine', 'Three lines.', 'The name and its length.', '#list'], ['Select, Outline, Archive', 'In the bottom bar and the header.', 'In the three-dot menu.', '[title="More"]']]],
-  Run: ['The running line above the bottom bar', [['The step', 'Beside a small timer.', 'The only thing at the top.', '.runname'], ['The list of steps', 'Under the buttons.', 'One tap away, behind the next step.', '.morerow']]], RunSteps: ['The run, then the next step', [['All steps', 'Under the buttons.', 'On a page of their own.', '#list']]],
-  Report: ['Reports, then a report', [['Chart', 'Every report on one page.', 'One report on each page.', '#list']]], Setting: ['Settings, then a section', [['Settings', 'All on one long page.', 'One page for each section.', '#list']]],
-  Settings: ['The A at the top right, then Settings', [['Settings', 'All on one long page.', 'A short list of sections.', '#list']]], TrackGroup: ['Library, then an artist, album, or genre', [['Tracks', 'Not built yet.', 'The tracks of one artist, album, or genre.', '#list']]],
-  Inexact: ['Library, then the three-dot menu', [['Inexact matches', 'Not built yet.', 'Each track with the closest file.', '#list']]], ArchivedPlaylists: ['Playlists, then the three-dot menu', [['Archived playlists', 'Not built yet.', 'A list of their own.', '#list']]],
-  Library: ['Music in the bottom bar, then Library at the top', [['Artists, albums, genres', 'Not built yet.', 'Beside Tracks, at the top.', '.browse'], ['Filter and sort', 'Two buttons.', 'In the three-dot menu.', '[title="More"]'], DENSE]],
-  Progress: ['Progress, in the bottom bar', [DENSE]], Reports: ['Progress in the bottom bar, then Reports at the top', [['Reports', 'A chart for each.', 'The name and the newest number. Tap one for its chart.', '#list']]],
-  Metrics: ['Progress in the bottom bar, then Metrics at the top', [DENSE, ['New metric', 'A button above the list.', 'The + beside the search.', '[title="New metric"]']]], Playlists: ['Music in the bottom bar, then Playlists at the top', [DENSE, ['New playlist', 'Not built yet.', 'The + beside the search.', '[title="New playlist"]']]],
-  Playlist: ['Playlists, then a playlist', [['Tracks', 'Not built yet.', 'Drag to reorder. Select to remove.', '#list']]], Trophies: ['Progress in the bottom bar, then Trophies at the top', [DENSE]], History: ['Progress in the bottom bar, then History at the top', [DENSE]],
+  addNew: (page) => { state.adding = page; state.overlay = { kind: 'add' }; focusLater('new'); },
 });
 Object.assign(PAGE_TITLES, { Day: 'Home › The whole day', TaskNotes: 'One task › Notes', RunSteps: 'Running routine › Steps', Setting: 'Settings › One section', TrackGroup: 'Library › One group', Inexact: 'Library › Inexact matches', ArchivedPlaylists: 'Playlists › Archived' });
 const deletePicked = ACTIONS.deletePicked;
@@ -1501,7 +1333,6 @@ Object.assign(ACTIONS, {
     ask(`Delete the group "${esc(group.n)}" and its ${plural(everyItem(group.c).filter(({ item: one }) => !one.c).length, 'step')}?`, '', [cancelButton, ['Delete', 'danger', deletePicked]]);
   },
 });
-
 const KINDS = { Count: 'Adds up its entries.', Balance: 'Keeps a running amount, such as pills left.', Interval: 'Has a start and an end, such as sleep.' };
 const UNITS = {
   Count: { repetitions: 1, times: 1, pills: 1, pages: 1, books: 1 }, Volume: { 'fl oz': 29.57353, ml: 1, L: 1000, cup: 236.5882, pint: 473.1765, quart: 946.3529, gallon: 3785.412 },
@@ -1522,7 +1353,6 @@ const metricEntries = {
 };
 metrics.splice(0, metrics.length, ['Push-ups', 'Count', 'Count', '', 'repetitions'], ['Water', 'Count', 'Volume', '', 'fl oz'], ['Iron pills left', 'Balance', 'Count', '', 'pills'], ['Sleep', 'Interval', 'Time', '', 'min'], ['Weight', 'Balance', 'Weight', '', 'lb'], ['Squats', 'Count', 'Count', '', 'repetitions'], ['Coffee', 'Count', 'Volume', '', 'fl oz'], ['Walk', 'Count', 'Distance', '', 'mi']);
 systemMetrics.splice(0, systemMetrics.length, ['Morning routine', 'Routine', '1 h 28 min', 1, 0], ['Workout', 'Routine', '42 min', 1, 0], ['Morning workout', 'Task', '42 min', 1, 0], ['Push-ups', 'Step', '6 min', 3, 0], ['Take vitamins', 'Step', '0 min', 0, 1], ['Check calendar', 'Step', '0 min', 0, 1], ['Eat breakfast', 'Step', '14 min', 1, 0]);
-
 const metricNamed = (name) => metrics.find((one) => one[0] === name);
 const customUnit = (name, dimension) => state.units.find((one) => one.name === name && one.dimension === dimension);
 const number3 = (n) => (Math.trunc(Math.round(n * 1e6) / 1e3) / 1e3).toLocaleString('en-US', { maximumFractionDigits: 3 });
@@ -1537,7 +1367,6 @@ function metricNow([name, kind, dimension, , unit]) {
   return [number3(found.filter((one) => one.date === TODAY).reduce((sum, one) => sum + inUnit(one.value, one.unit, unit, dimension), 0)), unit, 'Today'];
 }
 const strong = ([value, unit]) => `<b class="num" style="font-weight:600;font-size:15px;color:${INK}">${value}</b> ${unit}`;
-
 const formDialog = (title, values, draw, extra = {}) => { state.dialog = { type: 'form', title, values, draw, ...extra }; };
 const label2 = (text) => `<div class="flabel">${text}</div>`;
 const formField = (id, value, label, bind = 'form', extra = '') => field('f-' + id, value, label, bind, `data-v="${id}" class="input" ${extra}`);
@@ -1549,7 +1378,6 @@ const whenFields = (values, date, time, names = ['Date', 'Time']) => pair(`<div>
 const segment = (names, picked, name) => `<div class="r segment">${names.map((one) => `<button class="${one === picked ? 'on' : ''}" aria-pressed="${one === picked}" ${act(name, one)}>${one}</button>`).join('')}</div>`;
 const searchPick = (node, title, search, options, value, choose) => { openPick(node, title, options, value, choose); Object.assign(state.pick, { long: true, search, short: options.length < 9 }); };
 const unitOptions = (dimension, isEntry) => [...Object.keys(UNITS[dimension]), ...(isEntry ? state.units.filter((one) => one.dimension === dimension).map((one) => ({ v: one.name, label: `${esc(one.name)} <span class="m">&nbsp;${one.amount} ${one.unit}</span>` })) : [])];
-
 function openNewMetric(name, saved) {
   const back = state.dialog;
   formDialog('New metric', { name, kind: 'Count', dimension: 'Count', unit: 'repetitions', start: '' }, (dialog) => {
@@ -1606,7 +1434,6 @@ function openStepMetric(id, index = null) {
   }, { step: id, index });
   if (!chosen) focusLater('f-find');
 }
-
 const picked = (name) => state.chip[name] ?? 'All';
 PAGES.Metrics = () => {
   const isMine = state.metricList === 'My metrics', kind = picked('Kind'), dimension = picked('Dimension'), isNarrow = isMine && (kind !== 'All' || dimension !== 'All');
@@ -1630,7 +1457,6 @@ SHEETS.metricFilter = () => ['Filter', `<div style="padding:0 15px 12px">${[['Ki
 SHEETS.archivedMetrics = () => ['Archived metrics', metrics.filter((one) => one.archived).map((one) => `<div class="r row plain" style="padding-right:4px"><span class="g t e">${esc(one[0])}</span><button class="word deep" ${act('metricRestore', one[0])}>Restore</button></div>`).join('') || empty('No archived metrics.')];
 MENUS.metrics = () => item('filter', 'Filter', act('sheet', 'metricFilter')) + item('gauge', 'Custom units', act('units')) + item('archive', 'Archived metrics', act('sheet', 'archivedMetrics'));
 MENUS.metric = () => item('archive', 'Archive metric', act('metricArchive'));
-
 const drawSimpleRun = PAGES.Run;
 PAGES.Run = () => {
   const run = state.run, asking = run?.asking;
@@ -1638,7 +1464,6 @@ PAGES.Run = () => {
   const [one] = asking.queue, metric = metricNamed(one.name), next = run.plays[run.i + 1], words = esc(one.name.toLowerCase());
   return `<header class="r top"><button class="b" aria-label="Minimize routine" title="Minimize routine" ${act('minimize')}>${icon('down', 20)}</button><b class="g e" style="font-weight:600;font-size:15px">${esc(run.name)}</b></header><div class="list runpage" id="list"><div class="runname wrap">${esc(run.plays[run.i].item.n)}</div><div class="askbox"><b>${metric[2] === 'Count' ? 'How many' : 'How much'} ${words}?</b><div class="r" style="gap:8px;margin-top:14px">${field('asked', asking.value, one.name, 'asked', 'class="input g num" inputmode="decimal" style="height:60px;font-size:28px!important;font-weight:600;text-align:center"')}${metric[2] === 'Count' ? `<span class="m" style="font-size:16px;padding:0 6px">${metric[4]}</span>` : `<span style="flex:1.2">${pickField(esc(asking.unit), 'askedUnit', metric[2])}</span>`}</div>${asking.error ? `<p style="color:${RED};margin:8px 0 0;font-size:14px">${asking.error}</p>` : ''}</div><button class="done" ${act('record')}>Record</button><div class="g"></div>${more(next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
 };
-
 everyItem(tasks.flatMap((task) => task.steps)).forEach(({ item: one }) => { if (one.metric) one.metrics = [one.metric === 'ask' ? { name: one.n, mode: 'Prompt', unit: 'repetitions' } : { name: one.n, mode: 'Fixed', value: Number(one.metric), unit: 'repetitions' }]; delete one.metric; if (one.n === 'Drink water') one.metrics = [{ name: 'Water', mode: 'Prompt', unit: 'fl oz' }]; });
 const finishStep = ACTIONS.done;
 const record = (one, value, unit) => { const { path } = state.run.plays[state.run.i], [, , dimension] = metricNamed(one.name), custom = customUnit(unit, dimension); (metricEntries[one.name] ??= []).unshift(newEntry(TODAY, '08:48', custom ? value * custom.amount : value, custom ? custom.unit : unit, path.findLast((node) => node.k === 'check')?.n ?? state.run.name)); };
@@ -1682,8 +1507,6 @@ Object.assign(ACTIONS, {
   record: () => { const { run } = state, { asking } = run; if (asking.value === '') { asking.error = 'Enter a value.'; return; } record(asking.queue[0], Number(asking.value), asking.unit); if (asking.queue.length > 1) return askNext(run, asking.queue.slice(1)); delete run.asking; finishStep(); },
 });
 Object.assign(PAGE_TITLES, { Units: 'Metrics › Custom units' });
-MOVED.Units = ['Metrics, then the three-dot menu', [['Custom units', 'Not built yet.', 'A list of their own. Also in Settings.', '#list']]];
-
 const prefs = {}, prefSpecs = {};
 const pref = (key, fallback) => prefs[key] ?? fallback;
 const setRow = (label, note, right, press) => `<div class="r setrow" ${press}><span class="g"><span class="setname">${label}</span>${note ? `<span class="m setnote">${note}</span>` : ''}</span>${right}</div>`;
@@ -1693,13 +1516,11 @@ const countRow = (key, label, unit, fallback, least = 0, most = 999) => { prefSp
 const goRow = (label, value, press) => setRow(label, '', `<span class="m e" style="max-width:210px">${value}</span>${icon('right', 16, SOFT)}`, press);
 const sayRow = (key, label, words, fallback = false) => { const isOn = pref(key, fallback); return `<div class="r setrow" ${act('prefWords', `${key}|${words}`)}><span class="g"><span class="setname">${label}</span>${isOn ? `<span class="m setnote">"${esc(pref(key + '/words', words))}"</span>` : ''}</span><button aria-label="${label}, ${isOn ? 'on' : 'off'}" ${act('prefFlip', `${key}|${fallback ? 1 : 0}`)}>${toggle(isOn)}</button></div>`; };
 const wideButton = (text, press, kind = '') => `<div style="padding:14px 15px"><button class="ghost ${kind}" style="width:100%" ${press}>${text}</button></div>`;
-
 const WINDOWS = ['Today', 'Any 7 days', 'Any 30 days', 'This week', 'This month'], COMBINE = ['Total', 'Count', 'Average', 'Latest', 'Highest', 'Lowest', 'Spread'];
 const conditions = {
-  'step/6|2': [{ type: 'A metric', metric: 'Iron pills left', window: 'Today', combine: 'Latest', least: '', most: '30' }],
+  'habit/0|0/met': [{ type: 'A metric', metric: 'Water', window: 'Today', combine: 'Total', least: '64', most: '' }], 'habit/0|0/up': [{ type: 'A metric', metric: 'Water', window: 'Any 7 days', combine: 'Total', least: '448', most: '' }], 'habit/0|1/met': [{ type: 'A metric', metric: 'Water', window: 'Today', combine: 'Total', least: '72', most: '' }], 'habit/0|1/up': [{ type: 'A metric', metric: 'Water', window: 'Any 7 days', combine: 'Total', least: '504', most: '' }], 'habit/0|1/down': [{ type: 'A metric', metric: 'Water', window: 'Any 7 days', combine: 'Total', least: '', most: '320' }], 'habit/0|2/met': [{ type: 'A metric', metric: 'Water', window: 'Today', combine: 'Total', least: '80', most: '' }], 'habit/0|2/down': [{ type: 'A metric', metric: 'Water', window: 'Any 7 days', combine: 'Total', least: '', most: '400' }], 'habit/1|0/met': [{ type: 'A metric', metric: 'Reading time', window: 'Today', combine: 'Total', least: '15', most: '' }], 'habit/2|0/met': [{ type: 'A metric', metric: 'Walk', window: 'Today', combine: 'Total', least: '1', most: '' }],
   'level/0|2/up': [{ type: 'A metric', metric: 'Standing hold', window: 'Any 30 days', combine: 'Count', least: '10', most: '' }], 'level/0|2/down': [{ type: 'A metric', metric: 'Standing hold', window: 'Any 30 days', combine: 'Count', least: '', most: '1' }],
-  'goal/Wake by 6:30': [{ type: 'A metric', metric: 'Sleep', window: 'Any 30 days', combine: 'Count', least: '14', most: '' }], 'habit/Water': [{ type: 'A metric', metric: 'Water', window: 'Today', combine: 'Total', least: '64', most: '' }],
-  'habit/Read': [{ type: 'A metric', metric: 'Reading time', window: 'Today', combine: 'Total', least: '15', most: '' }], 'habit/Walk': [{ type: 'A metric', metric: 'Walk', window: 'Today', combine: 'Total', least: '1', most: '' }],
+  'goal/Wake by 6:30': [{ type: 'A metric', metric: 'Sleep', window: 'Any 30 days', combine: 'Count', least: '14', most: '' }],
 };
 const conditionsAt = (key) => (conditions[key] ??= []);
 const conditionText = (one) => ({
@@ -1723,20 +1544,18 @@ function openCondition(key, index = null) {
     return `${isMetricOnly ? '' : label2('Type') + pickField(v.type, 'condPick', 'type')}${parts[v.type]()}${errorLine(dialog)}${bigButton(index === null ? 'Add condition' : 'Save', 'condSave')}`;
   }, { key, index });
 }
-
 const stepAt = (id) => { const [taskId, path] = id.split('|'), task = tasks.find((one) => one.id === Number(taskId)) ?? sessionTasks.find((one) => one.id === Number(taskId)); return { task, item: findStep(path, task) }; };
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item } = stepAt(id), count = conditionsAt(key).length;
-  return subHeader(esc(task.title), stepName(item, task)) + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', `${stepName(item, task)}, ${mins(item.t)}`, true)}${sayRow(key + '/half', 'Halfway', 'Halfway through')}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: the next step')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
+  return subHeader(esc(task.title), stepName(item, task)) + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', `${stepName(item, task)}, ${mins(item.t)}`, true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
     <h3>While it waits for you</h3>${flipRow(key + '/nag', 'Repeat a reminder', 'Until you press Done or answer.')}${pref(key + '/nag', false) ? countRow(key + '/nagTime', 'Every', 's', 30, 30, 3600) : ''}
     <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);
 };
 PAGES.TaskSettings = () => {
   const task = tasks.find((one) => one.id === top().id), key = 'task/' + task.id;
-  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `${task.title}, continuing`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
+  return subHeader(esc(task.title), 'Task settings') + list(`${flipRow(key + '/extra', 'Extra completions', 'Plays in every run, even when it is not due. The due date stays.')}${sayRow(key + '/resume', 'Say when it resumes', `Resuming ${task.title}`, true)}<h3>Show it only when</h3>${conditionsAt(key).length > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}${wideButton(`${icon('copy', 17)}Duplicate this task`, act('duplicate', task.id))}`);
 };
-
 const TRACK_NAMES = () => tracks.map((track) => [track[0], [track[1], track[4]].filter(Boolean).join(', ')]);
 PAGES.MusicChoice = () => {
   const key = top().id, isRoutine = key.startsWith('routine/'), find = (state.musicFind ?? '').toLowerCase(), fits = ([name, info]) => (name + ' ' + info).toLowerCase().includes(find), chosen = isRoutine ? null : pref(key, "The routine's music");
@@ -1749,11 +1568,9 @@ PAGES.RoutineMusic = () => {
   const routine = routines[top().id], key = 'routine/' + routine.id, mine = musicOf(routine);
   return subHeader(esc(routine.name), 'Music') + list(`<h3>Playlists</h3>${mine.map((name, index) => `<div class="r row plain" style="padding-right:4px" ${act('playlist', name)}><span class="g t e">${esc(name)}</span><span class="m side">${plural(songListNamed(name)?.songs.length ?? 0, 'track')}</span><button class="b" aria-label="Remove ${esc(name)}" title="Remove" ${act('routineMusicRemove', index)}>${icon('close', 16)}</button></div>`).join('')}<button class="r addrow" ${act('musicChoice', key + '/music')}>${icon('plus', 17, DEEP)}Add a playlist</button>${mine.length > 1 ? pickRow(key + '/order', 'Which one plays', ['Random', 'Rotation', 'Mixed'], 'Rotation') : ''}
     <h3>Sound</h3>${countRow(key + '/volume', 'Volume', '%', 60, 0, 100)}${pickRow(key + '/talk', 'While something is said', ['Lower the music', 'Pause the music'])}${pref(key + '/talk', 'Lower the music') === 'Lower the music' ? countRow(key + '/duck', 'Lower it to', '%', 40, 0, 100) : ''}${countRow(key + '/before', 'Music before something is said', 's', 0, 0, 60)}${flipRow(key + '/fade', 'Fade in')}${flipRow(key + '/shuffle', 'Shuffle')}
-    <h3>Start and end</h3>${pickRow(key + '/start', 'Start', ['From the beginning', 'Where it stopped'])}${pref(key + '/start') === 'Where it stopped' ? countRow(key + '/back', 'Go back by', 's', 10, 0, 60) : ''}${pickRow(key + '/end', 'When the playlist ends', ['Repeat it', 'Go silent', 'Ask me'])}${pickRow(key + '/pause', 'While you pause the run', ['Pause the music', 'Keep playing'])}${goRow('Stop the music at', pref(key + '/stopTask', 'No task'), act('stopTask'))}`);
+    <h3>Start and end</h3>${pickRow(key + '/start', 'Start', ['From the beginning', 'Where it stopped'])}${pref(key + '/start') === 'Where it stopped' ? countRow(key + '/back', 'Go back by', 's', 10, 0, 60) : ''}${pickRow(key + '/end', 'When the playlist ends', ['Repeat it', 'Go silent'])}${pickRow(key + '/pause', 'While you pause the run', ['Pause the music', 'Keep playing'])}${goRow('Stop the music at', pref(key + '/stopTask', 'No task'), act('stopTask'))}`);
 };
-PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Announcements') + list(`${sayRow(key + '/begin', 'When it starts', `${routine.name}, ${hours(routineTotals(routine).time)}`, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}<p class="m setinfo">Tap a line to change the words. Each step has its own announcements in its settings.</p>`); };
-PAGES.BlockSays = () => { const block = blocks[top().id], key = 'block/' + block.name; return subHeader(esc(block.name), 'Announcements') + list(`${sayRow(key + '/begin', 'When it starts', block.name, true)}${sayRow(key + '/over', 'When it has too much work', `${block.name} is over by {minutes}`, true)}${sayRow(key + '/warn', 'Before it ends', `${block.name} ends in 5 minutes`, true)}${pref(key + '/warn', true) ? countRow(key + '/warnTime', 'How long before', 'min', 5, 1, 60) : ''}${sayRow(key + '/finish', 'When it ends', `${block.name} ended`, true)}`); };
-
+PAGES.BlockSays = () => { const block = blocks[top().id], key = 'block/' + block.name; return subHeader(esc(block.name), 'Announcements') + list(`${sayRow(key + '/begin', 'When it starts', block.name, true)}${sayRow(key + '/over', 'When it has too much work', `${block.name} is overbooked by {minutes over}`, true)}${sayRow(key + '/warn', 'Before it ends', `${block.name} ends in 5 minutes`, true)}${pref(key + '/warn', true) ? countRow(key + '/warnTime', 'How long before', 'min', 5, 1, 60) : ''}${sayRow(key + '/finish', 'When it ends', `${block.name} ended`, true)}`); };
 routines.forEach((routine) => { const [cat, ...tags] = (routine.tag ?? '').split(' '); Object.assign(routine, { cat: cat || undefined, tags: tags.map((tag) => tag.slice(1)) }); });
 const tagText = (thing) => [thing.cat, ...(thing.tags ?? []).map((tag) => '#' + tag)].filter(Boolean).map(esc).join(' ');
 const extraTags = { cats: [], tags: [] };
@@ -1764,7 +1581,6 @@ SHEETS.tags = () => {
   const cats = allNames('cats').filter(fits), tags = allNames('tags').filter(fits);
   return ['Category and tags', `<div style="padding:0 15px 14px">${field('tagfind', state.tagFind ?? '', 'Find or add', 'tagFind', 'class="input" placeholder="Find or add"')}${find && !allNames('tags').some((name) => name.toLowerCase() === find.toLowerCase()) ? `<button class="word deep" style="padding-left:0" ${act('tagNew')}>${icon('plus', 16)}Add the tag #${esc(find.replace('#', ''))}</button>` : ''}${cats.length ? label2('Category, one at most') + chipRow(cats, (one) => thing.cat === one, 'tagCat') : ''}${tags.length ? label2('Tags') + chipRow(tags, (one) => (thing.tags ?? []).includes(one), 'tagFlip') : ''}</div>`];
 };
-
 blocks.forEach((block) => { block.entries = block.entries.map(([glyph, name, time]) => ({ kind: glyph === 'routine' ? 'routine' : 'view', name, time, limit: name === 'Due today' ? '3 tasks' : undefined })); });
 const limitText = (entry) => (entry.kind === 'view' && entry.limit ? `at most ${entry.limit}` : entry.time);
 PAGES.Block = () => {
@@ -1778,7 +1594,6 @@ SHEETS.blockEntry = () => {
   return [entry.name, `${entry.kind === 'routine' ? wideButton('Open the routine', act('routineNamed', entry.name)) : `<div style="padding:0 15px 12px">${label2('Stop after')}${segment(['No limit', 'Tasks', 'Steps', 'Minutes'], unit, 'blockLimit')}${entry.limit ? `<div class="r" style="gap:8px;margin-top:10px">${field('limit', entry.limit.split(' ')[0], 'Limit', 'blockLimit', 'class="input" style="width:90px;text-align:center" inputmode="numeric"')}<span class="m" style="font-size:15px">${entry.limit.split(' ')[1]} each time</span></div>` : ''}</div>`}<div style="padding:0 15px 10px"><button class="ghost danger" style="width:100%" ${act('blockTake', state.overlay.id)}>Remove from the block</button></div>`];
 };
 MENUS.block = () => item('calendar', 'Plan view', act('planView')) + item('archive', 'Archive block', act('blockArchive'));
-
 const planned = (date) => (date === TODAY ? DAYS.today : DAYS.other).filter(([, , , block]) => block !== null && blocks[block]);
 const planTimes = (index) => { const [work, room] = blocks[index].plan.split(', ')[0].split(' of '); return `${work.replace(' planned', '')}${room ? ' of ' + room : ''}`; };
 PAGES.PlanView = () => {
@@ -1790,7 +1605,6 @@ PAGES.PlanView = () => {
   const step = isWeek ? 7 : 1, isFirst = isWeek ? start <= TODAY : date <= TODAY, isLast = addDays(start, step) > last;
   return subHeader('Plan › Blocks', isWeek ? `Week of ${MONTHS[day(start).getMonth()].slice(0, 3)} ${day(start).getDate()}` : title(date), button('left', 'Back', 'planMove', -step, isFirst ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"') + button('right', 'Forward', 'planMove', step, isLast ? 'disabled style="width:38px;opacity:.35"' : 'style="width:38px"')) + `<div class="r view" style="padding:0 12px"><span class="g">${segment(['Day', 'Week'], isWeek ? 'Week' : 'Day', 'planSpan')}</span></div>` + list(body);
 };
-
 const DAYS_AGO = { today: 0, yesterday: 1, 'Dec 20': 3, 'Dec 19': 4, 'Oct 2': 82 };
 FIELDS.routines = { name: ['Name', 'text', (one) => one.name], tags: ['Tags', 'text', (one) => [one.cat, ...one.tags].join(' ')], last: ['Days since last run', 'number', (one) => DAYS_AGO[one.last] ?? 999], length: ['Length', 'number', (one) => routineTotals(one).time / 60, 'Minutes'], steps: ['Steps', 'number', (one) => routineTotals(one).steps], inside: ['Task or routine inside', 'text', (one) => one.entries.map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title).join(', ')] };
 FIELDS.routines.title = FIELDS.routines.name;
@@ -1811,9 +1625,11 @@ PAGES.Routines = () => {
     return plain('Routines', routine.id, act('routine', routine.id), esc(routine.name), running ? `<b class="live" style="color:${DEEP};font-weight:600">Running</b>` : paused ? 'Paused' : time ? hours(time) : '', { end });
   }).join('') || empty('No routines match.'));
 };
-
 const splitAt = (value) => { const at = value.lastIndexOf('#'); return [value.slice(0, at), Number(value.slice(at + 1))]; };
+SHEETS.appointments = () => ['Warn before an appointment', WARN_TIMES.map((n) => `<button class="r choice" aria-pressed="${warnAt.includes(n)}" ${act('warnFlip', n)}><span class="g">${n} minutes before</span><span class="tickbox ${warnAt.includes(n) ? 'on' : ''}">${warnAt.includes(n) ? icon('tick', 14, ON, 3) : ''}</span></button>`).join('')];
+const WARN_TIMES = [60, 30, 15, 10, 5], warnAt = [10, 5];
 Object.assign(ACTIONS, {
+  warnFlip: (n) => { const at = warnAt.indexOf(Number(n)); if (at < 0) warnAt.push(Number(n)); else warnAt.splice(at, 1); warnAt.sort((a, b) => b - a); },
   prefFlip: (value) => { const at = value.lastIndexOf('|'), key = value.slice(0, at); prefs[key] = !pref(key, value.slice(at + 1) === '1'); },
   prefPick: (key, node) => { const { label, options, fallback } = prefSpecs[key]; openPick(node, label, options, pref(key, fallback), (value) => { prefs[key] = value; }); },
   prefCount: (key) => { const { label, unit, fallback, least, most } = prefSpecs[key]; formDialog(label, { n: String(pref(key, fallback)) }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, label, 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">${unit}</span></div>${errorLine(dialog)}${bigButton('Save', 'prefCountSave')}`, { key, least, most }); focusLater('f-n'); },
@@ -1840,7 +1656,6 @@ Object.assign(ACTIONS, {
 Object.assign(BINDS, { musicFind: (value) => { state.musicFind = value; }, tagFind: (value) => { state.tagFind = value; }, blockLimit: (value) => { const entry = blocks[top().id].entries[state.overlay.id], n = Number(value.replace(/\D/g, '')) || 1; entry.limit = entry.limit.endsWith('min') ? `${n} min` : plural(n, entry.limit.split(' ')[1].replace(/s$/, '')); } });
 const reorderable = () => ({ Block: () => blocks[top().id].entries, Playlist: () => songListNamed(top().id).songs, Level: () => levelAt(top().id).slots, QuickAdd: () => chipsShown })[here()]?.();
 Object.assign(PAGE_TITLES, { StepSettings: 'One step › Settings', TaskSettings: 'One task › Settings', MusicChoice: 'Choose the music', RoutineMusic: 'One routine › Music', RoutineSays: 'One routine › Announcements', BlockSays: 'One block › Announcements', PlanView: 'Blocks › Plan view' });
-
 metricEntries['Standing hold'] = [newEntry(TODAY, '07:14', 66, 's', 'Tree pose'), newEntry(TUE, '07:12', 63, 's', 'Tree pose'), newEntry(MON, '07:15', 65, 's', 'Horse stance')];
 metricEntries['Reading time'] = [newEntry(TUE, '21:40', 20, 'min', 'Read')];
 metrics.push(['Standing hold', 'Count', 'Time', '', 's'], ['Reading time', 'Count', 'Time', '', 'min']);
@@ -1860,7 +1675,6 @@ const habits = [{ name: 'Water', metric: 'Water', now: '5 of 7 days', streak: 12
 const levelAt = (id) => { const [plan, level] = String(id).split('|').map(Number); return progressions[plan].levels[level]; };
 const isActive = (one) => !one.archived;
 const findTask = (id) => tasks.find((task) => task.id === id) ?? sessionNamed(id);
-
 PAGES.Progress = () => {
   const goalRows = goals.filter(isActive), planRows = progressions.filter(isActive), habitRows = habits.filter(isActive), part = (name, html) => (html ? `<h3>${name}</h3>${html}` : '');
   return tabBar() + viewLine('Progress', goalRows.length + planRows.length + habitRows.length, null, button('plus', 'New goal, habit, or progression', 'progressNew') + button('more', 'More', 'menu', 'progress')) + list(part('Goals', goalRows.map((one) => plain('Progress', one.name, act('goal', goals.indexOf(one)), esc(one.name), one.now)).join('')) + part('Progressions', planRows.map((one) => plain('Progress', one.name, act('progression', progressions.indexOf(one)), esc(one.name), one.paused ? 'Paused' : `Level ${one.active + 1} of ${one.levels.length}`)).join('')) + part('Habits', habitRows.map((one) => plain('Progress', one.name, act('habit', habits.indexOf(one)), esc(one.name), one.now)).join('')) || empty('No goals yet.'));
@@ -1871,7 +1685,6 @@ const bigFact = (label, value, info = '', right = '') => `<div class="r" style="
 const progressHead = (name) => subHeader('Progress', name, button('pencil', 'Edit the name', 'progressName') + button('more', 'More', 'menu', 'oneProgress'));
 const mineNow = () => ({ Goal: goals, Progression: progressions, Habit: habits })[here()][top().id];
 MENUS.oneProgress = () => (here() === 'Progression' ? item(mineNow().paused ? 'play' : 'pause', mineNow().paused ? 'Resume' : 'Pause', act('progressPause')) : '') + item('archive', 'Archive', act('progressArchive'));
-
 PAGES.Goal = () => {
   const goal = goals[top().id], left = goal.by && between(TODAY, goal.by);
   return progressHead(goal.name) + list(`<div style="padding:16px 20px;border-bottom:1px solid ${LINE}"><div class="r"><div class="g" style="font-size:27px;line-height:35px;font-weight:600">${goal.share}%</div><span class="m" style="font-size:15px">${goal.now}</span></div><div class="meter" style="margin-top:8px"><i style="width:${goal.share}%"></i></div></div>${detail('calendar', 'Deadline', goal.by ? `${dateText(goal.by)} <span class="m">&nbsp;${plural(left, 'day')} left</span>` : '<span class="m">None</span>', 'right', ['goalDeadline'])}<h3>Reached when</h3>${conditionList('goal/' + goal.name)}`);
@@ -1879,7 +1692,11 @@ PAGES.Goal = () => {
 PAGES.Habit = () => {
   const habit = habits[top().id], key = 'habit/' + habit.name;
   return progressHead(habit.name) + list(bigFact('This week', habit.now, '', `<button class="startbtn" ${act('habitLog')}>${icon('plus', 16, ON)}Log</button>`) + detail('tick', 'Streak', `${plural(habit.streak, 'day')} <span class="m">&nbsp;best ${habit.best}</span>`, null) + detail('calendar', 'Days met', `${habit.shares[0]} <span class="m">week</span> &nbsp;${habit.shares[1]} <span class="m">month</span> &nbsp;${habit.shares[2]} <span class="m">year</span>`, null)
-    + `<h3>Levels</h3>${habit.levels.map((name, index) => `<div class="r row plain ${index + 1 === habit.level ? 'now-slot' : ''}" ${act('habitLevel', index)}><span class="m num" style="width:16px">${index + 1}</span><span class="g t e">${esc(name)}</span><span class="m side">${index + 1 === habit.level ? 'Now' : ''}</span></div>`).join('')}<button class="r addrow" ${act('habitLevelNew')}>${icon('plus', 17, DEEP)}Add a level</button><h3>Met when</h3>${conditionList(key)}<h3>Settings</h3>${countRow(key + '/misses', 'Misses allowed in 7 days', plural(pref(key + '/misses', 0), 'day').split(' ')[1], 0, 0, 7)}${pickRow(key + '/nudge', 'Remind me', ['Never', 'Once a day', 'Every 3 hours', 'Every hour'])}`);
+    + `<h3>Levels</h3>${habit.levels.map((name, index) => `<div class="r row plain ${index + 1 === habit.level ? 'now-slot' : ''}" ${act('habitLevel', `${top().id}|${index}`)}><span class="m num" style="width:16px">${index + 1}</span><span class="g t e">${esc(name)}</span><span class="m side">${index + 1 === habit.level ? 'Now' : ''}</span></div>`).join('')}<button class="r addrow" ${act('habitLevelNew')}>${icon('plus', 17, DEEP)}Add a level</button><h3>Settings</h3>${countRow(key + '/misses', 'Misses allowed in 7 days', plural(pref(key + '/misses', 0), 'day').split(' ')[1], 0, 0, 7)}${pickRow(key + '/nudge', 'Remind me', ['Never', 'Once a day', 'Every 3 hours', 'Every hour'])}`);
+};
+PAGES.HabitLevel = () => {
+  const [index, level] = top().id.split('|').map(Number), habit = habits[index], key = 'habit/' + top().id;
+  return subHeader(`Progress › ${esc(habit.name)}`, `Level ${level + 1}`, button('pencil', 'Edit the name', 'habitLevelName') + button('trash', 'Remove this level', 'habitLevelRemove')) + list(`${detail('gauge', 'Goal', esc(habit.levels[level]), null)}${habit.level === level + 1 ? '' : wideButton('Make this the level now', act('habitLevelSet'))}<h3>Met when</h3>${conditionList(key + '/met')}${level === habit.levels.length - 1 ? '' : `<h3>Move up when</h3>${conditionList(key + '/up')}`}${level === 0 ? '' : `<h3>Move down when</h3>${conditionList(key + '/down')}`}`);
 };
 PAGES.Progression = () => {
   const plan = progressions[top().id], level = plan.levels[plan.active], next = level && level.slots.length ? level.slots[plan.slot % level.slots.length] : undefined, due = level?.sessions[next];
@@ -1894,7 +1711,6 @@ PAGES.Level = () => {
 };
 PAGES.Session = () => { const one = sessionNamed(top().id); return editorHeader(one, false, 'session') + list(`<div class="titlerow r">${area('title', one.title, 'Title', 'title', 'class="title g"')}<button class="startbtn" ${act('startTask')}>${icon('play', 15, ON)}Start</button></div>${sectionLine('Steps', stepText(one))}${stepRows(one, false).replace(/<button class="fold" aria-label="Mark [\s\S]*?<\/button>/g, '')}${state.selecting || state.inserting ? '' : `<button class="r addrow" ${act('addMenu')}>${icon('plus', 17, DEEP)}Add a step</button>`}`); };
 MENUS.session = () => item('select', 'Select steps', act('select')) + item('insert', 'Insert between steps', act('inserting'));
-
 const reportSpec = (name, measure, extra = {}) => ({ name, measure, combine: 'Sum', group: 'Day', rolling: 'None', show: 'Bars', target: '', ...extra });
 const reportSpecs = { 'Energy used': reportSpec('Energy used', 'Standing hold', { rolling: '5 days', show: 'Line' }), 'Push-ups per week': reportSpec('Push-ups per week', 'Push-ups', { group: 'Week', target: '300' }), 'Water per day': reportSpec('Water per day', 'Water', { target: '64' }) };
 Object.assign(REPORTS[0], ['Standing per day', '194', 's', 'Today', [62, 70, 58, 81, 77, 90, 87]]);
@@ -1914,14 +1730,16 @@ PAGES.ReportEdit = () => {
   const spec = state.report, [value, unit] = metricNow(metricNamed(spec.measure)), amount = Number(value.replace(',', '')) || 40;
   return `<header class="r top sub"><button class="b" aria-label="Close" title="Close" ${act('back')}>${icon('close', 19)}</button><b class="g" style="font-size:17px;font-weight:600">${top().id ? 'Edit the report' : 'New report'}</b><button class="startbtn" style="margin-right:12px" ${act('reportSave')}>Save</button></header>` + list(`<div style="padding:16px 18px 6px">${reportChart(spec.show === 'Table' ? { ...spec, show: 'Bars' } : spec, [40, 48, 44, 60, 66, 72, 80], amount, 110)}</div><div style="padding:0 15px 20px">${label2('Name')}${field('reportname', spec.name, 'Name', 'report', 'data-v="name" class="input" placeholder="Report name"')}${spec.error ? `<p style="color:${RED};margin:6px 0 0;font-size:13.5px">${spec.error}</p>` : ''}${label2('Measure')}${pickField(`${esc(spec.measure)} <span class="m">&nbsp;${unit}</span>`, 'reportPick', 'measure')}${label2('Combine')}${segment(['Sum', 'Average', 'Highest', 'Count'], spec.combine, 'reportCombine')}${label2('Group by')}${segment(['Day', 'Week', 'Month'], spec.group, 'reportGroup')}${label2('Show as')}${segment(['Bars', 'Line', 'Table'], spec.show, 'reportShow')}${pair(`<div>${label2('Rolling window')}${pickField(spec.rolling, 'reportPick', 'rolling')}</div>`, `<div>${label2('Target line')}${field('reporttarget', spec.target, 'Target line', 'report', 'data-v="target" class="input" inputmode="decimal" placeholder="None"')}</div>`)}${label2('Only include')}${pickField(spec.only ?? 'Everything', 'reportPick', 'only')}</div>`);
 };
-
 const UNEARNED = [['Standing, level 4', '3 more days', 'Level-ups'], ['Wake by 6:30', '6 of 14 days', 'Goals'], ['Water, level 2', '2 more days', 'Level-ups'], ['A 30-day streak', '12 of 30 days', 'Goals']];
 PAGES.Trophies = () => {
   const chip = state.chip.Trophies ?? 'All', rowOf = (row, right) => plain('', '', act('trophy', row[0]), row[0], right, { lead: icon(row[2] === 'Goals' ? 'medal' : 'shield', 19, SOFT) });
   return tabBar() + chips('Trophies', ['All', 'Goals', 'Level-ups', 'Not earned']) + list(chip === 'Not earned' ? UNEARNED.map((row) => rowOf(row, row[1])).join('') : trophies.map(([month, rows]) => { const mine = rows.filter((row) => chip === 'All' || row[2] === chip); return mine.length ? `<h3>${month}</h3>` + mine.map((row) => rowOf(row, row[1].split(', ')[1])).join('') : ''; }).join(''));
 };
-SHEETS.trophy = () => { const name = state.overlay.id, waiting = UNEARNED.find((row) => row[0] === name); return [name, `<p style="padding:0 15px 10px;margin:0;font-size:15px;line-height:21px;white-space:normal">Hold the pose for 60 seconds or more on 10 days in a row.</p>${waiting ? `<div style="padding:0 15px 16px"><div class="meter"><i style="width:55%"></i></div><div class="m" style="margin-top:6px;font-size:14px">${waiting[1]}</div></div>` : [['Dec 17, 7:14', '66 s'], ['Dec 16, 7:12', '63 s'], ['Dec 15, 7:15', '65 s'], ['Dec 14, 7:13', '60 s']].map(([when, value]) => line('tick', when, value)).join('') + wideButton('Open in History', act('trophyHistory'))}`]; };
-
+const TROPHY_TEXT = {
+  'Standing, level 2': 'Hold the pose for 45 seconds or more on 10 days in a row.', 'Standing, level 3': 'Hold the pose for 60 seconds or more on 10 days in a row.', 'Standing, level 4': 'Hold the pose for 90 seconds or more on 10 days in a row.', 'Water 2 L, 20 days': 'Drink 2 liters of water or more on 20 days.', 'Water, level 2': 'Drink 64 fl oz of water or more on 7 days in a row.', 'Push-ups, level 5': 'Do 30 push-ups or more on 6 days in a row.', 'Read 4 books': 'Finish 4 books.',
+  'Wake by 7:00, 14 days': 'Wake up by 7:00 on 14 days.', 'Wake by 6:30': 'Wake up by 6:30 on 14 days.', 'Mobility, level 2': 'Finish the mobility session on 8 days.', 'A 30-day streak': 'Meet the Read habit on 30 days in a row.',
+};
+SHEETS.trophy = () => { const name = state.overlay.id, waiting = UNEARNED.find((row) => row[0] === name); return [name, `<p style="padding:0 15px 10px;margin:0;font-size:15px;line-height:21px;white-space:normal">${TROPHY_TEXT[name] ?? 'Meet the condition of this level on enough days.'}</p>${waiting ? `<div style="padding:0 15px 16px"><div class="meter"><i style="width:55%"></i></div><div class="m" style="margin-top:6px;font-size:14px">${waiting[1]}</div></div>` : (name.startsWith('Standing') ? [['Dec 17, 7:14', '66 s'], ['Dec 16, 7:12', '63 s'], ['Dec 15, 7:15', '65 s']].map(([when, value]) => line('tick', when, value)).join('') : '') + wideButton('Open in History', act('trophyHistory'))}`]; };
 history[0][1].splice(5, 0, ['8:27', 'timer', 'Kettle on', 'Done, took 1 min', 'Step', 'Morning routine', [['Task', 'Breakfast'], ['Length', '1 min'], ['Time spent', '1 min']]], ['8:20', 'timer', 'Take vitamins', 'Skipped', 'Step', 'Morning routine', [['Task', 'Wake up'], ['Length', '1 min']]], ['8:12', 'group', 'Set', 'Loop 3 of 3 finished', 'Step group', 'Morning routine', [['Task', 'Morning workout'], ['Time spent', '12 min']]], ['6:30', 'routine', 'Morning routine', 'Run started', 'Routine', '', [['Steps', '26 steps'], ['Length', '1 h 32 min']]]);
 history[1][1].splice(3, 0, ['18:20', 'check', 'Wash the car', 'Archived', 'Task', '', [['Status', 'Ready', 'Archived']]], ['18:05', 'check', 'Clean the coffee machine', 'Steps changed', 'Task', '', [['Steps', '1. Run the cleaner', '1. Run the cleaner<br>2. Rinse twice']]]);
 const runWords = (row) => (row[4] === 'Step' && row[3].startsWith('Done, took') ? row[3].replace('Done, took ', '') : row[3].split(',')[0]);
@@ -1934,19 +1752,18 @@ PAGES.History = () => {
   return tabBar() + top3 + chips('History', ['All', 'Routines', 'Steps', 'Tasks', 'Metrics']) + list(shown.map(([name, rows]) => `<h3>${name}</h3>${paint(name, rows)}`).join('') || empty('Nothing matches the search and filters.'));
 };
 MENUS.history = () => item('routine', 'Group steps by run', act('groupRuns'), toggle(state.groupRuns));
-
 const openEntryDialog = ACTIONS.entry, listOf = { goal: goals, progression: progressions, habit: habits };
 const pageOf = { goal: 'Goal', progression: 'Progression', habit: 'Habit' };
 Object.assign(ACTIONS, {
   goal: (id) => enter('Goal', Number(id)), habit: (id) => enter('Habit', Number(id)), progression: (id) => enter('Progression', Number(id)), level: (id) => enter('Level', id), sessionOpen: (id) => enter('Session', Number(id)), sessionRun: (id) => { const one = sessionNamed(Number(id)); startRun(one.title, [taskNode(one)]); },
   progressNew: (_, node) => openPick(node, 'New', [['Goal', 'target'], ['Habit', 'repeat'], ['Progression', 'gauge']].map(([name, glyph]) => ({ v: name, label: name, lead: icon(glyph, 17, SOFT) })), null, (kind) => nameDialog(`New ${kind.toLowerCase()}`, '', (name) => { const key = kind.toLowerCase(), all = listOf[key]; all.push(kind === 'Goal' ? { name, share: 0, now: '0%', by: '' } : kind === 'Habit' ? { name, metric: metrics[0][0], now: '0 of 7 days', streak: 0, best: 0, shares: ['0%', '0%', '0%'], level: 1, levels: ['Level 1'] } : { name, active: 0, start: TODAY, slot: 0, levels: [{ name: 'First level', sessions: [], slots: [] }] }); enter(pageOf[key], all.length - 1); })),
-  progressName: () => { const one = mineNow(), old = one.name; nameDialog('Name', old, (name) => { one.name = name; for (const kind of ['goal', 'habit']) if (conditions[`${kind}/${old}`]) { conditions[`${kind}/${name}`] = conditions[`${kind}/${old}`]; } }); }, progressPause: () => { const one = mineNow(); one.paused = !one.paused; state.overlay = null; },
+  progressName: () => { const one = mineNow(), old = one.name; nameDialog('Name', old, (name) => { one.name = name; if (conditions[`goal/${old}`]) conditions[`goal/${name}`] = conditions[`goal/${old}`]; }); }, progressPause: () => { const one = mineNow(); one.paused = !one.paused; state.overlay = null; },
   progressArchive: () => { const one = mineNow(); state.overlay = null; ask(`Archive "${esc(one.name)}"?`, '', [cancelButton, ['Archive', 'danger', () => { one.archived = true; state.stack.pop(); toast('Archived.'); }]]); }, progressRestore: (value) => { const [kind, index] = value.split('|'); delete listOf[kind][index].archived; },
   goalDeadline: () => { const goal = mineNow(); state.dialog = { type: 'calendar', title: 'Deadline', month: (goal.by || TODAY).slice(0, 7), date: goal.by, save: (date) => { goal.by = date; } }; }, planStart: () => { const plan = mineNow(); state.dialog = { type: 'calendar', title: 'Start date', month: plan.start.slice(0, 7), date: plan.start, save: (date) => { plan.start = date; } }; },
-  habitLog: () => openEntry(metricNamed(mineNow().metric)), habitLevelNew: () => { const habit = mineNow(); nameDialog('New level', '', (name) => habit.levels.push(name)); }, habitLevel: (index) => { const habit = mineNow(); if (habit.level === Number(index) + 1) return; ask(`Make level ${Number(index) + 1} the level now?`, '', [cancelButton, ['Change the level', 'fill', () => { habit.level = Number(index) + 1; }]]); },
+  habitLog: () => openEntry(metricNamed(mineNow().metric)), habitLevelNew: () => { const habit = mineNow(); nameDialog('New level', '', (name) => habit.levels.push(name)); }, habitLevel: (id) => enter('HabitLevel', id), habitLevelName: () => { const [index, level] = top().id.split('|').map(Number); nameDialog('Level name', habits[index].levels[level], (name) => { habits[index].levels[level] = name; }); }, habitLevelRemove: () => { const [index, level] = top().id.split('|').map(Number), habit = habits[index]; if (habit.level === level + 1) return toast('Choose another level as the current one first.'); return ask('Remove this level?', 'Your past results stay.', [cancelButton, ['Remove', 'danger', () => { habit.levels.splice(level, 1); if (habit.level > level + 1) habit.level -= 1; state.stack.pop(); }]]); }, habitLevelSet: () => { const [index, level] = top().id.split('|').map(Number); ask(`Make level ${level + 1} the level now?`, '', [cancelButton, ['Change the level', 'fill', () => { habits[index].level = level + 1; }]]); },
   levelNew: () => { const plan = mineNow(); nameDialog('New level', '', (name) => plan.levels.push({ name, sessions: [], slots: [] })); }, levelName: () => { const level = levelAt(top().id); nameDialog('Level name', level.name, (name) => { level.name = name; }); },
   levelSet: () => { const [plan, index] = top().id.split('|').map(Number); ask(`Make level ${index + 1} the level now?`, 'It starts today, on its first day.', [cancelButton, ['Change the level', 'fill', () => { progressions[plan].active = index; progressions[plan].slot = 0; }]]); },
-  levelRemove: () => { const [plan, index] = top().id.split('|').map(Number), one = progressions[plan]; if (one.levels.length === 1 || one.active === index) return toast('Make another level the level now first.'); return ask('Remove this level?', 'Its sessions go too. Past runs stay in History.', [cancelButton, ['Remove', 'danger', () => { one.levels.splice(index, 1); if (one.active > index) one.active -= 1; state.stack.pop(); }]]); },
+  levelRemove: () => { const [plan, index] = top().id.split('|').map(Number), one = progressions[plan]; if (one.levels.length === 1 || one.active === index) return toast('Choose another level as the current one first.'); return ask('Remove this level?', 'Its sessions go too. Past runs stay in History.', [cancelButton, ['Remove', 'danger', () => { one.levels.splice(index, 1); if (one.active > index) one.active -= 1; state.stack.pop(); }]]); },
   sessionNew: () => { const level = levelAt(top().id); nameDialog('New session', '', (name) => { level.sessions.push(session(name, [[name, 300]])); }); }, slotNew: (_, node) => { const level = levelAt(top().id); openPick(node, 'Add a day', [...level.sessions.map((id, index) => ({ v: index, label: esc(sessionNamed(id).title) })), { v: null, label: 'Rest day' }], undefined, (slot) => level.slots.push(slot)); }, slotRemove: (spot) => { levelAt(top().id).slots.splice(spot, 1); },
   reportEdit: (name) => { state.report = clone(reportSpecs[name]); enter('ReportEdit', name); }, reportCombine: (name) => { state.report.combine = name; }, reportGroup: (name) => { state.report.group = name; }, reportShow: (name) => { state.report.show = name; },
   reportPick: (name, node) => { const spec = state.report, choose = (value) => { spec[name] = value; }; if (name === 'measure') searchPick(node, 'Measure', 'Search metrics', metrics.map((one) => one[0]), spec.measure, choose); else openPick(node, 'Choose', name === 'rolling' ? ['None', '5 days', '7 days', '30 days'] : ['Everything', ...allNames('cats'), ...allNames('tags').map((tag) => '#' + tag)], spec[name] ?? 'Everything', choose); },
@@ -1959,11 +1776,9 @@ Object.assign(ACTIONS, {
 const addPlain = ACTIONS.addNew;
 ACTIONS.addNew = (page) => { if (page !== 'Reports') return addPlain(page); state.report = reportSpec('', 'Push-ups'); return enter('ReportEdit', ''); };
 BINDS.report = (value, name) => { state.report[name] = name === 'target' ? cleanNumber(value) : value; delete state.report.error; };
-Object.assign(PAGE_TITLES, { Goal: 'Progress › One goal', Habit: 'Progress › One habit', Progression: 'Progress › One progression', Level: 'One progression › One level', Session: 'One level › One session', ReportEdit: 'Reports › Report builder' });
-
+Object.assign(PAGE_TITLES, { Goal: 'Progress › One goal', Habit: 'Progress › One habit', HabitLevel: 'One habit › One level', Progression: 'Progress › One progression', Level: 'One progression › One level', Session: 'One level › One session', ReportEdit: 'Reports › Report builder' });
 const noteLine = (text, press, label) => `<div class="r notice" role="status">${icon('alert', 17, RED)}<span class="g">${text}</span>${label ? `<button class="word deep" ${press}>${label}</button>` : ''}</div>`;
 const paragraph = (text) => `<p class="m setinfo">${text}</p>`;
-
 Object.assign(MENUS, {
   run: () => item('timer', 'Pause for a set time', act('pauseFor')) + item('skip', 'Skip the whole task', act('skipTask')),
   awake: () => item('bulb', 'Keep screen awake', act('awake'), toggle(state.awake)) + `<div class="m" style="padding:2px 15px 9px;white-space:normal">${state.mode === 'problems' ? 'The app could not keep the screen on, so it may turn off during this run.' : 'When this is off, the screen may turn off during the run.'}</div>`,
@@ -1972,37 +1787,34 @@ const taskMenu = MENUS.task, routineMenu = MENUS.routine;
 MENUS.task = () => taskMenu() + item('sliders', 'Task settings', act('taskSettings'));
 MENUS.routine = () => routineMenu() + (current().archived ? '' : item('sliders', 'Routine settings', act('routineSays')));
 MENUS.notes = () => item('archive', 'Archived notes', act('sheet', 'archivedNotes'));
-PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Say</h3>${sayRow(key + '/begin', 'When it starts', `${routine.name}, ${hours(routineTotals(routine).time)}`, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
+PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Say</h3>${sayRow(key + '/begin', 'When it starts', routine.name, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
 const drawStepSettings = PAGES.StepSettings;
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item: one } = stepAt(id), page = drawStepSettings(), status = one.done ? 'Done' : pref(key + '/status', 'Ready');
   const first = one.c ? '' : `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs on its own', 'The next step starts while this one goes on, like a dishwasher.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
   return page.replace('<h3>Say</h3>', first + '<h3>Say</h3>');
 };
-
 const TRACK_FIELDS = [['Title', 0], ['Artist', 1], ['Album', 5], ['Genre', 6], ['Mood', 2], ['Year', 7], ['BPM', 3], ['Key', 8], ['Language', 9]];
 Object.assign(FIELDS.tracks, { key: ['Key', 'text', (track) => track[8] ?? ''], language: ['Language', 'text', (track) => track[9] ?? ''] });
+TRACK_FIELDS.forEach(([name, spot]) => { TRACK_SPOT[name] = spot; });
 FIELDS.tracks.missing[3] = TRACK_FIELDS.map(([name]) => name);
 FILTER_KINDS.option.push('is empty', 'is not empty');
 FILTER_KINDS.number.push('is empty', 'is not empty');
 const editTrack = (index) => formDialog('Track details', Object.fromEntries(TRACK_FIELDS.map(([name, spot]) => [name, String(tracks[index][spot] ?? '')])), (dialog) => { const one = (name, extra = '') => `<div>${label2(name)}${formField(name, dialog.values[name], name, 'form', extra)}</div>`; return `<div class="scrollform" data-scroll>${one('Title')}${one('Artist')}${one('Album')}${pair(one('Genre'), one('Mood'))}${pair(one('Year', 'inputmode="numeric"'), one('BPM', 'inputmode="numeric"'))}${pair(one('Key'), one('Language'))}</div><p class="m" style="margin:10px 0 0;font-size:13.5px;white-space:normal">Saves the change in the music file.</p>${errorLine(dialog)}${bigButton('Save', 'trackSave')}`; }, { index });
 const songSheet = SHEETS.queue;
 SHEETS.queue = () => { const [title, body] = songSheet(); return [title, body.replace('<h3', `<button class="r choice" ${act('trackEdit', state.song)}>${icon('pencil', 17, SOFT)}<span class="g">Track details</span></button><h3`)]; };
-
 const TASK_DATES = [['sun', 'Today', 0], ['sunrise', 'Tomorrow', 1], ['nextweek', 'Next week', 7]];
 SHEETS.hold = () => {
   const [kind, id] = state.overlay.id.split('|');
   if (kind === 'play') return [tracks[id][0], `<button class="r choice" ${act('trackEdit', id)}>${icon('pencil', 17, SOFT)}<span class="g">Track details</span></button><button class="r choice" ${act('pickPlaylist', id)}>${icon('plus', 17, SOFT)}<span class="g">Add to a playlist</span></button>`];
   const task = tasks.find((one) => one.id === Number(id)), date = (glyph, label, value) => `<button class="r choice" ${act('holdDate', `${id}|${value}`)}>${icon(glyph, 17, SOFT)}<span class="g">${label}</span></button>`;
-  return [esc(task.title), `<h3>Due</h3>${TASK_DATES.map(([glyph, label, n]) => date(glyph, label, n)).join('')}${task.repeat ? date('skip', 'Skip this time', 'skip') : ''}${date('calendar', 'Pick a date', 'pick')}${task.due ? date('close', 'No date', 'none') : ''}<h3>Task</h3><button class="r choice" ${act('duplicate', id)}>${icon('copy', 17, SOFT)}<span class="g">Duplicate</span></button><button class="r choice" ${act('holdArchive', id)}>${icon('archive', 17, SOFT)}<span class="g">Archive</span></button>`];
+  return [esc(task.title), `${isOpen(task) ? `<h3>Due</h3>${TASK_DATES.map(([glyph, label, n]) => date(glyph, label, n)).join('')}${task.repeat ? date('skip', 'Skip this time', 'skip') : ''}${date('calendar', 'Pick a date', 'pick')}${task.due ? date('close', 'No date', 'none') : ''}` : ''}<h3>Task</h3><button class="r choice" ${act('duplicate', id)}>${icon('copy', 17, SOFT)}<span class="g">Duplicate</span></button><button class="r choice" ${act('holdArchive', id)}>${icon('archive', 17, SOFT)}<span class="g">Archive</span></button>`];
 };
-
 const jots = [{ title: 'Knee exercises from Dr. Lane', tags: 'Health', text: '- Heel slides, 10 each side\n- Wall sit, 30 seconds\n- Ice after a run', date: 'Dec 20' }, { title: 'Gift ideas', tags: '#Family', text: 'Tea sampler for Mom. A headlamp for Sam.', date: 'Dec 12' }, { title: 'What I want from January', tags: '#Journal', text: 'Fewer late nights, and a walk every day.', date: 'Dec 1' }];
 PAGES.Notes = () => tabBar() + viewLine('Notes', jots.filter((one) => !one.archived).length, null, button('search', 'Search notes', 'search') + button('plus', 'New note', 'jotNew') + button('more', 'More', 'menu', 'notes')) + list(jots.map((one, index) => (one.archived || !match(one.title + ' ' + one.text + ' ' + one.tags) ? '' : plain('', '', act('jot', index), esc(one.title), one.date))).join('') || empty(state.query ? 'No notes match.' : 'No notes yet.'));
 SHEETS.archivedNotes = () => ['Archived notes', jots.map((one, index) => (one.archived ? `<div class="r row plain" style="padding-right:4px"><span class="g t e">${esc(one.title)}</span><button class="word deep" ${act('jotRestore', index)}>Restore</button></div>` : '')).join('') || empty('No archived notes.')];
 PAGES.Jot = () => { const one = jots[top().id]; return subHeader('Plan › Notes', one.date, button('archive', 'Archive the note', 'jotArchive')) + list(`<div class="titlerow r">${area('jottitle', one.title, 'Title', 'jotTitle', 'class="title g" placeholder="Title"')}</div>${detail('tag', 'Tags', esc(one.tags) || '<span class="m">None</span>', 'right', ['jotTags'])}${area('jottext', one.text, 'Note', 'jotText', 'class="notes write" placeholder="Write in Markdown"')}`); };
 SHEETS.markdown = () => ['Text styles', [['# Heading', '<b style="font-size:17px">Heading</b>'], ['**bold**', '<b>bold</b>'], ['*italic*', '<i>italic</i>'], ['- item', '• item'], ['1. item', '1. item'], ['> quote', `<span style="border-left:3px solid ${LINE};padding-left:8px">quote</span>`], ['`code`', '<code>code</code>'], ['[name](address)', `<u style="color:${DEEP}">name</u>`], ['---', '<hr style="width:70px">']].map(([from, to]) => `<div class="r row plain"><span class="g num" style="font-family:ui-monospace,monospace;font-size:14px">${from}</span><span class="g">${to}</span></div>`).join('')];
-
 const CSV = { columns: [['Task name', 'Title'], ['Due date', 'Due'], ['Priority', 'Priority'], ['Labels', 'Tags'], ['Description', 'Notes'], ['Folder', 'Not imported']], rows: [['Renew the passport', 'Jan 8'], ['Buy furnace filters', 'Jan 2'], ['Call the insurance', 'Dec 29'], ['Return the library books', 'Dec 28']] };
 PAGES.Import = () => {
   const at = state.importAt ?? 0;
@@ -2013,12 +1825,10 @@ PAGES.Import = () => {
   ];
   return subHeader('Settings', ['Import tasks', 'Match the columns', 'Check the tasks'][at]) + list(parts[at]());
 };
-
 const chipsShown = ['When', 'Priority', 'Repeat'], chipsMore = ['Status', 'Tags', 'Length'];
 const CHIP_GLYPH = { When: 'calendar', Priority: 'flag', Repeat: 'repeat', Status: 'circle', Tags: 'tag', Length: 'timer' };
 PAGES.QuickAdd = () => subHeader('Settings › New tasks', 'Buttons when you add') + list(`<div style="padding:14px 15px;border-bottom:1px solid ${LINE}"><div class="input r" style="height:auto;padding:10px 12px;flex-wrap:wrap;gap:8px"><span class="m" style="width:100%;font-size:15px">Task title</span>${chipsShown.map((name) => `<span class="chip r" style="gap:5px">${icon(CHIP_GLYPH[name], 15, SOFT)}${pref('quick/names', true) ? name : ''}</span>`).join('')}</div></div>${flipRow('quick/names', 'Show their names', '', true)}<h3>Shown</h3>${chipsShown.map((name, index) => `<div class="r row plain" style="padding:0 4px 0 2px;gap:6px" data-row="${index}"><span class="grip m tall" data-grip="${index}" title="Drag to move">${icon('grip', 15)}</span>${icon(CHIP_GLYPH[name], 17, SOFT)}<span class="g t" style="padding-left:3px">${name}</span><button class="b" aria-label="Hide ${name}" title="Hide" ${act('chipHide', index)}>${icon('close', 16)}</button></div>`).join('')}<h3>Behind "More"</h3>${chipsMore.map((name, index) => `<div class="r row plain" style="padding-right:4px">${icon(CHIP_GLYPH[name], 17, SOFT)}<span class="g t">${name}</span><button class="b" aria-label="Show ${name}" title="Show" ${act('chipShow', index)}>${icon('plus', 17, DEEP)}</button></div>`).join('')}`);
 const defaultsRows = (key, when, repeat) => pickRow(key + '/when', 'When', ['No date', 'Today', 'Tomorrow', 'In 1 week'], when) + pickRow(key + '/status', 'Status', ['Ready', 'Started']) + pickRow(key + '/priority', 'Priority', PRIORITY_NAMES) + pickRow(key + '/repeat', 'Repeat', ["Doesn't repeat", 'Daily', 'Weekly', 'Monthly', 'Yearly'], repeat);
-
 const passkeys = [['This phone', 'Added Nov 3'], ['MacBook', 'Added Oct 12']];
 PAGES.Passkeys = () => subHeader('Settings › Sign-in and security', 'Passkeys') + list(`${paragraph('A passkey signs you in with your face, fingerprint, or screen lock.')}${passkeys.map(([name, when], index) => `<div class="r row plain" style="padding-right:4px">${icon('key', 17, SOFT)}<span class="g t">${name}</span><span class="m side">${when}</span><button class="b" aria-label="Remove ${name}" title="Remove" ${act('passkeyRemove', index)}>${icon('close', 16)}</button></div>`).join('')}<button class="r addrow" ${act('passkeyAdd')}>${icon('plus', 17, DEEP)}Add a passkey</button>`);
 PAGES.TwoStep = () => {
@@ -2028,19 +1838,17 @@ PAGES.TwoStep = () => {
 SHEETS.backupCodes = () => ['Backup codes', `${paragraph('Each code works once, when you do not have your phone.')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 15px 16px;text-align:center;font-size:16px" class="num">${['4821 9034', '7710 2256', '1093 8842', '6627 5018', '3305 7719', '9948 1260', '5571 4483', '2086 3397'].map((code) => `<span>${code}</span>`).join('')}</div>`];
 PAGES.DeleteAccount = () => subHeader('Settings › Sign-in and security', 'Delete your account') + list(`<div style="padding:18px"><p style="margin:0 0 14px;font-size:15.5px;line-height:22px;white-space:normal">This deletes your account and everything in it: tasks, routines, history, metrics, and playlists. Nobody can bring it back.</p><p style="margin:0 0 14px;font-size:15.5px;line-height:22px;white-space:normal">Save a copy first if you may want your data later.</p><button class="ghost" style="width:100%" ${act('toast', 'Your copy is being saved to this device.')}>Save a copy of my data</button><button class="ghost danger" style="width:100%;margin-top:10px" ${act('deleteAsk')}>Delete my account</button></div>`);
 PAGES.Brave = () => subHeader('Settings › Music library', 'Music folders in Brave') + list(`${[['Copy this address, and paste it into Brave\'s address bar.', `<div class="r" style="gap:8px;margin-top:8px"><span class="input g e" style="line-height:40px;font-size:13px!important">brave://flags/#file-system-access-api</span><button class="ghost" style="flex:none;width:84px;height:42px" ${act('braveCopy')}>${state.braveCopied ? 'Copied' : 'Copy'}</button></div>`], ['Next to <b>File System Access API</b>, choose <b>Enabled</b>.', ''], ['Press <b>Relaunch</b> at the bottom of the window. Brave closes and opens again.', ''], ['Go back to Settings in Run My Day, and add your music folder.', '']].map(([text, extra], index) => `<div class="r row" style="align-items:flex-start;padding-top:12px;padding-bottom:12px;gap:12px"><b class="num m" style="font-size:15px;line-height:21px">${index + 1}</b><div class="g" style="font-size:15px;line-height:21px;white-space:normal">${text}${extra}</div></div>`).join('')}${paragraph('This setting covers every website. Brave still asks you before a site can read a folder.')}`);
-
 const calendarPage = SETTING_PAGES.Calendar[2], musicPage = SETTING_PAGES['Music library'][2], dayPage = SETTING_PAGES['Day and time'][2];
 const isBad = () => state.mode === 'problems';
-SETTING_PAGES.Calendar[2] = () => (isBad() ? noteLine('Google no longer accepts the connection. Connect Google Calendar again.', act('modeOff'), 'Connect') : '') + calendarPage() + (state.calendar ? countRow('calendar/ahead', 'Read ahead', 'days', 30, 2, 90) + pickRow('calendar/warn', 'Warn before an appointment', ['Never', '5 min before', '10 min before', '30 min before'], '10 min before') : '');
+SETTING_PAGES.Calendar[2] = () => (isBad() ? noteLine('Google no longer accepts the connection. Connect Google Calendar again.', act('modeOff'), 'Connect') : '') + calendarPage() + (state.calendar ? countRow('calendar/ahead', 'Read ahead', 'days', 2, 2, 90) + goRow('Warn before an appointment', warnAt.length ? warnAt.join(' and ') + ' min' : 'Never', act('sheet', 'appointments')) : '');
 SETTING_PAGES['Music library'][2] = () => (isBad() ? noteLine('Brave turns off access to folders until you change one setting. You do this once on each computer.', act('brave'), 'Show me how') + noteLine('Allow access to "Old phone" to add another folder.', act('modeOff'), 'Allow') : '') + musicPage();
 SETTING_PAGES['Day and time'][2] = () => dayPage() + pickRow('time/clock', 'Clock', ['17:00', '5:00 PM']) + pickRow('time/date', 'Date', ['Jan 15, 2099', '15 Jan 2099', '2099-01-15', '01/15/2099', '15/01/2099', '15.01.2099']) + paragraph('Home and routines start their new day at the time above.');
 SETTING_PAGES['New tasks'] = ['plus', () => '', () => `<h3>From the + button</h3>${defaultsRows('new', 'No date', "Doesn't repeat")}${goRow('Buttons when you add', chipsShown.join(', '), act('quickAdd'))}<h3>Made inside a routine</h3>${defaultsRows('newin', 'Today', 'Daily')}${countRow('newin/length', 'Length', 's', 60, 1, 86400)}`];
 SETTING_PAGES['Sign-in and security'][2] = () => goRow('Passkeys', String(passkeys.length), act('passkeys')) + goRow('Multi-factor authentication', state.twoStep ? 'On' : 'Off', act('twoStep')) + goRow('Sign out on all devices', '', act('signOutAll')) + goRow('Delete your account', '', act('deleteAccount'));
 const drawSettings = PAGES.Settings;
 PAGES.Settings = () => drawSettings().replace('<p class="m"', `${plain('', '', act('importOpen'), 'Import tasks', '', { lead: icon('paste', 18, SOFT), end: icon('right', 16, SOFT) })}<p class="m"`);
-
 const LOADING = { Notes: 'your notes', Task: 'this task', Routine: 'this routine', Settings: 'your settings', Setting: 'your settings', TaskNotes: 'the comments', Library: 'your tracks', Playlist: 'this playlist', Run: 'the routine', RunSteps: 'the routine', Home: 'your day', Day: 'this day', Blocks: 'your blocks', Block: 'this block', History: 'your history', Trophies: 'your trophies', Progress: 'your progress', Reports: 'your reports', Metrics: 'your metrics', Playlists: 'your playlists', Tasks: 'your tasks', Routines: 'your routines' };
-const NOTHING = { Tasks: ['No tasks yet.', 'Add a task'], Routines: ['No routines yet.', 'Add a routine'], Blocks: ['No blocks yet.', 'Add a block'], Progress: ['No goals, habits, or progressions yet.'], Reports: ['No reports yet.'], Trophies: ['No trophies yet.'], History: ['Nothing has happened yet.'], Metrics: ['No metrics yet.'], Library: ['No tracks yet. Add a music folder and scan it.', 'Open music folders'], Playlists: ['No playlists yet.'], Home: ['Nothing is planned today.', 'Add a block'], Notes: ['No notes yet.'] };
+const NOTHING = { Tasks: ['No tasks yet.', 'Add a task'], Routines: ['No routines yet.', 'Add a routine'], Blocks: ['No blocks yet.', 'Add a block'], Progress: ['No goals, habits, or progressions yet.', 'Add one', act('progressNew')], Reports: ['No reports yet.', 'Build a report', act('addNew', 'Reports')], Trophies: ['No trophies yet.'], History: ['Nothing has happened yet.'], Metrics: ['No metrics yet.', 'Add a metric', act('addNew', 'Metrics')], Library: ['No tracks yet. Add a music folder and scan it.', 'Open music folders', act('settingPage', 'Music library')], Playlists: ['No playlists yet.', 'Add a playlist', act('addNew', 'Playlists')], Home: ['Nothing is planned today.', 'Add a block'], Notes: ['No notes yet.', 'Write a note', act('jotNew')] };
 const RUN_NOTES = '"Take vitamins" was not saved, because it or its task was deleted.';
 function pageHtml() {
   const html = PAGES[here()]();
@@ -2050,7 +1858,7 @@ function pageHtml() {
   const what = LOADING[here()] ?? 'this page', retry = `<button class="ghost" style="flex:none;padding:0 22px" ${act('modeOff')}>Try again</button>`;
   if (state.mode === 'loading') set(`<i class="spin big"></i><span>Loading ${what}…</span>`);
   if (state.mode === 'failed') set(`<span>${what[0].toUpperCase() + what.slice(1)} could not be loaded.</span>${retry}`);
-  if (state.mode === 'empty' && NOTHING[here()]) { const [text, label] = NOTHING[here()]; set(`<span>${text}</span>${label ? `<button class="ghost fill" style="flex:none;padding:0 22px" ${label === 'Open music folders' ? act('settingPage', 'Music library') : act('adder')}>${label}</button>` : ''}`); }
+  if (state.mode === 'empty' && NOTHING[here()]) { const [text, label, press] = NOTHING[here()]; set(`<span>${text}</span>${label ? `<button class="ghost fill" style="flex:none;padding:0 22px" ${press ?? act('adder')}>${label}</button>` : ''}`); }
   if (state.mode === 'problems') {
     const status = page.querySelector('header [role="status"]');
     if (status && ['Task', 'Routine', 'Session'].includes(here())) { status.textContent = 'Not saved yet. Trying again…'; status.style.color = RED; }
@@ -2070,7 +1878,6 @@ document.addEventListener('contextmenu', (event) => { const row = holdRow(event)
 document.addEventListener('pointerdown', (event) => { held = false; const row = event.button === 0 && holdRow(event); if (row) holdTimer = setTimeout(() => { held = true; openHold(row); }, 550); });
 for (const name of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(name, () => clearTimeout(holdTimer), true);
 document.addEventListener('click', (event) => { if (!held) return; held = false; event.stopImmediatePropagation(); event.preventDefault(); }, true);
-
 const goBack = ACTIONS.back, addName = ACTIONS.signOut;
 Object.assign(ACTIONS, {
   back: () => { if (here() === 'Import' && state.importAt) { state.importAt -= 1; return; } if (here() === 'Task' && !currentTask().title.trim() || here() === 'Routine' && !current().name.trim()) { ask('Leave without your unsaved changes?', 'A field has an error, so your changes are not saved.', [['Keep editing', '', () => {}], ['Leave without them', 'danger', () => { const target = current(); while (pastOf(target).undo.length && !(target.title ?? target.name).trim()) stepBack(target); goBack(); }]]); return; } goBack(); },
@@ -2101,13 +1908,10 @@ SETTINGS.old = () => { state.old = !state.old; };
 Object.assign(PAGE_TITLES, { RoutineSays: 'One routine › Settings', Jot: 'Plan › Notes › One note', Import: 'Settings › Import tasks', QuickAdd: 'Settings › New tasks › Buttons', Passkeys: 'Settings › Passkeys', TwoStep: 'Settings › Multi-factor authentication', DeleteAccount: 'Settings › Delete your account', Brave: 'Settings › Music folders in Brave' });
 const HOW = {
   StepSettings: 'Open a task, tap a step, then More', TaskSettings: 'Open a task, then the three-dot menu', RoutineSays: 'Open a routine, then the three-dot menu', RoutineMusic: 'Open a routine, then Music', MusicChoice: 'Music in a step or a routine, then add', BlockSays: 'Open a block, then Says', PlanView: 'Blocks, then the calendar button',
-  Goal: 'Progress, then a goal', Habit: 'Progress, then a habit', Progression: 'Progress, then a progression', Level: 'A progression, then a level', Session: 'A level, then a session', ReportEdit: 'Reports, then + or the pencil', Notes: 'Plan in the bottom bar, then Notes at the top', Jot: 'Notes, then a note', Import: 'Settings, then Import tasks', QuickAdd: 'Settings, then New tasks',
+  HabitLevel: 'A habit, then a level', Goal: 'Progress, then a goal', Habit: 'Progress, then a habit', Progression: 'Progress, then a progression', Level: 'A progression, then a level', Session: 'A level, then a session', ReportEdit: 'Reports, then + or the pencil', Notes: 'Plan in the bottom bar, then Notes at the top', Jot: 'Notes, then a note', Import: 'Settings, then Import tasks', QuickAdd: 'Settings, then New tasks',
   Passkeys: 'Settings, then Sign-in and security', TwoStep: 'Settings, then Sign-in and security', DeleteAccount: 'Settings, then Sign-in and security', Brave: 'Press "Problems" beside the phone, then open Settings and Music library',
 };
-for (const [name, path] of Object.entries(HOW)) MOVED[name] = [path, [['This screen', 'It was not in the app yet, or only as a drawing.', 'It has its own page, one tap away.', '#list']]];
-MOVED.Brave[1][0][1] = 'A page of its own with the same four steps.';
-ACTIONS.soon = () => { throw new Error('This control leads nowhere'); };
-
+Object.assign(PLACES, HOW);
 document.addEventListener('click', (event) => {
   const setting = event.target.closest('[data-setting]');
   if (setting) { SETTINGS[setting.dataset.setting](); return render(); }
@@ -2133,8 +1937,6 @@ document.addEventListener('keydown', (event) => {
   if (event.target.matches('#phone [data-a]:not(button)')) event.target.click();
 });
 document.addEventListener('input', (event) => { const { bind, v } = event.target.dataset; if (!bind) return; BINDS[bind](event.target.value, v); render(); });
-document.addEventListener('mouseover', (event) => point(event.target.closest('[data-target]')?.dataset.target));
-document.addEventListener('focusin', (event) => { const row = event.target.closest?.('[data-target]'); if (row) point(row.dataset.target); });
 let dragged = null;
 document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-grip]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); dragged = { from: grip.dataset.grip, to: null }; grip.closest('[data-row]').classList.add('dragged'); });
 document.addEventListener('pointermove', (event) => { if (!dragged) return; const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('#phone [data-row]'); $$('.droptarget').forEach((node) => node.classList.remove('droptarget')); dragged.to = row?.dataset.row ?? null; if (row && dragged.to !== dragged.from) row.classList.add('droptarget'); });
@@ -2144,6 +1946,7 @@ setInterval(() => {
   if (!run || run.paused || run.asking) return;
   run.left -= 1;
   $$('[data-clock]').forEach((node) => { node.textContent = clock(run.left); });
+  $$('[data-ends]').forEach((node) => { node.textContent = `ends ${endsAt(run)}`; });
   $$('[data-left]').forEach((node) => { node.textContent = clock(run.left) + (run.left < 0 ? '' : ' left'); });
   paintWater();
 }, 1000);

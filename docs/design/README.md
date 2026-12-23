@@ -27,6 +27,7 @@ with the decisions next to each screen.
 - `screenshots/` contains one WebP image for each page in `screens/`.
   - The export ran without access to Google Fonts. The images therefore show a fallback font
     instead of Outfit.
+  - The desktop Home images and all Progress images were made later, and show Outfit.
 - `tokens/theme.css` contains the shadcn variables of the look in the format of
   `apps/web/src/index.css`.
   - KIV-349 copies the variables into `apps/web/src/index.css`.
