@@ -1,5 +1,9 @@
 # KIV-259 look and feel
 
+> The approved phone design is in [`phone/`](phone/README.md). It replaces every Android screen in this
+> folder. The rest of this page now describes the desktop design only, until #522 redesigns it. Where
+> the two disagree about a phone screen, `phone/` is right.
+
 KIV-259 picks the look and feel of Kivaro in Claude Design, the design tool of claude.ai. The
 folder contains the final screens of the design session, the design tokens, and the decisions.
 
