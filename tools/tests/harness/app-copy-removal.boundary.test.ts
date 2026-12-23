@@ -4,6 +4,7 @@ import { freeStreamByNumber } from '../../harness/harness';
 import { openStreamApp } from '../../harness/open-app';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
+import { checkStreams } from '../../harness/stream-check';
 import {
   changeComputers,
   listContainerCalls,
@@ -43,6 +44,7 @@ describe('removing the app copy of a stream', { timeout: TIMEOUT_MILLISECONDS },
         { 38: 'Scan folders', 267: 'Show tasks' },
         ON_MAC_MINI
       );
+      await openStreamApp(harness, '1');
       await changeComputers(harness, { 'macMini/off': '' });
 
       const result = await freeStreamByNumber(harness, '1');
@@ -88,6 +90,50 @@ describe('removing the app copy of a stream', { timeout: TIMEOUT_MILLISECONDS },
       expect(secondDatabase).not.toBe(firstDatabase);
       expect(macMiniDatabases).toHaveLength(1);
       expect(macMiniDatabases).not.toContain(firstDatabase);
+    });
+  });
+
+  describe('when a start moves every stream away from the Mac mini', () => {
+    it('removes the old app copy there, and then leaves that computer alone', async () => {
+      const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
+      await openStreamApp(harness, '1');
+
+      await startHarness(harness, '0,4');
+
+      const callsAfterStart = await listContainerCalls(harness);
+      await checkStreams(harness);
+      await stopHarness(harness);
+      const calls = await listContainerCalls(harness);
+      expect(await listParts(harness, 'macMini', 'container')).toEqual([]);
+      expect(await listDatabases(harness, 'macMini')).toEqual([]);
+      expect(calls.slice(callsAfterStart.length).filter(call => call === 'ssh')).toEqual([]);
+    });
+
+    it('starts without the Mac mini, and a stop still names it while the app runs there', async () => {
+      const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
+      await openStreamApp(harness, '1');
+      await changeComputers(harness, { 'macMini/off': '' });
+
+      const result = await startHarness(harness, '0,4');
+      const stop = stopHarness(harness);
+
+      await expect(stop).rejects.toThrow('The tests and app copies on the Mac mini did not stop.');
+      expect(result).toContain('Stream 1 on the MacBook Pro: already running #38 Scan folders');
+      expect(result).toContain('The Mac mini still holds containers of old work.');
+    });
+  });
+
+  describe('when a stopped app copy stays on a Mac mini that goes away', () => {
+    it('stops the harness without an error', async () => {
+      const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
+      await openStreamApp(harness, '1');
+      await stopHarness(harness);
+      await changeComputers(harness, { 'macMini/off': '' });
+      await startHarness(harness, '0,4');
+
+      const result = await stopHarness(harness);
+
+      expect(result).toContain('Every stream has stopped.');
     });
   });
 });

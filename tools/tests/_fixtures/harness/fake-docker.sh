@@ -13,6 +13,8 @@ if [ -f "$state/docker-off" ]; then
   exit 1
 fi
 
+if [ -f "$state/docker-hangs" ]; then exec sleep 5; fi
+
 read_options() {
   name=
   labels=
@@ -78,7 +80,7 @@ list_with_options() {
       *) shift ;;
     esac
   done
-  list "$kind" "$format" "${filters[@]}"
+  list "$kind" "$format" ${filters[@]+"${filters[@]}"}
 }
 
 remove() {
@@ -133,7 +135,14 @@ case "$1" in
     for name in "$@"; do echo running > "$state/container/$name/status"; done
     ;;
   stop) ;;
-  rm) shift; remove container "$@" ;;
+  rm)
+    shift
+    remove container "$@"
+    if [ -f "$state/removal-is-busy" ]; then
+      echo 'removal of container is already in progress' >&2
+      exit 1
+    fi
+    ;;
   ps) shift; list_with_options container "$@" ;;
   logs) echo 'The web build failed' ;;
   inspect)

@@ -16,7 +16,7 @@ This skill works from any folder. The personal skills folder holds a link to it,
    The repository is the printed path without `/.agents/skills/harness-open-app` at its end.
 
 2. Find the number of the stream with the `harness-status` skill when the developer names a ticket. A stream's own session can leave the number out.
-3. Run the script with the full path of the repository. The app is built first, so give it 10 minutes:
+3. Run the script with the full path of the repository. It builds the app first, and it can wait for its turn while two test runs or web builds use that computer. So run it in the background:
 
    ```bash
    <repository>/node_modules/.bin/tsx <repository>/tools/harness/run-harness-open-app.script.ts <stream>

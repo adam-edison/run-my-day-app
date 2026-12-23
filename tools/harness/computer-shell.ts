@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
 import type { Harness } from './harness.domain';
-import { HarnessError, ProgramError } from './harness.error';
+import { HarnessError, ProgramError, ProgramTimeoutError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
 import { quoteForShell, quoteWords } from './shell-text.domain';
 import { COMPUTER_NAMES, type Computer } from './stream-place.domain';
@@ -19,6 +19,7 @@ export interface ComputerWork {
   script: string;
   input?: string;
   output?: string;
+  isQuick?: boolean;
 }
 
 export async function runOnComputer(
@@ -26,13 +27,14 @@ export async function runOnComputer(
   computer: Computer,
   work: ComputerWork
 ): Promise<string> {
-  const { script, input, output } = work;
+  const { script, input, output, isQuick = false } = work;
   const command = quoteWords(buildCommand(harness, computer, script));
   const steps = [input, command, output].filter(step => step !== undefined);
   const pipeline = `set -o pipefail; ${steps.join(' | ')}`;
 
   try {
-    return await runOutsideProgram(harness.shell, ['-c', pipeline]);
+    const shell = isQuick ? harness.quickShell : harness.shell;
+    return await runOutsideProgram(shell, ['-c', pipeline]);
   } catch (error) {
     throw toComputerError(error, computer);
   }
@@ -62,11 +64,16 @@ function buildCommand(harness: Harness, computer: Computer, script: string): str
 }
 
 function toComputerError(error: unknown, computer: Computer): unknown {
+  const name = COMPUTER_NAMES[computer];
+
+  if (error instanceof ProgramTimeoutError) {
+    return new HarnessError(`The ${name} did not answer within ${error.seconds} seconds`);
+  }
+
   if (!(error instanceof ProgramError)) {
     return error;
   }
 
-  const name = COMPUTER_NAMES[computer];
   const isLost = computer === 'macMini' && error.exitCode === SSH_CONNECTION_EXIT_CODE;
   return isLost
     ? new HarnessError(`The ${name} cannot be reached over SSH: ${error.reason}`)

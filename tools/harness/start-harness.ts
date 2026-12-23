@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
+
 import { readBuildOrder } from './build-order';
-import { startCheckProgram } from './check-program';
+import { startCheckProgram, stopCheckProgram } from './check-program';
 import { removeLeftoverContainers } from './containers';
 import { holdNextTicket } from './harness';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
@@ -27,6 +29,7 @@ import {
   takeStreamStep,
 } from './stream-sessions';
 import { listTicketsWithoutPlace } from './stream-status';
+import { listUsedComputers } from './used-computers';
 
 export async function startHarness(harness: Harness, numbersText?: string): Promise<string> {
   const { streams: defaultNumbers } = harness.settings;
@@ -83,6 +86,7 @@ async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
     return;
   }
 
+  await stopCheckProgram(harness);
   const streams = await readStreams(harness);
   const withoutPlace = streams.filter(({ saved }) => !placed.has(saved.stream));
   withoutPlace.forEach(stream => saveRunningWork(harness, stream));
@@ -90,7 +94,8 @@ async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
 }
 
 async function removePartsOfOldWork(harness: Harness): Promise<string[]> {
-  const computers = listComputers(readPlaces(harness));
+  const placed = listComputers(readPlaces(harness));
+  const computers = [...new Set([...placed, ...listUsedComputers(harness)])];
   const removals = computers.map(computer => removeOldWork(harness, computer));
   const lines = await Promise.all(removals);
   return lines.flat();
@@ -111,7 +116,8 @@ async function removeOldWork(harness: Harness, computer: Computer): Promise<stri
 async function listWorkFolders(harness: Harness): Promise<string[]> {
   const cloneFolders = listSavedPlaces(harness).map(({ stream }) => toCloneFolder(harness, stream));
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
-  const workFolders = await Promise.all(heldTickets.map(held => findWorkFolder(harness, held)));
+  const cloned = heldTickets.filter(({ stream }) => existsSync(toCloneFolder(harness, stream)));
+  const workFolders = await Promise.all(cloned.map(held => findWorkFolder(harness, held)));
   return [harness.repositoryFolder, ...cloneFolders, ...workFolders];
 }
 

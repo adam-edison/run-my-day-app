@@ -1,23 +1,26 @@
 import { spawn, type StdioOptions } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { availableParallelism } from 'node:os';
 
 import { runOnComputer, showOnComputer } from './computer-shell';
 import { HARNESS_LABEL, TEST_RUN_LABEL } from './container-part.domain';
+import { writeForcedRemoval } from './containers';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
+import { withHeavyTurn } from './heavy-turns';
 import { findOwnPlace } from './place-store';
 import {
   INSTALL_PACKAGES,
   listPartsOptions,
   readSharedParts,
-  WAIT_FOR_TURN,
   writePartsScript,
 } from './shared-parts';
 import { quoteForShell, quoteWords } from './shell-text.domain';
 import { writeFilePacking } from './source-files';
 import { COMPUTER_NAMES, type Computer } from './stream-place.domain';
 import { planTestCommands, type TestCommand } from './test-command.domain';
+import { markComputerUsed } from './used-computers';
 
 const RESULTS_FOLDER = 'test-results';
 const FAILED_EXIT_CODE = 1;
@@ -26,7 +29,6 @@ const RUN_TESTS = [
   'set -e',
   `mkdir -p ${RESULTS_FOLDER}`,
   INSTALL_PACKAGES,
-  WAIT_FOR_TURN,
   'export VITEST_MAX_WORKERS=$((($(nproc) + 1) / 2))',
   'exec npm "$@"',
 ].join('\n');
@@ -47,14 +49,14 @@ export async function runStreamTests(
   { folder, testArgs }: { folder: string; testArgs: string[] }
 ): Promise<number> {
   const computer = findOwnPlace(harness)?.computer ?? 'macBookPro';
-  const commands = planTestCommands(computer, testArgs);
+  const commands = planTestCommands(computer, folder, testArgs);
   const exitCodes: number[] = [];
 
   for (const command of commands) {
-    const exitCode =
-      command.computer === 'macBookPro'
-        ? await runHere(harness, command, folder)
-        : await runInContainer(harness, command, folder);
+    const run = command.computer === 'macBookPro' ? runHere : runInContainer;
+    const exitCode = await withHeavyTurn(harness, command.computer, () =>
+      run(harness, command, folder)
+    );
     exitCodes.push(exitCode);
   }
 
@@ -66,7 +68,11 @@ async function runHere(
   { npmArgs }: TestCommand,
   folder: string
 ): Promise<number> {
-  const options = { cwd: folder, stdio: ['ignore', 'inherit', 'inherit'] satisfies StdioOptions };
+  const options = {
+    cwd: folder,
+    env: { ...process.env, VITEST_MAX_WORKERS: String(Math.ceil(availableParallelism() / 2)) },
+    stdio: ['ignore', 'inherit', 'inherit'] satisfies StdioOptions,
+  };
   const program = spawn(harness.npm.path, npmArgs, options);
   const [exitCode] = (await once(program, 'close')) as [number | null];
   return exitCode ?? FAILED_EXIT_CODE;
@@ -77,6 +83,7 @@ async function runInContainer(
   { computer, npmArgs, hasTestResults }: TestCommand,
   folder: string
 ): Promise<number> {
+  markComputerUsed(harness, computer);
   const container = `run-my-day-harness-test-${randomUUID()}`;
   const stopWhenCutOff = removeAndExit.bind(undefined, harness, computer, container);
   CUT_OFF_SIGNALS.forEach(signal => process.once(signal, stopWhenCutOff));
@@ -161,8 +168,8 @@ async function removeContainer(
   computer: Computer,
   container: string
 ): Promise<void> {
-  const script = `docker rm --force --volumes ${container} >/dev/null`;
-  await runOnComputer(harness, computer, { script });
+  const script = writeForcedRemoval([container]);
+  await runOnComputer(harness, computer, { script, isQuick: true });
 }
 
 function removeAndExit(harness: Harness, computer: Computer, container: string): void {

@@ -23,6 +23,6 @@ This skill works from any folder. The personal skills folder holds a link to it,
    <repository>/node_modules/.bin/tsx <repository>/tools/harness/run-harness-free.script.ts <stream>
    ```
 
-5. Tell the developer what the script printed. The minute check then gives the stream its next ticket.
+5. Tell the developer what the script printed. While the harness runs, the stream then gets its next ticket within a minute. A stream that has no place in the current start gets none.
 
 When this chat is that stream's own session, tell the developer first that freeing the stream ends this chat.

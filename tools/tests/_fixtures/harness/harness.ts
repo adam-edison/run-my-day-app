@@ -82,6 +82,7 @@ export async function createHarness(
     git: toProgram('git'),
     npm: toProgram(programs.npm),
     ps: toProgram(programs.ps),
+    quickShell: toProgram('bash'),
     shell: toProgram('bash'),
   };
 }

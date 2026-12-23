@@ -20,11 +20,12 @@ import {
   listHeldTickets,
   withProgressStore,
 } from './progress-store';
-import { listSavedPlaces, readPlaces, renewAppCopy } from './place-store';
+import { readPlaces, renewAppCopy } from './place-store';
 import { removeStreamSession } from './session-store';
 import { stopStreams } from './stop-streams';
 import type { StreamWithSession } from './stream-session.domain';
 import { readStreams } from './stream-sessions';
+import { listUsedComputers } from './used-computers';
 
 const FAILED_EXIT_CODE = 1;
 
@@ -77,7 +78,7 @@ export async function freeStreamByNumber(
   const ownStreams = streams.filter(({ saved }) => saved.stream === stream);
   const held = await freeHeldStream(harness, stream, ownStreams);
   const before = held === undefined ? 'It held no ticket.' : `It held #${held.ticketNumber}.`;
-  const appCopyLines = await removeFreedAppCopy(harness, stream);
+  const appCopyLines = await removeFreedAppCopy(harness);
   return [`Stream ${stream} is free. ${before}`, ...appCopyLines].join('\n');
 }
 
@@ -118,18 +119,16 @@ export async function exitWithResult(run: () => Promise<number>): Promise<void> 
   }
 }
 
-async function removeFreedAppCopy(harness: Harness, stream: number): Promise<string[]> {
-  const place = listSavedPlaces(harness).find(saved => saved.stream === stream);
-
-  if (place === undefined) {
-    return [];
-  }
-
-  try {
-    await removeLeftoverContainers(harness, place.computer);
-    return [];
-  } catch (error) {
-    const reason = describeHarnessError(error);
-    return [`Its app copy was not removed. The next check removes it. ${reason}`];
-  }
+async function removeFreedAppCopy(harness: Harness): Promise<string[]> {
+  const removals = listUsedComputers(harness).map(async computer => {
+    try {
+      await removeLeftoverContainers(harness, computer);
+      return [];
+    } catch (error) {
+      const reason = describeHarnessError(error);
+      return [`Its app copy was not removed. The next check removes it. ${reason}`];
+    }
+  });
+  const lines = await Promise.all(removals);
+  return lines.flat();
 }

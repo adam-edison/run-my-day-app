@@ -6,13 +6,6 @@ import { readSettingsFile } from '../../harness/settings-file';
 import { writeSettingsFile } from '../_fixtures/harness/settings-file';
 import { createEmptyFolder } from '../_fixtures/secret-scan-folders';
 
-const FILLED_SETTINGS = {
-  developerAccount: 'someone',
-  buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
-  streams: { macMini: 3, macBookPro: 0 },
-  macMini: { sshAlias: 'small-computer' },
-};
-
 describe('reading the harness settings file', () => {
   describe('when every value is filled in', () => {
     it('reads the account, the build order, the stream numbers, and the Mac mini', async () => {
@@ -66,7 +59,13 @@ describe('reading the harness settings file', () => {
     ],
     ['macMini', {}, 'needs "macMini.sshAlias" as a text value.'],
   ])('names a missing or wrong value of %s: %j', async (key, value, problem) => {
-    const path = await writeSettingsFile(JSON.stringify({ ...FILLED_SETTINGS, [key]: value }));
+    const filled = {
+      developerAccount: 'someone',
+      buildOrderProject: { owner: 'some-team', number: 9, statusFieldId: 70 },
+      streams: { macMini: 3, macBookPro: 0 },
+      macMini: { sshAlias: 'small-computer' },
+    };
+    const path = await writeSettingsFile(JSON.stringify({ ...filled, [key]: value }));
 
     expect(() => readSettingsFile(path)).toThrow(`The harness settings file ${path} ${problem}`);
   });

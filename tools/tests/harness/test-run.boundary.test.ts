@@ -1,8 +1,10 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
 
+import { withHeavyTurn } from '../../harness/heavy-turns';
 import {
   changeComputers,
   listContainerCalls,
@@ -141,11 +143,12 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
     });
   });
 
-  describe('when two other heavy runs already go', () => {
+  describe('when two other heavy runs already use the Mac mini', () => {
     it('says that it waits, and then runs', async () => {
       const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
       const folder = `${harness.cloneFolderPrefix}1`;
-      await changeComputers(harness, { 'turns-are-taken': '1\n2\n' });
+      const firstRun = withHeavyTurn(harness, 'macMini', () => wait(3000));
+      const secondRun = withHeavyTurn(harness, 'macMini', () => wait(3000));
 
       const { exitCode, output } = await runTests(harness, {
         stream: 1,
@@ -153,11 +156,26 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
         testArgs: BOUNDARY_TEST,
       });
 
+      await Promise.all([firstRun, secondRun]);
       expect(exitCode).toBe(0);
       expect(output).toBe(
-        'Two other test runs or web builds are running, so this one waits for its turn.\n' +
+        'Two other test runs or web builds use the Mac mini, so this one waits for its turn.\n' +
           'Tests passed\n'
       );
+    });
+  });
+
+  describe('when two heavy runs use the MacBook Pro', () => {
+    it('runs on the Mac mini without waiting', async () => {
+      const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
+      const folder = `${harness.cloneFolderPrefix}1`;
+      const firstRun = withHeavyTurn(harness, 'macBookPro', () => wait(3000));
+      const secondRun = withHeavyTurn(harness, 'macBookPro', () => wait(3000));
+
+      const { output } = await runTests(harness, { stream: 1, folder, testArgs: BOUNDARY_TEST });
+
+      await Promise.all([firstRun, secondRun]);
+      expect(output).toBe('Tests passed\n');
     });
   });
 

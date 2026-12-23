@@ -71,6 +71,7 @@ describe('cleaning up the containers of the harness', () => {
     it('gives the reason, and goes on with the check', async () => {
       const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
       await startHarness(harness);
+      await addContainer(harness, 'macMini', { name: 'my-own', labels: {} });
       await changeComputers(harness, { 'macMini/off': '' });
 
       const lines = await checkStreams(harness);
@@ -79,6 +80,39 @@ describe('cleaning up the containers of the harness', () => {
         'Leftover containers were not checked. The Mac mini cannot be reached over SSH: ' +
           'ssh: connect to host mac-mini port 22: Operation timed out',
       ]);
+    });
+  });
+
+  describe('when Docker hangs on the Mac mini at a check', () => {
+    it('gives up after the short time limit, and names the computer', async () => {
+      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      await startHarness(harness);
+      await addContainer(harness, 'macMini', { name: 'my-own', labels: {} });
+      await changeComputers(harness, { 'macMini/docker-hangs': '' });
+      const quickShell = { path: 'bash', timeoutMilliseconds: 2000 };
+
+      const lines = await checkStreams({ ...harness, quickShell });
+
+      expect(lines).toEqual([
+        'Leftover containers were not checked. The Mac mini did not answer within 2 seconds',
+      ]);
+    });
+  });
+
+  describe('when another command already removes the same container', () => {
+    it('counts the container as removed', async () => {
+      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      await startHarness(harness);
+      const labels = {
+        'run-my-day.harness': harness.repositoryFolder,
+        'run-my-day.test-run': ENDED_PID,
+      };
+      await addContainer(harness, 'macMini', { name: 'old-run', labels });
+      await changeComputers(harness, { 'macMini/removal-is-busy': '' });
+
+      const lines = await checkStreams(harness);
+
+      expect(lines).toEqual(['Leftover containers removed on the Mac mini: 1']);
     });
   });
 });

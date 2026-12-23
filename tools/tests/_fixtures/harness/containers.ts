@@ -8,6 +8,7 @@ import type { Computer } from '../../../harness/stream-place.domain';
 import { withProgressStore } from '../../../harness/progress-store';
 import { listStreamSessions } from '../../../harness/session-store';
 import { STREAM_TAG_VARIABLE } from '../../../harness/stream-session.domain';
+import { markComputerUsed } from '../../../harness/used-computers';
 
 const FAKE_DOCKER_PATH = resolve(import.meta.dirname, 'fake-docker.sh');
 const RUN_TESTS_PATH = resolve(import.meta.dirname, 'run-stream-tests.script.ts');
@@ -49,11 +50,7 @@ export async function createContainerPrograms(stateFolder: string): Promise<Harn
     docker: `exec bash '${FAKE_DOCKER_PATH}' '${root}' "$@"`,
     doppler: `cat '${root}/development-settings'`,
     nproc: 'echo 6',
-    flock: [
-      `busy='${root}/turns-are-taken'`,
-      'if [ "$1" != -n ]; then shift; exec "$@"; fi',
-      'if [ -s "$busy" ]; then sed -i "" 1d "$busy"; exit 1; fi',
-    ].join('\n'),
+    flock: 'shift; exec "$@"',
     npm: [
       'if [ "$1" = ci ]; then',
       '  mkdir -p node_modules; touch node_modules/.package-lock.json',
@@ -161,6 +158,7 @@ export async function addContainer(
   const lines = Object.entries(labels).map(([label, value]) => `${label}=${value}\n`);
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, 'labels'), lines.join(''));
+  markComputerUsed(harness, computer);
 }
 
 function toRoot(harness: Harness): string {

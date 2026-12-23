@@ -15,22 +15,10 @@ const PLAYWRIGHT_PACKAGE = 'node_modules/@playwright/test';
 const HASH_LENGTH = 12;
 
 const LOCKS_FOLDER = '../npm-cache';
-const WAITING = 'Two other test runs or web builds are running, so this one waits for its turn.';
 
 export const INSTALL_PACKAGES =
   `mkdir -p ${LOCKS_FOLDER} && flock ${LOCKS_FOLDER}/install.lock sh -c ` +
   '"test -f node_modules/.package-lock.json || CI=true npm ci"';
-
-export const WAIT_FOR_TURN = [
-  'take_turn() {',
-  '  for turn in 1 2; do',
-  `    exec 9>${LOCKS_FOLDER}/turn-$turn.lock`,
-  '    if flock -n 9; then return 0; fi',
-  '  done',
-  '  return 1',
-  '}',
-  `if ! take_turn; then echo '${WAITING}'; until take_turn; do sleep 1; done; fi`,
-].join('\n');
 
 export interface SharedParts {
   image: string;
@@ -40,6 +28,11 @@ export interface SharedParts {
 
 export function readSharedParts(harness: Harness, folder: string): SharedParts {
   const lockPath = join(folder, 'package-lock.json');
+
+  if (!existsSync(lockPath)) {
+    throw new HarnessError(`${lockPath} does not exist`);
+  }
+
   const lockText = readFileSync(lockPath, 'utf8');
   const lock = JSON.parse(lockText) as { packages: Record<string, { version?: string }> };
   const playwrightVersion = lock.packages[PLAYWRIGHT_PACKAGE]?.version;

@@ -49,6 +49,7 @@ export interface Harness {
   git: OutsideProgram;
   npm: OutsideProgram;
   ps: OutsideProgram;
+  quickShell: OutsideProgram;
   shell: OutsideProgram;
 }
 

@@ -21,7 +21,7 @@ Run the static checks and the tests that the change touches until each one passe
   node_modules/.bin/tsx tools/harness/run-harness-test.script.ts test:e2e e2e/tasks.e2e.test.ts
   ```
 
-  Run it from the root of the branch's worktree. It includes uncommitted changes, shows the output, and ends with the exit code of the tests. When it says that the tests did not finish, no test failed, so run it again. At most two such runs go at a time on the Mac mini, so a run can wait for its turn.
+  Run it from the root of the branch's worktree. It includes uncommitted changes, shows the output, and ends with the exit code of the tests. When it says that the tests did not finish, no test failed, so run it again. At most two such runs go at a time on each computer, so a run can wait for its turn.
 
 ## 2. Turn the automated steps into a permanent end-to-end test
 

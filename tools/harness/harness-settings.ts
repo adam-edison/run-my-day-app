@@ -49,6 +49,7 @@ export function readHarness(): Harness {
     git: { path: 'git', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     npm: { path: 'npm', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     ps: { path: 'ps', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+    quickShell: { path: 'bash', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
     shell: { path: 'bash', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
   };
 }

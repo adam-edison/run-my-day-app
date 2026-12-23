@@ -3,8 +3,7 @@ import { readGitHubOverview, readTicketActivity, type GitHubOverview } from './g
 import { writeReplyCommand } from './github-reply';
 import { removeLeftoverContainers } from './containers';
 import { freeHeldStream } from './harness';
-import { readPlaces } from './place-store';
-import { COMPUTER_NAMES, listComputers } from './stream-place.domain';
+import { COMPUTER_NAMES } from './stream-place.domain';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
@@ -28,6 +27,7 @@ import {
   saveRunningWork,
   takeStreamStep,
 } from './stream-sessions';
+import { listUsedComputers } from './used-computers';
 
 const STEP_RESULTS: Record<SessionStep, string> = {
   leave: 'left alone',
@@ -62,8 +62,7 @@ export async function checkStreams(harness: Harness): Promise<string[]> {
 }
 
 async function removeOldContainers(harness: Harness): Promise<string[]> {
-  const computers = listComputers(readPlaces(harness));
-  const removals = computers.map(async computer => {
+  const removals = listUsedComputers(harness).map(async computer => {
     const name = COMPUTER_NAMES[computer];
 
     try {

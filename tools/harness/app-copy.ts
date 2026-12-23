@@ -4,16 +4,17 @@ import { writeRemovalScript } from './containers';
 import { writeSettingsDownload } from './development-settings.domain';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
+import { withHeavyTurn } from './heavy-turns';
 import {
   INSTALL_PACKAGES,
   listPartsOptions,
   readSharedParts,
-  WAIT_FOR_TURN,
   writePartsScript,
 } from './shared-parts';
 import { quoteForShell, quoteWords } from './shell-text.domain';
 import { writeFilePacking } from './source-files';
 import type { StreamPlace } from './stream-place.domain';
+import { markComputerUsed } from './used-computers';
 
 const DATABASE_IMAGE = 'postgres:18-alpine';
 const DATABASE_PORT = 5432;
@@ -35,7 +36,7 @@ const STORAGE_SETTINGS = [
 const START_APP = [
   'set -e',
   INSTALL_PACKAGES,
-  `(\n${WAIT_FOR_TURN}\nnpm run build:web\n)`,
+  'npm run build:web',
   'npm run db:migrate --workspace @run-my-day/server',
   'exec npm run start --workspace @run-my-day/server',
 ].join('\n');
@@ -63,8 +64,11 @@ export async function openAppCopy(
   folder: string
 ): Promise<string> {
   const copy = await planAppCopy(harness, place, folder);
-  await createAppCopy(harness, copy);
-  await waitForApp(harness, copy);
+  markComputerUsed(harness, place.computer);
+  await withHeavyTurn(harness, place.computer, async () => {
+    await createAppCopy(harness, copy);
+    await waitForApp(harness, copy);
+  });
   return copy.address;
 }
 

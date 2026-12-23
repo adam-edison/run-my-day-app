@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { promisify } from 'node:util';
 
 import type { OutsideProgram } from './harness.domain';
-import { HarnessError, ProgramError } from './harness.error';
+import { HarnessError, ProgramError, ProgramTimeoutError } from './harness.error';
 import { HARNESS_FOLDER_VARIABLE, STREAM_TAG_VARIABLE } from './stream-session.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -38,7 +38,7 @@ function toProgramError(error: unknown, program: OutsideProgram): HarnessError {
 
   if (isTimeout) {
     const seconds = program.timeoutMilliseconds / MILLISECONDS_PER_SECOND;
-    return new HarnessError(`${name} did not answer within ${seconds} seconds`);
+    return new ProgramTimeoutError(name, seconds);
   }
 
   const code = readErrorCode(error);

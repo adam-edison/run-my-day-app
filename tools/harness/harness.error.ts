@@ -16,6 +16,16 @@ export class ProgramError extends HarnessError {
   }
 }
 
+export class ProgramTimeoutError extends HarnessError {
+  constructor(
+    programName: string,
+    readonly seconds: number
+  ) {
+    super(`${programName} did not answer within ${seconds} seconds`);
+    this.name = 'ProgramTimeoutError';
+  }
+}
+
 export function describeHarnessError(error: unknown): string {
   if (!(error instanceof HarnessError)) {
     throw error;

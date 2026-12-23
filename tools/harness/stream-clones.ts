@@ -3,6 +3,7 @@ import { rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Harness, HeldTicket } from './harness.domain';
+import { HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
 
 export function toCloneFolder(harness: Harness, stream: number): string {
@@ -28,6 +29,11 @@ export async function findWorkFolder(
   { stream, ticketNumber }: HeldTicket
 ): Promise<string> {
   const cloneFolder = toCloneFolder(harness, stream);
+
+  if (!existsSync(cloneFolder)) {
+    throw new HarnessError(`${cloneFolder} does not exist. Starting the harness creates it.`);
+  }
+
   const listArgs = ['worktree', 'list', '--porcelain'];
   const output = await runOutsideProgram(harness.git, listArgs, cloneFolder);
   const worktrees = output.split('\n\n');

@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { parseStreamNumbers, placeStreams } from '../../harness/stream-place.domain';
 
-const HELP = 'Give the streams of the Mac mini, then of the MacBook Pro, such as 4,2.';
-
 describe('reading the stream numbers of a start', () => {
   it('reads the Mac mini first, and then the MacBook Pro', () => {
     expect(parseStreamNumbers('4,2')).toEqual({ macMini: 4, macBookPro: 2 });
@@ -17,18 +15,23 @@ describe('reading the stream numbers of a start', () => {
     'refuses "%s", which is not two whole numbers',
     text => {
       expect(() => parseStreamNumbers(text)).toThrow(
-        `Cannot read the stream numbers "${text}". ${HELP}`
+        `Cannot read the stream numbers "${text}". ` +
+          'Give the streams of the Mac mini, then of the MacBook Pro, such as 4,2.'
       );
     }
   );
 
   it('refuses zero on both computers', () => {
-    expect(() => parseStreamNumbers('0,0')).toThrow(`The harness needs at least 1 stream. ${HELP}`);
+    expect(() => parseStreamNumbers('0,0')).toThrow(
+      `The harness needs at least 1 stream. ` +
+        'Give the streams of the Mac mini, then of the MacBook Pro, such as 4,2.'
+    );
   });
 
   it('refuses more than 8 streams together', () => {
     expect(() => parseStreamNumbers('5,4')).toThrow(
-      `The harness runs at most 8 streams, not 9. ${HELP}`
+      `The harness runs at most 8 streams, not 9. ` +
+        'Give the streams of the Mac mini, then of the MacBook Pro, such as 4,2.'
     );
   });
 });
