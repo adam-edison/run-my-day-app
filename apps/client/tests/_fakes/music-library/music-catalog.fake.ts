@@ -1,4 +1,6 @@
+import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type {
+  CatalogTrack,
   MusicFolder,
   MusicFolderProblem,
   MusicLibrarySummary,
@@ -10,15 +12,25 @@ import type {
   MusicCatalogInterface,
 } from '@run-my-day/core/music-library-screen';
 
-export class MusicCatalogFake implements MusicCatalogInterface {
+export class MusicCatalogFake implements MusicCatalogInterface, TrackCatalogInterface {
   private summary: MusicLibrarySummary;
+  private tracks: CatalogTrack[];
 
-  constructor(folders: MusicFolder[] = [], unaddedFiles: UnaddedFile[] = []) {
-    this.summary = { folders, trackCount: 0, unaddedFiles };
+  constructor(
+    folders: MusicFolder[] = [],
+    unaddedFiles: UnaddedFile[] = [],
+    tracks: CatalogTrack[] = []
+  ) {
+    this.summary = { folders, trackCount: tracks.length, unaddedFiles };
+    this.tracks = tracks;
   }
 
   async readSummary(): Promise<MusicLibrarySummary> {
     return this.summary;
+  }
+
+  async listTracks(): Promise<CatalogTrack[]> {
+    return this.tracks;
   }
 
   async addFolder(folder: PickedMusicFolder): Promise<void> {

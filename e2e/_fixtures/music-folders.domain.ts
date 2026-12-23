@@ -9,3 +9,10 @@ export interface MusicFolderPage {
   heldMusicFiles: Promise<void> | null;
   releaseMusicFiles: () => void;
 }
+
+export type MusicTags = Partial<
+  Record<
+    'title' | 'artist' | 'album' | 'genre' | 'mood' | 'date' | 'bpm' | 'key' | 'language',
+    string
+  >
+>;

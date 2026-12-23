@@ -1,8 +1,8 @@
+import type { ListResolvedOperand } from '../list-query/list-query.domain';
 import type { NewTaskDraft } from '../task/new-task.domain';
 import type {
   TaskViewCondition,
   TaskViewGroup,
-  TaskViewResolvedOperand,
   TaskViewValue,
 } from '../task-view/task-view.domain';
 
@@ -31,7 +31,7 @@ export interface NewTaskFieldInput {
 }
 
 export interface NewTaskCandidateInput {
-  operand: TaskViewResolvedOperand;
+  operand: ListResolvedOperand;
   options: readonly string[] | null;
   today: string;
 }

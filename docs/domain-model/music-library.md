@@ -6,6 +6,28 @@ A music folder includes its subfolders. A device refuses a folder that is alread
 
 A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. A scan keeps running while you use other pages. Closing or reloading the app stops the scan and leaves the catalog as it was before the scan. Run My Day reads music files where they are and never copies them.
 
+The library lists every track in the device's catalog, sorted by title from A to Z when it opens. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
+
+```text
+03_eye-of-the-tiger.mp3       -> Eye Of The Tiger
+01 - First Coffee.flac        -> First Coffee
+Survivor - Burning Heart.mp3  -> Survivor - Burning Heart
+99 Problems.mp3               -> 99 Problems
+1979.mp3                      -> 1979
+AC_DC live.mp3                -> AC DC Live
+```
+
+Search in the library finds text in the title, artist, album, genre, and mood. The library filters and sorts by title, artist, album, genre, mood, year, BPM, key, language, length, and date added. Search, filters, and sorts use the title that the library shows. A filter is a group of conditions, the same as in a task view. A sort is an ordered list of fields, and each field sorts ascending or descending. Tracks with no value for a field come last when sorted by it, in both directions. Tracks that tie on every field are sorted by title, then by the date they were added.
+
+The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.
+
+```text
+"Slow Kettle" has every tag except mood. "Green Hour" has every tag except artist.
+missing metadata is any of artist, genre  -> matches "Green Hour"
+missing metadata is any of artist, mood   -> matches both
+missing metadata is none of artist        -> matches "Slow Kettle"
+```
+
 Run My Day plays only files that are stored on the device. In the browser, the music folders are on the browser's computer. Run My Day ships free music as samples. Run My Day suggests sync and download apps for copying files from cloud storage, such as Google Drive and OneDrive, to each device.
 
 Playlists and play history sync between your devices. Each device matches a playlist track to its own file by tags, length, and file name. A file that matches all of them is an exact match. Otherwise, the device plays the closest file and marks the track as an inexact match. An inexact match keeps its playlist places and its play history. The library has an Inexact matches section that lists every inexact match on the device, with the playlists that include each track. Each playlist also marks its inexact matches. A track stays in the section and keeps its mark until you pick the right file or accept the match. A device skips the track only when its catalog has no file close enough to match.
