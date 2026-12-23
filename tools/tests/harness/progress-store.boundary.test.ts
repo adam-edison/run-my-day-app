@@ -16,6 +16,7 @@ import {
 } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
 import { createDatabasePath } from '../_fixtures/harness/harness';
+import { createFakeProgram } from '../_fixtures/secret-values/secret-value-check';
 
 describe('the harness progress store', () => {
   describe('when the database and its folder are missing', () => {
@@ -126,7 +127,12 @@ describe('the harness progress store', () => {
       database.close();
       const codeFolder = resolve(import.meta.dirname, '../../..');
       const scriptPath = 'tools/harness/run-harness-status.script.ts';
-      const environment = { ...process.env, RUN_MY_DAY_HARNESS_FOLDER: originalFolder };
+      const claudePath = await createFakeProgram('claude', "echo '[]'");
+      const environment = {
+        ...process.env,
+        PATH: `${dirname(claudePath)}:${process.env.PATH}`,
+        RUN_MY_DAY_HARNESS_FOLDER: originalFolder,
+      };
 
       const output = execFileSync('node_modules/.bin/tsx', [scriptPath], {
         cwd: codeFolder,
@@ -135,7 +141,7 @@ describe('the harness progress store', () => {
         timeout: 4000,
       });
 
-      expect(output).toContain('Stream 3: #38 Scan music folders');
+      expect(output).toContain('Stream 3 on the Mac mini: #38 Scan music folders');
     });
   });
 

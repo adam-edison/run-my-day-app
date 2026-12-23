@@ -34,17 +34,7 @@ export async function waitForExit(pids: number[], limitMilliseconds: number): Pr
   return running;
 }
 
-function toRunningProgram(line: string): RunningProgram[] {
-  const [, pid, parentPid, groupId, command] = PROGRAM_LINE.exec(line) ?? [];
-
-  if (command === undefined) {
-    return [];
-  }
-
-  return [{ pid: Number(pid), parentPid: Number(parentPid), groupId: Number(groupId), command }];
-}
-
-function isRunning(pid: number): boolean {
+export function isRunning(pid: number): boolean {
   try {
     return process.kill(pid, 0);
   } catch {
@@ -56,4 +46,14 @@ function sendSignal(pid: number, signal: NodeJS.Signals): void {
   if (isRunning(pid)) {
     process.kill(pid, signal);
   }
+}
+
+function toRunningProgram(line: string): RunningProgram[] {
+  const [, pid, parentPid, groupId, command] = PROGRAM_LINE.exec(line) ?? [];
+
+  if (command === undefined) {
+    return [];
+  }
+
+  return [{ pid: Number(pid), parentPid: Number(parentPid), groupId: Number(groupId), command }];
 }

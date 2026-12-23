@@ -1,4 +1,4 @@
-export const STREAM_NUMBERS = [1, 2, 3, 4];
+import type { StreamNumbers } from './stream-place.domain';
 
 const AREA_LABEL_PREFIX = 'area: ';
 const IN_PROGRESS = 'In Progress';
@@ -15,6 +15,13 @@ interface CheckProgram {
   logPath: string;
 }
 
+interface ContainerPrograms {
+  sshPath: string;
+  tailscalePath: string;
+  programFolder: string;
+  imageFilePath: string;
+}
+
 interface BuildOrderProject {
   owner: string;
   number: number;
@@ -24,6 +31,8 @@ interface BuildOrderProject {
 export interface HarnessSettings {
   developerAccount: string;
   buildOrderProject: BuildOrderProject;
+  streams: StreamNumbers;
+  macMini: { sshAlias: string };
 }
 
 export interface Harness {
@@ -34,11 +43,14 @@ export interface Harness {
   sessionRecordsFolder: string;
   personalSkillsFolder: string;
   check: CheckProgram;
+  containers: ContainerPrograms;
   gh: OutsideProgram;
   claude: OutsideProgram;
   git: OutsideProgram;
   npm: OutsideProgram;
   ps: OutsideProgram;
+  quickShell: OutsideProgram;
+  shell: OutsideProgram;
 }
 
 export interface BuildOrderTicket {
@@ -67,12 +79,13 @@ interface SkippedTickets {
 
 export function pickNextTicket(
   buildOrder: BuildOrderTicket[],
-  heldTickets: HeldTicket[]
+  heldTickets: HeldTicket[],
+  streams: number[]
 ): TicketPick {
-  const freeStream = findFreeStream(heldTickets);
+  const freeStream = findFreeStream(heldTickets, streams);
 
   if (freeStream === undefined) {
-    return { kind: 'none', reason: `All ${STREAM_NUMBERS.length} streams hold a ticket.` };
+    return { kind: 'none', reason: describeFullStreams(streams.length) };
   }
 
   const milestone = findCurrentMilestone(buildOrder);
@@ -114,28 +127,29 @@ export function describeTicket(ticketNumber: number, ticketTitle: string): strin
   return `#${ticketNumber} ${ticketTitle}`;
 }
 
-export function listStreamChoices(): string {
-  const allButLast = STREAM_NUMBERS.slice(0, -1).join(', ');
-  return `${allButLast}, or ${STREAM_NUMBERS.at(-1)}`;
+export function listStreamChoices(streams: number[]): string {
+  const allButLast = streams.slice(0, -1).join(', ');
+  const last = String(streams.at(-1));
+  const separator = streams.length > 2 ? ', or ' : ' or ';
+  return allButLast === '' ? last : `${allButLast}${separator}${last}`;
 }
 
-export function parseStreamNumber(text: string | undefined): number | undefined {
+export function parseStreamNumber(text: string | undefined, streams: number[]): number | undefined {
   const stream = Number(text);
-  return STREAM_NUMBERS.includes(stream) ? stream : undefined;
+  return streams.includes(stream) ? stream : undefined;
 }
 
-export function describeStreams(heldTickets: HeldTicket[]): string[] {
-  return STREAM_NUMBERS.map(stream => {
-    const held = heldTickets.find(ticket => ticket.stream === stream);
-    const holding =
-      held === undefined ? 'free' : describeTicket(held.ticketNumber, held.ticketTitle);
-    return `Stream ${stream}: ${holding}`;
-  });
+export function describeStreamCount(count: number): string {
+  return count === 1 ? '1 stream' : `${count} streams`;
 }
 
-function findFreeStream(heldTickets: HeldTicket[]): number | undefined {
+function describeFullStreams(count: number): string {
+  return count === 1 ? 'The only stream holds a ticket.' : `All ${count} streams hold a ticket.`;
+}
+
+function findFreeStream(heldTickets: HeldTicket[], streams: number[]): number | undefined {
   const busyStreams = new Set(heldTickets.map(held => held.stream));
-  return STREAM_NUMBERS.find(stream => !busyStreams.has(stream));
+  return streams.find(stream => !busyStreams.has(stream));
 }
 
 function findCurrentMilestone(buildOrder: BuildOrderTicket[]): string | null | undefined {

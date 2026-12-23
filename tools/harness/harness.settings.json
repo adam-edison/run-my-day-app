@@ -4,5 +4,12 @@
     "owner": "adam-edison",
     "number": 4,
     "statusFieldId": 458520445
+  },
+  "streams": {
+    "macMini": 4,
+    "macBookPro": 0
+  },
+  "macMini": {
+    "sshAlias": "mac-mini"
   }
 }

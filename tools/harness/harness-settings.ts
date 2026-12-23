@@ -10,6 +10,7 @@ const CODE_FOLDER = resolve(import.meta.dirname, '../..');
 const SETTINGS_FILE = 'tools/harness/harness.settings.json';
 const CLONE_NAME = 'run-my-day-app-stream-';
 const CLONE_FOLDER = new RegExp(`/${CLONE_NAME}\\d+$`);
+const TAILSCALE_PATH = '/Applications/Tailscale.app/Contents/MacOS/Tailscale';
 const SHORT_TIMEOUT_MILLISECONDS = 30_000;
 const CLAUDE_TIMEOUT_MILLISECONDS = 90_000;
 const DOWNLOAD_TIMEOUT_MILLISECONDS = 600_000;
@@ -37,10 +38,18 @@ export function readHarness(): Harness {
       scriptPath: join(repositoryFolder, 'tools/harness/run-harness-check.script.ts'),
       logPath: join(repositoryFolder, '.harness/check.log'),
     },
+    containers: {
+      sshPath: 'ssh',
+      tailscalePath: TAILSCALE_PATH,
+      programFolder: '/usr/local/bin',
+      imageFilePath: join(CODE_FOLDER, 'docker/harness/Dockerfile'),
+    },
     gh: { path: 'gh', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
     claude: { path: 'claude', timeoutMilliseconds: CLAUDE_TIMEOUT_MILLISECONDS },
     git: { path: 'git', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     npm: { path: 'npm', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     ps: { path: 'ps', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+    quickShell: { path: 'bash', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+    shell: { path: 'bash', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
   };
 }

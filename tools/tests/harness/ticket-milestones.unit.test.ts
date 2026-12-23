@@ -22,7 +22,7 @@ describe('picking the next ticket by milestone', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -47,7 +47,7 @@ describe('picking the next ticket by milestone', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -80,7 +80,7 @@ describe('picking the next ticket by milestone', () => {
       ];
       const heldTickets = [{ stream: 1, ticketNumber: 10, ticketTitle: 'Group steps' }];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({
         kind: 'none',
@@ -104,7 +104,7 @@ describe('picking the next ticket by milestone', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[0] });
     });
@@ -129,7 +129,7 @@ describe('picking the next ticket by milestone', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -154,7 +154,7 @@ describe('picking the next ticket by milestone', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -166,7 +166,7 @@ describe('picking the next ticket by milestone', () => {
         { number: 92, title: 'Loose end', status: 'Todo', milestone: null, labels: [] },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({
         kind: 'none',

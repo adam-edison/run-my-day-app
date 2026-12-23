@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 
 import { S3ImageStorageClient } from '../../../src/image-storage/s3-image-storage.client';
+import { findContainerAddress } from '../container-address';
 import type { DatabaseTestSettings } from '../database/database.domain';
 import { toDatabaseTestConfig } from '../server-config';
 import type { ImageStorageTestSettings, TestImageStorage } from './image-storage.domain';
@@ -50,8 +51,9 @@ function toImageStorageTestSettings(
   secretAccessKey: string
 ): ImageStorageTestSettings {
   const endpoint = new URL('http://localhost');
-  endpoint.hostname = container.getHost();
-  endpoint.port = String(container.getMappedPort(S3_PORT));
+  const { host, port } = findContainerAddress(container, S3_PORT);
+  endpoint.hostname = host;
+  endpoint.port = String(port);
   return {
     IMAGE_STORAGE_ENDPOINT: endpoint.origin,
     IMAGE_STORAGE_REGION: 'garage',

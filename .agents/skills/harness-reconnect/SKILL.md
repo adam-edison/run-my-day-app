@@ -22,4 +22,4 @@ This skill works from any folder. The personal skills folder holds a link to it,
    ```
 
 3. Tell the developer which streams are reconnected, and which busy ones reconnect when they finish. Do this even when nothing looked wrong.
-4. When it says that the harness is not running, ask the developer whether to start it. Start it with the `harness-start` skill in the repository.
+4. When it says that the harness is not running, ask the developer whether to start it. Start it with the `harness-start` skill.

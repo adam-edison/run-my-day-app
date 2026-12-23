@@ -4,7 +4,7 @@ import { describeHarnessError, HarnessError } from './harness.error';
 import { withProgressStore } from './progress-store';
 import { saveReconnectWaiting } from './session-store';
 import type { StreamWithSession } from './stream-session.domain';
-import { chooseStreamStep, readStreams, takeStreamStep } from './stream-sessions';
+import { chooseStreamStep, readPlacedStreams, takeStreamStep } from './stream-sessions';
 
 export async function reconnectStreams(harness: Harness): Promise<string> {
   const isRunning = await isCheckRunning(harness);
@@ -13,7 +13,7 @@ export async function reconnectStreams(harness: Harness): Promise<string> {
     throw new HarnessError('The harness is not running. Start it first.');
   }
 
-  const streams = await readStreams(harness);
+  const streams = await readPlacedStreams(harness);
   const reconnects = streams.map(stream => reconnectStream(harness, stream));
   const lines = await Promise.all(reconnects);
   return lines.length === 0 ? 'No stream has a session to reconnect.' : lines.join('\n');

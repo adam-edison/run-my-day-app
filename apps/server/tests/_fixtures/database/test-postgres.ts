@@ -3,9 +3,11 @@ import { resolve } from 'node:path';
 
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
+import { findContainerAddress } from '../container-address';
 import type { DatabaseTestSettings, RoleSettings, TestPostgres } from './database.domain';
 
 const POSTGRES_IMAGE = 'postgres:18-alpine';
+const DATABASE_PORT = 5432;
 const DATABASE_NAME = 'run_my_day';
 const ROLE_INIT_FOLDER = resolve(import.meta.dirname, '../../../../../docker/database/init');
 const PASSWORD_LENGTH_BYTES = 32;
@@ -50,9 +52,10 @@ function toDatabaseTestSettings(
   container: StartedPostgreSqlContainer,
   roleSettings: RoleSettings
 ): DatabaseTestSettings {
+  const { host, port } = findContainerAddress(container, DATABASE_PORT);
   return {
-    DATABASE_HOST: container.getHost(),
-    DATABASE_PORT: container.getPort(),
+    DATABASE_HOST: host,
+    DATABASE_PORT: port,
     DATABASE_NAME: container.getDatabase(),
     ...roleSettings,
   };
