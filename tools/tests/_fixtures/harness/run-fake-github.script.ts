@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const REPOSITORY_PREFIX = 'repos/{owner}/{repo}';
@@ -15,6 +15,13 @@ const failingPaths = Array.isArray(state.failing) ? (state.failing as string[]) 
 if (failingPaths.includes(path)) {
   process.stderr.write('HTTP 502: Bad Gateway\n');
   process.exit(1);
+}
+
+if (apiArgs.includes('POST')) {
+  const body = (apiArgs.at(-1) ?? '').replace('body=', '');
+  appendFileSync(join(stateFolder, 'github-replies.jsonl'), `${JSON.stringify({ path, body })}\n`);
+  process.stdout.write(JSON.stringify({ html_url: 'https://github.com/o/r/new-reply' }));
+  process.exit(0);
 }
 
 const answer = state[path] ?? chooseDefault(path);

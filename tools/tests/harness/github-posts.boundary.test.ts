@@ -22,7 +22,7 @@ const TICKET_COMMENT = 'https://github.com/o/r/issues/38#issuecomment-4';
 
 describe('watching GitHub for the posts that a stream must handle', () => {
   describe('when the developer comments on the pull request', () => {
-    it('stops the idle session, and continues it with a message that links the comment', async () => {
+    it('stops the idle session, and continues it with a message that holds the comment', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const { id, sessionId } = await findFakeSession(harness, SESSION_NAME);
       const commentUrl = `${PULL_URL}#issuecomment-1`;
@@ -40,7 +40,11 @@ describe('watching GitHub for the posts that a stream must handle', () => {
         '--bg',
         '--resume',
         sessionId,
-        `New on GitHub from the developer:\n- ${commentUrl}\nRead each one and handle it.`,
+        [
+          'New on GitHub from the developer:',
+          `1. ${commentUrl}\nThe developer wrote:\nPlease rename it.`,
+          `Handle each one. To reply, put the link and your text in this command:\ntrue ${harness.repositoryFolder}/tools/harness/run-harness-reply.script.ts <link> <<'REPLY'\n<text>\nREPLY`,
+        ].join('\n\n'),
       ]);
     });
   });
@@ -62,7 +66,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
 
       await checkStreams(harness);
 
-      expect(await readLastMessage(harness)).toContain(`- ${reviewUrl}\n`);
+      expect(await readLastMessage(harness)).toContain(`1. ${reviewUrl}\n`);
     });
   });
 
@@ -77,7 +81,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
 
       await checkStreams(harness);
 
-      expect(await readLastMessage(harness)).toContain(`- ${lineUrl}\n`);
+      expect(await readLastMessage(harness)).toContain(`1. ${lineUrl}\n`);
     });
   });
 
@@ -90,7 +94,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
 
       await checkStreams(harness);
 
-      expect(await readLastMessage(harness)).toContain(`- ${TICKET_COMMENT}\n`);
+      expect(await readLastMessage(harness)).toContain(`1. ${TICKET_COMMENT}\n`);
     });
   });
 
@@ -111,7 +115,11 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       await checkStreams(harness);
 
       expect(await readLastMessage(harness)).toBe(
-        `New on GitHub from the developer:\n- ${commitUrl}\nRead each one and handle it.`
+        [
+          'New on GitHub from the developer:',
+          `1. ${commitUrl}\nThe developer wrote:\nPlease rename it.`,
+          `Handle each one. To reply, put the link and your text in this command:\ntrue ${harness.repositoryFolder}/tools/harness/run-harness-reply.script.ts <link> <<'REPLY'\n<text>\nREPLY`,
+        ].join('\n\n')
       );
     });
   });
@@ -129,8 +137,8 @@ describe('watching GitHub for the posts that a stream must handle', () => {
 
       const message = await readLastMessage(harness);
       expect(await listClaudeCalls(harness, 'stop')).toHaveLength(1);
-      expect(message).toContain('- ticket-comment\n');
-      expect(message).toContain('- pull-comment\n');
+      expect(message).toContain('1. ticket-comment\n');
+      expect(message).toContain('2. pull-comment\n');
     });
   });
 
@@ -222,7 +230,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
         'Stream 1: woken, because its session was not running, with new posts from GitHub',
       ]);
       expect(launches.at(-1)?.slice(0, 3)).toEqual(['--bg', '--resume', sessionId]);
-      expect(launches.at(-1)?.at(-1)).toContain(`- ${TICKET_COMMENT}\n`);
+      expect(launches.at(-1)?.at(-1)).toContain(`1. ${TICKET_COMMENT}\n`);
     });
   });
 });

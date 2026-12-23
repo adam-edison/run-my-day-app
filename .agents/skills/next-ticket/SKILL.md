@@ -50,9 +50,17 @@ When step 1 finds no comment, write the file and create the comment with `gh iss
 
 The repository is public, so leave out secrets and local network addresses.
 
-## Mark every post on GitHub
+## Reply to the developer on GitHub
 
-End every comment, review, and reply that you post on GitHub with the line `<!-- run-my-day-harness -->`, the working comment included. The harness wakes a stream when the developer posts on its ticket, its pull request, or a commit of its branch. GitHub shows the same account for the developer and the streams, so this hidden line is how the harness tells a stream's own post from the developer's.
+The harness wakes a stream when the developer posts on its ticket, its pull request, or a commit of its branch. The message holds the text of each post, so never read the post again with `gh`. Reply with this script, which finds the right place for the reply and adds the hidden line:
+
+```bash
+node_modules/.bin/tsx tools/harness/run-harness-reply.script.ts <link> <<'REPLY'
+<text>
+REPLY
+```
+
+End everything else that you post on GitHub, the working comment included, with the line `<!-- run-my-day-harness -->`. GitHub shows the same account for the developer and the streams, so this hidden line is how the harness tells a stream's own post from the developer's.
 
 ## Resume a started ticket
 

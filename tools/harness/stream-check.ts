@@ -1,5 +1,6 @@
 import { readTicketOutcome, writePostsMessage, type TicketOutcome } from './github-posts.domain';
 import { readGitHubOverview, readTicketActivity, type GitHubOverview } from './github-posts';
+import { writeReplyCommand } from './github-reply';
 import { freeHeldStream } from './harness';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
@@ -105,7 +106,11 @@ async function takeSessionStep(
     return sessionStep === 'leave' ? [] : [STEP_RESULTS[sessionStep]];
   }
 
-  const delivery = await deliverMessage(harness, stream.saved, writePostsMessage(outcome.links));
+  const delivery = await deliverMessage(
+    harness,
+    stream.saved,
+    writePostsMessage(outcome.posts, writeReplyCommand(harness))
+  );
 
   if (delivery === 'busy') {
     return [];

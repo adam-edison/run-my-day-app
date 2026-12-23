@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  choosePullRequest,
-  readTicketOutcome,
-  writePostsMessage,
-} from '../../harness/github-posts.domain';
+import { choosePullRequest, readTicketOutcome } from '../../harness/github-posts.domain';
 import { makePullRequestSummary } from '../_fixtures/harness/github';
 
 const VIEW = {
@@ -16,7 +12,7 @@ const OPEN_TICKET = { isTicketClosed: false, pullRequest: undefined };
 
 describe('reading the new posts of a ticket', () => {
   describe('when the developer posted after the last handled post', () => {
-    it('gives the link of the post', () => {
+    it('gives the post', () => {
       const posts = [
         {
           author: 'developer',
@@ -28,12 +24,12 @@ describe('reading the new posts of a ticket', () => {
 
       const outcome = readTicketOutcome({ ...OPEN_TICKET, posts }, VIEW);
 
-      expect(outcome).toEqual({ kind: 'posts', links: ['u1'], newestAt: '2026-12-23T10:05:00Z' });
+      expect(outcome).toEqual({ kind: 'posts', posts, newestAt: '2026-12-23T10:05:00Z' });
     });
   });
 
   describe('when the developer posted several times', () => {
-    it('gives every link, oldest first, and the time of the newest', () => {
+    it('gives every post, oldest first, and the time of the newest', () => {
       const posts = [
         { author: 'developer', body: 'Second', postedAt: '2026-12-23T10:09:00Z', url: 'u2' },
         { author: 'developer', body: 'First', postedAt: '2026-12-23T10:01:00Z', url: 'u1' },
@@ -43,7 +39,10 @@ describe('reading the new posts of a ticket', () => {
 
       expect(outcome).toEqual({
         kind: 'posts',
-        links: ['u1', 'u2'],
+        posts: [
+          { author: 'developer', body: 'First', postedAt: '2026-12-23T10:01:00Z', url: 'u1' },
+          { author: 'developer', body: 'Second', postedAt: '2026-12-23T10:09:00Z', url: 'u2' },
+        ],
         newestAt: '2026-12-23T10:09:00Z',
       });
     });
@@ -112,7 +111,7 @@ describe('reading the new posts of a ticket', () => {
   });
 
   describe('when the pull request closed without a merge after the last handled post', () => {
-    it('gives the link of the pull request', () => {
+    it('gives a post that says so', () => {
       const pullRequest = makePullRequestSummary({
         isOpen: false,
         closedAt: '2026-12-23T10:05:00Z',
@@ -122,7 +121,14 @@ describe('reading the new posts of a ticket', () => {
 
       expect(outcome).toEqual({
         kind: 'posts',
-        links: ['https://github.com/o/r/pull/801 (closed without a merge)'],
+        posts: [
+          {
+            author: 'developer',
+            body: 'I closed this pull request without a merge.',
+            postedAt: '2026-12-23T10:05:00Z',
+            url: 'https://github.com/o/r/pull/801',
+          },
+        ],
         newestAt: '2026-12-23T10:05:00Z',
       });
     });
@@ -197,15 +203,5 @@ describe('choosing the pull request of a ticket that was held again', () => {
       expect(chosen).toBeUndefined();
       expect(outcome).toEqual({ kind: 'quiet' });
     });
-  });
-});
-
-describe('writing the message about new posts', () => {
-  it('links each post and asks the stream to handle them', () => {
-    const message = writePostsMessage(['u1', 'u2']);
-
-    expect(message).toBe(
-      'New on GitHub from the developer:\n- u1\n- u2\nRead each one and handle it.'
-    );
   });
 });

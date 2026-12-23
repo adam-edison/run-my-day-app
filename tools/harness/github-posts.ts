@@ -1,23 +1,21 @@
+import { isRecord, readApiList, readApiPage, readApiRecord, type ApiRecord } from './github-api';
 import {
+  addThreads,
   chooseNewPosts,
   choosePullRequest,
   type CommitPost,
   type GitHubPost,
+  type LineComment,
   type PostView,
   type PullRequestSummary,
   type TicketActivity,
 } from './github-posts.domain';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
-import { runOutsideProgram } from './outside-program';
 
-const REPOSITORY_PATH = 'repos/{owner}/{repo}';
 const OPEN_PULLS_PAGE = 'pulls?state=open&per_page=100';
 const CLOSED_PULLS_PAGE = 'pulls?state=closed&sort=updated&direction=desc&per_page=100';
 const COMMIT_COMMENTS = 'comments?per_page=100';
-const UNREADABLE = 'Cannot read the posts on GitHub';
-
-type ApiRecord = Record<string, unknown>;
 
 export interface GitHubOverview {
   defaultBranch: string;
@@ -66,11 +64,15 @@ async function readPullPosts(
   seenAt: string
 ): Promise<GitHubPost[]> {
   const conversation = await readComments(harness, `issues/${number}/comments`, seenAt);
-  const lineComments = await readComments(harness, `pulls/${number}/comments`, seenAt);
+  const lineComments = await readApiList(harness, `pulls/${number}/comments?per_page=100`);
+  const linePosts = addThreads(
+    lineComments.flatMap(toLineComment),
+    harness.settings.developerAccount
+  );
   const reviews = await readApiList(harness, `pulls/${number}/reviews`);
   const reviewPosts = reviews.flatMap(review => toPost(review, 'submitted_at'));
   const writtenReviews = reviewPosts.filter(review => review.body.trim() !== '');
-  return [...conversation, ...lineComments, ...writtenReviews];
+  return [...conversation, ...linePosts, ...writtenReviews];
 }
 
 async function readBranchCommitPosts(
@@ -129,55 +131,6 @@ async function readComments(harness: Harness, path: string, seenAt: string): Pro
   return comments.flatMap(comment => toPost(comment, 'created_at'));
 }
 
-async function readApiRecord(harness: Harness, path: string): Promise<ApiRecord> {
-  const parsed = await runApi(harness, [toEndpoint(path)]);
-
-  if (!isRecord(parsed)) {
-    throw new HarnessError(`${UNREADABLE}: ${path || 'the repository'} is not a JSON object`);
-  }
-
-  return parsed;
-}
-
-async function readApiPage(harness: Harness, path: string): Promise<ApiRecord[]> {
-  const parsed = await runApi(harness, [toEndpoint(path)]);
-  return toRecords(parsed, path);
-}
-
-async function readApiList(harness: Harness, path: string): Promise<ApiRecord[]> {
-  const parsed = await runApi(harness, [toEndpoint(path), '--paginate', '--slurp']);
-  const pages = Array.isArray(parsed) ? (parsed as unknown[]) : undefined;
-
-  if (pages === undefined) {
-    throw new HarnessError(`${UNREADABLE}: ${path} is not a JSON list`);
-  }
-
-  return pages.flatMap(page => toRecords(page, path));
-}
-
-async function runApi(harness: Harness, apiArgs: string[]): Promise<unknown> {
-  const output = await runOutsideProgram(harness.gh, ['api', ...apiArgs], harness.repositoryFolder);
-
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return parsed;
-  } catch {
-    throw new HarnessError(`${UNREADABLE}: gh api ${apiArgs[0]} did not print JSON`);
-  }
-}
-
-function toEndpoint(path: string): string {
-  return path === '' ? REPOSITORY_PATH : `${REPOSITORY_PATH}/${path}`;
-}
-
-function toRecords(parsed: unknown, path: string): ApiRecord[] {
-  if (!Array.isArray(parsed)) {
-    throw new HarnessError(`${UNREADABLE}: ${path} is not a JSON list`);
-  }
-
-  return (parsed as unknown[]).filter(isRecord);
-}
-
 function toPullRequest(pull: ApiRecord): PullRequestSummary {
   const head = isRecord(pull.head) ? pull.head : {};
   return {
@@ -205,14 +158,40 @@ function toPost(record: ApiRecord, timeField: string): GitHubPost[] {
 
 function toCommitPost(record: ApiRecord): CommitPost[] {
   const posts = toPost(record, 'created_at');
-  return posts.map(post => ({ ...post, commitId: String(record.commit_id) }));
+  const place = describePlace(record);
+  return posts.map(post => ({ ...post, place, commitId: String(record.commit_id) }));
+}
+
+function toLineComment(record: ApiRecord): LineComment[] {
+  const posts = toPost(record, 'created_at');
+  const id = Number(record.id);
+  const threadId = Number(record.in_reply_to_id ?? id);
+  const place = describePlace(record);
+  return posts.map(post => ({ ...post, place, id, threadId }));
+}
+
+function describePlace(record: ApiRecord): string | undefined {
+  if (typeof record.path !== 'string') {
+    return undefined;
+  }
+
+  const lastLine = record.line ?? record.original_line;
+
+  if (typeof lastLine !== 'number') {
+    return record.path;
+  }
+
+  const isOlderVersion = typeof record.line !== 'number' || record.side === 'LEFT';
+  const firstLine =
+    typeof record.line === 'number' ? record.start_line : record.original_start_line;
+  const lines =
+    typeof firstLine === 'number' && firstLine !== lastLine
+      ? `lines ${firstLine} to ${lastLine}`
+      : `line ${lastLine}`;
+  return `${record.path}, ${lines}${isOlderVersion ? ' of an older version' : ''}`;
 }
 
 function readLogin(record: ApiRecord): string {
   const user = isRecord(record.user) ? record.user : {};
   return typeof user.login === 'string' ? user.login : '';
-}
-
-function isRecord(value: unknown): value is ApiRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

@@ -1,12 +1,18 @@
 const OWN_POST_MARKER = '<!-- run-my-day-harness -->';
-const CLOSED_NOTE = 'closed without a merge';
+const CLOSED_TEXT = 'I closed this pull request without a merge.';
 
 export interface GitHubPost {
   author: string;
   body: string;
   postedAt: string;
   url: string;
-  note?: string;
+  place?: string | undefined;
+  earlierInThread?: GitHubPost[];
+}
+
+export interface LineComment extends GitHubPost {
+  id: number;
+  threadId: number;
 }
 
 export interface CommitPost extends GitHubPost {
@@ -37,7 +43,7 @@ export interface PostView {
 
 export type TicketOutcome =
   | { kind: 'free'; reason: string }
-  | { kind: 'posts'; links: string[]; newestAt: string }
+  | { kind: 'posts'; posts: GitHubPost[]; newestAt: string }
   | { kind: 'quiet' };
 
 export function choosePullRequest(
@@ -91,18 +97,50 @@ export function readTicketOutcome(activity: TicketActivity, view: PostView): Tic
   const sortedPosts = newPosts.sort(
     (first, second) => Date.parse(first.postedAt) - Date.parse(second.postedAt)
   );
-  const links = [...new Set(sortedPosts.map(describeLink))];
   const newestAt = sortedPosts.at(-1)?.postedAt ?? view.seenAt;
-  return { kind: 'posts', links, newestAt };
+  return { kind: 'posts', posts: sortedPosts, newestAt };
 }
 
-export function writePostsMessage(links: string[]): string {
-  const lines = links.map(link => `- ${link}`);
-  return ['New on GitHub from the developer:', ...lines, 'Read each one and handle it.'].join('\n');
+export function addThreads(comments: LineComment[], developerAccount: string): GitHubPost[] {
+  return comments.map(comment => ({
+    ...comment,
+    earlierInThread: comments.filter(
+      other =>
+        other.threadId === comment.threadId &&
+        other.author === developerAccount &&
+        Date.parse(other.postedAt) < Date.parse(comment.postedAt)
+    ),
+  }));
 }
 
-function describeLink({ url, note }: GitHubPost): string {
-  return note === undefined ? url : `${url} (${note})`;
+export function writePostsMessage(posts: GitHubPost[], replyCommand: string): string {
+  const sections = posts.map((post, index) => `${index + 1}. ${describePost(post)}`);
+  return [
+    'New on GitHub from the developer:',
+    ...sections,
+    `Handle each one. To reply, put the link and your text in this command:\n${replyCommand} <link> <<'REPLY'\n<text>\nREPLY`,
+  ].join('\n\n');
+}
+
+export function markOwnPost(text: string): string {
+  return `${text}\n\n${OWN_POST_MARKER}`;
+}
+
+function describePost({ url, place, body, earlierInThread = [] }: GitHubPost): string {
+  const placeLines = place === undefined ? [] : [`On ${place}`];
+  const earlierLines = earlierInThread.map(describeEarlierPost);
+  return [url, ...placeLines, ...earlierLines, `The developer wrote:\n${tidyText(body)}`].join(
+    '\n'
+  );
+}
+
+function describeEarlierPost({ body }: GitHubPost): string {
+  const writer = body.includes(OWN_POST_MARKER) ? 'you' : 'the developer';
+  return `Earlier in this thread, ${writer} wrote:\n${tidyText(body)}`;
+}
+
+function tidyText(body: string): string {
+  return body.replaceAll(OWN_POST_MARKER, '').replaceAll('\r\n', '\n').trim();
 }
 
 function describeClosedPullRequest(
@@ -114,5 +152,5 @@ function describeClosedPullRequest(
   }
 
   const { closedAt, url } = pullRequest;
-  return [{ author: developerAccount, body: '', postedAt: closedAt, url, note: CLOSED_NOTE }];
+  return [{ author: developerAccount, body: CLOSED_TEXT, postedAt: closedAt, url }];
 }

@@ -82,7 +82,9 @@ describe('watching GitHub for merges and closed tickets', () => {
       const lines = await checkStreams(harness);
 
       expect(lines).toEqual(['Stream 1: woken with new posts from GitHub']);
-      expect(await readLastMessage(harness)).toContain(`- ${PULL_URL} (closed without a merge)\n`);
+      expect(await readLastMessage(harness)).toContain(
+        `1. ${PULL_URL}\nThe developer wrote:\nI closed this pull request without a merge.\n`
+      );
       expect(listStreams(harness)).toContain('Stream 1: #38 Scan folders');
     });
   });

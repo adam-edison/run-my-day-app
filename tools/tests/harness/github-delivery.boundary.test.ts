@@ -66,8 +66,8 @@ describe('delivering GitHub posts to a stream', () => {
 
       await checkStreams(harness);
 
-      expect(await readLastMessage(harness)).toBe(
-        `New on GitHub from the developer:\n- ${TICKET_COMMENT}\nRead each one and handle it.`
+      expect(await readLastMessage(harness)).toContain(
+        `1. ${TICKET_COMMENT}\nThe developer wrote:\nPlease rename it.\n`
       );
     });
   });
@@ -96,7 +96,7 @@ describe('delivering GitHub posts to a stream', () => {
       const lines = await checkStreams(harness);
 
       expect(lines).toEqual(['Stream 1: woken with new posts from GitHub']);
-      expect(await readLastMessage(harness)).toContain(`- ${TICKET_COMMENT}\n`);
+      expect(await readLastMessage(harness)).toContain(`1. ${TICKET_COMMENT}\n`);
     });
   });
 

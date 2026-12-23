@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
 import type { PullRequestSummary } from '../../../harness/github-posts.domain';
 import type { Harness } from '../../../harness/harness.domain';
 import { withProgressStore } from '../../../harness/progress-store';
@@ -68,4 +71,13 @@ export async function startIdleStreams(titles: Record<number, string>): Promise<
 export async function readLastMessage(harness: Harness): Promise<string | undefined> {
   const launches = await listClaudeCalls(harness, '--bg');
   return launches.at(-1)?.at(-1);
+}
+
+export async function listGitHubReplies(
+  harness: Harness
+): Promise<{ path: string; body: string }[]> {
+  const repliesPath = join(dirname(harness.sessionRecordsFolder), 'github-replies.jsonl');
+  const text = await readFile(repliesPath, 'utf8').catch(() => '');
+  const lines = text.split('\n').filter(line => line !== '');
+  return lines.map(line => JSON.parse(line) as { path: string; body: string });
 }
