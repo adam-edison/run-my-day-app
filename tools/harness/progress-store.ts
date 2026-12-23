@@ -32,6 +32,15 @@ const CREATE_TICKET_POST_TIMES = `
   )
 `;
 
+const CREATE_STREAM_PLACES = `
+  CREATE TABLE IF NOT EXISTS stream_places (
+    stream INTEGER PRIMARY KEY,
+    computer TEXT NOT NULL,
+    app_copy_id TEXT NOT NULL UNIQUE,
+    is_running INTEGER NOT NULL
+  )
+`;
+
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const START_POST_TIMES = `
   INSERT OR REPLACE INTO ticket_post_times (ticket_number, held_at, seen_at)
@@ -74,6 +83,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
   database.exec(CREATE_TICKET_POST_TIMES);
+  database.exec(CREATE_STREAM_PLACES);
   database.exec(START_MISSING_POST_TIMES);
   return database;
 }

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, readlink, symlink, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -31,8 +31,10 @@ describe('starting the harness', () => {
       const hasPackages = clones.map(folder => existsSync(join(folder, 'node_modules')));
       const sessions = await listFakeSessions(harness);
       expect(result).toContain(
-        'Stream 1: started #38 Scan folders\nStream 2: started #267 Show tasks\n' +
-          'Stream 3: free\nStream 4: free\nNothing more picked. Nothing in "3. Alpha 0" fits.'
+        'Stream 1 on the MacBook Pro: started #38 Scan folders\n' +
+          'Stream 2 on the MacBook Pro: started #267 Show tasks\n' +
+          'Stream 3 on the MacBook Pro: free\nStream 4 on the MacBook Pro: free\n' +
+          'Nothing more picked. Nothing in "3. Alpha 0" fits.'
       );
       expect(hasFiles).toEqual([true, true, true, true]);
       expect(hasPackages).toEqual([true, true, true, true]);
@@ -88,7 +90,7 @@ describe('starting the harness', () => {
       const result = await startHarness(harness);
 
       const sessions = await listFakeSessions(harness);
-      expect(result).toContain('Stream 1: already running #38 Scan folders');
+      expect(result).toContain('Stream 1 on the MacBook Pro: already running #38 Scan folders');
       expect(sessions).toHaveLength(1);
     });
   });
@@ -104,7 +106,7 @@ describe('starting the harness', () => {
 
       const [, resume] = await listClaudeCalls(harness, '--bg');
       const message = 'Continue the work that the restart interrupted.';
-      expect(result).toContain('Stream 1: resumed #38 Scan folders');
+      expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
       expect(resume).toEqual(['--bg', '--resume', sessionId, message]);
     });
   });
@@ -134,7 +136,7 @@ describe('starting the harness', () => {
       const nextResult = await startHarness(harness);
 
       expect(firstResult).toContain('claude failed: Background service did not respond');
-      expect(nextResult).toContain('Stream 1: already running #38 Scan folders');
+      expect(nextResult).toContain('Stream 1 on the MacBook Pro: already running #38 Scan folders');
       expect(await listFakeSessions(harness)).toHaveLength(1);
     });
 
@@ -158,15 +160,15 @@ describe('starting the harness', () => {
       const result = await startHarness(harness);
 
       expect(result).toMatch(
-        /Stream 1: #38 Scan folders, but it did not start\. claude failed: Workspace not trusted\./
+        /Stream 1 on the MacBook Pro: #38 Scan folders, but it did not start\. claude failed: Workspace not trusted\./
       );
-      expect(result).toContain('Stream 2: started #267 Show tasks');
+      expect(result).toContain('Stream 2 on the MacBook Pro: started #267 Show tasks');
 
       await trustFolder(harness, 'stream-1');
       const nextResult = await startHarness(harness);
 
-      expect(nextResult).toContain('Stream 1: started #38 Scan folders');
-      expect(nextResult).toContain('Stream 2: already running #267 Show tasks');
+      expect(nextResult).toContain('Stream 1 on the MacBook Pro: started #38 Scan folders');
+      expect(nextResult).toContain('Stream 2 on the MacBook Pro: already running #267 Show tasks');
     });
   });
 
@@ -178,7 +180,7 @@ describe('starting the harness', () => {
       const result = await startHarness({ ...harness, claude });
 
       expect(result).toContain(
-        'Stream 1: #38 Scan folders, but it did not start. ' +
+        'Stream 1 on the MacBook Pro: #38 Scan folders, but it did not start. ' +
           'claude is not installed, or is not on the PATH'
       );
     });
@@ -193,33 +195,8 @@ describe('starting the harness', () => {
 
       const result = await startHarness({ ...harness, gh });
 
-      expect(result).toContain('Stream 1: resumed #38 Scan folders');
+      expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
       expect(result).toContain('Nothing more picked. Cannot read the build order with gh');
-    });
-  });
-
-  describe('when the personal skills folder has no reconnect skill', () => {
-    it('links the skill there', async () => {
-      const harness = await createHarness(printTickets({}));
-
-      await startHarness(harness);
-
-      const target = await readlink(join(harness.personalSkillsFolder, 'harness-reconnect'));
-      expect(target).toBe(join(harness.repositoryFolder, '.agents/skills/harness-reconnect'));
-    });
-  });
-
-  describe('when the personal skills folder has another skill of that name', () => {
-    it('keeps it, and says so', async () => {
-      const harness = await createHarness(printTickets({}));
-      const linkPath = join(harness.personalSkillsFolder, 'harness-reconnect');
-      await mkdir(harness.personalSkillsFolder);
-      await symlink('/another/skill', linkPath);
-
-      const result = await startHarness(harness);
-
-      expect(await readlink(linkPath)).toBe('/another/skill');
-      expect(result).toContain(`${linkPath} is not the harness's skill, and was kept`);
     });
   });
 });

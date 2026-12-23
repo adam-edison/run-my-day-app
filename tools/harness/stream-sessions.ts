@@ -10,6 +10,7 @@ import {
 } from './claude-sessions';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { HarnessError } from './harness.error';
+import { readPlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
 import {
   listStreamSessions,
@@ -41,6 +42,12 @@ export async function readStreams(harness: Harness): Promise<StreamWithSession[]
 
     return adoptUnsavedSession(harness, saved, sessions);
   });
+}
+
+export async function readPlacedStreams(harness: Harness): Promise<StreamWithSession[]> {
+  const placed = new Set(readPlaces(harness).map(place => place.stream));
+  const streams = await readStreams(harness);
+  return streams.filter(({ saved }) => placed.has(saved.stream));
 }
 
 export async function startStreamSession(harness: Harness, held: HeldTicket): Promise<void> {

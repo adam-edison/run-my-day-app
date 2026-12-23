@@ -135,7 +135,7 @@ describe('the harness progress store', () => {
         timeout: 4000,
       });
 
-      expect(output).toContain('Stream 3: #38 Scan music folders');
+      expect(output).toContain('Stream 3 on the Mac mini: #38 Scan music folders');
     });
   });
 

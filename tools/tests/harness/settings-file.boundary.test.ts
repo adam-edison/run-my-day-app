@@ -3,16 +3,25 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { readSettingsFile } from '../../harness/settings-file';
-import { writeSettingsFile } from '../_fixtures/harness/harness';
+import { writeSettingsFile } from '../_fixtures/harness/settings-file';
 import { createEmptyFolder } from '../_fixtures/secret-scan-folders';
+
+const FILLED_SETTINGS = {
+  developerAccount: 'someone',
+  buildOrderProject: { owner: 'some-team', number: 9 },
+  streams: { macMini: 3, macBookPro: 0 },
+  macMini: { sshAlias: 'small-computer' },
+};
 
 describe('reading the harness settings file', () => {
   describe('when every value is filled in', () => {
-    it('reads the developer account and the build order project', async () => {
+    it('reads the account, the build order, the stream numbers, and the Mac mini', async () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
           buildOrderProject: { owner: 'some-team', number: 9 },
+          streams: { macMini: 3, macBookPro: 0 },
+          macMini: { sshAlias: 'small-computer' },
         })
       );
 
@@ -21,45 +30,40 @@ describe('reading the harness settings file', () => {
       expect(settings).toEqual({
         developerAccount: 'someone',
         buildOrderProject: { owner: 'some-team', number: 9 },
+        streams: { macMini: 3, macBookPro: 0 },
+        macMini: { sshAlias: 'small-computer' },
       });
     });
   });
 
-  describe('when the developer account is missing', () => {
-    it('names the missing value', async () => {
-      const path = await writeSettingsFile(
-        JSON.stringify({ buildOrderProject: { owner: 'some-team', number: 9 } })
-      );
+  it.each([
+    ['developerAccount', undefined, 'needs "developerAccount" as a text value.'],
+    ['buildOrderProject', undefined, 'needs "buildOrderProject" as an object.'],
+    [
+      'buildOrderProject',
+      { owner: 'some-team', number: '9' },
+      'needs "buildOrderProject.number" as a whole number, 1 or more.',
+    ],
+    [
+      'streams',
+      { macMini: -1, macBookPro: 0 },
+      'needs "streams.macMini" as a whole number, 0 or more.',
+    ],
+    [
+      'streams',
+      { macMini: 0, macBookPro: 0 },
+      'has wrong "streams". The harness needs at least 1 stream.',
+    ],
+    [
+      'streams',
+      { macMini: 5, macBookPro: 4 },
+      'has wrong "streams". The harness runs at most 8 streams, not 9.',
+    ],
+    ['macMini', {}, 'needs "macMini.sshAlias" as a text value.'],
+  ])('names a missing or wrong value of %s: %j', async (key, value, problem) => {
+    const path = await writeSettingsFile(JSON.stringify({ ...FILLED_SETTINGS, [key]: value }));
 
-      expect(() => readSettingsFile(path)).toThrow(
-        `The harness settings file ${path} needs "developerAccount" as a text value.`
-      );
-    });
-  });
-
-  describe('when the project number is not a whole number', () => {
-    it('names the wrong value', async () => {
-      const path = await writeSettingsFile(
-        JSON.stringify({
-          developerAccount: 'someone',
-          buildOrderProject: { owner: 'some-team', number: '9' },
-        })
-      );
-
-      expect(() => readSettingsFile(path)).toThrow(
-        `The harness settings file ${path} needs "buildOrderProject.number" as a whole number above 0.`
-      );
-    });
-  });
-
-  describe('when the build order project is missing', () => {
-    it('names the missing value', async () => {
-      const path = await writeSettingsFile(JSON.stringify({ developerAccount: 'someone' }));
-
-      expect(() => readSettingsFile(path)).toThrow(
-        `The harness settings file ${path} needs "buildOrderProject" as an object.`
-      );
-    });
+    expect(() => readSettingsFile(path)).toThrow(`The harness settings file ${path} ${problem}`);
   });
 
   describe('when the file is not JSON', () => {

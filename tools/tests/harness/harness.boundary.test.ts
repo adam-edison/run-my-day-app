@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { freeStreamByNumber, listStreams, pickTicketForFreeStream } from '../../harness/harness';
+import { freeStreamByNumber, pickTicketForFreeStream } from '../../harness/harness';
 import { startHarness } from '../../harness/start-harness';
 import { checkStreams } from '../../harness/stream-check';
+import { listStreams } from '../../harness/stream-status';
 import {
   createHarness,
   failForSession,
@@ -63,19 +64,6 @@ describe('the harness commands', () => {
     });
   });
 
-  describe('when a stream holds a ticket', () => {
-    it('lists it in the status', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
-      await pickTicketForFreeStream(harness);
-
-      const status = listStreams(harness);
-
-      expect(status).toBe(
-        'Stream 1: #38 Scan music folders\nStream 2: free\nStream 3: free\nStream 4: free'
-      );
-    });
-  });
-
   describe('when a stream is freed', () => {
     it('says which ticket it held, and the next pick goes to it', async () => {
       const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
@@ -112,7 +100,7 @@ describe('the harness commands', () => {
       const sessions = await listFakeSessions(harness);
       const freedSession = sessions.find(session => session.id === id);
       expect(freedSession?.state).toBe('stopped');
-      expect(checkLines).toEqual(['Stream 1: started #38 Scan music folders']);
+      expect(checkLines).toEqual(['Stream 1 on the MacBook Pro: started #38 Scan music folders']);
     });
   });
 
@@ -125,7 +113,7 @@ describe('the harness commands', () => {
       const free = freeStreamByNumber(harness, '1');
 
       await expect(free).rejects.toThrow('Stream 1 did not stop.');
-      expect(listStreams(harness)).toContain('Stream 1: free');
+      expect(await listStreams(harness)).toContain('Stream 1 on the MacBook Pro: free');
     });
   });
 

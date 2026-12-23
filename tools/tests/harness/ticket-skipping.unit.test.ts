@@ -22,7 +22,7 @@ describe('skipping tickets that do not fit', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -47,7 +47,7 @@ describe('skipping tickets that do not fit', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[0] });
     });
@@ -73,7 +73,7 @@ describe('skipping tickets that do not fit', () => {
       ];
       const heldTickets = [{ stream: 1, ticketNumber: 40, ticketTitle: 'Scan music' }];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[1] });
     });
@@ -106,7 +106,7 @@ describe('skipping tickets that do not fit', () => {
       ];
       const heldTickets = [{ stream: 1, ticketNumber: 50, ticketTitle: 'Scan music' }];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[2] });
     });
@@ -132,7 +132,7 @@ describe('skipping tickets that do not fit', () => {
       ];
       const heldTickets = [{ stream: 1, ticketNumber: 60, ticketTitle: 'Scan music' }];
 
-      const pick = pickNextTicket(buildOrder, heldTickets);
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[1] });
     });
@@ -157,7 +157,7 @@ describe('skipping tickets that do not fit', () => {
         },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
     });
@@ -169,7 +169,7 @@ describe('skipping tickets that do not fit', () => {
         { number: 80, title: 'Tidy up', status: 'Todo', milestone: '1. Cleanup', labels: ['bug'] },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({
         kind: 'none',
@@ -187,7 +187,7 @@ describe('skipping tickets that do not fit', () => {
         { number: 81, title: 'Tidy up', status: 'Done', milestone: '1. Cleanup', labels: [] },
       ];
 
-      const pick = pickNextTicket(buildOrder, []);
+      const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
       expect(pick).toEqual({
         kind: 'none',

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { Harness } from './harness.domain';
+import type { Harness, HeldTicket } from './harness.domain';
 import { runOutsideProgram } from './outside-program';
 
 export function toCloneFolder(harness: Harness, stream: number): string {
@@ -21,6 +21,19 @@ export async function prepareClone(harness: Harness, stream: number): Promise<vo
   if (!existsSync(finishedInstallPath)) {
     await runOutsideProgram(harness.npm, ['ci'], folder);
   }
+}
+
+export async function findWorkFolder(
+  harness: Harness,
+  { stream, ticketNumber }: HeldTicket
+): Promise<string> {
+  const cloneFolder = toCloneFolder(harness, stream);
+  const listArgs = ['worktree', 'list', '--porcelain'];
+  const output = await runOutsideProgram(harness.git, listArgs, cloneFolder);
+  const worktrees = output.split('\n\n');
+  const isTicketBranch = new RegExp(`^branch refs/heads/${ticketNumber}-`, 'm');
+  const ticketWorktree = worktrees.find(worktree => isTicketBranch.test(worktree));
+  return /^worktree (.+)$/m.exec(ticketWorktree ?? '')?.[1] ?? cloneFolder;
 }
 
 async function createClone(harness: Harness, folder: string): Promise<void> {

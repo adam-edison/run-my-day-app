@@ -1,7 +1,10 @@
 import { readTicketOutcome, writePostsMessage, type TicketOutcome } from './github-posts.domain';
 import { readGitHubOverview, readTicketActivity, type GitHubOverview } from './github-posts';
 import { writeReplyCommand } from './github-reply';
+import { removeLeftoverContainers } from './containers';
 import { freeHeldStream } from './harness';
+import { readPlaces } from './place-store';
+import { COMPUTER_NAMES, listComputers } from './stream-place.domain';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
@@ -21,7 +24,7 @@ import {
 import {
   chooseStreamStep,
   deliverMessage,
-  readStreams,
+  readPlacedStreams,
   saveRunningWork,
   takeStreamStep,
 } from './stream-sessions';
@@ -42,7 +45,7 @@ interface StreamActivity {
 }
 
 export async function checkStreams(harness: Harness): Promise<string[]> {
-  const streams = await readStreams(harness);
+  const streams = await readPlacedStreams(harness);
   const overview = await readOverview(harness);
   const lines: string[] = [...overview.lines];
 
@@ -54,7 +57,24 @@ export async function checkStreams(harness: Harness): Promise<string[]> {
   const startLines = await startFreeStreams(harness);
   const stoppedCount = await stopLeftoverPrograms(harness);
   const leftoverLines = stoppedCount === 0 ? [] : [`Leftover programs stopped: ${stoppedCount}`];
-  return [...lines, ...startLines, ...leftoverLines];
+  const containerLines = await removeOldContainers(harness);
+  return [...lines, ...startLines, ...leftoverLines, ...containerLines];
+}
+
+async function removeOldContainers(harness: Harness): Promise<string[]> {
+  const computers = listComputers(readPlaces(harness));
+  const removals = computers.map(async computer => {
+    const name = COMPUTER_NAMES[computer];
+
+    try {
+      const count = await removeLeftoverContainers(harness, computer);
+      return count === 0 ? [] : [`Leftover containers removed on the ${name}: ${count}`];
+    } catch (error) {
+      return [`Leftover containers were not checked. ${describeHarnessError(error)}`];
+    }
+  });
+  const lines = await Promise.all(removals);
+  return lines.flat();
 }
 
 async function readOverview(

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { HarnessSettings } from './harness.domain';
 import { HarnessError } from './harness.error';
+import { findNumbersProblem, type StreamNumbers } from './stream-place.domain';
 
 interface SettingsValue {
   record: Record<string, unknown>;
@@ -14,13 +15,34 @@ export function readSettingsFile(path: string): HarnessSettings {
   const settings = parseSettings(path);
   const project = readObject({ record: settings, key: 'buildOrderProject', label: '', path });
   const projectValue = { record: project, path };
+  const macMini = readObject({ record: settings, key: 'macMini', label: '', path });
   return {
     developerAccount: readText({ record: settings, key: 'developerAccount', label: '', path }),
     buildOrderProject: {
       owner: readText({ ...projectValue, key: 'owner', label: 'buildOrderProject.' }),
       number: readWholeNumber({ ...projectValue, key: 'number', label: 'buildOrderProject.' }),
     },
+    streams: readStreamNumbers(settings, path),
+    macMini: {
+      sshAlias: readText({ record: macMini, key: 'sshAlias', label: 'macMini.', path }),
+    },
   };
+}
+
+function readStreamNumbers(settings: Record<string, unknown>, path: string): StreamNumbers {
+  const record = readObject({ record: settings, key: 'streams', label: '', path });
+  const value = { record, label: 'streams.', path };
+  const numbers = {
+    macMini: readWholeNumber({ ...value, key: 'macMini' }, 0),
+    macBookPro: readWholeNumber({ ...value, key: 'macBookPro' }, 0),
+  };
+  const problem = findNumbersProblem(numbers);
+
+  if (problem !== undefined) {
+    throw new HarnessError(`The harness settings file ${path} has wrong "streams". ${problem}`);
+  }
+
+  return numbers;
 }
 
 function parseSettings(path: string): Record<string, unknown> {
@@ -59,11 +81,11 @@ function readText(value: SettingsValue): string {
   return found;
 }
 
-function readWholeNumber(value: SettingsValue): number {
+function readWholeNumber(value: SettingsValue, lowest = 1): number {
   const found = value.record[value.key];
 
-  if (typeof found !== 'number' || !Number.isInteger(found) || found < 1) {
-    throw describeWrongValue(value, 'a whole number above 0');
+  if (typeof found !== 'number' || !Number.isInteger(found) || found < lowest) {
+    throw describeWrongValue(value, `a whole number, ${lowest} or more`);
   }
 
   return found;

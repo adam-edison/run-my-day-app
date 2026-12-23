@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { promisify } from 'node:util';
 
 import type { OutsideProgram } from './harness.domain';
-import { HarnessError } from './harness.error';
+import { HarnessError, ProgramError } from './harness.error';
 import { HARNESS_FOLDER_VARIABLE, STREAM_TAG_VARIABLE } from './stream-session.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -40,12 +40,15 @@ function toProgramError(error: unknown, program: OutsideProgram): HarnessError {
     return new HarnessError(`${name} did not answer within ${seconds} seconds`);
   }
 
-  if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+  const code = error instanceof Error && 'code' in error ? error.code : undefined;
+
+  if (code === 'ENOENT') {
     return new HarnessError(`${name} is not installed, or is not on the PATH`);
   }
 
   const reason = readLastErrorLine(error);
-  return new HarnessError(`${name} failed: ${reason}`);
+  const exitCode = typeof code === 'number' ? code : undefined;
+  return new ProgramError(name, reason, exitCode);
 }
 
 function readLastErrorLine(error: unknown): string {

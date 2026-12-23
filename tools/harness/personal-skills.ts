@@ -3,17 +3,30 @@ import { join } from 'node:path';
 
 import type { Harness } from './harness.domain';
 
-const SKILL_NAME = 'harness-reconnect';
+const SKILL_NAMES = [
+  'harness-start',
+  'harness-stop',
+  'harness-status',
+  'harness-reconnect',
+  'harness-free',
+  'harness-open-app',
+];
 
-export async function linkReconnectSkill(harness: Harness): Promise<string[]> {
-  const skillFolder = join(harness.repositoryFolder, '.agents/skills', SKILL_NAME);
-  const linkPath = join(harness.personalSkillsFolder, SKILL_NAME);
+export async function linkHarnessSkills(harness: Harness): Promise<string[]> {
+  const links = SKILL_NAMES.map(skillName => linkSkill(harness, skillName));
+  const lines = await Promise.all(links);
+  return lines.flat();
+}
+
+async function linkSkill(harness: Harness, skillName: string): Promise<string[]> {
+  const skillFolder = join(harness.repositoryFolder, '.agents/skills', skillName);
+  const linkPath = join(harness.personalSkillsFolder, skillName);
   const isTaken = await hasEntry(linkPath);
 
   if (!isTaken) {
     await mkdir(harness.personalSkillsFolder, { recursive: true });
     await symlink(skillFolder, linkPath);
-    return [`Added the ${SKILL_NAME} skill to ${harness.personalSkillsFolder}`];
+    return [`Added the ${skillName} skill to ${harness.personalSkillsFolder}`];
   }
 
   const target = await readLinkTarget(linkPath);
