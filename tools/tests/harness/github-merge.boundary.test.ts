@@ -42,6 +42,22 @@ describe('watching GitHub for merges and closed tickets', () => {
     });
   });
 
+  describe('when the pull request merges and its ticket stays open', () => {
+    it('gives the ticket a new session once, and the old merge does not free it again', async () => {
+      const harness = await startIdleStreams(ONE_TICKET);
+      await answerGitHub(harness, { pulls: [makeMergedGitHubPull(PULL_URL)] });
+
+      const firstLines = await checkStreams(harness);
+      const secondLines = await checkStreams(harness);
+
+      expect(firstLines).toEqual([
+        'Stream 1: freed, because its pull request #801 merged',
+        'Stream 1: started #38 Scan folders',
+      ]);
+      expect(secondLines).toEqual([]);
+    });
+  });
+
   describe('when no ticket can be picked for the freed stream', () => {
     it('leaves it free, and a later check gives it a ticket', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
@@ -60,13 +76,13 @@ describe('watching GitHub for merges and closed tickets', () => {
   describe('when the pull request closes without a merge', () => {
     it('wakes the stream with the link of the pull request, and the stream keeps its ticket', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
-      const closed = { state: 'closed', closed_at: minutesFromNow(1) };
+      const closed = { state: 'closed', closed_at: minutesFromNow(-1) };
       await answerGitHub(harness, { pulls: [makeGitHubPull(PULL_URL, closed)] });
 
       const lines = await checkStreams(harness);
 
       expect(lines).toEqual(['Stream 1: woken with news from GitHub']);
-      expect(await readLastMessage(harness)).toContain(`- ${PULL_URL}\n`);
+      expect(await readLastMessage(harness)).toContain(`- ${PULL_URL} (closed without a merge)\n`);
       expect(listStreams(harness)).toContain('Stream 1: #38 Scan folders');
     });
   });

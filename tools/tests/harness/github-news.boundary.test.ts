@@ -52,7 +52,7 @@ describe('watching GitHub for the news of a stream', () => {
       const review = {
         user: { login: 'developer' },
         body: 'Looks close.',
-        submitted_at: minutesFromNow(1),
+        submitted_at: minutesFromNow(-1),
         html_url: reviewUrl,
       };
       await answerGitHub(harness, {
@@ -164,7 +164,7 @@ describe('watching GitHub for the news of a stream', () => {
     it('leaves the stream alone', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const comment = makeGitHubComment('developer', 'old-comment');
-      const oldComment = { ...comment, created_at: '2026-01-01T00:00:00Z' };
+      const oldComment = { ...comment, created_at: '2025-06-01T00:00:00Z' };
       await answerGitHub(harness, { 'issues/38/comments': [oldComment] });
 
       const lines = await checkStreams(harness);

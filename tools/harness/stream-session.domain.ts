@@ -69,3 +69,17 @@ export function chooseSessionStep(view: SessionView): SessionStep {
 
   return isConnected || age < CONNECT_MILLISECONDS ? 'leave' : 'restart';
 }
+
+export type StreamStep = SessionStep | 'deliver';
+
+export function chooseStepWithNews(
+  step: SessionStep,
+  { session, hasNews }: { session: ClaudeSession | undefined; hasNews: boolean }
+): StreamStep {
+  if (!hasNews) {
+    return step;
+  }
+
+  const isIdle = session?.pid !== undefined && !session.isWorking;
+  return step === 'wake' || (step === 'leave' && isIdle) ? 'deliver' : step;
+}

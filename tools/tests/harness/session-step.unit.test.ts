@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chooseSessionStep } from '../../harness/stream-session.domain';
+import { chooseSessionStep, chooseStepWithNews } from '../../harness/stream-session.domain';
 
 const NOW = 1_800_000_000_000;
 const RUNNING = {
@@ -71,5 +71,31 @@ describe('choosing what to do with a stream session', () => {
     const view = { session: undefined, isConnected: false, isReconnectWaiting: false, now: NOW };
 
     expect(chooseSessionStep(view)).toBe('wake');
+  });
+});
+
+describe('choosing what to do with a stream that has news', () => {
+  it('delivers the news to an idle running session', () => {
+    expect(chooseStepWithNews('leave', { session: RUNNING, hasNews: true })).toBe('deliver');
+  });
+
+  it('keeps the news for later when the session is in the middle of work', () => {
+    const session = { ...RUNNING, isWorking: true };
+
+    expect(chooseStepWithNews('leave', { session, hasNews: true })).toBe('leave');
+  });
+
+  it('delivers the news with the wake of a session that is not running', () => {
+    const session = { ...RUNNING, pid: undefined };
+
+    expect(chooseStepWithNews('wake', { session, hasNews: true })).toBe('deliver');
+  });
+
+  it('restarts a session that lost the phone, and keeps the news for the next check', () => {
+    expect(chooseStepWithNews('restart', { session: RUNNING, hasNews: true })).toBe('restart');
+  });
+
+  it('takes the session step when there is no news', () => {
+    expect(chooseStepWithNews('leave', { session: RUNNING, hasNews: false })).toBe('leave');
   });
 });

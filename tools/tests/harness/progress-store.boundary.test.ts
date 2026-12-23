@@ -10,7 +10,7 @@ import {
   holdTicket,
   listHeldTickets,
   openProgressStore,
-  readNewsSeenAt,
+  readNewsTimes,
   saveNewsSeenAt,
 } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
@@ -62,12 +62,13 @@ describe('the harness progress store', () => {
       const before = Date.now();
 
       const database = openProgressStore(databasePath);
-      const firstSeenAt = readNewsSeenAt(database, 38);
-      const secondSeenAt = readNewsSeenAt(database, 38);
+      const firstTimes = readNewsTimes(database, 38);
+      const secondTimes = readNewsTimes(database, 38);
       database.close();
 
-      expect(Date.parse(firstSeenAt)).toBeGreaterThanOrEqual(before - 1000);
-      expect(secondSeenAt).toBe(firstSeenAt);
+      expect(Date.parse(firstTimes.heldAt)).toBeGreaterThanOrEqual(before - 1000);
+      expect(firstTimes.seenAt).toBe(firstTimes.heldAt);
+      expect(secondTimes).toEqual(firstTimes);
     });
   });
 
@@ -80,7 +81,7 @@ describe('the harness progress store', () => {
 
       freeStream(database, 1);
       holdTicket(database, { stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' });
-      const seenAt = readNewsSeenAt(database, 38);
+      const { seenAt } = readNewsTimes(database, 38);
       database.close();
 
       expect(seenAt).not.toBe('2020-01-01T00:00:00.000Z');

@@ -12,7 +12,9 @@ import { HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
 
 const REPOSITORY_PATH = 'repos/{owner}/{repo}';
-const PULL_REQUEST_PAGE = 'pulls?state=all&per_page=100';
+const OPEN_PULLS_PAGE = 'pulls?state=open&per_page=100';
+const CLOSED_PULLS_PAGE = 'pulls?state=closed&sort=updated&direction=desc&per_page=100';
+const COMMIT_COMMENTS = 'comments?per_page=100';
 const UNREADABLE = 'Cannot read the news on GitHub';
 
 type ApiRecord = Record<string, unknown>;
@@ -25,11 +27,12 @@ export interface GitHubOverview {
 
 export async function readGitHubOverview(harness: Harness): Promise<GitHubOverview> {
   const repository = await readApiRecord(harness, '');
-  const pulls = await readApiPage(harness, PULL_REQUEST_PAGE);
-  const commitComments = await readApiList(harness, 'comments');
+  const openPulls = await readApiPage(harness, OPEN_PULLS_PAGE);
+  const closedPulls = await readApiPage(harness, CLOSED_PULLS_PAGE);
+  const commitComments = await readApiList(harness, COMMIT_COMMENTS);
   return {
     defaultBranch: String(repository.default_branch),
-    pulls: pulls.map(toPullRequest),
+    pulls: [...openPulls, ...closedPulls].map(toPullRequest),
     commitPosts: commitComments.flatMap(toCommitPost),
   };
 }
@@ -37,13 +40,12 @@ export async function readGitHubOverview(harness: Harness): Promise<GitHubOvervi
 export async function readTicketNews(
   harness: Harness,
   overview: GitHubOverview,
-  { ticketNumber, seenAt }: { ticketNumber: number; seenAt: string }
+  { ticketNumber, view }: { ticketNumber: number; view: NewsView }
 ): Promise<TicketNews> {
-  const { developerAccount } = harness.settings;
-  const view = { developerAccount, seenAt };
+  const { seenAt } = view;
   const ticket = await readApiRecord(harness, `issues/${ticketNumber}`);
   const ticketPosts = await readComments(harness, `issues/${ticketNumber}/comments`, seenAt);
-  const pullRequest = choosePullRequest(overview.pulls, ticketNumber, developerAccount);
+  const pullRequest = choosePullRequest(overview.pulls, ticketNumber, view);
   const pullPosts =
     pullRequest === undefined ? [] : await readPullPosts(harness, pullRequest, seenAt);
   const commitPosts = await readBranchCommitPosts(harness, overview, {
@@ -67,7 +69,8 @@ async function readPullPosts(
   const lineComments = await readComments(harness, `pulls/${number}/comments`, seenAt);
   const reviews = await readApiList(harness, `pulls/${number}/reviews`);
   const reviewPosts = reviews.flatMap(review => toPost(review, 'submitted_at'));
-  return [...conversation, ...lineComments, ...reviewPosts];
+  const writtenReviews = reviewPosts.filter(review => review.body.trim() !== '');
+  return [...conversation, ...lineComments, ...writtenReviews];
 }
 
 async function readBranchCommitPosts(
@@ -91,10 +94,25 @@ async function readBranchCommitPosts(
     return [];
   }
 
-  const comparison = await readApiRecord(harness, `compare/${overview.defaultBranch}...${branch}`);
-  const commits = Array.isArray(comparison.commits) ? (comparison.commits as ApiRecord[]) : [];
-  const branchCommits = new Set(commits.map(commit => String(commit.sha)));
+  const branchCommits = await readBranchCommits(harness, `${overview.defaultBranch}...${branch}`);
   return candidates.filter(post => branchCommits.has(post.commitId));
+}
+
+async function readBranchCommits(harness: Harness, range: string): Promise<Set<string>> {
+  let comparison: ApiRecord;
+
+  try {
+    comparison = await readApiRecord(harness, `compare/${range}`);
+  } catch (error) {
+    if (!(error instanceof HarnessError)) {
+      throw error;
+    }
+
+    return new Set();
+  }
+
+  const commits = Array.isArray(comparison.commits) ? (comparison.commits as ApiRecord[]) : [];
+  return new Set(commits.map(commit => String(commit.sha)));
 }
 
 async function findTicketBranch(

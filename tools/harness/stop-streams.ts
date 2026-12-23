@@ -3,7 +3,7 @@ import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { findTaggedPrograms } from './running-program.domain';
 import { listRunningPrograms, stopPrograms, waitForExit } from './running-programs';
-import type { StreamWithSession } from './stream-session.domain';
+import type { ClaudeSession, StreamWithSession } from './stream-session.domain';
 
 const SESSION_EXIT_LIMIT_MILLISECONDS = 10_000;
 
@@ -33,12 +33,14 @@ export async function stopTaggedPrograms(
   return pids.length;
 }
 
-async function stopStreamSession(
+export async function stopRunningSession(
   harness: Harness,
-  { saved, session }: StreamWithSession
-): Promise<string[]> {
-  if (session?.pid === undefined) {
-    return [];
+  session: ClaudeSession
+): Promise<string | undefined> {
+  const { pid } = session;
+
+  if (pid === undefined) {
+    return undefined;
   }
 
   const command = `claude stop ${session.id}`;
@@ -47,11 +49,23 @@ async function stopStreamSession(
     await stopSession(harness, session);
   } catch (error) {
     const reason = describeHarnessError(error);
-    return [`Stream ${saved.stream} did not stop. ${reason}. Try: ${command}`];
+    return `did not stop. ${reason}. Try: ${command}`;
   }
 
-  const remaining = await waitForExit([session.pid], SESSION_EXIT_LIMIT_MILLISECONDS);
+  const remaining = await waitForExit([pid], SESSION_EXIT_LIMIT_MILLISECONDS);
   return remaining.length === 0
-    ? []
-    : [`Stream ${saved.stream} still runs 10 seconds after its stop. Try: ${command}`];
+    ? undefined
+    : `still runs 10 seconds after its stop. Try: ${command}`;
+}
+
+async function stopStreamSession(
+  harness: Harness,
+  { saved, session }: StreamWithSession
+): Promise<string[]> {
+  if (session === undefined) {
+    return [];
+  }
+
+  const problem = await stopRunningSession(harness, session);
+  return problem === undefined ? [] : [`Stream ${saved.stream} ${problem}`];
 }

@@ -1,10 +1,12 @@
 const OWN_POST_MARKER = '<!-- run-my-day-harness -->';
+const CLOSED_NOTE = 'closed without a merge';
 
 export interface GitHubPost {
   author: string;
   body: string;
   postedAt: string;
   url: string;
+  note?: string;
 }
 
 export interface CommitPost extends GitHubPost {
@@ -29,22 +31,27 @@ export interface TicketNews {
 
 export interface NewsView {
   developerAccount: string;
+  heldAt: string;
   seenAt: string;
 }
 
 export type TicketOutcome =
   | { kind: 'free'; reason: string }
-  | { kind: 'news'; urls: string[]; newestAt: string }
+  | { kind: 'news'; links: string[]; newestAt: string }
   | { kind: 'quiet' };
 
 export function choosePullRequest(
   pulls: PullRequestSummary[],
   ticketNumber: number,
-  developerAccount: string
+  { developerAccount, heldAt }: Pick<NewsView, 'developerAccount' | 'heldAt'>
 ): PullRequestSummary | undefined {
   const branchStart = `${ticketNumber}-`;
+  const heldTime = Date.parse(heldAt);
   const ticketPulls = pulls.filter(
-    pull => pull.author === developerAccount && pull.branch.startsWith(branchStart)
+    pull =>
+      pull.author === developerAccount &&
+      pull.branch.startsWith(branchStart) &&
+      (pull.closedAt === null || Date.parse(pull.closedAt) > heldTime)
   );
   return (
     ticketPulls.find(pull => pull.isOpen) ??
@@ -84,14 +91,18 @@ export function readTicketOutcome(news: TicketNews, view: NewsView): TicketOutco
   const sortedPosts = newPosts.sort(
     (first, second) => Date.parse(first.postedAt) - Date.parse(second.postedAt)
   );
-  const urls = [...new Set(sortedPosts.map(post => post.url))];
+  const links = [...new Set(sortedPosts.map(describeLink))];
   const newestAt = sortedPosts.at(-1)?.postedAt ?? view.seenAt;
-  return { kind: 'news', urls, newestAt };
+  return { kind: 'news', links, newestAt };
 }
 
-export function writeNewsMessage(urls: string[]): string {
-  const links = urls.map(url => `- ${url}`);
-  return ['New on GitHub from the developer:', ...links, 'Read each one and handle it.'].join('\n');
+export function writeNewsMessage(links: string[]): string {
+  const lines = links.map(link => `- ${link}`);
+  return ['New on GitHub from the developer:', ...lines, 'Read each one and handle it.'].join('\n');
+}
+
+function describeLink({ url, note }: GitHubPost): string {
+  return note === undefined ? url : `${url} (${note})`;
 }
 
 function describeClosedPullRequest(
@@ -103,5 +114,5 @@ function describeClosedPullRequest(
   }
 
   const { closedAt, url } = pullRequest;
-  return [{ author: developerAccount, body: '', postedAt: closedAt, url }];
+  return [{ author: developerAccount, body: '', postedAt: closedAt, url, note: CLOSED_NOTE }];
 }

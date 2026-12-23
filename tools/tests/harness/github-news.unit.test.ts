@@ -7,7 +7,11 @@ import {
 } from '../../harness/github-news.domain';
 import { makePullRequestSummary } from '../_fixtures/harness/github';
 
-const VIEW = { developerAccount: 'developer', seenAt: '2026-12-23T10:00:00.000Z' };
+const VIEW = {
+  developerAccount: 'developer',
+  heldAt: '2026-12-23T09:30:00.000Z',
+  seenAt: '2026-12-23T10:00:00.000Z',
+};
 const OPEN_TICKET = { isTicketClosed: false, pullRequest: undefined };
 
 describe('reading the news of a ticket', () => {
@@ -24,7 +28,7 @@ describe('reading the news of a ticket', () => {
 
       const outcome = readTicketOutcome({ ...OPEN_TICKET, posts }, VIEW);
 
-      expect(outcome).toEqual({ kind: 'news', urls: ['u1'], newestAt: '2026-12-23T10:05:00Z' });
+      expect(outcome).toEqual({ kind: 'news', links: ['u1'], newestAt: '2026-12-23T10:05:00Z' });
     });
   });
 
@@ -39,7 +43,7 @@ describe('reading the news of a ticket', () => {
 
       expect(outcome).toEqual({
         kind: 'news',
-        urls: ['u1', 'u2'],
+        links: ['u1', 'u2'],
         newestAt: '2026-12-23T10:09:00Z',
       });
     });
@@ -118,7 +122,7 @@ describe('reading the news of a ticket', () => {
 
       expect(outcome).toEqual({
         kind: 'news',
-        urls: ['https://github.com/o/r/pull/801'],
+        links: ['https://github.com/o/r/pull/801 (closed without a merge)'],
         newestAt: '2026-12-23T10:05:00Z',
       });
     });
@@ -148,7 +152,7 @@ describe('choosing the pull request of a ticket', () => {
       });
       const open = makePullRequestSummary({ number: 802 });
 
-      const chosen = choosePullRequest([closed, open], 38, 'developer');
+      const chosen = choosePullRequest([closed, open], 38, VIEW);
 
       expect(chosen?.number).toBe(802);
     });
@@ -158,7 +162,7 @@ describe('choosing the pull request of a ticket', () => {
     it('ignores it', () => {
       const stranger = makePullRequestSummary({ author: 'stranger', branch: '38-my-change' });
 
-      const chosen = choosePullRequest([stranger], 38, 'developer');
+      const chosen = choosePullRequest([stranger], 38, VIEW);
 
       expect(chosen).toBeUndefined();
     });
@@ -168,9 +172,30 @@ describe('choosing the pull request of a ticket', () => {
     it('does not take it for the shorter ticket number', () => {
       const other = makePullRequestSummary({ branch: '388-other-ticket' });
 
-      const chosen = choosePullRequest([other], 38, 'developer');
+      const chosen = choosePullRequest([other], 38, VIEW);
 
       expect(chosen).toBeUndefined();
+    });
+  });
+});
+
+describe('choosing the pull request of a ticket that was held again', () => {
+  describe('when a pull request of the ticket merged before the stream took the ticket', () => {
+    it('ignores it, so the stream is not freed again', () => {
+      const oldMerge = makePullRequestSummary({
+        isOpen: false,
+        isMerged: true,
+        closedAt: '2026-12-18T10:00:00Z',
+      });
+
+      const chosen = choosePullRequest([oldMerge], 38, VIEW);
+      const outcome = readTicketOutcome(
+        { isTicketClosed: false, pullRequest: chosen, posts: [] },
+        VIEW
+      );
+
+      expect(chosen).toBeUndefined();
+      expect(outcome).toEqual({ kind: 'quiet' });
     });
   });
 });

@@ -6,20 +6,18 @@ import {
   launchSession,
   listClaudeSessions,
   restartSession,
-  stopSession,
   wakeSession,
 } from './claude-sessions';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { listHeldTickets, withProgressStore } from './progress-store';
-import { waitForExit } from './running-programs';
 import {
   listStreamSessions,
   saveReconnectWaiting,
   saveStreamSession,
   saveWasWorking,
 } from './session-store';
-import { stopTaggedPrograms } from './stop-streams';
+import { stopRunningSession, stopTaggedPrograms } from './stop-streams';
 import { toCloneFolder } from './stream-clones';
 import {
   chooseSessionStep,
@@ -31,7 +29,6 @@ import {
 } from './stream-session.domain';
 
 const CONTINUE_MESSAGE = 'Continue the work that the restart interrupted.';
-const SESSION_EXIT_LIMIT_MILLISECONDS = 10_000;
 
 export async function readStreams(harness: Harness): Promise<StreamWithSession[]> {
   const sessions = await listClaudeSessions(harness);
@@ -103,23 +100,27 @@ export async function takeStreamStep(
 
 export async function deliverNews(
   harness: Harness,
-  { saved, session }: StreamWithSession,
+  saved: StartedSession,
   news: string
-): Promise<void> {
-  const pid = session?.pid;
+): Promise<'delivered' | 'busy'> {
+  const sessions = await listClaudeSessions(harness);
+  const session = sessions.find(listed => listed.sessionId === saved.sessionId);
+  const isRunning = session?.pid !== undefined;
 
-  if (session !== undefined && pid !== undefined) {
-    await stopSession(harness, session);
-    const remaining = await waitForExit([pid], SESSION_EXIT_LIMIT_MILLISECONDS);
-
-    if (remaining.length > 0) {
-      throw new HarnessError('its session still runs 10 seconds after its stop');
-    }
+  if (isRunning && session.isWorking) {
+    return 'busy';
   }
 
-  const wasWorking = pid === undefined && saved.wasWorking;
+  const problem = session === undefined ? undefined : await stopRunningSession(harness, session);
+
+  if (problem !== undefined) {
+    throw new HarnessError(`its session ${problem}`);
+  }
+
+  const wasWorking = !isRunning && saved.wasWorking;
   await wakeStreamSession(harness, { ...saved, wasWorking }, news);
   clearReconnectWaiting(harness, saved.stream);
+  return 'delivered';
 }
 
 function clearReconnectWaiting(harness: Harness, stream: number): void {
@@ -141,6 +142,10 @@ async function wakeStreamSession(
   const session = sessions.find(listed => listed.sessionId === sessionId);
 
   if (session?.pid !== undefined) {
+    if (news !== undefined) {
+      throw new HarnessError('its session still runs, so its news waits for the next check');
+    }
+
     return;
   }
 

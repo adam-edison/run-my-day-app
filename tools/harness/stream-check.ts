@@ -1,18 +1,22 @@
 import { readTicketOutcome, writeNewsMessage, type TicketOutcome } from './github-news.domain';
 import { readGitHubOverview, readTicketNews, type GitHubOverview } from './github-news';
-import { freeStreamByNumber } from './harness';
+import { freeHeldStream } from './harness';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
   listHeldTickets,
-  readNewsSeenAt,
+  readNewsTimes,
   saveNewsSeenAt,
   withProgressStore,
 } from './progress-store';
 import { listStreamSessions } from './session-store';
 import { startFreeStreams } from './start-harness';
 import { stopTaggedPrograms } from './stop-streams';
-import type { SessionStep, StreamWithSession } from './stream-session.domain';
+import {
+  chooseStepWithNews,
+  type SessionStep,
+  type StreamWithSession,
+} from './stream-session.domain';
 import {
   chooseStreamStep,
   deliverNews,
@@ -74,7 +78,7 @@ async function checkStream(
 
   try {
     if (outcome.kind === 'free') {
-      await freeStreamByNumber(harness, String(stream.saved.stream));
+      await freeHeldStream(harness, stream.saved.stream, [stream]);
       return [...newsLines, `${label}: freed, because ${outcome.reason}`];
     }
 
@@ -92,20 +96,23 @@ async function takeSessionStep(
   { outcome, ticketNumber }: StreamNews
 ): Promise<string[]> {
   saveRunningWork(harness, stream);
-  const step = await chooseStreamStep(harness, stream);
-  const message = outcome.kind === 'news' ? writeNewsMessage(outcome.urls) : undefined;
-  const isIdle = stream.session?.pid !== undefined && !stream.session.isWorking;
+  const sessionStep = await chooseStreamStep(harness, stream);
+  const hasNews = outcome.kind === 'news';
+  const step = chooseStepWithNews(sessionStep, { session: stream.session, hasNews });
 
-  const canDeliver = step === 'wake' || (step === 'leave' && isIdle);
-
-  if (message === undefined || !canDeliver) {
-    await takeStreamStep(harness, stream, step);
-    return step === 'leave' ? [] : [STEP_RESULTS[step]];
+  if (step !== 'deliver' || outcome.kind !== 'news') {
+    await takeStreamStep(harness, stream, sessionStep);
+    return sessionStep === 'leave' ? [] : [STEP_RESULTS[sessionStep]];
   }
 
-  await deliverNews(harness, stream, message);
-  markNewsSeen(harness, ticketNumber, outcome);
-  return step === 'wake' ? [`${STEP_RESULTS.wake}, with news from GitHub`] : [NEWS_RESULT];
+  const delivery = await deliverNews(harness, stream.saved, writeNewsMessage(outcome.links));
+
+  if (delivery === 'busy') {
+    return [];
+  }
+
+  markNewsSeen(harness, ticketNumber, outcome.newestAt);
+  return sessionStep === 'wake' ? [`${STEP_RESULTS.wake}, with news from GitHub`] : [NEWS_RESULT];
 }
 
 async function readStreamNews(
@@ -123,28 +130,22 @@ async function readStreamNews(
   const { ticketNumber } = held;
 
   try {
-    const seenAt = withProgressStore(harness.databasePath, database =>
-      readNewsSeenAt(database, ticketNumber)
+    const times = withProgressStore(harness.databasePath, database =>
+      readNewsTimes(database, ticketNumber)
     );
-    const news = await readTicketNews(harness, overview, { ticketNumber, seenAt });
-    const { developerAccount } = harness.settings;
-    const outcome = readTicketOutcome(news, { developerAccount, seenAt });
-    return { outcome, ticketNumber, lines: [] };
+    const view = { developerAccount: harness.settings.developerAccount, ...times };
+    const news = await readTicketNews(harness, overview, { ticketNumber, view });
+    return { outcome: readTicketOutcome(news, view), ticketNumber, lines: [] };
   } catch (error) {
     return { outcome: QUIET, ticketNumber, lines: [describeHarnessError(error)] };
   }
 }
 
-function markNewsSeen(
-  harness: Harness,
-  ticketNumber: number | undefined,
-  outcome: TicketOutcome
-): void {
-  if (ticketNumber === undefined || outcome.kind !== 'news') {
+function markNewsSeen(harness: Harness, ticketNumber: number | undefined, newestAt: string): void {
+  if (ticketNumber === undefined) {
     return;
   }
 
-  const { newestAt } = outcome;
   withProgressStore(harness.databasePath, database =>
     saveNewsSeenAt(database, ticketNumber, newestAt)
   );

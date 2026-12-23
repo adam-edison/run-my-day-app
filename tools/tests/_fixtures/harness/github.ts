@@ -1,5 +1,6 @@
 import type { PullRequestSummary } from '../../../harness/github-news.domain';
 import type { Harness } from '../../../harness/harness.domain';
+import { withProgressStore } from '../../../harness/progress-store';
 import { startHarness } from '../../../harness/start-harness';
 import {
   changeFakeSession,
@@ -10,13 +11,14 @@ import {
 } from './harness';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
+const EARLIER_HOLD = '2026-01-01T00:00:00.000Z';
 
 export function minutesFromNow(minutes: number): string {
   return new Date(Date.now() + minutes * MILLISECONDS_PER_MINUTE).toISOString();
 }
 
 export function makeGitHubComment(login: string, url: string, body = 'Please rename it.'): object {
-  return { user: { login }, body, created_at: minutesFromNow(1), html_url: url };
+  return { user: { login }, body, created_at: minutesFromNow(-1), html_url: url };
 }
 
 export function makeGitHubPull(url: string, changes: object = {}): object {
@@ -33,7 +35,7 @@ export function makeGitHubPull(url: string, changes: object = {}): object {
 }
 
 export function makeMergedGitHubPull(url: string): object {
-  const mergedAt = minutesFromNow(1);
+  const mergedAt = minutesFromNow(-1);
   return makeGitHubPull(url, { state: 'closed', merged_at: mergedAt, closed_at: mergedAt });
 }
 
@@ -56,6 +58,10 @@ export async function startIdleStreams(titles: Record<number, string>): Promise<
   const sessions = await listFakeSessions(harness);
   const idle = { state: 'done', startedAt: 0 };
   await Promise.all(sessions.map(session => changeFakeSession(harness, session.name, idle)));
+  withProgressStore(harness.databasePath, database => {
+    const moveBack = database.prepare('UPDATE ticket_news SET held_at = ?, seen_at = ?');
+    moveBack.run(EARLIER_HOLD, EARLIER_HOLD);
+  });
   return harness;
 }
 

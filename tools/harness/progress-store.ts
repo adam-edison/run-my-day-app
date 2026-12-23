@@ -27,11 +27,18 @@ const CREATE_STREAM_SESSIONS = `
 const CREATE_TICKET_NEWS = `
   CREATE TABLE IF NOT EXISTS ticket_news (
     ticket_number INTEGER PRIMARY KEY,
+    held_at TEXT NOT NULL,
     seen_at TEXT NOT NULL
   )
 `;
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+const START_NEWS = `INTO ticket_news (ticket_number, held_at, seen_at) VALUES (?, ${NOW}, ${NOW})`;
+
+export interface NewsTimes {
+  heldAt: string;
+  seenAt: string;
+}
 
 interface HeldTicketRow {
   stream: number;
@@ -86,25 +93,23 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
     'INSERT INTO held_tickets (stream, ticket_number, ticket_title) VALUES (?, ?, ?)'
   );
   insert.run(held.stream, held.ticketNumber, held.ticketTitle);
-  const startNews = database.prepare(
-    `INSERT OR REPLACE INTO ticket_news (ticket_number, seen_at) VALUES (?, ${NOW})`
-  );
+  const startNews = database.prepare(`INSERT OR REPLACE ${START_NEWS}`);
   startNews.run(held.ticketNumber);
 }
 
-export function readNewsSeenAt(database: DatabaseSync, ticketNumber: number): string {
-  const query = database.prepare('SELECT seen_at FROM ticket_news WHERE ticket_number = ?');
-  const row = query.get(ticketNumber) as { seen_at: string } | undefined;
+export function readNewsTimes(database: DatabaseSync, ticketNumber: number): NewsTimes {
+  const query = database.prepare(
+    'SELECT held_at, seen_at FROM ticket_news WHERE ticket_number = ?'
+  );
+  const row = query.get(ticketNumber) as { held_at: string; seen_at: string } | undefined;
 
   if (row !== undefined) {
-    return row.seen_at;
+    return { heldAt: row.held_at, seenAt: row.seen_at };
   }
 
-  const start = database.prepare(
-    `INSERT INTO ticket_news (ticket_number, seen_at) VALUES (?, ${NOW}) RETURNING seen_at`
-  );
-  const started = start.get(ticketNumber) as { seen_at: string };
-  return started.seen_at;
+  const start = database.prepare(`INSERT ${START_NEWS} RETURNING held_at, seen_at`);
+  const started = start.get(ticketNumber) as { held_at: string; seen_at: string };
+  return { heldAt: started.held_at, seenAt: started.seen_at };
 }
 
 export function saveNewsSeenAt(database: DatabaseSync, ticketNumber: number, seenAt: string): void {

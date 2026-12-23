@@ -142,6 +142,15 @@ export async function failForSession(
   await writeFile(join(toStateFolder(harness), 'failing', `${command}-${id}`), '');
 }
 
+export async function endFailureForSession(
+  harness: Harness,
+  command: 'respawn' | 'stop',
+  name: string
+): Promise<void> {
+  const { id } = await findFakeSession(harness, name);
+  await rm(join(toStateFolder(harness), 'failing', `${command}-${id}`));
+}
+
 export async function failLaunchesLate(harness: Harness): Promise<void> {
   await writeFile(join(toStateFolder(harness), 'failing', 'late-launch'), '');
 }
