@@ -72,11 +72,11 @@ export function chooseSessionStep(view: SessionView): SessionStep {
 
 export type StreamStep = SessionStep | 'deliver';
 
-export function chooseStepWithNews(
+export function chooseStepWithPosts(
   step: SessionStep,
-  { session, hasNews }: { session: ClaudeSession | undefined; hasNews: boolean }
+  { session, hasNewPosts }: { session: ClaudeSession | undefined; hasNewPosts: boolean }
 ): StreamStep {
-  if (!hasNews) {
+  if (!hasNewPosts) {
     return step;
   }
 

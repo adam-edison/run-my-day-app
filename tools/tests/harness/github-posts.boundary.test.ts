@@ -20,7 +20,7 @@ const SESSION_NAME = '#38 Scan folders';
 const PULL_URL = 'https://github.com/o/r/pull/801';
 const TICKET_COMMENT = 'https://github.com/o/r/issues/38#issuecomment-4';
 
-describe('watching GitHub for the news of a stream', () => {
+describe('watching GitHub for the posts that a stream must handle', () => {
   describe('when the developer comments on the pull request', () => {
     it('stops the idle session, and continues it with a message that links the comment', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
@@ -34,7 +34,7 @@ describe('watching GitHub for the news of a stream', () => {
       const lines = await checkStreams(harness);
 
       const launches = await listClaudeCalls(harness, '--bg');
-      expect(lines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(lines).toEqual(['Stream 1: woken with new posts from GitHub']);
       expect(await listClaudeCalls(harness, 'stop')).toEqual([['stop', id]]);
       expect(launches.at(-1)).toEqual([
         '--bg',
@@ -184,13 +184,13 @@ describe('watching GitHub for the news of a stream', () => {
       await changeFakeSession(harness, SESSION_NAME, { state: 'done' });
       const secondLines = await checkStreams(harness);
 
-      expect(firstLines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(firstLines).toEqual(['Stream 1: woken with new posts from GitHub']);
       expect(secondLines).toEqual([]);
     });
   });
 
   describe('when the stream is in the middle of work', () => {
-    it('waits, and wakes it with the news after the work ends', async () => {
+    it('waits, and wakes it with the new posts after the work ends', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       await changeFakeSession(harness, SESSION_NAME, { state: 'working' });
       await answerGitHub(harness, {
@@ -202,12 +202,12 @@ describe('watching GitHub for the news of a stream', () => {
       const linesAfterWork = await checkStreams(harness);
 
       expect(linesDuringWork).toEqual([]);
-      expect(linesAfterWork).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(linesAfterWork).toEqual(['Stream 1: woken with new posts from GitHub']);
     });
   });
 
   describe('when the session of the stream has stopped', () => {
-    it('continues the session with the news', async () => {
+    it('continues the session with the new posts', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const { sessionId } = await findFakeSession(harness, SESSION_NAME);
       await changeFakeSession(harness, SESSION_NAME, { pid: undefined, state: 'stopped' });
@@ -219,7 +219,7 @@ describe('watching GitHub for the news of a stream', () => {
 
       const launches = await listClaudeCalls(harness, '--bg');
       expect(lines).toEqual([
-        'Stream 1: woken, because its session was not running, with news from GitHub',
+        'Stream 1: woken, because its session was not running, with new posts from GitHub',
       ]);
       expect(launches.at(-1)?.slice(0, 3)).toEqual(['--bg', '--resume', sessionId]);
       expect(launches.at(-1)?.at(-1)).toContain(`- ${TICKET_COMMENT}\n`);

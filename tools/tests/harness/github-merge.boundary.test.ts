@@ -81,7 +81,7 @@ describe('watching GitHub for merges and closed tickets', () => {
 
       const lines = await checkStreams(harness);
 
-      expect(lines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(lines).toEqual(['Stream 1: woken with new posts from GitHub']);
       expect(await readLastMessage(harness)).toContain(`- ${PULL_URL} (closed without a merge)\n`);
       expect(listStreams(harness)).toContain('Stream 1: #38 Scan folders');
     });
@@ -115,9 +115,9 @@ describe('watching GitHub for merges and closed tickets', () => {
 
       expect(failedLines).toEqual([
         'Stream 1: gh failed: HTTP 502: Bad Gateway',
-        'Stream 2: woken with news from GitHub',
+        'Stream 2: woken with new posts from GitHub',
       ]);
-      expect(retriedLines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(retriedLines).toEqual(['Stream 1: woken with new posts from GitHub']);
     });
   });
 

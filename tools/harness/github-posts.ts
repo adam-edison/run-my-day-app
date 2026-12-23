@@ -3,10 +3,10 @@ import {
   choosePullRequest,
   type CommitPost,
   type GitHubPost,
-  type NewsView,
+  type PostView,
   type PullRequestSummary,
-  type TicketNews,
-} from './github-news.domain';
+  type TicketActivity,
+} from './github-posts.domain';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
@@ -15,7 +15,7 @@ const REPOSITORY_PATH = 'repos/{owner}/{repo}';
 const OPEN_PULLS_PAGE = 'pulls?state=open&per_page=100';
 const CLOSED_PULLS_PAGE = 'pulls?state=closed&sort=updated&direction=desc&per_page=100';
 const COMMIT_COMMENTS = 'comments?per_page=100';
-const UNREADABLE = 'Cannot read the news on GitHub';
+const UNREADABLE = 'Cannot read the posts on GitHub';
 
 type ApiRecord = Record<string, unknown>;
 
@@ -37,11 +37,11 @@ export async function readGitHubOverview(harness: Harness): Promise<GitHubOvervi
   };
 }
 
-export async function readTicketNews(
+export async function readTicketActivity(
   harness: Harness,
   overview: GitHubOverview,
-  { ticketNumber, view }: { ticketNumber: number; view: NewsView }
-): Promise<TicketNews> {
+  { ticketNumber, view }: { ticketNumber: number; view: PostView }
+): Promise<TicketActivity> {
   const { seenAt } = view;
   const ticket = await readApiRecord(harness, `issues/${ticketNumber}`);
   const ticketPosts = await readComments(harness, `issues/${ticketNumber}/comments`, seenAt);
@@ -80,7 +80,7 @@ async function readBranchCommitPosts(
     ticketNumber,
     pullRequest,
     view,
-  }: { ticketNumber: number; pullRequest: PullRequestSummary | undefined; view: NewsView }
+  }: { ticketNumber: number; pullRequest: PullRequestSummary | undefined; view: PostView }
 ): Promise<GitHubPost[]> {
   const candidates = chooseNewPosts(overview.commitPosts, view);
 

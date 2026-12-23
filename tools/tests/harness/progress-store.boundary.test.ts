@@ -10,8 +10,8 @@ import {
   holdTicket,
   listHeldTickets,
   openProgressStore,
-  readNewsTimes,
-  saveNewsSeenAt,
+  readPostTimes,
+  savePostsSeenAt,
 } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
 import { createDatabasePath } from '../_fixtures/harness/harness';
@@ -46,7 +46,7 @@ describe('the harness progress store', () => {
   });
 
   describe('when a ticket was held before the harness watched GitHub', () => {
-    it('starts its news from the first time the news is read', async () => {
+    it('starts its post times when they are first read', async () => {
       const databasePath = await createDatabasePath();
       mkdirSync(dirname(databasePath), { recursive: true });
       const olderDatabase = new DatabaseSync(databasePath);
@@ -62,8 +62,8 @@ describe('the harness progress store', () => {
       const before = Date.now();
 
       const database = openProgressStore(databasePath);
-      const firstTimes = readNewsTimes(database, 38);
-      const secondTimes = readNewsTimes(database, 38);
+      const firstTimes = readPostTimes(database, 38);
+      const secondTimes = readPostTimes(database, 38);
       database.close();
 
       expect(Date.parse(firstTimes.heldAt)).toBeGreaterThanOrEqual(before - 1000);
@@ -73,15 +73,15 @@ describe('the harness progress store', () => {
   });
 
   describe('when a stream is freed and its ticket is held again', () => {
-    it('starts the news of the ticket again from the new hold', async () => {
+    it('starts the post times of the ticket again from the new hold', async () => {
       const databasePath = await createDatabasePath();
       const database = openProgressStore(databasePath);
       holdTicket(database, { stream: 1, ticketNumber: 38, ticketTitle: 'Scan music folders' });
-      saveNewsSeenAt(database, 38, '2020-01-01T00:00:00.000Z');
+      savePostsSeenAt(database, 38, '2020-01-01T00:00:00.000Z');
 
       freeStream(database, 1);
       holdTicket(database, { stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' });
-      const { seenAt } = readNewsTimes(database, 38);
+      const { seenAt } = readPostTimes(database, 38);
       database.close();
 
       expect(seenAt).not.toBe('2020-01-01T00:00:00.000Z');

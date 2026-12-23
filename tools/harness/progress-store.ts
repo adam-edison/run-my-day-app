@@ -24,8 +24,8 @@ const CREATE_STREAM_SESSIONS = `
   )
 `;
 
-const CREATE_TICKET_NEWS = `
-  CREATE TABLE IF NOT EXISTS ticket_news (
+const CREATE_TICKET_POST_TIMES = `
+  CREATE TABLE IF NOT EXISTS ticket_post_times (
     ticket_number INTEGER PRIMARY KEY,
     held_at TEXT NOT NULL,
     seen_at TEXT NOT NULL
@@ -33,9 +33,9 @@ const CREATE_TICKET_NEWS = `
 `;
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
-const START_NEWS = `INTO ticket_news (ticket_number, held_at, seen_at) VALUES (?, ${NOW}, ${NOW})`;
+const START_POST_TIMES = `INTO ticket_post_times (ticket_number, held_at, seen_at) VALUES (?, ${NOW}, ${NOW})`;
 
-export interface NewsTimes {
+export interface PostTimes {
   heldAt: string;
   seenAt: string;
 }
@@ -65,7 +65,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   const database = new DatabaseSync(databasePath, { timeout: BUSY_TIMEOUT_MILLISECONDS });
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
-  database.exec(CREATE_TICKET_NEWS);
+  database.exec(CREATE_TICKET_POST_TIMES);
   return database;
 }
 
@@ -93,13 +93,13 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
     'INSERT INTO held_tickets (stream, ticket_number, ticket_title) VALUES (?, ?, ?)'
   );
   insert.run(held.stream, held.ticketNumber, held.ticketTitle);
-  const startNews = database.prepare(`INSERT OR REPLACE ${START_NEWS}`);
-  startNews.run(held.ticketNumber);
+  const startPostTimes = database.prepare(`INSERT OR REPLACE ${START_POST_TIMES}`);
+  startPostTimes.run(held.ticketNumber);
 }
 
-export function readNewsTimes(database: DatabaseSync, ticketNumber: number): NewsTimes {
+export function readPostTimes(database: DatabaseSync, ticketNumber: number): PostTimes {
   const query = database.prepare(
-    'SELECT held_at, seen_at FROM ticket_news WHERE ticket_number = ?'
+    'SELECT held_at, seen_at FROM ticket_post_times WHERE ticket_number = ?'
   );
   const row = query.get(ticketNumber) as { held_at: string; seen_at: string } | undefined;
 
@@ -107,13 +107,19 @@ export function readNewsTimes(database: DatabaseSync, ticketNumber: number): New
     return { heldAt: row.held_at, seenAt: row.seen_at };
   }
 
-  const start = database.prepare(`INSERT ${START_NEWS} RETURNING held_at, seen_at`);
+  const start = database.prepare(`INSERT ${START_POST_TIMES} RETURNING held_at, seen_at`);
   const started = start.get(ticketNumber) as { held_at: string; seen_at: string };
   return { heldAt: started.held_at, seenAt: started.seen_at };
 }
 
-export function saveNewsSeenAt(database: DatabaseSync, ticketNumber: number, seenAt: string): void {
-  const update = database.prepare('UPDATE ticket_news SET seen_at = ? WHERE ticket_number = ?');
+export function savePostsSeenAt(
+  database: DatabaseSync,
+  ticketNumber: number,
+  seenAt: string
+): void {
+  const update = database.prepare(
+    'UPDATE ticket_post_times SET seen_at = ? WHERE ticket_number = ?'
+  );
   update.run(seenAt, ticketNumber);
 }
 
@@ -127,8 +133,8 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
     return undefined;
   }
 
-  const removeNews = database.prepare('DELETE FROM ticket_news WHERE ticket_number = ?');
-  removeNews.run(row.ticket_number);
+  const removePostTimes = database.prepare('DELETE FROM ticket_post_times WHERE ticket_number = ?');
+  removePostTimes.run(row.ticket_number);
   return toHeldTicket(row);
 }
 

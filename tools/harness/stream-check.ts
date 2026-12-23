@@ -1,25 +1,25 @@
-import { readTicketOutcome, writeNewsMessage, type TicketOutcome } from './github-news.domain';
-import { readGitHubOverview, readTicketNews, type GitHubOverview } from './github-news';
+import { readTicketOutcome, writePostsMessage, type TicketOutcome } from './github-posts.domain';
+import { readGitHubOverview, readTicketActivity, type GitHubOverview } from './github-posts';
 import { freeHeldStream } from './harness';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
   listHeldTickets,
-  readNewsTimes,
-  saveNewsSeenAt,
+  readPostTimes,
+  savePostsSeenAt,
   withProgressStore,
 } from './progress-store';
 import { listStreamSessions } from './session-store';
 import { startFreeStreams } from './start-harness';
 import { stopTaggedPrograms } from './stop-streams';
 import {
-  chooseStepWithNews,
+  chooseStepWithPosts,
   type SessionStep,
   type StreamWithSession,
 } from './stream-session.domain';
 import {
   chooseStreamStep,
-  deliverNews,
+  deliverMessage,
   readStreams,
   saveRunningWork,
   takeStreamStep,
@@ -31,10 +31,10 @@ const STEP_RESULTS: Record<SessionStep, string> = {
   restart: 'restarted, to connect it to the phone',
 };
 
-const NEWS_RESULT = 'woken with news from GitHub';
+const POSTS_RESULT = 'woken with new posts from GitHub';
 const QUIET: TicketOutcome = { kind: 'quiet' };
 
-interface StreamNews {
+interface StreamActivity {
   outcome: TicketOutcome;
   ticketNumber: number | undefined;
   lines: string[];
@@ -72,54 +72,56 @@ async function checkStream(
   overview: GitHubOverview | undefined
 ): Promise<string[]> {
   const label = `Stream ${stream.saved.stream}`;
-  const news = await readStreamNews(harness, stream, overview);
-  const { outcome } = news;
-  const newsLines = news.lines.map(line => `${label}: ${line}`);
+  const activity = await readStreamActivity(harness, stream, overview);
+  const { outcome } = activity;
+  const activityLines = activity.lines.map(line => `${label}: ${line}`);
 
   try {
     if (outcome.kind === 'free') {
       await freeHeldStream(harness, stream.saved.stream, [stream]);
-      return [...newsLines, `${label}: freed, because ${outcome.reason}`];
+      return [...activityLines, `${label}: freed, because ${outcome.reason}`];
     }
 
-    const stepLines = await takeSessionStep(harness, stream, news);
-    return [...newsLines, ...stepLines.map(line => `${label}: ${line}`)];
+    const stepLines = await takeSessionStep(harness, stream, activity);
+    return [...activityLines, ...stepLines.map(line => `${label}: ${line}`)];
   } catch (error) {
     const reason = describeHarnessError(error);
-    return [...newsLines, `${label}: ${reason}`];
+    return [...activityLines, `${label}: ${reason}`];
   }
 }
 
 async function takeSessionStep(
   harness: Harness,
   stream: StreamWithSession,
-  { outcome, ticketNumber }: StreamNews
+  { outcome, ticketNumber }: StreamActivity
 ): Promise<string[]> {
   saveRunningWork(harness, stream);
   const sessionStep = await chooseStreamStep(harness, stream);
-  const hasNews = outcome.kind === 'news';
-  const step = chooseStepWithNews(sessionStep, { session: stream.session, hasNews });
+  const hasNewPosts = outcome.kind === 'posts';
+  const step = chooseStepWithPosts(sessionStep, { session: stream.session, hasNewPosts });
 
-  if (step !== 'deliver' || outcome.kind !== 'news') {
+  if (step !== 'deliver' || outcome.kind !== 'posts') {
     await takeStreamStep(harness, stream, sessionStep);
     return sessionStep === 'leave' ? [] : [STEP_RESULTS[sessionStep]];
   }
 
-  const delivery = await deliverNews(harness, stream.saved, writeNewsMessage(outcome.links));
+  const delivery = await deliverMessage(harness, stream.saved, writePostsMessage(outcome.links));
 
   if (delivery === 'busy') {
     return [];
   }
 
-  markNewsSeen(harness, ticketNumber, outcome.newestAt);
-  return sessionStep === 'wake' ? [`${STEP_RESULTS.wake}, with news from GitHub`] : [NEWS_RESULT];
+  markPostsSeen(harness, ticketNumber, outcome.newestAt);
+  return sessionStep === 'wake'
+    ? [`${STEP_RESULTS.wake}, with new posts from GitHub`]
+    : [POSTS_RESULT];
 }
 
-async function readStreamNews(
+async function readStreamActivity(
   harness: Harness,
   { saved }: StreamWithSession,
   overview: GitHubOverview | undefined
-): Promise<StreamNews> {
+): Promise<StreamActivity> {
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const held = heldTickets.find(ticket => ticket.stream === saved.stream);
 
@@ -131,23 +133,23 @@ async function readStreamNews(
 
   try {
     const times = withProgressStore(harness.databasePath, database =>
-      readNewsTimes(database, ticketNumber)
+      readPostTimes(database, ticketNumber)
     );
     const view = { developerAccount: harness.settings.developerAccount, ...times };
-    const news = await readTicketNews(harness, overview, { ticketNumber, view });
-    return { outcome: readTicketOutcome(news, view), ticketNumber, lines: [] };
+    const activity = await readTicketActivity(harness, overview, { ticketNumber, view });
+    return { outcome: readTicketOutcome(activity, view), ticketNumber, lines: [] };
   } catch (error) {
     return { outcome: QUIET, ticketNumber, lines: [describeHarnessError(error)] };
   }
 }
 
-function markNewsSeen(harness: Harness, ticketNumber: number | undefined, newestAt: string): void {
+function markPostsSeen(harness: Harness, ticketNumber: number | undefined, newestAt: string): void {
   if (ticketNumber === undefined) {
     return;
   }
 
   withProgressStore(harness.databasePath, database =>
-    saveNewsSeenAt(database, ticketNumber, newestAt)
+    savePostsSeenAt(database, ticketNumber, newestAt)
   );
 }
 

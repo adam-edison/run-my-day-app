@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   choosePullRequest,
   readTicketOutcome,
-  writeNewsMessage,
-} from '../../harness/github-news.domain';
+  writePostsMessage,
+} from '../../harness/github-posts.domain';
 import { makePullRequestSummary } from '../_fixtures/harness/github';
 
 const VIEW = {
@@ -14,8 +14,8 @@ const VIEW = {
 };
 const OPEN_TICKET = { isTicketClosed: false, pullRequest: undefined };
 
-describe('reading the news of a ticket', () => {
-  describe('when the developer posted after the last news', () => {
+describe('reading the new posts of a ticket', () => {
+  describe('when the developer posted after the last handled post', () => {
     it('gives the link of the post', () => {
       const posts = [
         {
@@ -28,7 +28,7 @@ describe('reading the news of a ticket', () => {
 
       const outcome = readTicketOutcome({ ...OPEN_TICKET, posts }, VIEW);
 
-      expect(outcome).toEqual({ kind: 'news', links: ['u1'], newestAt: '2026-12-23T10:05:00Z' });
+      expect(outcome).toEqual({ kind: 'posts', links: ['u1'], newestAt: '2026-12-23T10:05:00Z' });
     });
   });
 
@@ -42,7 +42,7 @@ describe('reading the news of a ticket', () => {
       const outcome = readTicketOutcome({ ...OPEN_TICKET, posts }, VIEW);
 
       expect(outcome).toEqual({
-        kind: 'news',
+        kind: 'posts',
         links: ['u1', 'u2'],
         newestAt: '2026-12-23T10:09:00Z',
       });
@@ -50,7 +50,7 @@ describe('reading the news of a ticket', () => {
   });
 
   describe('when another GitHub account posted', () => {
-    it('finds no news', () => {
+    it('finds no new posts', () => {
       const posts = [
         {
           author: 'stranger',
@@ -67,7 +67,7 @@ describe('reading the news of a ticket', () => {
   });
 
   describe('when a stream posted with the hidden line', () => {
-    it('finds no news', () => {
+    it('finds no new posts', () => {
       const body = 'The fix is pushed.\n\n<!-- run-my-day-harness -->';
       const posts = [{ author: 'developer', body, postedAt: '2026-12-23T10:05:00Z', url: 'u1' }];
 
@@ -77,8 +77,8 @@ describe('reading the news of a ticket', () => {
     });
   });
 
-  describe('when an older post was edited after the last news', () => {
-    it('finds no news, because the post was written before', () => {
+  describe('when an older post was edited after the last handled post', () => {
+    it('finds no new posts, because the post was written before', () => {
       const posts = [
         { author: 'developer', body: 'Edited text', postedAt: '2026-12-23T09:00:00Z', url: 'u1' },
       ];
@@ -111,7 +111,7 @@ describe('reading the news of a ticket', () => {
     });
   });
 
-  describe('when the pull request closed without a merge after the last news', () => {
+  describe('when the pull request closed without a merge after the last handled post', () => {
     it('gives the link of the pull request', () => {
       const pullRequest = makePullRequestSummary({
         isOpen: false,
@@ -121,15 +121,15 @@ describe('reading the news of a ticket', () => {
       const outcome = readTicketOutcome({ isTicketClosed: false, pullRequest, posts: [] }, VIEW);
 
       expect(outcome).toEqual({
-        kind: 'news',
+        kind: 'posts',
         links: ['https://github.com/o/r/pull/801 (closed without a merge)'],
         newestAt: '2026-12-23T10:05:00Z',
       });
     });
   });
 
-  describe('when the pull request closed before the last news', () => {
-    it('finds no news', () => {
+  describe('when the pull request closed before the last handled post', () => {
+    it('finds no new posts', () => {
       const pullRequest = makePullRequestSummary({
         isOpen: false,
         closedAt: '2026-12-23T09:05:00Z',
@@ -200,9 +200,9 @@ describe('choosing the pull request of a ticket that was held again', () => {
   });
 });
 
-describe('writing the news message', () => {
+describe('writing the message about new posts', () => {
   it('links each post and asks the stream to handle them', () => {
-    const message = writeNewsMessage(['u1', 'u2']);
+    const message = writePostsMessage(['u1', 'u2']);
 
     expect(message).toBe(
       'New on GitHub from the developer:\n- u1\n- u2\nRead each one and handle it.'

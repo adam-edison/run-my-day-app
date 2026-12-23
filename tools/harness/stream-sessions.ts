@@ -98,10 +98,10 @@ export async function takeStreamStep(
   clearReconnectWaiting(harness, saved.stream);
 }
 
-export async function deliverNews(
+export async function deliverMessage(
   harness: Harness,
   saved: StartedSession,
-  news: string
+  message: string
 ): Promise<'delivered' | 'busy'> {
   const sessions = await listClaudeSessions(harness);
   const session = sessions.find(listed => listed.sessionId === saved.sessionId);
@@ -118,7 +118,7 @@ export async function deliverNews(
   }
 
   const wasWorking = !isRunning && saved.wasWorking;
-  await wakeStreamSession(harness, { ...saved, wasWorking }, news);
+  await wakeStreamSession(harness, { ...saved, wasWorking }, message);
   clearReconnectWaiting(harness, saved.stream);
   return 'delivered';
 }
@@ -132,18 +132,18 @@ function clearReconnectWaiting(harness: Harness, stream: number): void {
 async function wakeStreamSession(
   harness: Harness,
   saved: StartedSession,
-  news?: string
+  newMessage?: string
 ): Promise<void> {
   const { stream, tag, sessionId, wasWorking } = saved;
   const folder = toCloneFolder(harness, stream);
-  const messages = [wasWorking ? CONTINUE_MESSAGE : undefined, news];
+  const messages = [wasWorking ? CONTINUE_MESSAGE : undefined, newMessage];
   const message = joinMessages(messages);
   const sessions = await listClaudeSessions(harness);
   const session = sessions.find(listed => listed.sessionId === sessionId);
 
   if (session?.pid !== undefined) {
-    if (news !== undefined) {
-      throw new HarnessError('its session still runs, so its news waits for the next check');
+    if (newMessage !== undefined) {
+      throw new HarnessError('its session still runs, so the new posts wait for the next check');
     }
 
     return;

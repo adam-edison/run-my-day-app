@@ -23,13 +23,13 @@ export interface PullRequestSummary {
   url: string;
 }
 
-export interface TicketNews {
+export interface TicketActivity {
   isTicketClosed: boolean;
   pullRequest: PullRequestSummary | undefined;
   posts: GitHubPost[];
 }
 
-export interface NewsView {
+export interface PostView {
   developerAccount: string;
   heldAt: string;
   seenAt: string;
@@ -37,13 +37,13 @@ export interface NewsView {
 
 export type TicketOutcome =
   | { kind: 'free'; reason: string }
-  | { kind: 'news'; links: string[]; newestAt: string }
+  | { kind: 'posts'; links: string[]; newestAt: string }
   | { kind: 'quiet' };
 
 export function choosePullRequest(
   pulls: PullRequestSummary[],
   ticketNumber: number,
-  { developerAccount, heldAt }: Pick<NewsView, 'developerAccount' | 'heldAt'>
+  { developerAccount, heldAt }: Pick<PostView, 'developerAccount' | 'heldAt'>
 ): PullRequestSummary | undefined {
   const branchStart = `${ticketNumber}-`;
   const heldTime = Date.parse(heldAt);
@@ -60,7 +60,7 @@ export function choosePullRequest(
   );
 }
 
-export function chooseNewPosts<Post extends GitHubPost>(posts: Post[], view: NewsView): Post[] {
+export function chooseNewPosts<Post extends GitHubPost>(posts: Post[], view: PostView): Post[] {
   const seenTime = Date.parse(view.seenAt);
   return posts.filter(
     post =>
@@ -70,19 +70,19 @@ export function chooseNewPosts<Post extends GitHubPost>(posts: Post[], view: New
   );
 }
 
-export function readTicketOutcome(news: TicketNews, view: NewsView): TicketOutcome {
-  const { pullRequest } = news;
+export function readTicketOutcome(activity: TicketActivity, view: PostView): TicketOutcome {
+  const { pullRequest } = activity;
 
   if (pullRequest?.isMerged === true) {
     return { kind: 'free', reason: `its pull request #${pullRequest.number} merged` };
   }
 
-  if (news.isTicketClosed) {
+  if (activity.isTicketClosed) {
     return { kind: 'free', reason: 'its ticket is closed' };
   }
 
   const closedPosts = describeClosedPullRequest(pullRequest, view.developerAccount);
-  const newPosts = chooseNewPosts([...news.posts, ...closedPosts], view);
+  const newPosts = chooseNewPosts([...activity.posts, ...closedPosts], view);
 
   if (newPosts.length === 0) {
     return { kind: 'quiet' };
@@ -93,10 +93,10 @@ export function readTicketOutcome(news: TicketNews, view: NewsView): TicketOutco
   );
   const links = [...new Set(sortedPosts.map(describeLink))];
   const newestAt = sortedPosts.at(-1)?.postedAt ?? view.seenAt;
-  return { kind: 'news', links, newestAt };
+  return { kind: 'posts', links, newestAt };
 }
 
-export function writeNewsMessage(links: string[]): string {
+export function writePostsMessage(links: string[]): string {
   const lines = links.map(link => `- ${link}`);
   return ['New on GitHub from the developer:', ...lines, 'Read each one and handle it.'].join('\n');
 }

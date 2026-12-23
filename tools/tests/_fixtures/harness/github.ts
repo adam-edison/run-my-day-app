@@ -1,4 +1,4 @@
-import type { PullRequestSummary } from '../../../harness/github-news.domain';
+import type { PullRequestSummary } from '../../../harness/github-posts.domain';
 import type { Harness } from '../../../harness/harness.domain';
 import { withProgressStore } from '../../../harness/progress-store';
 import { startHarness } from '../../../harness/start-harness';
@@ -59,7 +59,7 @@ export async function startIdleStreams(titles: Record<number, string>): Promise<
   const idle = { state: 'done', startedAt: 0 };
   await Promise.all(sessions.map(session => changeFakeSession(harness, session.name, idle)));
   withProgressStore(harness.databasePath, database => {
-    const moveBack = database.prepare('UPDATE ticket_news SET held_at = ?, seen_at = ?');
+    const moveBack = database.prepare('UPDATE ticket_post_times SET held_at = ?, seen_at = ?');
     moveBack.run(EARLIER_HOLD, EARLIER_HOLD);
   });
   return harness;

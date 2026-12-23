@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { checkStreams } from '../../harness/stream-check';
-import { deliverNews, readStreams } from '../../harness/stream-sessions';
+import { deliverMessage, readStreams } from '../../harness/stream-sessions';
 import {
   makeGitHubComment,
   makeGitHubPull,
@@ -29,7 +29,7 @@ const NO_SESSION = {
   isReconnectWaiting: false,
 };
 
-describe('delivering GitHub news to a stream', () => {
+describe('delivering GitHub posts to a stream', () => {
   describe('when a review holds no text of its own', () => {
     it('leaves the stream alone, because its line comments come on their own', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
@@ -72,13 +72,13 @@ describe('delivering GitHub news to a stream', () => {
     });
   });
 
-  describe('when the session starts working just before the news arrives', () => {
+  describe('when the session starts working just before the new posts arrive', () => {
     it('leaves the session alone and reports that it is busy', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const [stream] = await readStreams(harness);
       await changeFakeSession(harness, SESSION_NAME, { state: 'working' });
 
-      const delivery = await deliverNews(harness, stream?.saved ?? NO_SESSION, 'News');
+      const delivery = await deliverMessage(harness, stream?.saved ?? NO_SESSION, 'New posts');
 
       expect(delivery).toBe('busy');
       expect(await listClaudeCalls(harness, 'stop')).toEqual([]);
@@ -86,7 +86,7 @@ describe('delivering GitHub news to a stream', () => {
   });
 
   describe('when claude lists an idle session as working after a stop and a start', () => {
-    it('wakes the stream with the news', async () => {
+    it('wakes the stream with the new posts', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       await changeFakeSession(harness, SESSION_NAME, { state: 'working', status: 'idle' });
       await answerGitHub(harness, {
@@ -95,13 +95,13 @@ describe('delivering GitHub news to a stream', () => {
 
       const lines = await checkStreams(harness);
 
-      expect(lines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(lines).toEqual(['Stream 1: woken with new posts from GitHub']);
       expect(await readLastMessage(harness)).toContain(`- ${TICKET_COMMENT}\n`);
     });
   });
 
-  describe('when the session does not stop for the news', () => {
-    it('gives the reason, and delivers the same news at the next check', async () => {
+  describe('when the session does not stop for the new posts', () => {
+    it('gives the reason, and delivers the same posts at the next check', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       await answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
@@ -114,7 +114,7 @@ describe('delivering GitHub news to a stream', () => {
 
       expect(failedLines).toHaveLength(1);
       expect(failedLines[0]).toMatch(/^Stream 1: its session did not stop\. /);
-      expect(retriedLines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(retriedLines).toEqual(['Stream 1: woken with new posts from GitHub']);
     });
   });
 });
