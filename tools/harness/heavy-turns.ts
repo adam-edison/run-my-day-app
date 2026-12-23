@@ -7,7 +7,7 @@ import type { Harness } from './harness.domain';
 import { COMPUTER_NAMES, type Computer } from './stream-place.domain';
 
 const TURNS = [1, 2];
-const POLL_MILLISECONDS = 1000;
+const POLL_MILLISECONDS = 100;
 const SQLITE_BUSY = 5;
 
 export async function withHeavyTurn<Result>(
