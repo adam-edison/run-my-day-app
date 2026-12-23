@@ -107,6 +107,18 @@ describe('reading the build order from GitHub', () => {
     });
   });
 
+  describe('when gh is not signed in', () => {
+    it('says how to sign in', async () => {
+      const harness = await createHarness(`echo 'Alternatively, set GH_TOKEN.' >&2; exit 4`);
+
+      const reading = readBuildOrder(harness);
+
+      await expect(reading).rejects.toThrow(
+        'Cannot read the build order: gh is not signed in. Sign in with: gh auth login'
+      );
+    });
+  });
+
   describe('when gh does not answer in time', () => {
     it('reports how long it waited', async () => {
       const harness = await createHarness('sleep 5');
