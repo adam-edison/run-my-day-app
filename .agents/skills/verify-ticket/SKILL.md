@@ -14,13 +14,20 @@ Read the automated steps in the working comment. When it holds none, write them 
 Run the static checks and the tests that the change touches until each one passes. The pull request workflow later runs every check except the unchanged boundary tests, which run nightly on `main`.
 
 - Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
-- Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx` or `npm run test:e2e -- e2e/tasks.e2e.test.ts`.
+- Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx`.
+- Run boundary and browser tests with the harness's test command, which uses the computer of this stream. Name `test:boundary` or `test:e2e`, and then the files:
+
+  ```bash
+  node_modules/.bin/tsx tools/harness/run-harness-test.script.ts test:e2e e2e/tasks.e2e.test.ts
+  ```
+
+  Run it from the root of the branch's worktree. It includes uncommitted changes, shows the output, and ends with the exit code of the tests. When it says that the tests did not finish, no test failed, so run it again. At most two such runs go at a time on the Mac mini, so a run can wait for its turn.
 
 ## 2. Turn the automated steps into a permanent end-to-end test
 
 - Write the automated steps as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels, plus the easiest and hardest display cases from the `hand-test-steps` skill. Check each step's expected result.
 - At each screen the hand test checks, call `savePullRequestScreenshot` from `e2e/_fixtures/screenshots.ts`, as `e2e/pause-and-stop-run.e2e.test.ts` does. The `pr-screenshots` skill shows these screenshots in the pull request.
-- Run it with `npm run test:e2e -- e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so port 3100 and its data stay untouched.
+- Run it with `node_modules/.bin/tsx tools/harness/run-harness-test.script.ts test:e2e e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so the app copy for the hand test and its data stay untouched.
 - Fix each step that fails, and repeat sections 1 and 2.
 - Commit the test with the branch. The Browser tests workflow runs it on main.
 

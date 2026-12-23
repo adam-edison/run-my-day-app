@@ -15,6 +15,7 @@ Ask the developer to test only after this section has run for that branch, every
 
 1. In the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks and every test file from section 1 of the `verify-ticket` skill, the end-to-end files included, and push. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
 2. Publish screenshots of every screen the hand test checks, by following the `pr-screenshots` skill. When the branch has no screen, say so in the pull request description instead.
+3. When the hand test uses the app, open the app copy of this stream by following the `harness-open-app` skill, and put the address that it prints in the preconditions of the hand test. Do this again after each fix, so that the copy has the fix. A chat that is not a stream of the harness starts the app as `README.md` describes.
 
 ## 2. Hand over
 
