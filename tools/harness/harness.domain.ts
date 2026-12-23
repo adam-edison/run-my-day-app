@@ -1,4 +1,4 @@
-const STREAM_NUMBERS = [1, 2, 3, 4];
+export const STREAM_NUMBERS = [1, 2, 3, 4];
 
 const AREA_LABEL_PREFIX = 'area: ';
 const IN_PROGRESS = 'In Progress';
@@ -9,9 +9,24 @@ export interface OutsideProgram {
   timeoutMilliseconds: number;
 }
 
+interface CheckProgram {
+  path: string;
+  scriptPath: string;
+  logPath: string;
+}
+
 export interface Harness {
+  repositoryFolder: string;
   databasePath: string;
+  cloneFolderPrefix: string;
+  sessionRecordsFolder: string;
+  personalSkillsFolder: string;
+  check: CheckProgram;
   gh: OutsideProgram;
+  claude: OutsideProgram;
+  git: OutsideProgram;
+  npm: OutsideProgram;
+  ps: OutsideProgram;
 }
 
 export interface BuildOrderTicket {

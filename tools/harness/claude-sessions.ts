@@ -1,0 +1,109 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import type { Harness } from './harness.domain';
+import { HarnessError } from './harness.error';
+import { runOutsideProgram } from './outside-program';
+import {
+  HARNESS_FOLDER_VARIABLE,
+  STREAM_TAG_VARIABLE,
+  type ClaudeSession,
+  type SessionLaunch,
+} from './stream-session.domain';
+
+const DOPPLER_SETTINGS = { DOPPLER_PROJECT: 'run-my-day', DOPPLER_CONFIG: 'dev' };
+const UNREADABLE_LIST = 'Cannot read the sessions that claude lists';
+
+interface ListedSession {
+  id?: unknown;
+  sessionId?: unknown;
+  pid?: unknown;
+  kind?: unknown;
+  state?: unknown;
+  startedAt?: unknown;
+}
+
+export async function listClaudeSessions(harness: Harness): Promise<ClaudeSession[]> {
+  const output = await runOutsideProgram(harness.claude, ['agents', '--json', '--all']);
+  const listed = parseSessions(output);
+  const background = listed.filter(session => session.kind === 'background');
+  return background.map(toClaudeSession);
+}
+
+export async function launchSession(harness: Harness, launch: SessionLaunch): Promise<string> {
+  const { folder, name, tag, resumedSessionId, message } = launch;
+  const resumeArgs = resumedSessionId === undefined ? [] : ['--resume', resumedSessionId];
+  const harnessFolder = { [HARNESS_FOLDER_VARIABLE]: harness.repositoryFolder };
+  const environment = { [STREAM_TAG_VARIABLE]: tag, ...harnessFolder, ...DOPPLER_SETTINGS };
+  const settings = JSON.stringify({ env: environment });
+  const optionArgs = ['--remote-control', name, '--name', name, '--settings', settings];
+  const messageArgs = message === undefined ? [] : [message];
+  const launchArgs = ['--bg', ...resumeArgs, ...optionArgs, ...messageArgs];
+
+  const output = await runOutsideProgram(harness.claude, launchArgs, folder);
+  const sessions = await listClaudeSessions(harness);
+  const launched = sessions.find(session => output.includes(session.id));
+
+  if (launched === undefined) {
+    throw new HarnessError(`claude started "${name}" but does not list it`);
+  }
+
+  return launched.sessionId;
+}
+
+export async function wakeSession(
+  harness: Harness,
+  { folder, sessionId, message }: { folder: string; sessionId: string; message?: string }
+): Promise<void> {
+  const messageArgs = message === undefined ? [] : [message];
+  await runOutsideProgram(harness.claude, ['--bg', '--resume', sessionId, ...messageArgs], folder);
+}
+
+export async function restartSession(harness: Harness, session: ClaudeSession): Promise<void> {
+  await runOutsideProgram(harness.claude, ['respawn', session.id]);
+}
+
+export async function stopSession(harness: Harness, session: ClaudeSession): Promise<void> {
+  await runOutsideProgram(harness.claude, ['stop', session.id]);
+}
+
+export async function isConnectedToPhone(harness: Harness, pid: number): Promise<boolean> {
+  const recordPath = join(harness.sessionRecordsFolder, `${pid}.json`);
+
+  try {
+    const text = await readFile(recordPath, 'utf8');
+    const record = JSON.parse(text) as { bridgeSessionId?: unknown };
+    return typeof record.bridgeSessionId === 'string' && record.bridgeSessionId !== '';
+  } catch {
+    return false;
+  }
+}
+
+function parseSessions(output: string): ListedSession[] {
+  const parsed = parseJson(output);
+
+  if (!Array.isArray(parsed)) {
+    throw new HarnessError(`${UNREADABLE_LIST}: the output is not a list`);
+  }
+
+  return parsed as ListedSession[];
+}
+
+function parseJson(text: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return parsed;
+  } catch {
+    throw new HarnessError(`${UNREADABLE_LIST}: the output is not JSON`);
+  }
+}
+
+function toClaudeSession(listed: ListedSession): ClaudeSession {
+  return {
+    id: String(listed.id),
+    sessionId: String(listed.sessionId),
+    pid: typeof listed.pid === 'number' ? listed.pid : undefined,
+    isWorking: listed.state === 'working',
+    startedAt: Number(listed.startedAt),
+  };
+}
