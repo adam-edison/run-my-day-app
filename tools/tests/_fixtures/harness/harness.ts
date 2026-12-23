@@ -16,6 +16,7 @@ export interface ListedFakeSession {
   sessionId: string;
   pid?: number;
   state: string;
+  status?: string;
   startedAt: number;
   name: string;
 }

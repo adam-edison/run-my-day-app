@@ -23,6 +23,7 @@ interface ListedSession {
   pid?: unknown;
   kind?: unknown;
   state?: unknown;
+  status?: unknown;
   startedAt?: unknown;
 }
 
@@ -119,7 +120,7 @@ function toClaudeSession(listed: ListedSession): ClaudeSession {
     name: String(listed.name),
     folder: String(listed.cwd),
     pid: typeof listed.pid === 'number' ? listed.pid : undefined,
-    isWorking: listed.state === 'working',
+    isWorking: listed.state === 'working' && listed.status !== 'idle',
     startedAt: Number(listed.startedAt),
   };
 }

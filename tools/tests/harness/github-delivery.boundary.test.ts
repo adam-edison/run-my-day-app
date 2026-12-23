@@ -85,6 +85,21 @@ describe('delivering GitHub news to a stream', () => {
     });
   });
 
+  describe('when claude lists an idle session as working after a stop and a start', () => {
+    it('wakes the stream with the news', async () => {
+      const harness = await startIdleStreams(ONE_TICKET);
+      await changeFakeSession(harness, SESSION_NAME, { state: 'working', status: 'idle' });
+      await answerGitHub(harness, {
+        'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
+      });
+
+      const lines = await checkStreams(harness);
+
+      expect(lines).toEqual(['Stream 1: woken with news from GitHub']);
+      expect(await readLastMessage(harness)).toContain(`- ${TICKET_COMMENT}\n`);
+    });
+  });
+
   describe('when the session does not stop for the news', () => {
     it('gives the reason, and delivers the same news at the next check', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
