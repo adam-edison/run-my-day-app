@@ -46,6 +46,7 @@ const useStyles = themedStyles(colors => ({
   icon: { flexShrink: 0 },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     height: '100%',
     color: colors.foreground,
     fontFamily: fontFamily.regular,

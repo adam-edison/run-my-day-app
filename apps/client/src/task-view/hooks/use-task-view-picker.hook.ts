@@ -3,7 +3,7 @@ import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import { toUnarchivedTasks } from '@run-my-day/core/task-view';
-import { toConditionCount } from '@run-my-day/core/task-view-builder';
+import { toConditionCount } from '@run-my-day/core/list-query';
 import {
   builtInTaskViews,
   createTaskViewPickerMachine,
@@ -32,19 +32,20 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+import { taskSortFields, toTaskFilterFields } from '../components/task-filter-fields';
 import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
 import { useTaskViewManage } from './use-task-view-manage.hook';
 import {
   allTasksName,
-  type FilterBuilderProps,
   type SaveViewProps,
-  type SortListProps,
   type TaskViewListProps,
+  type TaskViewToolsProps,
   type ViewAutosaveProps,
 } from '../task-view.domain';
 import {
   SAVE_FAILED_MESSAGE,
   VIEW_DELETED_ELSEWHERE_MESSAGE,
+  toMatchCountText,
   VIEW_SAVE_STATUS_TEXTS,
 } from '../task-view.messages';
 
@@ -100,16 +101,16 @@ export function useTaskViewPicker(
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const pickedTasks = toPickedTasks(input);
   const { filter, sorts } = toDraftQuery(context);
-  const filterBuilderProps: FilterBuilderProps = {
+  const filterBuilderProps: TaskViewToolsProps['filterBuilderProps'] = {
     filter,
-    tasks: allTasks,
-    matchCount: pickedTasks.length,
-    taskCount: input.tasks.length,
+    fields: toTaskFilterFields(allTasks),
+    matchText: toMatchCountText(pickedTasks.length, input.tasks.length),
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
 
-  const sortListProps: SortListProps = {
+  const sortListProps: TaskViewToolsProps['sortListProps'] = {
     sorts,
+    fields: taskSortFields,
     onEdit: edit => send({ type: 'sortsEdited', edit }),
   };
   const saveViewProps = toSaveViewProps(snapshot, send);

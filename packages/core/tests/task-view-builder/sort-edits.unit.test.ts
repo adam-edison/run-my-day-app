@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toEditedSorts } from '../../src/task-view-builder/sort-edits.helpers';
+import { toEditedSorts } from '../../src/list-query/sort-edits.helpers';
 
 describe('editing task view sorts', () => {
   it('adds Due ascending, turns it descending, and removes Priority', () => {

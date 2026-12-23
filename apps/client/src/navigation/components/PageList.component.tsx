@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { ScreenListContext } from '../screen-list.context';
@@ -10,10 +10,20 @@ export function PageList<Item>({
   data,
   header,
   footer,
+  scrollResetKey,
   keyExtractor,
   renderItem,
 }: PageListProps<Item>) {
   const page = useContext(ScreenListContext);
+  const list = useRef<FlatList<Item>>(null);
+  const shownKey = useRef(scrollResetKey);
+
+  useEffect(() => {
+    if (shownKey.current !== scrollResetKey) {
+      shownKey.current = scrollResetKey;
+      list.current?.scrollToOffset({ offset: 0, animated: false });
+    }
+  }, [scrollResetKey]);
 
   if (page === null) {
     throw new Error('PageList needs a ScreenLayout with hasList.');
@@ -22,6 +32,7 @@ export function PageList<Item>({
   return (
     <FlatList
       {...page.scrollProps}
+      ref={list}
       role="list"
       aria-label={label}
       contentContainerStyle={[page.contentStyle, styles.content]}

@@ -81,6 +81,23 @@ describe('music catalog on SQLite', () => {
     });
   });
 
+  it('lists the title, the artist, and the added date of a scanned track', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    const track = {
+      ...toScannedTrack('music', 'song.mp3'),
+      title: 'Burning Heart',
+      artist: 'Survivor',
+    };
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    await catalog.saveScan(
+      [{ type: 'read', folderId: 'music', tracks: [track], unaddedFiles: [] }],
+      '2026-12-01T08:00:00.000Z'
+    );
+
+    expect(await catalog.listTracks()).toEqual([{ ...track, addedAt: '2026-12-01T08:00:00.000Z' }]);
+  });
+
   it('saves 1,234 tracks from one scan', async () => {
     const database = await openDeviceDatabase();
     const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });

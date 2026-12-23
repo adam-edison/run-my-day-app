@@ -34,6 +34,7 @@ import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
+import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
@@ -112,5 +113,6 @@ export function createAppClients(): AppClients {
     appUpdate: new AppUpdateClient(),
     passwordStrength: new PasswordStrengthClient(),
     themeChoice: new ThemeChoiceClient(),
+    tracksPerPage: new TracksPerPageClient(),
   };
 }

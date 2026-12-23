@@ -1,6 +1,7 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
 import type {
@@ -39,6 +40,7 @@ import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
+import type { TracksPerPageInterface } from './music-library/music-library.domain';
 import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
@@ -55,7 +57,8 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
-  musicCatalog: MusicCatalogInterface;
+  musicCatalog: MusicCatalogInterface & TrackCatalogInterface;
+  tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
   calendarApi: CalendarApiInterface;
   authorizationPage: AuthorizationPageInterface;

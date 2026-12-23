@@ -1,6 +1,8 @@
 import Calendar from 'lucide-react-native/icons/calendar';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import History from 'lucide-react-native/icons/history';
+import LibraryBig from 'lucide-react-native/icons/library';
+import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { Href } from 'expo-router';
@@ -12,7 +14,7 @@ import type { ScreenHeaderActions } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
-  path: '/routines' | '/tasks' | '/history';
+  path: '/routines' | '/tasks' | '/history' | '/library';
   icon: ComponentType<IconProps>;
 }
 
@@ -43,6 +45,12 @@ export const navigationAreas: NavigationArea[] = [
     icon: ChartLine,
     landingPath: '/history',
     pages: [{ name: 'History', path: '/history', icon: History }],
+  },
+  {
+    name: 'Music',
+    icon: Music,
+    landingPath: '/library',
+    pages: [{ name: 'Library', path: '/library', icon: LibraryBig }],
   },
 ];
 
@@ -80,6 +88,7 @@ export interface PageListProps<Item> {
   data: Item[];
   header: ReactNode;
   footer: ReactNode;
+  scrollResetKey?: number;
   keyExtractor: (item: Item) => string;
   renderItem: (item: Item, index: number) => ReactNode;
 }

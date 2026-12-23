@@ -47,6 +47,7 @@ export function ProtectedStack() {
                   <Stack.Screen name="tasks/index" />
                   <Stack.Screen name="tasks/[id]" />
                   <Stack.Screen name="history/index" />
+                  <Stack.Screen name="library" />
                   <Stack.Screen name="settings/index" />
                   <Stack.Screen name="settings/files-not-added" />
                 </Stack.Protected>
