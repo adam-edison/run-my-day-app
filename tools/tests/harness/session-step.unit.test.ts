@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chooseSessionStep } from '../../harness/stream-session.domain';
+import { chooseSessionStep, chooseStepWithPosts } from '../../harness/stream-session.domain';
 
 const NOW = 1_800_000_000_000;
 const RUNNING = {
@@ -71,5 +71,31 @@ describe('choosing what to do with a stream session', () => {
     const view = { session: undefined, isConnected: false, isReconnectWaiting: false, now: NOW };
 
     expect(chooseSessionStep(view)).toBe('wake');
+  });
+});
+
+describe('choosing what to do with a stream that has new posts', () => {
+  it('delivers the new posts to an idle running session', () => {
+    expect(chooseStepWithPosts('leave', { session: RUNNING, hasNewPosts: true })).toBe('deliver');
+  });
+
+  it('keeps the new posts for later when the session is in the middle of work', () => {
+    const session = { ...RUNNING, isWorking: true };
+
+    expect(chooseStepWithPosts('leave', { session, hasNewPosts: true })).toBe('leave');
+  });
+
+  it('delivers the new posts with the wake of a session that is not running', () => {
+    const session = { ...RUNNING, pid: undefined };
+
+    expect(chooseStepWithPosts('wake', { session, hasNewPosts: true })).toBe('deliver');
+  });
+
+  it('restarts a session that lost the phone, and keeps the new posts for the next check', () => {
+    expect(chooseStepWithPosts('restart', { session: RUNNING, hasNewPosts: true })).toBe('restart');
+  });
+
+  it('takes the session step when there are no new posts', () => {
+    expect(chooseStepWithPosts('leave', { session: RUNNING, hasNewPosts: false })).toBe('leave');
   });
 });

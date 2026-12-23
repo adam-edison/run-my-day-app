@@ -9,6 +9,7 @@ import {
   pickNextTicket,
   type BuildOrderTicket,
   type Harness,
+  type HeldTicket,
   type TicketPick,
 } from './harness.domain';
 import { HarnessError } from './harness.error';
@@ -21,12 +22,13 @@ import {
 } from './progress-store';
 import { removeStreamSession } from './session-store';
 import { stopStreams } from './stop-streams';
+import type { StreamWithSession } from './stream-session.domain';
 import { readStreams } from './stream-sessions';
 
 const FAILED_EXIT_CODE = 1;
 
 export async function pickTicketForFreeStream(harness: Harness): Promise<string> {
-  const buildOrder = await readBuildOrder(harness.gh);
+  const buildOrder = await readBuildOrder(harness);
   const pick = withProgressStore(harness.databasePath, database =>
     holdNextTicket(database, buildOrder)
   );
@@ -70,6 +72,16 @@ export async function freeStreamByNumber(
 
   const streams = await readStreams(harness);
   const ownStreams = streams.filter(({ saved }) => saved.stream === stream);
+  const held = await freeHeldStream(harness, stream, ownStreams);
+  const before = held === undefined ? 'It held no ticket.' : `It held #${held.ticketNumber}.`;
+  return `Stream ${stream} is free. ${before}`;
+}
+
+export async function freeHeldStream(
+  harness: Harness,
+  stream: number,
+  ownStreams: StreamWithSession[]
+): Promise<HeldTicket | undefined> {
   const held = withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
       removeStreamSession(database, stream);
@@ -77,8 +89,7 @@ export async function freeStreamByNumber(
     })
   );
   await stopStreams(harness, ownStreams);
-  const before = held === undefined ? 'It held no ticket.' : `It held #${held.ticketNumber}.`;
-  return `Stream ${stream} is free. ${before}`;
+  return held;
 }
 
 export async function printResult(run: () => Promise<string> | string): Promise<void> {

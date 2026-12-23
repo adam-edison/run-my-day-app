@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { setTimeout as wait } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
 
@@ -10,6 +11,8 @@ import {
   holdTicket,
   listHeldTickets,
   openProgressStore,
+  readPostTimes,
+  savePostsSeenAt,
 } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
 import { createDatabasePath } from '../_fixtures/harness/harness';
@@ -40,6 +43,49 @@ describe('the harness progress store', () => {
       expect(heldTickets).toEqual([
         { stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' },
       ]);
+    });
+  });
+
+  describe('when a ticket was held before the harness watched GitHub', () => {
+    it('starts its post times when the harness opens the database, not at the first check', async () => {
+      const databasePath = await createDatabasePath();
+      mkdirSync(dirname(databasePath), { recursive: true });
+      const olderDatabase = new DatabaseSync(databasePath);
+      olderDatabase.exec(`
+        CREATE TABLE held_tickets (
+          stream INTEGER PRIMARY KEY,
+          ticket_number INTEGER NOT NULL UNIQUE,
+          ticket_title TEXT NOT NULL
+        );
+        INSERT INTO held_tickets VALUES (1, 38, 'Scan music folders');
+      `);
+      olderDatabase.close();
+
+      openProgressStore(databasePath).close();
+      const openedBy = Date.now();
+      await wait(50);
+      const database = openProgressStore(databasePath);
+      const times = readPostTimes(database, 38);
+      database.close();
+
+      expect(Date.parse(times.heldAt)).toBeLessThanOrEqual(openedBy);
+      expect(times.seenAt).toBe(times.heldAt);
+    });
+  });
+
+  describe('when a stream is freed and its ticket is held again', () => {
+    it('starts the post times of the ticket again from the new hold', async () => {
+      const databasePath = await createDatabasePath();
+      const database = openProgressStore(databasePath);
+      holdTicket(database, { stream: 1, ticketNumber: 38, ticketTitle: 'Scan music folders' });
+      savePostsSeenAt(database, 38, '2020-01-01T00:00:00.000Z');
+
+      freeStream(database, 1);
+      holdTicket(database, { stream: 2, ticketNumber: 38, ticketTitle: 'Scan music folders' });
+      const { seenAt } = readPostTimes(database, 38);
+      database.close();
+
+      expect(seenAt).not.toBe('2020-01-01T00:00:00.000Z');
     });
   });
 

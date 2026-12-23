@@ -24,6 +24,30 @@ const CREATE_STREAM_SESSIONS = `
   )
 `;
 
+const CREATE_TICKET_POST_TIMES = `
+  CREATE TABLE IF NOT EXISTS ticket_post_times (
+    ticket_number INTEGER PRIMARY KEY,
+    held_at TEXT NOT NULL,
+    seen_at TEXT NOT NULL
+  )
+`;
+
+const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+const START_POST_TIMES = `
+  INSERT OR REPLACE INTO ticket_post_times (ticket_number, held_at, seen_at)
+  VALUES (?, ${NOW}, ${NOW})
+`;
+
+const START_MISSING_POST_TIMES = `
+  INSERT OR IGNORE INTO ticket_post_times (ticket_number, held_at, seen_at)
+  SELECT ticket_number, ${NOW}, ${NOW} FROM held_tickets
+`;
+
+export interface PostTimes {
+  heldAt: string;
+  seenAt: string;
+}
+
 interface HeldTicketRow {
   stream: number;
   ticket_number: number;
@@ -49,6 +73,8 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   const database = new DatabaseSync(databasePath, { timeout: BUSY_TIMEOUT_MILLISECONDS });
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
+  database.exec(CREATE_TICKET_POST_TIMES);
+  database.exec(START_MISSING_POST_TIMES);
   return database;
 }
 
@@ -76,6 +102,27 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
     'INSERT INTO held_tickets (stream, ticket_number, ticket_title) VALUES (?, ?, ?)'
   );
   insert.run(held.stream, held.ticketNumber, held.ticketTitle);
+  const startPostTimes = database.prepare(START_POST_TIMES);
+  startPostTimes.run(held.ticketNumber);
+}
+
+export function readPostTimes(database: DatabaseSync, ticketNumber: number): PostTimes {
+  const query = database.prepare(
+    'SELECT held_at, seen_at FROM ticket_post_times WHERE ticket_number = ?'
+  );
+  const row = query.get(ticketNumber) as { held_at: string; seen_at: string };
+  return { heldAt: row.held_at, seenAt: row.seen_at };
+}
+
+export function savePostsSeenAt(
+  database: DatabaseSync,
+  ticketNumber: number,
+  seenAt: string
+): void {
+  const update = database.prepare(
+    'UPDATE ticket_post_times SET seen_at = ? WHERE ticket_number = ?'
+  );
+  update.run(seenAt, ticketNumber);
 }
 
 export function freeStream(database: DatabaseSync, stream: number): HeldTicket | undefined {
@@ -83,7 +130,14 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
     'DELETE FROM held_tickets WHERE stream = ? RETURNING stream, ticket_number, ticket_title'
   );
   const row = remove.get(stream) as unknown as HeldTicketRow | undefined;
-  return row === undefined ? undefined : toHeldTicket(row);
+
+  if (row === undefined) {
+    return undefined;
+  }
+
+  const removePostTimes = database.prepare('DELETE FROM ticket_post_times WHERE ticket_number = ?');
+  removePostTimes.run(row.ticket_number);
+  return toHeldTicket(row);
 }
 
 function toHeldTicket(row: HeldTicketRow): HeldTicket {

@@ -9,6 +9,7 @@ import {
   wakeSession,
 } from './claude-sessions';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
+import { HarnessError } from './harness.error';
 import { listHeldTickets, withProgressStore } from './progress-store';
 import {
   listStreamSessions,
@@ -16,7 +17,7 @@ import {
   saveStreamSession,
   saveWasWorking,
 } from './session-store';
-import { stopTaggedPrograms } from './stop-streams';
+import { stopRunningSession, stopTaggedPrograms } from './stop-streams';
 import { toCloneFolder } from './stream-clones';
 import {
   chooseSessionStep,
@@ -94,20 +95,57 @@ export async function takeStreamStep(
     await wakeStreamSession(harness, saved);
   }
 
-  const { stream } = saved;
+  clearReconnectWaiting(harness, saved.stream);
+}
+
+export async function deliverMessage(
+  harness: Harness,
+  saved: StartedSession,
+  message: string
+): Promise<'delivered' | 'busy'> {
+  const sessions = await listClaudeSessions(harness);
+  const session = sessions.find(listed => listed.sessionId === saved.sessionId);
+  const isRunning = session?.pid !== undefined;
+
+  if (isRunning && session.isWorking) {
+    return 'busy';
+  }
+
+  const problem = session === undefined ? undefined : await stopRunningSession(harness, session);
+
+  if (problem !== undefined) {
+    throw new HarnessError(`its session ${problem}`);
+  }
+
+  const wasWorking = !isRunning && saved.wasWorking;
+  await wakeStreamSession(harness, { ...saved, wasWorking }, message);
+  clearReconnectWaiting(harness, saved.stream);
+  return 'delivered';
+}
+
+function clearReconnectWaiting(harness: Harness, stream: number): void {
   withProgressStore(harness.databasePath, database =>
     saveReconnectWaiting(database, { stream, isReconnectWaiting: false })
   );
 }
 
-async function wakeStreamSession(harness: Harness, saved: StartedSession): Promise<void> {
+async function wakeStreamSession(
+  harness: Harness,
+  saved: StartedSession,
+  newMessage?: string
+): Promise<void> {
   const { stream, tag, sessionId, wasWorking } = saved;
   const folder = toCloneFolder(harness, stream);
-  const message = wasWorking ? CONTINUE_MESSAGE : undefined;
+  const messages = [wasWorking ? CONTINUE_MESSAGE : undefined, newMessage];
+  const message = joinMessages(messages);
   const sessions = await listClaudeSessions(harness);
   const session = sessions.find(listed => listed.sessionId === sessionId);
 
   if (session?.pid !== undefined) {
+    if (newMessage !== undefined) {
+      throw new HarnessError('its session still runs, so the new posts wait for the next check');
+    }
+
     return;
   }
 
@@ -148,6 +186,11 @@ function adoptUnsavedSession(
   const adopted = { ...saved, sessionId: session.sessionId };
   saveSession(harness, adopted);
   return [{ saved: adopted, session }];
+}
+
+function joinMessages(messages: (string | undefined)[]): string | undefined {
+  const filled = messages.filter(message => message !== undefined);
+  return filled.length === 0 ? undefined : filled.join('\n\n');
 }
 
 function nameSession(harness: Harness, stream: number): string {
