@@ -1,4 +1,4 @@
-import { isRecord, patchEndpoint, readEndpointList, type ApiRecord } from './github-api';
+import { changeProjectItem, isRecord, readEndpointList, type ApiRecord } from './github-api';
 import { IN_PROGRESS, type Harness, type ProjectTicket } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 
@@ -35,16 +35,15 @@ export async function setTicketsInProgress(
 
 async function setTicketInProgress(harness: Harness, ticket: ProjectTicket): Promise<string[]> {
   const { statusFieldId, inProgressOptionId } = harness.settings.buildOrderProject;
-  const field = ['-F', `fields[][id]=${statusFieldId}`];
-  const option = ['-f', `fields[][value]=${inProgressOptionId}`];
+  const status = { id: statusFieldId, value: inProgressOptionId };
 
   try {
-    const endpoint = `${toItemsEndpoint(harness)}/${ticket.itemId}`;
-    await patchEndpoint(harness, endpoint, [...field, ...option]);
+    await changeProjectItem(harness, `${toItemsEndpoint(harness)}/${ticket.itemId}`, status);
     return [];
   } catch (error) {
     const reason = describeHarnessError(error);
-    return [`#${ticket.number} was not set to ${IN_PROGRESS}. ${reason}`];
+    const problem = `#${ticket.number} was not set to ${IN_PROGRESS}`;
+    return [`${problem}. The stream's session sets it later. ${reason}`];
   }
 }
 

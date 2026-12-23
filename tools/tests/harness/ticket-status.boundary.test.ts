@@ -108,7 +108,10 @@ describe('setting a handed out ticket to In Progress', () => {
 
       const session = await findFakeSession(harness, '#38 Scan folders');
       expect(session.state).toBe('working');
-      expect(result).toContain('#38 was not set to In Progress. gh failed: HTTP 502: Bad Gateway');
+      expect(result).toContain(
+        "#38 was not set to In Progress. The stream's session sets it later. " +
+          'gh failed: HTTP 502: Bad Gateway'
+      );
     });
 
     it('gives the reason after a pick too', async () => {
@@ -119,7 +122,8 @@ describe('setting a handed out ticket to In Progress', () => {
 
       expect(pick).toBe(
         'Stream 1 takes #38 Scan folders\n' +
-          '#38 was not set to In Progress. gh failed: HTTP 502: Bad Gateway'
+          "#38 was not set to In Progress. The stream's session sets it later. " +
+          'gh failed: HTTP 502: Bad Gateway'
       );
     });
 
@@ -132,7 +136,8 @@ describe('setting a handed out ticket to In Progress', () => {
       const lines = await checkStreams(harness);
 
       expect(lines).toEqual([
-        '#399 was not set to In Progress. gh failed: HTTP 502: Bad Gateway',
+        "#399 was not set to In Progress. The stream's session sets it later. " +
+          'gh failed: HTTP 502: Bad Gateway',
         'Stream 1 on the MacBook Pro: started #399 Keep a run',
       ]);
     });
