@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import type { Harness } from '../../../harness/harness.domain';
@@ -115,6 +115,15 @@ export async function disconnectFromPhone(harness: Harness, name: string): Promi
 
 export async function distrustFolder(harness: Harness, folderName: string): Promise<void> {
   await writeFile(join(toStateFolder(harness), 'untrusted', folderName), '');
+}
+
+export async function trustFolder(harness: Harness, folderName: string): Promise<void> {
+  await rm(join(toStateFolder(harness), 'untrusted', folderName));
+}
+
+export async function removeFakeSession(harness: Harness, name: string): Promise<void> {
+  const { id } = await findFakeSession(harness, name);
+  await rm(join(toStateFolder(harness), 'sessions', `${id}.json`));
 }
 
 export async function failRespawn(harness: Harness, name: string): Promise<void> {

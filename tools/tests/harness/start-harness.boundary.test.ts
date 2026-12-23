@@ -14,6 +14,7 @@ import {
   listClaudeCalls,
   listFakeSessions,
   printTickets,
+  trustFolder,
 } from '../_fixtures/harness/harness';
 
 describe('starting the harness', () => {
@@ -132,6 +133,12 @@ describe('starting the harness', () => {
         /Stream 1: claude failed: Workspace not trusted\. Run `claude` in \S*stream-1 once/
       );
       expect(result).toContain('Stream 2: started #267 Show tasks');
+
+      await trustFolder(harness, 'stream-1');
+      const nextResult = await startHarness(harness);
+
+      expect(nextResult).toContain('Stream 1: started #38 Scan folders');
+      expect(nextResult).toContain('Stream 2: already running #267 Show tasks');
     });
   });
 

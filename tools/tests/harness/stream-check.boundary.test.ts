@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { startHarness } from '../../harness/start-harness';
 import { checkStreams } from '../../harness/stream-check';
+import { checkStreamsForLog } from '../../harness/stream-check-log';
 import {
   changeFakeSession,
   createHarness,
@@ -10,6 +11,7 @@ import {
   findFakeSession,
   listClaudeCalls,
   printTickets,
+  removeFakeSession,
 } from '../_fixtures/harness/harness';
 
 describe('checking the streams', () => {
@@ -35,6 +37,34 @@ describe('checking the streams', () => {
       const [, resume = []] = await listClaudeCalls(harness, '--bg');
       expect(lines).toEqual(['Stream 1: woken, because its session was not running']);
       expect(resume.slice(0, 3)).toEqual(['--bg', '--resume', sessionId]);
+    });
+  });
+
+  describe('when claude no longer lists a session', () => {
+    it('continues the same conversation with its name and settings', async () => {
+      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      await startHarness(harness);
+      const { sessionId } = await findFakeSession(harness, '#38 Scan folders');
+      await removeFakeSession(harness, '#38 Scan folders');
+
+      const lines = await checkStreams(harness);
+
+      const [launch = [], resume = []] = await listClaudeCalls(harness, '--bg');
+      const session = await findFakeSession(harness, '#38 Scan folders');
+      expect(lines).toEqual(['Stream 1: woken, because its session was not running']);
+      expect(session.sessionId).toBe(sessionId);
+      expect(resume.slice(3, 9)).toEqual(launch.slice(1, 7));
+    });
+  });
+
+  describe('when claude cannot list the sessions', () => {
+    it('writes the reason to the log instead of ending the check program', async () => {
+      const harness = await createHarness(printTickets({}));
+      const claude = { path: 'false', timeoutMilliseconds: 1000 };
+
+      const log = await checkStreamsForLog({ ...harness, claude });
+
+      expect(log).toMatch(/^\S+Z The check failed: false failed: it gave no reason\n$/);
     });
   });
 

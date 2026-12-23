@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { freeStreamByNumber } from '../../harness/harness';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
@@ -59,6 +60,23 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
       expect(membersAfterCheck).toHaveLength(2);
       expect(membersAfterStop).toEqual([]);
+    });
+  });
+
+  describe('when the stream that started a program is freed', () => {
+    it('stops the program and its child', async () => {
+      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await useRealPrograms(created);
+      await startHarness(harness);
+      const [launch = []] = await listClaudeCalls(harness, '--bg');
+      const settings = JSON.parse(launch[6] ?? '') as { env: Record<string, string> };
+      const groupId = await startOrphanWithChild(settings.env);
+
+      await freeStreamByNumber(harness, '1');
+      const membersAfterFree = await listGroupMembers(harness, groupId);
+      await stopHarness(harness);
+
+      expect(membersAfterFree).toEqual([]);
     });
   });
 
