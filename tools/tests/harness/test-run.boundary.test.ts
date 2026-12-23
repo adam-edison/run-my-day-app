@@ -1,3 +1,4 @@
+import { EventEmitter, once } from 'node:events';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -169,11 +170,13 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
     it('runs on the Mac mini without waiting', async () => {
       const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
       const folder = `${harness.cloneFolderPrefix}1`;
-      const firstRun = withHeavyTurn(harness, 'macBookPro', () => wait(3000));
-      const secondRun = withHeavyTurn(harness, 'macBookPro', () => wait(3000));
+      const otherRuns = new EventEmitter();
+      const firstRun = withHeavyTurn(harness, 'macBookPro', () => once(otherRuns, 'end'));
+      const secondRun = withHeavyTurn(harness, 'macBookPro', () => once(otherRuns, 'end'));
 
       const { output } = await runTests(harness, { stream: 1, folder, testArgs: BOUNDARY_TEST });
 
+      otherRuns.emit('end');
       await Promise.all([firstRun, secondRun]);
       expect(output).toBe('Tests passed\n');
     });
