@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { reconnectStreams } from '../../harness/reconnect-streams';
 import { startHarness } from '../../harness/start-harness';
+import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
 import {
   changeFakeSession,
@@ -30,6 +31,22 @@ describe('reconnecting the streams', () => {
       expect(linesAfterWork).toEqual(['Stream 2: restarted, to connect it to the phone']);
       expect(linesLater).toEqual([]);
       expect(await listClaudeCalls(harness, 'respawn')).toHaveLength(2);
+    });
+  });
+
+  describe('when a busy stream is stopped before its reconnect', () => {
+    it('is not restarted again after the next start', async () => {
+      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await runWithCheckListed(created);
+      await startHarness(harness);
+      await reconnectStreams(harness);
+      await stopHarness(harness);
+
+      await startHarness(harness);
+      await changeFakeSession(harness, '#38 Scan folders', { state: 'done' });
+      const lines = await checkStreams(harness);
+
+      expect(lines).toEqual([]);
     });
   });
 

@@ -6,6 +6,8 @@ const NOW = 1_800_000_000_000;
 const RUNNING = {
   id: 'a1b2c3d4',
   sessionId: 'a1b2c3d4-0000',
+  name: '#38 Scan folders',
+  folder: '/repositories/run-my-day-app-stream-1',
   pid: 501,
   isWorking: false,
   startedAt: NOW - 600_000,
@@ -37,8 +39,8 @@ describe('choosing what to do with a stream session', () => {
     expect(chooseSessionStep(view)).toBe('restart');
   });
 
-  it('gives a session that started 30 seconds ago time to connect', () => {
-    const session = { ...RUNNING, startedAt: NOW - 30_000 };
+  it('gives a session that started 4 minutes ago time to connect', () => {
+    const session = { ...RUNNING, startedAt: NOW - 240_000 };
     const view = { session, isConnected: false, isReconnectWaiting: false, now: NOW };
 
     expect(chooseSessionStep(view)).toBe('leave');

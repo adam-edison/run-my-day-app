@@ -12,11 +12,14 @@ import {
 } from './stream-session.domain';
 
 const DOPPLER_SETTINGS = { DOPPLER_PROJECT: 'run-my-day', DOPPLER_CONFIG: 'dev' };
+const PRINTED_ID = /backgrounded · ([0-9a-f]+)/;
 const UNREADABLE_LIST = 'Cannot read the sessions that claude lists';
 
 interface ListedSession {
   id?: unknown;
   sessionId?: unknown;
+  name?: unknown;
+  cwd?: unknown;
   pid?: unknown;
   kind?: unknown;
   state?: unknown;
@@ -42,7 +45,7 @@ export async function launchSession(harness: Harness, launch: SessionLaunch): Pr
 
   const output = await runOutsideProgram(harness.claude, launchArgs, folder);
   const sessions = await listClaudeSessions(harness);
-  const launched = sessions.find(session => output.includes(session.id));
+  const launched = sessions.find(session => session.id === readPrintedId(output));
 
   if (launched === undefined) {
     throw new HarnessError(`claude started "${name}" but does not list it`);
@@ -53,10 +56,17 @@ export async function launchSession(harness: Harness, launch: SessionLaunch): Pr
 
 export async function wakeSession(
   harness: Harness,
-  { folder, sessionId, message }: { folder: string; sessionId: string; message?: string }
+  session: ClaudeSession,
+  { folder, message }: { folder: string; message?: string }
 ): Promise<void> {
   const messageArgs = message === undefined ? [] : [message];
-  await runOutsideProgram(harness.claude, ['--bg', '--resume', sessionId, ...messageArgs], folder);
+  const wakeArgs = ['--bg', '--resume', session.sessionId, ...messageArgs];
+  const output = await runOutsideProgram(harness.claude, wakeArgs, folder);
+  const printedId = readPrintedId(output);
+
+  if (printedId !== undefined && printedId !== session.id) {
+    await runOutsideProgram(harness.claude, ['stop', printedId]);
+  }
 }
 
 export async function restartSession(harness: Harness, session: ClaudeSession): Promise<void> {
@@ -77,6 +87,10 @@ export async function isConnectedToPhone(harness: Harness, pid: number): Promise
   } catch {
     return false;
   }
+}
+
+function readPrintedId(output: string): string | undefined {
+  return PRINTED_ID.exec(output)?.[1];
 }
 
 function parseSessions(output: string): ListedSession[] {
@@ -102,6 +116,8 @@ function toClaudeSession(listed: ListedSession): ClaudeSession {
   return {
     id: String(listed.id),
     sessionId: String(listed.sessionId),
+    name: String(listed.name),
+    folder: String(listed.cwd),
     pid: typeof listed.pid === 'number' ? listed.pid : undefined,
     isWorking: listed.state === 'working',
     startedAt: Number(listed.startedAt),

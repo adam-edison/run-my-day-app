@@ -4,7 +4,12 @@ import { freeStreamByNumber } from '../../harness/harness';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
-import { createHarness, listClaudeCalls, printTickets } from '../_fixtures/harness/harness';
+import {
+  changeFakeSession,
+  createHarness,
+  listClaudeCalls,
+  printTickets,
+} from '../_fixtures/harness/harness';
 import {
   listCheckPrograms,
   listGroupMembers,
@@ -60,6 +65,25 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
       expect(membersAfterCheck).toHaveLength(2);
       expect(membersAfterStop).toEqual([]);
+    });
+  });
+
+  describe('when a session crashes in the middle of work', () => {
+    it('stops its programs before the check wakes it', async () => {
+      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await useRealPrograms(created);
+      await startHarness(harness);
+      const [launch = []] = await listClaudeCalls(harness, '--bg');
+      const settings = JSON.parse(launch[6] ?? '') as { env: Record<string, string> };
+      const groupId = await startOrphanWithChild(settings.env);
+      await changeFakeSession(harness, '#38 Scan folders', { pid: undefined, startedAt: 0 });
+
+      const lines = await checkStreams(harness);
+      const membersAfterCheck = await listGroupMembers(harness, groupId);
+      await stopHarness(harness);
+
+      expect(lines).toEqual(['Stream 1: woken, because its session was not running']);
+      expect(membersAfterCheck).toEqual([]);
     });
   });
 

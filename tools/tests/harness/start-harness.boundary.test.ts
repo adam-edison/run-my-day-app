@@ -10,6 +10,8 @@ import {
   changeFakeSession,
   createHarness,
   distrustFolder,
+  endLaunchFailures,
+  failLaunchesLate,
   findFakeSession,
   listClaudeCalls,
   listFakeSessions,
@@ -122,6 +124,32 @@ describe('starting the harness', () => {
     });
   });
 
+  describe('when a launch starts a session but then fails', () => {
+    it('continues with that session at the next start, and opens no second one', async () => {
+      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      await failLaunchesLate(harness);
+      const firstResult = await startHarness(harness);
+      await endLaunchFailures(harness);
+
+      const nextResult = await startHarness(harness);
+
+      expect(firstResult).toContain('claude failed: Background service did not respond');
+      expect(nextResult).toContain('Stream 1: already running #38 Scan folders');
+      expect(await listFakeSessions(harness)).toHaveLength(1);
+    });
+
+    it('stops that session when the harness stops', async () => {
+      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      await failLaunchesLate(harness);
+      await startHarness(harness);
+
+      await stopHarness(harness);
+
+      const session = await findFakeSession(harness, '#38 Scan folders');
+      expect(session.state).toBe('stopped');
+    });
+  });
+
   describe('when nobody has trusted one clone yet', () => {
     it('says what to do there, starts the other stream, and starts the first one next time', async () => {
       const harness = await createHarness(printTickets({ 38: 'Scan folders', 267: 'Show tasks' }));
@@ -130,7 +158,7 @@ describe('starting the harness', () => {
       const result = await startHarness(harness);
 
       expect(result).toMatch(
-        /Stream 1: claude failed: Workspace not trusted\. Run `claude` in \S*stream-1 once/
+        /Stream 1: #38 Scan folders, but it did not start\. claude failed: Workspace not trusted\./
       );
       expect(result).toContain('Stream 2: started #267 Show tasks');
 
@@ -142,14 +170,17 @@ describe('starting the harness', () => {
     });
   });
 
-  describe('when claude fails', () => {
-    it('refuses to start, and says why', async () => {
+  describe('when claude is missing', () => {
+    it('says so for the stream that needs it', async () => {
       const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
       const claude = { path: '/missing/claude', timeoutMilliseconds: 1000 };
 
-      const start = startHarness({ ...harness, claude });
+      const result = await startHarness({ ...harness, claude });
 
-      await expect(start).rejects.toThrow('claude failed: ');
+      expect(result).toContain(
+        'Stream 1: #38 Scan folders, but it did not start. ' +
+          'claude is not installed, or is not on the PATH'
+      );
     });
   });
 

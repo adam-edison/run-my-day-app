@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -90,6 +90,25 @@ describe('the harness progress store', () => {
       });
 
       expect(output).toContain('Stream 3: #38 Scan music folders');
+    });
+  });
+
+  describe('when a harness script takes the clone of a stream as the original copy', () => {
+    it('refuses, and names the clone', () => {
+      const codeFolder = resolve(import.meta.dirname, '../../..');
+      const cloneFolder = '/repositories/run-my-day-app-stream-2';
+      const environment = { ...process.env, RUN_MY_DAY_HARNESS_FOLDER: cloneFolder };
+
+      const run = spawnSync(
+        'node_modules/.bin/tsx',
+        ['tools/harness/run-harness-status.script.ts'],
+        { cwd: codeFolder, env: environment, encoding: 'utf8', timeout: 4000 }
+      );
+
+      expect(run.status).toBe(1);
+      expect(run.stderr).toBe(
+        `${cloneFolder} is the clone of a work stream. Run the harness from the original copy.\n`
+      );
     });
   });
 

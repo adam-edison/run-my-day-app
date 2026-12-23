@@ -40,6 +40,10 @@ function toProgramError(error: unknown, program: OutsideProgram): HarnessError {
     return new HarnessError(`${name} did not answer within ${seconds} seconds`);
   }
 
+  if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+    return new HarnessError(`${name} is not installed, or is not on the PATH`);
+  }
+
   const reason = readLastErrorLine(error);
   return new HarnessError(`${name} failed: ${reason}`);
 }

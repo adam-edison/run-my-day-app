@@ -7,7 +7,7 @@ import {
   changeFakeSession,
   createHarness,
   disconnectFromPhone,
-  failRespawn,
+  failForSession,
   findFakeSession,
   listClaudeCalls,
   printTickets,
@@ -120,7 +120,7 @@ describe('checking the streams', () => {
       await changeFakeSession(harness, '#267 Show tasks', { state: 'done', startedAt: 0 });
       await disconnectFromPhone(harness, '#38 Scan folders');
       await disconnectFromPhone(harness, '#267 Show tasks');
-      await failRespawn(harness, '#38 Scan folders');
+      await failForSession(harness, 'respawn', '#38 Scan folders');
 
       const lines = await checkStreams(harness);
 

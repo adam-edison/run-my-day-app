@@ -13,6 +13,7 @@ interface FakeSession {
   state: string;
   startedAt: number;
   name: string;
+  cwd: string;
 }
 
 const [, , stateFolder = '', ...claudeArgs] = process.argv;
@@ -28,12 +29,42 @@ if (command === 'agents') {
   failWhenAsked('respawn');
   runSession(readSession(`${target}.json`), 'done');
 } else if (command === 'stop') {
+  failWhenAsked('stop');
   saveSession({ ...readSession(`${target}.json`), pid: undefined, state: 'stopped' });
 } else {
   startSession();
 }
 
 function startSession(): void {
+  failWhenUntrusted();
+  const identity = chooseIdentity();
+  runSession({ ...identity, kind: 'background', state: 'working', startedAt: 0 }, 'working');
+  const isLate = readdirSync(join(stateFolder, 'failing')).includes('late-launch');
+
+  if (isLate) {
+    process.stderr.write('Background service did not respond\n');
+    process.exit(1);
+  }
+
+  process.stdout.write(`backgrounded · ${identity.id} · ${identity.name}\n`);
+}
+
+function chooseIdentity(): Pick<FakeSession, 'id' | 'sessionId' | 'name' | 'cwd'> {
+  const cwd = process.cwd();
+  const resumedId = readOption('--resume');
+  const listed = readdirSync(sessionsFolder).map(readSession);
+  const resumed = listed.find(session => session.sessionId === resumedId);
+  const name = readOption('--name') ?? resumed?.name ?? 'unnamed';
+
+  if (resumedId === undefined || resumed?.pid !== undefined) {
+    const id = randomBytes(4).toString('hex');
+    return { id, sessionId: `${id}-0000-4000-8000-000000000000`, name, cwd };
+  }
+
+  return { id: resumedId.slice(0, 8), sessionId: resumedId, name, cwd };
+}
+
+function failWhenUntrusted(): void {
   const isUntrusted = readUntrustedFolders().some(folder => process.cwd().endsWith(folder));
 
   if (isUntrusted) {
@@ -41,18 +72,6 @@ function startSession(): void {
     process.stderr.write(`Workspace not trusted. ${instruction}, then retry.\n`);
     process.exit(1);
   }
-
-  const resumedId = readOption('--resume');
-  const listed = readdirSync(sessionsFolder).map(readSession);
-  const resumed = listed.find(session => session.sessionId === resumedId);
-  const id = resumed?.id ?? resumedId?.slice(0, 8) ?? randomBytes(4).toString('hex');
-  const sessionId = resumedId ?? `${id}-0000-4000-8000-000000000000`;
-  const name = readOption('--name') ?? resumed?.name ?? 'unnamed';
-  runSession(
-    { id, sessionId, kind: 'background', state: 'working', startedAt: 0, name },
-    'working'
-  );
-  process.stdout.write(`backgrounded · ${id} · ${name}\n`);
 }
 
 function runSession(session: FakeSession, state: string): void {

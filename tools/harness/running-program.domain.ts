@@ -7,6 +7,7 @@ const TAG_IN_ENVIRONMENT = new RegExp(`(?:^|\\s)${STREAM_TAG_VARIABLE}=([\\w-]+)
 
 export interface WantedPrograms {
   harnessFolder: string;
+  ownPid: number;
   isWantedTag: (tag: string) => boolean;
 }
 
@@ -19,10 +20,13 @@ export interface RunningProgram {
 
 export function findTaggedPrograms(
   programs: RunningProgram[],
-  { harnessFolder, isWantedTag }: WantedPrograms
+  { harnessFolder, ownPid, isWantedTag }: WantedPrograms
 ): number[] {
   const programsByPid = new Map(programs.map(program => [program.pid, program]));
-  const stoppable = programs.filter(program => !isUnderClaude(program, programsByPid));
+  const ownPids = new Set(listWithAncestors(ownPid, programsByPid).map(({ pid }) => pid));
+  const stoppable = programs.filter(
+    program => !ownPids.has(program.pid) && !isUnderClaude(program, programsByPid)
+  );
   const tagged = stoppable.filter(program => {
     const tag = readTag(program);
     const isOwn = `${program.command} `.includes(` ${HARNESS_FOLDER_VARIABLE}=${harnessFolder} `);
@@ -48,19 +52,23 @@ function isUnderClaude(
   program: RunningProgram,
   programsByPid: Map<number, RunningProgram>
 ): boolean {
-  const visited = new Set<number>();
-  let current: RunningProgram | undefined = program;
+  const line = listWithAncestors(program.pid, programsByPid);
+  return line.some(({ command }) => CLAUDE_COMMAND.test(command));
+}
 
-  while (current !== undefined && current.pid > FIRST_PROGRAM_PID && !visited.has(current.pid)) {
-    if (CLAUDE_COMMAND.test(current.command)) {
-      return true;
-    }
+function listWithAncestors(
+  pid: number,
+  programsByPid: Map<number, RunningProgram>
+): RunningProgram[] {
+  const found = new Set<RunningProgram>();
+  let current = programsByPid.get(pid);
 
-    visited.add(current.pid);
+  while (current !== undefined && current.pid > FIRST_PROGRAM_PID && !found.has(current)) {
+    found.add(current);
     current = programsByPid.get(current.parentPid);
   }
 
-  return false;
+  return [...found];
 }
 
 function listWithDescendants(roots: RunningProgram[], programs: RunningProgram[]): number[] {

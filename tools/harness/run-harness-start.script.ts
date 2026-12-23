@@ -1,5 +1,8 @@
 import { printResult } from './harness';
-import { HARNESS } from './harness-settings';
+import { readHarness } from './harness-settings';
 import { startHarness } from './start-harness';
 
-await printResult(() => startHarness(HARNESS));
+await printResult(() => {
+  const harness = readHarness();
+  return startHarness(harness);
+});

@@ -19,7 +19,9 @@ import {
   listHeldTickets,
   withProgressStore,
 } from './progress-store';
-import { endStreamSession } from './stream-sessions';
+import { removeStreamSession } from './session-store';
+import { stopStreams } from './stop-streams';
+import { readStreams } from './stream-sessions';
 
 const FAILED_EXIT_CODE = 1;
 
@@ -66,8 +68,15 @@ export async function freeStreamByNumber(
     throw new HarnessError(`Name a stream to free: ${listStreamChoices()}.`);
   }
 
-  await endStreamSession(harness, stream);
-  const held = withProgressStore(harness.databasePath, database => freeStream(database, stream));
+  const streams = await readStreams(harness);
+  const ownStreams = streams.filter(({ saved }) => saved.stream === stream);
+  const held = withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      removeStreamSession(database, stream);
+      return freeStream(database, stream);
+    })
+  );
+  await stopStreams(harness, ownStreams);
   const before = held === undefined ? 'It held no ticket.' : `It held #${held.ticketNumber}.`;
   return `Stream ${stream} is free. ${before}`;
 }

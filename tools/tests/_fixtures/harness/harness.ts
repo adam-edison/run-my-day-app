@@ -126,9 +126,21 @@ export async function removeFakeSession(harness: Harness, name: string): Promise
   await rm(join(toStateFolder(harness), 'sessions', `${id}.json`));
 }
 
-export async function failRespawn(harness: Harness, name: string): Promise<void> {
+export async function failForSession(
+  harness: Harness,
+  command: 'respawn' | 'stop',
+  name: string
+): Promise<void> {
   const { id } = await findFakeSession(harness, name);
-  await writeFile(join(toStateFolder(harness), 'failing', `respawn-${id}`), '');
+  await writeFile(join(toStateFolder(harness), 'failing', `${command}-${id}`), '');
+}
+
+export async function failLaunchesLate(harness: Harness): Promise<void> {
+  await writeFile(join(toStateFolder(harness), 'failing', 'late-launch'), '');
+}
+
+export async function endLaunchFailures(harness: Harness): Promise<void> {
+  await rm(join(toStateFolder(harness), 'failing', 'late-launch'));
 }
 
 export async function listClaudeCalls(harness: Harness, command: string): Promise<string[][]> {

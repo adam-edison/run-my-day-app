@@ -1,4 +1,7 @@
 import { listStreams, printResult } from './harness';
-import { HARNESS } from './harness-settings';
+import { readHarness } from './harness-settings';
 
-await printResult(() => listStreams(HARNESS));
+await printResult(() => {
+  const harness = readHarness();
+  return listStreams(harness);
+});

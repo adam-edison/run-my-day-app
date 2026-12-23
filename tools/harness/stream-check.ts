@@ -1,16 +1,10 @@
-import { listClaudeSessions } from './claude-sessions';
 import type { Harness } from './harness.domain';
-import { HarnessError } from './harness.error';
+import { describeHarnessError } from './harness.error';
 import { withProgressStore } from './progress-store';
-import { listStreamSessions, saveReconnectWaiting, saveWasWorking } from './session-store';
-import type { ClaudeSession, SessionStep } from './stream-session.domain';
-import {
-  chooseStreamStep,
-  listStartedSessions,
-  stopTaggedPrograms,
-  takeStreamStep,
-  type StartedSession,
-} from './stream-sessions';
+import { listStreamSessions } from './session-store';
+import { stopTaggedPrograms } from './stop-streams';
+import type { SessionStep, StreamWithSession } from './stream-session.domain';
+import { chooseStreamStep, readStreams, saveRunningWork, takeStreamStep } from './stream-sessions';
 
 const STEP_RESULTS: Record<SessionStep, string> = {
   leave: 'left alone',
@@ -19,13 +13,11 @@ const STEP_RESULTS: Record<SessionStep, string> = {
 };
 
 export async function checkStreams(harness: Harness): Promise<string[]> {
-  const sessions = await listClaudeSessions(harness);
-  const startedSessions = listStartedSessions(harness);
+  const streams = await readStreams(harness);
   const lines: string[] = [];
 
-  for (const saved of startedSessions) {
-    const session = sessions.find(({ sessionId }) => sessionId === saved.sessionId);
-    const streamLines = await checkStream(harness, saved, session);
+  for (const stream of streams) {
+    const streamLines = await checkStream(harness, stream);
     lines.push(...streamLines);
   }
 
@@ -34,51 +26,17 @@ export async function checkStreams(harness: Harness): Promise<string[]> {
   return [...lines, ...leftoverLines];
 }
 
-export function saveRunningWork(
-  harness: Harness,
-  stream: number,
-  session: ClaudeSession | undefined
-): void {
-  if (session?.pid === undefined) {
-    return;
-  }
-
-  const wasWorking = session.isWorking;
-  withProgressStore(harness.databasePath, database =>
-    saveWasWorking(database, { stream, wasWorking })
-  );
-}
-
-export function describeFailure(stream: number, error: unknown): string {
-  if (!(error instanceof HarnessError)) {
-    throw error;
-  }
-
-  return `Stream ${stream}: ${error.message}`;
-}
-
-async function checkStream(
-  harness: Harness,
-  saved: StartedSession,
-  session: ClaudeSession | undefined
-): Promise<string[]> {
-  const { stream } = saved;
-  saveRunningWork(harness, stream, session);
+async function checkStream(harness: Harness, stream: StreamWithSession): Promise<string[]> {
+  const label = `Stream ${stream.saved.stream}`;
+  saveRunningWork(harness, stream);
 
   try {
-    const step = await chooseStreamStep(harness, saved, session);
-    await takeStreamStep(harness, { saved, session, step });
-
-    if (step === 'leave') {
-      return [];
-    }
-
-    withProgressStore(harness.databasePath, database =>
-      saveReconnectWaiting(database, { stream, isReconnectWaiting: false })
-    );
-    return [`Stream ${stream}: ${STEP_RESULTS[step]}`];
+    const step = await chooseStreamStep(harness, stream);
+    await takeStreamStep(harness, stream, step);
+    return step === 'leave' ? [] : [`${label}: ${STEP_RESULTS[step]}`];
   } catch (error) {
-    return [describeFailure(stream, error)];
+    const reason = describeHarnessError(error);
+    return [`${label}: ${reason}`];
   }
 }
 

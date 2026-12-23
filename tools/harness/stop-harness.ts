@@ -1,20 +1,24 @@
 import { stopCheckProgram } from './check-program';
-import { listClaudeSessions } from './claude-sessions';
 import type { Harness } from './harness.domain';
-import { saveRunningWork } from './stream-check';
-import { listStartedSessions, stopStreamSessions, stopTaggedPrograms } from './stream-sessions';
+import { stopStreams, stopTaggedPrograms } from './stop-streams';
+import { STREAM_TAG_VARIABLE } from './stream-session.domain';
+import { readStreams, saveRunningWork } from './stream-sessions';
 
 export async function stopHarness(harness: Harness): Promise<string> {
   await stopCheckProgram(harness);
-  const sessions = await listClaudeSessions(harness);
-  const startedSessions = listStartedSessions(harness);
+  const streams = await readStreams(harness);
+  streams.forEach(stream => saveRunningWork(harness, stream));
 
-  for (const { stream, sessionId } of startedSessions) {
-    const session = sessions.find(listed => listed.sessionId === sessionId);
-    saveRunningWork(harness, stream, session);
+  const ownTag = process.env[STREAM_TAG_VARIABLE];
+  const ownStreams = streams.filter(({ saved }) => saved.tag === ownTag);
+  const otherStreams = streams.filter(({ saved }) => saved.tag !== ownTag);
+
+  try {
+    await stopStreams(harness, otherStreams);
+  } finally {
+    await stopTaggedPrograms(harness, tag => tag !== ownTag);
+    await stopStreams(harness, ownStreams);
   }
 
-  await stopStreamSessions(harness, startedSessions);
-  await stopTaggedPrograms(harness, () => true);
   return 'Every stream has stopped. The next start continues each one where it left off.';
 }

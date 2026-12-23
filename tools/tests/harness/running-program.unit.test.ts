@@ -16,6 +16,7 @@ describe('finding the programs that a stream left behind', () => {
 
     const pids = findTaggedPrograms(programs, {
       harnessFolder: HARNESS,
+      ownPid: 99,
       isWantedTag: tag => tag === 'old',
     });
 
@@ -27,6 +28,7 @@ describe('finding the programs that a stream left behind', () => {
 
     const pids = findTaggedPrograms(programs, {
       harnessFolder: HARNESS,
+      ownPid: 99,
       isWantedTag: tag => tag === 'new',
     });
 
@@ -40,10 +42,27 @@ describe('finding the programs that a stream left behind', () => {
 
     const pids = findTaggedPrograms(programs, {
       harnessFolder: HARNESS,
+      ownPid: 99,
       isWantedTag: () => true,
     });
 
     expect(pids).toEqual([]);
+  });
+
+  it('leaves the harness command that asks, and the shell that runs it', () => {
+    const programs = [
+      { pid: 40, parentPid: 1, groupId: 40, command: '/bin/zsh -c free-stream' },
+      { pid: 41, parentPid: 40, groupId: 40, command: `node free-stream.js ${TAG}` },
+      { pid: 42, parentPid: 1, groupId: 42, command: `node server.js ${TAG}` },
+    ];
+
+    const pids = findTaggedPrograms(programs, {
+      harnessFolder: HARNESS,
+      ownPid: 41,
+      isWantedTag: () => true,
+    });
+
+    expect(pids).toEqual([42]);
   });
 
   it('leaves Claude Code itself and every program that it still runs', () => {
@@ -56,6 +75,7 @@ describe('finding the programs that a stream left behind', () => {
 
     const pids = findTaggedPrograms(programs, {
       harnessFolder: HARNESS,
+      ownPid: 99,
       isWantedTag: () => true,
     });
 

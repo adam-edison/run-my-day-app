@@ -1,4 +1,5 @@
 const START_UP_MILLISECONDS = 60_000;
+const CONNECT_MILLISECONDS = 300_000;
 
 export const STREAM_TAG_VARIABLE = 'RUN_MY_DAY_STREAM_TAG';
 export const HARNESS_FOLDER_VARIABLE = 'RUN_MY_DAY_HARNESS_FOLDER';
@@ -6,6 +7,8 @@ export const HARNESS_FOLDER_VARIABLE = 'RUN_MY_DAY_HARNESS_FOLDER';
 export interface ClaudeSession {
   id: string;
   sessionId: string;
+  name: string;
+  folder: string;
   pid: number | undefined;
   isWorking: boolean;
   startedAt: number;
@@ -17,6 +20,13 @@ export interface StreamSession {
   sessionId: string | null;
   wasWorking: boolean;
   isReconnectWaiting: boolean;
+}
+
+export type StartedSession = StreamSession & { sessionId: string };
+
+export interface StreamWithSession {
+  saved: StartedSession;
+  session: ClaudeSession | undefined;
 }
 
 export interface SessionLaunch {
@@ -43,10 +53,10 @@ export function chooseSessionStep(view: SessionView): SessionStep {
     return 'wake';
   }
 
-  const isStartingUp = now - session.startedAt < START_UP_MILLISECONDS;
+  const age = now - session.startedAt;
 
   if (session.pid === undefined) {
-    return session.isWorking && isStartingUp ? 'leave' : 'wake';
+    return session.isWorking && age < START_UP_MILLISECONDS ? 'leave' : 'wake';
   }
 
   if (session.isWorking) {
@@ -57,5 +67,5 @@ export function chooseSessionStep(view: SessionView): SessionStep {
     return 'restart';
   }
 
-  return isConnected || isStartingUp ? 'leave' : 'restart';
+  return isConnected || age < CONNECT_MILLISECONDS ? 'leave' : 'restart';
 }
