@@ -7,6 +7,7 @@ import {
   createHarness,
   failForSession,
   findFakeSession,
+  listFakeSessions,
   printJson,
 } from '../_fixtures/harness/harness';
 
@@ -100,16 +101,18 @@ describe('the harness commands', () => {
   });
 
   describe('when a stream with a running session is freed', () => {
-    it('stops the session, and the check no longer wakes it', async () => {
+    it('stops the session, and the check starts a new session instead of waking it', async () => {
       const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
       await startHarness(harness);
+      const { id } = await findFakeSession(harness, '#38 Scan music folders');
 
       await freeStreamByNumber(harness, '1');
       const checkLines = await checkStreams(harness);
 
-      const session = await findFakeSession(harness, '#38 Scan music folders');
-      expect(session.state).toBe('stopped');
-      expect(checkLines).toEqual([]);
+      const sessions = await listFakeSessions(harness);
+      const freedSession = sessions.find(session => session.id === id);
+      expect(freedSession?.state).toBe('stopped');
+      expect(checkLines).toEqual(['Stream 1: started #38 Scan music folders']);
     });
   });
 

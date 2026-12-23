@@ -1,11 +1,9 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-import type { BuildOrderTicket, OutsideProgram } from './harness.domain';
+import type { BuildOrderTicket, Harness, OutsideProgram } from './harness.domain';
 import { HarnessError } from './harness.error';
 
-const BUILD_ORDER_PROJECT = '4';
-const PROJECT_OWNER = 'adam-edison';
 const ITEM_LIMIT = '2000';
 const OPEN_ISSUES_QUERY = 'is:issue is:open';
 const CANNOT_READ = 'Cannot read the build order with gh';
@@ -21,15 +19,16 @@ interface ProjectItem {
   labels?: unknown;
 }
 
-export async function readBuildOrder(gh: OutsideProgram): Promise<BuildOrderTicket[]> {
-  const output = await fetchProjectItems(gh);
+export async function readBuildOrder(harness: Harness): Promise<BuildOrderTicket[]> {
+  const output = await fetchProjectItems(harness);
   const items = parseItems(output);
   const issues = items.filter(item => item.content?.type === 'Issue');
   return issues.map(toTicket);
 }
 
-async function fetchProjectItems(gh: OutsideProgram): Promise<string> {
-  const listArgs = ['project', 'item-list', BUILD_ORDER_PROJECT, '--owner', PROJECT_OWNER];
+async function fetchProjectItems({ gh, settings }: Harness): Promise<string> {
+  const { owner, number } = settings.buildOrderProject;
+  const listArgs = ['project', 'item-list', String(number), '--owner', owner];
   const formatArgs = ['--limit', ITEM_LIMIT, '--format', 'json', '--query', OPEN_ISSUES_QUERY];
   const timeLimit = { timeout: gh.timeoutMilliseconds, killSignal: 'SIGKILL' as const };
   const options = { ...timeLimit, maxBuffer: Infinity };

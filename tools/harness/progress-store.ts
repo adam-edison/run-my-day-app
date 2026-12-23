@@ -24,6 +24,15 @@ const CREATE_STREAM_SESSIONS = `
   )
 `;
 
+const CREATE_TICKET_NEWS = `
+  CREATE TABLE IF NOT EXISTS ticket_news (
+    ticket_number INTEGER PRIMARY KEY,
+    seen_at TEXT NOT NULL
+  )
+`;
+
+const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+
 interface HeldTicketRow {
   stream: number;
   ticket_number: number;
@@ -49,6 +58,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   const database = new DatabaseSync(databasePath, { timeout: BUSY_TIMEOUT_MILLISECONDS });
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
+  database.exec(CREATE_TICKET_NEWS);
   return database;
 }
 
@@ -76,6 +86,30 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
     'INSERT INTO held_tickets (stream, ticket_number, ticket_title) VALUES (?, ?, ?)'
   );
   insert.run(held.stream, held.ticketNumber, held.ticketTitle);
+  const startNews = database.prepare(
+    `INSERT OR REPLACE INTO ticket_news (ticket_number, seen_at) VALUES (?, ${NOW})`
+  );
+  startNews.run(held.ticketNumber);
+}
+
+export function readNewsSeenAt(database: DatabaseSync, ticketNumber: number): string {
+  const query = database.prepare('SELECT seen_at FROM ticket_news WHERE ticket_number = ?');
+  const row = query.get(ticketNumber) as { seen_at: string } | undefined;
+
+  if (row !== undefined) {
+    return row.seen_at;
+  }
+
+  const start = database.prepare(
+    `INSERT INTO ticket_news (ticket_number, seen_at) VALUES (?, ${NOW}) RETURNING seen_at`
+  );
+  const started = start.get(ticketNumber) as { seen_at: string };
+  return started.seen_at;
+}
+
+export function saveNewsSeenAt(database: DatabaseSync, ticketNumber: number, seenAt: string): void {
+  const update = database.prepare('UPDATE ticket_news SET seen_at = ? WHERE ticket_number = ?');
+  update.run(seenAt, ticketNumber);
 }
 
 export function freeStream(database: DatabaseSync, stream: number): HeldTicket | undefined {
@@ -83,7 +117,14 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
     'DELETE FROM held_tickets WHERE stream = ? RETURNING stream, ticket_number, ticket_title'
   );
   const row = remove.get(stream) as unknown as HeldTicketRow | undefined;
-  return row === undefined ? undefined : toHeldTicket(row);
+
+  if (row === undefined) {
+    return undefined;
+  }
+
+  const removeNews = database.prepare('DELETE FROM ticket_news WHERE ticket_number = ?');
+  removeNews.run(row.ticket_number);
+  return toHeldTicket(row);
 }
 
 function toHeldTicket(row: HeldTicketRow): HeldTicket {

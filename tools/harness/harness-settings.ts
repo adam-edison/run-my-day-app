@@ -3,9 +3,11 @@ import { dirname, join, resolve } from 'node:path';
 
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
+import { readSettingsFile } from './settings-file';
 import { HARNESS_FOLDER_VARIABLE } from './stream-session.domain';
 
 const CODE_FOLDER = resolve(import.meta.dirname, '../..');
+const SETTINGS_FILE = 'tools/harness/harness.settings.json';
 const CLONE_NAME = 'run-my-day-app-stream-';
 const CLONE_FOLDER = new RegExp(`/${CLONE_NAME}\\d+$`);
 const SHORT_TIMEOUT_MILLISECONDS = 30_000;
@@ -24,6 +26,7 @@ export function readHarness(): Harness {
   const homeFolder = homedir();
   const claudeFolder = join(homeFolder, '.claude');
   return {
+    settings: readSettingsFile(join(CODE_FOLDER, SETTINGS_FILE)),
     repositoryFolder,
     databasePath: join(repositoryFolder, '.harness/progress.sqlite'),
     cloneFolderPrefix: join(repositoriesFolder, CLONE_NAME),

@@ -26,7 +26,7 @@ import { readStreams } from './stream-sessions';
 const FAILED_EXIT_CODE = 1;
 
 export async function pickTicketForFreeStream(harness: Harness): Promise<string> {
-  const buildOrder = await readBuildOrder(harness.gh);
+  const buildOrder = await readBuildOrder(harness);
   const pick = withProgressStore(harness.databasePath, database =>
     holdNextTicket(database, buildOrder)
   );

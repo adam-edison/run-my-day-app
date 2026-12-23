@@ -29,7 +29,7 @@ describe('reading the build order with gh', () => {
       };
       const harness = await createHarness(printJson(output));
 
-      const buildOrder = await readBuildOrder(harness.gh);
+      const buildOrder = await readBuildOrder(harness);
 
       expect(buildOrder).toEqual([
         {
@@ -56,7 +56,20 @@ describe('reading the build order with gh', () => {
         `case "$*" in *"--query is:issue is:open"*) printf '{"items":[]}';; ` + `*) exit 1;; esac`;
       const harness = await createHarness(answer);
 
-      const buildOrder = await readBuildOrder(harness.gh);
+      const buildOrder = await readBuildOrder(harness);
+
+      expect(buildOrder).toEqual([]);
+    });
+
+    it('asks for the project that the settings name', async () => {
+      const answer =
+        `case "$*" in *"item-list 9 --owner some-team "*) printf '{"items":[]}';; ` +
+        `*) exit 1;; esac`;
+      const created = await createHarness(answer);
+      const buildOrderProject = { owner: 'some-team', number: 9 };
+      const harness = { ...created, settings: { ...created.settings, buildOrderProject } };
+
+      const buildOrder = await readBuildOrder(harness);
 
       expect(buildOrder).toEqual([]);
     });
@@ -66,7 +79,7 @@ describe('reading the build order with gh', () => {
     it('reports that the build order cannot be read, and how to check the sign-in', async () => {
       const harness = await createHarness('exit 1');
 
-      const reading = readBuildOrder(harness.gh);
+      const reading = readBuildOrder(harness);
 
       await expect(reading).rejects.toThrow(
         'Cannot read the build order with gh: the command failed. ' +
@@ -80,7 +93,7 @@ describe('reading the build order with gh', () => {
       const harness = await createHarness('sleep 5');
       const gh = { ...harness.gh, timeoutMilliseconds: 200 };
 
-      const reading = readBuildOrder(gh);
+      const reading = readBuildOrder({ ...harness, gh });
 
       await expect(reading).rejects.toThrow(
         'Cannot read the build order with gh: the command did not answer within 0.2 seconds'
@@ -92,7 +105,7 @@ describe('reading the build order with gh', () => {
     it('reports that the build order cannot be read', async () => {
       const harness = await createHarness(`printf 'not json'`);
 
-      const reading = readBuildOrder(harness.gh);
+      const reading = readBuildOrder(harness);
 
       await expect(reading).rejects.toThrow(
         'Cannot read the build order with gh: the output is not the expected JSON'

@@ -29,9 +29,24 @@ export async function startHarness(harness: Harness): Promise<string> {
   return [...streamLines, ...reasonLines, ...skillLines].join('\n');
 }
 
+export async function startFreeStreams(harness: Harness): Promise<string[]> {
+  const heldBefore = withProgressStore(harness.databasePath, listHeldTickets);
+
+  if (heldBefore.length === STREAM_NUMBERS.length) {
+    return [];
+  }
+
+  await holdTicketsForFreeStreams(harness);
+  const heldAfter = withProgressStore(harness.databasePath, listHeldTickets);
+  const heldStreams = new Set(heldBefore.map(held => held.stream));
+  const newlyHeld = heldAfter.filter(held => !heldStreams.has(held.stream));
+  const starts = newlyHeld.map(held => startStream(harness, held.stream, held));
+  return Promise.all(starts);
+}
+
 async function holdTicketsForFreeStreams(harness: Harness): Promise<string> {
   try {
-    const buildOrder = await readBuildOrder(harness.gh);
+    const buildOrder = await readBuildOrder(harness);
     return withProgressStore(harness.databasePath, database => {
       let pick = holdNextTicket(database, buildOrder);
 

@@ -1,0 +1,65 @@
+import type { PullRequestSummary } from '../../../harness/github-news.domain';
+import type { Harness } from '../../../harness/harness.domain';
+import { startHarness } from '../../../harness/start-harness';
+import {
+  changeFakeSession,
+  createHarness,
+  listClaudeCalls,
+  listFakeSessions,
+  printTickets,
+} from './harness';
+
+const MILLISECONDS_PER_MINUTE = 60_000;
+
+export function minutesFromNow(minutes: number): string {
+  return new Date(Date.now() + minutes * MILLISECONDS_PER_MINUTE).toISOString();
+}
+
+export function makeGitHubComment(login: string, url: string, body = 'Please rename it.'): object {
+  return { user: { login }, body, created_at: minutesFromNow(1), html_url: url };
+}
+
+export function makeGitHubPull(url: string, changes: object = {}): object {
+  return {
+    number: 801,
+    user: { login: 'developer' },
+    head: { ref: '38-scan-folders' },
+    state: 'open',
+    merged_at: null,
+    closed_at: null,
+    html_url: url,
+    ...changes,
+  };
+}
+
+export function makeMergedGitHubPull(url: string): object {
+  const mergedAt = minutesFromNow(1);
+  return makeGitHubPull(url, { state: 'closed', merged_at: mergedAt, closed_at: mergedAt });
+}
+
+export function makePullRequestSummary(changes: Partial<PullRequestSummary>): PullRequestSummary {
+  return {
+    number: 801,
+    author: 'developer',
+    branch: '38-scan-folders',
+    isOpen: true,
+    isMerged: false,
+    closedAt: null,
+    url: 'https://github.com/o/r/pull/801',
+    ...changes,
+  };
+}
+
+export async function startIdleStreams(titles: Record<number, string>): Promise<Harness> {
+  const harness = await createHarness(printTickets(titles));
+  await startHarness(harness);
+  const sessions = await listFakeSessions(harness);
+  const idle = { state: 'done', startedAt: 0 };
+  await Promise.all(sessions.map(session => changeFakeSession(harness, session.name, idle)));
+  return harness;
+}
+
+export async function readLastMessage(harness: Harness): Promise<string | undefined> {
+  const launches = await listClaudeCalls(harness, '--bg');
+  return launches.at(-1)?.at(-1);
+}

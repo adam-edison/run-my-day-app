@@ -15,7 +15,18 @@ interface CheckProgram {
   logPath: string;
 }
 
+interface BuildOrderProject {
+  owner: string;
+  number: number;
+}
+
+export interface HarnessSettings {
+  developerAccount: string;
+  buildOrderProject: BuildOrderProject;
+}
+
 export interface Harness {
+  settings: HarnessSettings;
   repositoryFolder: string;
   databasePath: string;
   cloneFolderPrefix: string;
