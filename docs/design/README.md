@@ -1,5 +1,9 @@
 # KIV-259 look and feel
 
+> The approved phone design is in [`phone/`](phone/README.md). It replaces every Android screen in this
+> folder. The rest of this page now describes the desktop design only, until #522 redesigns it. Where
+> the two disagree about a phone screen, `phone/` is right.
+
 KIV-259 picks the look and feel of Kivaro in Claude Design, the design tool of claude.ai. The
 folder contains the final screens of the design session, the design tokens, and the decisions.
 
@@ -23,6 +27,7 @@ with the decisions next to each screen.
 - `screenshots/` contains one WebP image for each page in `screens/`.
   - The export ran without access to Google Fonts. The images therefore show a fallback font
     instead of Outfit.
+  - The desktop Home images and all Progress images were made later, and show Outfit.
 - `tokens/theme.css` contains the shadcn variables of the look in the format of
   `apps/web/src/index.css`.
   - KIV-349 copies the variables into `apps/web/src/index.css`.

@@ -1,0 +1,74 @@
+# Phone design
+
+This folder holds the approved phone design of every screen (#162). It replaces every Android screen
+in `docs/design/screens`. The desktop screens wait for #522.
+
+## Folder contents
+
+- `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
+  - The buttons beside the phone show the dark theme, a running routine, music, and offline.
+  - They also show how pages look while loading, after a failure, with nothing in them, and with
+    problems.
+- `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
+- `tokens.json` has the colors of both themes, the corner radius, and the row height.
+  - `raised` has the colors inside menus, dialogs, sheets, and drawers.
+
+The mockup shows how the app looks and where each control is. `docs/domain-model/` decides what the
+app does. When the two disagree, the domain model is right. The names, times, and numbers in the
+mockup are samples.
+
+## Rules
+
+### One question for each screen
+
+- Each screen answers one question, and its details are one tap away.
+- A row in a list shows its name and one more detail.
+- The task page is different: it shows the task's main fields at the top, above the steps. Rarely
+  changed settings are on the Task settings page, in the three-dot menu.
+- Notes and comments have their own page. The Notes row on the task page shows how many comments
+  there are.
+- Home shows what runs now and what comes next. The whole day has its own page.
+
+### Look
+
+- Corners have a radius of 4 pixels. The top corners of a bottom sheet have 8, and a checkbox has 3.
+- Nothing uses a pill shape.
+- Lists go from edge to edge, without cards and without background glows.
+- Every second row has a light stripe. Progress and Trophies have no stripes.
+- A category header stays at the top of the list while its rows scroll.
+- Color shows what runs now, what is late or overbooked, a priority, and the main button of a screen.
+  - Switches, progress bars, and charts use the accent color. Buttons that delete are red.
+- The dark theme is neutral gray, and never black.
+
+### Where things are
+
+- The bottom bar has Home, Plan, the + button, Progress, and Music.
+- Plan has Routines, Blocks, Tasks, and Notes.
+- Progress has Progress, Reports, Trophies, History, and Metrics.
+- Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
+- The + button adds a task, a routine, or a block from any page. The app then opens that list and
+  highlights the new item.
+- A page's less common actions are in its three-dot menu.
+- Steps move by dragging. They have no up and down buttons.
+
+## Parts that wait for a rule
+
+These parts show an open ticket that changes the domain model first. Build each one only with its
+ticket.
+
+- Notes that are not tasks: #62
+- Categories and tags on routines: #581
+- Archiving a past run in History: #569
+- Saving track details in the music file: #761
+
+## Not designed yet
+
+The domain model has these rules, but the mockup has no place for them. Ask the developer where each
+one goes before building it.
+
+- Undoing the last done or skip during a run
+- Sending a task to the background, and "Start a timer"
+- The sound mode, and the return reminder after an appointment
+- Running on this device, "Run here": #634
+- Keeping the moment of a due time after a time zone change: #646
+- The start date of a task
