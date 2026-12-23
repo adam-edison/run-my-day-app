@@ -7,6 +7,7 @@ import { HarnessError } from './harness.error';
 import { HARNESS_FOLDER_VARIABLE, STREAM_TAG_VARIABLE } from './stream-session.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
+const GH_SIGNED_OUT_EXIT_CODE = 4;
 const runFile = promisify(execFile);
 
 export async function runOutsideProgram(
@@ -40,12 +41,22 @@ function toProgramError(error: unknown, program: OutsideProgram): HarnessError {
     return new HarnessError(`${name} did not answer within ${seconds} seconds`);
   }
 
-  if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+  const code = readErrorCode(error);
+
+  if (code === 'ENOENT') {
     return new HarnessError(`${name} is not installed, or is not on the PATH`);
+  }
+
+  if (name === 'gh' && code === GH_SIGNED_OUT_EXIT_CODE) {
+    return new HarnessError('gh is not signed in. Sign in with: gh auth login');
   }
 
   const reason = readLastErrorLine(error);
   return new HarnessError(`${name} failed: ${reason}`);
+}
+
+function readErrorCode(error: unknown): unknown {
+  return error instanceof Error && 'code' in error ? error.code : undefined;
 }
 
 function readLastErrorLine(error: unknown): string {

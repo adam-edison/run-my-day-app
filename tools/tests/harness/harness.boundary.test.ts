@@ -10,23 +10,26 @@ import {
   listFakeSessions,
   printJson,
 } from '../_fixtures/harness/harness';
+import { makeProjectItem } from '../_fixtures/harness/project-items';
 
-const TWO_ALPHA_ZERO_TICKETS = {
-  items: [
-    {
-      content: { number: 38, title: 'Scan music folders', type: 'Issue' },
+const TWO_ALPHA_ZERO_TICKETS = [
+  [
+    makeProjectItem({
+      number: 38,
+      title: 'Scan music folders',
       status: 'In Progress',
-      milestone: { title: '3. Alpha 0' },
+      milestone: '3. Alpha 0',
       labels: ['area: music'],
-    },
-    {
-      content: { number: 267, title: 'Show the same task details', type: 'Issue' },
+    }),
+    makeProjectItem({
+      number: 267,
+      title: 'Show the same task details',
       status: 'Todo',
-      milestone: { title: '3. Alpha 0' },
+      milestone: '3. Alpha 0',
       labels: ['area: tasks list'],
-    },
+    }),
   ],
-};
+];
 
 describe('the harness commands', () => {
   describe('when two tickets fit and a third pick follows', () => {

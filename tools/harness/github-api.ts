@@ -23,14 +23,18 @@ export async function readApiPage(harness: Harness, path: string): Promise<ApiRe
 }
 
 export async function readApiList(harness: Harness, path: string): Promise<ApiRecord[]> {
-  const parsed = await runApi(harness, [toEndpoint(path), '--paginate', '--slurp']);
+  return readEndpointList(harness, toEndpoint(path));
+}
+
+export async function readEndpointList(harness: Harness, endpoint: string): Promise<ApiRecord[]> {
+  const parsed = await runApi(harness, [endpoint, '--paginate', '--slurp']);
   const pages = Array.isArray(parsed) ? (parsed as unknown[]) : undefined;
 
   if (pages === undefined) {
-    throw new HarnessError(`${UNREADABLE}: ${path} is not a JSON list`);
+    throw new HarnessError(`${UNREADABLE}: ${endpoint} is not a JSON list`);
   }
 
-  return pages.flatMap(page => toRecords(page, path));
+  return pages.flatMap(page => toRecords(page, endpoint));
 }
 
 export async function postApiBody(
