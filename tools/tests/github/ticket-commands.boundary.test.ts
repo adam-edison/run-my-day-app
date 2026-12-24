@@ -27,6 +27,22 @@ const PROJECT_ITEMS = [
 ];
 
 describe('the ticket commands', () => {
+  describe('when a later milestone comes first in the project', () => {
+    it('still lists the earlier milestone first', async () => {
+      const items = [...PROJECT_ITEMS].reverse();
+      const { github } = await connectWithAnswers({ [PROJECT_ITEMS_PATH]: items });
+
+      const list = await runCommand(github, ['tickets', 'list']);
+      const next = await runCommand(github, ['build-order', 'next']);
+
+      expect(list).toBe(
+        '#267 | In Progress | 3. Alpha 0 | Show tasks | area: tasks list\n' +
+          '#38 | Todo | 5. Alpha 1 | Scan folders | area: music, bug'
+      );
+      expect(next).toBe(list);
+    });
+  });
+
   it.each([
     {
       options: [],

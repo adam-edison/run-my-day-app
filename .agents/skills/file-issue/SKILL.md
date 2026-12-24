@@ -47,7 +47,7 @@ An issue that changes every screen gets every `area: ` label whose description d
 
 ## 4. Suggest a place in the build order
 
-The order of the "Run My Day build order" project is the order in which tickets are built. Read its open tickets in order:
+Tickets are built one milestone after another. Within a milestone, the order of the "Run My Day build order" project counts. Read its open tickets in order:
 
 ```bash
 node_modules/.bin/tsx tools/github/run-github.script.ts tickets list

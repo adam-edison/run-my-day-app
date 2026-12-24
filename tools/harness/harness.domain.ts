@@ -1,3 +1,4 @@
+import { compareMilestones } from '../github/build-order.domain';
 import type { GitHub } from '../github/github-client';
 import { IN_PROGRESS, TODO, type GitHubSettings } from '../github/github.domain';
 import type { StreamNumbers } from './stream-place.domain';
@@ -149,22 +150,6 @@ function findCurrentMilestone(buildOrder: BuildOrderTicket[]): string | null | u
   const uniqueMilestones = [...new Set(milestones)];
   const sortedMilestones = uniqueMilestones.sort(compareMilestones);
   return sortedMilestones[0];
-}
-
-function compareMilestones(first: string | null, second: string | null): number {
-  if (first === second) {
-    return 0;
-  }
-
-  if (first === null) {
-    return 1;
-  }
-
-  if (second === null) {
-    return -1;
-  }
-
-  return first.localeCompare(second);
 }
 
 function listCandidates<Ticket extends BuildOrderTicket>(milestoneTickets: Ticket[]): Ticket[] {

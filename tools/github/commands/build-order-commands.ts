@@ -6,6 +6,7 @@ import {
   requireStatusOption,
   setTicketStatus,
 } from '../build-order';
+import { sortInBuildOrder } from '../build-order.domain';
 import type { GitHub } from '../github-client';
 import { IN_PROGRESS, TODO } from '../github.domain';
 import { readTicket } from '../tickets';
@@ -28,7 +29,7 @@ export const buildOrderCommands: Command[] = [
   {
     name: 'build-order next',
     usage: '',
-    summary: 'List the In Progress tickets, and then the Todo tickets, in build order',
+    summary: 'List the In Progress and Todo tickets, one milestone after another',
     run: showNextTickets,
   },
   {
@@ -55,8 +56,8 @@ export const buildOrderCommands: Command[] = [
 
 async function showNextTickets(github: GitHub): Promise<CommandResult> {
   const tickets = await listOpenProjectTickets(github);
-  const statuses = [IN_PROGRESS, TODO];
-  const next = statuses.flatMap(status => tickets.filter(ticket => ticket.status === status));
+  const waiting = tickets.filter(({ status }) => status === IN_PROGRESS || status === TODO);
+  const next = sortInBuildOrder(waiting);
   return { lines: next.map(describeTicket), data: next };
 }
 

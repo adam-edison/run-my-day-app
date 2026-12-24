@@ -27,7 +27,7 @@ Use this client first. Use `gh` only when the client has no command for the requ
 | `branches list`, `releases list`, `limits show`                                   | Read project information                                              |
 
 - Run `help` to see the options of every command.
-- `tickets list` shows every open ticket with its status, in the order of the build order project. Narrow it with `--status`, `--milestone`, and `--label`.
+- `tickets list` shows every open ticket with its status, in the order in which the harness takes them: one milestone after another, by title. Within a milestone, In Progress tickets come first, then Todo tickets in the order of the build order project. Narrow it with `--status`, `--milestone`, and `--label`.
 - Add `--json` to get the same facts as JSON.
 - Give a long text with `--body-file <file>`, or with `--body-file -` and a heredoc.
 - The client adds the hidden line `<!-- run-my-day-harness -->` to every comment it writes, so leave it out of the text.

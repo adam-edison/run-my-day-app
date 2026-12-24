@@ -1,5 +1,6 @@
 import { listOpenProjectTickets, listProjectTickets } from '../build-order';
 import { listComments } from '../comments';
+import { sortInBuildOrder } from '../build-order.domain';
 import type { GitHub } from '../github-client';
 import type { ProjectTicket } from '../github.domain';
 import { closeTicket, editTicket, readTicket, reopenTicket, searchTickets } from '../tickets';
@@ -33,7 +34,7 @@ export const ticketCommands: Command[] = [
   {
     name: 'tickets list',
     usage: '[--state open|closed|all] [--status <status>] [--milestone <title>] [--label <label>]',
-    summary: 'List the tickets of the project in build order, with their statuses',
+    summary: 'List the tickets of the project, one milestone after another, with their statuses',
     options: {
       state: TEXT_OPTION,
       status: TEXT_OPTION,
@@ -95,7 +96,8 @@ async function listTickets(github: GitHub, input: CommandInput): Promise<Command
       isSameText(ticket.milestone, readOption(input, 'milestone')) &&
       labels.every(label => ticket.labels.includes(label))
   );
-  return { lines: wanted.map(describeTicket), data: wanted.map(toListedTicket) };
+  const sorted = sortInBuildOrder(wanted);
+  return { lines: sorted.map(describeTicket), data: sorted.map(toListedTicket) };
 }
 
 async function findTickets(github: GitHub, { words }: CommandInput): Promise<CommandResult> {
