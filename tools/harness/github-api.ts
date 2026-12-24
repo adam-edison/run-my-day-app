@@ -57,6 +57,15 @@ export async function postApiBody(
   return parsed;
 }
 
+export async function changeProjectItem(
+  harness: Harness,
+  itemEndpoint: string,
+  field: { id: number; value: string }
+): Promise<void> {
+  const fieldArgs = ['-F', `fields[][id]=${field.id}`, '-f', `fields[][value]=${field.value}`];
+  await runApi(harness, [itemEndpoint, '--method', 'PATCH', ...fieldArgs]);
+}
+
 export function isRecord(value: unknown): value is ApiRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

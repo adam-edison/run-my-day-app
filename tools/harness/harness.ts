@@ -1,15 +1,15 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-import { readBuildOrder } from './build-order';
+import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { removeLeftoverContainers } from './containers';
 import {
   describeTicket,
   listStreamChoices,
   parseStreamNumber,
   pickNextTicket,
-  type BuildOrderTicket,
   type Harness,
   type HeldTicket,
+  type ProjectTicket,
   type TicketPick,
 } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
@@ -40,14 +40,17 @@ export async function pickTicketForFreeStream(harness: Harness): Promise<string>
     return `Nothing picked. ${pick.reason}`;
   }
 
-  return `Stream ${pick.stream} takes ${describeTicket(pick.ticket.number, pick.ticket.title)}`;
+  const { stream, ticket } = pick;
+  const statusLines = await setTicketsInProgress(harness, [ticket]);
+  const pickLine = `Stream ${stream} takes ${describeTicket(ticket.number, ticket.title)}`;
+  return [pickLine, ...statusLines].join('\n');
 }
 
 export function holdNextTicket(
   database: DatabaseSync,
-  buildOrder: BuildOrderTicket[],
+  buildOrder: ProjectTicket[],
   streams: number[]
-): TicketPick {
+): TicketPick<ProjectTicket> {
   return inTransaction(database, () => {
     const heldTickets = listHeldTickets(database);
     const pick = pickNextTicket(buildOrder, heldTickets, streams);

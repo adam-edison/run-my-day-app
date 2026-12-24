@@ -6,12 +6,13 @@ import type { StreamNumbers } from '../../../harness/stream-place.domain';
 import { createEmptyFolder } from '../secret-scan-folders';
 import { createFakeProgram } from '../secret-values/secret-value-check';
 import { createContainerPrograms } from './containers';
+import { BUILD_ORDER_FILE, writeFakeGhScript } from './fake-gh';
 import { createOriginalCopy } from './original-copy';
-import { STATUS_FIELD_ID, toBuildOrderItems } from './project-items';
+import { PROGRAM_CALLS_FILE } from './program-calls';
+import { IN_PROGRESS_OPTION_ID, STATUS_FIELD_ID, toBuildOrderItems } from './project-items';
 
 const PROGRAM_TIMEOUT_MILLISECONDS = 4000;
 const FAKE_CLAUDE_PATH = resolve(import.meta.dirname, 'run-fake-claude.script.ts');
-const FAKE_GITHUB_PATH = resolve(import.meta.dirname, 'run-fake-github.script.ts');
 const DEVELOPER_ACCOUNT = 'developer';
 const INSTALL_PACKAGES = 'mkdir -p node_modules && touch node_modules/.package-lock.json';
 
@@ -23,6 +24,7 @@ export interface ListedFakeSession {
   status?: string;
   startedAt: number;
   name: string;
+  cwd: string;
 }
 
 export async function createDatabasePath(): Promise<string> {
@@ -41,14 +43,12 @@ export async function createHarness(
   const stateFolders = ['sessions', 'records', 'untrusted', 'failing'];
   await Promise.all(stateFolders.map(name => mkdir(join(stateFolder, name), { recursive: true })));
 
-  const claudeScript = `exec '${process.execPath}' '${FAKE_CLAUDE_PATH}' '${stateFolder}' "$@"`;
-  const buildOrderPath = join(stateFolder, 'build-order.json');
-  const githubScript = [
-    `printf '%s\\n' "$*" >> '${join(stateFolder, 'gh-calls.log')}'`,
-    `case "$2" in repos/*) exec '${process.execPath}' '${FAKE_GITHUB_PATH}' '${stateFolder}' "$@";; esac`,
-    `if [ -f '${buildOrderPath}' ]; then cat '${buildOrderPath}'; exit 0; fi`,
-    ghScript,
+  const callsPath = join(stateFolder, PROGRAM_CALLS_FILE);
+  const claudeScript = [
+    `printf 'claude %s\\n' "$*" >> '${callsPath}'`,
+    `exec '${process.execPath}' '${FAKE_CLAUDE_PATH}' '${stateFolder}' "$@"`,
   ].join('\n');
+  const githubScript = writeFakeGhScript(stateFolder, ghScript);
   const programs = {
     gh: await createFakeProgram('gh', githubScript),
     claude: await createFakeProgram('claude', claudeScript),
@@ -62,6 +62,7 @@ export async function createHarness(
         owner: 'project-owner',
         number: 4,
         statusFieldId: STATUS_FIELD_ID,
+        inProgressOptionId: IN_PROGRESS_OPTION_ID,
       },
       streams,
       macMini: { sshAlias: 'mac-mini' },
@@ -199,13 +200,7 @@ export async function changeBuildOrder(
   titles: Record<number, string>
 ): Promise<void> {
   const items = toBuildOrderItems(titles);
-  await writeFile(join(toStateFolder(harness), 'build-order.json'), JSON.stringify([items]));
-}
-
-export async function listGhCalls(harness: Harness): Promise<string[]> {
-  const callsPath = join(toStateFolder(harness), 'gh-calls.log');
-  const text = await readFile(callsPath, 'utf8').catch(() => '');
-  return text.split('\n').filter(line => line !== '');
+  await writeFile(join(toStateFolder(harness), BUILD_ORDER_FILE), JSON.stringify([items]));
 }
 
 async function readGitHubState(statePath: string): Promise<Record<string, unknown>> {

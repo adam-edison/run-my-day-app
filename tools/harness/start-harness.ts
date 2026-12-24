@@ -1,10 +1,15 @@
 import { existsSync } from 'node:fs';
 
-import { readBuildOrder } from './build-order';
+import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { startCheckProgram, stopCheckProgram } from './check-program';
 import { removeLeftoverContainers } from './containers';
 import { holdNextTicket } from './harness';
-import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
+import {
+  describeTicket,
+  type Harness,
+  type HeldTicket,
+  type ProjectTicket,
+} from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import { checkMacMini } from './mac-mini-check';
 import { linkHarnessSkills } from './personal-skills';
@@ -31,6 +36,11 @@ import {
 import { listTicketsWithoutPlace } from './stream-status';
 import { listUsedComputers } from './used-computers';
 
+interface HandedOutTickets {
+  stopReason: string;
+  statusLines: string[];
+}
+
 export async function startHarness(harness: Harness, numbersText?: string): Promise<string> {
   const { streams: defaultNumbers } = harness.settings;
   const numbers = numbersText === undefined ? defaultNumbers : parseStreamNumbers(numbersText);
@@ -38,7 +48,7 @@ export async function startHarness(harness: Harness, numbersText?: string): Prom
   const places = savePlaces(harness, numbers);
   await stopStreamsWithoutPlace(harness);
 
-  const stopReason = await holdTicketsForFreeStreams(harness);
+  const { stopReason, statusLines } = await holdTicketsForFreeStreams(harness);
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const starts = places.map(place => {
     const held = heldTickets.find(ticket => ticket.stream === place.stream);
@@ -54,7 +64,13 @@ export async function startHarness(harness: Harness, numbersText?: string): Prom
     ({ stream }) => !heldTickets.some(held => held.stream === stream)
   );
   const reasonLines = hasFreeStream ? [`Nothing more picked. ${stopReason}`] : [];
-  const extraLines = [...reasonLines, ...warningLines, ...partsLines, ...skillLines];
+  const extraLines = [
+    ...reasonLines,
+    ...statusLines,
+    ...warningLines,
+    ...partsLines,
+    ...skillLines,
+  ];
   return [...streamLines, ...waitingLines, ...extraLines].join('\n');
 }
 
@@ -69,13 +85,14 @@ export async function startFreeStreams(harness: Harness): Promise<string[]> {
     return [];
   }
 
-  await holdTicketsForFreeStreams(harness);
+  const { statusLines } = await holdTicketsForFreeStreams(harness);
   const heldAfter = withProgressStore(harness.databasePath, listHeldTickets);
   const starts = freePlaces.flatMap(place => {
     const held = heldAfter.find(ticket => ticket.stream === place.stream);
     return held === undefined ? [] : [startStream(harness, place, held)];
   });
-  return Promise.all(starts);
+  const startLines = await Promise.all(starts);
+  return [...statusLines, ...startLines];
 }
 
 async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
@@ -121,21 +138,25 @@ async function listWorkFolders(harness: Harness): Promise<string[]> {
   return [harness.repositoryFolder, ...cloneFolders, ...workFolders];
 }
 
-async function holdTicketsForFreeStreams(harness: Harness): Promise<string> {
+async function holdTicketsForFreeStreams(harness: Harness): Promise<HandedOutTickets> {
   try {
     const buildOrder = await readBuildOrder(harness);
     const streams = readPlaces(harness).map(place => place.stream);
-    return withProgressStore(harness.databasePath, database => {
+    const tickets: ProjectTicket[] = [];
+    const stopReason = withProgressStore(harness.databasePath, database => {
       let pick = holdNextTicket(database, buildOrder, streams);
 
       while (pick.kind === 'picked') {
+        tickets.push(pick.ticket);
         pick = holdNextTicket(database, buildOrder, streams);
       }
 
       return pick.reason;
     });
+    const statusLines = await setTicketsInProgress(harness, tickets);
+    return { stopReason, statusLines };
   } catch (error) {
-    return describeHarnessError(error);
+    return { stopReason: describeHarnessError(error), statusLines: [] };
   }
 }
 
