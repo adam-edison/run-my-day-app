@@ -58,7 +58,11 @@ export async function startIdleStreams(titles: Record<number, string>): Promise<
   await startHarness(harness);
   const sessions = await listFakeSessions(harness);
   const idle = { state: 'done', startedAt: 0 };
-  await Promise.all(sessions.map(session => changeFakeSession(harness, session.name, idle)));
+
+  for (const session of sessions) {
+    await changeFakeSession(harness, session.name, idle);
+  }
+
   withProgressStore(harness.databasePath, database => {
     const moveBack = database.prepare('UPDATE ticket_post_times SET held_at = ?, seen_at = ?');
     moveBack.run(EARLIER_HOLD, EARLIER_HOLD);
