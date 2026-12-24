@@ -1,15 +1,11 @@
 import { existsSync } from 'node:fs';
 
+import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { startCheckProgram, stopCheckProgram } from './check-program';
 import { removeLeftoverContainers } from './containers';
 import { holdNextTicket } from './harness';
-import {
-  describeTicket,
-  type Harness,
-  type HeldTicket,
-  type ProjectTicket,
-} from './harness.domain';
+import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import { checkMacMini } from './mac-mini-check';
 import { linkHarnessSkills } from './personal-skills';

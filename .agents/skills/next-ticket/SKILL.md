@@ -16,7 +16,7 @@ Build one ticket at a time. Load each skill below when its piece starts, and fin
 | 5     | `open-pull-request` | The pull request is open                                     |
 | 6     | `hand-test`         | The developer merges the pull request, after any test rounds |
 
-Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
+Follow the `github` skill for every request to GitHub. Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
 
 ## Keep working files in the repository folder
 
@@ -28,31 +28,25 @@ Each ticket has one working comment, which starts with the line `# Working comme
 
 Its sections, in this order, are "Answers", "Plan", the hand test steps, the automated steps, "Build finished", "Verify finished", and "Findings". Add each section when its piece of the work reaches it. The "Plan" heading becomes "Confirmed plan" when the developer confirms the plan.
 
-1. Find the comment's id:
+Read the whole comment, or one section of it:
 
-   ```bash
-   gh api "repos/{owner}/{repo}/issues/<number>/comments" --paginate --jq '.[] | select(.body | startswith("# Working comment")) | .id'
-   ```
+```bash
+node_modules/.bin/tsx tools/github/run-github.script.ts working-comment show <number> --section "Answers"
+```
 
-2. Download its newest text before every edit. Write the worktree's full path, because the safety hook blocks a redirect to a relative path:
+Write the text of a section to a file in `working-files/<number>/`, and save it. The command creates the comment when the ticket has none, puts a new section in its place, and leaves the other sections as they are:
 
-   ```bash
-   gh api "repos/{owner}/{repo}/issues/comments/<comment id>" --jq .body > <full path of the worktree>/working-files/<number>/working-comment.md
-   ```
+```bash
+node_modules/.bin/tsx tools/github/run-github.script.ts working-comment set <number> --section "Plan" --body-file working-files/<number>/plan.md
+```
 
-3. Change the file, and save it over the comment:
-
-   ```bash
-   gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<comment id>" -F body=@working-files/<number>/working-comment.md --jq .html_url
-   ```
-
-When step 1 finds no comment, write the file and create the comment with `gh issue comment <number> --body-file working-files/<number>/working-comment.md`.
+Use `working-comment add` with the same options to add text to the end of a section. Saving the section "Confirmed plan" replaces the "Plan" section. For the hand test and the automated steps, use the section names "Hand test" and "Automated steps", and start the text with its full heading. Headings inside a section start with `###`, because `##` starts a new section.
 
 The repository is public, so leave out secrets and local network addresses.
 
 ## Reply to the developer on GitHub
 
-The harness wakes a stream when the developer posts on its ticket, its pull request, or a commit of its branch. The message holds the text of each post, so never read the post again with `gh`. Reply with this script, which finds the right place for the reply and adds the hidden line:
+The harness wakes a stream when the developer posts on its ticket, its pull request, or a commit of its branch. The message holds the text of each post, so never read the post again from GitHub. Reply with this script, which finds the right place for the reply and adds the hidden line:
 
 ```bash
 node_modules/.bin/tsx tools/harness/run-harness-reply.script.ts <link> <<'REPLY'
@@ -60,7 +54,7 @@ node_modules/.bin/tsx tools/harness/run-harness-reply.script.ts <link> <<'REPLY'
 REPLY
 ```
 
-End everything else that you post on GitHub, the working comment included, with the line `<!-- run-my-day-harness -->`. GitHub shows the same account for the developer and the streams, so this hidden line is how the harness tells a stream's own post from the developer's.
+The commands of the `github` skill add the hidden line too. End everything that you post in another way with the line `<!-- run-my-day-harness -->`. GitHub shows the same account for the developer and the streams, so this hidden line is how the harness tells a stream's own post from the developer's.
 
 ## Resume a started ticket
 

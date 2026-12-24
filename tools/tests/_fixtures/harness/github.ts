@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-
 import type { PullRequestSummary } from '../../../harness/github-posts.domain';
 import type { Harness } from '../../../harness/harness.domain';
 import { withProgressStore } from '../../../harness/progress-store';
@@ -8,10 +5,11 @@ import { startHarness } from '../../../harness/start-harness';
 import {
   changeFakeSession,
   createHarness,
+  findFakeGitHub,
   listClaudeCalls,
   listFakeSessions,
-  printTickets,
 } from './harness';
+import { makeBuildOrder } from './project-items';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 const EARLIER_HOLD = '2026-01-01T00:00:00.000Z';
@@ -56,11 +54,15 @@ export function makePullRequestSummary(changes: Partial<PullRequestSummary>): Pu
 }
 
 export async function startIdleStreams(titles: Record<number, string>): Promise<Harness> {
-  const harness = await createHarness(printTickets(titles));
+  const harness = await createHarness(makeBuildOrder(titles));
   await startHarness(harness);
   const sessions = await listFakeSessions(harness);
   const idle = { state: 'done', startedAt: 0 };
-  await Promise.all(sessions.map(session => changeFakeSession(harness, session.name, idle)));
+
+  for (const session of sessions) {
+    await changeFakeSession(harness, session.name, idle);
+  }
+
   withProgressStore(harness.databasePath, database => {
     const moveBack = database.prepare('UPDATE ticket_post_times SET held_at = ?, seen_at = ?');
     moveBack.run(EARLIER_HOLD, EARLIER_HOLD);
@@ -73,11 +75,8 @@ export async function readLastMessage(harness: Harness): Promise<string | undefi
   return launches.at(-1)?.at(-1);
 }
 
-export async function listGitHubReplies(
-  harness: Harness
-): Promise<{ path: string; body: string }[]> {
-  const repliesPath = join(dirname(harness.sessionRecordsFolder), 'github-replies.jsonl');
-  const text = await readFile(repliesPath, 'utf8').catch(() => '');
-  const lines = text.split('\n').filter(line => line !== '');
-  return lines.map(line => JSON.parse(line) as { path: string; body: string });
+export function listGitHubReplies(harness: Harness): { path: string; body: string }[] {
+  const { requests } = findFakeGitHub(harness);
+  const replies = requests.filter(({ method }) => method === 'POST');
+  return replies.map(({ path, body }) => ({ path, body: (body as { body: string }).body }));
 }

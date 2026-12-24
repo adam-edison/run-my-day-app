@@ -1,3 +1,5 @@
+import { GitHubError } from '../github/github.error';
+
 export class HarnessError extends Error {
   constructor(message: string) {
     super(message);
@@ -27,9 +29,13 @@ export class ProgramTimeoutError extends HarnessError {
 }
 
 export function describeHarnessError(error: unknown): string {
-  if (!(error instanceof HarnessError)) {
+  if (!isExpectedError(error)) {
     throw error;
   }
 
   return error.message;
+}
+
+export function isExpectedError(error: unknown): error is HarnessError | GitHubError {
+  return error instanceof HarnessError || error instanceof GitHubError;
 }

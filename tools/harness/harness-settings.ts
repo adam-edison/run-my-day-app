@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { COMMAND_WAIT_SECONDS, openGitHubWith } from '../github/github-access';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { readSettingsFile } from './settings-file';
@@ -15,7 +16,7 @@ const SHORT_TIMEOUT_MILLISECONDS = 30_000;
 const CLAUDE_TIMEOUT_MILLISECONDS = 90_000;
 const DOWNLOAD_TIMEOUT_MILLISECONDS = 600_000;
 
-export function readHarness(): Harness {
+export function readHarness(longestWaitSeconds = COMMAND_WAIT_SECONDS): Harness {
   const repositoryFolder = process.env[HARNESS_FOLDER_VARIABLE] ?? CODE_FOLDER;
 
   if (CLONE_FOLDER.test(repositoryFolder)) {
@@ -26,8 +27,9 @@ export function readHarness(): Harness {
   const repositoriesFolder = dirname(repositoryFolder);
   const homeFolder = homedir();
   const claudeFolder = join(homeFolder, '.claude');
+  const settings = readSettingsFile(join(CODE_FOLDER, SETTINGS_FILE));
   return {
-    settings: readSettingsFile(join(CODE_FOLDER, SETTINGS_FILE)),
+    settings,
     repositoryFolder,
     databasePath: join(repositoryFolder, '.harness/progress.sqlite'),
     cloneFolderPrefix: join(repositoriesFolder, CLONE_NAME),
@@ -44,7 +46,7 @@ export function readHarness(): Harness {
       programFolder: '/usr/local/bin',
       imageFilePath: join(CODE_FOLDER, 'docker/harness/Dockerfile'),
     },
-    gh: { path: 'gh', timeoutMilliseconds: SHORT_TIMEOUT_MILLISECONDS },
+    github: openGitHubWith(settings, longestWaitSeconds),
     claude: { path: 'claude', timeoutMilliseconds: CLAUDE_TIMEOUT_MILLISECONDS },
     git: { path: 'git', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },
     npm: { path: 'npm', timeoutMilliseconds: DOWNLOAD_TIMEOUT_MILLISECONDS },

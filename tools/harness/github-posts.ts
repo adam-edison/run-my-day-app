@@ -1,4 +1,7 @@
-import { isRecord, readApiList, readApiPage, readApiRecord, type ApiRecord } from './github-api';
+import { FULL_PAGE, type GitHub } from '../github/github-client';
+import { listBranches, readDefaultBranch } from '../github/repository';
+import { isRecord } from '../github/settings-value';
+import { readTicket } from '../github/tickets';
 import {
   addThreads,
   chooseNewPosts,
@@ -11,11 +14,9 @@ import {
   type TicketActivity,
 } from './github-posts.domain';
 import type { Harness } from './harness.domain';
-import { HarnessError } from './harness.error';
+import { isExpectedError } from './harness.error';
 
-const OPEN_PULLS_PAGE = 'pulls?state=open&per_page=100';
-const CLOSED_PULLS_PAGE = 'pulls?state=closed&sort=updated&direction=desc&per_page=100';
-const COMMIT_COMMENTS = 'comments?per_page=100';
+type ApiRecord = Record<string, unknown>;
 
 export interface GitHubOverview {
   defaultBranch: string;
@@ -23,14 +24,21 @@ export interface GitHubOverview {
   commitPosts: CommitPost[];
 }
 
-export async function readGitHubOverview(harness: Harness): Promise<GitHubOverview> {
-  const repository = await readApiRecord(harness, '');
-  const openPulls = await readApiPage(harness, OPEN_PULLS_PAGE);
-  const closedPulls = await readApiPage(harness, CLOSED_PULLS_PAGE);
-  const commitComments = await readApiList(harness, COMMIT_COMMENTS);
+export async function readGitHubOverview({ github }: Harness): Promise<GitHubOverview> {
+  const { octokit, settings } = github;
+  const page = { ...settings.repository, ...FULL_PAGE };
+  const defaultBranch = await readDefaultBranch(github);
+  const openPulls = await octokit.rest.pulls.list({ ...page, state: 'open' });
+  const closedPulls = await octokit.rest.pulls.list({
+    ...page,
+    state: 'closed',
+    sort: 'updated',
+    direction: 'desc',
+  });
+  const commitComments = await octokit.paginate(octokit.rest.repos.listCommitCommentsForRepo, page);
   return {
-    defaultBranch: String(repository.default_branch),
-    pulls: [...openPulls, ...closedPulls].map(toPullRequest),
+    defaultBranch,
+    pulls: [...openPulls.data, ...closedPulls.data].map(toPullRequest),
     commitPosts: commitComments.flatMap(toCommitPost),
   };
 }
@@ -41,42 +49,42 @@ export async function readTicketActivity(
   { ticketNumber, view }: { ticketNumber: number; view: PostView }
 ): Promise<TicketActivity> {
   const { seenAt } = view;
-  const ticket = await readApiRecord(harness, `issues/${ticketNumber}`);
-  const ticketPosts = await readComments(harness, `issues/${ticketNumber}/comments`, seenAt);
+  const { github } = harness;
+  const ticket = await readTicket(github, ticketNumber);
+  const ticketPosts = await readComments(github, ticketNumber, seenAt);
   const pullRequest = choosePullRequest(overview.pulls, ticketNumber, view);
   const pullPosts =
-    pullRequest === undefined ? [] : await readPullPosts(harness, pullRequest, seenAt);
-  const commitPosts = await readBranchCommitPosts(harness, overview, {
+    pullRequest === undefined ? [] : await readPullPosts(github, pullRequest, seenAt);
+  const commitPosts = await readBranchCommitPosts(github, overview, {
     ticketNumber,
     pullRequest,
     view,
   });
   return {
-    isTicketClosed: ticket.state === 'closed',
+    isTicketClosed: !ticket.isOpen,
     pullRequest,
     posts: [...ticketPosts, ...pullPosts, ...commitPosts],
   };
 }
 
 async function readPullPosts(
-  harness: Harness,
+  github: GitHub,
   { number }: PullRequestSummary,
   seenAt: string
 ): Promise<GitHubPost[]> {
-  const conversation = await readComments(harness, `issues/${number}/comments`, seenAt);
-  const lineComments = await readApiList(harness, `pulls/${number}/comments?per_page=100`);
-  const linePosts = addThreads(
-    lineComments.flatMap(toLineComment),
-    harness.settings.developerAccount
-  );
-  const reviews = await readApiList(harness, `pulls/${number}/reviews`);
+  const { octokit, settings } = github;
+  const pull = { ...settings.repository, ...FULL_PAGE, pull_number: number };
+  const conversation = await readComments(github, number, seenAt);
+  const lineComments = await octokit.paginate(octokit.rest.pulls.listReviewComments, pull);
+  const linePosts = addThreads(lineComments.flatMap(toLineComment), settings.developerAccount);
+  const reviews = await octokit.paginate(octokit.rest.pulls.listReviews, pull);
   const reviewPosts = reviews.flatMap(review => toPost(review, 'submitted_at'));
   const writtenReviews = reviewPosts.filter(review => review.body.trim() !== '');
   return [...conversation, ...linePosts, ...writtenReviews];
 }
 
 async function readBranchCommitPosts(
-  harness: Harness,
+  github: GitHub,
   overview: GitHubOverview,
   {
     ticketNumber,
@@ -90,44 +98,51 @@ async function readBranchCommitPosts(
     return [];
   }
 
-  const branch = pullRequest?.branch ?? (await findTicketBranch(harness, ticketNumber));
+  const branch = pullRequest?.branch ?? (await findTicketBranch(github, ticketNumber));
 
   if (branch === undefined) {
     return [];
   }
 
-  const branchCommits = await readBranchCommits(harness, `${overview.defaultBranch}...${branch}`);
+  const branchCommits = await readBranchCommits(github, `${overview.defaultBranch}...${branch}`);
   return candidates.filter(post => branchCommits.has(post.commitId));
 }
 
-async function readBranchCommits(harness: Harness, range: string): Promise<Set<string>> {
-  let comparison: ApiRecord;
-
+async function readBranchCommits(
+  { octokit, settings }: GitHub,
+  range: string
+): Promise<Set<string>> {
   try {
-    comparison = await readApiRecord(harness, `compare/${range}`);
+    const { data } = await octokit.rest.repos.compareCommitsWithBasehead({
+      ...settings.repository,
+      basehead: range,
+    });
+    return new Set(data.commits.map(commit => commit.sha));
   } catch (error) {
-    if (!(error instanceof HarnessError)) {
+    if (!isExpectedError(error)) {
       throw error;
     }
 
     return new Set();
   }
-
-  const commits = Array.isArray(comparison.commits) ? (comparison.commits as ApiRecord[]) : [];
-  return new Set(commits.map(commit => String(commit.sha)));
 }
 
-async function findTicketBranch(
-  harness: Harness,
-  ticketNumber: number
-): Promise<string | undefined> {
-  const branches = await readApiList(harness, 'branches');
-  const names = branches.map(branch => String(branch.name));
-  return names.find(name => name.startsWith(`${ticketNumber}-`));
+async function findTicketBranch(github: GitHub, ticketNumber: number): Promise<string | undefined> {
+  const branches = await listBranches(github);
+  return branches.find(name => name.startsWith(`${ticketNumber}-`));
 }
 
-async function readComments(harness: Harness, path: string, seenAt: string): Promise<GitHubPost[]> {
-  const comments = await readApiList(harness, `${path}?since=${seenAt}`);
+async function readComments(
+  { octokit, settings }: GitHub,
+  number: number,
+  seenAt: string
+): Promise<GitHubPost[]> {
+  const comments = await octokit.paginate(octokit.rest.issues.listComments, {
+    ...settings.repository,
+    ...FULL_PAGE,
+    issue_number: number,
+    since: seenAt,
+  });
   return comments.flatMap(comment => toPost(comment, 'created_at'));
 }
 

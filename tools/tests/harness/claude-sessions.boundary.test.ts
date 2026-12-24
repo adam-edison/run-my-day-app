@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { listClaudeSessions, wakeSession } from '../../harness/claude-sessions';
 import { startHarness } from '../../harness/start-harness';
-import { changeFakeSession, createHarness, printTickets } from '../_fixtures/harness/harness';
+import { changeFakeSession, createHarness } from '../_fixtures/harness/harness';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 const SESSION_NAME = '#38 Scan folders';
 
@@ -16,7 +17,7 @@ describe('listing the sessions', () => {
   ])(
     'reads state $state with status $status as working: $isWorking',
     async ({ state, status, isWorking }) => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       await changeFakeSession(harness, SESSION_NAME, { state, status });
 
@@ -30,7 +31,7 @@ describe('listing the sessions', () => {
 describe('waking a session', () => {
   describe('when the session already runs, so claude starts a copy', () => {
     it('stops the copy and keeps the session', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       const [session] = await listClaudeSessions(harness);
 

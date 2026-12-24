@@ -13,7 +13,18 @@ Read the hand test steps in the working comment.
 
 Ask the developer to test only after this section has run for that branch, every time, including a retest after a fix.
 
-1. In the branch's worktree, run `git fetch` and `git merge origin/main`. Resolve each conflict, run `npm install`, rerun the checks and every test file from section 1 of the `verify-ticket` skill, the end-to-end files included, and push. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
+1. In the branch's worktree, run this script:
+
+   ```bash
+   node_modules/.bin/tsx tools/harness/run-harness-prepare.script.ts
+   ```
+
+   It merges the newest `main`, installs the packages, and runs the static checks and every test file that the branch adds or changes. It pushes only when everything passes, and then says whether the pull request can merge. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
+
+   - It can run for longer than 10 minutes, so run it in the background and wait for its end.
+   - When it names files with a conflict, resolve them, commit, and run it again.
+   - When it names a check that did not pass, read the file with the full output, fix the cause, commit, and run it again. When that file says that the tests did not finish, no test failed, so only run it again.
+
 2. Publish screenshots of every screen the hand test checks, by following the `pr-screenshots` skill. When the branch has no screen, say so in the pull request description instead.
 3. When the hand test uses the app, open the app copy of this stream by following the `harness-open-app` skill, and put the address that it prints in the preconditions of the hand test. Do this again after each fix, so that the copy has the fix. A chat that is not a stream of the harness starts the app as `README.md` describes.
 
@@ -34,6 +45,12 @@ Never restart the plan for a finding.
 
 ## 4. Ask for the merge
 
-When the developer has no more findings, run `gh pr view <number> --json mergeable` before asking them to merge. When it reports `CONFLICTING`, merge main into the branch as section 1 does, and push. When it reports `UNKNOWN`, run the command again.
+When the developer has no more findings, check that the pull request can merge before asking them to merge:
+
+```bash
+node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
+```
+
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request.

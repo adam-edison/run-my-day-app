@@ -1,10 +1,19 @@
 {
   "developerAccount": "adam-edison",
+  "repository": {
+    "owner": "adam-edison",
+    "name": "run-my-day-app"
+  },
   "buildOrderProject": {
     "owner": "adam-edison",
     "number": 4,
+    "nodeId": "PVT_kwHOAO7hjM4BvTw9",
     "statusFieldId": 458520445,
-    "inProgressOptionId": "47fc9ee4"
+    "statusOptionIds": {
+      "Todo": "f75ad846",
+      "In Progress": "47fc9ee4",
+      "Done": "98236657"
+    }
   },
   "streams": {
     "macMini": 4,

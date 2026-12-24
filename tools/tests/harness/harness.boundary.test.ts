@@ -9,33 +9,30 @@ import {
   failForSession,
   findFakeSession,
   listFakeSessions,
-  printJson,
 } from '../_fixtures/harness/harness';
 import { makeProjectItem } from '../_fixtures/harness/project-items';
 
 const TWO_ALPHA_ZERO_TICKETS = [
-  [
-    makeProjectItem({
-      number: 38,
-      title: 'Scan music folders',
-      status: 'In Progress',
-      milestone: '3. Alpha 0',
-      labels: ['area: music'],
-    }),
-    makeProjectItem({
-      number: 267,
-      title: 'Show the same task details',
-      status: 'Todo',
-      milestone: '3. Alpha 0',
-      labels: ['area: tasks list'],
-    }),
-  ],
+  makeProjectItem({
+    number: 38,
+    title: 'Scan music folders',
+    status: 'In Progress',
+    milestone: '3. Alpha 0',
+    labels: ['area: music'],
+  }),
+  makeProjectItem({
+    number: 267,
+    title: 'Show the same task details',
+    status: 'Todo',
+    milestone: '3. Alpha 0',
+    labels: ['area: tasks list'],
+  }),
 ];
 
 describe('the harness commands', () => {
   describe('when two tickets fit and a third pick follows', () => {
     it('gives one ticket to each of two streams, then picks nothing', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
 
       const firstPick = await pickTicketForFreeStream(harness);
       const secondPick = await pickTicketForFreeStream(harness);
@@ -53,7 +50,7 @@ describe('the harness commands', () => {
 
   describe('when two picks run at the same time', () => {
     it('gives each pick its own stream and ticket', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
 
       const picks = await Promise.all([
         pickTicketForFreeStream(harness),
@@ -69,7 +66,7 @@ describe('the harness commands', () => {
 
   describe('when a stream is freed', () => {
     it('says which ticket it held, and the next pick goes to it', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
       await pickTicketForFreeStream(harness);
       await pickTicketForFreeStream(harness);
 
@@ -83,7 +80,7 @@ describe('the harness commands', () => {
 
   describe('when a stream that holds no ticket is freed', () => {
     it('says that it held no ticket', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
 
       const freed = await freeStreamByNumber(harness, '3');
 
@@ -93,7 +90,7 @@ describe('the harness commands', () => {
 
   describe('when a stream with a running session is freed', () => {
     it('stops the session, and the check starts a new session instead of waking it', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
       await startHarness(harness);
       const { id } = await findFakeSession(harness, '#38 Scan music folders');
 
@@ -109,7 +106,7 @@ describe('the harness commands', () => {
 
   describe('when the session of a freed stream does not stop', () => {
     it('frees the ticket first, and then says so', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
       await startHarness(harness);
       await failForSession(harness, 'stop', '#38 Scan music folders');
 
@@ -122,7 +119,7 @@ describe('the harness commands', () => {
 
   describe('when the stream to free is not 1 to 4', () => {
     it('refuses it', async () => {
-      const harness = await createHarness(printJson(TWO_ALPHA_ZERO_TICKETS));
+      const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
 
       const free = freeStreamByNumber(harness, '7');
 

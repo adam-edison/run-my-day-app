@@ -4,23 +4,19 @@ import { freeStreamByNumber } from '../../harness/harness';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
-import {
-  changeFakeSession,
-  createHarness,
-  listClaudeCalls,
-  printTickets,
-} from '../_fixtures/harness/harness';
+import { changeFakeSession, createHarness, listClaudeCalls } from '../_fixtures/harness/harness';
 import {
   listCheckPrograms,
   listGroupMembers,
   startOrphanWithChild,
   useRealPrograms,
 } from '../_fixtures/harness/real-programs';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe.skipIf(process.platform !== 'darwin')('the real programs of the harness', () => {
   describe('when a program and its child outlive their session', () => {
     it('stops both at the next check', async () => {
-      const created = await createHarness(printTickets({}));
+      const created = await createHarness(makeBuildOrder({}));
       const harness = await useRealPrograms(created);
       const groupId = await startOrphanWithChild({
         RUN_MY_DAY_STREAM_TAG: 'ended-session',
@@ -38,7 +34,7 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
   describe('when a program has no tag', () => {
     it('leaves it running through a check and a stop', async () => {
-      const created = await createHarness(printTickets({}));
+      const created = await createHarness(makeBuildOrder({}));
       const harness = await useRealPrograms(created);
       const groupId = await startOrphanWithChild({});
 
@@ -51,7 +47,7 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
   describe('when a program belongs to a session that the harness keeps', () => {
     it('leaves it running at a check, and stops it when the harness stops', async () => {
-      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const created = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       const harness = await useRealPrograms(created);
       await startHarness(harness);
       const [launch = []] = await listClaudeCalls(harness, '--bg');
@@ -70,7 +66,7 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
   describe('when a session crashes in the middle of work', () => {
     it('stops its programs before the check wakes it', async () => {
-      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const created = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       const harness = await useRealPrograms(created);
       await startHarness(harness);
       const [launch = []] = await listClaudeCalls(harness, '--bg');
@@ -89,7 +85,7 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
   describe('when the stream that started a program is freed', () => {
     it('stops the program and its child', async () => {
-      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const created = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       const harness = await useRealPrograms(created);
       await startHarness(harness);
       const [launch = []] = await listClaudeCalls(harness, '--bg');
@@ -106,7 +102,7 @@ describe.skipIf(process.platform !== 'darwin')('the real programs of the harness
 
   describe('when the harness is started twice, then stopped', () => {
     it('runs one check program, and then none', async () => {
-      const created = await createHarness(printTickets({}));
+      const created = await createHarness(makeBuildOrder({}));
       const harness = await useRealPrograms(created);
 
       await startHarness(harness);

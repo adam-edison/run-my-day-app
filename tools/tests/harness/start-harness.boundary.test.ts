@@ -11,18 +11,22 @@ import {
   createHarness,
   distrustFolder,
   endLaunchFailures,
+  failGitHub,
   failLaunchesLate,
   findFakeSession,
   listClaudeCalls,
   listFakeSessions,
-  printTickets,
   trustFolder,
 } from '../_fixtures/harness/harness';
+import { PROJECT_ITEMS_PATH } from '../_fixtures/github/connected-github';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe('starting the harness', () => {
   describe('when two tickets fit and no clone exists', () => {
     it('creates four clones with their packages, and starts one session per ticket', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders', 267: 'Show tasks' }));
+      const harness = await createHarness(
+        makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' })
+      );
 
       const result = await startHarness(harness);
 
@@ -45,7 +49,7 @@ describe('starting the harness', () => {
     });
 
     it('turns Remote Control on, names the ticket, and tags the session', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
 
       await startHarness(harness);
 
@@ -70,7 +74,7 @@ describe('starting the harness', () => {
 
   describe('when a clone holds uncommitted work', () => {
     it('keeps that work', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       const changedFile = `${harness.cloneFolderPrefix}1/README.md`;
       await writeFile(changedFile, 'Unfinished work\n');
@@ -84,7 +88,7 @@ describe('starting the harness', () => {
 
   describe('when the harness already runs', () => {
     it('starts no second session', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
 
       const result = await startHarness(harness);
@@ -97,7 +101,7 @@ describe('starting the harness', () => {
 
   describe('when a session was stopped in the middle of work', () => {
     it('continues the same session, and tells it to go on', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       const { sessionId } = await findFakeSession(harness, '#38 Scan folders');
       await stopHarness(harness);
@@ -113,7 +117,7 @@ describe('starting the harness', () => {
 
   describe('when a session was stopped while it waited', () => {
     it('continues the same session without a message', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       await changeFakeSession(harness, '#38 Scan folders', { state: 'blocked' });
       const { sessionId } = await findFakeSession(harness, '#38 Scan folders');
@@ -128,7 +132,7 @@ describe('starting the harness', () => {
 
   describe('when a launch starts a session but then fails', () => {
     it('continues with that session at the next start, and opens no second one', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await failLaunchesLate(harness);
       const firstResult = await startHarness(harness);
       await endLaunchFailures(harness);
@@ -141,7 +145,7 @@ describe('starting the harness', () => {
     });
 
     it('stops that session when the harness stops', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await failLaunchesLate(harness);
       await startHarness(harness);
 
@@ -154,7 +158,9 @@ describe('starting the harness', () => {
 
   describe('when nobody has trusted one clone yet', () => {
     it('says what to do there, starts the other stream, and starts the first one next time', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders', 267: 'Show tasks' }));
+      const harness = await createHarness(
+        makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' })
+      );
       await distrustFolder(harness, 'stream-1');
 
       const result = await startHarness(harness);
@@ -174,7 +180,7 @@ describe('starting the harness', () => {
 
   describe('when claude is missing', () => {
     it('says so for the stream that needs it', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       const claude = { path: '/missing/claude', timeoutMilliseconds: 1000 };
 
       const result = await startHarness({ ...harness, claude });
@@ -188,12 +194,12 @@ describe('starting the harness', () => {
 
   describe('when the build order cannot be read', () => {
     it('still resumes the ticket that a stream holds, and gives the reason', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       await stopHarness(harness);
-      const gh = { path: 'false', timeoutMilliseconds: 1000 };
+      failGitHub(harness, PROJECT_ITEMS_PATH);
 
-      const result = await startHarness({ ...harness, gh });
+      const result = await startHarness(harness);
 
       expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
       expect(result).toContain('Nothing more picked. Cannot read the build order: ');

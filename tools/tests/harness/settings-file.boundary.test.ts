@@ -12,11 +12,13 @@ describe('reading the harness settings file', () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
+          repository: { owner: 'some-team', name: 'some-app' },
           buildOrderProject: {
             owner: 'some-team',
             number: 9,
+            nodeId: 'project-node',
             statusFieldId: 70,
-            inProgressOptionId: 'started',
+            statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
           },
           streams: { macMini: 3, macBookPro: 0 },
           macMini: { sshAlias: 'small-computer' },
@@ -27,11 +29,13 @@ describe('reading the harness settings file', () => {
 
       expect(settings).toEqual({
         developerAccount: 'someone',
+        repository: { owner: 'some-team', repo: 'some-app' },
         buildOrderProject: {
           owner: 'some-team',
           number: 9,
+          nodeId: 'project-node',
           statusFieldId: 70,
-          inProgressOptionId: 'started',
+          statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
         },
         streams: { macMini: 3, macBookPro: 0 },
         macMini: { sshAlias: 'small-computer' },
@@ -41,21 +45,28 @@ describe('reading the harness settings file', () => {
 
   it.each([
     ['developerAccount', undefined, 'needs "developerAccount" as a text value.'],
+    ['repository', { owner: 'some-team' }, 'needs "repository.name" as a text value.'],
     ['buildOrderProject', undefined, 'needs "buildOrderProject" as an object.'],
     [
       'buildOrderProject',
-      { owner: 'some-team', number: '9', statusFieldId: 70, inProgressOptionId: 'started' },
+      { owner: 'some-team', number: '9', statusFieldId: 70 },
       'needs "buildOrderProject.number" as a whole number, 1 or more.',
     ],
     [
       'buildOrderProject',
-      { owner: 'some-team', number: 9 },
+      { owner: 'some-team', number: 9, nodeId: 'project-node' },
       'needs "buildOrderProject.statusFieldId" as a whole number, 1 or more.',
     ],
     [
       'buildOrderProject',
-      { owner: 'some-team', number: 9, statusFieldId: 70 },
-      'needs "buildOrderProject.inProgressOptionId" as a text value.',
+      {
+        owner: 'some-team',
+        number: 9,
+        nodeId: 'project-node',
+        statusFieldId: 70,
+        statusOptionIds: { Todo: 'waiting' },
+      },
+      'needs "buildOrderProject.statusOptionIds.In Progress" as a text value.',
     ],
     [
       'streams',
@@ -76,11 +87,13 @@ describe('reading the harness settings file', () => {
   ])('names a missing or wrong value of %s: %j', async (key, value, problem) => {
     const filled = {
       developerAccount: 'someone',
+      repository: { owner: 'some-team', name: 'some-app' },
       buildOrderProject: {
         owner: 'some-team',
         number: 9,
+        nodeId: 'project-node',
         statusFieldId: 70,
-        inProgressOptionId: 'started',
+        statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
       },
       streams: { macMini: 3, macBookPro: 0 },
       macMini: { sshAlias: 'small-computer' },

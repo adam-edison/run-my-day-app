@@ -30,7 +30,7 @@ What is needed and why, in a few plain sentences.
 Read the open milestones, and choose the one whose description fits the issue:
 
 ```bash
-gh api "repos/{owner}/{repo}/milestones" --jq '.[] | {title, description}'
+node_modules/.bin/tsx tools/github/run-github.script.ts milestones list
 ```
 
 ## 3. Suggest the area labels
@@ -38,7 +38,7 @@ gh api "repos/{owner}/{repo}/milestones" --jq '.[] | {title, description}'
 The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick tickets that do not overlap. Read the labels and what each one covers:
 
 ```bash
-gh label list --search "area:" --limit 100 --json name,description --jq '.[] | select(.name | startswith("area: ")) | "\(.name) | \(.description)"'
+node_modules/.bin/tsx tools/github/run-github.script.ts labels list --prefix "area: "
 ```
 
 Compare each label's description with the whole draft, every acceptance criterion included. Choose every area that any part of the issue changes, and at least one. A small part counts too, such as an event that the activity log records, a new setting, or a decision record. The issue's own new tests do not count as a change to `area: tests`.
@@ -47,10 +47,10 @@ An issue that changes every screen gets every `area: ` label whose description d
 
 ## 4. Suggest a place in the build order
 
-The order of the "Run My Day build order" project is the order in which tickets are built. Read its open tickets in order:
+Tickets are built one milestone after another. Within a milestone, the order of the "Run My Day build order" project counts. Read its open tickets in order:
 
 ```bash
-gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.status != "Done") | "\(.content.number) | \(.status) | \(.milestone.title) | \(.content.title)"'
+node_modules/.bin/tsx tools/github/run-github.script.ts tickets list
 ```
 
 Choose the open ticket that the new issue goes after. Put it behind the tickets it depends on, and among the tickets of the same milestone and feature.
@@ -61,34 +61,12 @@ Show the developer the title, the body, the milestone, the area labels, and the 
 
 ## 6. File the issue
 
-1. Write the approved body to `working-files/issue.md`, and create the issue, with one `--label` for each approved area. The command prints its address.
+1. Write the approved body to `working-files/issue.md`, and file the issue, with one `--label` for each approved area. `--after` takes the number of the ticket that it goes after.
 
    ```bash
-   gh issue create --title "<title>" --body-file working-files/issue.md --milestone "<milestone>" --label "area: <name>"
+   node_modules/.bin/tsx tools/github/run-github.script.ts tickets file --title "<title>" --body-file working-files/issue.md --milestone "<milestone>" --label "area: <name>" --after <number>
    ```
 
-2. Add the issue to the project. The command prints the item id.
+   The command creates the issue, sets it to Todo, and moves it to its place. It creates nothing when the milestone, a label, or the place is unknown. When it says that the issue is filed but a later step failed, do only that step with the `build-order` commands of the `github` skill, and never file the issue again.
 
-   ```bash
-   gh project item-add 4 --owner adam-edison --url <issue address> --format json --jq .id
-   ```
-
-3. Set its status to Todo:
-
-   ```bash
-   gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id f75ad846
-   ```
-
-4. Find the item id of the ticket it goes after:
-
-   ```bash
-   gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.content.number == <number>) | .id'
-   ```
-
-5. Move the new issue to the approved place:
-
-   ```bash
-   gh api graphql -f query='mutation($item: ID!, $after: ID!) { updateProjectV2ItemPosition(input: {projectId: "PVT_kwHOAO7hjM4BvTw9", itemId: $item, afterId: $after}) { clientMutationId } }' -f item=<item id> -f after=<id of the item before>
-   ```
-
-6. Give the developer the issue address.
+2. Give the developer the issue address.

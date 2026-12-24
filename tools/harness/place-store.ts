@@ -57,10 +57,14 @@ export function savePlaces(harness: Harness, numbers: StreamNumbers): StreamPlac
 }
 
 export function findOwnPlace(harness: Harness): StreamPlace | undefined {
+  const ownStream = findOwnStream(harness);
+  return readPlaces(harness).find(({ stream }) => stream === ownStream);
+}
+
+export function findOwnStream(harness: Harness): number | undefined {
   const tag = process.env[STREAM_TAG_VARIABLE];
   const sessions = withProgressStore(harness.databasePath, listStreamSessions);
-  const own = sessions.find(session => session.tag === tag);
-  return readPlaces(harness).find(({ stream }) => stream === own?.stream);
+  return sessions.find(session => session.tag === tag)?.stream;
 }
 
 export function renewAppCopy(database: DatabaseSync, stream: number): void {

@@ -1,4 +1,5 @@
-const OWN_POST_MARKER = '<!-- run-my-day-harness -->';
+import { isOwnPost, removeOwnPostMarker } from '../github/own-post.domain';
+
 const CLOSED_TEXT = 'I closed this pull request without a merge.';
 
 export interface GitHubPost {
@@ -71,7 +72,7 @@ export function chooseNewPosts<Post extends GitHubPost>(posts: Post[], view: Pos
   return posts.filter(
     post =>
       post.author === view.developerAccount &&
-      !post.body.includes(OWN_POST_MARKER) &&
+      !isOwnPost(post.body) &&
       Date.parse(post.postedAt) > seenTime
   );
 }
@@ -122,10 +123,6 @@ export function writePostsMessage(posts: GitHubPost[], replyCommand: string): st
   ].join('\n\n');
 }
 
-export function markOwnPost(text: string): string {
-  return `${text}\n\n${OWN_POST_MARKER}`;
-}
-
 function describePost({ url, place, body, earlierInThread = [] }: GitHubPost): string {
   const placeLines = place === undefined ? [] : [`On ${place}`];
   const earlierLines = earlierInThread.map(describeEarlierPost);
@@ -135,12 +132,12 @@ function describePost({ url, place, body, earlierInThread = [] }: GitHubPost): s
 }
 
 function describeEarlierPost({ body }: GitHubPost): string {
-  const writer = body.includes(OWN_POST_MARKER) ? 'you' : 'the developer';
+  const writer = isOwnPost(body) ? 'you' : 'the developer';
   return `Earlier in this thread, ${writer} wrote:\n${tidyText(body)}`;
 }
 
 function tidyText(body: string): string {
-  return body.replaceAll(OWN_POST_MARKER, '').replaceAll('\r\n', '\n').trim();
+  return removeOwnPostMarker(body).replaceAll('\r\n', '\n');
 }
 
 function describeClosedPullRequest(
