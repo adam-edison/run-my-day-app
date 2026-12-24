@@ -5,6 +5,7 @@ import { GitHubError } from './github.error';
 import { removeOwnPostMarker } from './own-post.domain';
 import {
   addToSection,
+  findExtraHeading,
   listSectionNames,
   readSection,
   replaceSection,
@@ -48,6 +49,13 @@ export async function changeWorkingComment(
   number: number,
   { section, text, isAddition }: SectionChange
 ): Promise<string> {
+  const extraHeading = findExtraHeading(section, text);
+
+  if (extraHeading !== undefined) {
+    const problem = `The text has another section, "## ${extraHeading}", so nothing was saved`;
+    throw new GitHubError(`${problem}. Start the headings inside a section with ###`);
+  }
+
   const comment = await findWorkingComment(github, number);
   const change = isAddition ? addToSection : replaceSection;
   const body = change(comment?.body ?? '', section, text);

@@ -5,8 +5,8 @@ import { IN_PROGRESS } from '../github/github.domain';
 import { readTicket } from '../github/tickets';
 import { findMainFolder, listGitLines, listWorktrees, runGit } from './git-folder';
 import { describeTicket, type Harness } from './harness.domain';
-import { HarnessError } from './harness.error';
-import { installPackages } from './stream-clones';
+import { describeHarnessError, HarnessError } from './harness.error';
+import { runOutsideProgram } from './outside-program';
 import { nameTicketBranch } from './ticket-branch.domain';
 
 const WORKTREES_FOLDER = '.claude/worktrees';
@@ -36,16 +36,13 @@ export async function beginTicket(
   const branch = await chooseBranch(harness, folder, { number, title });
   const workFolder = await openWorktree(harness, folder, branch);
 
-  if (!branch.isOnGitHub) {
-    const pushArgs = ['push', '--quiet', '--set-upstream', 'origin', branch.name];
-    await runGit(harness, workFolder, pushArgs);
-  }
-
-  await installPackages(harness, workFolder);
+  const updateLines = await matchGitHub(harness, workFolder, branch);
+  await runOutsideProgram(harness.npm, ['install'], workFolder);
   return [
     `${describeTicket(number, title)} is In Progress.`,
     `Branch: ${branch.name}`,
     `Folder: ${workFolder}`,
+    ...updateLines,
   ].join('\n');
 }
 
@@ -112,4 +109,24 @@ async function openWorktree(
   const branchArgs = isLocal ? [workFolder, name] : newBranch;
   await runGit(harness, folder, ['worktree', 'add', '--quiet', ...branchArgs]);
   return workFolder;
+}
+
+async function matchGitHub(
+  harness: Harness,
+  workFolder: string,
+  { name, isOnGitHub }: TicketBranch
+): Promise<string[]> {
+  if (!isOnGitHub) {
+    await runGit(harness, workFolder, ['push', '--quiet', '--set-upstream', 'origin', name]);
+    return [];
+  }
+
+  try {
+    await runGit(harness, workFolder, ['merge', '--quiet', '--ff-only', `origin/${name}`]);
+    return [];
+  } catch (error) {
+    const reason = describeHarnessError(error);
+    const problem = 'This folder does not have the newest commits of the branch on GitHub';
+    return [`${problem}. Merge origin/${name} before you build. ${reason}`];
+  }
 }

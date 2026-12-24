@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 
-import { addComment } from '../github/comments';
-import { markOwnPost } from '../github/own-post.domain';
+import { addComment, addCommitComment } from '../github/comments';
 import { replyToLineComment } from '../github/review-threads';
 import { readReplyTarget, type ReplyTarget } from './github-reply.domain';
 import type { Harness } from './harness.domain';
@@ -45,11 +44,6 @@ async function postReply({ github }: Harness, target: ReplyTarget, text: string)
     return replyToLineComment(github, { ...target, text });
   }
 
-  const { octokit, settings } = github;
-  const { data } = await octokit.rest.repos.createCommitComment({
-    ...settings.repository,
-    commit_sha: target.commit,
-    body: markOwnPost(text),
-  });
-  return data.html_url;
+  const comment = await addCommitComment(github, target.commit, text);
+  return comment.url;
 }

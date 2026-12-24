@@ -23,7 +23,7 @@ Ask the developer to test only after this section has run for that branch, every
 
    - It can run for longer than 10 minutes, so run it in the background and wait for its end.
    - When it names files with a conflict, resolve them, commit, and run it again.
-   - When it names a failed check, read the file with the full output, fix the cause, commit, and run it again.
+   - When it names a check that did not pass, read the file with the full output, fix the cause, commit, and run it again. When that file says that the tests did not finish, no test failed, so only run it again.
 
 2. Publish screenshots of every screen the hand test checks, by following the `pr-screenshots` skill. When the branch has no screen, say so in the pull request description instead.
 3. When the hand test uses the app, open the app copy of this stream by following the `harness-open-app` skill, and put the address that it prints in the preconditions of the hand test. Do this again after each fix, so that the copy has the fix. A chat that is not a stream of the harness starts the app as `README.md` describes.

@@ -122,6 +122,18 @@ describe('the commands for links between tickets and for the build order', () =>
     ]);
   });
 
+  it.each([
+    { options: ['--status', 'Doing'], problem: '"Doing" is not a status' },
+    { options: ['--after', '999'], problem: '#999 is not in the build order' },
+  ])('adds nothing to the build order with $options', async ({ options, problem }) => {
+    const { github, fake } = await connectWithAnswers({ [PROJECT_ITEMS_PATH]: [] });
+
+    const adding = runCommand(github, ['build-order', 'add', '38', ...options]);
+
+    await expect(adding).rejects.toThrow(problem);
+    expect(listChanges(fake)).toEqual([]);
+  });
+
   it('adds a ticket to the build order as Todo', async () => {
     const { github, fake } = await connectWithAnswers({
       [`POST ${PROJECT_ITEMS_PATH}`]: { id: 9038, node_id: 'item-node-38' },

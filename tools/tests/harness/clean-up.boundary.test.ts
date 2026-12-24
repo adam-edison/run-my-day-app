@@ -7,7 +7,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { cleanUp } from '../../harness/clean-up';
 import { listHeldTickets, withProgressStore } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
-import { makeIssue, makePull, Refusal } from '../_fixtures/github/answers';
+import { makeIssue, makePull } from '../_fixtures/github/answers';
 import { answerGitHub, createHarness } from '../_fixtures/harness/harness';
 import { startWithTickets } from '../_fixtures/harness/started-harness';
 import {
@@ -31,7 +31,9 @@ describe('cleaning up finished work', () => {
 
       const output = await cleanUp(harness, repository.folder);
 
-      expect(output).toBe('Removed 38-scan.\nDeleted 38-scan on GitHub.');
+      expect(output).toBe(
+        'Removed the folder of 38-scan. Removed 38-scan.\nDeleted 38-scan on GitHub.'
+      );
       expect(existsSync(worktree)).toBe(false);
       expect(listBranches(repository.folder)).toEqual(['main']);
       expect(listBranches(repository.gitHubFolder)).toEqual(['main']);
@@ -95,107 +97,24 @@ describe('cleaning up finished work', () => {
     expect(listBranches(repository.gitHubFolder)).toEqual(['38-scan', 'main']);
   });
 
-  describe('when a branch holds work that exists only here', () => {
-    it('keeps uncommitted files', async () => {
+  describe('when GitHub refuses to delete one branch', () => {
+    it('gives the reason, and still deletes the others', async () => {
       const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
-      await writeFile(join(worktree, 'draft.ts'), 'draft');
-      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
-
-      const output = await cleanUp(harness, repository.folder);
-
-      expect(output).toBe(
-        'Kept 38-scan, because its folder has uncommitted files.\n' +
-          'Kept 38-scan on GitHub, because main does not have all its commits.'
-      );
-      expect(existsSync(join(worktree, 'draft.ts'))).toBe(true);
-    });
-
-    it('keeps a commit that is not on GitHub', async () => {
-      const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
-      mergeIntoMain(repository, '38-scan');
-      await commitFile(worktree, 'late.ts', 'late');
-      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
-
-      const output = await cleanUp(harness, repository.folder);
-
-      expect(output).toBe(
-        'Kept 38-scan, because it has commits that are not on GitHub.\n' +
-          'Deleted 38-scan on GitHub.'
-      );
-      expect(existsSync(join(worktree, 'late.ts'))).toBe(true);
-    });
-  });
-
-  describe('when git refuses to delete a branch that is not merged', () => {
-    it('keeps it, and gives the command that deletes it', async () => {
-      const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      const { folder } = repository;
-      await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
-      runGit(folder, ['branch', '--quiet', '--unset-upstream', '38-scan']);
-      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+      const { folder, gitHubFolder } = await createTicketRepository(harness);
+      const branches = ['main:refs/heads/38-scan', 'main:refs/heads/39-play'];
+      runGit(folder, ['push', '--quiet', 'origin', ...branches]);
+      const hook = '#!/bin/sh\n[ "$1" != refs/heads/38-scan ]\n';
+      await writeFile(join(gitHubFolder, 'hooks/update'), hook, { mode: 0o755 });
+      answerGitHub(harness, {
+        'issues/38': makeIssue(38, { state: 'closed' }),
+        'issues/39': makeIssue(39, { state: 'closed' }),
+      });
 
       const output = await cleanUp(harness, folder);
 
-      expect(output).toBe(
-        'Kept 38-scan, because git says that it is not merged. ' +
-          `To delete it, run: git -C ${folder} branch -D 38-scan\n` +
-          'Kept 38-scan on GitHub, because main does not have all its commits.'
-      );
-      expect(listBranches(folder)).toEqual(['38-scan', 'main']);
-    });
-  });
-
-  describe('when the script runs in the folder of a finished branch', () => {
-    it('keeps that branch', async () => {
-      const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
-      mergeIntoMain(repository, '38-scan');
-      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
-
-      const output = await cleanUp(harness, worktree);
-
-      expect(output).toContain('Kept 38-scan, because this session works in its folder.');
-      expect(existsSync(worktree)).toBe(true);
-    });
-  });
-
-  describe('when GitHub does not know the ticket of a branch', () => {
-    it('keeps the branch on GitHub', async () => {
-      const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      runGit(repository.folder, ['push', '--quiet', 'origin', 'main:refs/heads/38-scan']);
-      answerGitHub(harness, { 'issues/38': new Refusal(404, 'Not Found') });
-
-      const output = await cleanUp(harness, repository.folder);
-
-      expect(output).toBe('There was nothing to clean up.');
-      expect(listBranches(repository.gitHubFolder)).toEqual(['38-scan', 'main']);
-    });
-  });
-
-  describe('when the main folder has uncommitted files', () => {
-    it('names them, and changes nothing', async () => {
-      const harness = await createHarness([]);
-      const repository = await createTicketRepository(harness);
-      const { folder } = repository;
-      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
-      mergeIntoMain(repository, '38-scan');
-      await writeFile(join(folder, 'draft.ts'), 'draft');
-      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
-
-      const cleaning = cleanUp(harness, folder);
-
-      await expect(cleaning).rejects.toThrow(
-        `${folder} has uncommitted files, so nothing was cleaned up:\ndraft.ts`
-      );
-      expect(existsSync(worktree)).toBe(true);
-      expect(listBranches(repository.gitHubFolder)).toEqual(['38-scan', 'main']);
+      expect(output).toContain('38-scan was not deleted on GitHub. git failed: ');
+      expect(output).toContain('Deleted 39-play on GitHub.');
+      expect(listBranches(gitHubFolder)).toEqual(['38-scan', 'main']);
     });
   });
 

@@ -1,3 +1,4 @@
+export const CUT_OFF = Symbol('GitHub stops in the middle of its answer');
 export const NEVER = Symbol('GitHub never answers');
 
 export class Refusal {

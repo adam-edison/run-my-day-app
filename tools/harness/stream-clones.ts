@@ -18,10 +18,6 @@ export async function prepareClone(harness: Harness, stream: number): Promise<vo
     await createClone(harness, folder);
   }
 
-  await installPackages(harness, folder);
-}
-
-export async function installPackages(harness: Harness, folder: string): Promise<void> {
   const finishedInstallPath = join(folder, 'node_modules/.package-lock.json');
 
   if (!existsSync(finishedInstallPath)) {

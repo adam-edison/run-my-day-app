@@ -2,6 +2,7 @@ import { realpathSync } from 'node:fs';
 
 import { listPullRequests } from '../github/pull-requests';
 import { chooseGitHubBranchStep, findReasonToKeep } from './clean-up.domain';
+import { freeFinishedStreams } from './finished-streams';
 import {
   findMainFolder,
   listGitLines,
@@ -10,11 +11,9 @@ import {
   runGit,
   type Worktree,
 } from './git-folder';
-import { freeStreamByNumber } from './harness';
-import type { Harness, HeldTicket } from './harness.domain';
-import { describeHarnessError, HarnessError, isExpectedError } from './harness.error';
+import type { Harness } from './harness.domain';
+import { describeHarnessError, HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
-import { findOwnStream } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
 import { readTicketNumber } from './ticket-branch.domain';
 import { readBranchTicketState, readTicketStates, type TicketStates } from './ticket-states';
@@ -23,7 +22,7 @@ const MAIN = 'main';
 const REMOTE_PREFIX = 'origin/';
 const LOCAL_BRANCHES = ['for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads'];
 const GITHUB_BRANCHES = ['for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin'];
-const FREE_COMMAND = 'node_modules/.bin/tsx tools/harness/run-harness-free.script.ts';
+const WITHOUT_HINTS = ['-c', 'advice.forceDeleteBranch=false'];
 
 interface CleanUp {
   harness: Harness;
@@ -52,7 +51,7 @@ export async function cleanUp(harness: Harness, folder: string): Promise<string>
   const lines = [
     ...(await cleanUpLocalBranches(run, localBranches)),
     ...(await cleanUpGitHubBranches(run, gitHubBranches)),
-    ...(await freeFinishedStreams(run, heldTickets)),
+    ...(await freeFinishedStreams(harness, run.ticketStates, heldTickets)),
   ];
   return lines.length === 0 ? 'There was nothing to clean up.' : lines.join('\n');
 }
@@ -110,9 +109,11 @@ async function cleanUpLocalBranch(
   const containing = ['branch', '--remotes', '--contains', branch];
   const files = worktree === undefined ? [] : await listUncommittedFiles(harness, worktree.folder);
   const gitHubCopies = await listGitLines(harness, mainFolder, containing);
+  const ticketState = readBranchTicketState(ticketStates, branch);
   const reason = findReasonToKeep({
     hasOpenPullRequest: pulledBranches.has(branch),
-    isTicketOpen: readBranchTicketState(ticketStates, branch) === 'open',
+    isTicketOpen: ticketState === 'open',
+    isTicketClosed: ticketState === 'closed',
     isUsedHere: worktree !== undefined && `${usedFolder}/`.startsWith(`${worktree.folder}/`),
     hasUncommittedFiles: files.length > 0,
     isOnGitHub: gitHubCopies.length > 0,
@@ -122,11 +123,13 @@ async function cleanUpLocalBranch(
     return `Kept ${branch}, because ${reason}.`;
   }
 
-  if (worktree !== undefined) {
-    await removeWorktree(harness, mainFolder, worktree);
+  if (worktree === undefined) {
+    return deleteLocalBranch(harness, mainFolder, branch);
   }
 
-  return deleteLocalBranch(harness, mainFolder, branch);
+  await removeWorktree(harness, mainFolder, worktree);
+  const branchLine = await deleteLocalBranch(harness, mainFolder, branch);
+  return `Removed the folder of ${branch}. ${branchLine}`;
 }
 
 async function removeWorktree(
@@ -147,15 +150,12 @@ async function deleteLocalBranch(
   branch: string
 ): Promise<string> {
   try {
-    await runGit(harness, mainFolder, ['branch', '--delete', branch]);
+    await runGit(harness, mainFolder, [...WITHOUT_HINTS, 'branch', '--delete', branch]);
     return `Removed ${branch}.`;
   } catch (error) {
-    if (!isExpectedError(error)) {
-      throw error;
-    }
-
+    const reason = describeHarnessError(error);
     const command = `git -C ${mainFolder} branch -D ${branch}`;
-    return `Kept ${branch}, because git says that it is not merged. To delete it, run: ${command}`;
+    return `Kept the branch ${branch}. ${reason}. To delete it, run: ${command}`;
   }
 }
 
@@ -174,38 +174,26 @@ async function cleanUpGitHubBranches(
     }),
   }));
   const reported = steps.filter(({ step }) => step === 'report');
-  const deleted = steps.filter(({ step }) => step === 'delete').map(({ branch }) => branch);
+  const lines = reported.map(
+    ({ branch }) => `Kept ${branch} on GitHub, because main does not have all its commits.`
+  );
 
-  if (deleted.length > 0) {
-    await runGit(harness, mainFolder, ['push', '--quiet', 'origin', '--delete', ...deleted]);
-  }
-
-  return [
-    ...deleted.map(branch => `Deleted ${branch} on GitHub.`),
-    ...reported.map(
-      ({ branch }) => `Kept ${branch} on GitHub, because main does not have all its commits.`
-    ),
-  ];
-}
-
-async function freeFinishedStreams(
-  { harness, ticketStates }: CleanUp,
-  heldTickets: HeldTicket[]
-): Promise<string[]> {
-  const ownStream = findOwnStream(harness);
-  const finished = heldTickets.filter(held => ticketStates.get(held.ticketNumber) === 'closed');
-  const lines: string[] = [];
-
-  for (const { stream, ticketNumber } of finished) {
-    if (stream === ownStream) {
-      lines.push(
-        `Stream ${stream} still holds #${ticketNumber}, which is closed. ` +
-          `Freeing it ends this session. To free it, run: ${FREE_COMMAND} ${stream}`
-      );
-    } else {
-      lines.push(await freeStreamByNumber(harness, String(stream)));
-    }
+  for (const { branch } of steps.filter(({ step }) => step === 'delete')) {
+    lines.push(await deleteGitHubBranch(harness, mainFolder, branch));
   }
 
   return lines;
+}
+
+async function deleteGitHubBranch(
+  harness: Harness,
+  mainFolder: string,
+  branch: string
+): Promise<string> {
+  try {
+    await runGit(harness, mainFolder, ['push', '--quiet', 'origin', '--delete', branch]);
+    return `Deleted ${branch} on GitHub.`;
+  } catch (error) {
+    return `${branch} was not deleted on GitHub. ${describeHarnessError(error)}`;
+  }
 }

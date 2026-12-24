@@ -106,7 +106,7 @@ describe('preparing a branch for a hand test', () => {
 
       const logPath = join(worktree, 'working-files/38', logName);
       await expect(preparing).rejects.toThrow(
-        'These checks failed, so nothing was pushed. Each file has the full output:\n' +
+        'These checks did not pass, so nothing was pushed. Each file has the full output:\n' +
           `${failingCheck}: ${logPath}`
       );
       expect(await readFile(logPath, 'utf8')).toBe(`The full output of ${failingCheck}\n`);

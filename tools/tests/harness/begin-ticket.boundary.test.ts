@@ -9,6 +9,7 @@ import { listChanges, PROJECT_ITEMS_PATH } from '../_fixtures/github/connected-g
 import { answerGitHub, createHarness, findFakeGitHub } from '../_fixtures/harness/harness';
 import { makeBuildOrder, makeProjectItem } from '../_fixtures/harness/project-items';
 import {
+  commitFile,
   createTicketRepository,
   listBranches,
   pushTicketBranch,
@@ -76,6 +77,36 @@ describe('beginning a ticket', () => {
       const workFolder = join(folder, '.claude/worktrees/38-old-title');
       expect(output).toContain(`Branch: 38-old-title\nFolder: ${workFolder}`);
       expect(existsSync(join(workFolder, 'scan.ts'))).toBe(true);
+    });
+  });
+
+  describe('when the branch here is older than the branch on GitHub', () => {
+    it('moves the branch here forward', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      const repository = await createTicketRepository(harness);
+      const workFolder = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
+      runGit(workFolder, ['reset', '--quiet', '--hard', 'HEAD~1']);
+
+      const output = await beginTicket(harness, repository.folder, '38');
+
+      expect(output).toBe(`#38 Ticket 38 is In Progress.\nBranch: 38-scan\nFolder: ${workFolder}`);
+      expect(existsSync(join(workFolder, 'scan.ts'))).toBe(true);
+    });
+
+    it('says so when the branch here has other commits', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      const repository = await createTicketRepository(harness);
+      const workFolder = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
+      runGit(workFolder, ['reset', '--quiet', '--hard', 'HEAD~1']);
+      await commitFile(workFolder, 'other.ts', 'other');
+
+      const output = await beginTicket(harness, repository.folder, '38');
+
+      expect(output).toContain(
+        'This folder does not have the newest commits of the branch on GitHub. ' +
+          'Merge origin/38-scan before you build. '
+      );
+      expect(existsSync(join(workFolder, 'other.ts'))).toBe(true);
     });
   });
 

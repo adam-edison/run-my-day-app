@@ -56,10 +56,15 @@ export function addToSection(comment: string, name: string, text: string): strin
     return replaceSection(comment, name, text);
   }
 
-  const added = text.trim();
+  const added = toSection(name, text).text;
   const continuesList = added.startsWith('- ') && LAST_LIST_ITEM.test(before.text);
   const joined = [before.text, added].join(continuesList ? '\n' : '\n\n');
-  return replaceSection(comment, name, `## ${before.heading}\n\n${joined}`);
+  return replaceSection(comment, before.heading, joined);
+}
+
+export function findExtraHeading(name: string, text: string): string | undefined {
+  const section = toSection(name, text);
+  return listSectionNames(section.text)[0];
 }
 
 function parseComment(comment: string): WorkingComment {
@@ -111,7 +116,8 @@ function toSection(name: string, text: string): Section {
     return { heading: name, text: text.trim() };
   }
 
-  return { heading: ownHeading, text: otherLines.join('\n').trim() };
+  const heading = toName(ownHeading) === toName(name) ? ownHeading : name;
+  return { heading, text: otherLines.join('\n').trim() };
 }
 
 function insertInOrder(sections: Section[], section: Section): Section[] {

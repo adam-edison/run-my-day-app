@@ -5,7 +5,7 @@ import { json } from 'node:stream/consumers';
 
 import { onTestFinished } from 'vitest';
 
-import { InTurn, NEVER, Pages, Refusal } from './answers';
+import { CUT_OFF, InTurn, NEVER, Pages, Refusal } from './answers';
 import { chooseDefaultAnswer } from './default-answers';
 
 const REPOSITORY_PATH = /^repos\/[^/]+\/[^/]+\/?/;
@@ -69,6 +69,12 @@ function sendAnswer(
   { github, sent }: { github: FakeGitHub; sent: SentRequest }
 ): void {
   if (answer === NEVER) {
+    return;
+  }
+
+  if (answer === CUT_OFF) {
+    response.writeHead(200, { 'content-type': 'application/json', 'content-length': '500' });
+    response.write('[{"id":', () => response.destroy());
     return;
   }
 

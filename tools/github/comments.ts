@@ -40,6 +40,22 @@ export async function addComment(
   return toComment(data);
 }
 
+export async function addCommitComment(
+  { octokit, settings }: GitHub,
+  commit: string,
+  text: string
+): Promise<Comment> {
+  const { data } = await explainMissing(
+    `commit ${commit}`,
+    octokit.rest.repos.createCommitComment({
+      ...settings.repository,
+      commit_sha: commit,
+      body: markOwnPost(text),
+    })
+  );
+  return toComment(data);
+}
+
 export async function editComment(
   { octokit, settings }: GitHub,
   commentId: number,

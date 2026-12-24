@@ -124,8 +124,8 @@ async function runChecks({ folder, logFolder }: Branch, checks: Check[]): Promis
   }
 
   if (failures.length > 0) {
-    const problem = 'These checks failed, so nothing was pushed. Each file has the full output';
-    throw new HarnessError([`${problem}:`, ...failures].join('\n'));
+    const problem = 'These checks did not pass, so nothing was pushed';
+    throw new HarnessError([`${problem}. Each file has the full output:`, ...failures].join('\n'));
   }
 }
 

@@ -35,7 +35,10 @@ export function connectToGitHub(access: GitHubAccess): GitHub {
     log: { debug: ignoreLog, info: ignoreLog, warn: ignoreLog, error: ignoreLog },
     request: {
       fetch: (address: string, options: RequestInit) =>
-        fetch(address, { ...options, signal: AbortSignal.timeout(timeoutMilliseconds) }),
+        fetchWholeAnswer(address, {
+          ...options,
+          signal: AbortSignal.timeout(timeoutMilliseconds),
+        }),
     },
     retry: { retries: READ_RETRIES, doNotRetry: NEVER_RETRIED_STATUSES },
     throttle: { id: randomUUID(), onRateLimit: onLimit, onSecondaryRateLimit: onLimit },
@@ -73,6 +76,13 @@ export async function askGraphql<Answer>(
 
     throw error;
   }
+}
+
+async function fetchWholeAnswer(address: string, options: RequestInit): Promise<Response> {
+  const response = await fetch(address, options);
+  const copy = response.clone();
+  await copy.arrayBuffer();
+  return response;
 }
 
 function buildLimitHandler(

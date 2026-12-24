@@ -44,6 +44,24 @@ describe('the sections of a working comment', () => {
     });
   });
 
+  describe('when the text of the plan is saved as the confirmed plan', () => {
+    it('gives the section its new name', () => {
+      const comment = '# Working comment\n\n## Plan\n\nThe plan.';
+
+      const changed = replaceSection(comment, 'Confirmed plan', '## Plan\n\nThe plan.');
+
+      expect(changed).toBe('# Working comment\n\n## Confirmed plan\n\nThe plan.');
+    });
+
+    it('keeps that name when text is added to the plan', () => {
+      const comment = '# Working comment\n\n## Confirmed plan\n\nThe plan.';
+
+      const changed = addToSection(comment, 'Plan', 'More.');
+
+      expect(changed).toBe('# Working comment\n\n## Confirmed plan\n\nThe plan.\n\nMore.');
+    });
+  });
+
   describe('when the text starts with its own heading', () => {
     it('keeps that heading, and finds the section by its short name', () => {
       const text = '## Hand test for #38: Scan folders\n\n### 1. Scan\n\nSteps:';

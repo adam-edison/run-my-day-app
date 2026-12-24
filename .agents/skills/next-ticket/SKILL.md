@@ -40,7 +40,7 @@ Write the text of a section to a file in `working-files/<number>/`, and save it.
 node_modules/.bin/tsx tools/github/run-github.script.ts working-comment set <number> --section "Plan" --body-file working-files/<number>/plan.md
 ```
 
-Use `working-comment add` with the same options to add text to the end of a section. Saving the section "Confirmed plan" replaces the "Plan" section. For the hand test and the automated steps, use the section names "Hand test" and "Automated steps", and start the text with its full heading.
+Use `working-comment add` with the same options to add text to the end of a section. Saving the section "Confirmed plan" replaces the "Plan" section. For the hand test and the automated steps, use the section names "Hand test" and "Automated steps", and start the text with its full heading. Headings inside a section start with `###`, because `##` starts a new section.
 
 The repository is public, so leave out secrets and local network addresses.
 

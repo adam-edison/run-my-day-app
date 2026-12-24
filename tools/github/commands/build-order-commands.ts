@@ -3,6 +3,7 @@ import {
   listOpenProjectTickets,
   moveInBuildOrder,
   requireProjectTicket,
+  requireStatusOption,
   setTicketStatus,
 } from '../build-order';
 import type { GitHub } from '../github-client';
@@ -63,12 +64,13 @@ async function addTicket(github: GitHub, input: CommandInput): Promise<CommandRe
   const number = readNumber(input, 0, TICKET_NUMBER);
   const status = readOption(input, 'status') ?? TODO;
   const after = readNumberOption(input, 'after');
+  requireStatusOption(github, status);
+  const ticketBefore = after === undefined ? undefined : await requireProjectTicket(github, after);
   const { id } = await readTicket(github, number);
   const { itemId, itemNodeId } = await addToBuildOrder(github, id);
   await setTicketStatus(github, itemId, status);
 
-  if (after !== undefined) {
-    const ticketBefore = await requireProjectTicket(github, after);
+  if (ticketBefore !== undefined) {
     await moveInBuildOrder(github, itemNodeId, ticketBefore.itemNodeId);
   }
 

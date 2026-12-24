@@ -50,12 +50,8 @@ export async function addToBuildOrder(
   return { itemId: data.id, itemNodeId: String(data.node_id) };
 }
 
-export async function setTicketStatus(
-  github: GitHub,
-  itemId: number,
-  status: string
-): Promise<void> {
-  const { statusFieldId, statusOptionIds } = github.settings.buildOrderProject;
+export function requireStatusOption({ settings }: GitHub, status: string): string {
+  const { statusOptionIds } = settings.buildOrderProject;
   const optionId = statusOptionIds[status];
 
   if (optionId === undefined) {
@@ -63,6 +59,16 @@ export async function setTicketStatus(
     throw new GitHubError(`"${status}" is not a status. Use one of these: ${names}`);
   }
 
+  return optionId;
+}
+
+export async function setTicketStatus(
+  github: GitHub,
+  itemId: number,
+  status: string
+): Promise<void> {
+  const { statusFieldId } = github.settings.buildOrderProject;
+  const optionId = requireStatusOption(github, status);
   await github.octokit.rest.projects.updateItemForUser({
     ...toProjectPath(github),
     item_id: itemId,

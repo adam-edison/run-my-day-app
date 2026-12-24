@@ -87,6 +87,22 @@ describe('the comment commands', () => {
     });
   });
 
+  describe('when the text of a section holds another section', () => {
+    it('saves nothing, and names the heading', async () => {
+      const { github, fake } = await connectWithAnswers({});
+      const path = await writeBodyFile('Intro\n\n## Build\n\n1. One');
+      const section = ['--section', 'Plan', '--body-file', path];
+
+      const saving = runCommand(github, ['working-comment', 'set', '38', ...section]);
+
+      await expect(saving).rejects.toThrow(
+        'The text has another section, "## Build", so nothing was saved. ' +
+          'Start the headings inside a section with ###'
+      );
+      expect(fake.requests).toEqual([]);
+    });
+  });
+
   describe('when a ticket has a working comment', () => {
     it('adds text to one section and keeps the others', async () => {
       const text = '# Working comment\n\n## Answers\n\n- First.\n\n## Plan\n\nThe plan.';

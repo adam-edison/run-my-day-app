@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { runCommand } from '../../github/commands/run-command';
 import { readGhToken } from '../../github/github-token';
-import { InTurn, makeComment, makeIssue, Pages, Refusal } from '../_fixtures/github/answers';
+import {
+  CUT_OFF,
+  InTurn,
+  makeComment,
+  makeIssue,
+  Pages,
+  Refusal,
+} from '../_fixtures/github/answers';
 import { writeBodyFile } from '../_fixtures/github/body-file';
 import { connectWithAnswers, listChanges } from '../_fixtures/github/connected-github';
 
@@ -65,6 +72,27 @@ describe('sending requests to GitHub', () => {
           'The change may still have worked, so look before you send it again'
       );
       expect(listChanges(fake)).toHaveLength(1);
+    });
+  });
+
+  describe('when an answer stops in the middle', () => {
+    it('sends a request that only reads again', async () => {
+      const comments = [makeComment(1, 'First')];
+      const answers = { 'issues/38/comments': new InTurn(CUT_OFF, comments) };
+      const { github } = await connectWithAnswers(answers);
+
+      const output = await runCommand(github, ['comments', 'list', '38']);
+
+      expect(output).toContain('First');
+    });
+
+    it('fails when the next answer stops too, and does not show an empty list', async () => {
+      const { github, fake } = await connectWithAnswers({ 'issues/38/comments': CUT_OFF });
+
+      const listing = runCommand(github, ['comments', 'list', '38']);
+
+      await expect(listing).rejects.toThrow('GitHub cannot be reached: ');
+      expect(fake.requests).toHaveLength(2);
     });
   });
 
