@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { runCommand } from '../../github/commands/run-command';
-import { InTurn } from '../_fixtures/github/answers';
+import { InTurn, makePull } from '../_fixtures/github/answers';
 import { connectWithAnswers, listChanges } from '../_fixtures/github/connected-github';
 
-const CHECK_RUNS_PATH = 'commits/abc123/check-runs';
+const CHECK_RUNS_PATH = 'commits/heads/38-scan-folders/check-runs';
 
 describe('the commands for checks and project information', () => {
   it('shows the check runs and the statuses of a pull request', async () => {
@@ -17,7 +17,7 @@ describe('the commands for checks and project information', () => {
           { name: 'Browser', conclusion: null, html_url: 'browser-url' },
         ],
       },
-      'commits/abc123/status': {
+      'commits/heads/38-scan-folders/status': {
         statuses: [{ context: 'Review', state: 'success', target_url: 'review-url' }],
       },
     });
@@ -33,6 +33,29 @@ describe('the commands for checks and project information', () => {
         'passed | Review | review-url',
       ].join('\n')
     );
+  });
+
+  it.each([
+    { situation: 'is merged', changes: { state: 'closed', merged_at: '2026-12-24T10:00:00Z' } },
+    {
+      situation: 'comes from a fork',
+      changes: {
+        head: { ref: 'main', sha: 'abc123', repo: { id: 2 } },
+        base: { ref: 'main', repo: { id: 1 } },
+      },
+    },
+  ])('shows the checks of the last commit when the pull request $situation', async pull => {
+    const { github } = await connectWithAnswers({
+      'pulls/801': makePull(801, pull.changes),
+      'commits/abc123/check-runs': {
+        total_count: 1,
+        check_runs: [{ name: 'Check', conclusion: 'success', html_url: 'check-url' }],
+      },
+    });
+
+    const output = await runCommand(github, ['checks', 'list', '801']);
+
+    expect(output).toContain('passed | Check | check-url');
   });
 
   it('waits until the checks have started and finished', async () => {

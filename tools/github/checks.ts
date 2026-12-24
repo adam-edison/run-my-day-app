@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { FULL_PAGE, type GitHub } from './github-client';
-import { readPullRequest } from './pull-requests';
+import { readPullRequest, type PullRequest } from './pull-requests';
 
 const PASSED_CONCLUSIONS = ['success', 'neutral', 'skipped'];
 
@@ -15,8 +15,8 @@ export interface Check {
 
 export async function listChecks(github: GitHub, number: number): Promise<Check[]> {
   const { octokit, settings } = github;
-  const { commit } = await readPullRequest(github, number);
-  const path = { ...settings.repository, ...FULL_PAGE, ref: commit };
+  const pull = await readPullRequest(github, number);
+  const path = { ...settings.repository, ...FULL_PAGE, ref: chooseNewestCommit(pull) };
   const runs = await octokit.paginate(octokit.rest.checks.listForRef, path);
   const { data } = await octokit.rest.repos.getCombinedStatusForRef(path);
   const runChecks = runs.map(run => ({
@@ -46,6 +46,11 @@ export async function waitForChecks(
   }
 
   return checks;
+}
+
+function chooseNewestCommit({ state, isFromFork, branch, commit }: PullRequest): string {
+  const isOpen = state === 'open' || state === 'draft';
+  return isOpen && !isFromFork ? `heads/${branch}` : commit;
 }
 
 function isFinished(checks: Check[]): boolean {

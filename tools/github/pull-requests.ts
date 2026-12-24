@@ -20,6 +20,7 @@ export interface PullRequest {
   title: string;
   state: PullRequestState;
   branch: string;
+  isFromFork: boolean;
   commit: string;
   base: string;
   url: string;
@@ -51,8 +52,8 @@ interface PullAnswer {
   state: string;
   draft?: boolean;
   merged_at: string | null;
-  head: { ref: string; sha: string };
-  base: { ref: string };
+  head: { ref: string; sha: string; repo?: { id: number | bigint } | null };
+  base: { ref: string; repo?: { id: number | bigint } };
   html_url: string;
   body: string | null;
 }
@@ -206,6 +207,7 @@ function toPullRequest(pull: PullAnswer): PullRequest {
     title: pull.title,
     state: readState(pull),
     branch: pull.head.ref,
+    isFromFork: pull.head.repo?.id !== pull.base.repo?.id,
     commit: pull.head.sha,
     base: pull.base.ref,
     url: pull.html_url,
