@@ -5,9 +5,9 @@ description: Plan a ticket with the developer, from reading its rules and design
 
 # Plan a ticket
 
-Write no code in this piece. Work on the ticket's branch, which the `pick-ticket` skill created. When the ticket has no branch, follow step 6 of the `pick-ticket` skill first. Save everything in the ticket's working comment, as the `next-ticket` skill describes.
+Write no code in this piece. Work on the ticket's branch, which the `pick-ticket` skill created. When the ticket has no branch, follow steps 5 and 6 of the `pick-ticket` skill first. Save everything in the ticket's working comment, as the `next-ticket` skill describes.
 
-1. Read the ticket and its comments with `gh issue view <number> --json title,body,comments`, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
+1. Read the ticket and its comments with `tickets show <number> --comments` of the `github` skill, and read each document that the ticket links to. Also list the open tickets that change the same screen or engine, such as an edge case of this feature.
 2. Do this before any plan or design. List every entity the ticket touches, including the entity that contains it, such as the task that holds a step. Read the `docs/domain-model` file for each one in full, to its last line. When output is cut off, read the rest before continuing. Read the developer's answers in the ticket comments too. For each existing rule the feature meets, such as repeats, completion, loops, groups, the one-run rule, undo, archive, and offline, say what the combination does. Name each combination the rules do not settle as a question.
 3. Find the design of every screen the ticket adds or changes, and follow it exactly. The phone design is `docs/design/phone`, with its rules in the `README.md` there. The desktop design is in `docs/design/screens`. The domain model decides how the app behaves when a design disagrees with it. When a screen has no design, name it as a question.
 4. Plan the whole feature as one branch and one pull request, whatever its size. Never split a ticket by size or stack pull requests. Refactoring for its own sake waits for #450. Propose the small tickets from step 1 that could join this ticket as one testable unit.

@@ -5,24 +5,33 @@ description: Clean up finished branches, check the pull request queue, and choos
 
 # Pick a ticket
 
-1. Check that `git status --short` lists nothing. When the command lists a file, tell the developer which files it lists, and stop.
-2. Remove every finished branch, and free every finished stream. First run `git switch main` and `git pull --prune`.
-   - For each local branch other than `main`, skip it when `gh pr list --state open --head <branch>` lists a pull request. Also skip it when the ticket number at the start of its name belongs to an open ticket, because that work resumes later.
-   - Otherwise, check that its worktree, if it has one, has no uncommitted changes with `git -C <worktree> status --porcelain`. Also check that `git branch -r --contains <branch>` lists at least one branch. When a check fails, tell the developer which branch holds work that is not on GitHub, and stop.
-   - Remove its worktree, if it has one, with `git worktree unlock <worktree>` and `git worktree remove <worktree>`. Then delete the branch with `git branch -d <branch>`.
-   - When git refuses to delete a branch because it is not merged, show the developer the command `git branch -D <branch>` to run with `!`.
-   - For each GitHub branch other than `main` without an open pull request, read the ticket number at the start of its name, after `reference/` when the name has it. When that ticket is closed, delete the branch with `git push origin --delete <branch>`.
-   - List the ticket that each harness stream holds. For each held ticket, run `gh issue view <number> --json state`. When the ticket is closed, free its stream, which also stops the stream's session and its programs. When this chat is that stream's own session, tell the developer first that freeing the stream ends this chat, and free it last:
+1. Clean up finished work. Run the script from the main folder of the clone:
 
-     ```bash
-     node_modules/.bin/tsx tools/harness/run-harness-status.script.ts
-     ```
+   ```bash
+   node_modules/.bin/tsx tools/harness/run-harness-clean-up.script.ts
+   ```
 
-     ```bash
-     node_modules/.bin/tsx tools/harness/run-harness-free.script.ts <stream>
-     ```
+   It updates `main`, and removes each branch whose ticket is closed and whose work is on GitHub, with its worktree. It also deletes the merged branches of closed tickets on GitHub, and frees each stream whose ticket is closed.
 
-3. Check the queue of finished work before starting new work. Run `gh pr list --state open --json number,createdAt`. The status in step 2 lists one line for each stream that runs. When as many pull requests are open as streams run, or more, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
+   - When it names uncommitted files in the main folder, tell the developer which files it lists, and stop.
+   - When it keeps a branch because of uncommitted files or commits that are not on GitHub, tell the developer which branch holds that work, and stop.
+   - When git says that a branch is not merged, show the developer the printed command to run with `!`.
+   - When this chat is the session of a stream whose ticket is closed, the script prints the command that frees the stream. Tell the developer first that freeing the stream ends this chat, and run the command last.
+
+2. List what each stream holds:
+
+   ```bash
+   node_modules/.bin/tsx tools/harness/run-harness-status.script.ts
+   ```
+
+3. Check the queue of finished work before starting new work. List the open pull requests:
+
+   ```bash
+   node_modules/.bin/tsx tools/github/run-github.script.ts pulls list
+   ```
+
+   The status in step 2 lists one line for each stream that runs. When as many pull requests are open as streams run, or more, start no new ticket. Instead, follow the `hand-test` skill for the oldest open pull request, and ask the developer to hand test or merge it. Each open pull request conflicts again at every merge, so a short queue saves that rework.
+
 4. Choose the ticket. When the developer or the harness names a ticket, take that ticket. The harness names it in the first message of a stream's session. Otherwise, finish started work first: when step 2 shows a stream that holds a ticket, take that ticket only when no session works on it. A stream's session has the ticket's number at the start of its name in `claude agents --json --all`. When no held ticket is left without a session, let the harness pick:
 
    ```bash
@@ -31,21 +40,12 @@ description: Clean up finished branches, check the pull request queue, and choos
 
    The harness finishes one milestone before it starts the next. Within a milestone, it takes In Progress tickets first, and then Todo tickets in the order of the "Run My Day build order" GitHub project. It saves the ticket it picks as held by a stream. When it prints "Nothing picked", tell the developer the reason it gives, and stop. Never choose a ticket in another way.
 
-5. Set the ticket's status to In Progress in the build order project. Find its item id, then set the status:
+5. Begin the ticket:
 
    ```bash
-   gh project item-list 4 --owner adam-edison --limit 2000 --format json --jq '.items[] | select(.content.number == <number>) | .id'
+   node_modules/.bin/tsx tools/harness/run-harness-begin.script.ts <number>
    ```
 
-   ```bash
-   gh project item-edit --project-id PVT_kwHOAO7hjM4BvTw9 --id <item id> --field-id PVTSSF_lAHOAO7hjM4BvTw9zhtUd30 --single-select-option-id 47fc9ee4
-   ```
+   The script sets the ticket to In Progress. It opens the ticket's branch in its own worktree, or creates the branch from the newest `main` and pushes it, so that approved work has a place to be pushed. It also installs the packages, and prints the branch and the folder.
 
-6. Give the ticket its branch right away, so that approved work has a place to be pushed. Look for an existing branch:
-
-   ```bash
-   git branch --all --list '<number>-*' 'origin/<number>-*'
-   ```
-
-   - When the ticket has a branch, switch to it with `git switch <branch>`. Leave out `remotes/origin/` from the name, so that git creates the local branch.
-   - Otherwise, create `<number>-<short-kebab-title>` from `main`, such as `7-show-the-task-list`, with `git switch -c <branch>`. Push it with `git push -u origin <branch>`.
+6. Open the printed folder with the `EnterWorktree` tool and its `path` option, and work there.
