@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { listWorktrees } from './git-folder';
 import type { Harness, HeldTicket } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
@@ -17,6 +18,10 @@ export async function prepareClone(harness: Harness, stream: number): Promise<vo
     await createClone(harness, folder);
   }
 
+  await installPackages(harness, folder);
+}
+
+export async function installPackages(harness: Harness, folder: string): Promise<void> {
   const finishedInstallPath = join(folder, 'node_modules/.package-lock.json');
 
   if (!existsSync(finishedInstallPath)) {
@@ -34,12 +39,9 @@ export async function findWorkFolder(
     throw new HarnessError(`${cloneFolder} does not exist. Starting the harness creates it.`);
   }
 
-  const listArgs = ['worktree', 'list', '--porcelain'];
-  const output = await runOutsideProgram(harness.git, listArgs, cloneFolder);
-  const worktrees = output.split('\n\n');
-  const isTicketBranch = new RegExp(`^branch refs/heads/${ticketNumber}-`, 'm');
-  const ticketWorktree = worktrees.find(worktree => isTicketBranch.test(worktree));
-  return /^worktree (.+)$/m.exec(ticketWorktree ?? '')?.[1] ?? cloneFolder;
+  const worktrees = await listWorktrees(harness, cloneFolder);
+  const ticketWorktree = worktrees.find(({ branch }) => branch?.startsWith(`${ticketNumber}-`));
+  return ticketWorktree?.folder ?? cloneFolder;
 }
 
 async function createClone(harness: Harness, folder: string): Promise<void> {
