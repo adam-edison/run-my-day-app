@@ -4,7 +4,8 @@ import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
 import { addContainer, changeComputers, listParts } from '../_fixtures/harness/containers';
-import { createHarness, printTickets } from '../_fixtures/harness/harness';
+import { createHarness } from '../_fixtures/harness/harness';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 const BOTH_COMPUTERS = { macMini: 1, macBookPro: 1 };
 const ENDED_PID = '4199999';
@@ -12,7 +13,7 @@ const ENDED_PID = '4199999';
 describe('cleaning up the containers of the harness', () => {
   describe('when a test container outlives its run', () => {
     it('removes it at the next check, and never one of a run that still goes', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       const own = { 'run-my-day.harness': harness.repositoryFolder };
       await addContainer(harness, 'macMini', {
@@ -33,7 +34,7 @@ describe('cleaning up the containers of the harness', () => {
 
   describe('when a container has no label of this harness', () => {
     it('keeps it at a check and at a stop', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       await addContainer(harness, 'macMini', { name: 'my-own', labels: {} });
       await addContainer(harness, 'macMini', {
@@ -51,7 +52,7 @@ describe('cleaning up the containers of the harness', () => {
 
   describe('when the harness stops during a test run on each computer', () => {
     it('ends both runs', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       const labels = {
         'run-my-day.harness': harness.repositoryFolder,
@@ -69,7 +70,7 @@ describe('cleaning up the containers of the harness', () => {
 
   describe('when the Mac mini is away at a check', () => {
     it('gives the reason, and goes on with the check', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       await addContainer(harness, 'macMini', { name: 'my-own', labels: {} });
       await changeComputers(harness, { 'macMini/off': '' });
@@ -85,7 +86,7 @@ describe('cleaning up the containers of the harness', () => {
 
   describe('when Docker hangs on the Mac mini at a check', () => {
     it('gives up after the short time limit, and names the computer', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       await addContainer(harness, 'macMini', { name: 'my-own', labels: {} });
       await changeComputers(harness, { 'macMini/docker-hangs': '' });
@@ -101,7 +102,7 @@ describe('cleaning up the containers of the harness', () => {
 
   describe('when another command already removes the same container', () => {
     it('counts the container as removed', async () => {
-      const harness = await createHarness(printTickets({}), BOTH_COMPUTERS);
+      const harness = await createHarness(makeBuildOrder({}), BOTH_COMPUTERS);
       await startHarness(harness);
       const labels = {
         'run-my-day.harness': harness.repositoryFolder,

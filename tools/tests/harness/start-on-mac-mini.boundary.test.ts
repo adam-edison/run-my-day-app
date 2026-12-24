@@ -6,7 +6,8 @@ import { listStreamSessions } from '../../harness/session-store';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { changeComputers } from '../_fixtures/harness/containers';
-import { createHarness, listFakeSessions, printTickets } from '../_fixtures/harness/harness';
+import { createHarness, listFakeSessions } from '../_fixtures/harness/harness';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 const ON_MAC_MINI = { macMini: 4, macBookPro: 0 };
 const TWO_TICKETS = { 38: 'Scan folders', 267: 'Show tasks' };
@@ -14,7 +15,7 @@ const TWO_TICKETS = { 38: 'Scan folders', 267: 'Show tasks' };
 describe('starting streams on the Mac mini', () => {
   describe('when SSH cannot reach it', () => {
     it('says so, and starts no session on either computer', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
       await changeComputers(harness, { 'macMini/off': '' });
 
       const start = startHarness(harness, '1,1');
@@ -29,7 +30,7 @@ describe('starting streams on the Mac mini', () => {
 
   describe('when Docker does not answer there', () => {
     it('says that Docker does not run there, and starts nothing', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
       await changeComputers(harness, { 'macMini/docker-off': '' });
 
       const start = startHarness(harness);
@@ -41,7 +42,7 @@ describe('starting streams on the Mac mini', () => {
 
   describe('when Doppler has no token there', () => {
     it('says so, and starts nothing', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
       await changeComputers(harness, { 'macMini/doppler-off': '' });
 
       const start = startHarness(harness);
@@ -56,7 +57,7 @@ describe('starting streams on the Mac mini', () => {
 
   describe('when it has less than 10 GB of free disk space', () => {
     it('warns, and starts the streams', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
       await changeComputers(harness, { 'free-kilobytes': '9437184' });
 
       const result = await startHarness(harness);
@@ -68,7 +69,7 @@ describe('starting streams on the Mac mini', () => {
 
   describe('when it can be used', () => {
     it('starts the sessions on the MacBook Pro, and gives no warning', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
 
       const result = await startHarness(harness);
 
@@ -83,7 +84,7 @@ describe('starting streams on the Mac mini', () => {
 
   describe('when it goes away before a stop', () => {
     it('stops every session, the one that asks for it included, and names the computer', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
       await startHarness(harness);
       await openStreamApp(harness, '1');
       await changeComputers(harness, { 'macMini/off': '' });

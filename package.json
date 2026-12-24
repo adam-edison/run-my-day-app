@@ -63,6 +63,7 @@
     "jscpd": "^5.4.3",
     "knip": "^6.50.0",
     "lint-staged": "^17.6.3",
+    "octokit": "^5.0.7",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",

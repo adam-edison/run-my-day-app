@@ -1,5 +1,5 @@
 import type { Harness } from './harness.domain';
-import { HarnessError } from './harness.error';
+import { isExpectedError } from './harness.error';
 import { checkStreams } from './stream-check';
 
 export async function checkStreamsForLog(harness: Harness): Promise<string> {
@@ -17,7 +17,7 @@ async function listCheckLines(harness: Harness): Promise<string[]> {
 }
 
 function describeCheckFailure(error: unknown): string {
-  if (error instanceof HarnessError) {
+  if (isExpectedError(error)) {
     return `The check failed: ${error.message}`;
   }
 

@@ -1,0 +1,122 @@
+import { stripVTControlCharacters } from 'node:util';
+
+import { FULL_PAGE, type GitHub } from './github-client';
+import { explainMissing, GitHubError } from './github.error';
+import { readDefaultBranch } from './repository';
+
+const LINE_TIME = /^\uFEFF?\d{4}-\d{2}-\d{2}T[\d:.]+Z /;
+const STEP_LOG = 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs';
+
+export interface WorkflowRun {
+  id: number;
+  name: string;
+  branch: string;
+  result: string;
+  startedAt: string;
+  url: string;
+}
+
+export interface FailedStep {
+  job: string;
+  step: string;
+  lines: string[];
+}
+
+export async function listWorkflowRuns(
+  { octokit, settings }: GitHub,
+  {
+    branch,
+    workflow,
+    limit,
+  }: { branch: string | undefined; workflow: string | undefined; limit: number }
+): Promise<WorkflowRun[]> {
+  const options = {
+    ...settings.repository,
+    per_page: limit,
+    ...(branch === undefined ? {} : { branch }),
+  };
+  const { data } =
+    workflow === undefined
+      ? await octokit.rest.actions.listWorkflowRunsForRepo(options)
+      : await explainMissing(
+          `workflow ${workflow}`,
+          octokit.rest.actions.listWorkflowRuns({ ...options, workflow_id: workflow })
+        );
+  return data.workflow_runs.map(run => ({
+    id: run.id,
+    name: run.name ?? '',
+    branch: run.head_branch ?? '',
+    result: (run.conclusion ?? run.status ?? '').replaceAll('_', ' '),
+    startedAt: run.created_at,
+    url: run.html_url,
+  }));
+}
+
+export async function readFailedSteps(github: GitHub, runId: number): Promise<FailedStep[]> {
+  const { octokit, settings } = github;
+  const jobs = await explainMissing(
+    `workflow run ${runId}`,
+    octokit.paginate(octokit.rest.actions.listJobsForWorkflowRun, {
+      ...settings.repository,
+      ...FULL_PAGE,
+      run_id: runId,
+    })
+  );
+  const failedSteps: FailedStep[] = [];
+
+  for (const job of jobs) {
+    const steps = job.steps?.filter(step => step.conclusion === 'failure') ?? [];
+
+    for (const step of steps) {
+      const { data } = await octokit.request(STEP_LOG, {
+        ...settings.repository,
+        job_id: job.id,
+        step_number: step.number,
+      });
+      failedSteps.push({ job: job.name, step: step.name, lines: tidyLog(String(data)) });
+    }
+  }
+
+  return failedSteps;
+}
+
+export async function runFailedJobsAgain(
+  { octokit, settings }: GitHub,
+  runId: number
+): Promise<void> {
+  const run = { ...settings.repository, run_id: runId };
+  const request = octokit.rest.actions.reRunWorkflowFailedJobs(run);
+  await explainMissing(`workflow run ${runId}`, request);
+}
+
+export async function startWorkflow(
+  github: GitHub,
+  workflow: string,
+  { branch, inputs }: { branch: string | undefined; inputs: string[] }
+): Promise<string> {
+  const { octokit, settings } = github;
+  const ref = branch ?? (await readDefaultBranch(github));
+  const start = octokit.rest.actions.createWorkflowDispatch({
+    ...settings.repository,
+    workflow_id: workflow,
+    ref,
+    inputs: Object.fromEntries(inputs.map(readInput)),
+  });
+  await explainMissing(`workflow ${workflow}, or no branch ${ref}`, start);
+  return ref;
+}
+
+function tidyLog(log: string): string[] {
+  const lines = stripVTControlCharacters(log).trimEnd().split('\n');
+  return lines.map(line => line.replace(LINE_TIME, '').trimEnd());
+}
+
+function readInput(input: string): [string, string] {
+  const [, name, value] = /^([^=]+)=(.*)$/s.exec(input) ?? [];
+
+  if (name === undefined || value === undefined) {
+    throw new GitHubError(`Write the input "${input}" as name=value`);
+  }
+
+  return [name, value];
+}

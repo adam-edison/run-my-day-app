@@ -7,13 +7,13 @@ import {
   changeFakeSession,
   createHarness,
   disconnectFromPhone,
-  printTickets,
 } from '../_fixtures/harness/harness';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe('the status of the harness', () => {
   describe('when one stream works, one waits, and one is free', () => {
     it('shows the ticket, the computer, the work, and the phone of each stream', async () => {
-      const tickets = printTickets({ 38: 'Scan folders', 267: 'Show tasks' });
+      const tickets = makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' });
       const harness = await createHarness(tickets, { macMini: 1, macBookPro: 2 });
       await startHarness(harness);
       await changeFakeSession(harness, '#267 Show tasks', { state: 'blocked' });
@@ -32,7 +32,7 @@ describe('the status of the harness', () => {
 
   describe('when the harness has stopped', () => {
     it('says that the session does not run', async () => {
-      const harness = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       await startHarness(harness);
       await stopHarness(harness);
 
@@ -46,7 +46,7 @@ describe('the status of the harness', () => {
 
   describe('when a stream has no place after a start with fewer streams', () => {
     it('names its ticket, and says why it does not run', async () => {
-      const tickets = printTickets({ 38: 'Scan folders', 267: 'Show tasks' });
+      const tickets = makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' });
       const harness = await createHarness(tickets);
       await startHarness(harness, '0,2');
       await startHarness(harness, '0,1');

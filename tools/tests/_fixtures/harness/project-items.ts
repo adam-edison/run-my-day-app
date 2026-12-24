@@ -1,5 +1,4 @@
-export const STATUS_FIELD_ID = 7;
-export const IN_PROGRESS_OPTION_ID = 'in-progress-option';
+const STATUS_FIELD_ID = 7;
 const FIRST_ITEM_ID = 9000;
 
 interface ItemTicket {
@@ -10,7 +9,7 @@ interface ItemTicket {
   labels: string[];
 }
 
-export function toBuildOrderItems(titles: Record<number, string>): object[] {
+export function makeBuildOrder(titles: Record<number, string>): object[] {
   return Object.entries(titles).map(([number, title]) =>
     makeProjectItem({
       number: Number(number),
@@ -26,10 +25,12 @@ export function makeProjectItem(ticket: ItemTicket): object {
   const { number, title, status, milestone, labels } = ticket;
   return {
     id: FIRST_ITEM_ID + number,
+    node_id: `item-node-${number}`,
     content_type: 'Issue',
     content: {
       number,
       title,
+      state: 'open',
       milestone: { title: milestone },
       labels: labels.map(name => ({ name })),
     },

@@ -1,8 +1,8 @@
+import type { GitHub } from '../github/github-client';
+import { IN_PROGRESS, TODO, type GitHubSettings } from '../github/github.domain';
 import type { StreamNumbers } from './stream-place.domain';
 
 const AREA_LABEL_PREFIX = 'area: ';
-export const IN_PROGRESS = 'In Progress';
-const TODO = 'Todo';
 
 export interface OutsideProgram {
   path: string;
@@ -22,16 +22,7 @@ interface ContainerPrograms {
   imageFilePath: string;
 }
 
-interface BuildOrderProject {
-  owner: string;
-  number: number;
-  statusFieldId: number;
-  inProgressOptionId: string;
-}
-
-export interface HarnessSettings {
-  developerAccount: string;
-  buildOrderProject: BuildOrderProject;
+export interface HarnessSettings extends GitHubSettings {
   streams: StreamNumbers;
   macMini: { sshAlias: string };
 }
@@ -45,7 +36,7 @@ export interface Harness {
   personalSkillsFolder: string;
   check: CheckProgram;
   containers: ContainerPrograms;
-  gh: OutsideProgram;
+  github: GitHub;
   claude: OutsideProgram;
   git: OutsideProgram;
   npm: OutsideProgram;
@@ -60,10 +51,6 @@ export interface BuildOrderTicket {
   status: string;
   milestone: string | null;
   labels: string[];
-}
-
-export interface ProjectTicket extends BuildOrderTicket {
-  itemId: number;
 }
 
 export interface HeldTicket {

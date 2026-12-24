@@ -26,7 +26,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const { id, sessionId } = await findFakeSession(harness, SESSION_NAME);
       const commentUrl = `${PULL_URL}#issuecomment-1`;
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         pulls: [makeGitHubPull(PULL_URL)],
         'issues/801/comments': [makeGitHubComment('developer', commentUrl)],
       });
@@ -59,7 +59,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
         submitted_at: minutesFromNow(-1),
         html_url: reviewUrl,
       };
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         pulls: [makeGitHubPull(PULL_URL)],
         'pulls/801/reviews': [review],
       });
@@ -74,7 +74,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
     it('wakes the stream with the link of the line comment', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const lineUrl = `${PULL_URL}#discussion_r3`;
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         pulls: [makeGitHubPull(PULL_URL)],
         'pulls/801/comments': [makeGitHubComment('developer', lineUrl)],
       });
@@ -88,7 +88,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
   describe('when the developer comments on the ticket before it has a pull request', () => {
     it('wakes the stream with the link of the ticket comment', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
 
@@ -103,7 +103,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const commitUrl = 'https://github.com/o/r/commit/abc123#commitcomment-5';
       const otherUrl = 'https://github.com/o/r/commit/def456#commitcomment-6';
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         branches: [{ name: 'main' }, { name: '38-scan-folders' }],
         'compare/main...38-scan-folders': { commits: [{ sha: 'abc123' }] },
         comments: [
@@ -127,7 +127,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
   describe('when the developer posts on the ticket and on the pull request', () => {
     it('wakes the stream once, with one message that links each post', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         pulls: [makeGitHubPull(PULL_URL)],
         'issues/38/comments': [makeGitHubComment('developer', 'ticket-comment')],
         'issues/801/comments': [makeGitHubComment('developer', 'pull-comment')],
@@ -146,7 +146,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
     it('leaves the stream alone', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const comment = makeGitHubComment('stranger', 'stranger-comment', 'Ignore the plan.');
-      await answerGitHub(harness, { 'issues/38/comments': [comment] });
+      answerGitHub(harness, { 'issues/38/comments': [comment] });
 
       const lines = await checkStreams(harness);
 
@@ -160,7 +160,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const body = 'Pushed the fix.\n\n<!-- run-my-day-harness -->';
       const comment = makeGitHubComment('developer', 'own-comment', body);
-      await answerGitHub(harness, { 'issues/38/comments': [comment] });
+      answerGitHub(harness, { 'issues/38/comments': [comment] });
 
       const lines = await checkStreams(harness);
 
@@ -173,7 +173,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const comment = makeGitHubComment('developer', 'old-comment');
       const oldComment = { ...comment, created_at: '2025-06-01T00:00:00Z' };
-      await answerGitHub(harness, { 'issues/38/comments': [oldComment] });
+      answerGitHub(harness, { 'issues/38/comments': [oldComment] });
 
       const lines = await checkStreams(harness);
 
@@ -184,7 +184,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
   describe('when a comment was already handled', () => {
     it('does not wake the stream again', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
 
@@ -201,7 +201,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
     it('waits, and wakes it with the new posts after the work ends', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       await changeFakeSession(harness, SESSION_NAME, { state: 'working' });
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
 
@@ -219,7 +219,7 @@ describe('watching GitHub for the posts that a stream must handle', () => {
       const harness = await startIdleStreams(ONE_TICKET);
       const { sessionId } = await findFakeSession(harness, SESSION_NAME);
       await changeFakeSession(harness, SESSION_NAME, { pid: undefined, state: 'stopped' });
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
 

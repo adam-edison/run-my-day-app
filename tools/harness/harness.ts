@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
+import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { removeLeftoverContainers } from './containers';
 import {
@@ -9,10 +10,9 @@ import {
   pickNextTicket,
   type Harness,
   type HeldTicket,
-  type ProjectTicket,
   type TicketPick,
 } from './harness.domain';
-import { describeHarnessError, HarnessError } from './harness.error';
+import { describeHarnessError, HarnessError, isExpectedError } from './harness.error';
 import {
   freeStream,
   holdTicket,
@@ -113,7 +113,7 @@ export async function exitWithResult(run: () => Promise<number>): Promise<void> 
   try {
     process.exitCode = await run();
   } catch (error) {
-    if (!(error instanceof HarnessError)) {
+    if (!isExpectedError(error)) {
       throw error;
     }
 

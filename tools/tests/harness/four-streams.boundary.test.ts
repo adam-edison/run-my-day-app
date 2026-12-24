@@ -51,8 +51,8 @@ describe('running four streams at once', () => {
       const harness = await startIdleStreams(FIVE_TICKETS);
       const pull = makeMergedGitHubPull('https://github.com/o/r/pull/801');
       const pullOfStream2 = { ...pull, head: { ref: '267-show-tasks' } };
-      await answerGitHub(harness, { pulls: [pullOfStream2] });
-      await changeBuildOrder(harness, {
+      answerGitHub(harness, { pulls: [pullOfStream2] });
+      changeBuildOrder(harness, {
         38: 'Scan folders',
         399: 'Keep a run',
         402: 'Connect a calendar',

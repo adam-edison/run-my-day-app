@@ -8,14 +8,16 @@ import {
   changeFakeSession,
   createHarness,
   listClaudeCalls,
-  printTickets,
   runWithCheckListed,
 } from '../_fixtures/harness/harness';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe('reconnecting the streams', () => {
   describe('when one stream is idle and one is busy', () => {
     it('restarts the idle one now, and the busy one once after its work ends', async () => {
-      const created = await createHarness(printTickets({ 38: 'Scan folders', 267: 'Show tasks' }));
+      const created = await createHarness(
+        makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' })
+      );
       const harness = await runWithCheckListed(created);
       await startHarness(harness);
       await changeFakeSession(harness, '#38 Scan folders', { state: 'done' });
@@ -36,7 +38,7 @@ describe('reconnecting the streams', () => {
 
   describe('when a busy stream is stopped before its reconnect', () => {
     it('is not restarted again after the next start', async () => {
-      const created = await createHarness(printTickets({ 38: 'Scan folders' }));
+      const created = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
       const harness = await runWithCheckListed(created);
       await startHarness(harness);
       await reconnectStreams(harness);
@@ -52,7 +54,7 @@ describe('reconnecting the streams', () => {
 
   describe('when the harness is not running', () => {
     it('refuses, and says to start it', async () => {
-      const harness = await createHarness(printTickets({}));
+      const harness = await createHarness(makeBuildOrder({}));
 
       const reconnect = reconnectStreams(harness);
 

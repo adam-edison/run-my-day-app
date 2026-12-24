@@ -39,7 +39,7 @@ describe('delivering GitHub posts to a stream', () => {
         submitted_at: minutesFromNow(-1),
         html_url: `${PULL_URL}#pullrequestreview-2`,
       };
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         pulls: [makeGitHubPull(PULL_URL)],
         'pulls/801/reviews': [emptyReview],
       });
@@ -57,7 +57,7 @@ describe('delivering GitHub posts to a stream', () => {
         ...makeGitHubComment('developer', 'https://github.com/o/r/commit/abc123#commitcomment-5'),
         commit_id: 'abc123',
       };
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         failing: ['compare/main...38-scan-folders'],
         branches: [{ name: '38-scan-folders' }],
         comments: [commitComment],
@@ -89,7 +89,7 @@ describe('delivering GitHub posts to a stream', () => {
     it('wakes the stream with the new posts', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
       await changeFakeSession(harness, SESSION_NAME, { state: 'working', status: 'idle' });
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
 
@@ -103,7 +103,7 @@ describe('delivering GitHub posts to a stream', () => {
   describe('when the session does not stop for the new posts', () => {
     it('gives the reason, and delivers the same posts at the next check', async () => {
       const harness = await startIdleStreams(ONE_TICKET);
-      await answerGitHub(harness, {
+      answerGitHub(harness, {
         'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
       });
       await failForSession(harness, 'stop', SESSION_NAME);

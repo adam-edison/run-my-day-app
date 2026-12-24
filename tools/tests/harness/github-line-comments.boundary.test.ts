@@ -31,7 +31,7 @@ describe('telling a stream where a line comment stands', () => {
   ])('says "$place"', async ({ fields, place }) => {
     const harness = await startIdleStreams(ONE_TICKET);
     const comment = { ...makeGitHubComment('developer', 'line-comment'), id: 3, ...fields };
-    await answerGitHub(harness, {
+    answerGitHub(harness, {
       pulls: [makeGitHubPull(PULL_URL)],
       'pulls/801/comments': [comment],
     });
@@ -53,7 +53,7 @@ describe('waking a stream for a reply in an older thread', () => {
       created_at: '2025-06-01T00:00:00Z',
     };
     const reply = { ...makeGitHubComment('developer', 'reply', 'To posts.'), id: 4 };
-    await answerGitHub(harness, {
+    answerGitHub(harness, {
       pulls: [makeGitHubPull(PULL_URL)],
       'pulls/801/comments': [first, { ...reply, in_reply_to_id: 3 }],
     });

@@ -19,25 +19,25 @@ describe('replying on GitHub', () => {
     },
     { link: `${PULL_URL}#discussion_r3`, path: 'pulls/801/comments/3/replies' },
   ])('posts the reply to $link at $path, with the hidden line', async ({ link, path }) => {
-    const harness = await createHarness('exit 1');
-    await answerGitHub(harness, { 'pulls/comments/3': { id: 3 } });
+    const harness = await createHarness([]);
+    answerGitHub(harness, { 'pulls/comments/3': { id: 3 } });
 
     const result = await replyOnGitHub(harness, { link, text: "It's `done`.\n" });
 
     expect(result).toBe('Replied: https://github.com/o/r/new-reply');
-    expect(await listGitHubReplies(harness)).toEqual([
+    expect(listGitHubReplies(harness)).toEqual([
       { path, body: "It's `done`.\n\n<!-- run-my-day-harness -->" },
     ]);
   });
 
   describe('when the line comment is itself a reply', () => {
     it('posts to the first comment of the thread', async () => {
-      const harness = await createHarness('exit 1');
-      await answerGitHub(harness, { 'pulls/comments/4': { id: 4, in_reply_to_id: 3 } });
+      const harness = await createHarness([]);
+      answerGitHub(harness, { 'pulls/comments/4': { id: 4, in_reply_to_id: 3 } });
 
       await replyOnGitHub(harness, { link: `${PULL_URL}#discussion_r4`, text: 'Done.' });
 
-      const [reply] = await listGitHubReplies(harness);
+      const [reply] = listGitHubReplies(harness);
       expect(reply?.path).toBe('pulls/801/comments/3/replies');
     });
   });
@@ -47,9 +47,9 @@ describe('replying on GitHub', () => {
     { link: 'https://example.com/pull/801', text: 'Done.', problem: LINK_PROBLEM },
     { link: PULL_URL, text: ' ', problem: 'Give the text of the reply on standard input' },
   ])('posts nothing for the link $link with the text "$text"', async ({ link, text, problem }) => {
-    const harness = await createHarness('exit 1');
+    const harness = await createHarness([]);
 
     await expect(replyOnGitHub(harness, { link, text })).rejects.toThrow(problem);
-    expect(await listGitHubReplies(harness)).toEqual([]);
+    expect(listGitHubReplies(harness)).toEqual([]);
   });
 });

@@ -6,14 +6,17 @@ import type { StreamNumbers } from '../../../harness/stream-place.domain';
 import { createEmptyFolder } from '../secret-scan-folders';
 import { createFakeProgram } from '../secret-values/secret-value-check';
 import { createContainerPrograms } from './containers';
-import { BUILD_ORDER_FILE, writeFakeGhScript } from './fake-gh';
+import { Refusal } from '../github/answers';
+import { connectToFake, PROJECT_ITEMS_PATH, TEST_SETTINGS } from '../github/connected-github';
+import { startFakeGitHub, type FakeGitHub } from '../github/fake-github';
 import { createOriginalCopy } from './original-copy';
-import { PROGRAM_CALLS_FILE } from './program-calls';
-import { IN_PROGRESS_OPTION_ID, STATUS_FIELD_ID, toBuildOrderItems } from './project-items';
+import { noteGitHubRequest, PROGRAM_CALLS_FILE } from './program-calls';
+import { makeBuildOrder } from './project-items';
 
 const PROGRAM_TIMEOUT_MILLISECONDS = 4000;
 const FAKE_CLAUDE_PATH = resolve(import.meta.dirname, 'run-fake-claude.script.ts');
-const DEVELOPER_ACCOUNT = 'developer';
+const BAD_GATEWAY = new Refusal(502, 'Bad Gateway');
+const fakes = new Map<string, FakeGitHub>();
 const INSTALL_PACKAGES = 'mkdir -p node_modules && touch node_modules/.package-lock.json';
 
 export interface ListedFakeSession {
@@ -33,7 +36,7 @@ export async function createDatabasePath(): Promise<string> {
 }
 
 export async function createHarness(
-  ghScript: string,
+  buildOrder: unknown,
   streams: StreamNumbers = { macMini: 0, macBookPro: 4 }
 ): Promise<Harness> {
   const folder = await createEmptyFolder();
@@ -48,22 +51,17 @@ export async function createHarness(
     `printf 'claude %s\\n' "$*" >> '${callsPath}'`,
     `exec '${process.execPath}' '${FAKE_CLAUDE_PATH}' '${stateFolder}' "$@"`,
   ].join('\n');
-  const githubScript = writeFakeGhScript(stateFolder, ghScript);
+  const fake = await startFakeGitHub(request => noteGitHubRequest(callsPath, request));
+  fake.answers = { [PROJECT_ITEMS_PATH]: buildOrder };
+  fakes.set(fake.url, fake);
   const programs = {
-    gh: await createFakeProgram('gh', githubScript),
     claude: await createFakeProgram('claude', claudeScript),
     npm: await createFakeProgram('npm', INSTALL_PACKAGES),
     ps: await createFakeProgram('ps', 'true'),
   };
   return {
     settings: {
-      developerAccount: DEVELOPER_ACCOUNT,
-      buildOrderProject: {
-        owner: 'project-owner',
-        number: 4,
-        statusFieldId: STATUS_FIELD_ID,
-        inProgressOptionId: IN_PROGRESS_OPTION_ID,
-      },
+      ...TEST_SETTINGS,
       streams,
       macMini: { sshAlias: 'mac-mini' },
     },
@@ -78,7 +76,7 @@ export async function createHarness(
       logPath: join(repositoryFolder, '.harness', 'check.log'),
     },
     containers: await createContainerPrograms(stateFolder),
-    gh: toProgram(programs.gh),
+    github: connectToFake(fake),
     claude: toProgram(programs.claude),
     git: toProgram('git'),
     npm: toProgram(programs.npm),
@@ -92,15 +90,6 @@ export async function runWithCheckListed(harness: Harness): Promise<Harness> {
   const line = `4199999 1 4199999 node ${harness.check.scriptPath}`;
   const psPath = await createFakeProgram('ps', `echo '${line}'`);
   return { ...harness, ps: toProgram(psPath) };
-}
-
-export function printJson(output: unknown): string {
-  const json = JSON.stringify(output);
-  return `printf '%s' '${json}'`;
-}
-
-export function printTickets(titles: Record<number, string>): string {
-  return printJson([toBuildOrderItems(titles)]);
 }
 
 export async function listFakeSessions(harness: Harness): Promise<ListedFakeSession[]> {
@@ -186,26 +175,27 @@ export async function listClaudeCalls(harness: Harness, command: string): Promis
   return calls.filter(([first]) => first === command);
 }
 
-export async function answerGitHub(
-  harness: Harness,
-  answers: Record<string, unknown>
-): Promise<void> {
-  const statePath = join(toStateFolder(harness), 'github.json');
-  const before = await readGitHubState(statePath);
-  await writeFile(statePath, JSON.stringify({ ...before, ...answers }));
+export function findFakeGitHub({ github }: Harness): FakeGitHub {
+  const fake = fakes.get(github.access.apiUrl);
+
+  if (fake === undefined) {
+    throw new Error('This harness has no fake GitHub');
+  }
+
+  return fake;
 }
 
-export async function changeBuildOrder(
-  harness: Harness,
-  titles: Record<number, string>
-): Promise<void> {
-  const items = toBuildOrderItems(titles);
-  await writeFile(join(toStateFolder(harness), BUILD_ORDER_FILE), JSON.stringify([items]));
+export function answerGitHub(harness: Harness, answers: Record<string, unknown>): void {
+  const fake = findFakeGitHub(harness);
+  fake.answers = { ...fake.answers, ...answers };
 }
 
-async function readGitHubState(statePath: string): Promise<Record<string, unknown>> {
-  const text = await readFile(statePath, 'utf8').catch(() => '{}');
-  return JSON.parse(text) as Record<string, unknown>;
+export function failGitHub(harness: Harness, ...keys: string[]): void {
+  answerGitHub(harness, Object.fromEntries(keys.map(key => [key, BAD_GATEWAY])));
+}
+
+export function changeBuildOrder(harness: Harness, titles: Record<number, string>): void {
+  answerGitHub(harness, { [PROJECT_ITEMS_PATH]: makeBuildOrder(titles) });
 }
 
 function toStateFolder(harness: Harness): string {

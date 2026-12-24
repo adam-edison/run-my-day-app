@@ -12,9 +12,9 @@ import {
   createHarness,
   findFakeSession,
   listFakeSessions,
-  printTickets,
 } from '../_fixtures/harness/harness';
 import { createFakeProgram } from '../_fixtures/secret-values/secret-value-check';
+import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 const ON_MAC_MINI = { macMini: 4, macBookPro: 0 };
 const TWO_TICKETS = { 38: 'Scan folders', 267: 'Show tasks' };
@@ -22,7 +22,7 @@ const TWO_TICKETS = { 38: 'Scan folders', 267: 'Show tasks' };
 describe('starting the harness with stream numbers', () => {
   describe('when the start names no numbers', () => {
     it('uses the default numbers of the settings file', async () => {
-      const harness = await createHarness(printTickets({}), { macMini: 2, macBookPro: 1 });
+      const harness = await createHarness(makeBuildOrder({}), { macMini: 2, macBookPro: 1 });
 
       const result = await startHarness(harness);
 
@@ -37,7 +37,7 @@ describe('starting the harness with stream numbers', () => {
 
   describe('when the start names 4,2', () => {
     it('puts streams 1 to 4 on the Mac mini, and streams 5 and 6 on the MacBook Pro', async () => {
-      const harness = await createHarness(printTickets({}), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder({}), ON_MAC_MINI);
 
       const result = await startHarness(harness, '4,2');
 
@@ -48,7 +48,7 @@ describe('starting the harness with stream numbers', () => {
 
   describe('when the start names 0,4', () => {
     it('never calls ssh', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS), ON_MAC_MINI);
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS), ON_MAC_MINI);
 
       const result = await startHarness(harness, '0,4');
 
@@ -60,7 +60,7 @@ describe('starting the harness with stream numbers', () => {
 
   describe('when the numbers are wrong', () => {
     it('refuses them, and starts nothing', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS));
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS));
 
       const start = startHarness(harness, '5,4');
 
@@ -71,7 +71,7 @@ describe('starting the harness with stream numbers', () => {
 
   describe('when a start has fewer streams than before', () => {
     it('keeps the ticket of the stream above the number, stops it, and names it', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS));
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS));
       await startHarness(harness, '0,2');
 
       const result = await startHarness(harness, '0,1');
@@ -87,7 +87,7 @@ describe('starting the harness with stream numbers', () => {
     });
 
     it('stops the check first, so that the check cannot start the stream again', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS));
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS));
       await startHarness(harness, '0,2');
       const check = spawn('sleep', ['60']);
       const closed = once(check, 'close');
@@ -101,7 +101,7 @@ describe('starting the harness with stream numbers', () => {
     });
 
     it('starts even when the clone of that stream is gone', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS));
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS));
       await startHarness(harness, '0,2');
       await rm(`${harness.cloneFolderPrefix}2`, { recursive: true });
 
@@ -112,7 +112,7 @@ describe('starting the harness with stream numbers', () => {
     });
 
     it('continues that stream when a later start has a place for it', async () => {
-      const harness = await createHarness(printTickets(TWO_TICKETS));
+      const harness = await createHarness(makeBuildOrder(TWO_TICKETS));
       await startHarness(harness, '0,2');
       await startHarness(harness, '0,1');
 
@@ -124,9 +124,9 @@ describe('starting the harness with stream numbers', () => {
 
   describe('when the check gives a free stream a ticket', () => {
     it('uses the numbers of the last start', async () => {
-      const harness = await createHarness(printTickets({}));
+      const harness = await createHarness(makeBuildOrder({}));
       await startHarness(harness, '0,1');
-      await changeBuildOrder(harness, TWO_TICKETS);
+      changeBuildOrder(harness, TWO_TICKETS);
 
       const lines = await checkStreams(harness);
 
