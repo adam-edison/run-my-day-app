@@ -5,6 +5,7 @@ import { explainMissing, GitHubError } from './github.error';
 import { readDefaultBranch } from './repository';
 
 const LINE_TIME = /^\uFEFF?\d{4}-\d{2}-\d{2}T[\d:.]+Z /;
+const STOPPED_RESULTS = ['failure', 'cancelled'];
 const STEP_LOG = 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs';
 
 export interface WorkflowRun {
@@ -19,6 +20,7 @@ export interface WorkflowRun {
 export interface FailedStep {
   job: string;
   step: string;
+  result: 'failed' | 'cancelled';
   lines: string[];
 }
 
@@ -65,7 +67,7 @@ export async function readFailedSteps(github: GitHub, runId: number): Promise<Fa
   const failedSteps: FailedStep[] = [];
 
   for (const job of jobs) {
-    const steps = job.steps?.filter(step => step.conclusion === 'failure') ?? [];
+    const steps = job.steps?.filter(step => STOPPED_RESULTS.includes(step.conclusion ?? '')) ?? [];
 
     for (const step of steps) {
       const { data } = await octokit.request(STEP_LOG, {
@@ -73,7 +75,8 @@ export async function readFailedSteps(github: GitHub, runId: number): Promise<Fa
         job_id: job.id,
         step_number: step.number,
       });
-      failedSteps.push({ job: job.name, step: step.name, lines: tidyLog(String(data)) });
+      const result = step.conclusion === 'cancelled' ? 'cancelled' : 'failed';
+      failedSteps.push({ job: job.name, step: step.name, result, lines: tidyLog(String(data)) });
     }
   }
 

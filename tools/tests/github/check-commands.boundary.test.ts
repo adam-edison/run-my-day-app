@@ -97,6 +97,18 @@ describe('the commands for checks and project information', () => {
     );
   });
 
+  it('shows the log of a step that GitHub cancelled', async () => {
+    const steps = [{ number: 3, name: 'Run the tests', conclusion: 'cancelled' }];
+    const { github } = await connectWithAnswers({
+      'actions/runs/90/jobs': { total_count: 1, jobs: [{ id: 5, name: 'Check', steps }] },
+      'actions/jobs/5/steps/3/logs': '2026-12-19T03:35:50.4995434Z The operation was canceled.\n',
+    });
+
+    const output = await runCommand(github, ['runs', 'log', '90']);
+
+    expect(output).toBe('Cancelled: Check | Run the tests\nThe operation was canceled.');
+  });
+
   it('lists the newest runs of one workflow', async () => {
     const run = {
       id: 90,

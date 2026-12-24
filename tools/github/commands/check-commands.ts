@@ -51,7 +51,7 @@ export const checkCommands: Command[] = [
   {
     name: 'runs log',
     usage: '<run id>',
-    summary: 'Show the log of only the failed steps of a workflow run',
+    summary: 'Show the log of only the failed and cancelled steps of a workflow run',
     run: showFailedLog,
   },
   {
@@ -95,11 +95,11 @@ async function showFailedLog(github: GitHub, input: CommandInput): Promise<Comma
   const steps = await readFailedSteps(github, readNumber(input, 0, RUN_ID));
 
   if (steps.length === 0) {
-    return printLine('No step of this run failed', []);
+    return printLine('No step of this run failed or was cancelled', []);
   }
 
-  const lines = steps.flatMap(({ job, step, lines: logLines }) => [
-    `Failed: ${job} | ${step}`,
+  const lines = steps.flatMap(({ job, step, result, lines: logLines }) => [
+    `${result === 'failed' ? 'Failed' : 'Cancelled'}: ${job} | ${step}`,
     ...logLines,
     '',
   ]);
