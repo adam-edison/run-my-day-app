@@ -51,6 +51,6 @@ When the developer has no more findings, check that the pull request can merge b
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again.
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request.
