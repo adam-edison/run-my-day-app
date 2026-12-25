@@ -24,6 +24,7 @@ export interface ProjectTicket {
   itemId: number;
   itemNodeId: string;
   number: number;
+  author: string;
   title: string;
   isOpen: boolean;
   status: string;
@@ -34,6 +35,7 @@ export interface ProjectTicket {
 export interface Ticket {
   id: number;
   number: number;
+  author: string;
   title: string;
   isOpen: boolean;
   milestone: string | null;

@@ -121,12 +121,14 @@ function toProjectPath({ settings }: GitHub): { username: string; project_number
 function toTicket(item: ProjectItem, statusFieldId: number): ProjectTicket {
   const content = toRecord(item.content);
   const milestoneTitle = toRecord(content.milestone).title;
+  const { login } = toRecord(content.user);
   const labels = Array.isArray(content.labels) ? (content.labels as unknown[]) : [];
   const labelNames = labels.map(label => toRecord(label).name);
   return {
     itemId: item.id,
     itemNodeId: String(item.node_id),
     number: Number(content.number),
+    author: typeof login === 'string' ? login : '',
     title: String(content.title ?? ''),
     isOpen: content.state !== 'closed',
     status: readStatus(item, statusFieldId),

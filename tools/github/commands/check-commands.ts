@@ -1,6 +1,7 @@
 import { listChecks, waitForChecks, type Check } from '../checks';
 import type { GitHub } from '../github-client';
 import {
+  isForkRun,
   listWorkflowRuns,
   readFailedSteps,
   runFailedJobsAgain,
@@ -20,9 +21,12 @@ import {
   type CommandResult,
 } from './command';
 import { joinParts } from './descriptions';
+import { describeLeftOut } from './own-text';
 
 const PULL_NUMBER = 'the number of the pull request';
 const RUN_ID = 'the id of the workflow run';
+const FORK_RUNS = 'Left out, because it comes from a fork';
+const FORK_LOG = 'This run comes from a fork, so its log is left out. Read it on GitHub.';
 const DEFAULT_WAIT_MINUTES = 9;
 const DEFAULT_RUN_COUNT = 10;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -85,14 +89,21 @@ async function showRuns(github: GitHub, input: CommandInput): Promise<CommandRes
     workflow: readOption(input, 'workflow'),
     limit: readNumberOption(input, 'limit') ?? DEFAULT_RUN_COUNT,
   });
-  const lines = runs.map(({ id, name, result, branch, startedAt }) =>
+  const own = runs.filter(run => !run.isFromFork);
+  const lines = own.map(({ id, name, result, branch, startedAt }) =>
     joinParts([String(id), result, name, branch, startedAt])
   );
-  return { lines, data: runs };
+  return { lines: [...lines, ...describeLeftOut(FORK_RUNS, runs.length - own.length)], data: own };
 }
 
 async function showFailedLog(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  const steps = await readFailedSteps(github, readNumber(input, 0, RUN_ID));
+  const runId = readNumber(input, 0, RUN_ID);
+
+  if (await isForkRun(github, runId)) {
+    return printLine(FORK_LOG, []);
+  }
+
+  const steps = await readFailedSteps(github, runId);
 
   if (steps.length === 0) {
     return printLine('No step of this run failed or was cancelled', []);

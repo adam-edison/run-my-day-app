@@ -15,6 +15,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeTicket } from './descriptions';
+import { showOwnItems } from './own-text';
 
 const TICKET_NUMBER = 'the number of the ticket';
 const SUB_TICKET_NUMBER = 'the number of the sub-ticket';
@@ -61,7 +62,7 @@ export const linkCommands: Command[] = [
 
 async function showSubTickets(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const tickets = await listSubTickets(github, readNumber(input, 0, TICKET_NUMBER));
-  return { lines: tickets.map(describeTicket), data: tickets };
+  return showOwnItems(github, tickets, ticket => [describeTicket(ticket)]);
 }
 
 async function addOneSubTicket(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -80,9 +81,16 @@ async function removeOneSubTicket(github: GitHub, input: CommandInput): Promise<
 
 async function showBlockers(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const blockers = await readBlockers(github, readNumber(input, 0, TICKET_NUMBER));
-  const blockedByLines = blockers.blockedBy.map(ticket => `Blocked by ${describeTicket(ticket)}`);
-  const blocksLines = blockers.blocks.map(ticket => `Blocks ${describeTicket(ticket)}`);
-  return { lines: [...blockedByLines, ...blocksLines], data: blockers };
+  const blockedBy = showOwnItems(github, blockers.blockedBy, ticket => [
+    `Blocked by ${describeTicket(ticket)}`,
+  ]);
+  const blocks = showOwnItems(github, blockers.blocks, ticket => [
+    `Blocks ${describeTicket(ticket)}`,
+  ]);
+  return {
+    lines: [...blockedBy.lines, ...blocks.lines],
+    data: { blockedBy: blockedBy.data, blocks: blocks.data },
+  };
 }
 
 async function addOneBlocker(github: GitHub, input: CommandInput): Promise<CommandResult> {

@@ -33,6 +33,7 @@ export function makeIssue(number: number, changes: object = {}): object {
   return {
     id: number * 1000,
     number,
+    user: { login: 'developer' },
     title: `Ticket ${number}`,
     state: 'open',
     milestone: null,
@@ -47,6 +48,7 @@ export function makePull(number: number, changes: object = {}): object {
   return {
     number,
     node_id: `pull-node-${number}`,
+    user: { login: 'developer' },
     title: `Pull request ${number}`,
     state: 'open',
     draft: false,

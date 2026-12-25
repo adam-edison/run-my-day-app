@@ -134,7 +134,7 @@ describe('the pull request commands', () => {
     const file = { filename: 'a.ts', status: 'modified', additions: 3, deletions: 1 };
     const { github } = await connectWithAnswers({
       'pulls/801/files': [file],
-      'pulls/801': 'diff --git a/a.ts b/a.ts\n',
+      'pulls/801': new InTurn(makePull(801), makePull(801), 'diff --git a/a.ts b/a.ts\n'),
     });
 
     const files = await runCommand(github, ['pulls', 'files', '801']);

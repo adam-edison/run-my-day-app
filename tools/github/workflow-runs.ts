@@ -8,10 +8,16 @@ const LINE_TIME = /^\uFEFF?\d{4}-\d{2}-\d{2}T[\d:.]+Z /;
 const STOPPED_RESULTS = ['failure', 'cancelled'];
 const STEP_LOG = 'GET /repos/{owner}/{repo}/actions/jobs/{job_id}/steps/{step_number}/logs';
 
+interface RunSource {
+  repository?: { id: number | bigint };
+  head_repository?: { id: number | bigint } | null;
+}
+
 export interface WorkflowRun {
   id: number;
   name: string;
   branch: string;
+  isFromFork: boolean;
   result: string;
   startedAt: string;
   url: string;
@@ -48,10 +54,19 @@ export async function listWorkflowRuns(
     id: run.id,
     name: run.name ?? '',
     branch: run.head_branch ?? '',
+    isFromFork: isFromFork(run),
     result: (run.conclusion ?? run.status ?? '').replaceAll('_', ' '),
     startedAt: run.created_at,
     url: run.html_url,
   }));
+}
+
+export async function isForkRun({ octokit, settings }: GitHub, runId: number): Promise<boolean> {
+  const { data } = await explainMissing(
+    `workflow run ${runId}`,
+    octokit.rest.actions.getWorkflowRun({ ...settings.repository, run_id: runId })
+  );
+  return isFromFork(data);
 }
 
 export async function readFailedSteps(github: GitHub, runId: number): Promise<FailedStep[]> {
@@ -107,6 +122,10 @@ export async function startWorkflow(
   });
   await explainMissing(`workflow ${workflow}, or no branch ${ref}`, start);
   return ref;
+}
+
+function isFromFork({ repository, head_repository: source }: RunSource): boolean {
+  return source?.id !== repository?.id;
 }
 
 function tidyLog(log: string): string[] {
