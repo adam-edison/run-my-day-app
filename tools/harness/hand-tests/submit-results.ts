@@ -4,6 +4,7 @@ import { saveEntry } from './entry-store';
 import { isStarted, type ListedHandTest, type Submission } from './hand-test.domain';
 import { writeResultsMessage } from './hand-test-message.domain';
 import { readHandTest } from './hand-test-store';
+import { keepNotesOfOlderPage } from './older-page';
 import { addStreamMessage } from './stream-messages';
 
 export interface SubmittedPage {
@@ -24,6 +25,7 @@ export function submitResults(
 
   const submission = countResults(handTest);
   addStreamMessage(database, ticketNumber, writeResultsMessage(handTest, toPath));
+  keepNotesOfOlderPage(database, handTest);
   handTest.cases.forEach(({ key, entry }) => {
     const passedAt = entry.result === 'passed' ? (entry.passedAt ?? submission.submittedAt) : null;
     saveEntry(database, { ticketNumber, caseKey: key }, { isSent: true, passedAt });

@@ -9,7 +9,7 @@ import { test as base } from '@playwright/test';
 
 import type { HandTestApp } from '../../tools/harness/hand-tests/hand-test.domain';
 import { readHandTestText } from '../../tools/harness/hand-tests/hand-test-format.domain';
-import { saveApp } from '../../tools/harness/hand-tests/hand-test-store';
+import { readHandTest, saveApp } from '../../tools/harness/hand-tests/hand-test-store';
 import { startPageServer } from '../../tools/harness/hand-tests/page-server';
 import { saveHandTest } from '../../tools/harness/hand-tests/save-hand-test';
 import { listStreamMessages } from '../../tools/harness/hand-tests/stream-messages';
@@ -58,6 +58,13 @@ export class HandTestPage {
     withProgressStore(this.harness.databasePath, database =>
       saveApp(database, TICKET_NUMBER, changes)
     );
+  }
+
+  listNotes(): string[] {
+    const handTest = withProgressStore(this.harness.databasePath, database =>
+      readHandTest(database, TICKET_NUMBER)
+    );
+    return handTest?.cases.map(({ entry }) => entry.notes) ?? [];
   }
 
   listMessages(): string[] {

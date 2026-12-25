@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-import { EMPTY_ENTRY, type CaseEntry, type CaseResult } from './hand-test.domain';
+import { EMPTY_ENTRY, type CaseEntry, type CaseResult, type LastNotes } from './hand-test.domain';
 
 export interface CasePlace {
   ticketNumber: number;
@@ -54,6 +54,15 @@ export function saveEntry(
       (ticket_number, case_key, result, notes, is_sent, passed_at) VALUES (?, ?, ?, ?, ?, ?)`
   );
   save.run(ticketNumber, caseKey, result, notes, Number(isSent), passedAt);
+}
+
+export function saveNotes(
+  database: DatabaseSync,
+  place: CasePlace,
+  { notes, screenshots, isSent }: LastNotes & { isSent: boolean }
+): void {
+  saveEntry(database, place, { notes, isSent });
+  screenshots.forEach(fileName => addScreenshot(database, place, fileName));
 }
 
 export function removeEntry(database: DatabaseSync, { ticketNumber, caseKey }: CasePlace): void {

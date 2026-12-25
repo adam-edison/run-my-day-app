@@ -2,9 +2,10 @@ import type { IncomingMessage } from 'node:http';
 
 import type { PageHarness } from '../harness.domain';
 import { inTransaction, withProgressStore } from '../progress-store';
-import { saveEntry, type CasePlace } from './entry-store';
+import type { CasePlace } from './entry-store';
 import type { CaseResult, ListedHandTest } from './hand-test.domain';
 import { listHandTests, readHandTest } from './hand-test-store';
+import { saveEntryFromPage } from './older-page';
 import { readPageFile } from './page-files';
 import {
   answerJson,
@@ -96,7 +97,7 @@ async function changeEntry({ harness, request, parts }: RouteRequest): Promise<P
     ...(notes === undefined ? {} : { notes: notes as string }),
   };
   withProgressStore(harness.databasePath, database =>
-    inTransaction(database, () => saveEntry(database, place, changes))
+    inTransaction(database, () => saveEntryFromPage(database, place, changes))
   );
   return answerJson({});
 }

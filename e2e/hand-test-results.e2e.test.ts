@@ -64,8 +64,47 @@ test('a submitted test waits again only when its steps change', async ({
   await expect(closedCase).toContainText(/Passed .+, not changed/);
   await expect(closedCase).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByText('Set the clock to 24 hours.')).toBeHidden();
-  await expect(page.getByRole('status')).toHaveText('0 of 1 checked');
+  await expect(page.getByRole('status')).toHaveText('1 of 2 checked');
   await savePullRequestScreenshot(page, testInfo, '03-changed-case-to-test-again');
+});
+
+test('sent notes show above an empty notes box when their test case comes back', async ({
+  page,
+  handTestPage,
+}, testInfo) => {
+  handTestPage.publish(HAND_TEST);
+  await page.goto(`${handTestPage.address}/#140`);
+  const changedCase = page.getByRole('region', { name: '2. Add notes to a task' });
+  await changedCase.getByRole('button', { name: 'Failed' }).click();
+  await changedCase.getByLabel('Notes').fill('The heading is missing.\nThe list is right.');
+  await changedCase
+    .locator('input[type=file]')
+    .setInputFiles('docs/design/phone/screenshots/albums-light.webp');
+  await expect(changedCase.getByRole('img', { name: 'Screenshot' })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit results' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sent to the work stream');
+
+  handTestPage.publish(REVISED_HAND_TEST);
+  await page.reload();
+
+  await expect(changedCase.getByRole('heading', { name: 'Your last notes' })).toBeVisible();
+  await expect(changedCase.locator('.last p')).toHaveText(
+    'The heading is missing.\nThe list is right.'
+  );
+  await expect(changedCase.getByLabel('Notes')).toHaveValue('');
+  await expect(changedCase.getByRole('button', { name: 'Remove the screenshot' })).toHaveCount(0);
+  await changedCase.getByLabel('Notes').scrollIntoViewIfNeeded();
+  await savePullRequestScreenshot(page, testInfo, '01-last-notes-above-an-empty-notes-box');
+  await changedCase.getByRole('button', { name: 'Open the screenshot' }).click();
+  await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await changedCase.getByRole('button', { name: 'Passed' }).click();
+  await expect(page.getByRole('status')).toHaveText('1 of 2 checked');
+  await page.getByRole('button', { name: 'Submit results' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sent to the work stream');
+  expect(handTestPage.listMessages()[1]).toContain(
+    '1. Choose a 24-hour clock: not checked\n2. Add notes to a task: passed\n\n'
+  );
 });
 
 test('nothing is lost when the harness does not answer', async ({ page, handTestPage }) => {

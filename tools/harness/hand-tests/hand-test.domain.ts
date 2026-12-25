@@ -27,6 +27,8 @@ export interface CaseEntry {
   passedAt: string | null;
 }
 
+export type LastNotes = Pick<CaseEntry, 'notes' | 'screenshots'>;
+
 export type CaseLabel = 'New' | 'Changed' | 'Test again';
 
 export interface ListedCase {
@@ -34,6 +36,7 @@ export interface ListedCase {
   number: number;
   testCase: TestCase;
   entry: CaseEntry;
+  lastNotes: LastNotes | undefined;
   label: CaseLabel | undefined;
 }
 
@@ -73,8 +76,12 @@ export const EMPTY_ENTRY: CaseEntry = {
   passedAt: null,
 };
 
-export function hasContent({ result, notes, screenshots }: CaseEntry): boolean {
-  return result !== null || notes.trim() !== '' || screenshots.length > 0;
+export function hasContent(entry: CaseEntry): boolean {
+  return entry.result !== null || hasNotes(entry);
+}
+
+export function hasNotes({ notes, screenshots }: LastNotes): boolean {
+  return notes.trim() !== '' || screenshots.length > 0;
 }
 
 export function isPassedBefore({ result, isSent, passedAt }: CaseEntry): boolean {

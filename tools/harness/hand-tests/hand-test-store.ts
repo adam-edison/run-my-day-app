@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-import { listCaseKeys } from './case-keys.domain';
+import { listCaseKeys, toLastNotesKey } from './case-keys.domain';
 import { readEntries } from './entry-store';
 import {
   EMPTY_ENTRY,
@@ -101,7 +101,7 @@ export function removeHandTest(database: DatabaseSync, ticketNumber: number): vo
   });
 }
 
-function readRevision(
+export function readRevision(
   database: DatabaseSync,
   ticketNumber: number,
   revision: number
@@ -126,11 +126,12 @@ function listCases(database: DatabaseSync, row: HandTestRow, handTest: HandTest)
   return handTest.cases.map((testCase, index) => {
     const key = keys[index] ?? '';
     const entry = entries.get(key) ?? EMPTY_ENTRY;
+    const lastNotes = entries.get(toLastNotesKey(key));
     const label =
       submitted === undefined || isPassedBefore(entry)
         ? undefined
         : chooseLabel(submitted, { key, title: testCase.title });
-    return { key, number: index + 1, testCase, entry, label };
+    return { key, number: index + 1, testCase, entry, lastNotes, label };
   });
 }
 

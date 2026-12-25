@@ -57,6 +57,8 @@ li{padding:2px 0}
 textarea{display:block;width:100%;min-height:64px;padding:9px 11px;border:0;background:none;color:inherit;font:inherit;font-size:16px;resize:vertical}
 textarea::placeholder{color:var(--soft);opacity:1}
 .shots{display:flex;gap:20px;overflow-x:auto;padding:16px 18px 12px 11px;border-top:1px solid var(--line)}
+.last{margin-bottom:10px}
+.last p{margin:0;white-space:pre-wrap}
 .shots:empty{display:none}
 .shot{position:relative;flex:none}
 .shot>button:first-child{display:block;cursor:zoom-in}
@@ -115,6 +117,10 @@ dialog button{position:fixed;top:12px;right:12px;width:44px;height:44px;display:
       <div class="pair">
         <button class="pass" type="button" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500 9.500 18 20 6.500"/></svg>Passed</button>
         <button class="fail" type="button" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Failed</button>
+      </div>
+      <div class="last">
+        <h4>Your last notes</h4>
+        <p>The due time shows 5:30 PM.</p>
       </div>
       <div class="notes">
         <textarea aria-label="Notes" placeholder="Notes. Paste a screenshot here.">The time picker still shows AM and PM.</textarea>
@@ -175,9 +181,10 @@ onhashchange = showPage;
 showPage();
 
 const cases = [...document.querySelectorAll('[data-case]')];
+const passedBefore = document.querySelectorAll('button.casehead').length;
 const count = () => {
   const checked = cases.filter(section => section.querySelector('.pair [aria-pressed=true]')).length;
-  document.getElementById('count').textContent = `${checked} of ${cases.length} checked`;
+  document.getElementById('count').textContent = `${passedBefore + checked} of ${passedBefore + cases.length} checked`;
 };
 cases.forEach(section => {
   const buttons = [...section.querySelectorAll('.pair button')];

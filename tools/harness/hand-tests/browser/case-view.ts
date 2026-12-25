@@ -66,6 +66,7 @@ function makeBody(view: TestView, listed: OpenCase): HTMLElement {
     make('h3', {}, 'Expected'),
     make('ul', {}, ...expected.map(text => make('li', {}, ...formatText(text)))),
     makeResults(view, listed),
+    ...makeLastNotes(listed),
     makeNotes(view, listed)
   );
 }
@@ -106,6 +107,21 @@ function showResult(buttons: HTMLButtonElement[], { entry }: OpenCase): void {
   buttons.forEach(button =>
     button.setAttribute('aria-pressed', String(button.className === entry.result))
   );
+}
+
+function makeLastNotes({ lastNotes }: OpenCase): HTMLElement[] {
+  if (lastNotes === undefined) {
+    return [];
+  }
+
+  const pictures = lastNotes.screenshots.map(name =>
+    make('div', { class: 'shot' }, makePictureButton(name))
+  );
+  const title = make('h3', {}, 'Your last notes');
+  const text = make('p', {}, lastNotes.notes);
+  return [
+    make('div', { class: 'last' }, title, text, make('div', { class: 'shots' }, ...pictures)),
+  ];
 }
 
 function makeNotes(view: TestView, listed: OpenCase): HTMLElement {
@@ -164,18 +180,19 @@ async function addPictures(
 }
 
 function makePicture(view: TestView, listed: OpenCase, fileName: string): HTMLElement {
-  const source = `/screenshots/${fileName}`;
-  const image = make('img', { src: source, alt: 'Screenshot' });
-  const open = makeButton({ 'aria-label': 'Open the screenshot' }, [image], () =>
-    showFullSize(source)
-  );
   const remove = makeButton(
     { class: 'remove', 'aria-label': 'Remove the screenshot' },
     [makeIcon('cross', 14)],
     () => view.follow(removeScreenshot(listed, fileName).then(() => picture.remove()))
   );
-  const picture = make('div', { class: 'shot' }, open, remove);
+  const picture = make('div', { class: 'shot' }, makePictureButton(fileName), remove);
   return picture;
+}
+
+function makePictureButton(fileName: string): HTMLElement {
+  const source = `/screenshots/${fileName}`;
+  const image = make('img', { src: source, alt: 'Screenshot' });
+  return makeButton({ 'aria-label': 'Open the screenshot' }, [image], () => showFullSize(source));
 }
 
 function showFullSize(source: string): void {

@@ -1,4 +1,4 @@
-import { isPassedBefore, isStarted, type AppState } from '../hand-test.domain';
+import { isStarted, type AppState } from '../hand-test.domain';
 import { makeCase, type TestView } from './case-view';
 import { formatText, make, makeButton, makeIcon, writeTestTitle } from './elements';
 import { loadJson, saveUnsavedEntries, submitResults, type OpenTest } from './entries';
@@ -39,11 +39,10 @@ export class OpenTestView implements TestView {
   showCount(): void {
     const { cases, isWaiting } = this.test;
     const hasNew = isStarted(this.test);
-    const toTest = cases.filter(({ entry }) => !isPassedBefore(entry));
-    const checked = toTest.filter(({ entry }) => entry.result !== null).length;
+    const checked = cases.filter(({ entry }) => entry.result !== null).length;
     this.count.className = '';
     this.count.textContent =
-      hasNew || isWaiting ? `${checked} of ${toTest.length} checked` : 'Sent to the work stream';
+      hasNew || isWaiting ? `${checked} of ${cases.length} checked` : 'Sent to the work stream';
     this.submit.disabled = !hasNew;
   }
 

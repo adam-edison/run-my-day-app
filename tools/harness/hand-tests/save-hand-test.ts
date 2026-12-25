@@ -1,8 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-import { addScreenshot, readEntries, removeEntry, saveEntry } from './entry-store';
-import { listCaseKeys } from './case-keys.domain';
-import { hasContent, type HandTest, type ListedHandTest } from './hand-test.domain';
+import { readEntries, removeEntry, saveEntry, saveNotes } from './entry-store';
+import { findNewKey, listCaseKeys, toLastNotesKey } from './case-keys.domain';
+import { hasContent, hasNotes, type HandTest, type ListedHandTest } from './hand-test.domain';
 import { readHandTest, saveApp } from './hand-test-store';
 
 const NO_APP = { address: null, commit: null };
@@ -32,6 +32,7 @@ export function saveHandTest(database: DatabaseSync, published: NewHandTest): vo
   if (before !== undefined) {
     clearFinishedEntries(database, before, published);
     moveDrafts(database, before, handTest);
+    keepLastNotes(database, before, published);
   }
 
   const revision = (before?.revision ?? 0) + 1;
@@ -83,19 +84,33 @@ function clearFinishedEntries(
 
 function moveDrafts(database: DatabaseSync, before: ListedHandTest, handTest: HandTest): void {
   const { ticketNumber } = before;
+  const drafts = before.cases.filter(({ entry }) => !entry.isSent && hasContent(entry));
+
+  drafts.forEach(({ key, testCase, entry }) => {
+    const caseKey = findNewKey(handTest, { key, title: testCase.title });
+
+    if (caseKey !== undefined && caseKey !== key) {
+      saveNotes(database, { ticketNumber, caseKey }, { ...entry, isSent: false });
+    }
+  });
+}
+
+function keepLastNotes(
+  database: DatabaseSync,
+  { ticketNumber, cases }: ListedHandTest,
+  { handTest, casesToRepeat }: NewHandTest
+): void {
   const newKeys = listCaseKeys(handTest.cases);
-  const drafts = before.cases.filter(
-    ({ key, entry }) => !newKeys.includes(key) && !entry.isSent && hasContent(entry)
-  );
+  const repeatedKeys = casesToRepeat.map(number => newKeys[number - 1]);
 
-  drafts.forEach(({ testCase, entry }) => {
-    const index = handTest.cases.findIndex(({ title }) => title === testCase.title);
-    const caseKey = newKeys[index];
+  cases.forEach(({ key, testCase, entry, lastNotes }) => {
+    const newKey = findNewKey(handTest, { key, title: testCase.title });
+    const isAskedAgain = newKey !== key || repeatedKeys.includes(key) || entry.result !== 'passed';
+    const notes = entry.isSent && isAskedAgain && hasNotes(entry) ? entry : lastNotes;
 
-    if (caseKey !== undefined) {
-      const place = { ticketNumber, caseKey };
-      saveEntry(database, place, { notes: entry.notes });
-      entry.screenshots.forEach(fileName => addScreenshot(database, place, fileName));
+    if (newKey !== undefined && notes !== undefined) {
+      const place = { ticketNumber, caseKey: toLastNotesKey(newKey) };
+      saveNotes(database, place, { ...notes, isSent: true });
     }
   });
 }

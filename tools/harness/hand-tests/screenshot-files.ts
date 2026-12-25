@@ -4,13 +4,8 @@ import { dirname, join } from 'node:path';
 
 import type { PageHarness } from '../harness.domain';
 import { inTransaction, withProgressStore } from '../progress-store';
-import {
-  addScreenshot,
-  findScreenshotTicket,
-  removeScreenshot,
-  saveEntry,
-  type CasePlace,
-} from './entry-store';
+import { findScreenshotTicket, removeScreenshot, type CasePlace } from './entry-store';
+import { addScreenshotFromPage } from './older-page';
 
 const PNG_START = Buffer.from('89504e470d0a1a0a', 'hex');
 const JPEG_START = Buffer.from('ffd8ff', 'hex');
@@ -49,10 +44,7 @@ export async function saveScreenshot(
   await mkdir(toTicketFolder(harness, place.ticketNumber), { recursive: true });
   await writeFile(toScreenshotPath(harness, place.ticketNumber, fileName), content);
   withProgressStore(harness.databasePath, database =>
-    inTransaction(database, () => {
-      addScreenshot(database, place, fileName);
-      saveEntry(database, place, {});
-    })
+    inTransaction(database, () => addScreenshotFromPage(database, place, fileName))
   );
   return fileName;
 }

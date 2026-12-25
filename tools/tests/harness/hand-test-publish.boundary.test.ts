@@ -81,6 +81,38 @@ describe('putting a hand test on the page', () => {
     });
   });
 
+  it('keeps sent notes as the last notes until newer notes are sent', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const address = await openPage(harness);
+    const handTest = requireHandTest(harness);
+    await markCase(address, handTest, { number: 1, result: 'passed', notes: 'Looks good' });
+    await markCase(address, handTest, { number: 2, result: 'failed', notes: 'A song stays' });
+    await submitTest(address, handTest);
+
+    await publishText(harness, TWO_CASES.replace('Empty the folder.', 'Empty it.'));
+    const once = requireHandTest(harness);
+    await publishText(harness, TWO_CASES.replace('Empty the folder.', 'Empty that folder.'));
+    const twice = requireHandTest(harness);
+    await markCase(address, twice, { number: 2, result: 'failed', notes: 'It still stays' });
+    await submitTest(address, twice);
+    await publishText(harness, TWO_CASES.replace('Empty the folder.', 'Empty that folder.'), {
+      casesToRepeat: [2],
+    });
+    const repeated = requireHandTest(harness);
+
+    expect(once.cases[0]).toMatchObject({ entry: { notes: 'Looks good' }, lastNotes: undefined });
+    expect(once.cases[1]).toMatchObject({
+      entry: { result: null, notes: '' },
+      lastNotes: { notes: 'A song stays' },
+    });
+    expect(twice.cases[1]?.lastNotes?.notes).toBe('A song stays');
+    expect(repeated.cases[1]).toMatchObject({
+      entry: { result: null, notes: '' },
+      lastNotes: { notes: 'It still stays' },
+    });
+  });
+
   it('asks for a case again after a fix, even when its steps did not change', async () => {
     const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES);

@@ -1,4 +1,4 @@
-import { isPassedBefore, type ListedCase, type ListedHandTest } from './hand-test.domain';
+import type { ListedCase, ListedHandTest } from './hand-test.domain';
 
 const NEXT_STEP =
   'Follow the hand-test skill. Handle each failed test case and each note as section 3 says. ' +
@@ -28,10 +28,14 @@ function describeCase(
   { number, testCase, entry }: ListedCase,
   toPath: (fileName: string) => string
 ): string {
-  const earlier = isPassedBefore(entry) ? ' in an earlier test' : '';
-  const result = `${number}. ${testCase.title}: ${entry.result ?? 'not checked'}${earlier}`;
+  const start = `${number}. ${testCase.title}: ${entry.result ?? 'not checked'}`;
+
+  if (entry.isSent) {
+    return entry.result === null ? start : `${start}, as sent before`;
+  }
+
   const notes = entry.notes.trim();
   const noteLines = notes === '' ? [] : [`   Notes: ${notes.replaceAll('\n', '\n   ')}`];
   const pictures = entry.screenshots.map(fileName => `   Screenshot: ${toPath(fileName)}`);
-  return [result, ...noteLines, ...pictures].join('\n');
+  return [start, ...noteLines, ...pictures].join('\n');
 }

@@ -64,6 +64,50 @@ test('a result from one device keeps the notes from another', async ({
   await phone.close();
 });
 
+test('notes typed on a page opened before its steps changed stay after a reload', async ({
+  page,
+  handTestPage,
+}) => {
+  handTestPage.publish(HAND_TEST);
+  await page.goto(`${handTestPage.address}/#140`);
+  const firstCase = page.getByRole('region', { name: /1\. Choose a clock/ });
+  await expect(firstCase.getByLabel('Notes')).toBeVisible();
+  handTestPage.publish(HAND_TEST.replace('### 1. Choose a clock\nSteps:\n1. ', '$&First, '));
+  await firstCase.getByLabel('Notes').fill('Typed on the older page');
+  await firstCase
+    .locator('input[type=file]')
+    .setInputFiles('docs/design/phone/screenshots/albums-light.webp');
+  await expect(firstCase.getByRole('img', { name: 'Screenshot' })).toBeVisible();
+  await expect.poll(() => handTestPage.listNotes()).toContain('Typed on the older page');
+
+  await page.reload();
+
+  await expect(page.getByText('First, ')).toBeVisible();
+  await expect(firstCase.getByLabel('Notes')).toHaveValue('Typed on the older page');
+  await expect(firstCase.getByRole('img', { name: 'Screenshot' })).toBeVisible();
+});
+
+test('notes sent from a page opened before its steps changed become the last notes', async ({
+  page,
+  handTestPage,
+}) => {
+  handTestPage.publish(HAND_TEST);
+  await page.goto(`${handTestPage.address}/#140`);
+  const firstCase = page.getByRole('region', { name: /1\. Choose a clock/ });
+  await expect(firstCase.getByLabel('Notes')).toBeVisible();
+  handTestPage.publish(HAND_TEST.replace('### 1. Choose a clock\nSteps:\n1. ', '$&First, '));
+  await firstCase.getByLabel('Notes').fill('Typed on the older page');
+  await page.getByRole('button', { name: 'Submit results' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sent to the work stream');
+
+  await page.reload();
+
+  await expect(page.getByText('First, ')).toBeVisible();
+  await expect(firstCase.locator('.last p')).toHaveText('Typed on the older page');
+  await expect(firstCase.getByLabel('Notes')).toHaveValue('');
+  expect(handTestPage.listMessages()[0]).toContain('Notes: Typed on the older page');
+});
+
 test('entries made while the harness is off are saved when it answers again', async ({
   page,
   handTestPage,
@@ -118,5 +162,5 @@ test('a corrected result can be sent after the first submission', async ({
   const messages = handTestPage.listMessages();
   expect(messages).toHaveLength(2);
   expect(messages[1]).toContain('1. Choose a clock: failed');
-  expect(messages[1]).toContain('2. Same goal: passed in an earlier test');
+  expect(messages[1]).toContain('2. Same goal: passed, as sent before');
 });

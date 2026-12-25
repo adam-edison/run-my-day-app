@@ -42,6 +42,28 @@ const HARDEST_HAND_TEST = [
   `- [assumption] The page shows ${LONG_WORD}`,
 ].join('\n');
 
+test('long last notes with ten pictures fit a phone', async ({ page, handTestPage }) => {
+  handTestPage.publish(HARDEST_HAND_TEST);
+  await page.goto(`${handTestPage.address}/#140`);
+  await page.getByLabel('Notes').fill(`${LONG_WORD}\n${LONG_WORD} ${LONG_WORD}`);
+  await page.locator('input[type=file]').setInputFiles(Array.from({ length: 10 }, () => PICTURE));
+  await expect(page.getByRole('button', { name: 'Open the screenshot' })).toHaveCount(10);
+  await page.getByRole('button', { name: 'Submit results' }).click();
+  await expect(page.getByRole('status')).toHaveText('Sent to the work stream');
+  handTestPage.publish(HARDEST_HAND_TEST.replace('1. Open', '1. Show'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your last notes' })).toBeVisible();
+
+  const layout = await readHandTestPageLayout(page);
+
+  expect(layout).toEqual({
+    isPageInsideScreenWidth: true,
+    cutOffTexts: [],
+    overlappingRows: 0,
+    isCopyButtonApart: true,
+  });
+});
+
 for (const { name, text, pictures } of [
   { name: 'plain', text: HAND_TEST, pictures: 0 },
   { name: 'longest', text: HARDEST_HAND_TEST, pictures: 10 },
