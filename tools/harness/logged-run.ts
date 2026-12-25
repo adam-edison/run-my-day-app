@@ -8,6 +8,7 @@ export interface LoggedRun {
   programArgs: string[];
   folder: string;
   logPath: string;
+  environment?: NodeJS.ProcessEnv | undefined;
 }
 
 export async function hasPassed(run: LoggedRun): Promise<boolean> {
@@ -17,6 +18,7 @@ export async function hasPassed(run: LoggedRun): Promise<boolean> {
   try {
     const program = spawn(run.path, run.programArgs, {
       cwd: run.folder,
+      env: run.environment ?? process.env,
       stdio: ['ignore', log.fd, log.fd],
     });
     const [exitCode] = (await once(program, 'close')) as [number | null];

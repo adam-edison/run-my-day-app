@@ -1,4 +1,4 @@
-import { isCheckRunning } from './check-program';
+import { isBackgroundProgramRunning } from './background-programs';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { withProgressStore } from './progress-store';
@@ -7,7 +7,7 @@ import type { StreamWithSession } from './stream-session.domain';
 import { chooseStreamStep, readPlacedStreams, takeStreamStep } from './stream-sessions';
 
 export async function reconnectStreams(harness: Harness): Promise<string> {
-  const isRunning = await isCheckRunning(harness);
+  const isRunning = await isBackgroundProgramRunning(harness, harness.check);
 
   if (!isRunning) {
     throw new HarnessError('The harness is not running. Start it first.');

@@ -75,6 +75,13 @@ export async function createHarness(
       scriptPath: join(repositoryFolder, 'check.mjs'),
       logPath: join(repositoryFolder, '.harness', 'check.log'),
     },
+    page: {
+      path: 'true',
+      scriptPath: join(repositoryFolder, 'page.mjs'),
+      logPath: join(repositoryFolder, '.harness', 'page.log'),
+      port: 0,
+      httpsPort: 4142,
+    },
     containers: await createContainerPrograms(stateFolder),
     github: connectToFake(fake),
     claude: toProgram(programs.claude),
@@ -87,9 +94,11 @@ export async function createHarness(
 }
 
 export async function runWithCheckListed(harness: Harness): Promise<Harness> {
-  const line = `4199999 1 4199999 node ${harness.check.scriptPath}`;
-  const psPath = await createFakeProgram('ps', `echo '${line}'`);
-  return { ...harness, ps: toProgram(psPath) };
+  return listProgram(harness, harness.check.scriptPath);
+}
+
+export async function runWithPageListed(harness: Harness): Promise<Harness> {
+  return listProgram(harness, harness.page.scriptPath);
 }
 
 export async function listFakeSessions(harness: Harness): Promise<ListedFakeSession[]> {
@@ -196,6 +205,11 @@ export function failGitHub(harness: Harness, ...keys: string[]): void {
 
 export function changeBuildOrder(harness: Harness, titles: Record<number, string>): void {
   answerGitHub(harness, { [PROJECT_ITEMS_PATH]: makeBuildOrder(titles) });
+}
+
+async function listProgram(harness: Harness, scriptPath: string): Promise<Harness> {
+  const psPath = await createFakeProgram('ps', `echo '4199999 1 4199999 node ${scriptPath}'`);
+  return { ...harness, ps: toProgram(psPath) };
 }
 
 function toStateFolder(harness: Harness): string {

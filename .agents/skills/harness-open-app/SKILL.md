@@ -1,6 +1,6 @@
 ---
 name: harness-open-app
-description: Open the hand test copy of the app of a Run My Day work stream, with the stream's newest changes. Use when the developer asks, in any folder, to open, start, or see the app of a stream or a ticket, and in the hand-test skill.
+description: Open the hand test copy of the app of a Run My Day work stream, with the stream's newest changes. Use when the developer asks, in any folder, to open, start, or see the app of a stream or a ticket.
 ---
 
 # Open the app of a stream

@@ -25,9 +25,9 @@ Write two sections in the ticket's working comment, as the `next-ticket` skill d
 
 ## Format
 
-The hand test is a list of test cases, in the form a quality engineer runs by hand.
+The hand test is a list of test cases, in the form a quality engineer runs by hand. The developer gives each test case one result on the hand test page. The script that puts the test on the page refuses a test case with no steps or no expected results, a goal joined with "and", and a step with two actions.
 
-- Under the title, a "Preconditions:" line says where to open the app. Write "the address from the hand test message", because the `hand-test` skill opens the app copy later and gives its address. The line also says at what window size, and how to sign in.
+- Under the title, a "Preconditions:" line says how to sign in, and at what window size to test. It gives no address, because the hand test page has a button that opens the app copy.
 - Each test case starts with a `### <number>. <short goal>` heading.
 - Each test case checks one behavior. A goal that needs "and", such as "Open an included routine and come back", becomes two test cases.
 - Its "Steps:" list is numbered. Each step says the result to reach, such as `Set "Work" to 20 seconds.` It never says where to click, what the button is called, or which keys to press.
@@ -43,7 +43,7 @@ The hand test is a list of test cases, in the form a quality engineer runs by ha
 ```markdown
 ## Hand test for #85: Group steps, and loop a group
 
-Preconditions: Open the address from the hand test message in a window of 393 by 659 pixels, and sign in as hand-test@example.com with the password a-long-test-password.
+Preconditions: Use a window of 393 by 659 pixels. Sign in as hand-test@example.com with the password a-long-test-password.
 
 ### 1. Add a task with three steps
 

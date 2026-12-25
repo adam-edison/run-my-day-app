@@ -24,7 +24,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --fix",
     "lint:check": "eslint . --max-warnings 0",
-    "typecheck": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json && npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tools/harness/hand-tests/browser/tsconfig.json && tsc -p e2e/tsconfig.json && npm run typecheck --workspaces --if-present",
     "unused:check": "knip",
     "duplicates:check": "jscpd",
     "commit-message:check": "commitlint --edit",

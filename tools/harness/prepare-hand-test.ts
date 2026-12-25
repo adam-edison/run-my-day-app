@@ -23,6 +23,7 @@ interface Branch {
   name: string;
   folder: string;
   logFolder: string;
+  environment?: NodeJS.ProcessEnv | undefined;
 }
 
 interface Check {
@@ -31,8 +32,12 @@ interface Check {
   programArgs: string[];
 }
 
-export async function prepareHandTest(harness: Harness, folder: string): Promise<string> {
-  const branch = await readBranch(harness, folder);
+export async function prepareHandTest(
+  harness: Harness,
+  folder: string,
+  environment?: NodeJS.ProcessEnv
+): Promise<string> {
+  const branch = { ...(await readBranch(harness, folder)), environment };
   await requireNoUncommittedFiles(harness, branch);
   await mergeMain(harness, branch);
   await runOutsideProgram(harness.npm, ['install'], branch.folder);
@@ -111,12 +116,15 @@ async function listTestChecks(harness: Harness, { folder }: Branch): Promise<Che
   );
 }
 
-async function runChecks({ folder, logFolder }: Branch, checks: Check[]): Promise<void> {
+async function runChecks(
+  { folder, logFolder, environment }: Branch,
+  checks: Check[]
+): Promise<void> {
   const failures: string[] = [];
 
   for (const { name, path, programArgs } of checks) {
     const logPath = join(logFolder, `${name.replace(':', '-')}.log`);
-    const isPassed = await hasPassed({ path, programArgs, folder, logPath });
+    const isPassed = await hasPassed({ path, programArgs, folder, logPath, environment });
 
     if (!isPassed) {
       failures.push(`${name}: ${logPath}`);

@@ -3,7 +3,11 @@
   "ignoreBinaries": ["doppler"],
   "workspaces": {
     ".": {
-      "entry": ["tools/**/run-*.ts", ".agents/skills/*/*.mts"]
+      "entry": [
+        "tools/**/run-*.ts",
+        "tools/harness/hand-tests/browser/page.ts",
+        ".agents/skills/*/*.mts"
+      ]
     },
     "apps/client": {
       "ignoreDependencies": ["babel-preset-expo"],

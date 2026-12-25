@@ -37,11 +37,11 @@ export function findTaggedPrograms(
   return listWithDescendants(grouped, stoppable);
 }
 
-export function findCheckPrograms(programs: RunningProgram[], checkScriptPath: string): number[] {
-  const checks = programs.filter(
-    ({ command }) => NODE_COMMAND.test(command) && command.includes(` ${checkScriptPath}`)
+export function findScriptPrograms(programs: RunningProgram[], scriptPath: string): number[] {
+  const scriptPrograms = programs.filter(
+    ({ command }) => NODE_COMMAND.test(command) && command.includes(` ${scriptPath}`)
   );
-  return listWithDescendants(checks, programs);
+  return listWithDescendants(scriptPrograms, programs);
 }
 
 function readTag(program: RunningProgram): string | undefined {

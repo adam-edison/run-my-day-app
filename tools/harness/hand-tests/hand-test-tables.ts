@@ -1,0 +1,37 @@
+export const CREATE_HAND_TEST_TABLES = `
+  CREATE TABLE IF NOT EXISTS hand_tests (
+    ticket_number INTEGER PRIMARY KEY,
+    needs_app INTEGER NOT NULL,
+    revision INTEGER NOT NULL,
+    submitted_revision INTEGER,
+    submission TEXT,
+    app TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS hand_test_revisions (
+    ticket_number INTEGER NOT NULL,
+    revision INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    revised_at TEXT NOT NULL,
+    PRIMARY KEY (ticket_number, revision)
+  );
+  CREATE TABLE IF NOT EXISTS hand_test_entries (
+    ticket_number INTEGER NOT NULL,
+    case_key TEXT NOT NULL,
+    result TEXT,
+    notes TEXT NOT NULL,
+    is_sent INTEGER NOT NULL,
+    passed_at TEXT,
+    PRIMARY KEY (ticket_number, case_key)
+  );
+  CREATE TABLE IF NOT EXISTS hand_test_screenshots (
+    file_name TEXT NOT NULL,
+    ticket_number INTEGER NOT NULL,
+    case_key TEXT NOT NULL,
+    PRIMARY KEY (file_name, case_key)
+  );
+  CREATE TABLE IF NOT EXISTS stream_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_number INTEGER NOT NULL,
+    text TEXT NOT NULL
+  )
+`;
