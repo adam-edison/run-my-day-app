@@ -9,11 +9,13 @@ import {
   answerGitHub,
   changeFakeSession,
   createHarness,
+  distrustFolder,
   endLaunchFailures,
   failLaunchesLate,
   findFakeSession,
   listClaudeCalls,
   listFakeSessions,
+  trustFolder,
 } from '../_fixtures/harness/harness';
 import { makeBuildOrder } from '../_fixtures/harness/project-items';
 import {
@@ -128,6 +130,43 @@ describe('choosing the model and the effort level of the streams', () => {
       expect(failedResult).toContain('claude failed: Background service did not respond');
       expect(nextResult).toContain('Stream 1 on the MacBook Pro: already running #38 Scan folders');
       expect(await listRunningFakeSessions(harness)).toMatchObject([{ model: 'sonnet' }]);
+    });
+
+    it('uses the first model again after the settings change back', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      await startHarness(harness);
+      await stopHarness(harness);
+      const changed = chooseSessionOptions(harness, { model: 'sonnet', effort: 'low' });
+      await failLaunchesLate(harness);
+      await startHarness(changed);
+      await endLaunchFailures(harness);
+      await startHarness(changed);
+      await stopHarness(changed);
+
+      await startHarness(harness);
+
+      const running = await listRunningFakeSessions(harness);
+      expect(running).toMatchObject([{ model: 'opus', effort: 'high' }]);
+    });
+  });
+
+  describe('when the launch of the copy fails, and the old session has another name', () => {
+    it('continues the conversation of the old session at the next start', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      await startHarness(harness);
+      const { sessionId } = await findFakeSession(harness, SESSION_NAME);
+      await changeFakeSession(harness, SESSION_NAME, { name: 'My own name' });
+      await stopHarness(harness);
+      const changed = chooseSessionOptions(harness, { model: 'sonnet', effort: 'low' });
+      await distrustFolder(harness, 'stream-1');
+      const failedResult = await startHarness(changed);
+      await trustFolder(harness, 'stream-1');
+
+      await startHarness(changed);
+
+      const launches = await listClaudeCalls(harness, '--bg');
+      expect(failedResult).toContain('claude failed: Workspace not trusted.');
+      expect(launches.at(-1)?.slice(0, 3)).toEqual(['--bg', '--resume', sessionId]);
     });
   });
 });
