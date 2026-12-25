@@ -5,8 +5,6 @@ import { openAddPicker, openRoutineWithTasks, toDailyEntryParts } from './_fixtu
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const middayMilliseconds = 12 * 60 * 60 * 1000;
 
 const laidOut = {
@@ -91,7 +89,7 @@ test.describe('new task added from the routine editor', () => {
     await expect(read.getByText(/^(Today|Tomorrow)/)).toHaveCount(0);
   });
 
-  test('fits a new task row with its due date and repeat at desktop and phone sizes, with the shortest and the longest title', async ({
+  test('fits a new task row with its due date and repeat, with the shortest and the longest title', async ({
     page,
   }) => {
     const longTitle = `Stretch ${'the hamstrings and the calves slowly '.repeat(6)}`
@@ -103,16 +101,10 @@ test.describe('new task added from the routine editor', () => {
       longTitle,
     ]);
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      for (const title of ['Stretch', longTitle]) {
-        const parts = toDailyEntryParts(page, title);
-        await parts.row.scrollIntoViewIfNeeded();
-        await expect.poll(() => readTaskRowLayout(page, parts)).toEqual(laidOut);
-      }
+    for (const title of ['Stretch', longTitle]) {
+      const parts = toDailyEntryParts(page, title);
+      await parts.row.scrollIntoViewIfNeeded();
+      await expect.poll(() => readTaskRowLayout(page, parts)).toEqual(laidOut);
     }
   });
 

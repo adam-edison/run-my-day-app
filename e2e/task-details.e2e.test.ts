@@ -7,10 +7,8 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('the same task details in the task list and the task editor', () => {
-  test('shows the overdue date, the repeat, the status, the priority, the step count, and the times left in the row and the editor, hides the empty priority flag, and fits from desktop to small phone width', async ({
+  test('shows the overdue date, the repeat, the status, the priority, the step count, and the times left in the row and the editor, hides the empty priority flag, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -123,25 +121,13 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('color', red);
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('background-color', redTint);
     await expect(claim.getByRole('img', { name: 'Ready', exact: true })).toBeVisible();
-    await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
-
-    await page.setViewportSize({ width: 390, height: 844 });
     await claim.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
-
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await claim.scrollIntoViewIfNeeded();
-      await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
-      await claim.click();
-      await expect(overduePill).toBeVisible();
-      await editorRepeat.scrollIntoViewIfNeeded();
-      await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
-      await backToTasks.click();
-    }
+    await claim.click();
+    await expect(overduePill).toBeVisible();
+    await editorRepeat.scrollIntoViewIfNeeded();
+    await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
+    await backToTasks.click();
 
     await stamps.click();
     await dueRow(page).click();

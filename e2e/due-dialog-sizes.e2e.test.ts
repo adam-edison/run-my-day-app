@@ -16,15 +16,12 @@ const phoneFrame = {
   areRowGapsClosed: true,
 };
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('due date dialog at phone size', () => {
   test('fits the plain date dialog at 393 by 659', async ({ page }) => {
     const dialog = dueDateDialog(page);
 
     await createAccount(page, 'due-dialog-sizes-plain@example.com');
     await addAndOpenTask(page, 'Call the bank');
-    await page.setViewportSize({ width: 393, height: 659 });
     await dueRow(page).click();
     await expect(dialog).toBeVisible();
     await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
@@ -43,7 +40,6 @@ test.describe('due date dialog at phone size', () => {
       areFieldsStacked: true,
     };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await openHardestDueDialog(page, 'due-dialog-sizes-hardest@example.com');
     await expect.poll(() => readDueDialogLayout(page)).toMatchObject(laidOut);
     expect(await readDueDialogFrame(page)).toEqual(phoneFrame);

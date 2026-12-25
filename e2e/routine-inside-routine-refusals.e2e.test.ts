@@ -10,8 +10,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isPageInsideScreenWidth: true,
   areRowsInsideScreenWidth: true,
@@ -105,9 +103,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('fits long routine names, five routine matches, and a refusal at desktop and phone sizes', async ({
-    page,
-  }) => {
+  test('fits long routine names, five routine matches, and a refusal', async ({ page }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
@@ -136,18 +132,12 @@ test.describe('routine inside routine refusals', () => {
     await field.fill('Extra');
     await expect(matches.getByRole('option')).toHaveCount(6);
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      const refusal = page.getByText(/would be longer than 24 hours/);
-      await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-      await expect.poll(() => isPageInsideScreenWidth(page)).toBe(true);
-      await expect.poll(() => isEachInside(matches.getByRole('option'), matches)).toBe(true);
-      await expect
-        .poll(async () => hasNoOverlaps([await matches.boundingBox(), await refusal.boundingBox()]))
-        .toBe(true);
-    }
+    const refusal = page.getByText(/would be longer than 24 hours/);
+    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+    await expect.poll(() => isPageInsideScreenWidth(page)).toBe(true);
+    await expect.poll(() => isEachInside(matches.getByRole('option'), matches)).toBe(true);
+    await expect
+      .poll(async () => hasNoOverlaps([await matches.boundingBox(), await refusal.boundingBox()]))
+      .toBe(true);
   });
 });

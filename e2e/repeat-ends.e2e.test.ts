@@ -15,8 +15,6 @@ import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixt
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('repeat ends', () => {
   test('ends a daily repeat by a repeat count and by an end date chosen in their pickers, refuses an end before a moved due date, notes the last time, undoes and redoes the end, and fits at phone width', async ({
     page,

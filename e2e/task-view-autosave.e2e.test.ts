@@ -1,9 +1,7 @@
 import { fillNewAccount, fillSignIn } from './_fixtures/account';
-import { createTaskView } from './_fixtures/task-views';
+import { chooseTaskView, createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
-
-test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('saving a task view on its own', () => {
   test('keeps a sort made just before a reload, retries after a server error, and stops on a refusal', async ({
@@ -14,7 +12,6 @@ test.describe('saving a task view on its own', () => {
       email: 'task-view-autosave@example.com',
       password: 'a-long-test-password',
     };
-    const views = page.getByLabel('Views', { exact: true });
     const sorts = page.getByLabel('Sorts', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
 
@@ -27,7 +24,7 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseTaskView(page, 'Replies');
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await page.reload();
@@ -36,7 +33,7 @@ test.describe('saving a task view on its own', () => {
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseTaskView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
 
     await page.route('**/rpc/taskViews/update', route =>
@@ -77,7 +74,6 @@ test.describe('saving a task view on its own', () => {
       email: 'task-view-autosave-expiry@example.com',
       password: 'a-long-test-password',
     };
-    const views = page.getByLabel('Views', { exact: true });
     const sorts = page.getByLabel('Sorts', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
 
@@ -90,7 +86,7 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseTaskView(page, 'Replies');
     await context.clearCookies();
     await page.getByRole('button', { name: 'Sort', exact: true }).click();
     await sorts.getByRole('button', { name: 'Add sort' }).click();
@@ -103,7 +99,7 @@ test.describe('saving a task view on its own', () => {
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseTaskView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
   });
 });

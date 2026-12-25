@@ -3,7 +3,7 @@ import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('app navigation', () => {
-  test('closes the account menu by clicking outside it, opens Settings with the server version, moves to Plan and its Tasks tab, opens a task, goes back, and reloads on the tab', async ({
+  test('closes the account menu by clicking outside it, opens Settings with the server version, goes back to the Tasks tab, opens a task, goes back, and reloads on the tab', async ({
     page,
   }) => {
     const account = {
@@ -57,8 +57,7 @@ test.describe('app navigation', () => {
     ).toBeVisible();
     await expect(page.getByRole('tablist', { name: 'Plan pages' })).toHaveCount(0);
 
-    const areas = page.getByRole('tablist', { name: 'Areas' });
-    await areas.getByRole('tab', { name: 'Plan' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
 
     await tasksTab.click();
 
@@ -84,7 +83,6 @@ test.describe('app navigation', () => {
       email: 'bottom-bar@example.com',
       password: 'a-long-test-password',
     };
-    await page.setViewportSize({ width: 412, height: 915 });
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);

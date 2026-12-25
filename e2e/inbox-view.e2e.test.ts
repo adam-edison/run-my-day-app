@@ -5,8 +5,6 @@ import { createTaskView } from './_fixtures/task-views';
 import { chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   arePartsOnScreen: true,
   isPageInsideScreenWidth: true,

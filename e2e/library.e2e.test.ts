@@ -11,8 +11,6 @@ import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('library', () => {
   test('opens empty, lists the scanned tracks by title, updates when a scan ends, lists them offline, and is empty again after the folder is removed', async ({
     page,

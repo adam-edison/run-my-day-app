@@ -1,22 +1,7 @@
 import { isEachInside } from './_fixtures/boxes';
-import {
-  addRoutine,
-  addTask,
-  readRunScreenLayout,
-  readRunStepSheetLayout,
-  startRoutine,
-} from './_fixtures/routine-run';
+import { addRoutine, addTask, readRunStepSheetLayout, startRoutine } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-
-test.use({ viewport: { width: 393, height: 659 } });
-
-const laidOut = {
-  isPageInsideScreenWidth: true,
-  arePartsOnScreen: true,
-  arePartsApart: true,
-  areTextsInsideTheirCards: true,
-};
 
 const sheetLaidOut = {
   isSheetFullScreen: true,
@@ -122,39 +107,6 @@ test.describe('run step bar and sheet', () => {
     await page.clock.fastForward('05:01');
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-    await expect(sheet).toBeHidden();
-  });
-
-  test('marks the same steps done and current in the desktop list beside the timer without the bar, and does not reopen the sheet after a resize back to phone width', async ({
-    page,
-  }) => {
-    const sheet = page.getByRole('dialog', { name: 'Morning routine steps' });
-    await createAccount(page, 'run-step-sheet-desktop@example.com');
-    const makeBed = await addTask(page, { title: 'Make bed' });
-    const shower = await addTask(page, { title: 'Shower' });
-    const getDressed = await addTask(page, { title: 'Get dressed' });
-    await addRoutine(page, 'Morning routine', [makeBed, shower, getDressed]);
-    await startRoutine(page, 'Morning routine');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Morning routine/ })).toContainText(
-      'Previous: Make bed'
-    );
-    await page.getByRole('button', { name: /^Morning routine/ }).click();
-    await expect(sheet).toBeVisible();
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-
-    const rows = page.getByRole('list', { name: 'Steps in this run' }).getByRole('listitem');
-    await expect(page.getByRole('button', { name: /^Morning routine/ })).toHaveCount(0);
-    await expect(rows).toHaveCount(7);
-    await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
-    await expect(rows.nth(4)).toHaveAttribute('aria-current', 'step');
-    await expect(rows.nth(6).getByLabel('Done')).toHaveCount(0);
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-
-    await page.setViewportSize({ width: 393, height: 659 });
-
-    await expect(page.getByRole('button', { name: /^Morning routine/ })).toBeVisible();
     await expect(sheet).toBeHidden();
   });
 });

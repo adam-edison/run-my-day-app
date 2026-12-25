@@ -15,7 +15,6 @@ test.describe('step loop saves', () => {
     const loopButton = page.getByRole('button', { name: /^Change the loop count of / });
     const failedSaves: string[] = [];
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();

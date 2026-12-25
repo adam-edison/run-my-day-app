@@ -1,8 +1,6 @@
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('routine editor flows', () => {
   test('retries a save the server failed and keeps the change after a reload', async ({ page }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });

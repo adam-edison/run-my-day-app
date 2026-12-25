@@ -4,7 +4,7 @@ import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 const laidOut = {
   isRowOnScreen: true,
@@ -81,13 +81,7 @@ test.describe('due statuses while the task list stays open', () => {
     await expect(rent.getByRole('img', { name: 'Sat, overdue', exact: true })).toBeVisible();
     await expect(titleField).toHaveValue('Buy stamps');
 
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
-      await expect.poll(() => readTaskRowLayout(page, rentRow)).toEqual(laidOut);
-    }
+    await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
+    await expect.poll(() => readTaskRowLayout(page, rentRow)).toEqual(laidOut);
   });
 });

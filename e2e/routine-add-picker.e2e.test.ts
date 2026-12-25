@@ -4,8 +4,6 @@ import { archiveTask } from './_fixtures/routine-run';
 import { addRoutineThroughApi, addTaskThroughApi, openAddPicker } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const longEnding = ' before the morning shower';
 
 const taskTitles = [

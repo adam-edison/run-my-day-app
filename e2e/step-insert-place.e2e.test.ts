@@ -21,8 +21,6 @@ import { openTask, readStepListFit } from './_fixtures/step-groups';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const fitting = {
   isPageInside: true,
   areControlsInside: true,

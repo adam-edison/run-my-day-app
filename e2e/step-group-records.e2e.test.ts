@@ -5,8 +5,6 @@ import { addTabata, dragRow, openTask, readOutline, setGroupLoops } from './_fix
 import { openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('step groups in History, the outline, and saves', () => {
   test('records a rename and a loop change as one edit of the group, and a step moved into it as an edit of the task only', async ({
     page,

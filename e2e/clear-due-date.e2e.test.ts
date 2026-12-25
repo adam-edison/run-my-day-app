@@ -17,8 +17,6 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('clear button of the date field in the date dialog', () => {
   test('clears the date, its time, and its repeat with the X, refuses a date emptied by typing on a repeating task, and fits at phone width', async ({
     page,

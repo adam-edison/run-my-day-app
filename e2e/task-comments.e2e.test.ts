@@ -3,8 +3,6 @@ import { loseNextResponse } from './_fixtures/lost-response';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task comments', () => {
   test('adds two comments, edits one, deletes the other, finds the result after a reload, logs each change with its task, and keeps the comments read-only when the task is archived', async ({
     page,

@@ -6,10 +6,8 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('repeat in the task list', () => {
-  test('shows the due date and then the repeat as the repeat changes, is undone, and is cleared, and fits at desktop and phone width', async ({
+  test('shows the due date and then the repeat as the repeat changes, is undone, and is cleared, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -144,7 +142,6 @@ test.describe('repeat in the task list', () => {
     await expect(plantsDue).toHaveCount(0);
     await expect(plantsRepeat).toHaveCount(0);
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await plants.click();
     await openDialog.click();
     await pressCalendarDay(dialog, tomorrow);

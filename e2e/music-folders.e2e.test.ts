@@ -12,8 +12,6 @@ import {
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('music folders', () => {
   test('adds a folder, scans it, lists the files not added, keeps all of it after a reload, follows changed files, and removes the folder', async ({
     page,

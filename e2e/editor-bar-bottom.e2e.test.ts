@@ -2,8 +2,6 @@ import { createAccount } from './_fixtures/account';
 import { bottomEdge } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('task editor bar at the bottom of the screen', () => {
   test('keeps the Task actions bar at the bottom of a phone screen after Undo removes a step and after Done closes the selection bar', async ({
     page,
@@ -19,7 +17,7 @@ test.describe('task editor bar at the bottom of the screen', () => {
     await editorBar.getByRole('button', { name: 'Undo', exact: true }).click();
 
     await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveCount(0);
-    await expect.poll(() => bottomEdge(editorBar)).toBe(844);
+    await expect.poll(() => bottomEdge(editorBar)).toBe(659);
 
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page
@@ -28,6 +26,6 @@ test.describe('task editor bar at the bottom of the screen', () => {
       .click();
 
     await expect(editorBar).toBeVisible();
-    await expect.poll(() => bottomEdge(editorBar)).toBe(844);
+    await expect.poll(() => bottomEdge(editorBar)).toBe(659);
   });
 });

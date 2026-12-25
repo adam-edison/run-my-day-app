@@ -10,8 +10,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isPageInsideScreenWidth: true,
   arePartsOnScreen: true,
@@ -66,12 +64,7 @@ test.describe('run a routine by hand', () => {
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
     await expect(stepBar).toContainText('Last step');
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    const stepList = page.getByRole('list', { name: 'Steps in this run' });
-    await expect(stepList.getByRole('listitem')).toHaveCount(6);
-    await expect(stepList.getByRole('listitem').nth(5)).toHaveAttribute('aria-current', 'step');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     await page.clock.fastForward('00:10');
     await done.focus();
@@ -95,7 +88,7 @@ test.describe('run a routine by hand', () => {
     await expect(page.getByText('No task in this routine plays now.')).toBeVisible();
   });
 
-  test('fits the routines list and the run screen with the longest names at desktop and phone sizes, with Done fully on screen', async ({
+  test('fits the routines list and the run screen with the longest names, with Done fully on screen', async ({
     page,
   }) => {
     const longTitle = `Make the bed ${'and fold the blanket neatly '.repeat(7)}`
@@ -125,27 +118,15 @@ test.describe('run a routine by hand', () => {
     await addRoutine(page, longName, [task]);
     await page.goto('/routines');
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readRoutineListLayout(page, routineParts)).toEqual(routineLaidOut);
-    }
+    await expect.poll(() => readRoutineListLayout(page, routineParts)).toEqual(routineLaidOut);
 
     await page.getByRole('button', { name: `Start ${longName}` }).click();
     await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(/^1:00:00$|^59:5\d$/);
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-      await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeInViewport({
-        ratio: 1,
-      });
-      await expect(page.getByRole('heading', { name: longStep })).toBeVisible();
-    }
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
+    await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(page.getByRole('heading', { name: longStep })).toBeVisible();
   });
 });

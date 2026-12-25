@@ -7,8 +7,6 @@ import {
 import { expect, test } from './_fixtures/test-with-server';
 
 test.setTimeout(90_000);
-test.use({ viewport: { width: 393, height: 659 } });
-
 test('opens the outline from task and routine editors and follows each hand-test case', async ({
   page,
 }) => {

@@ -17,8 +17,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const MESSAGE = 'The app could not keep the screen on, so it may turn off during this run.';
 
 const laidOut = {

@@ -3,7 +3,7 @@ import { chooseInMenu, openLibrary, scanMusicFolder } from './_fixtures/library'
 import { useMusicFolders, writeNumberedSongs, writeTaggedSong } from './_fixtures/music-folders';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
+test.use({ hasTouch: true });
 
 test.describe('library flows', () => {
   test('searches, filters, sorts, and turns the page with the keyboard alone', async ({ page }) => {

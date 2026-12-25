@@ -2,8 +2,6 @@ import { fillNewAccount } from './_fixtures/account';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task comments changed on another device', () => {
   test('handles a comment deleted and the task made Done on another device', async ({ page }) => {
     const account = {

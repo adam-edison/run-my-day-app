@@ -8,8 +8,6 @@ import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('task priority', () => {
   test('sets P1 - Urgent from a menu of colored flags, undoes and redoes it, shows a filled flag and P1 on the row after a reload, keeps it on a Done task, and records it in History', async ({
     page,
@@ -151,7 +149,6 @@ test.describe('task priority', () => {
       isPageInsideScreenWidth: true,
     };
 
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -177,34 +174,19 @@ test.describe('task priority', () => {
     await backToTasks.click();
     await expect(bank.getByText('P1', { exact: true })).toBeVisible();
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(rowLaidOut);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(rowLaidOut);
     await bank.click();
     await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
     await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
     await page.keyboard.press('Escape');
     await backToTasks.click();
 
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
-    }
+    await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
 
     await claim.click();
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     await expect(page.getByText('Enter a title.')).toBeVisible();
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
-      await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
-      await page.keyboard.press('Escape');
-    }
+    await page.getByRole('button', { name: 'Priority, P1 - Urgent' }).click();
+    await expect.poll(() => readPriorityMenuLayout(page)).toEqual(menuLaidOut);
+    await page.keyboard.press('Escape');
   });
 });

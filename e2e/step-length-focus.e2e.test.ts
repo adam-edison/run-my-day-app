@@ -16,7 +16,6 @@ test.describe('step length focus', () => {
     const length = dialog.getByLabel('Length', { exact: true });
     const deleteDigit = dialog.getByRole('button', { name: 'Delete the last digit' });
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -64,7 +63,6 @@ test.describe('step length focus', () => {
     await expect(length).toBeFocused();
     await expect(length).toHaveValue('00h 03m 45s');
 
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.keyboard.type('6');
 
     await expect(length).toBeFocused();

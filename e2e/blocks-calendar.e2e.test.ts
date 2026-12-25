@@ -6,10 +6,6 @@ import {
 } from './_fixtures/calendar';
 import { expect } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
-
-calendarTest.use({ viewport: PHONE });
-
 calendarTest.describe('Blocks calendar choice with a fake Google service', () => {
   calendarTest(
     'chooses, keeps, replaces, and recovers the blocks calendar',
@@ -53,7 +49,7 @@ calendarTest.describe('Blocks calendar choice with a fake Google service', () =>
 
       await expect(card.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
 
-      const otherContext = await browser.newContext({ baseURL, viewport: PHONE });
+      const otherContext = await browser.newContext({ baseURL });
       const otherPage = await otherContext.newPage();
       await openSettingsAsNewUser(otherPage, {
         name: 'Bo',

@@ -4,8 +4,6 @@ import { readConfirmationDialogLayout } from './_fixtures/routine-archive';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task comment layout', () => {
   test('keeps the comment parts apart and inside the editor at phone size', async ({ page }) => {
     const account = {

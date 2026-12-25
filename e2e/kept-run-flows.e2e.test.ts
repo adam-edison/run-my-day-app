@@ -10,7 +10,7 @@ import {
 import { addRoutine, addTask, saveTask, startRoutine } from './_fixtures/routine-run';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('flows around a kept run', () => {
   test('minimizes the run and opens it from the pill with the keyboard alone, and keeps it through back and forward', async ({

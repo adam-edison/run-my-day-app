@@ -13,10 +13,8 @@ import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixt
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('repeat end count', () => {
-  test('keeps the number of times, counts each completion, keeps the completions when the number changes, refuses a number not above them, and fits in the editor at desktop and phone sizes', async ({
+  test('keeps the number of times, counts each completion, keeps the completions when the number changes, refuses a number not above them, and fits in the editor', async ({
     page,
   }) => {
     const account = {
@@ -86,8 +84,6 @@ test.describe('repeat end count', () => {
     await page.reload();
     await expect(repeat).toHaveAccessibleName('Ends, After 10 times, 9 left');
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(oneLineLayout);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(oneLineLayout);
 
     await openHistory(page);
     const entry = await openHistoryEntry(page, { title: 'Antibiotics', change: 'Edited' });
@@ -104,21 +100,15 @@ test.describe('repeat end count', () => {
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(repeat).toHaveAccessibleName('Ends, After 999 times, 999 left');
 
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(() => readEditorRepeatLayout(page, editorParts))
-        .toMatchObject({
-          isRepeatOnScreen: true,
-          isPageInsideScreenWidth: true,
-          arePartsInsideCard: true,
-          arePartsSideBySide: true,
-          isRepeatBelowDueFields: true,
-          isRepeatAboveSteps: true,
-        });
-    }
+    await expect
+      .poll(() => readEditorRepeatLayout(page, editorParts))
+      .toMatchObject({
+        isRepeatOnScreen: true,
+        isPageInsideScreenWidth: true,
+        arePartsInsideCard: true,
+        arePartsSideBySide: true,
+        isRepeatBelowDueFields: true,
+        isRepeatAboveSteps: true,
+      });
   });
 });

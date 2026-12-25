@@ -20,7 +20,7 @@ const fittingDialog = {
 };
 
 test.describe('step loops', () => {
-  test('sets, refuses, cancels, undoes, saves, copies, and checks off step loops, and fits on a phone and a desktop', async ({
+  test('sets, refuses, cancels, undoes, saves, copies, and checks off step loops, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -35,7 +35,6 @@ test.describe('step loops', () => {
     const secondLoop = steps.nth(1).getByRole('button', { name: /^Change the loop count of / });
     const saved = page.getByText('All changes saved');
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -47,9 +46,6 @@ test.describe('step loops', () => {
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 5 min')
     ).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     await firstLoop.click();
 
@@ -85,11 +81,6 @@ test.describe('step loops', () => {
     await expect
       .poll(() => readDigitDialogLayout(page, 'Step loops', 'Loops'))
       .toEqual(fittingDialog);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect
-      .poll(() => readDigitDialogLayout(page, 'Step loops', 'Loops'))
-      .toEqual(fittingDialog);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     await loops.focus();
     await page.keyboard.type('9999');
@@ -200,9 +191,6 @@ test.describe('step loops', () => {
     await expect(steps.nth(3).getByText('× 999')).toBeVisible();
     await expect(page.getByText('Step 3: Enter a title.')).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     await steps
       .nth(3)

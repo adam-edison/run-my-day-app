@@ -4,7 +4,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { readUpdateBarLayout } from './_fixtures/update-bar-fit';
 
-test.use({ isWebBuildCopied: true, viewport: { width: 390, height: 844 } });
+test.use({ isWebBuildCopied: true });
 
 test.describe('update bar fit', () => {
   test('fits the update bar on the Tasks page and over the task editor at phone size', async ({
@@ -19,7 +19,6 @@ test.describe('update bar fit', () => {
       isBarApartFromNeighbor: true,
     };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, 'update-bar-fit@example.com');
     await openSignedInAppWithServiceWorker(page);
     await waitForUpdateBar(page, webDirectory);

@@ -6,8 +6,6 @@ import { completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('repeat end count flows', () => {
   test('counts 1 completion after complete, undo, and complete again, keeps them through a pattern change, and starts over at 0 done after a removed repeat', async ({
     page,

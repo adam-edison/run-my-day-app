@@ -4,8 +4,6 @@ import { addTask } from './_fixtures/routine-run';
 import { dragRow, openTask } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the task title edited in place', () => {
   test('edits the title in place on one line with undo and redo, keeps the focus when Enter accepts a composed word, shows the error of an empty title under the save line, and shows the same step total in the row and the editor after a drag', async ({
     page,

@@ -8,7 +8,6 @@ import {
 } from './_fixtures/calendar';
 import { expect } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
 const CARD_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -24,8 +23,6 @@ const DIALOG_FITS = {
   isLastCalendarReachable: true,
   isLastNameWhole: true,
 };
-
-calendarTest.use({ viewport: PHONE });
 
 calendarTest.describe('Blocks calendar flows with a fake Google service', () => {
   calendarTest(
@@ -92,7 +89,7 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
 
       await expect(card.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
 
-      const touchContext = await browser.newContext({ baseURL, viewport: PHONE, hasTouch: true });
+      const touchContext = await browser.newContext({ baseURL, hasTouch: true });
       const touchPage = await touchContext.newPage();
       await openSettingsAsNewUser(touchPage, {
         name: 'Bo',

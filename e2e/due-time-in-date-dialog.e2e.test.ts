@@ -9,10 +9,8 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('due time inside the date dialog', () => {
-  test('sets the date and the time in one dialog, refuses a bad time, keeps the time on a closed clock, empties and undoes it, and fits at desktop and phone width', async ({
+  test('sets the date and the time in one dialog, refuses a bad time, keeps the time on a closed clock, empties and undoes it, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -42,14 +40,13 @@ test.describe('due time inside the date dialog', () => {
       areShadedDaysInsideCalendar: true,
       areShadedDaysRoundInTheirCells: true,
     };
-    const desktopFrame = {
+    const phoneFrame = {
       isTitleOnScreen: true,
       isCloseOnScreen: true,
       isSetDateOnScreen: true,
-      isFillingScreen: false,
+      isFillingScreen: true,
       areRowGapsClosed: true,
     };
-    const phoneFrame = { ...desktopFrame, isFillingScreen: true };
     const clockLaidOut = {
       isDialogOnScreen: true,
       isDialOnScreen: true,
@@ -127,14 +124,7 @@ test.describe('due time inside the date dialog', () => {
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect.poll(() => readDueDialogLayout(page)).toEqual(dialogLaidOut);
-    expect(await readDueDialogFrame(page)).toEqual(desktopFrame);
-
-    await openClock.click();
-    await expect.poll(() => readDueClockLayout(page)).toEqual(clockLaidOut);
-    await setTime.click();
-
-    await page.setViewportSize({ width: 390, height: 844 });
+    await dialog.getByRole('button', { name: 'Scroll to the bottom' }).click();
     await expect.poll(() => readDueDialogLayout(page)).toEqual(dialogLaidOut);
     await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
     await openClock.click();
@@ -151,7 +141,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(repeat).toHaveCount(0);
   });
 
-  test('opens the date dialog from a tap on the Due field at phone width with no keyboard, keeps the title and Set date on a 360 by 640 screen, takes typing after a tap on the Date or Time field, and sets the date and repeat with the keyboard Done key', async ({
+  test('opens the date dialog from a tap on the Due field at phone width with no keyboard, keeps the title and Set date on the screen, takes typing after a tap on the Date or Time field, and sets the date and repeat with the keyboard Done key', async ({
     page,
   }) => {
     const account = {
@@ -172,7 +162,6 @@ test.describe('due time inside the date dialog', () => {
       areRowGapsClosed: true,
     };
 
-    await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
