@@ -16,14 +16,15 @@ export async function isBackgroundProgramRunning(
 
 export async function startBackgroundProgram(
   harness: Harness,
-  program: BackgroundProgram
+  program: BackgroundProgram,
+  logChoice: 'newLog' | 'keepLog' = 'newLog'
 ): Promise<void> {
   if (await isBackgroundProgramRunning(harness, program)) {
     return;
   }
 
   const { path, scriptPath, logPath } = program;
-  const log = openSync(logPath, 'w');
+  const log = openSync(logPath, logChoice === 'keepLog' ? 'a' : 'w');
   const environment = buildUntaggedEnvironment();
   const started = spawn(path, [scriptPath], {
     cwd: harness.repositoryFolder,

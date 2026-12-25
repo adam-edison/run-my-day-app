@@ -1,8 +1,4 @@
-import {
-  isBackgroundProgramRunning,
-  startBackgroundProgram,
-  stopBackgroundProgram,
-} from '../background-programs';
+import { isBackgroundProgramRunning, startBackgroundProgram } from '../background-programs';
 import { runOnComputer } from '../computer-shell';
 import type { Harness } from '../harness.domain';
 import { describeHarnessError } from '../harness.error';
@@ -24,8 +20,7 @@ export async function startPage(harness: Harness): Promise<string[]> {
   }
 }
 
-export async function stopPage(harness: Harness): Promise<void> {
-  await stopBackgroundProgram(harness, harness.page);
+export async function endPageSharing(harness: Harness): Promise<void> {
   const script = writeSharingEnd(harness, harness.page.httpsPort);
   await runOnComputer(harness, PAGE_COMPUTER, { script, isQuick: true });
 }
@@ -35,7 +30,7 @@ export async function restartPage(harness: Harness): Promise<string[]> {
     return [];
   }
 
-  await startBackgroundProgram(harness, harness.page);
+  await startBackgroundProgram(harness, harness.page, 'keepLog');
   return ['The hand test page was started again'];
 }
 

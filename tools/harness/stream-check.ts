@@ -13,6 +13,7 @@ import { COMPUTER_NAMES } from './stream-place.domain';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
+  inTransaction,
   listHeldTickets,
   readPostTimes,
   savePostsSeenAt,
@@ -205,13 +206,15 @@ function markDelivered(
   harness: Harness,
   { outcome, ticketNumber, messages }: StreamActivity
 ): void {
-  withProgressStore(harness.databasePath, database => {
-    removeStreamMessages(database, messages);
+  withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      removeStreamMessages(database, messages);
 
-    if (outcome.kind === 'posts' && ticketNumber !== undefined) {
-      savePostsSeenAt(database, ticketNumber, outcome.newestAt);
-    }
-  });
+      if (outcome.kind === 'posts' && ticketNumber !== undefined) {
+        savePostsSeenAt(database, ticketNumber, outcome.newestAt);
+      }
+    })
+  );
 }
 
 async function stopLeftoverPrograms(harness: Harness): Promise<number> {

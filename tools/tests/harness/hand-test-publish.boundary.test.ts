@@ -22,7 +22,9 @@ describe('putting a hand test on the page', () => {
 
     const result = await publishText(harness, TWO_CASES);
 
-    expect(result).toBe('The hand test of #38 is at https://mini.example.ts.net:4142/#38');
+    expect(result).toBe(
+      'The hand test of #38 waits for the developer at https://mini.example.ts.net:4142/#38'
+    );
     expect(requireHandTest(harness).isWaiting).toBe(true);
   });
 
@@ -61,6 +63,24 @@ describe('putting a hand test on the page', () => {
     await expect(publishing).rejects.toThrow('No stream holds #38');
   });
 
+  it('keeps notes that were not sent yet when it asks for a case again', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const address = await openPage(harness);
+    const handTest = requireHandTest(harness);
+    await markCase(address, handTest, { number: 2, result: 'failed' });
+    await submitTest(address, handTest);
+    await markCase(address, handTest, { number: 2, result: 'failed', notes: 'One more thing' });
+
+    await publishText(harness, TWO_CASES, { casesToRepeat: [2] });
+
+    expect(requireHandTest(harness).cases[1]?.entry).toMatchObject({
+      result: null,
+      notes: 'One more thing',
+      isSent: false,
+    });
+  });
+
   it('asks for a case again after a fix, even when its steps did not change', async () => {
     const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES);
@@ -75,7 +95,8 @@ describe('putting a hand test on the page', () => {
     await publishText(harness, TWO_CASES, { casesToRepeat: [2] });
 
     const { isWaiting, cases } = requireHandTest(harness);
-    expect(unchangedResult).toContain('Its steps did not change');
+    expect(unchangedResult).toContain('does not wait for the developer');
+    expect(unchangedResult).toContain('--again');
     expect(isWaitingUnchanged).toBe(false);
     expect(isWaiting).toBe(true);
     expect(cases.map(({ entry, label }) => [entry.result, label])).toEqual([

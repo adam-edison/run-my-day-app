@@ -19,8 +19,6 @@ setInterval(() => void refresh(), REFRESH_TIME);
 await openPage();
 
 async function openPage(): Promise<void> {
-  const { hash } = location;
-
   if (openView !== undefined) {
     leftViews.add(openView);
   }
@@ -29,24 +27,28 @@ async function openPage(): Promise<void> {
   shownList = undefined;
   await saveLeftViews();
 
-  if (!/^#\d+$/.test(hash)) {
+  if (isTestOpen()) {
+    await openTest();
+  } else {
     await refreshList();
-    scrollTo(0, 0);
-    return;
   }
+
+  scrollTo(0, 0);
+}
+
+async function openTest(): Promise<void> {
+  const { hash } = location;
 
   try {
     const test = await loadJson<OpenTest>(`/api/tests/${hash.slice(1)}`);
 
-    if (location.hash === hash) {
+    if (location.hash === hash && openView === undefined) {
       openView = new OpenTestView(main, test);
       document.title = `Hand test #${test.ticketNumber}`;
     }
   } catch (error) {
     showTestProblem(main, String((error as Error).message));
   }
-
-  scrollTo(0, 0);
 }
 
 async function refresh(): Promise<void> {
@@ -58,9 +60,15 @@ async function refresh(): Promise<void> {
 
   if (openView !== undefined) {
     await openView.refresh().catch(() => {});
-  } else if (!/^#\d+$/.test(location.hash)) {
+  } else if (isTestOpen()) {
+    await openTest();
+  } else {
     await refreshList();
   }
+}
+
+function isTestOpen(): boolean {
+  return /^#\d+$/.test(location.hash);
 }
 
 async function saveLeftViews(): Promise<void> {
@@ -78,7 +86,7 @@ async function refreshList(): Promise<void> {
     const tests = await loadJson<OpenTest[]>('/api/tests');
     const list = JSON.stringify([tests, Math.floor(Date.now() / MINUTE)]);
 
-    if (!/^#\d+$/.test(location.hash) && list !== shownList) {
+    if (!isTestOpen() && list !== shownList) {
       const focused = document.activeElement?.getAttribute('href');
       shownList = list;
       document.title = 'Hand tests';

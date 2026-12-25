@@ -2,10 +2,17 @@ import type { HandTest, TestCase } from './hand-test.domain';
 
 const FENCE = /^(\s*)(`{3,}|~{3,})/;
 const TITLE = /^## Hand test for #\d+:\s*(.+)$/;
-const QUOTED_TEXT = /"[^"]*"/g;
+const QUOTED_TEXT = /"[^"]*"|`[^`]*`/g;
 const JOINED_GOAL = /\band\b/i;
-const SECOND_ACTION =
-  /,\s+(and|then)\s|;\s|\.\s+[A-Z]|\b(then|after that)\b|\band (press|type|choose|open|tap|click|reload|go|select|add|set|wait|sign)\b/i;
+const ACTION = [
+  'add|choose|clear|click|close|copy|create|delete|drag|edit|enter|go|mark|move|open|paste|pause',
+  'play|press|reload|remove|rename|save|scroll|search|select|set|sign|start|stop|submit|tap|turn',
+  'type|undo|wait',
+].join('|');
+const SECOND_ACTION = new RegExp(
+  `(?:\\band\\s+|[.;]\\s+)(?:${ACTION})\\b|\\bthen\\b|\\bafter that\\b`,
+  'i'
+);
 
 interface OpenFence {
   marker: string;

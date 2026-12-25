@@ -1,7 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 import { addScreenshot, readEntries, removeEntry, saveEntry } from './entry-store';
-import { hasContent, listCaseKeys, type HandTest, type ListedHandTest } from './hand-test.domain';
+import { listCaseKeys } from './case-keys.domain';
+import { hasContent, type HandTest, type ListedHandTest } from './hand-test.domain';
 import { readHandTest, saveApp } from './hand-test-store';
 
 const NO_APP = { address: null, commit: null };
@@ -14,10 +15,7 @@ export interface NewHandTest {
   casesToRepeat: number[];
 }
 
-export function saveHandTest(
-  database: DatabaseSync,
-  published: NewHandTest
-): 'revised' | 'unchanged' {
+export function saveHandTest(database: DatabaseSync, published: NewHandTest): void {
   const { ticketNumber, handTest, needsApp, casesToRepeat } = published;
   const before = readHandTest(database, ticketNumber);
   const isSame = before !== undefined && isSameText(before, handTest);
@@ -28,7 +26,7 @@ export function saveHandTest(
       saveApp(database, ticketNumber, RESTARTED_APP);
     }
 
-    return 'unchanged';
+    return;
   }
 
   if (before !== undefined) {
@@ -49,7 +47,6 @@ export function saveHandTest(
         needs_app = excluded.needs_app, revision = excluded.revision, app = excluded.app`
   );
   save.run(ticketNumber, Number(needsApp), revision, JSON.stringify(app));
-  return 'revised';
 }
 
 function isSameText(before: ListedHandTest, handTest: HandTest): boolean {
@@ -73,9 +70,15 @@ function clearFinishedEntries(
   const entries = [...readEntries(database, ticketNumber)];
   const finished = entries.filter(
     ([caseKey, { isSent, result }]) =>
-      repeatedKeys.includes(caseKey) || (isSent && result !== 'passed')
+      isSent && (repeatedKeys.includes(caseKey) || result !== 'passed')
+  );
+  const drafts = entries.filter(
+    ([caseKey, { isSent }]) => !isSent && repeatedKeys.includes(caseKey)
   );
   finished.forEach(([caseKey]) => removeEntry(database, { ticketNumber, caseKey }));
+  drafts.forEach(([caseKey]) =>
+    saveEntry(database, { ticketNumber, caseKey }, { result: null, passedAt: null })
+  );
 }
 
 function moveDrafts(database: DatabaseSync, before: ListedHandTest, handTest: HandTest): void {

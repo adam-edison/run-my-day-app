@@ -1,6 +1,6 @@
-import type { AppState } from '../hand-test.domain';
+import { isPassedBefore, type AppState } from '../hand-test.domain';
 import { make, writeTestTitle } from './elements';
-import { isPassedBefore, type OpenTest } from './entries';
+import type { OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
 const APP_LINES: Partial<Record<AppState, string>> = {
@@ -70,7 +70,7 @@ function makeRow(test: OpenTest, lines: HTMLElement[]): HTMLElement {
 }
 
 function countCases({ cases }: OpenTest): string {
-  const toTest = cases.filter(listed => !isPassedBefore(listed)).length;
+  const toTest = cases.filter(({ entry }) => !isPassedBefore(entry)).length;
   const noun = cases.length === 1 ? 'test case' : 'test cases';
   return toTest === cases.length
     ? `${cases.length} ${noun}`

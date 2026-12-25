@@ -14,16 +14,6 @@ export interface OpenTest extends ListedHandTest {
   cases: OpenCase[];
 }
 
-export function hasNewContent({ entry }: OpenCase): boolean {
-  const hasContent =
-    entry.result !== null || entry.notes.trim() !== '' || entry.screenshots.length > 0;
-  return !entry.isSent && hasContent;
-}
-
-export function isPassedBefore({ entry }: OpenCase): boolean {
-  return entry.isSent && entry.result === 'passed' && entry.passedAt !== null;
-}
-
 export async function loadJson<Data>(path: string): Promise<Data> {
   return send<Data>('GET', path);
 }

@@ -1,4 +1,5 @@
 import { expect, test } from './_fixtures/hand-test-page';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 
 const HAND_TEST = [
   '## Hand test for #140: Choose a clock',
@@ -29,7 +30,7 @@ test('the list shows a new test by itself, and its app opens in a new tab', asyn
   page,
   context,
   handTestPage,
-}) => {
+}, testInfo) => {
   await page.goto(handTestPage.address);
   await expect(page.getByText('Nothing waits for you.')).toBeVisible();
 
@@ -42,10 +43,12 @@ test('the list shows a new test by itself, and its app opens in a new tab', asyn
   handTestPage.changeApp({ state: 'ready', address: `${handTestPage.address}/page.css` });
   await expect(row).toContainText(/Steps revised today, .+ \(just now\)/, { timeout: 8000 });
 
+  await savePullRequestScreenshot(page, testInfo, '01-test-that-waits-in-the-list');
   await row.click();
   await expect(page.getByText('Use a new browser tab.')).toBeVisible();
   await expect(page.getByText('Sign in as hand-test@example.com.')).toBeVisible();
   await expect(page.getByText('assumption', { exact: true })).toBeVisible();
+  await savePullRequestScreenshot(page, testInfo, '02-test-with-its-app');
   const newTab = context.waitForEvent('page');
   await page.getByRole('link', { name: 'Open the app of #140' }).click();
   await expect(await newTab).toHaveURL(`${handTestPage.address}/page.css`);
@@ -100,7 +103,7 @@ test('results and notes stay after a reload, and show on another device', async 
 test('screenshots can be pasted, added, opened, and removed one by one', async ({
   page,
   handTestPage,
-}) => {
+}, testInfo) => {
   handTestPage.publish(HAND_TEST);
   await page.goto(`${handTestPage.address}/#140`);
   const firstCase = page.getByRole('region', { name: '1. Choose a 24-hour clock' });
@@ -117,11 +120,14 @@ test('screenshots can be pasted, added, opened, and removed one by one', async (
   await firstCase.locator('input[type=file]').setInputFiles(PICTURE);
   await expect(pictures).toHaveCount(2);
 
+  await pictures.last().evaluate(picture => picture.scrollIntoView({ block: 'center' }));
+  await savePullRequestScreenshot(page, testInfo, '01-small-pictures-in-the-notes');
   await pictures.last().click();
   const viewer = page.getByRole('dialog', { name: 'Screenshot' });
   await expect(viewer).toBeVisible();
   const fullSize = viewer.getByRole('img');
   await expect.poll(() => fullSize.evaluate(image => image.clientWidth)).toBeGreaterThan(200);
+  await savePullRequestScreenshot(page, testInfo, '02-picture-at-full-size');
   await viewer.getByRole('button', { name: 'Close' }).click();
   await expect(viewer).toBeHidden();
 

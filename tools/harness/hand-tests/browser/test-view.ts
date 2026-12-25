@@ -1,14 +1,7 @@
-import type { AppState } from '../hand-test.domain';
+import { isPassedBefore, isStarted, type AppState } from '../hand-test.domain';
 import { makeCase, type TestView } from './case-view';
 import { formatText, make, makeButton, makeIcon, writeTestTitle } from './elements';
-import {
-  hasNewContent,
-  isPassedBefore,
-  loadJson,
-  saveUnsavedEntries,
-  submitResults,
-  type OpenTest,
-} from './entries';
+import { loadJson, saveUnsavedEntries, submitResults, type OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
 const NEW_TAB = [
@@ -45,8 +38,8 @@ export class OpenTestView implements TestView {
 
   showCount(): void {
     const { cases, isWaiting } = this.test;
-    const hasNew = cases.some(hasNewContent);
-    const toTest = cases.filter(listed => !isPassedBefore(listed));
+    const hasNew = isStarted(this.test);
+    const toTest = cases.filter(({ entry }) => !isPassedBefore(entry));
     const checked = toTest.filter(({ entry }) => entry.result !== null).length;
     this.count.className = '';
     this.count.textContent =
@@ -100,7 +93,7 @@ export function showTestProblem(main: HTMLElement, message: string): void {
 function makeHeader(test: OpenTest | undefined): HTMLElement {
   const back = make('a', { class: 'back', href: '#', 'aria-label': 'All hand tests' });
   const crumb = make('span', { class: 'crumb' }, 'Hand tests');
-  const title = make('h1', {}, test === undefined ? 'Not found' : writeTestTitle(test));
+  const title = make('h1', {}, test === undefined ? 'Hand test' : writeTestTitle(test));
   back.append(makeIcon('back', 20));
   return make('header', { class: 'top' }, back, make('div', {}, crumb, title));
 }

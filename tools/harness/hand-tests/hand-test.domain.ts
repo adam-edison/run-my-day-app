@@ -1,7 +1,3 @@
-import { createHash } from 'node:crypto';
-
-const KEY_LENGTH = 16;
-
 export type CaseResult = 'passed' | 'failed';
 
 export type AppState = 'starting' | 'updating' | 'ready' | 'failed' | 'fixing';
@@ -76,15 +72,6 @@ export const EMPTY_ENTRY: CaseEntry = {
   isSent: false,
   passedAt: null,
 };
-
-export function listCaseKeys(cases: TestCase[]): string[] {
-  const texts = cases.map(testCase => JSON.stringify(testCase));
-  return texts.map((text, index) => {
-    const repeatCount = texts.slice(0, index).filter(earlier => earlier === text).length;
-    const hash = createHash('sha256').update(`${text}${repeatCount}`).digest('hex');
-    return hash.slice(0, KEY_LENGTH);
-  });
-}
 
 export function hasContent({ result, notes, screenshots }: CaseEntry): boolean {
   return result !== null || notes.trim() !== '' || screenshots.length > 0;

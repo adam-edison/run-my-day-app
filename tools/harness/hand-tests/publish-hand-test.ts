@@ -5,6 +5,7 @@ import { HarnessError } from '../harness.error';
 import { inTransaction, listHeldTickets, withProgressStore } from '../progress-store';
 import { readTicketNumber } from '../ticket-branch.domain';
 import { readHandTestText } from './hand-test-format.domain';
+import { readHandTest } from './hand-test-store';
 import { readPageAddress } from './page-program';
 import { saveHandTest } from './save-hand-test';
 
@@ -35,15 +36,22 @@ export async function publishHandTest(
     throw new HarnessError(`The hand test of #${ticketNumber} has no test case ${missingCase}.`);
   }
 
-  const change = withProgressStore(harness.databasePath, database =>
-    inTransaction(database, () =>
-      saveHandTest(database, { ticketNumber, handTest, needsApp, casesToRepeat })
-    )
+  const isWaiting = withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      saveHandTest(database, { ticketNumber, handTest, needsApp, casesToRepeat });
+      return readHandTest(database, ticketNumber)?.isWaiting === true;
+    })
   );
   const address = `${await readPageAddress(harness)}/#${ticketNumber}`;
-  return change === 'revised'
-    ? `The hand test of #${ticketNumber} is at ${address}`
-    : `Its steps did not change, so the hand test of #${ticketNumber} stays as it was at ${address}`;
+
+  if (isWaiting) {
+    return `The hand test of #${ticketNumber} waits for the developer at ${address}`;
+  }
+
+  return [
+    `The hand test of #${ticketNumber} does not wait for the developer, because its steps did not change.`,
+    'To ask for a test case again, run this script with --again and the number of the test case.',
+  ].join('\n');
 }
 
 async function readHeldTicket(harness: Harness, folder: string): Promise<number> {

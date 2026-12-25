@@ -1,4 +1,5 @@
 import { expect, test } from './_fixtures/hand-test-page';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 
 const HAND_TEST = [
   '## Hand test for #140: Choose a clock',
@@ -24,13 +25,17 @@ const HAND_TEST = [
 ].join('\n');
 const REVISED_HAND_TEST = HAND_TEST.replace('Paste this text.', 'Paste this new text.');
 
-test('a submitted test waits again only when its steps change', async ({ page, handTestPage }) => {
+test('a submitted test waits again only when its steps change', async ({
+  page,
+  handTestPage,
+}, testInfo) => {
   handTestPage.publish(HAND_TEST);
   await page.goto(`${handTestPage.address}/#140`);
   await page.getByRole('button', { name: 'Passed' }).first().click();
   await page.getByRole('button', { name: 'Failed' }).last().click();
   await page.getByRole('button', { name: 'Submit results' }).click();
   await expect(page.getByRole('status')).toHaveText('Sent to the work stream');
+  await savePullRequestScreenshot(page, testInfo, '01-results-sent');
   const messages = handTestPage.listMessages();
   expect(messages).toHaveLength(1);
   expect(messages[0]).toContain(
@@ -45,6 +50,7 @@ test('a submitted test waits again only when its steps change', async ({ page, h
   );
   await expect(page.getByText('Nothing waits for you.')).toBeVisible();
 
+  await savePullRequestScreenshot(page, testInfo, '02-submitted-test-in-the-list');
   handTestPage.publish(REVISED_HAND_TEST);
   const waiting = page.getByRole('region', { name: 'Waiting for you' });
   await expect(waiting.getByRole('link')).toContainText('1 of 2 test cases to test', {
@@ -59,6 +65,7 @@ test('a submitted test waits again only when its steps change', async ({ page, h
   await expect(closedCase).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByText('Set the clock to 24 hours.')).toBeHidden();
   await expect(page.getByRole('status')).toHaveText('0 of 1 checked');
+  await savePullRequestScreenshot(page, testInfo, '03-changed-case-to-test-again');
 });
 
 test('nothing is lost when the harness does not answer', async ({ page, handTestPage }) => {

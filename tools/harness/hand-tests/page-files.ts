@@ -12,6 +12,7 @@ const SCRIPT = 'text/javascript; charset=utf-8';
 const FONT = 'font/ttf';
 
 const PAGE_FILES = new Map([
+  ['/hand-test.domain', { path: join(import.meta.dirname, 'hand-test.domain.ts'), type: SCRIPT }],
   ['/', { path: join(BROWSER_FOLDER, 'index.html'), type: HTML }],
   ['/page.css', { path: join(BROWSER_FOLDER, 'page.css'), type: 'text/css; charset=utf-8' }],
   ...['page', 'list-view', 'test-view', 'case-view', 'entries', 'elements', 'times'].map(

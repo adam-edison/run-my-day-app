@@ -51,7 +51,6 @@ for (const { name, text, pictures } of [
     await page.goto(handTestPage.address);
     await expect(page.getByRole('link')).toBeVisible();
     const listLayout = await readHandTestPageLayout(page);
-    await savePullRequestScreenshot(page, testInfo, `hand-test-list-${name}`);
     await page.goto(`${handTestPage.address}/#140`);
     await page
       .locator('input[type=file]')
@@ -87,9 +86,9 @@ for (const { name, text, pictures } of [
       backgrounds.push(
         await page.locator('main').evaluate(main => getComputedStyle(main).backgroundColor)
       );
-      await savePullRequestScreenshot(page, testInfo, `hand-test-${name}-${colorScheme}`);
     }
 
+    await savePullRequestScreenshot(page, testInfo, `01-${name}-test-in-the-dark-theme`);
     expect(backgrounds).toEqual(['rgb(255, 253, 248)', 'rgb(51, 51, 51)']);
   });
 }

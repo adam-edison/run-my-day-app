@@ -47,6 +47,7 @@ export async function startWithTicketBranch(
   await writeFile(join(folder, '.git/info/exclude'), 'node_modules/\nworking-files/\n');
   runGit(folder, ['fetch', '--quiet', 'origin']);
   runGit(folder, ['switch', '--quiet', '--create', BRANCH, 'origin/main']);
+  runGit(folder, ['push', '--quiet', '--set-upstream', 'origin', BRANCH]);
   return { harness, folder };
 }
 

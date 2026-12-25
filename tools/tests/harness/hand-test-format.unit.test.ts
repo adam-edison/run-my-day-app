@@ -79,6 +79,30 @@ describe('the hand test format', () => {
     expect(problems).toEqual(expected);
   });
 
+  it.each([
+    'Add 3 steps: "Work", "Rest", and "Set Break".',
+    'Set the repeat to Monday, Wednesday, and Friday.',
+    'Set the time to 5 p.m. Friday.',
+    'Run `git add` and `git commit`.',
+  ])('accepts the single action "%s"', step => {
+    const { problems } = readHandTestText(
+      `${START}### 1. Show \`a and b\`\nSteps:\n1. ${step}\nExpected:\n- It shows.`
+    );
+
+    expect(problems).toEqual([]);
+  });
+
+  it.each(['Open the task and delete it.', 'Open the task. Close it.', 'Save it; reload.'])(
+    'refuses the two actions "%s"',
+    step => {
+      const { problems } = readHandTestText(
+        `${START}### 1. Show\nSteps:\n1. ${step}\nExpected:\n- It shows.`
+      );
+
+      expect(problems).toEqual([`Case 1 has a step with two actions: ${step}`]);
+    }
+  );
+
   it('accepts "and" and "then" inside quotes', () => {
     const text = [
       '### 1. Play "Rock and Roll"',

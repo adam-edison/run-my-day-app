@@ -1,10 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 
+import { listCaseKeys } from './case-keys.domain';
 import { readEntries } from './entry-store';
 import {
   EMPTY_ENTRY,
   isPassedBefore,
-  listCaseKeys,
   type CaseLabel,
   type HandTest,
   type HandTestApp,

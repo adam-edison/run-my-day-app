@@ -1,9 +1,8 @@
 import { formatText, make, makeButton, makeIcon } from './elements';
-import type { CaseResult, TestStep } from '../hand-test.domain';
+import { isPassedBefore, type CaseResult, type TestStep } from '../hand-test.domain';
 import {
   addScreenshot,
   changeEntry,
-  isPassedBefore,
   removeScreenshot,
   saveEntry,
   type OpenCase,
@@ -38,7 +37,7 @@ export function makeCase(view: TestView, listed: OpenCase): HTMLElement {
   const body = makeBody(view, listed);
   const { passedAt } = listed.entry;
 
-  if (!isPassedBefore(listed) || passedAt === null) {
+  if (!isPassedBefore(listed.entry) || passedAt === null) {
     const labels = label === undefined ? [] : [make('span', {}, label)];
     const head = make('h2', { class: 'casehead' }, heading, ...labels);
     return make('section', { 'aria-label': heading }, head, body);
