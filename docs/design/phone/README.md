@@ -1,7 +1,6 @@
 # Phone design
 
-This folder holds the approved phone design of every screen (#162). It replaces every Android screen
-in `docs/design/screens`. The desktop screens wait for #522.
+This folder holds the approved phone design of every screen (#162). The desktop design waits for #522.
 
 ## Folder contents
 
