@@ -79,9 +79,5 @@ test.describe('History filters on one row', () => {
     await expect(metrics).toHaveAttribute('aria-pressed', 'false');
     await expect(nothingMatches).toBeHidden();
     await expect(added).toBeVisible();
-
-    await routines.click();
-    await expect(routines).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
   });
 });

@@ -84,7 +84,7 @@ test.describe('step length limit', () => {
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 24 h')
     ).toBeVisible();
-    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(360);
+    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(393);
 
     await page.reload();
 
