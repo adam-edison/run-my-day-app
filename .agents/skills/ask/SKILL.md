@@ -8,7 +8,7 @@ description: Check the domain model, the designs, and the developer's earlier an
 1. List every entity the current work touches, including the entity that contains it, such as the task that holds a step. Read the `docs/domain-model` file for each one in full, to its last line. When output is cut off, read the rest before continuing. Skip a file only when its full, current text is still in your context.
    Also read these now, even when you read them earlier in the session:
    - the answers in the ticket's working comment, and in any older comments
-   - the matching phone design in `docs/design/phone`, or desktop design in `docs/design/screens`, on `main` and on the ticket's branch
+   - the matching design in `docs/design/phone`, on `main` and on the ticket's branch
 2. When a rule, a design, or an answer settles the question, quote it and follow it. Do not ask the developer.
    - The developer's newest statement replaces an older rule, design, or answer. When the two conflict, quote the old rule, say that it changes, and follow the statement.
 3. Ask the developer only what those files leave open. Ask one decision at a time, and name the domain files you read in full.
