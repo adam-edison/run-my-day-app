@@ -2,6 +2,7 @@ import { formatText, make, makeButton, makeIcon } from './elements';
 import type { CaseResult, TestStep } from '../hand-test.domain';
 import {
   addScreenshot,
+  changeEntry,
   isPassedBefore,
   removeScreenshot,
   saveEntry,
@@ -93,7 +94,7 @@ async function copyCode(button: HTMLButtonElement, code: string): Promise<void> 
 function makeResults(view: TestView, listed: OpenCase): HTMLElement {
   const buttons = RESULT_BUTTONS.map(({ result, text, icon }) =>
     makeButton({ class: result }, [makeIcon(icon, 17), text], () => {
-      listed.entry.result = listed.entry.result === result ? null : result;
+      changeEntry(listed, { result: listed.entry.result === result ? null : result });
       showResult(buttons, listed);
       view.follow(saveEntry(view.test, listed));
     })
@@ -145,9 +146,7 @@ function makeNotes(view: TestView, listed: OpenCase): HTMLElement {
 function watchNotes(view: TestView, listed: OpenCase, field: HTMLTextAreaElement): void {
   let timer = 0;
   field.addEventListener('input', () => {
-    listed.entry.notes = field.value;
-    listed.entry.isSent = false;
-    listed.isUnsaved = true;
+    changeEntry(listed, { notes: field.value });
     clearTimeout(timer);
     timer = window.setTimeout(() => view.follow(saveEntry(view.test, listed)), TYPING_PAUSE);
     view.showCount();

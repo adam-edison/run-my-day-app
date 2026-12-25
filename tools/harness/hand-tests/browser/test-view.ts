@@ -62,10 +62,14 @@ export class OpenTestView implements TestView {
     );
   }
 
+  save(): Promise<void> {
+    return saveUnsavedEntries(this.test);
+  }
+
   async refresh(): Promise<void> {
     const { cases, ticketNumber } = this.test;
 
-    if (cases.some(listed => listed.isUnsaved && listed.saving === undefined)) {
+    if (cases.some(listed => listed.unsaved !== undefined && listed.saving === undefined)) {
       this.follow(saveUnsavedEntries(this.test));
     }
 

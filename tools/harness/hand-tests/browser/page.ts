@@ -9,17 +9,25 @@ const main = document.querySelector('main') ?? document.body;
 const dialog = document.querySelector('dialog');
 let openView: OpenTestView | undefined;
 let shownList: string | undefined;
+const leftViews = new Set<OpenTestView>();
 
 dialog?.addEventListener('click', () => dialog.close());
 addEventListener('hashchange', () => void openPage());
+addEventListener('pagehide', () => void openView?.save().catch(() => {}));
 document.addEventListener('visibilitychange', () => void refresh());
 setInterval(() => void refresh(), REFRESH_TIME);
 await openPage();
 
 async function openPage(): Promise<void> {
   const { hash } = location;
+
+  if (openView !== undefined) {
+    leftViews.add(openView);
+  }
+
   openView = undefined;
   shownList = undefined;
+  await saveLeftViews();
 
   if (!/^#\d+$/.test(hash)) {
     await refreshList();
@@ -46,11 +54,23 @@ async function refresh(): Promise<void> {
     return;
   }
 
+  await saveLeftViews();
+
   if (openView !== undefined) {
     await openView.refresh().catch(() => {});
   } else if (!/^#\d+$/.test(location.hash)) {
     await refreshList();
   }
+}
+
+async function saveLeftViews(): Promise<void> {
+  const saves = [...leftViews].map(view =>
+    view.save().then(
+      () => leftViews.delete(view),
+      () => false
+    )
+  );
+  await Promise.all(saves);
 }
 
 async function refreshList(): Promise<void> {

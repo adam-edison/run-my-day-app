@@ -21,7 +21,8 @@ import {
 } from './screenshot-files';
 import { submitResults } from './submit-results';
 
-const RESULTS: unknown[] = ['passed', 'failed', null];
+const RESULTS: unknown[] = ['passed', 'failed', null, undefined];
+const NOTES_TYPES = ['string', 'undefined'];
 const GONE = 'This hand test is no longer on the page.';
 
 interface RouteRequest {
@@ -85,12 +86,15 @@ function answerTest({ harness, parts }: RouteRequest): Promise<PageAnswer> {
 async function changeEntry({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
   const { result, notes } = await readJsonBody(request);
 
-  if (!RESULTS.includes(result) || typeof notes !== 'string') {
-    throw new RefusedRequest(400, 'A test case needs a result and notes.');
+  if (!RESULTS.includes(result) || !NOTES_TYPES.includes(typeof notes)) {
+    throw new RefusedRequest(400, 'This is not a result or a note.');
   }
 
   const place = readPlace(harness, parts);
-  const changes = { result: result as CaseResult | null, notes };
+  const changes = {
+    ...(result === undefined ? {} : { result: result as CaseResult | null }),
+    ...(notes === undefined ? {} : { notes: notes as string }),
+  };
   withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => saveEntry(database, place, changes))
   );

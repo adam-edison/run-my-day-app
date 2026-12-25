@@ -1,9 +1,12 @@
-import type { ListedCase, ListedHandTest } from '../hand-test.domain';
+import type { CaseEntry, ListedCase, ListedHandTest } from '../hand-test.domain';
 
 const NO_ANSWER = 'The harness does not answer.';
+const LONGEST_KEPT_BODY = 20_000;
+
+type EntryChange = Partial<Pick<CaseEntry, 'result' | 'notes'>>;
 
 export interface OpenCase extends ListedCase {
-  isUnsaved?: boolean;
+  unsaved?: EntryChange | undefined;
   saving?: Promise<void> | undefined;
 }
 
@@ -25,9 +28,12 @@ export async function loadJson<Data>(path: string): Promise<Data> {
   return send<Data>('GET', path);
 }
 
+export function changeEntry(listed: OpenCase, change: EntryChange): void {
+  Object.assign(listed.entry, change, { isSent: false });
+  listed.unsaved = { ...listed.unsaved, ...change };
+}
+
 export function saveEntry(test: OpenTest, listed: OpenCase): Promise<void> {
-  listed.isUnsaved = true;
-  listed.entry.isSent = false;
   listed.saving ??= saveWhileChanged(test, listed).finally(() => {
     listed.saving = undefined;
   });
@@ -35,7 +41,9 @@ export function saveEntry(test: OpenTest, listed: OpenCase): Promise<void> {
 }
 
 export async function saveUnsavedEntries(test: OpenTest): Promise<void> {
-  const unsaved = test.cases.filter(listed => listed.isUnsaved || listed.saving !== undefined);
+  const unsaved = test.cases.filter(
+    listed => listed.unsaved !== undefined || listed.saving !== undefined
+  );
   await Promise.all(unsaved.map(listed => saveEntry(test, listed)));
 }
 
@@ -69,21 +77,26 @@ export async function submitResults(test: OpenTest): Promise<void> {
 }
 
 async function saveWhileChanged(test: OpenTest, listed: OpenCase): Promise<void> {
-  while (listed.isUnsaved) {
-    const { result, notes } = listed.entry;
-    listed.isUnsaved = false;
+  while (listed.unsaved !== undefined) {
+    const change: EntryChange = listed.unsaved;
+    listed.unsaved = undefined;
 
     try {
-      await send('PUT', toCasePath(test, listed), JSON.stringify({ result, notes }));
+      await send('PUT', toCasePath(test, listed), JSON.stringify(change));
     } catch (error) {
-      listed.isUnsaved = true;
+      keepUnsaved(listed, change);
       throw error;
     }
   }
 }
 
+function keepUnsaved(listed: OpenCase, change: EntryChange): void {
+  listed.unsaved = { ...change, ...listed.unsaved };
+}
+
 async function send<Data>(method: string, path: string, body?: string | File): Promise<Data> {
-  const response = await fetch(path, { method, body: body ?? null }).catch(() => {
+  const keepalive = typeof body === 'string' && body.length < LONGEST_KEPT_BODY;
+  const response = await fetch(path, { method, body: body ?? null, keepalive }).catch(() => {
     throw new Error(NO_ANSWER);
   });
   const answer: unknown = await response.json().catch(() => ({ message: NO_ANSWER }));

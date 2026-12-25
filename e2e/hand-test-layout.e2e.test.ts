@@ -1,5 +1,6 @@
 import { hasSubmitBarInside, readHandTestPageLayout } from './_fixtures/hand-test-layout';
 import { expect, test } from './_fixtures/hand-test-page';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 
 const HAND_TEST = [
   '## Hand test for #140: Choose a clock',
@@ -50,7 +51,7 @@ for (const { name, text, pictures } of [
     await page.goto(handTestPage.address);
     await expect(page.getByRole('link')).toBeVisible();
     const listLayout = await readHandTestPageLayout(page);
-    await page.screenshot({ path: testInfo.outputPath('pr-screenshots', `list-${name}.png`) });
+    await savePullRequestScreenshot(page, testInfo, `hand-test-list-${name}`);
     await page.goto(`${handTestPage.address}/#140`);
     await page
       .locator('input[type=file]')
@@ -86,9 +87,7 @@ for (const { name, text, pictures } of [
       backgrounds.push(
         await page.locator('main').evaluate(main => getComputedStyle(main).backgroundColor)
       );
-      await page.screenshot({
-        path: testInfo.outputPath('pr-screenshots', `test-${name}-${colorScheme}.png`),
-      });
+      await savePullRequestScreenshot(page, testInfo, `hand-test-${name}-${colorScheme}`);
     }
 
     expect(backgrounds).toEqual(['rgb(255, 253, 248)', 'rgb(51, 51, 51)']);
