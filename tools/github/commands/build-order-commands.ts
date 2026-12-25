@@ -22,7 +22,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeTicket } from './descriptions';
-import { showOwnItems } from './own-text';
+import { showDeveloperItems } from './developer-text';
 
 const TICKET_NUMBER = 'the number of the ticket';
 
@@ -58,7 +58,10 @@ export const buildOrderCommands: Command[] = [
 async function showNextTickets(github: GitHub): Promise<CommandResult> {
   const tickets = await listOpenProjectTickets(github);
   const waiting = tickets.filter(({ status }) => status === IN_PROGRESS || status === TODO);
-  return showOwnItems(github, sortInBuildOrder(waiting), ticket => [describeTicket(ticket)]);
+  return showDeveloperItems(github, sortInBuildOrder(waiting), {
+    kind: 'Tickets',
+    describe: ticket => [describeTicket(ticket)],
+  });
 }
 
 async function addTicket(github: GitHub, input: CommandInput): Promise<CommandResult> {

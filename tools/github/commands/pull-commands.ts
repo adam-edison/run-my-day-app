@@ -28,7 +28,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeComment, joinParts } from './descriptions';
-import { isByDeveloper, showOwnItems, showOwnPost } from './own-text';
+import { isByDeveloper, showDeveloperItems, showDeveloperPost } from './developer-text';
 
 const PULL_NUMBER = 'the number of the pull request';
 
@@ -96,15 +96,21 @@ export const pullCommands: Command[] = [
 async function showPulls(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const state = readChoice(input, 'state', ['open', 'closed', 'all']);
   const pulls = await listPullRequests(github, { state, branch: readOption(input, 'branch') });
-  return showOwnItems(github, pulls, pull => [describePull(pull)]);
+  return showDeveloperItems(github, pulls, {
+    kind: 'Pull requests',
+    describe: pull => [describePull(pull)],
+  });
 }
 
 async function showPull(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const number = readNumber(input, 0, PULL_NUMBER);
   const pull = await readPullRequest(github, number);
   const comments = hasFlag(input, 'comments') ? await listComments(github, number) : [];
-  const shownPull = showOwnPost(github, pull, describeWholePull);
-  const shownComments = showOwnItems(github, comments, describeComment);
+  const shownPull = showDeveloperPost(github, pull, describeWholePull);
+  const shownComments = showDeveloperItems(github, comments, {
+    kind: 'Comments',
+    describe: describeComment,
+  });
   return {
     lines: [...shownPull.lines, ...shownComments.lines],
     data: { ...shownPull.data, comments: shownComments.data },
@@ -150,7 +156,7 @@ async function showMerge(github: GitHub, input: CommandInput): Promise<CommandRe
 }
 
 async function showFiles(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  return showOwnChanges(github, input, async number => {
+  return showDeveloperChanges(github, input, async number => {
     const files = await listChangedFiles(github, number);
     const lines = files.map(({ path, status, added, removed }) =>
       joinParts([path, status, `+${added} -${removed}`])
@@ -160,13 +166,13 @@ async function showFiles(github: GitHub, input: CommandInput): Promise<CommandRe
 }
 
 async function showDiff(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  return showOwnChanges(github, input, async number => {
+  return showDeveloperChanges(github, input, async number => {
     const diff = await readDiff(github, number);
     return printLine(diff.trimEnd(), { diff });
   });
 }
 
-async function showOwnChanges(
+async function showDeveloperChanges(
   github: GitHub,
   input: CommandInput,
   show: (number: number) => Promise<CommandResult>
@@ -174,11 +180,11 @@ async function showOwnChanges(
   const pull = await readPullRequest(github, readNumber(input, 0, PULL_NUMBER));
   return isByDeveloper(github, pull)
     ? show(pull.number)
-    : showOwnPost(github, pull, describeWholePull);
+    : showDeveloperPost(github, pull, describeWholePull);
 }
 
 function printChange(github: GitHub, pull: PullRequest, change: string): CommandResult {
-  const { data } = showOwnPost(github, pull, describeWholePull);
+  const { data } = showDeveloperPost(github, pull, describeWholePull);
   return printLine(`${change} pull request #${pull.number}: ${pull.url}`, data);
 }
 

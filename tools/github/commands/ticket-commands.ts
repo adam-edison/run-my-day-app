@@ -23,7 +23,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeComment, describeTicket } from './descriptions';
-import { showOwnItems, showOwnPost } from './own-text';
+import { showDeveloperItems, showDeveloperPost } from './developer-text';
 
 const TICKET_NUMBER = 'the number of the ticket';
 const NO_MILESTONE = 'none';
@@ -97,16 +97,20 @@ async function listTickets(github: GitHub, input: CommandInput): Promise<Command
       isSameText(ticket.milestone, readOption(input, 'milestone')) &&
       labels.every(label => ticket.labels.includes(label))
   );
-  const { lines, data } = showOwnItems(github, sortInBuildOrder(wanted), ticket => [
-    describeTicket(ticket),
-  ]);
+  const { lines, data } = showDeveloperItems(github, sortInBuildOrder(wanted), {
+    kind: 'Tickets',
+    describe: ticket => [describeTicket(ticket)],
+  });
   return { lines, data: data.map(toListedTicket) };
 }
 
 async function findTickets(github: GitHub, { words }: CommandInput): Promise<CommandResult> {
   const text = readWord({ words: [words.join(' ')], values: {} }, 0, 'the text to look for');
   const tickets = await searchTickets(github, text);
-  return showOwnItems(github, tickets, ticket => [describeTicket(ticket)]);
+  return showDeveloperItems(github, tickets, {
+    kind: 'Tickets',
+    describe: ticket => [describeTicket(ticket)],
+  });
 }
 
 async function showTickets(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -116,8 +120,11 @@ async function showTickets(github: GitHub, input: CommandInput): Promise<Command
   for (const number of readNumbers(input, TICKET_NUMBER)) {
     const ticket = await readTicket(github, number);
     const comments = hasFlag(input, 'comments') ? await listComments(github, number) : [];
-    const shownTicket = showOwnPost(github, ticket, describeWholeTicket);
-    const shownComments = showOwnItems(github, comments, describeComment);
+    const shownTicket = showDeveloperPost(github, ticket, describeWholeTicket);
+    const shownComments = showDeveloperItems(github, comments, {
+      kind: 'Comments',
+      describe: describeComment,
+    });
     lines.push(...shownTicket.lines, ...shownComments.lines);
     data.push({ ...shownTicket.data, comments: shownComments.data });
   }
@@ -156,7 +163,7 @@ function describeWholeTicket(ticket: Ticket): string[] {
 }
 
 function printChange(github: GitHub, ticket: Ticket, change: string): CommandResult {
-  const { data } = showOwnPost(github, ticket, describeWholeTicket);
+  const { data } = showDeveloperPost(github, ticket, describeWholeTicket);
   return printLine(`${change}: ${ticket.url}`, data);
 }
 

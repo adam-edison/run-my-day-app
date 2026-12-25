@@ -19,7 +19,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeComment, joinParts } from './descriptions';
-import { showOwnItems } from './own-text';
+import { describeLeftOut, isByDeveloper, showDeveloperItems } from './developer-text';
 
 const PULL_NUMBER = 'the number of the pull request';
 const COMMENT_ID = 'the id of a line comment';
@@ -61,7 +61,7 @@ export const reviewCommands: Command[] = [
 
 async function showReviews(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const reviews = await listReviews(github, readNumber(input, 0, PULL_NUMBER));
-  return showOwnItems(github, reviews, describeReview);
+  return showDeveloperItems(github, reviews, { kind: 'Reviews', describe: describeReview });
 }
 
 async function showThreads(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -69,8 +69,15 @@ async function showThreads(github: GitHub, input: CommandInput): Promise<Command
   const wanted = hasFlag(input, 'unresolved')
     ? threads.filter(thread => !thread.isResolved)
     : threads;
-  const shown = wanted.map(thread => showOwnThread(github, thread));
-  return { lines: shown.flatMap(({ lines }) => lines), data: shown.flatMap(({ data }) => data) };
+  const shown = wanted
+    .map(thread => ({
+      ...thread,
+      comments: thread.comments.filter(comment => isByDeveloper(github, comment)),
+    }))
+    .filter(({ comments }) => comments.length > 0);
+  const leftOutCount = countComments(wanted) - countComments(shown);
+  const leftOutLines = describeLeftOut('Comments from other accounts', leftOutCount);
+  return { lines: [...shown.flatMap(describeThread), ...leftOutLines], data: shown };
 }
 
 async function replyInThread(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -105,18 +112,12 @@ function describeReview({ id, author, state, postedAt, url, body }: Review): str
   return [joinParts([`Review ${id}`, author, state, postedAt, url]), body, ''];
 }
 
-function showOwnThread(
-  github: GitHub,
-  thread: ReviewThread
-): CommandResult & { data: ReviewThread[] } {
-  const { lines, data: comments } = showOwnItems(github, thread.comments, describeComment);
-  return comments.length === 0
-    ? { lines, data: [] }
-    : { lines: [describeThread(thread), ...lines], data: [{ ...thread, comments }] };
-}
-
-function describeThread({ isResolved, path, line }: ReviewThread): string {
+function describeThread({ isResolved, path, line, comments }: ReviewThread): string[] {
   const place = line === null ? path : `${path}, line ${line}`;
   const state = isResolved ? 'resolved' : 'not resolved';
-  return joinParts([place, state]);
+  return [joinParts([place, state]), ...comments.flatMap(describeComment)];
+}
+
+function countComments(threads: ReviewThread[]): number {
+  return threads.flatMap(({ comments }) => comments).length;
 }

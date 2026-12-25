@@ -1,11 +1,15 @@
 import type { GitHub } from '../github-client';
 import type { CommandResult } from './command';
 
-const HIDDEN_POST = 'Another account wrote this, so its text is left out. Read it on GitHub.';
-const HIDDEN_ITEMS = 'Left out, because other accounts wrote it';
+const HIDDEN_POST = 'This text is by another account. Only the developer reads it, on GitHub.';
 
 interface Written {
   author: string;
+}
+
+interface ItemText<Item> {
+  kind: string;
+  describe: (item: Item) => string[];
 }
 
 interface Post extends Written {
@@ -17,17 +21,17 @@ export function isByDeveloper({ settings }: GitHub, { author }: Written): boolea
   return author === settings.developerAccount;
 }
 
-export function showOwnItems<Item extends Written>(
+export function showDeveloperItems<Item extends Written>(
   github: GitHub,
   items: Item[],
-  describe: (item: Item) => string[]
+  { kind, describe }: ItemText<Item>
 ): CommandResult & { data: Item[] } {
   const own = items.filter(item => isByDeveloper(github, item));
-  const leftOutLines = describeLeftOut(HIDDEN_ITEMS, items.length - own.length);
+  const leftOutLines = describeLeftOut(`${kind} from other accounts`, items.length - own.length);
   return { lines: [...own.flatMap(describe), ...leftOutLines], data: own };
 }
 
-export function showOwnPost<Item extends Post>(
+export function showDeveloperPost<Item extends Post>(
   github: GitHub,
   post: Item,
   describe: (post: Item) => string[]
@@ -40,6 +44,7 @@ export function showOwnPost<Item extends Post>(
   return { lines: [`#${number}`, url, '', HIDDEN_POST, ''], data: { number, url } };
 }
 
-export function describeLeftOut(reason: string, count: number): string[] {
-  return count === 0 ? [] : [`${reason}: ${count}. Read it on GitHub.`, ''];
+export function describeLeftOut(kind: string, count: number): string[] {
+  const rule = 'Only the developer reads them, on GitHub.';
+  return count === 0 ? [] : [`${kind} left out: ${count}. ${rule}`, ''];
 }
