@@ -13,6 +13,7 @@ import { listSavedPlaces } from './place-store';
 import { isRunning } from './running-programs';
 import { quoteForShell, quoteWords } from './shell-text.domain';
 import type { Computer } from './stream-place.domain';
+import { writeSharingEnd } from './tailscale';
 import { forgetComputer, markComputerStopped } from './used-computers';
 
 const STOP_SECONDS = 5;
@@ -57,11 +58,10 @@ export async function stopContainers(harness: Harness, computer: Computer): Prom
 
 export function writeRemovalScript(harness: Harness, containerNames: string[]): string {
   const names = quoteWords(containerNames);
-  const tailscale = quoteForShell(harness.containers.tailscalePath);
   const portFormat = quoteForShell(`{{index .Config.Labels "${HTTPS_PORT_LABEL}"}}`);
   return [
     `for port in $(docker inspect --format ${portFormat} ${names} 2>/dev/null || true); do`,
-    `  ${tailscale} serve --https="$port" off >/dev/null 2>&1 || true`,
+    `  ${writeSharingEnd(harness, '"$port"')}`,
     'done',
     `docker stop --time ${STOP_SECONDS} ${names} >/dev/null 2>&1 || true`,
     writeForcedRemoval(containerNames),

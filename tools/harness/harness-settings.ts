@@ -12,6 +12,8 @@ const SETTINGS_FILE = 'tools/harness/harness.settings.json';
 const CLONE_NAME = 'run-my-day-app-stream-';
 const CLONE_FOLDER = new RegExp(`/${CLONE_NAME}\\d+$`);
 const TAILSCALE_PATH = '/Applications/Tailscale.app/Contents/MacOS/Tailscale';
+const PAGE_PORT = 3099;
+const PAGE_HTTPS_PORT = 4142;
 const SHORT_TIMEOUT_MILLISECONDS = 30_000;
 const CLAUDE_TIMEOUT_MILLISECONDS = 90_000;
 const DOWNLOAD_TIMEOUT_MILLISECONDS = 600_000;
@@ -39,6 +41,13 @@ export function readHarness(longestWaitSeconds = COMMAND_WAIT_SECONDS): Harness 
       path: join(repositoryFolder, 'node_modules/.bin/tsx'),
       scriptPath: join(repositoryFolder, 'tools/harness/run-harness-check.script.ts'),
       logPath: join(repositoryFolder, '.harness/check.log'),
+    },
+    page: {
+      path: join(repositoryFolder, 'node_modules/.bin/tsx'),
+      scriptPath: join(repositoryFolder, 'tools/harness/run-harness-page.script.ts'),
+      logPath: join(repositoryFolder, '.harness/page.log'),
+      port: PAGE_PORT,
+      httpsPort: PAGE_HTTPS_PORT,
     },
     containers: {
       sshPath: 'ssh',

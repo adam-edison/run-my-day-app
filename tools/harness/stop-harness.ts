@@ -1,5 +1,6 @@
-import { stopCheckProgram } from './check-program';
+import { stopBackgroundProgram } from './background-programs';
 import { stopContainers } from './containers';
+import { stopPage } from './hand-tests/page-program';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { stopStreams, stopTaggedPrograms } from './stop-streams';
@@ -9,7 +10,8 @@ import { readStreams, saveRunningWork } from './stream-sessions';
 import { listRunningComputers } from './used-computers';
 
 export async function stopHarness(harness: Harness): Promise<string> {
-  await stopCheckProgram(harness);
+  await stopBackgroundProgram(harness, harness.check);
+  await stopPage(harness);
   const streams = await readStreams(harness);
   streams.forEach(stream => saveRunningWork(harness, stream));
 

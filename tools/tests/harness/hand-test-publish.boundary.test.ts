@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+
+import { publishHandTest } from '../../harness/hand-tests/publish-hand-test';
+import { freeStreamByNumber } from '../../harness/harness';
+import {
+  findHandTest,
+  markCase,
+  openPage,
+  publishText,
+  requireHandTest,
+  startWithTicketBranch,
+  submitTest,
+  TWO_CASES,
+} from '../_fixtures/harness/hand-tests';
+import { answerGitHub } from '../_fixtures/harness/harness';
+
+const OPTIONS = { needsApp: true, casesToRepeat: [] };
+
+describe('putting a hand test on the page', () => {
+  it('gives the address of the test', async () => {
+    const { harness } = await startWithTicketBranch();
+
+    const result = await publishText(harness, TWO_CASES);
+
+    expect(result).toBe('The hand test of #38 is at https://mini.example.ts.net:4142/#38');
+    expect(requireHandTest(harness).isWaiting).toBe(true);
+  });
+
+  it('refuses a ticket with no hand test', async () => {
+    const { harness, folder } = await startWithTicketBranch();
+    const body = '# Working comment\n\n## Answers\n\n- One.\n\n<!-- run-my-day-harness -->';
+    const comment = { user: { login: 'developer' }, body, created_at: '2026-01-02T00:00:00Z' };
+    answerGitHub(harness, { 'issues/38/comments': [comment] });
+
+    const publishing = publishHandTest(harness, folder, OPTIONS);
+
+    await expect(publishing).rejects.toThrow(
+      'The working comment of #38 has no section "Hand test"'
+    );
+  });
+
+  it('names what is wrong with the test, and keeps it off the page', async () => {
+    const { harness } = await startWithTicketBranch();
+    const text = TWO_CASES.replace('- Its songs show.\n', '');
+
+    const publishing = publishText(harness, text);
+
+    await expect(publishing).rejects.toThrow(
+      'The hand test of #38 is not on the page yet. Correct it first:\n' +
+        'Case 1 has no expected results.'
+    );
+    expect(findHandTest(harness)).toBeUndefined();
+  });
+
+  it('refuses a ticket that no stream holds', async () => {
+    const { harness } = await startWithTicketBranch();
+    await freeStreamByNumber(harness, '1');
+
+    const publishing = publishText(harness, TWO_CASES);
+
+    await expect(publishing).rejects.toThrow('No stream holds #38');
+  });
+
+  it('asks for a case again after a fix, even when its steps did not change', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const address = await openPage(harness);
+    const handTest = requireHandTest(harness);
+    await markCase(address, handTest, { number: 1, result: 'passed' });
+    await markCase(address, handTest, { number: 2, result: 'failed' });
+    await submitTest(address, handTest);
+
+    const unchangedResult = await publishText(harness, TWO_CASES);
+    const isWaitingUnchanged = requireHandTest(harness).isWaiting;
+    await publishText(harness, TWO_CASES, { casesToRepeat: [2] });
+
+    const { isWaiting, cases } = requireHandTest(harness);
+    expect(unchangedResult).toContain('Its steps did not change');
+    expect(isWaitingUnchanged).toBe(false);
+    expect(isWaiting).toBe(true);
+    expect(cases.map(({ entry, label }) => [entry.result, label])).toEqual([
+      ['passed', undefined],
+      [null, 'Test again'],
+    ]);
+  });
+});

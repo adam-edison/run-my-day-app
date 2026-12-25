@@ -5,6 +5,7 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
+  "exclude": ["tools/harness/hand-tests/browser", "**/node_modules"],
   "include": [
     "*.ts",
     "tools/**/*.ts",

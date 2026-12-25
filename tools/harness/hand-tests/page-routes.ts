@@ -1,0 +1,162 @@
+import type { IncomingMessage } from 'node:http';
+
+import type { PageHarness } from '../harness.domain';
+import { inTransaction, withProgressStore } from '../progress-store';
+import { saveEntry, type CasePlace } from './entry-store';
+import type { CaseResult, ListedHandTest } from './hand-test.domain';
+import { listHandTests, readHandTest } from './hand-test-store';
+import { readPageFile } from './page-files';
+import {
+  answerJson,
+  readBody,
+  readJsonBody,
+  RefusedRequest,
+  type PageAnswer,
+} from './page-request';
+import {
+  deleteScreenshot,
+  readScreenshot,
+  saveScreenshot,
+  toScreenshotPath,
+} from './screenshot-files';
+import { submitResults } from './submit-results';
+
+const RESULTS: unknown[] = ['passed', 'failed', null];
+const GONE = 'This hand test is no longer on the page.';
+
+interface RouteRequest {
+  harness: PageHarness;
+  request: IncomingMessage;
+  parts: string[];
+}
+
+interface Route {
+  method: string;
+  pattern: RegExp;
+  answer: (routeRequest: RouteRequest) => Promise<PageAnswer>;
+}
+
+const ROUTES: Route[] = [
+  { method: 'GET', pattern: /^\/api\/tests$/, answer: answerTests },
+  { method: 'GET', pattern: /^\/api\/tests\/(\d+)$/, answer: answerTest },
+  { method: 'PUT', pattern: /^\/api\/tests\/(\d+)\/cases\/([0-9a-f]{16})$/, answer: changeEntry },
+  {
+    method: 'POST',
+    pattern: /^\/api\/tests\/(\d+)\/cases\/([0-9a-f]{16})\/screenshots$/,
+    answer: addPicture,
+  },
+  { method: 'POST', pattern: /^\/api\/tests\/(\d+)\/submission$/, answer: submit },
+  { method: 'GET', pattern: /^\/screenshots\/([\w-]+\.\w+)$/, answer: answerPicture },
+  { method: 'DELETE', pattern: /^\/screenshots\/([\w-]+\.\w+)$/, answer: removePicture },
+];
+
+export async function answerRequest(
+  harness: PageHarness,
+  request: IncomingMessage
+): Promise<PageAnswer> {
+  const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+  const file = request.method === 'GET' ? await readPageFile(pathname) : undefined;
+
+  if (file !== undefined) {
+    return file;
+  }
+
+  for (const { method, pattern, answer } of ROUTES) {
+    const match = method === request.method ? pattern.exec(pathname) : null;
+
+    if (match !== null) {
+      return answer({ harness, request, parts: match.slice(1) });
+    }
+  }
+
+  throw new RefusedRequest(404, 'The hand test page has nothing here.');
+}
+
+function answerTests({ harness }: RouteRequest): Promise<PageAnswer> {
+  const tests = withProgressStore(harness.databasePath, listHandTests);
+  return Promise.resolve(answerJson(tests));
+}
+
+function answerTest({ harness, parts }: RouteRequest): Promise<PageAnswer> {
+  const handTest = requireHandTest(harness, Number(parts[0]));
+  return Promise.resolve(answerJson(handTest));
+}
+
+async function changeEntry({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
+  const { result, notes } = await readJsonBody(request);
+
+  if (!RESULTS.includes(result) || typeof notes !== 'string') {
+    throw new RefusedRequest(400, 'A test case needs a result and notes.');
+  }
+
+  const place = readPlace(harness, parts);
+  const changes = { result: result as CaseResult | null, notes };
+  withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => saveEntry(database, place, changes))
+  );
+  return answerJson({});
+}
+
+async function addPicture({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
+  const content = await readBody(request);
+  const place = readPlace(harness, parts);
+  const fileName = await saveScreenshot(harness, place, content);
+
+  if (fileName === undefined) {
+    throw new RefusedRequest(415, 'That file is not a PNG, JPEG, or WebP picture.');
+  }
+
+  return answerJson({ fileName }, 201);
+}
+
+async function submit({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
+  const { revision } = await readJsonBody(request);
+  const { ticketNumber } = requireHandTest(harness, Number(parts[0]));
+  const submission = withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () =>
+      submitResults(database, {
+        ticketNumber,
+        revision: Number(revision),
+        toPath: fileName => toScreenshotPath(harness, ticketNumber, fileName),
+      })
+    )
+  );
+
+  if (submission === undefined) {
+    throw new RefusedRequest(409, 'There are no new results to send.');
+  }
+
+  return answerJson(submission);
+}
+
+async function answerPicture({ harness, parts }: RouteRequest): Promise<PageAnswer> {
+  const picture = await readScreenshot(harness, parts[0] ?? '');
+
+  if (picture === undefined) {
+    throw new RefusedRequest(404, 'This screenshot is no longer on the page.');
+  }
+
+  return { status: 200, ...picture };
+}
+
+function removePicture({ harness, parts }: RouteRequest): Promise<PageAnswer> {
+  deleteScreenshot(harness, parts[0] ?? '');
+  return Promise.resolve(answerJson({}));
+}
+
+function readPlace(harness: PageHarness, [numberText, caseKey = '']: string[]): CasePlace {
+  const { ticketNumber } = requireHandTest(harness, Number(numberText));
+  return { ticketNumber, caseKey };
+}
+
+function requireHandTest(harness: PageHarness, ticketNumber: number): ListedHandTest {
+  const handTest = withProgressStore(harness.databasePath, database =>
+    readHandTest(database, ticketNumber)
+  );
+
+  if (handTest === undefined) {
+    throw new RefusedRequest(404, GONE);
+  }
+
+  return handTest;
+}
