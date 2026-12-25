@@ -2,11 +2,18 @@ import { readTicketOutcome, writePostsMessage, type TicketOutcome } from './gith
 import { readGitHubOverview, readTicketActivity, type GitHubOverview } from './github-posts';
 import { writeReplyCommand } from './github-reply';
 import { removeLeftoverContainers } from './containers';
+import { readHandTest } from './hand-tests/hand-test-store';
+import {
+  listStreamMessages,
+  removeStreamMessages,
+  type StreamMessage,
+} from './hand-tests/stream-messages';
 import { freeHeldStream } from './harness';
 import { COMPUTER_NAMES } from './stream-place.domain';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import {
+  inTransaction,
   listHeldTickets,
   readPostTimes,
   savePostsSeenAt,
@@ -16,7 +23,7 @@ import { listStreamSessions } from './session-store';
 import { startFreeStreams } from './start-harness';
 import { stopTaggedPrograms } from './stop-streams';
 import {
-  chooseStepWithPosts,
+  chooseStepWithMessage,
   type SessionStep,
   type StreamWithSession,
 } from './stream-session.domain';
@@ -35,12 +42,13 @@ const STEP_RESULTS: Record<SessionStep, string> = {
   restart: 'restarted, to connect it to the phone',
 };
 
-const POSTS_RESULT = 'woken with new posts from GitHub';
 const QUIET: TicketOutcome = { kind: 'quiet' };
 
 interface StreamActivity {
   outcome: TicketOutcome;
   ticketNumber: number | undefined;
+  messages: StreamMessage[];
+  isUpdating: boolean;
   lines: string[];
 }
 
@@ -113,32 +121,44 @@ async function checkStream(
 async function takeSessionStep(
   harness: Harness,
   stream: StreamWithSession,
-  { outcome, ticketNumber }: StreamActivity
+  activity: StreamActivity
 ): Promise<string[]> {
   saveRunningWork(harness, stream);
   const sessionStep = await chooseStreamStep(harness, stream);
-  const hasNewPosts = outcome.kind === 'posts';
-  const step = chooseStepWithPosts(sessionStep, { session: stream.session, hasNewPosts });
+  const { news, text } = describeNews(harness, activity);
+  const hasMessage = news !== '' && !activity.isUpdating;
+  const step = chooseStepWithMessage(sessionStep, { session: stream.session, hasMessage });
 
-  if (step !== 'deliver' || outcome.kind !== 'posts') {
+  if (step !== 'deliver') {
     await takeStreamStep(harness, stream, sessionStep);
     return sessionStep === 'leave' ? [] : [STEP_RESULTS[sessionStep]];
   }
 
-  const delivery = await deliverMessage(
-    harness,
-    stream.saved,
-    writePostsMessage(outcome.posts, writeReplyCommand(harness))
-  );
+  const delivery = await deliverMessage(harness, stream.saved, text);
 
   if (delivery === 'busy') {
     return [];
   }
 
-  markPostsSeen(harness, ticketNumber, outcome.newestAt);
-  return sessionStep === 'wake'
-    ? [`${STEP_RESULTS.wake}, with new posts from GitHub`]
-    : [POSTS_RESULT];
+  markDelivered(harness, activity);
+  return [sessionStep === 'wake' ? `${STEP_RESULTS.wake}, with ${news}` : `woken with ${news}`];
+}
+
+function describeNews(
+  harness: Harness,
+  { outcome, messages }: StreamActivity
+): { news: string; text: string } {
+  const parts = messages.map(message => ({ news: 'a hand test message', text: message.text }));
+
+  if (outcome.kind === 'posts') {
+    const text = writePostsMessage(outcome.posts, writeReplyCommand(harness));
+    parts.push({ news: 'new posts from GitHub', text });
+  }
+
+  return {
+    news: [...new Set(parts.map(part => part.news))].join(' and '),
+    text: parts.map(part => part.text).join('\n\n'),
+  };
 }
 
 async function readStreamActivity(
@@ -149,11 +169,16 @@ async function readStreamActivity(
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const held = heldTickets.find(ticket => ticket.stream === saved.stream);
 
-  if (held === undefined || overview === undefined) {
-    return { outcome: QUIET, ticketNumber: held?.ticketNumber, lines: [] };
+  if (held === undefined) {
+    return { outcome: QUIET, ticketNumber: undefined, messages: [], isUpdating: false, lines: [] };
   }
 
   const { ticketNumber } = held;
+  const quiet = { outcome: QUIET, ticketNumber, ...readHandTestNews(harness, ticketNumber) };
+
+  if (overview === undefined) {
+    return { ...quiet, lines: [] };
+  }
 
   try {
     const times = withProgressStore(harness.databasePath, database =>
@@ -161,19 +186,34 @@ async function readStreamActivity(
     );
     const view = { developerAccount: harness.settings.developerAccount, ...times };
     const activity = await readTicketActivity(harness, overview, { ticketNumber, view });
-    return { outcome: readTicketOutcome(activity, view), ticketNumber, lines: [] };
+    return { ...quiet, outcome: readTicketOutcome(activity, view), lines: [] };
   } catch (error) {
-    return { outcome: QUIET, ticketNumber, lines: [describeHarnessError(error)] };
+    return { ...quiet, lines: [describeHarnessError(error)] };
   }
 }
 
-function markPostsSeen(harness: Harness, ticketNumber: number | undefined, newestAt: string): void {
-  if (ticketNumber === undefined) {
-    return;
-  }
+function readHandTestNews(
+  harness: Harness,
+  ticketNumber: number
+): Pick<StreamActivity, 'messages' | 'isUpdating'> {
+  return withProgressStore(harness.databasePath, database => ({
+    messages: listStreamMessages(database, ticketNumber),
+    isUpdating: readHandTest(database, ticketNumber)?.app.state === 'updating',
+  }));
+}
 
+function markDelivered(
+  harness: Harness,
+  { outcome, ticketNumber, messages }: StreamActivity
+): void {
   withProgressStore(harness.databasePath, database =>
-    savePostsSeenAt(database, ticketNumber, newestAt)
+    inTransaction(database, () => {
+      removeStreamMessages(database, messages);
+
+      if (outcome.kind === 'posts' && ticketNumber !== undefined) {
+        savePostsSeenAt(database, ticketNumber, outcome.newestAt);
+      }
+    })
   );
 }
 

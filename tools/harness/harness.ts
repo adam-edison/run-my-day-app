@@ -3,6 +3,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { removeLeftoverContainers } from './containers';
+import { removeHandTest } from './hand-tests/hand-test-store';
+import { removeTicketScreenshots } from './hand-tests/screenshot-files';
 import {
   describeTicket,
   listStreamChoices,
@@ -94,10 +96,21 @@ export async function freeHeldStream(
     inTransaction(database, () => {
       removeStreamSession(database, stream);
       renewAppCopy(database, stream);
-      return freeStream(database, stream);
+      const freed = freeStream(database, stream);
+
+      if (freed !== undefined) {
+        removeHandTest(database, freed.ticketNumber);
+      }
+
+      return freed;
     })
   );
   await stopStreams(harness, ownStreams);
+
+  if (held !== undefined) {
+    await removeTicketScreenshots(harness, held.ticketNumber);
+  }
+
   return held;
 }
 

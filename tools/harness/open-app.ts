@@ -1,10 +1,16 @@
 import { openAppCopy } from './app-copy';
 import { removeLeftoverContainers } from './containers';
-import { listStreamChoices, parseStreamNumber, type Harness } from './harness.domain';
+import {
+  listStreamChoices,
+  parseStreamNumber,
+  type Harness,
+  type HeldTicket,
+} from './harness.domain';
 import { HarnessError } from './harness.error';
 import { findOwnPlace, readPlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
 import { findWorkFolder } from './stream-clones';
+import type { StreamPlace } from './stream-place.domain';
 
 export async function openStreamApp(
   harness: Harness,
@@ -29,8 +35,16 @@ export async function openStreamApp(
     throw new HarnessError(`Stream ${place.stream} is free, so it has no app to open.`);
   }
 
+  const address = await openHeldApp(harness, held, place);
+  return `The app of #${held.ticketNumber} is open at ${address}`;
+}
+
+export async function openHeldApp(
+  harness: Harness,
+  held: HeldTicket,
+  place: StreamPlace
+): Promise<string> {
   const folder = await findWorkFolder(harness, held);
   await removeLeftoverContainers(harness, place.computer);
-  const address = await openAppCopy(harness, place, folder);
-  return `The app of #${held.ticketNumber} is open at ${address}`;
+  return openAppCopy(harness, place, folder);
 }

@@ -1,0 +1,54 @@
+import type { ListedHandTest } from '../hand-test.domain';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const ASSUMPTION = '[assumption]';
+
+type Attributes = Record<string, string>;
+
+export function make<Tag extends keyof HTMLElementTagNameMap>(
+  tag: Tag,
+  attributes: Attributes = {},
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[Tag] {
+  const element = document.createElement(tag);
+  Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+  element.append(...children);
+  return element;
+}
+
+export function makeButton(
+  attributes: Attributes,
+  children: (Node | string)[],
+  onPress: () => void
+): HTMLButtonElement {
+  const button = make('button', { type: 'button', ...attributes }, ...children);
+  button.addEventListener('click', onPress);
+  return button;
+}
+
+export function makeIcon(name: string, size: number): SVGSVGElement {
+  const icon = document.createElementNS(SVG, 'svg');
+  const use = document.createElementNS(SVG, 'use');
+  icon.setAttribute('width', String(size));
+  icon.setAttribute('height', String(size));
+  icon.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', `#${name}`);
+  icon.append(use);
+  return icon;
+}
+
+export function formatText(text: string): (Node | string)[] {
+  const isAssumption = text.startsWith(ASSUMPTION);
+  const shown = isAssumption ? text.slice(ASSUMPTION.length).trim() : text;
+  const parts = shown
+    .split(/`([^`]+)`/)
+    .map((part, index) => (index % 2 === 1 ? make('code', {}, part) : part));
+  return isAssumption ? [...parts, ' ', make('span', { class: 'guess' }, 'assumption')] : parts;
+}
+
+export function writeTestTitle({
+  ticketNumber,
+  title,
+}: Pick<ListedHandTest, 'ticketNumber' | 'title'>): string {
+  return `#${ticketNumber} ${title}`;
+}

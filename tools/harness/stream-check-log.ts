@@ -1,3 +1,4 @@
+import { restartPage } from './hand-tests/page-program';
 import type { Harness } from './harness.domain';
 import { isExpectedError } from './harness.error';
 import { checkStreams } from './stream-check';
@@ -10,7 +11,9 @@ export async function checkStreamsForLog(harness: Harness): Promise<string> {
 
 async function listCheckLines(harness: Harness): Promise<string[]> {
   try {
-    return await checkStreams(harness);
+    const pageLines = await restartPage(harness);
+    const lines = await checkStreams(harness);
+    return [...pageLines, ...lines];
   } catch (error) {
     return [describeCheckFailure(error)];
   }

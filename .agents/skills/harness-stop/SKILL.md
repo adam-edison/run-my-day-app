@@ -25,4 +25,4 @@ This skill works from any folder. The personal skills folder holds a link to it,
 
 When this chat is a stream's own session, tell the developer first that the stop also ends this chat.
 
-Each session and its uncommitted changes stay on this computer, and the `harness-start` skill continues them. The data of each app copy stays too. A test run that was cut off starts over.
+Each session and its uncommitted changes stay on this computer, and the `harness-start` skill continues them. The hand test page stops as well, and keeps every result, note, and screenshot. The data of each app copy stays too. A test run that was cut off starts over.

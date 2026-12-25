@@ -9,6 +9,7 @@ import {
   listFakeSessions,
 } from '../_fixtures/harness/harness';
 import { makeBuildOrder } from '../_fixtures/harness/project-items';
+import { createFakeProgram } from '../_fixtures/secret-values/secret-value-check';
 
 const STOPPED = 'Every stream has stopped. The next start continues each one where it left off.';
 
@@ -45,6 +46,24 @@ describe('stopping the harness', () => {
       );
       const otherSession = await findFakeSession(harness, '#267 Show tasks');
       expect(otherSession.state).toBe('stopped');
+    });
+  });
+
+  describe('when Tailscale does not answer', () => {
+    it('still stops the session, and names the problem', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      await startHarness(harness);
+      const tailscalePath = await createFakeProgram('tailscale', 'exec sleep 5');
+      const slowHarness = {
+        ...harness,
+        containers: { ...harness.containers, tailscalePath },
+        quickShell: { ...harness.quickShell, timeoutMilliseconds: 300 },
+      };
+
+      const stop = stopHarness(slowHarness);
+
+      await expect(stop).rejects.toThrow('The MacBook Pro did not answer within 0.3 seconds');
+      expect((await findFakeSession(harness, '#38 Scan folders')).state).toBe('stopped');
     });
   });
 

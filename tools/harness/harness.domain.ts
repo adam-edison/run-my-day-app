@@ -10,10 +10,15 @@ export interface OutsideProgram {
   timeoutMilliseconds: number;
 }
 
-interface CheckProgram {
+export interface BackgroundProgram {
   path: string;
   scriptPath: string;
   logPath: string;
+}
+
+interface PageProgram extends BackgroundProgram {
+  port: number;
+  httpsPort: number;
 }
 
 interface ContainerPrograms {
@@ -35,7 +40,8 @@ export interface Harness {
   cloneFolderPrefix: string;
   sessionRecordsFolder: string;
   personalSkillsFolder: string;
-  check: CheckProgram;
+  check: BackgroundProgram;
+  page: PageProgram;
   containers: ContainerPrograms;
   github: GitHub;
   claude: OutsideProgram;
@@ -53,6 +59,8 @@ export interface BuildOrderTicket {
   milestone: string | null;
   labels: string[];
 }
+
+export type PageHarness = Pick<Harness, 'databasePath' | 'page'>;
 
 export interface HeldTicket {
   stream: number;

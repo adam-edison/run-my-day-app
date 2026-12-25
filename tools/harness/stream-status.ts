@@ -1,4 +1,5 @@
 import { isConnectedToPhone } from './claude-sessions';
+import { listPageLines } from './hand-tests/page-program';
 import { describeStreamCount, describeTicket, type Harness } from './harness.domain';
 import { readPlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
@@ -22,7 +23,9 @@ export async function listStreams(harness: Harness): Promise<string> {
     const state = await describeSession(harness, own?.session);
     return `${label}: ${describeTicket(held.ticketNumber, held.ticketTitle)}. ${state}`;
   });
-  return [...(await Promise.all(placeLines)), ...listTicketsWithoutPlace(harness)].join('\n');
+  const lines = await Promise.all(placeLines);
+  const pageLines = await listPageLines(harness);
+  return [...lines, ...listTicketsWithoutPlace(harness), ...pageLines].join('\n');
 }
 
 export function listTicketsWithoutPlace(harness: Harness): string[] {

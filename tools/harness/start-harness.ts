@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 
 import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
-import { startCheckProgram, stopCheckProgram } from './check-program';
+import { startBackgroundProgram, stopBackgroundProgram } from './background-programs';
 import { removeLeftoverContainers } from './containers';
+import { startPage } from './hand-tests/page-program';
 import { holdNextTicket } from './harness';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { describeHarnessError } from './harness.error';
@@ -54,7 +55,8 @@ export async function startHarness(harness: Harness, numbersText?: string): Prom
   const waitingLines = listTicketsWithoutPlace(harness);
   const partsLines = await removePartsOfOldWork(harness);
   const skillLines = await linkHarnessSkills(harness);
-  await startCheckProgram(harness);
+  await startBackgroundProgram(harness, harness.check);
+  const pageLines = await startPage(harness);
 
   const hasFreeStream = places.some(
     ({ stream }) => !heldTickets.some(held => held.stream === stream)
@@ -66,6 +68,7 @@ export async function startHarness(harness: Harness, numbersText?: string): Prom
     ...warningLines,
     ...partsLines,
     ...skillLines,
+    ...pageLines,
   ];
   return [...streamLines, ...waitingLines, ...extraLines].join('\n');
 }
@@ -99,7 +102,7 @@ async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
     return;
   }
 
-  await stopCheckProgram(harness);
+  await stopBackgroundProgram(harness, harness.check);
   const streams = await readStreams(harness);
   const withoutPlace = streams.filter(({ saved }) => !placed.has(saved.stream));
   withoutPlace.forEach(stream => saveRunningWork(harness, stream));

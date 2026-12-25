@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findCheckPrograms, findTaggedPrograms } from '../../harness/running-program.domain';
+import { findScriptPrograms, findTaggedPrograms } from '../../harness/running-program.domain';
 
 const HARNESS = '/repositories/run-my-day';
 const TAG = `RUN_MY_DAY_STREAM_TAG=old RUN_MY_DAY_HARNESS_FOLDER=${HARNESS}`;
@@ -92,6 +92,6 @@ describe('finding the program that checks the streams', () => {
       { pid: 32, parentPid: 1, groupId: 32, command: `/bin/zsh -c cat ${script}` },
     ];
 
-    expect(findCheckPrograms(programs, script)).toEqual([30, 31]);
+    expect(findScriptPrograms(programs, script)).toEqual([30, 31]);
   });
 });

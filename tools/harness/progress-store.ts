@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { CREATE_HAND_TEST_TABLES } from './hand-tests/hand-test-tables';
 import type { HeldTicket } from './harness.domain';
 
 const BUSY_TIMEOUT_MILLISECONDS = 5000;
@@ -92,6 +93,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_TICKET_POST_TIMES);
   database.exec(CREATE_STREAM_PLACES);
   database.exec(CREATE_USED_COMPUTERS);
+  database.exec(CREATE_HAND_TEST_TABLES);
   database.exec(START_MISSING_POST_TIMES);
   return database;
 }

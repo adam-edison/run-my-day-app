@@ -150,7 +150,7 @@ async function wakeStreamSession(
 
   if (session?.pid !== undefined) {
     if (newMessage !== undefined) {
-      throw new HarnessError('its session still runs, so the new posts wait for the next check');
+      throw new HarnessError('its session still runs, so the new message waits for the next check');
     }
 
     return;

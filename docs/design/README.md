@@ -15,6 +15,9 @@ standalone page.
 The [live canvas in Claude Design](https://claude.ai/artifact/EHmTeq6Naa1LVwN7JoLs2C) shows a note
 with the decisions next to each screen.
 
+The page where the developer runs hand tests has its own approved design in
+[`hand-test-page/`](hand-test-page/index.html) (#732). It is not part of the app.
+
 ## Folder contents
 
 - `index.html` shows a gallery of every screen, grouped by page.

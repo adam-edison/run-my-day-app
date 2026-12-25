@@ -1,5 +1,6 @@
-import { stopCheckProgram } from './check-program';
+import { stopBackgroundProgram } from './background-programs';
 import { stopContainers } from './containers';
+import { endPageSharing } from './hand-tests/page-program';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { stopStreams, stopTaggedPrograms } from './stop-streams';
@@ -9,7 +10,7 @@ import { readStreams, saveRunningWork } from './stream-sessions';
 import { listRunningComputers } from './used-computers';
 
 export async function stopHarness(harness: Harness): Promise<string> {
-  await stopCheckProgram(harness);
+  await stopBackgroundProgram(harness, harness.check);
   const streams = await readStreams(harness);
   streams.forEach(stream => saveRunningWork(harness, stream));
 
@@ -18,9 +19,11 @@ export async function stopHarness(harness: Harness): Promise<string> {
   const otherStreams = streams.filter(({ saved }) => saved.tag !== ownTag);
 
   const problems = [
+    ...(await collectProblems(() => stopBackgroundProgram(harness, harness.page))),
     ...(await collectProblems(() => stopStreams(harness, otherStreams))),
     ...(await collectProblems(() => stopTaggedPrograms(harness, tag => tag !== ownTag))),
     ...(await stopContainersEverywhere(harness)),
+    ...(await collectProblems(() => endPageSharing(harness))),
     ...(await collectProblems(() => stopStreams(harness, ownStreams))),
   ];
 
