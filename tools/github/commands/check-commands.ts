@@ -1,6 +1,8 @@
 import { listChecks, waitForChecks, type Check } from '../checks';
 import type { GitHub } from '../github-client';
+import { readPullRequest } from '../pull-requests';
 import {
+  isForkRun,
   listWorkflowRuns,
   readFailedSteps,
   runFailedJobsAgain,
@@ -20,9 +22,12 @@ import {
   type CommandResult,
 } from './command';
 import { joinParts } from './descriptions';
+import { describeLeftOut, isByDeveloper } from './developer-text';
 
 const PULL_NUMBER = 'the number of the pull request';
 const RUN_ID = 'the id of the workflow run';
+const FORK_LOG = 'This log is from a fork. Only the developer reads it, on GitHub.';
+const HIDDEN_NAMES = 'The names are by another account. Only the developer reads them, on GitHub.';
 const DEFAULT_WAIT_MINUTES = 9;
 const DEFAULT_RUN_COUNT = 10;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -70,13 +75,15 @@ export const checkCommands: Command[] = [
 ];
 
 async function showChecks(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  return describeChecks(await listChecks(github, readNumber(input, 0, PULL_NUMBER)));
+  const number = readNumber(input, 0, PULL_NUMBER);
+  return describeChecks(github, number, await listChecks(github, number));
 }
 
 async function waitAndShowChecks(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const number = readNumber(input, 0, PULL_NUMBER);
   const minutes = readNumberOption(input, 'minutes') ?? DEFAULT_WAIT_MINUTES;
-  return describeChecks(await waitForChecks(github, number, minutes * MILLISECONDS_PER_MINUTE));
+  const checks = await waitForChecks(github, number, minutes * MILLISECONDS_PER_MINUTE);
+  return describeChecks(github, number, checks);
 }
 
 async function showRuns(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -85,14 +92,24 @@ async function showRuns(github: GitHub, input: CommandInput): Promise<CommandRes
     workflow: readOption(input, 'workflow'),
     limit: readNumberOption(input, 'limit') ?? DEFAULT_RUN_COUNT,
   });
-  const lines = runs.map(({ id, name, result, branch, startedAt }) =>
+  const own = runs.filter(run => !run.isFromFork);
+  const lines = own.map(({ id, name, result, branch, startedAt }) =>
     joinParts([String(id), result, name, branch, startedAt])
   );
-  return { lines, data: runs };
+  return {
+    lines: [...lines, ...describeLeftOut('Workflow runs from forks', runs.length - own.length)],
+    data: own,
+  };
 }
 
 async function showFailedLog(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  const steps = await readFailedSteps(github, readNumber(input, 0, RUN_ID));
+  const runId = readNumber(input, 0, RUN_ID);
+
+  if (await isForkRun(github, runId)) {
+    return printLine(FORK_LOG, { runId, isFromFork: true });
+  }
+
+  const steps = await readFailedSteps(github, runId);
 
   if (steps.length === 0) {
     return printLine('No step of this run failed or was cancelled', []);
@@ -119,13 +136,22 @@ async function startOneWorkflow(github: GitHub, input: CommandInput): Promise<Co
   return printLine(`Started ${workflow} on ${branch}`, { workflow, branch });
 }
 
-function describeChecks(checks: Check[]): CommandResult {
+async function describeChecks(
+  github: GitHub,
+  number: number,
+  checks: Check[]
+): Promise<CommandResult> {
   const [failed, running] = (['failed', 'running'] as const).map(result =>
     checks.filter(check => check.result === result)
   );
   const passedCount = checks.length - (failed?.length ?? 0) - (running?.length ?? 0);
   const counts = `${passedCount} passed, ${failed?.length} failed, ${running?.length} still running`;
   const summary = checks.length === 0 ? 'There are no checks yet' : `Checks: ${counts}`;
+
+  if (!isByDeveloper(github, await readPullRequest(github, number))) {
+    return { lines: [summary, HIDDEN_NAMES], data: checks.map(({ result }) => ({ result })) };
+  }
+
   const lines = checks.map(({ result, name, url }) => joinParts([result, name, url]));
   return { lines: [summary, ...lines], data: checks };
 }

@@ -19,6 +19,7 @@ describe('reading the build order from GitHub', () => {
           content_type: 'Issue',
           content: {
             number: 267,
+            user: { login: 'developer' },
             title: 'Show details',
             milestone: { title: '3. Alpha 0' },
             labels: [{ name: 'area: tasks list' }, { name: 'bug' }],
@@ -42,6 +43,7 @@ describe('reading the build order from GitHub', () => {
           content_type: 'Issue',
           content: {
             number: 38,
+            user: { login: 'developer' },
             title: 'Scan music',
             milestone: null,
             labels: [{ name: 'area: music' }],
@@ -58,6 +60,7 @@ describe('reading the build order from GitHub', () => {
           itemId: 9267,
           itemNodeId: 'node-267',
           number: 267,
+          author: 'developer',
           title: 'Show details',
           isOpen: true,
           status: 'In Progress',
@@ -68,6 +71,7 @@ describe('reading the build order from GitHub', () => {
           itemId: 9038,
           itemNodeId: 'node-38',
           number: 38,
+          author: 'developer',
           title: 'Scan music',
           isOpen: true,
           status: 'Todo',
@@ -84,7 +88,13 @@ describe('reading the build order from GitHub', () => {
         id: 9038,
         node_id: 'node-38',
         content_type: 'Issue',
-        content: { number: 38, title: 'Scan music', milestone: null, labels: [] },
+        content: {
+          number: 38,
+          user: { login: 'developer' },
+          title: 'Scan music',
+          milestone: null,
+          labels: [],
+        },
         fields: [{ id: 7, name: 'Status', value: null }],
       };
       const harness = await createHarness([item]);
@@ -96,6 +106,7 @@ describe('reading the build order from GitHub', () => {
           itemId: 9038,
           itemNodeId: 'node-38',
           number: 38,
+          author: 'developer',
           title: 'Scan music',
           isOpen: true,
           status: '',

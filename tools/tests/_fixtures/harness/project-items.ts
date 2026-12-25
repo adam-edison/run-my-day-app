@@ -7,6 +7,7 @@ interface ItemTicket {
   status: string;
   milestone: string;
   labels: string[];
+  author?: string;
 }
 
 export function makeBuildOrder(titles: Record<number, string>): object[] {
@@ -22,13 +23,14 @@ export function makeBuildOrder(titles: Record<number, string>): object[] {
 }
 
 export function makeProjectItem(ticket: ItemTicket): object {
-  const { number, title, status, milestone, labels } = ticket;
+  const { number, title, status, milestone, labels, author = 'developer' } = ticket;
   return {
     id: FIRST_ITEM_ID + number,
     node_id: `item-node-${number}`,
     content_type: 'Issue',
     content: {
       number,
+      user: { login: author },
       title,
       state: 'open',
       milestone: { title: milestone },

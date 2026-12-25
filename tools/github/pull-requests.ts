@@ -1,7 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
 import { askGraphql, FULL_PAGE, type GitHub } from './github-client';
-import type { Comment } from './github.domain';
 import { explainMissing, GitHubError } from './github.error';
 import { readDefaultBranch } from './repository';
 
@@ -17,6 +16,7 @@ type PullRequestState = 'open' | 'draft' | 'merged' | 'closed';
 export interface PullRequest {
   number: number;
   nodeId: string;
+  author: string;
   title: string;
   state: PullRequestState;
   branch: string;
@@ -41,13 +41,10 @@ export interface ChangedFile {
   removed: number;
 }
 
-export interface Review extends Comment {
-  state: string;
-}
-
 interface PullAnswer {
   number: number;
   node_id: string;
+  user: { login: string } | null;
   title: string;
   state: string;
   draft?: boolean;
@@ -140,26 +137,6 @@ export async function readDiff({ octokit, settings }: GitHub, number: number): P
   return String(data);
 }
 
-export async function listReviews(github: GitHub, number: number): Promise<Review[]> {
-  const { octokit, settings } = github;
-  const reviews = await explainMissing(
-    `pull request #${number}`,
-    octokit.paginate(octokit.rest.pulls.listReviews, {
-      ...settings.repository,
-      ...FULL_PAGE,
-      pull_number: number,
-    })
-  );
-  return reviews.map(review => ({
-    id: Number(review.id),
-    author: review.user?.login ?? '',
-    postedAt: review.submitted_at ?? '',
-    url: review.html_url,
-    body: review.body,
-    state: review.state.toLowerCase().replaceAll('_', ' '),
-  }));
-}
-
 export async function describeMerge(github: GitHub, number: number): Promise<string> {
   const label = `Pull request #${number}`;
 
@@ -204,6 +181,7 @@ function toPullRequest(pull: PullAnswer): PullRequest {
   return {
     number: pull.number,
     nodeId: pull.node_id,
+    author: pull.user?.login ?? '',
     title: pull.title,
     state: readState(pull),
     branch: pull.head.ref,

@@ -28,6 +28,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeComment, joinParts } from './descriptions';
+import { isByDeveloper, showDeveloperItems, showDeveloperPost } from './developer-text';
 
 const PULL_NUMBER = 'the number of the pull request';
 
@@ -95,16 +96,25 @@ export const pullCommands: Command[] = [
 async function showPulls(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const state = readChoice(input, 'state', ['open', 'closed', 'all']);
   const pulls = await listPullRequests(github, { state, branch: readOption(input, 'branch') });
-  return { lines: pulls.map(describePull), data: pulls };
+  return showDeveloperItems(github, pulls, {
+    kind: 'Pull requests',
+    describe: pull => [describePull(pull)],
+  });
 }
 
 async function showPull(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const number = readNumber(input, 0, PULL_NUMBER);
   const pull = await readPullRequest(github, number);
   const comments = hasFlag(input, 'comments') ? await listComments(github, number) : [];
-  const commentLines = comments.flatMap(describeComment);
-  const lines = [describePull(pull), pull.url, '', pull.body, '', ...commentLines];
-  return { lines, data: { ...pull, comments } };
+  const shownPull = showDeveloperPost(github, pull, describeWholePull);
+  const shownComments = showDeveloperItems(github, comments, {
+    kind: 'Comments',
+    describe: describeComment,
+  });
+  return {
+    lines: [...shownPull.lines, ...shownComments.lines],
+    data: { ...shownPull.data, comments: shownComments.data },
+  };
 }
 
 async function openPull(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -125,13 +135,13 @@ async function editPull(github: GitHub, input: CommandInput): Promise<CommandRes
     ...(title === undefined ? {} : { title }),
     ...(body === undefined ? {} : { body }),
   });
-  return printLine(`Changed pull request #${number}: ${pull.url}`, pull);
+  return printChange(github, pull, 'Changed');
 }
 
 async function closePull(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const number = readNumber(input, 0, PULL_NUMBER);
   const pull = await editPullRequest(github, number, { state: 'closed' });
-  return printLine(`Closed pull request #${number}: ${pull.url}`, pull);
+  return printChange(github, pull, 'Closed');
 }
 
 async function markReady(github: GitHub, input: CommandInput): Promise<CommandResult> {
@@ -146,16 +156,40 @@ async function showMerge(github: GitHub, input: CommandInput): Promise<CommandRe
 }
 
 async function showFiles(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  const files = await listChangedFiles(github, readNumber(input, 0, PULL_NUMBER));
-  const lines = files.map(({ path, status, added, removed }) =>
-    joinParts([path, status, `+${added} -${removed}`])
-  );
-  return { lines, data: files };
+  return showDeveloperChanges(github, input, async number => {
+    const files = await listChangedFiles(github, number);
+    const lines = files.map(({ path, status, added, removed }) =>
+      joinParts([path, status, `+${added} -${removed}`])
+    );
+    return { lines, data: files };
+  });
 }
 
 async function showDiff(github: GitHub, input: CommandInput): Promise<CommandResult> {
-  const diff = await readDiff(github, readNumber(input, 0, PULL_NUMBER));
-  return printLine(diff.trimEnd(), { diff });
+  return showDeveloperChanges(github, input, async number => {
+    const diff = await readDiff(github, number);
+    return printLine(diff.trimEnd(), { diff });
+  });
+}
+
+async function showDeveloperChanges(
+  github: GitHub,
+  input: CommandInput,
+  show: (number: number) => Promise<CommandResult>
+): Promise<CommandResult> {
+  const pull = await readPullRequest(github, readNumber(input, 0, PULL_NUMBER));
+  return isByDeveloper(github, pull)
+    ? show(pull.number)
+    : showDeveloperPost(github, pull, describeWholePull);
+}
+
+function printChange(github: GitHub, pull: PullRequest, change: string): CommandResult {
+  const { data } = showDeveloperPost(github, pull, describeWholePull);
+  return printLine(`${change} pull request #${pull.number}: ${pull.url}`, data);
+}
+
+function describeWholePull(pull: PullRequest): string[] {
+  return [describePull(pull), pull.url, '', pull.body, ''];
 }
 
 function describePull({ number, state, branch, title }: PullRequest): string {

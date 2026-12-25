@@ -23,6 +23,7 @@ export type CloseReason = 'completed' | 'not_planned';
 interface IssueAnswer {
   id: number | bigint;
   number: number;
+  user: { login: string } | null;
   title: string;
   state: string;
   milestone: { title: string } | null;
@@ -119,6 +120,7 @@ export function toTicket(issue: IssueAnswer): Ticket {
   return {
     id: Number(issue.id),
     number: issue.number,
+    author: issue.user?.login ?? '',
     title: issue.title,
     isOpen: issue.state === 'open',
     milestone: issue.milestone?.title ?? null,

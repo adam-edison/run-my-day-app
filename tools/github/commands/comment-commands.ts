@@ -14,6 +14,7 @@ import {
   type CommandResult,
 } from './command';
 import { describeComment } from './descriptions';
+import { showDeveloperItems } from './developer-text';
 
 const TICKET_NUMBER = 'the number of the ticket';
 const POST_NUMBER = 'the number of the ticket or pull request';
@@ -65,7 +66,7 @@ export const commentCommands: Command[] = [
 
 async function showComments(github: GitHub, input: CommandInput): Promise<CommandResult> {
   const comments = await listComments(github, readNumber(input, 0, POST_NUMBER));
-  return { lines: comments.flatMap(describeComment), data: comments };
+  return showDeveloperItems(github, comments, { kind: 'Comments', describe: describeComment });
 }
 
 async function addOneComment(github: GitHub, input: CommandInput): Promise<CommandResult> {
