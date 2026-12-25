@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { TaskViewRowProps } from '../task-view.domain';
 import { TaskViewRowMenu } from './TaskViewRowMenu.component';
 
@@ -45,32 +45,24 @@ export function TaskViewRow({
 }
 
 const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xxs,
-    minHeight: 40,
-    paddingRight: spacing.xs,
-    borderRadius: radius.row,
-  },
-  chosenRow: { backgroundColor: colors.accent },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 46, paddingRight: 5 },
+  chosenRow: { backgroundColor: colors.stripe },
   choice: {
     flex: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
     alignSelf: 'stretch',
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
-    borderRadius: radius.row,
+    gap: 8,
+    paddingLeft: 15,
+    paddingRight: 10,
   },
   name: {
     flex: 1,
     color: colors.foreground,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
   chosenName: { fontFamily: fontFamily.semibold },
-  count: { color: colors.mutedForeground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
+  count: { color: colors.mutedForeground, fontFamily: fontFamily.regular, fontSize: 13.5 },
 }));

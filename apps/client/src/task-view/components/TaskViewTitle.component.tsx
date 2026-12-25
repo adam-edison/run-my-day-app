@@ -2,18 +2,19 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { AnchoredDialog } from '../../layout/components/AnchoredDialog.component';
-import { useAnchorTop } from '../../layout/hooks/use-anchor-top.hook';
+import { Drawer } from '../../layout/components/Drawer.component';
 import type { ViewElement } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
+import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import type { TaskViewTitleProps } from '../task-view.domain';
+import { toViewLabel } from '../task-view.messages';
 import { TaskViewList } from './TaskViewList.component';
 
 export function TaskViewTitle({
   chosenName,
+  count,
   onChoose,
   onRename,
   onDelete,
@@ -27,7 +28,6 @@ export function TaskViewTitle({
   const wasOpen = useRef(false);
   const isFocusHandedOff = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
-  const top = useAnchorTop(titleRef, isOpen);
 
   useEffect(() => {
     if (wasOpen.current && !isOpen && !isFocusHandedOff.current) {
@@ -50,28 +50,29 @@ export function TaskViewTitle({
         <Pressable
           ref={titleRef}
           role="button"
-          aria-label={`View, ${chosenName}`}
+          aria-label={toViewLabel(chosenName, count)}
+          aria-haspopup="dialog"
           style={styles.title}
           onPress={() => setIsOpen(true)}
         >
-          <ThemedText variant="sectionTitle" numberOfLines={1} style={styles.name}>
+          <ThemedText numberOfLines={1} style={styles.name}>
             {chosenName}
           </ThemedText>
+          {count !== null && (
+            <ThemedText variant="muted" style={styles.count}>
+              {count}
+            </ThemedText>
+          )}
           <ChevronDown
-            size={20}
-            color={colors.foreground}
+            size={16}
+            color={colors.mutedForeground}
             strokeWidth={iconStrokeWidth}
             style={styles.chevron}
             aria-hidden
           />
         </Pressable>
       </View>
-      <AnchoredDialog
-        title="Choose a view"
-        isOpen={isOpen}
-        top={top}
-        onClose={() => setIsOpen(false)}
-      >
+      <Drawer title="Choose a view" isOpen={isOpen} onClose={() => setIsOpen(false)}>
         <TaskViewList
           {...listProps}
           focusReturnViewId={null}
@@ -91,19 +92,15 @@ export function TaskViewTitle({
             onDelete(id);
           }}
         />
-      </AnchoredDialog>
+      </Drawer>
     </>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  heading: { alignSelf: 'flex-start', maxWidth: '100%' },
-  title: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    maxWidth: '100%',
-  },
-  name: { flexShrink: 1 },
+  heading: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
+  title: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', height: 43 },
+  name: { flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: 15.5 },
+  count: { flexShrink: 0, fontFamily: fontFamily.medium, fontSize: 12.5 },
   chevron: { flexShrink: 0 },
 }));

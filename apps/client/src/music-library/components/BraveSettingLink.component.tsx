@@ -27,7 +27,7 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     gap: spacing.sm,
     height: linkHeight,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.primary,
     color: colors.primaryForeground,
     fontFamily: fontFamily.semibold,

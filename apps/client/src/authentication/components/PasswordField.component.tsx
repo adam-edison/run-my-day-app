@@ -62,6 +62,6 @@ const useStyles = themedStyles(() => ({
     justifyContent: 'center',
     width: 40,
     height: 40,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
 }));

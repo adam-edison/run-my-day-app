@@ -13,11 +13,12 @@ export function DigitEntryDialog({
   placeholder,
   entry,
   onClose,
+  onLeave,
 }: DigitEntryDialogProps) {
   const inputRef = useRef<TextInputInstance>(null);
 
   return (
-    <Dialog title={title} isOpen onClose={onClose}>
+    <Dialog title={title} isOpen onClose={onClose} onPressOutside={() => onLeave(entry.digits)}>
       <DigitKeypad
         label={label}
         display={entry.display}

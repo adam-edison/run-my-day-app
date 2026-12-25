@@ -32,7 +32,7 @@ export function useCloseRequest(isOpen: boolean, onEscape: () => void, isClosedB
     };
   }, [isListening, layer]);
 
-  return Platform.OS === 'web' ? undefined : onEscape;
+  return Platform.OS === 'web' || !isClosedByEscape ? undefined : onEscape;
 }
 
 function closeTopLayer(event: KeyboardEvent) {

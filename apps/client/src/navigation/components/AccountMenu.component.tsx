@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import User from 'lucide-react-native/icons/user';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { useSignOut } from '../../authentication/hooks/use-sign-out.hook';
 import { useUserName } from '../../authentication/hooks/use-user-name.hook';
@@ -27,27 +26,15 @@ export function AccountMenu() {
         aria-label="Account"
         aria-haspopup="menu"
         aria-expanded={menu.isOpen}
+        hitSlop={6}
         style={styles.button}
         onPress={menu.open}
       >
-        <View style={styles.avatar}>
-          {initial === '' ? (
-            <User
-              size={16}
-              color={colors.accentForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-          ) : (
-            <Text style={styles.initial}>{initial}</Text>
-          )}
-        </View>
-        <ChevronDown
-          size={15}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
+        {initial === '' ? (
+          <User size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
+        ) : (
+          <Text style={styles.initial}>{initial}</Text>
+        )}
       </Pressable>
       <Menu
         label="Account"
@@ -75,27 +62,16 @@ export function AccountMenu() {
 
 const useStyles = themedStyles(colors => ({
   button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 44,
-    paddingLeft: 6,
-    paddingRight: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-  },
-  avatar: {
     alignItems: 'center',
     justifyContent: 'center',
     width: 32,
     height: 32,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
+    borderWidth: 1,
+    borderColor: colors.input,
+    borderRadius: radius.base,
   },
   initial: {
-    color: colors.accentForeground,
+    color: colors.foreground,
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.body,
   },

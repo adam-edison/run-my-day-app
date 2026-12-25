@@ -3,7 +3,7 @@ export type {
   RoutineRunApis,
   RoutineRunEvent,
   RoutineRunState,
-  RunPillTime,
+  RunBarTime,
   RunStep,
   RunStoreInterface,
   SaveNote,
@@ -13,7 +13,7 @@ export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export { toLoopText, toRunOutline } from './run-outline.helpers';
 export { createRoutineRunMachine } from './routine-run.machine';
 export { toRoutineRunState } from './routine-run-state.helpers';
-export { toFillPercent, toRunPillTime } from './run-pill.helpers';
+export { toFillPercent, toRunBarTime } from './run-bar.helpers';
 export {
   toCountdownText,
   toOvertimeLabel,

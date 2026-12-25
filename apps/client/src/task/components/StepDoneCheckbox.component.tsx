@@ -27,7 +27,7 @@ export function StepDoneCheckbox({
     >
       <DoneIcon
         size={20}
-        color={isDone ? colors.accentForeground : colors.mutedForeground}
+        color={isDone ? colors.foreground : colors.mutedForeground}
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />

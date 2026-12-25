@@ -61,3 +61,11 @@ export function toMatchCountText(matchCount: number, taskCount: number): string 
     ? `${matchCount} of 1 task matches`
     : `${matchCount} of ${taskCount} tasks match`;
 }
+
+export function toViewLabel(name: string, count: number | null): string {
+  if (count === null) {
+    return `View, ${name}`;
+  }
+
+  return count === 1 ? `View, ${name}, 1 task` : `View, ${name}, ${count} tasks`;
+}

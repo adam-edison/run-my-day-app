@@ -11,7 +11,7 @@ import { NoteSection } from './NoteSection.component';
 import { NoteText } from './NoteText.component';
 
 const headingSizes = [
-  fontSize.sectionTitle,
+  fontSize.noteTitle,
   fontSize.cardTitle,
   fontSize.button,
   fontSize.body,
@@ -108,7 +108,7 @@ const useStyles = themedStyles(colors => ({
   quote: { borderLeftWidth: 3, borderLeftColor: colors.border, paddingLeft: spacing.md },
   code: {
     padding: spacing.md,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
     backgroundColor: colors.background,
     color: colors.foreground,
     fontFamily: monoFontFamily,

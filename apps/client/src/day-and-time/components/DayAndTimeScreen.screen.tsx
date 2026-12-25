@@ -10,7 +10,6 @@ import {
   type TimeZoneOption,
   toTimeZoneChange,
 } from '@run-my-day/core/day-and-time-screen';
-import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { ChoiceField } from '../../form/components/ChoiceField.component';
@@ -18,7 +17,6 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import type { Choice } from '../../form/form.domain';
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
 import { useDayAndTimeScreen } from '../hooks/use-day-and-time-screen.hook';
 
 const HOURS_PER_DAY = 24;
@@ -47,15 +45,19 @@ export function DayAndTimeScreen() {
   const { phase, draft, timeZoneError, rejection, saveUnconfirmed } = state;
 
   if (phase === 'loading') {
-    return <ThemedText aria-live="polite">Loading your settings…</ThemedText>;
+    return (
+      <Card>
+        <ThemedText aria-live="polite">Loading your settings…</ThemedText>
+      </Card>
+    );
   }
 
   if (phase === 'loadFailed') {
     return (
-      <View style={styles.section}>
+      <Card>
         <FormErrorMessage message="Your settings could not be loaded." />
         <Button title="Try again" onPress={retryLoad} />
-      </View>
+      </Card>
     );
   }
 
@@ -161,7 +163,3 @@ function toErrorMessage(
 
   return null;
 }
-
-const styles = StyleSheet.create({
-  section: { gap: spacing.md },
-});

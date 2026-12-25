@@ -3,12 +3,13 @@ import Check from 'lucide-react-native/icons/check';
 import IterationCw from 'lucide-react-native/icons/iteration-cw';
 import { View } from 'react-native';
 
+import { cardPadding } from '../../layout/layout.domain';
 import { OutlineKindIcon } from '../../outline/components/OutlineKindIcon.component';
 import { outlineKindLabels } from '../../outline/outline.messages';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { RunOutlineRowProps } from '../routine-run.domain';
 
 const ICON_SIZE = 16;
@@ -16,7 +17,7 @@ const ICON_SLOT_SIZE = 32;
 const DEPTH_WIDTH = 16;
 const CURRENT_ICON_STROKE_WIDTH = 2.5;
 
-export function RunOutlineRow({ line, timeText, onLayoutTop }: RunOutlineRowProps) {
+export function RunOutlineRow({ line, index, timeText, onLayoutTop }: RunOutlineRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const isCurrent = line.phase === 'current';
@@ -28,7 +29,8 @@ export function RunOutlineRow({ line, timeText, onLayoutTop }: RunOutlineRowProp
       aria-current={isCurrent ? 'step' : undefined}
       style={[
         styles.row,
-        { paddingLeft: spacing.sm + line.depth * DEPTH_WIDTH },
+        { paddingLeft: 7 + line.depth * DEPTH_WIDTH },
+        index % 2 === 1 && styles.stripedRow,
         isCurrent && styles.currentRow,
       ]}
       onLayout={event => onLayoutTop?.(event.nativeEvent.layout.y)}
@@ -47,7 +49,7 @@ export function RunOutlineRow({ line, timeText, onLayoutTop }: RunOutlineRowProp
           ) : (
             <ChartNoAxesColumn
               size={ICON_SIZE}
-              color={colors.accentForeground}
+              color={colors.focus}
               strokeWidth={CURRENT_ICON_STROKE_WIDTH}
               aria-hidden
             />
@@ -90,14 +92,14 @@ const useStyles = themedStyles(colors => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 44,
-    paddingVertical: spacing.xs,
-    paddingRight: spacing.md,
-    borderRadius: radius.row,
+    gap: spacing.xs,
+    minHeight: 36,
+    paddingVertical: 2,
+    paddingRight: cardPadding,
   },
-  currentRow: { backgroundColor: colors.accent },
-  currentName: { color: colors.accentForeground, fontFamily: fontFamily.semibold },
+  stripedRow: { backgroundColor: colors.stripe },
+  currentRow: { backgroundColor: colors.now },
+  currentName: { color: colors.focus, fontFamily: fontFamily.semibold },
   icon: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -113,13 +115,7 @@ const useStyles = themedStyles(colors => ({
     columnGap: spacing.sm,
   },
   name: { flexShrink: 1, minWidth: 0, maxWidth: '100%' },
-  kind: {
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.pill,
-    fontSize: fontSize.iconLabel,
-  },
+  kind: { fontSize: fontSize.caption },
   position: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   caption: { fontSize: fontSize.caption, fontVariant: ['tabular-nums'] },
 }));

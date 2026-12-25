@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius } from '../../theme/theme.domain';
+import { iconStrokeWidth } from '../../theme/theme.domain';
 
 const ICON_CIRCLE_SIZE = 32;
 
@@ -15,7 +15,7 @@ export function RoutineIcon() {
     <View style={styles.iconCircle}>
       <RefreshCw
         size={16}
-        color={colors.accentForeground}
+        color={colors.mutedForeground}
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />
@@ -23,13 +23,11 @@ export function RoutineIcon() {
   );
 }
 
-const useStyles = themedStyles(colors => ({
+const useStyles = themedStyles(() => ({
   iconCircle: {
     alignItems: 'center',
     justifyContent: 'center',
     width: ICON_CIRCLE_SIZE,
     height: ICON_CIRCLE_SIZE,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
   },
 }));

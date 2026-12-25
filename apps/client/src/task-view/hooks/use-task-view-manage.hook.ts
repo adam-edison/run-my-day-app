@@ -27,6 +27,7 @@ export function useTaskViewManage(
     nameProblem: context.renameProblem,
     problem: toRenameFailure(context.isRenamedViewMissing, context.hasRenameFailed),
     onClose: () => send({ type: 'renameClosed' }),
+    onPressOutside: () => send({ type: 'renameLeft' }),
     onNameChange: name => send({ type: 'renameNameChanged', name }),
     onSave: () => send({ type: 'renameRequested' }),
     onDismiss: () => setFocusReturnViewId(managedViewId.current),

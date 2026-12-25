@@ -1,33 +1,30 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import { ChosenMenuItemContext } from '../chosen-menu-item.context';
-import { useCloseRequest } from '../hooks/use-close-request.hook';
 import { useMenuFocus } from '../hooks/use-menu-focus.hook';
 import type { MenuPopupProps, MenuProps } from '../layout.domain';
 import { toMenuPosition } from '../menu-position';
+import { AnchoredModal } from './AnchoredModal.component';
+import { RaisedSurface } from './RaisedSurface.component';
 
 export function Menu({ isOpen, onClose, ...popup }: MenuProps) {
-  const onRequestClose = useCloseRequest(isOpen, onClose);
-
   return (
-    <Modal transparent visible={isOpen} animationType="none" onRequestClose={onRequestClose}>
-      <Pressable aria-hidden style={StyleSheet.absoluteFill} onPress={onClose} />
+    <AnchoredModal isOpen={isOpen} onClose={onClose}>
       <MenuPopup {...popup} />
-    </Modal>
+    </AnchoredModal>
   );
 }
 
 function MenuPopup({ label, anchor, footer, children }: MenuPopupProps) {
-  const styles = useStyles();
   const [height, setHeight] = useState<number | null>(null);
   const position = anchor === null || height === null ? null : toMenuPosition(anchor, height);
   const { menuRef, chosenItemRef } = useMenuFocus(position !== null);
 
   return (
-    <View
+    <RaisedSurface
+      shape="menu"
       style={[styles.popup, position ?? styles.unmeasured]}
       onLayout={event => setHeight(current => current ?? event.nativeEvent.layout.height)}
     >
@@ -37,19 +34,13 @@ function MenuPopup({ label, anchor, footer, children }: MenuPopupProps) {
         </ChosenMenuItemContext>
       </View>
       <View style={styles.footer}>{footer}</View>
-    </View>
+    </RaisedSurface>
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  popup: {
-    position: 'absolute',
-    minWidth: 180,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
-    boxShadow: `0 0 0 1px ${colors.border}, ${colors.cardShadow}`,
-  },
+const styles = StyleSheet.create({
+  popup: { position: 'absolute', minWidth: 230, maxWidth: 340 },
   unmeasured: { top: 0, left: 0, opacity: 0 },
-  menu: { flexShrink: 1, padding: spacing.xs },
+  menu: { flexShrink: 1, paddingVertical: 5 },
   footer: { paddingHorizontal: spacing.md },
-}));
+});

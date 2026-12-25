@@ -15,7 +15,7 @@ describe('app navigation', () => {
 
     await userEvent.setup().press(within(areas).getByRole('tab', { name: 'Plan' }));
 
-    expect(await screen.findByRole('tab', { name: 'Tasks 0' })).toBeSelected();
+    expect(await screen.findByRole('tab', { name: 'Tasks' })).toBeSelected();
     expect(within(areas).getByRole('tab', { name: 'Plan' })).toBeSelected();
   });
 
@@ -27,11 +27,10 @@ describe('app navigation', () => {
 
       expect(within(areas).getByRole('tab', { name: 'Plan' })).toBeSelected();
       expect(screen.queryByText('Run My Day')).toBeNull();
-      expect(screen.getByRole('heading', { name: 'Plan' })).toBeOnTheScreen();
     });
   });
 
-  it('hides the bottom bar in the task editor and Settings on a narrow screen', async () => {
+  it('hides the bottom bar in the task editor and shows it on the Tasks page and in Settings on a narrow screen', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -74,15 +73,16 @@ describe('app navigation', () => {
       expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
       expect(screen.queryByLabelText('Areas')).toBeNull();
 
-      await user.press(screen.getByRole('button', { name: 'Account' }));
+      await user.press(screen.getByRole('button', { name: 'Back' }));
+      await user.press(await screen.findByRole('button', { name: 'Account' }));
       await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
 
       expect(await screen.findByRole('heading', { name: 'Settings' })).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Areas')).toBeNull();
+      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
     });
   });
 
-  it("shows the area's tabs with the number of tasks on the current tab", async () => {
+  it('shows the pages of the area, with the current page selected', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -143,7 +143,7 @@ describe('app navigation', () => {
 
     const tabs = await screen.findByLabelText('Plan pages');
 
-    expect(await within(tabs).findByRole('tab', { name: 'Tasks 2' })).toBeSelected();
+    expect(await within(tabs).findByRole('tab', { name: 'Tasks' })).toBeSelected();
   });
 
   it('keeps the task list without loading it again when the user presses the current tab or area', async () => {
@@ -179,7 +179,7 @@ describe('app navigation', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('tab', { name: 'Tasks 1' }));
+    await user.press(await screen.findByRole('tab', { name: 'Tasks' }));
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
 
     expect(screen.getByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();

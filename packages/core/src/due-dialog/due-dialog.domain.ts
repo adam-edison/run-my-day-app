@@ -35,6 +35,7 @@ interface DueDialogContext {
   ifMissed: IfMissed;
   ends: RepeatEndsDraft | null;
   endsBeforePicker: RepeatEndsDraft | null;
+  keptEndCount: string | null;
   endsError: string | null;
   countError: string | null;
   endMonth: string;
@@ -70,6 +71,7 @@ type DueDialogEvent =
   | { type: 'endCountChanged'; count: string }
   | { type: 'endCountSet' }
   | { type: 'endCountClosed' }
+  | { type: 'endCountLeft' }
   | { type: 'endMonthShifted'; change: number }
   | { type: 'endThisMonthPressed'; today: string }
   | { type: 'endDatePressed'; date: string }
@@ -187,6 +189,7 @@ export const initialDueDialogContents: DueDialogContext = {
   ifMissed: 'oweAll',
   ends: null,
   endsBeforePicker: null,
+  keptEndCount: null,
   endsError: null,
   countError: null,
   endMonth: '',

@@ -3,6 +3,7 @@ import { type PropsWithChildren, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { ThemeChoiceContext } from '../theme-choice.context';
+import { FocusRing } from './FocusRing.component';
 
 export function ThemeChoiceProvider({ children }: PropsWithChildren) {
   const { themeChoice } = useAppClients();
@@ -18,5 +19,10 @@ export function ThemeChoiceProvider({ children }: PropsWithChildren) {
     [choice, themeChoice]
   );
 
-  return <ThemeChoiceContext value={state}>{children}</ThemeChoiceContext>;
+  return (
+    <ThemeChoiceContext value={state}>
+      <FocusRing />
+      {children}
+    </ThemeChoiceContext>
+  );
 }

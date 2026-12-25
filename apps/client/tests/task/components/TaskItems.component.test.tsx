@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -98,10 +98,9 @@ describe('task list rows', () => {
     expect(screen.queryByLabelText('Done')).toBeNull();
     expect(screen.queryByLabelText('Canceled')).toBeNull();
 
-    const doneAndCanceledSwitch = screen.getByRole('switch', {
-      name: 'Show Done and Canceled tasks',
-    });
-    await fireEvent(doneAndCanceledSwitch, 'valueChange', true);
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'More' }));
+    await user.press(screen.getByText('Show Done and Canceled tasks'));
 
     const allLinks = screen.getAllByRole('link');
     expect(allLinks).toHaveLength(3);

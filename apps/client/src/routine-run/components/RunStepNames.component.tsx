@@ -3,10 +3,10 @@ import ClipboardList from 'lucide-react-native/icons/clipboard-list';
 import Layers from 'lucide-react-native/icons/layers';
 import { View } from 'react-native';
 
+import { MutedIcon } from '../../theme/components/MutedIcon.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
+import { fontSize, spacing } from '../../theme/theme.domain';
 import type { RunStepNamesProps } from '../routine-run.domain';
 import { RunLoopBars } from './RunLoopBars.component';
 
@@ -21,7 +21,7 @@ export function RunStepNames({ step }: RunStepNamesProps) {
     <View style={styles.names}>
       {isTaskNamed && (
         <View style={styles.path}>
-          <PathIcon icon={ClipboardList} />
+          <MutedIcon icon={ClipboardList} />
           <ThemedText variant="muted" numberOfLines={1} style={styles.pathName}>
             {taskTitle}
           </ThemedText>
@@ -70,7 +70,7 @@ function GroupRound({ group }: { group: NonNullable<RunStepNamesProps['step']['g
 
   return (
     <>
-      <PathIcon icon={Layers} />
+      <MutedIcon icon={Layers} />
       <ThemedText variant="muted" numberOfLines={1} style={styles.pathName}>
         {group.name}
       </ThemedText>
@@ -83,17 +83,6 @@ function GroupRound({ group }: { group: NonNullable<RunStepNamesProps['step']['g
   );
 }
 
-function PathIcon({ icon: Icon }: { icon: typeof Layers }) {
-  const styles = useStyles();
-  const colors = useThemeColors();
-
-  return (
-    <View style={styles.icon}>
-      <Icon size={14} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
-    </View>
-  );
-}
-
 const useStyles = themedStyles(() => ({
   names: { gap: spacing.xs },
   path: {
@@ -103,7 +92,6 @@ const useStyles = themedStyles(() => ({
     gap: spacing.xs,
     minWidth: 0,
   },
-  icon: { flexShrink: 0 },
   pathName: { flexShrink: 1, minWidth: 0, fontSize: fontSize.label },
   round: { flexShrink: 0, fontVariant: ['tabular-nums'] },
   centered: { textAlign: 'center' },

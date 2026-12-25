@@ -1,11 +1,16 @@
 import type { RefObject } from 'react';
 import type { TextInputInstance } from 'react-native';
 
-export interface StepTimeSpentDialogProps {
+export interface KeptDigits {
+  keptDigits: string | null;
+  onClose: () => void;
+  onLeave: (digits: string | null) => void;
+}
+
+export interface StepTimeSpentDialogProps extends KeptDigits {
   stepTitle: string;
   estimateSeconds: number;
   onChoose: (timeSpentSeconds: number | null) => void;
-  onClose: () => void;
 }
 
 export interface DigitKeypadProps {
@@ -20,18 +25,17 @@ export interface DigitKeypadProps {
   inputRef: RefObject<TextInputInstance | null>;
 }
 
-export interface StepEstimateDialogProps {
+export interface StepEstimateDialogProps extends KeptDigits {
   onChoose: (estimateSeconds: number) => void;
-  onClose: () => void;
 }
 
-export interface StepLoopCountDialogProps {
+export interface StepLoopCountDialogProps extends KeptDigits {
   title?: string;
   onChoose: (loopCount: number) => void;
-  onClose: () => void;
 }
 
 export interface DigitEntry {
+  digits: string;
   display: string;
   hasDigits: boolean;
   error: string | null;
@@ -56,6 +60,7 @@ export interface DigitEntryDialogProps {
   placeholder?: string;
   entry: DigitEntry;
   onClose: () => void;
+  onLeave: (digits: string) => void;
 }
 
 export interface StepSettingsDialogProps {

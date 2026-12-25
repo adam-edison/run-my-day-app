@@ -3,6 +3,7 @@ import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import { StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { RowList } from '../../layout/components/RowList.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { fontSize, spacing } from '../../theme/theme.domain';
 import type { MusicFolderListProps } from '../music-library.domain';
@@ -21,16 +22,17 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
   return (
     <>
       {folders.length > 0 && (
-        <View role="list" aria-label="Music folders" style={styles.folders}>
-          {folders.map(folder => (
+        <RowList label="Music folders">
+          {folders.map((folder, index) => (
             <MusicFolderRow
               key={folder.id}
               folder={folder}
+              index={index}
               isDisabled={isBusy}
               onRemove={() => removeFolder(folder.id)}
             />
           ))}
-        </View>
+        </RowList>
       )}
       <View style={styles.actions}>
         <MusicLibraryButton
@@ -65,7 +67,6 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
 }
 
 const styles = StyleSheet.create({
-  folders: { gap: spacing.sm },
   actions: { flexDirection: 'row', gap: spacing.md },
   count: {
     paddingHorizontal: spacing.xs,

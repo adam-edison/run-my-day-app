@@ -92,7 +92,7 @@ describe('task screen', () => {
     expect(items[1]).toHaveAccessibleName('Call the dentist');
   });
 
-  it("opens the task editor when the user presses the task's estimate", async () => {
+  it('opens the task editor when the user presses the title of the task', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -124,70 +124,9 @@ describe('task screen', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi }));
 
-    await userEvent.setup().press(await screen.findByText('1 step · 5 min'));
+    await userEvent.setup().press(await screen.findByText('Pay rent'));
 
     expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
-  });
-
-  it("shows each task's step count and its estimate as the sum of its steps' estimates", async () => {
-    const taskApi = new TaskApiFake([
-      {
-        id: 'a',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        lastCompletedAt: null,
-        completionCount: 0,
-        status: 'ready' as const,
-        priority: 'none' as const,
-        notes: '',
-        due: null,
-        repeat: null,
-        title: 'Clean kitchen',
-        groups: [],
-        steps: [
-          {
-            id: 's1',
-            title: 'Dishes',
-            estimateSeconds: 600,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-            finishedRounds: 0,
-            finishedLoops: 0,
-          },
-          {
-            id: 's2',
-            title: 'Counters',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-            finishedRounds: 0,
-            finishedLoops: 0,
-          },
-          {
-            id: 's3',
-            title: 'Floor',
-            estimateSeconds: 600,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-            status: 'ready' as const,
-            timeSpentSeconds: null,
-            finishedRounds: 0,
-            finishedLoops: 0,
-          },
-        ],
-      },
-    ]);
-    const clients = createAppClientsFake({ taskApi });
-
-    await openTasks(clients);
-
-    expect(await screen.findByText('3 steps · 25 min')).toBeOnTheScreen();
   });
 
   it('reloads the task list when the user retries after a loading error', async () => {

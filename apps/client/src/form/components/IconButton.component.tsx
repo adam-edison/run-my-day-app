@@ -10,7 +10,7 @@ import {
   spacing,
   type ThemeColors,
 } from '../../theme/theme.domain';
-import type { IconButtonProps } from '../form.domain';
+import type { IconButtonProps } from '../button.domain';
 
 export function IconButton({
   ref,
@@ -21,6 +21,7 @@ export function IconButton({
   isSkippedByTab = false,
   menuState,
   isPressed,
+  isInBar = false,
   tone = 'muted',
   onPress,
 }: IconButtonProps) {
@@ -33,21 +34,19 @@ export function IconButton({
       ref={ref}
       role="button"
       aria-label={label}
-      aria-haspopup={menuState === undefined ? undefined : 'menu'}
-      aria-expanded={menuState === undefined ? undefined : menuState === 'open'}
+      {...toMenuProps(menuState)}
       aria-pressed={isPressed}
       tabIndex={isSkippedByTab ? -1 : 0}
       disabled={disabled}
       style={[
         hasCaption ? styles.captionedButton : styles.button,
-        isPressed && styles.pressedButton,
-        disabled && styles.disabledButton,
+        ...toLookStyles(styles, { isInBar, isPressed, disabled }),
       ]}
       onPress={onPress}
     >
       <Icon
-        size={18}
-        color={toIconColor(colors, tone, isPressed)}
+        size={isInBar ? 19 : 18}
+        color={toIconColor(colors, isInBar ? 'plain' : tone, isPressed)}
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />
@@ -56,13 +55,34 @@ export function IconButton({
   );
 }
 
+function toMenuProps(menuState: IconButtonProps['menuState']) {
+  return menuState === undefined
+    ? {}
+    : ({ 'aria-haspopup': 'menu', 'aria-expanded': menuState === 'open' } as const);
+}
+
+function toLookStyles(
+  styles: ReturnType<typeof useStyles>,
+  { isInBar, isPressed, disabled }: Pick<IconButtonProps, 'isInBar' | 'isPressed' | 'disabled'>
+) {
+  return [
+    isInBar && styles.barButton,
+    isPressed && styles.pressedButton,
+    disabled && styles.disabledButton,
+  ];
+}
+
 function toIconColor(
   colors: ThemeColors,
-  tone: NonNullable<IconButtonProps['tone']>,
+  tone: 'plain' | NonNullable<IconButtonProps['tone']>,
   isPressed: boolean | undefined
 ): string {
-  const toneColors = { muted: colors.mutedForeground, destructive: colors.destructive };
-  return isPressed ? colors.accentForeground : toneColors[tone];
+  const toneColors = {
+    plain: colors.foreground,
+    muted: colors.mutedForeground,
+    destructive: colors.destructive,
+  };
+  return isPressed ? colors.foreground : toneColors[tone];
 }
 
 const useStyles = themedStyles(colors => ({
@@ -71,7 +91,7 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     width: 32,
     height: 32,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   captionedButton: {
     flex: 1,
@@ -79,10 +99,11 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.xs,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
   },
-  pressedButton: { backgroundColor: colors.accent },
-  disabledButton: { opacity: 0.4 },
+  barButton: { width: 42, height: 44 },
+  pressedButton: { backgroundColor: colors.stripe },
+  disabledButton: { opacity: 0.42 },
   caption: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,

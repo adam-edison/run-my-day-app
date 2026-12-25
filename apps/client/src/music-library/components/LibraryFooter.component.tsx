@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
+import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { CardSection } from '../../layout/components/CardSection.component';
+import { PageMessage } from '../../layout/components/PageMessage.component';
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
@@ -12,21 +13,24 @@ import { TrackPager } from './TrackPager.component';
 export function LibraryFooter({ view, onRetry, ...pagerProps }: LibraryFooterProps) {
   const styles = useStyles();
 
+  if (view === 'loading') {
+    return <PageMessage kind="loading" message="Loading your tracks…" />;
+  }
+
+  if (view === 'loadFailed') {
+    return (
+      <PageMessage kind="failed" message="Your tracks could not be loaded." onRetry={onRetry} />
+    );
+  }
+
+  if (view === 'noMatch') {
+    return <PageMessage kind="empty" message="No tracks match the search and filters." />;
+  }
+
   return (
-    <CardSection position="bottom" style={styles.card}>
-      {view === 'loading' && <ThemedText aria-live="polite">Loading your tracks…</ThemedText>}
-      {view === 'loadFailed' && (
-        <>
-          <FormErrorMessage message="Your tracks could not be loaded." />
-          <Button title="Try again" onPress={onRetry} />
-        </>
-      )}
-      {view === 'empty' && <EmptyLibrary />}
-      {view === 'noMatch' && (
-        <ThemedText aria-live="polite">No tracks match the search and filters.</ThemedText>
-      )}
-      {view === 'tracks' && <TrackPager {...pagerProps} />}
-    </CardSection>
+    <View style={styles.contents}>
+      {view === 'empty' ? <EmptyLibrary /> : <TrackPager {...pagerProps} />}
+    </View>
   );
 }
 
@@ -50,6 +54,6 @@ function EmptyLibrary() {
 }
 
 const useStyles = themedStyles(() => ({
-  card: { gap: spacing.md, paddingTop: spacing.xs },
+  contents: { gap: spacing.md, padding: cardPadding },
   emptyTitle: { fontFamily: fontFamily.semibold, fontSize: fontSize.button },
 }));

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { RowList } from '../../layout/components/RowList.component';
 import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
@@ -52,10 +53,9 @@ export function EntryList({
       {entries.length === 0 ? (
         <ThemedText variant="muted">No tasks or routines yet.</ThemedText>
       ) : (
-        <View role="list" aria-label="Tasks and routines in this routine">
+        <RowList label="Tasks and routines in this routine">
           <Sortable.Grid
             columns={1}
-            rowGap={spacing.sm}
             data={entries}
             keyExtractor={(item: EntryItem) => item.entry.key}
             customHandle
@@ -74,7 +74,7 @@ export function EntryList({
             )}
             onDragEnd={({ key, toIndex }) => entryActions.moveEntry(key, toIndex)}
           />
-        </View>
+        </RowList>
       )}
       <FormErrorMessage message={entriesError} />
     </View>

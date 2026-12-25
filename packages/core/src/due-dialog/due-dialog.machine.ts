@@ -26,6 +26,8 @@ import {
   toEndsChoiceContents,
   toEndsErrorContents,
   toEndThisMonthContents,
+  toKeptCountContents,
+  toReopenedCountContents,
   toRestoredEndsContents,
   toShiftedEndMonthContents,
 } from './due-dialog-ends-context.helpers';
@@ -88,6 +90,8 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
       recordEndsError: assign(toEndsErrorContents),
       recordCountError: assign(toCountErrorContents),
       restoreEnds: assign(toRestoredEndsContents),
+      keepCount: assign(toKeptCountContents),
+      reopenCount: assign(toReopenedCountContents),
       setDue: piece => setDialogDue(piece, effects),
       returnFocus: () => effects.returnFocus(),
     },
@@ -116,7 +120,11 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
                   target: 'endCalendar',
                   actions: ['recordEndsChoice', 'openEndCalendar'],
                 },
-                { guard: 'isEndCountChosen', target: 'endCount', actions: 'recordEndsChoice' },
+                {
+                  guard: 'isEndCountChosen',
+                  target: 'endCount',
+                  actions: ['recordEndsChoice', 'reopenCount'],
+                },
                 { actions: 'recordEndsChoice' },
               ],
               clockOpened: { target: 'clock', actions: 'openClock' },
@@ -146,6 +154,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
                 { target: 'date' },
               ],
               endCountClosed: { target: 'date', actions: 'restoreEnds' },
+              endCountLeft: { target: 'date', actions: ['keepCount', 'restoreEnds'] },
             },
           },
           clock: {

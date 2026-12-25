@@ -1,8 +1,8 @@
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
-import type { ButtonProps } from '../form.domain';
+import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
+import type { ButtonProps } from '../button.domain';
 
 export function Button({
   title,
@@ -35,13 +35,13 @@ const useStyles = themedStyles((colors, sizes) => ({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: sizes.buttonHeight,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.pill,
+    paddingHorizontal: 14,
+    borderRadius: radius.base,
   },
   primary: { backgroundColor: colors.primary },
-  secondary: { borderWidth: 1, borderColor: colors.input, backgroundColor: colors.card },
-  destructive: { borderWidth: 1, borderColor: colors.destructive, backgroundColor: 'transparent' },
-  disabledButton: { opacity: 0.5 },
+  secondary: { borderWidth: 1, borderColor: colors.input },
+  destructive: { borderWidth: 1, borderColor: colors.destructive },
+  disabledButton: { opacity: 0.42 },
   primaryTitle: {
     color: colors.primaryForeground,
     fontFamily: fontFamily.semibold,

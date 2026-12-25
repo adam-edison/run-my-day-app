@@ -1,8 +1,9 @@
 import { PageList } from '../../navigation/components/PageList.component';
+import { rowMinHeight } from '../../theme/theme.domain';
 import { useLibraryScreen } from '../hooks/use-library-screen.hook';
 import { LibraryFooter } from './LibraryFooter.component';
 import { LibraryHeader } from './LibraryHeader.component';
-import { TRACK_ROW_HEIGHT, TrackRow } from './TrackRow.component';
+import { TrackRow } from './TrackRow.component';
 
 export function LibraryScreen() {
   const { view, page, foundCount, countText, toolsProps, retry, choosePage } = useLibraryScreen();
@@ -10,11 +11,11 @@ export function LibraryScreen() {
   return (
     <PageList
       label="Tracks"
-      itemHeight={TRACK_ROW_HEIGHT}
+      itemHeight={rowMinHeight}
       data={view === 'tracks' ? page.tracks : []}
       scrollResetKey={page.pageNumber}
       keyExtractor={track => `${track.folderId}/${track.path}`}
-      renderItem={track => <TrackRow track={track} />}
+      renderItem={(track, index) => <TrackRow track={track} index={index} />}
       header={<LibraryHeader view={view} countText={countText} toolsProps={toolsProps} />}
       footer={
         <LibraryFooter

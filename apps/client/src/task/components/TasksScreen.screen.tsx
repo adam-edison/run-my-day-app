@@ -1,110 +1,74 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
-import { CardSection } from '../../layout/components/CardSection.component';
+import { useState } from 'react';
+
+import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
 import { PageList } from '../../navigation/components/PageList.component';
-import { useScreenCount } from '../../layout/hooks/use-screen-count.hook';
-import { TaskViewTitle } from '../../task-view/components/TaskViewTitle.component';
-import { TaskViewTools } from '../../task-view/components/TaskViewTools.component';
+import { TaskQuerySheets } from '../../task-view/components/TaskQuerySheets.component';
+import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
+import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
+import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
-import { themedStyles } from '../../theme/themed-styles.hook';
+import type { TaskQuerySheet } from '../../task-view/task-view.domain';
+import { rowMinHeight } from '../../theme/theme.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
-import { DoneAndCanceledSwitch } from './DoneAndCanceledSwitch.component';
-import { type TaskListView, toTaskListIndent } from '../task.domain';
-import { TASK_ITEM_HEIGHT } from '../task-row.domain';
-import { QuickAddForm } from './QuickAddForm.component';
-import { TaskItem } from './TaskItem.component';
-import { TasksHeader } from './TasksHeader.component';
-import { TaskListFooter } from './TaskListFooter.component';
-import { TASKS_REFRESH_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
+import type { TaskListView } from '../task.domain';
+import { TaskListMessage } from './TaskListMessage.component';
+import { TaskListRow } from './TaskListRow.component';
 
 export function TasksScreen() {
-  const styles = useStyles();
-  const isPhone = useScreenSizeName() === 'phone';
-  const {
-    state,
-    newTask,
-    calendarSettings,
-    allItems,
-    items,
-    areDoneAndCanceledShown,
-    submitTask,
-    refreshTasks,
-    showDoneAndCanceled,
-  } = useTaskScreen();
+  const { state, allItems, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } =
+    useTaskScreen();
   const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
-  const { chosenName, viewListProps, newTaskValues } = picker;
-  const taskListView = toTaskListView(state, picker.pickedTasks.length, picker.isNarrowed);
-  const isLoaded = taskListView !== 'loading' && taskListView !== 'loadFailed';
-  useScreenCount(isLoaded ? picker.pickedTasks.length : null);
-
-  const card = (
-    <CardSection position="top" style={styles.card}>
-      {isPhone ? (
-        <TaskViewTitle {...viewListProps} chosenName={chosenName} />
-      ) : (
-        <ThemedText role="heading" aria-level={2} variant="sectionTitle">
-          {chosenName}
-        </ThemedText>
-      )}
-      <QuickAddForm
-        draft={newTask.toDraft(newTaskValues)}
-        titleError={state.titleError}
-        dueError={state.dueError}
-        saveError={toTaskSaveError(state.saveRejection)}
-        canAddTask={state.phase === 'ready' || state.phase === 'saving'}
-        isSaving={state.phase === 'saving'}
-        unconfirmedSave={
-          state.phase === 'saveUnconfirmed'
-            ? {
-                message: TASKS_REFRESH_UNCONFIRMED_MESSAGE,
-                actionTitle: 'Refresh tasks',
-                onAction: refreshTasks,
-              }
-            : null
-        }
-        calendarSettings={calendarSettings}
-        onChangeTitle={newTask.changeTitle}
-        onChangeStatus={newTask.changeStatus}
-        onChangePriority={newTask.changePriority}
-        onChangeDue={newTask.changeDue}
-        onAddTask={() => submitTask(newTaskValues)}
-        closeLabel="Clear"
-        onClose={newTask.discard}
-      />
-      <TaskViewTools
-        search={picker.search}
-        conditionCount={picker.conditionCount}
-        filterBuilderProps={picker.filterBuilderProps}
-        sortListProps={picker.sortListProps}
-        saveViewProps={picker.saveViewProps}
-        viewAutosaveProps={picker.viewAutosaveProps}
-        renameViewProps={picker.renameViewProps}
-        deleteViewProps={picker.deleteViewProps}
-        onSearch={picker.searchTasks}
-      />
-      {!picker.isQueried && (
-        <DoneAndCanceledSwitch isOn={areDoneAndCanceledShown} onChange={showDoneAndCanceled} />
-      )}
-    </CardSection>
-  );
-
-  const indent = toTaskListIndent(isPhone);
+  const [openSheet, setOpenSheet] = useState<TaskQuerySheet | null>(null);
+  useShareViewValues(picker.newTaskValues);
+  const { pickedTasks, conditionCount, sortListProps } = picker;
+  const view = toTaskListView(state, pickedTasks.length, picker.isNarrowed);
+  const isLoaded = view !== 'loading' && view !== 'loadFailed';
 
   return (
-    <PageList
-      label="Tasks"
-      itemHeight={TASK_ITEM_HEIGHT}
-      data={taskListView === 'tasks' ? picker.pickedTasks : []}
-      keyExtractor={task => task.id}
-      renderItem={task => <TaskItem task={task} indent={indent} />}
-      header={
-        <TasksHeader isPhone={isPhone} viewListProps={viewListProps}>
-          {card}
-        </TasksHeader>
-      }
-      footer={<TaskListFooter view={taskListView} indent={indent} onRetry={refreshTasks} />}
-    />
+    <>
+      <TaskViewLine
+        chosenName={picker.chosenName}
+        count={isLoaded ? pickedTasks.length : null}
+        viewListProps={picker.viewListProps}
+        search={picker.search}
+        onSearch={picker.searchTasks}
+        conditionCount={conditionCount}
+        sortCount={sortListProps.sorts.length}
+        areDoneAndCanceledShown={picker.isQueried ? null : areDoneAndCanceledShown}
+        onShowDoneAndCanceled={showDoneAndCanceled}
+        onOpenSheet={setOpenSheet}
+      />
+      <TaskViewQueryLine
+        conditionCount={conditionCount}
+        sortCount={sortListProps.sorts.length}
+        saveViewProps={picker.saveViewProps}
+        viewAutosaveProps={picker.viewAutosaveProps}
+        onOpenSheet={setOpenSheet}
+      />
+      {view === 'tasks' ? (
+        <PageList
+          label="Tasks"
+          itemHeight={rowMinHeight}
+          data={pickedTasks}
+          keyExtractor={task => task.id}
+          renderItem={(task, index) => <TaskListRow task={task} isStriped={index % 2 === 1} />}
+        />
+      ) : (
+        <TaskListMessage view={view} onRetry={refreshTasks} />
+      )}
+      <TaskQuerySheets
+        openSheet={openSheet}
+        filterBuilderProps={picker.filterBuilderProps}
+        sortListProps={sortListProps}
+        onClose={() => setOpenSheet(null)}
+      />
+      <TaskViewDialogs
+        saveViewProps={picker.saveViewProps}
+        renameViewProps={picker.renameViewProps}
+        deleteViewProps={picker.deleteViewProps}
+      />
+    </>
   );
 }
 
@@ -113,12 +77,12 @@ function toTaskListView(
   pickedCount: number,
   isNarrowed: boolean
 ): TaskListView {
-  if (phase === 'loading' || phase === 'loadFailed') {
+  if (phase === 'loadFailed') {
     return phase;
   }
 
   if (tasks.length === 0) {
-    return 'empty';
+    return phase === 'loading' ? 'loading' : 'empty';
   }
 
   if (pickedCount > 0) {
@@ -127,7 +91,3 @@ function toTaskListView(
 
   return isNarrowed ? 'noMatch' : 'allHidden';
 }
-
-const useStyles = themedStyles(() => ({
-  card: { flex: 1, minWidth: 0 },
-}));

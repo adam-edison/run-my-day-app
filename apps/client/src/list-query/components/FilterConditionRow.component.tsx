@@ -84,10 +84,10 @@ function toValueText(value: ListOperand | undefined, scale: number): string {
 const LIST_VALUE_KINDS: readonly string[] = ['options', 'ids'];
 
 const useStyles = themedStyles(() => ({
-  condition: { gap: spacing.xs },
+  condition: { gap: 5 },
   field: { flexShrink: 0 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  choices: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  choices: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 5 },
   wrappingChoices: {
     flex: 1,
     minWidth: 0,
@@ -95,5 +95,5 @@ const useStyles = themedStyles(() => ({
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
-  value: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 64, gap: spacing.xs },
+  value: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 64, gap: 5 },
 }));

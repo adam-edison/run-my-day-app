@@ -11,6 +11,9 @@ const loopCountRules = {
   schema: stepLoopCountSchema,
 };
 
-export function useLoopCountEntry(onChoose: (loopCount: number) => void): DigitEntry {
-  return useDigitEntry(loopCountRules, onChoose);
+export function useLoopCountEntry(
+  keptDigits: string | null,
+  onChoose: (loopCount: number) => void
+): DigitEntry {
+  return useDigitEntry(loopCountRules, keptDigits, onChoose);
 }

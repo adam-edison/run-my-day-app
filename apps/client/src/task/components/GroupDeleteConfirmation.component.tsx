@@ -8,7 +8,7 @@ export function GroupDeleteConfirmation({
   onCancel,
 }: GroupDeleteConfirmationProps) {
   return (
-    <Dialog title={message} isOpen={message !== ''} isDismissible onClose={onCancel}>
+    <Dialog title={message} isOpen={message !== ''} onClose={onCancel}>
       <Button title="Delete" variant="primary" onPress={onConfirm} />
       <Button title="Cancel" onPress={onCancel} />
     </Dialog>

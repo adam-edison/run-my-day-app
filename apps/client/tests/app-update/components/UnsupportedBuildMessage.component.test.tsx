@@ -74,9 +74,9 @@ describe('unsupported build message', () => {
           await render(<UnsupportedBuildMessage />, { wrapper: createAppClientsWrapper(clients) });
 
           expect(readUnsupportedBuildMessageColors()).toEqual({
-            background: '#22211E',
-            title: '#EEEDE8',
-            text: '#EEEDE8',
+            background: '#3D3D3D',
+            title: '#D8D8D6',
+            text: '#D8D8D6',
           });
         });
       });

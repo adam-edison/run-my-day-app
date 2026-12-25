@@ -1,4 +1,4 @@
-import { fireEvent, userEvent } from '@testing-library/react-native';
+import { userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -26,7 +26,7 @@ describe('step settings dialog', () => {
     expect(screen.getByText('Pack gym bag')).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Wait for done' })).not.toBeChecked();
 
-    await fireEvent(screen.getByRole('switch', { name: 'Wait for done' }), 'valueChange', true);
+    await user.press(screen.getByRole('switch', { name: 'Wait for done' }));
 
     expect(screen.getByRole('switch', { name: 'Wait for done' })).toBeChecked();
 

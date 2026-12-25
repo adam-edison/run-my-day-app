@@ -5,9 +5,10 @@ import LibraryBig from 'lucide-react-native/icons/library';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
+import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
-import type { ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { ScreenHeaderActions } from '../layout/layout.domain';
@@ -28,6 +29,7 @@ export interface NavigationArea {
 export interface CurrentPlace {
   area: NavigationArea | null;
   page: NavigationPage | null;
+  hasBottomBar: boolean;
 }
 
 export const navigationAreas: NavigationArea[] = [
@@ -61,33 +63,15 @@ export type ScreenLayoutProps = PropsWithChildren<{
   isWide?: boolean;
   breadcrumbs?: ReactNode;
   hasList?: boolean;
-  hidesRunPill?: boolean;
+  hidesRunBar?: boolean;
 }>;
-
-export interface BottomBarSpace {
-  height: number;
-  isShown: boolean;
-}
-
-export interface CoveredParts {
-  footerHeight: number;
-  pillHeight: number;
-  bottomBar: BottomBarSpace;
-}
-
-export interface ScreenListPage {
-  header: ReactNode;
-  scrollProps: ScrollViewProps;
-  contentStyle: StyleProp<ViewStyle>;
-  columnStyle: StyleProp<ViewStyle>;
-}
 
 export interface PageListProps<Item> {
   label: string;
   itemHeight: number;
   data: Item[];
-  header: ReactNode;
-  footer: ReactNode;
+  header?: ReactNode;
+  footer?: ReactNode;
   scrollResetKey?: number;
   keyExtractor: (item: Item) => string;
   renderItem: (item: Item, index: number) => ReactNode;
@@ -95,20 +79,17 @@ export interface PageListProps<Item> {
 
 export interface ScreenHeaderProps {
   title: string;
-  isTitleHidden: boolean;
   breadcrumbs: ReactNode;
-  count: number | null;
+  saveStatus: SaveStatus | null;
   actions: ScreenHeaderActions | null;
 }
 
-export type ActionRowProps = PropsWithChildren<Pick<ScreenHeaderProps, 'actions'>>;
+export interface HeaderSaveStatusProps {
+  status: SaveStatus;
+}
 
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;
-}
-
-export interface BottomBarProps extends AreaLinksProps {
-  onHeightChange: (height: number) => void;
 }
 
 export interface AreaLinkProps {
@@ -120,8 +101,6 @@ export interface AreaLinkProps {
 export interface AreaTabsProps {
   area: NavigationArea;
   currentPage: NavigationPage;
-  count: number | null;
-  isStretched: boolean;
 }
 
 type LeaveEvent =

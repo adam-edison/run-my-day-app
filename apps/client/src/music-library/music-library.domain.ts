@@ -71,6 +71,7 @@ export interface MusicFolderListProps {
 
 export interface MusicFolderRowProps {
   folder: MusicFolder;
+  index: number;
   isDisabled: boolean;
   onRemove: () => void;
 }
@@ -107,4 +108,5 @@ export type TrackPagerProps = Omit<LibraryFooterProps, 'view' | 'onRetry'>;
 
 export interface TrackRowProps {
   track: LibraryTrack;
+  index: number;
 }

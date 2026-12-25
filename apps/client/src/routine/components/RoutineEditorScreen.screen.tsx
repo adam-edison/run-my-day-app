@@ -1,17 +1,14 @@
 import type { RoutineEditorState } from '@run-my-day/core/routine-editor';
 import { StyleSheet, View } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
-import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
 import { Card } from '../../layout/components/Card.component';
+import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
-
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
@@ -23,7 +20,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const editor = useRoutineEditor(id, onDone);
   const { state } = editor;
   const { phase, saveStatus, rejection } = state;
-  const saveStatusText = useSaveStatusText(saveStatus);
   useScreenTitle(state.name);
   useScreenSaveStatus(saveStatus);
   const header = (
@@ -43,20 +39,21 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     return (
       <>
         {header}
-        <ThemedText aria-live="polite">Loading your routine…</ThemedText>
+        <PageMessage kind="loading" message="Loading your routine…" />
       </>
     );
   }
 
   if (phase === 'loadFailed') {
     return (
-      <View style={styles.form}>
+      <>
         {header}
-        <FormErrorMessage
+        <PageMessage
+          kind="failed"
           message={toRoutineEditorError(rejection, null) ?? 'Your routine could not be loaded.'}
+          onRetry={rejection === null ? editor.retryLoad : undefined}
         />
-        {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
-      </View>
+      </>
     );
   }
 
@@ -71,9 +68,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     <Card role="form" aria-label="Edit routine">
       {header}
       <View style={styles.form}>
-        <ThemedText variant="muted" aria-live="polite">
-          {saveStatusText}
-        </ThemedText>
         <FormField
           label="Name"
           value={state.name}

@@ -37,7 +37,7 @@ const useStyles = themedStyles(colors => ({
     paddingRight: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
   },
   text: { flex: 1, fontFamily: fontFamily.medium },
 }));

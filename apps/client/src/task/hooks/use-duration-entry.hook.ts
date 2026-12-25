@@ -15,6 +15,9 @@ const durationRules = {
   schema: stepEstimateSecondsSchema,
 };
 
-export function useDurationEntry(onChoose: (estimateSeconds: number) => void): DigitEntry {
-  return useDigitEntry(durationRules, onChoose);
+export function useDurationEntry(
+  keptDigits: string | null,
+  onChoose: (estimateSeconds: number) => void
+): DigitEntry {
+  return useDigitEntry(durationRules, keptDigits, onChoose);
 }

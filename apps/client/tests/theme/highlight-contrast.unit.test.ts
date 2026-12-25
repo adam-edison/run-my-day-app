@@ -6,11 +6,11 @@ import { toContrastRatio } from '../_fixtures/theme/contrast';
 describe('match highlight colors', () => {
   it('keeps text readable on the highlight and the highlight clear of the list background in both themes', () => {
     const ratios = (['light', 'dark'] as const).map(scheme => {
-      const { foreground, highlight, popover } = themeColors[scheme];
+      const { foreground, highlight, card } = themeColors[scheme];
       return {
         scheme,
         isTextReadable: toContrastRatio(foreground, highlight) >= 4.5,
-        isHighlightClear: toContrastRatio(highlight, popover) >= 1.3,
+        isHighlightClear: toContrastRatio(highlight, card) >= 1.3,
       };
     });
 

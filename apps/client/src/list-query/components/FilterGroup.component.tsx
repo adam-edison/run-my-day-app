@@ -2,7 +2,7 @@ import { isGroupAllowedIn } from '@run-my-day/core/list-query';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { FilterGroupProps } from '../list-query.domain';
 import { FilterAddButton } from './FilterAddButton.component';
 import { FilterConditionRow } from './FilterConditionRow.component';
@@ -75,9 +75,10 @@ const useStyles = themedStyles(colors => ({
   item: { gap: spacing.sm },
   nested: {
     gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.row,
-    backgroundColor: colors.background,
+    marginVertical: spacing.xs,
+    paddingLeft: 9,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.primary,
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 }));

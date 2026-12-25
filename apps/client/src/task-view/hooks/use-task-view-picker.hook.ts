@@ -39,7 +39,7 @@ import {
   allTasksName,
   type SaveViewProps,
   type TaskViewListProps,
-  type TaskViewToolsProps,
+  type TaskQuerySheetsProps,
   type ViewAutosaveProps,
 } from '../task-view.domain';
 import {
@@ -101,14 +101,14 @@ export function useTaskViewPicker(
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const pickedTasks = toPickedTasks(input);
   const { filter, sorts } = toDraftQuery(context);
-  const filterBuilderProps: TaskViewToolsProps['filterBuilderProps'] = {
+  const filterBuilderProps: TaskQuerySheetsProps['filterBuilderProps'] = {
     filter,
     fields: toTaskFilterFields(allTasks),
     matchText: toMatchCountText(pickedTasks.length, input.tasks.length),
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
 
-  const sortListProps: TaskViewToolsProps['sortListProps'] = {
+  const sortListProps: TaskQuerySheetsProps['sortListProps'] = {
     sorts,
     fields: taskSortFields,
     onEdit: edit => send({ type: 'sortsEdited', edit }),
@@ -118,7 +118,7 @@ export function useTaskViewPicker(
 
   return {
     isQueried,
-    conditionCount: toConditionCount(shownQuery.query.filter),
+    conditionCount: toConditionCount(filter),
     chosenName: chosenView?.name ?? allTasksName,
     newTaskValues,
     isNarrowed: isQueried || search.trim() !== '',

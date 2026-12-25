@@ -3,14 +3,16 @@ import { screen, userEvent, waitFor, within } from '@testing-library/react-nativ
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { openAddWindow } from '../../_fixtures/task/add-window';
 
 describe('quick add', () => {
   it('keeps Add task disabled until the title has text', async () => {
     await openTasks(createAppClientsFake());
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
-    expect(screen.getByPlaceholderText('Type here to create a task')).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText('Name a task')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Add task' })).toBeDisabled();
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
@@ -23,6 +25,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent', { submitEditing: true });
 
@@ -37,6 +40,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
     await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
@@ -45,26 +49,20 @@ describe('quick add', () => {
 
     expect(await screen.findByText('Pay rent')).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([['Pay rent', 'started']]);
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('');
+    expect(await openAddWindow(user)).toHaveDisplayValue('');
     expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
   });
 
-  it('shows the Priority chip after More properties, keeps it while a priority is chosen, saves that priority, then hides it', async () => {
+  it('adds a task with the priority chosen on the Priority chip, then starts the next task with no priority', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
-    expect(screen.queryByRole('button', { name: 'Priority' })).toBeNull();
-    await user.press(screen.getByRole('button', { name: 'More properties' }));
-    expect(
-      screen.getByRole('button', { name: 'More properties', expanded: true })
-    ).toBeOnTheScreen();
     await user.type(screen.getByLabelText('Task title'), 'Renew passport');
     await user.press(screen.getByRole('button', { name: 'Priority' }));
     await user.press(await screen.findByRole('menuitem', { name: 'P2 - High' }));
-    expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'More properties' }));
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
@@ -72,7 +70,23 @@ describe('quick add', () => {
     expect(taskApi.tasks.map(task => [task.title, task.priority])).toEqual([
       ['Renew passport', 'high'],
     ]);
-    expect(screen.queryByRole('button', { name: 'Priority' })).toBeNull();
+    await openAddWindow(user);
+    expect(screen.getByRole('button', { name: 'Priority' })).toBeOnTheScreen();
+  });
+
+  it('opens the editor of the new task when the user presses Add and open the editor', async () => {
+    const taskApi = new TaskApiFake();
+    await openTasks(createAppClientsFake({ taskApi }));
+    await screen.findByText('No tasks yet.');
+    const user = userEvent.setup();
+    await openAddWindow(user);
+
+    await user.type(screen.getByLabelText('Task title'), 'Plan the trip');
+    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+
+    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Capture a task')).toBeNull();
+    expect(taskApi.tasks.map(task => task.title)).toEqual(['Plan the trip']);
   });
 
   it('adds a task with the repeat chosen from the Repeat chip', async () => {
@@ -80,6 +94,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Water the plants');
     await user.press(screen.getByRole('button', { name: 'Date' }));
@@ -113,6 +128,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Pay rent');
     await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
@@ -128,6 +144,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake());
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), ' ', { submitEditing: true });
     expect(await screen.findByText('Enter a title.')).toBeOnTheScreen();
@@ -158,6 +175,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.press(screen.getByRole('button', { name: 'Repeat' }));
     const chooseDate = within(screen.getByLabelText('Choose the due date'));
@@ -175,6 +193,7 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
+    await openAddWindow(user);
 
     await user.press(screen.getByRole('button', { name: 'Repeat' }));
     const chooseRepeat = within(screen.getByLabelText('Choose the due date'));

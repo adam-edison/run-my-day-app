@@ -4,6 +4,7 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { closeSheet, openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('task view picker', () => {
   it('shows only the tasks of the chosen view, names the view, hides the Done and Canceled switch while a view is chosen, and goes back to All tasks', async () => {
@@ -79,23 +80,28 @@ describe('task view picker', () => {
     ]);
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
-    const views = await screen.findByLabelText('Views');
+    const views = await openViews(user);
     await user.press(await within(views).findByRole('button', { name: 'Started' }));
 
     const list = screen.getByLabelText('Tasks');
     expect(within(list).getAllByRole('link')).toHaveLength(1);
     expect(within(list).getByRole('link', { name: 'Reply to boss' })).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'Started' })).toBeOnTheScreen();
-    expect(screen.queryByRole('switch', { name: 'Show Done and Canceled tasks' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'View, Started, 1 task' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: 'Filter, 1 filter' })).toBeOnTheScreen();
+    expect(screen.queryByText('Show Done and Canceled tasks')).toBeNull();
+    await user.press(screen.getByRole('menuitem', { name: 'Filter, 1 filter' }));
+    await closeSheet(user);
 
-    await user.press(within(views).getByRole('button', { name: 'All tasks' }));
+    await user.press(within(await openViews(user)).getByRole('button', { name: 'All tasks' }));
 
     expect(within(screen.getByLabelText('Tasks')).getAllByRole('link')).toHaveLength(2);
-    expect(screen.getByRole('switch', { name: 'Show Done and Canceled tasks' })).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'All tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, All tasks, 2 tasks' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByText('Show Done and Canceled tasks')).toBeOnTheScreen();
   });
 
-  it('finds a task by the title of one of its steps, and says when nothing matches', async () => {
+  it('finds a task by the title of one of its steps, says when nothing matches, and shows every task after the search closes', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake([
       {
@@ -156,15 +162,20 @@ describe('task view picker', () => {
 
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByLabelText('Tasks');
-    await user.type(screen.getByLabelText('Search tasks'), 'dish');
+    await user.press(screen.getByRole('button', { name: 'Search tasks' }));
+    await user.type(screen.getByPlaceholderText('Search tasks'), 'dish');
 
     const list = screen.getByLabelText('Tasks');
     expect(within(list).getAllByRole('link')).toHaveLength(1);
     expect(within(list).getByRole('link', { name: 'Clean kitchen' })).toBeOnTheScreen();
 
-    await user.type(screen.getByLabelText('Search tasks'), 'washer');
+    await user.type(screen.getByPlaceholderText('Search tasks'), 'washer');
 
     expect(screen.getByText('No tasks match.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close search' }));
+
+    expect(within(screen.getByLabelText('Tasks')).getAllByRole('link')).toHaveLength(2);
   });
 
   it('finds views by name in the "Find a view" box', async () => {
@@ -188,7 +199,7 @@ describe('task view picker', () => {
     ]);
 
     await openTasks(createAppClientsFake({ taskViewApi }));
-    const views = await screen.findByLabelText('Views');
+    const views = await openViews(user);
     await within(views).findByRole('button', { name: 'Email' });
     await user.type(screen.getByLabelText('Find a view'), 'err');
 

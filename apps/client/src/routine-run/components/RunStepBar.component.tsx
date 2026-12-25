@@ -2,10 +2,11 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { RunStepBarProps } from '../routine-run.domain';
 import { RunStepSheet } from './RunStepSheet.component';
 
@@ -58,13 +59,10 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.sm,
     minHeight: 68,
     paddingVertical: spacing.md,
-    paddingLeft: spacing.xl,
-    paddingRight: spacing.lg,
-    borderWidth: 1,
+    paddingHorizontal: cardPadding,
+    borderBottomWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.card,
-    backgroundColor: colors.popover,
-    boxShadow: colors.cardShadow,
+    backgroundColor: colors.card,
   },
   texts: { flex: 1, minWidth: 0, gap: spacing.xxs },
   line: { fontSize: fontSize.caption },

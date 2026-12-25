@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { SearchField } from '../../form/components/SearchField.component';
@@ -27,69 +27,70 @@ export function TaskViewList({
 
   return (
     <View style={styles.picker}>
-      <SearchField label="Find a view" value={find} onChangeText={onFind} />
-      <ScrollView style={styles.scroll}>
-        <View role="group" aria-label="Views" style={styles.list}>
+      <SearchField label="Find a view" value={find} style={styles.find} onChangeText={onFind} />
+      <View role="group" aria-label="Views">
+        <TaskViewRow
+          name={allTasksName}
+          count={allTasksCount}
+          isChosen={chosenViewId === null}
+          onPress={() => onChoose(null)}
+        />
+        {builtInChoices.map(choice => (
           <TaskViewRow
-            name={allTasksName}
-            count={allTasksCount}
-            isChosen={chosenViewId === null}
-            onPress={() => onChoose(null)}
+            key={choice.id}
+            name={choice.name}
+            count={choice.count}
+            isChosen={choice.id === chosenViewId}
+            onPress={() => onChoose(choice.id)}
           />
-          {builtInChoices.map(choice => (
+        ))}
+        <ThemedText style={styles.heading}>Views</ThemedText>
+        {phase === 'loading' && (
+          <ThemedText variant="muted" style={styles.message}>
+            Loading your views…
+          </ThemedText>
+        )}
+        {phase === 'loadFailed' && (
+          <View style={styles.failure}>
+            <ThemedText variant="error">Could not load your views.</ThemedText>
+            <Button title="Try again" onPress={onRetry} />
+          </View>
+        )}
+        {phase === 'ready' && choices.length === 0 && (
+          <ThemedText variant="muted" style={styles.message}>
+            {find.trim() === '' ? 'No views yet.' : 'No view matches.'}
+          </ThemedText>
+        )}
+        {phase === 'ready' &&
+          choices.map(choice => (
             <TaskViewRow
               key={choice.id}
               name={choice.name}
               count={choice.count}
               isChosen={choice.id === chosenViewId}
+              isFocusReturned={choice.id === focusReturnViewId}
               onPress={() => onChoose(choice.id)}
+              onRename={() => onRename(choice.id)}
+              onDelete={() => onDelete(choice.id)}
+              onFocusReturned={onFocusReturned}
             />
           ))}
-          <ThemedText style={styles.heading}>Views</ThemedText>
-          {phase === 'loading' && <ThemedText variant="muted">Loading your views…</ThemedText>}
-          {phase === 'loadFailed' && (
-            <View style={styles.failure}>
-              <ThemedText variant="error">Could not load your views.</ThemedText>
-              <Button title="Try again" onPress={onRetry} />
-            </View>
-          )}
-          {phase === 'ready' && choices.length === 0 && (
-            <ThemedText variant="muted">
-              {find.trim() === '' ? 'No views yet.' : 'No view matches.'}
-            </ThemedText>
-          )}
-          {phase === 'ready' &&
-            choices.map(choice => (
-              <TaskViewRow
-                key={choice.id}
-                name={choice.name}
-                count={choice.count}
-                isChosen={choice.id === chosenViewId}
-                isFocusReturned={choice.id === focusReturnViewId}
-                onPress={() => onChoose(choice.id)}
-                onRename={() => onRename(choice.id)}
-                onDelete={() => onDelete(choice.id)}
-                onFocusReturned={onFocusReturned}
-              />
-            ))}
-        </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  picker: { flexShrink: 1, gap: spacing.xs },
-  scroll: { flexShrink: 1 },
-  list: { gap: spacing.xs },
+  picker: { paddingBottom: 10 },
+  find: { marginHorizontal: 15, marginBottom: 6 },
   heading: {
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.md,
+    paddingTop: 12,
+    paddingHorizontal: 15,
+    paddingBottom: 3,
     color: colors.mutedForeground,
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.caption,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
-  failure: { gap: spacing.sm, paddingHorizontal: spacing.md },
+  message: { paddingHorizontal: 15, paddingVertical: 8 },
+  failure: { gap: spacing.sm, paddingHorizontal: 15, paddingVertical: 8 },
 }));

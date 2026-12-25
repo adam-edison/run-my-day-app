@@ -10,8 +10,6 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import type { CountdownProps } from '../routine-run.domain';
 
-const OVERTIME_BORDER_WIDTH = 2;
-
 export function Countdown({
   leftMilliseconds,
   totalMilliseconds,
@@ -55,33 +53,32 @@ export function Countdown({
   );
 }
 
-const useStyles = themedStyles((colors, sizes) => ({
+const useStyles = themedStyles(colors => ({
   box: {
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
-    maxWidth: 300,
-    height: sizes.buttonHeight * 3,
+    height: 178,
     overflow: 'hidden',
-    borderRadius: radius.card,
-    backgroundColor: colors.accent,
+    borderRadius: radius.base,
+    backgroundColor: colors.timerEmpty,
   },
-  overtimeBox: { borderWidth: OVERTIME_BORDER_WIDTH, borderColor: colors.primary },
+  overtimeBox: { backgroundColor: colors.timerOver },
   fill: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.highlight,
+    backgroundColor: colors.timerFull,
   },
   time: {
     color: colors.foreground,
     fontFamily: fontFamily.medium,
-    fontSize: sizes.pageTitle * 2.2,
+    fontSize: 76,
     fontVariant: ['tabular-nums'],
   },
-  overtimeTime: { color: colors.accentForeground },
+  overtimeTime: { color: colors.foreground },
   pausedTime: { color: colors.mutedForeground },
   pausedLabel: {
     color: colors.mutedForeground,

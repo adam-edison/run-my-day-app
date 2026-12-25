@@ -83,6 +83,7 @@ interface RepeatEndCountControls {
   onChange: (count: string) => void;
   onSet: () => void;
   onClose: () => void;
+  onPressOutside: () => void;
 }
 
 export interface RepeatEndsControls {

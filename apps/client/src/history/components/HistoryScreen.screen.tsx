@@ -1,9 +1,5 @@
-import { StyleSheet, View } from 'react-native';
-
-import { Button } from '../../form/components/Button.component';
 import { Card } from '../../layout/components/Card.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useHistoryScreen } from '../hooks/use-history-screen.hook';
 import { HistoryDays } from './HistoryDays.component';
 import { HistoryEntryDialog } from './HistoryEntryDialog.component';
@@ -14,25 +10,28 @@ export function HistoryScreen() {
   const { phase, days, hasEvents } = history;
 
   return (
-    <Card>
-      <HistoryFilters
-        filter={history.filter}
-        onSearch={history.search}
-        onChooseKind={history.chooseKind}
-        onChooseRange={history.chooseRange}
-      />
-      {phase === 'loading' && <ThemedText aria-live="polite">Loading your history…</ThemedText>}
+    <>
+      <Card>
+        <HistoryFilters
+          filter={history.filter}
+          onSearch={history.search}
+          onChooseKind={history.chooseKind}
+          onChooseRange={history.chooseRange}
+        />
+      </Card>
+      {phase === 'loading' && <PageMessage kind="loading" message="Loading your history…" />}
       {phase === 'loadFailed' && (
-        <View style={styles.failure}>
-          <ThemedText role="alert">Your history could not be loaded.</ThemedText>
-          <Button title="Try again" onPress={history.retry} />
-        </View>
+        <PageMessage
+          kind="failed"
+          message="Your history could not be loaded."
+          onRetry={history.retry}
+        />
       )}
       {phase === 'ready' && !hasEvents && (
-        <ThemedText aria-live="polite">Nothing has happened yet.</ThemedText>
+        <PageMessage kind="empty" message="Nothing has happened yet." />
       )}
       {phase === 'ready' && hasEvents && days.length === 0 && (
-        <ThemedText aria-live="polite">Nothing matches the search and filters.</ThemedText>
+        <PageMessage kind="empty" message="Nothing matches the search and filters." />
       )}
       {phase === 'ready' && <HistoryDays days={days} onOpenEntry={history.openEntry} />}
       <HistoryEntryDialog
@@ -40,10 +39,6 @@ export function HistoryScreen() {
         isOpen={history.isEntryOpen}
         onClose={history.closeEntry}
       />
-    </Card>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  failure: { gap: spacing.sm },
-});

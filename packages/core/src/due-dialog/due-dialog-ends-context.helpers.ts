@@ -32,6 +32,16 @@ export function toRestoredEndsContents({ context }: DueDialogPieceInput) {
   return { ends: context.endsBeforePicker, endsBeforePicker: null, countError: null };
 }
 
+export function toKeptCountContents({ context }: DueDialogPieceInput) {
+  return { keptEndCount: toEditedEnds(context).count };
+}
+
+export function toReopenedCountContents({ context }: DueDialogPieceInput) {
+  const edited = toEditedEnds(context);
+  const count = context.keptEndCount ?? edited.count;
+  return { ends: { ...edited, count }, keptEndCount: null };
+}
+
 export function toEndsErrorContents(piece: DueDialogPieceInput) {
   const [issue] = readDialogEndsIssues(piece);
   return { endsError: issue ?? null };

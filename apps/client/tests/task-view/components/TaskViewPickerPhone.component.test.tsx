@@ -22,12 +22,12 @@ describe('task view picker on a phone', () => {
 
       await openTasks(createAppClientsFake({ taskViewApi }));
       expect(screen.queryByLabelText('Views')).toBeNull();
-      await user.press(await screen.findByRole('button', { name: 'View, All tasks' }));
+      await user.press(await screen.findByRole('button', { name: 'View, All tasks, 0 tasks' }));
       const dialog = screen.getByLabelText('Choose a view');
       await user.press(await within(dialog).findByRole('button', { name: 'Email' }));
 
       expect(screen.queryByLabelText('Choose a view')).toBeNull();
-      expect(screen.getByRole('button', { name: 'View, Email' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'View, Email, 0 tasks' })).toBeOnTheScreen();
     });
   });
 });

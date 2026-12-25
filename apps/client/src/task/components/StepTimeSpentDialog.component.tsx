@@ -12,17 +12,22 @@ import { DigitKeypad } from './DigitKeypad.component';
 export function StepTimeSpentDialog({
   stepTitle,
   estimateSeconds,
+  keptDigits,
   onChoose,
   onClose,
+  onLeave,
 }: StepTimeSpentDialogProps) {
-  const { display, deleteLabel, hasDigits, typeDigit, deleteDigit, choose } = useTimeSpentEntry(
-    estimateSeconds,
-    onChoose
-  );
+  const { draftDigits, display, deleteLabel, hasDigits, typeDigit, deleteDigit, choose } =
+    useTimeSpentEntry(estimateSeconds, keptDigits, onChoose);
   const inputRef = useRef<TextInputInstance>(null);
 
   return (
-    <Dialog title="How long did it take?" isOpen onClose={onClose}>
+    <Dialog
+      title="How long did it take?"
+      isOpen
+      onClose={onClose}
+      onPressOutside={() => onLeave(draftDigits)}
+    >
       <ThemedText variant="muted">
         {`Suggested answer for ${stepTitle}: ${formatEstimate(estimateSeconds)}.`}
       </ThemedText>

@@ -1,0 +1,60 @@
+import type { ComponentRef, ComponentType, Ref } from 'react';
+import type { GestureResponderEvent, View } from 'react-native';
+
+import type { IconProps } from './form.domain';
+
+type ButtonVariant = 'primary' | 'secondary' | 'destructive';
+
+export interface ButtonProps {
+  title: string;
+  variant?: ButtonVariant;
+  disabled?: boolean;
+  'aria-busy'?: boolean;
+  'aria-label'?: string;
+  onPress: () => void;
+}
+
+export interface SubmitButtonProps {
+  title: string;
+  busyTitle: string;
+  variant?: ButtonVariant;
+  isBusy: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
+export interface IconButtonProps {
+  ref?: Ref<ComponentRef<typeof View>>;
+  label: string;
+  icon: ComponentType<IconProps>;
+  caption?: string;
+  disabled?: boolean;
+  isSkippedByTab?: boolean;
+  menuState?: 'open' | 'closed';
+  isPressed?: boolean;
+  isInBar?: boolean;
+  tone?: 'muted' | 'destructive';
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface FieldClearButtonProps {
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}
+
+export interface LabeledIconButtonProps {
+  label: string;
+  shortLabel: string;
+  icon: ComponentType<IconProps>;
+  variant?: 'plain' | 'primary';
+  disabled?: boolean;
+  isBusy?: boolean;
+  onPress: () => void;
+}
+
+export interface TextButtonProps {
+  title: string;
+  icon?: ComponentType<IconProps>;
+  onPress: () => void;
+}

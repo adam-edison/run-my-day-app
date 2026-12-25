@@ -8,7 +8,7 @@ import type { HistoryRangeMenuProps } from '../history.domain';
 
 export function HistoryRangeMenu({ isOpen, range, onChoose, onClose }: HistoryRangeMenuProps) {
   return (
-    <Dialog title="Date range" isOpen={isOpen} isDismissible onClose={onClose}>
+    <Dialog title="Date range" isOpen={isOpen} onClose={onClose}>
       <View role="radiogroup" aria-label="Date range" style={styles.choices}>
         {historyRangeChoices.map(choice => (
           <Button

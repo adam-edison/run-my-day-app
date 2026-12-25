@@ -4,7 +4,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, radius, spacing } from '../../theme/theme.domain';
 import type { DueClockHeaderProps } from '../due.domain';
 
-const headerFontSize = 36;
+const headerFontSize = 34;
 
 export function DueClockHeader({ view, mode, onChangeMode }: DueClockHeaderProps) {
   const styles = useStyles();
@@ -20,7 +20,7 @@ export function DueClockHeader({ view, mode, onChangeMode }: DueClockHeaderProps
         style={[styles.part, mode === 'hour' && styles.chosenPart]}
         onPress={() => onChangeMode('hour')}
       >
-        <Text style={styles.text}>{view.hourText}</Text>
+        <Text style={[styles.text, mode === 'hour' && styles.chosenText]}>{view.hourText}</Text>
       </Pressable>
       <Text style={styles.text}>:</Text>
       <Pressable
@@ -31,7 +31,7 @@ export function DueClockHeader({ view, mode, onChangeMode }: DueClockHeaderProps
         style={[styles.part, mode === 'minute' && styles.chosenPart]}
         onPress={() => onChangeMode('minute')}
       >
-        <Text style={styles.text}>{view.minuteText}</Text>
+        <Text style={[styles.text, mode === 'minute' && styles.chosenText]}>{view.minuteText}</Text>
       </Pressable>
     </View>
   );
@@ -45,7 +45,8 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.xs,
     marginBottom: spacing.lg,
   },
-  part: { paddingHorizontal: spacing.md, borderRadius: radius.row },
-  chosenPart: { backgroundColor: colors.accent },
+  part: { paddingHorizontal: spacing.md, borderRadius: radius.base },
+  chosenPart: { backgroundColor: colors.primary },
+  chosenText: { color: colors.primaryForeground },
   text: { color: colors.foreground, fontFamily: fontFamily.semibold, fontSize: headerFontSize },
 }));

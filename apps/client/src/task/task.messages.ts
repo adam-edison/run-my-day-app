@@ -1,9 +1,9 @@
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
 import type { TaskEditorRejection } from '@run-my-day/core/task-editor';
+import type { TaskListItem } from '@run-my-day/core/task-screen';
 
-import type { AddFormTexts } from '../form/form.domain';
-import type { QuickAddTexts } from '../form/quick-add-box.domain';
 import type { PriorityMark } from './priority.domain';
+import type { TaskListMessageProps } from './task.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
   invalidTitle: 'The server rejected this title. Edit it and try again.',
@@ -15,24 +15,24 @@ export function toTaskSaveError(rejection: TaskRejection | null): string | null 
   return rejection === null ? null : TASK_SAVE_ERRORS[rejection];
 }
 
-const UNCONFIRMED_TASK = 'The server did not confirm the task.';
+export const TASK_UNCONFIRMED_MESSAGE = 'The server did not confirm this. Add the task again.';
 
-export const TASKS_REFRESH_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Refresh to check whether it was added.`;
-
-export const CAPTURE_UNCONFIRMED_MESSAGE = `${UNCONFIRMED_TASK} Open Tasks to check whether it was added.`;
-
-const ADD_TASK_TEXTS: AddFormTexts = {
-  formLabel: 'Add a task',
-  fieldLabel: 'Task title',
-  placeholder: 'Add a task, press Enter',
-  savingMessage: 'Adding task…',
+export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = {
+  loading: 'Loading your tasks…',
+  loadFailed: 'Your tasks could not be loaded.',
+  empty: 'No tasks yet.',
+  allHidden: 'Every task is Done, Canceled, or Archived.',
+  noMatch: 'No tasks match.',
 };
 
-export const QUICK_ADD_TASK_TEXTS: QuickAddTexts = {
-  ...ADD_TASK_TEXTS,
-  placeholder: 'Type here to create a task',
-  addLabel: 'Add task',
-};
+export function toTaskRowLabel({
+  title,
+  dueText,
+  dueStatus,
+}: Pick<TaskListItem, 'title' | 'dueText' | 'dueStatus'>): string {
+  const overdue = dueStatus === 'overdue' ? 'overdue' : null;
+  return [title, dueText, overdue].filter(part => part !== null).join(', ');
+}
 
 export const PRIORITY_MARKS: Record<TaskPriority, PriorityMark> = {
   urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },

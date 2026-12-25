@@ -16,7 +16,8 @@ const useStyles = themedStyles((colors, sizes) => ({
   sectionTitle: {
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
-    fontSize: fontSize.sectionTitle,
+    fontSize: fontSize.cardTitle,
+    lineHeight: 23,
   },
   pageTitle: {
     color: colors.foreground,

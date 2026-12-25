@@ -3,6 +3,8 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { getOnlyHostElement } from '../../_fixtures/host-element';
+import { toGymTask } from '../../_fixtures/task/gym-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -181,5 +183,30 @@ describe('step loops dialog', () => {
     expect(
       screen.getByRole('button', { name: 'Change the loop count of Rest, 1 loop' })
     ).toBeEnabled();
+  });
+
+  it('keeps the typed loops after a press outside the dialog, and drops them after Cancel', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await screen.findByDisplayValue('Pack gym bag');
+    const loops = { name: 'Change the loop count of Pack gym bag, 1 loop' };
+
+    await user.press(screen.getByRole('button', loops));
+    await user.press(screen.getByRole('button', { name: '7' }));
+    await user.press(
+      getOnlyHostElement(
+        node => node.props['aria-hidden'] === true && typeof node.props.onClick === 'function'
+      )
+    );
+    expect(screen.queryByText('Step loops')).toBeNull();
+
+    await user.press(screen.getByRole('button', loops));
+    expect(screen.getByLabelText('Loops')).toHaveDisplayValue('7');
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
+    await user.press(screen.getByRole('button', loops));
+
+    expect(screen.getByLabelText('Loops')).toHaveDisplayValue('');
+    expect(taskApi.savedRequests).toEqual([]);
   });
 });

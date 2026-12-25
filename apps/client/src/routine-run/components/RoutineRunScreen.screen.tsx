@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Button } from '../../form/components/Button.component';
 import { IconButton } from '../../form/components/IconButton.component';
 import { Card } from '../../layout/components/Card.component';
+import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -25,21 +26,16 @@ export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenPr
   const { state, now, screenOn, confirmDone, pause, resume, stop, retry } = useRoutineRun(id);
   const { phase, routineName, steps, currentIndex } = state;
   useScreenHeaderActions({
-    start: <IconButton label="Minimize routine" icon={ChevronDown} onPress={onMinimize} />,
+    start: <IconButton label="Minimize routine" icon={ChevronDown} isInBar onPress={onMinimize} />,
     end: phase === 'running' ? <KeepScreenOnButton screenOn={screenOn} /> : null,
   });
 
   if (phase === 'idle' || phase === 'loading') {
-    return <ThemedText aria-live="polite">Loading the routine…</ThemedText>;
+    return <PageMessage kind="loading" message="Loading the routine…" />;
   }
 
   if (phase === 'loadFailed') {
-    return (
-      <Card>
-        <ThemedText role="alert">The routine could not be loaded.</ThemedText>
-        <Button title="Try again" onPress={retry} />
-      </Card>
-    );
+    return <PageMessage kind="failed" message="The routine could not be loaded." onRetry={retry} />;
   }
 
   if (phase === 'notFound') {
@@ -55,7 +51,7 @@ export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenPr
 
   if (phase === 'complete') {
     return (
-      <View style={styles.column}>
+      <View>
         {notes}
         <RunComplete routineName={routineName} hasPlayed={steps.length > 0} onLeave={onLeave} />
       </View>
@@ -64,7 +60,7 @@ export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenPr
 
   if (phase === 'stopped') {
     return (
-      <View style={styles.column}>
+      <View>
         {notes}
         <RunStopped routineName={routineName} onLeave={onLeave} />
       </View>
@@ -72,9 +68,9 @@ export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenPr
   }
 
   return (
-    <View style={styles.column}>
+    <View>
       {notes}
-      <View style={isPhone ? styles.column : styles.row}>
+      <View style={isPhone ? undefined : styles.row}>
         <RunStepPanel
           state={state}
           now={now}
@@ -94,6 +90,5 @@ export function RoutineRunScreen({ id, onLeave, onMinimize }: RoutineRunScreenPr
 }
 
 const useStyles = themedStyles(() => ({
-  column: { gap: spacing.lg },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
 }));

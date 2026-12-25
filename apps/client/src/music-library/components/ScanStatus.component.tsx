@@ -36,10 +36,10 @@ const useStyles = themedStyles(colors => ({
   status: { gap: spacing.sm, paddingHorizontal: spacing.xs },
   track: {
     height: trackHeight,
-    borderRadius: radius.pill,
-    backgroundColor: colors.keyHint,
+    borderRadius: radius.base,
+    backgroundColor: colors.stripe,
     overflow: 'hidden',
   },
-  fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
+  fill: { height: '100%', borderRadius: radius.base, backgroundColor: colors.primary },
   text: { fontSize: fontSize.caption, fontVariant: ['tabular-nums'] },
 }));

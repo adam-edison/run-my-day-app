@@ -20,6 +20,7 @@ export const taskViewRenameRegion = {
       on: {
         renameOpened: { actions: 'openRename' },
         renameClosed: { actions: 'closeRename' },
+        renameLeft: { actions: ['keepRename', 'closeRename'] },
         renameRequested: [
           { guard: 'isRenameReady', target: 'renaming', actions: 'clearRenameProblem' },
           { actions: 'recordRenameProblem' },
@@ -59,13 +60,23 @@ export const taskViewDeleteRegion = {
 
 export function toOpenedRename({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'renameOpened');
-  const view = context.taskViews.find(item => item.id === event.id);
+  const { taskViews, keptRename } = context;
+  const view = taskViews.find(item => item.id === event.id);
+  const keptName = keptRename?.viewId === event.id ? keptRename.name : null;
   return {
     renamingViewId: view?.id ?? null,
-    renameName: view?.name ?? '',
+    renameName: keptName ?? view?.name ?? '',
+    keptRename: null,
     renameProblem: null,
     hasRenameFailed: false,
     isRenamedViewMissing: false,
+  };
+}
+
+export function toKeptRename({ context }: TaskViewPickerPieceInput) {
+  const { renamingViewId, renameName } = context;
+  return {
+    keptRename: renamingViewId === null ? null : { viewId: renamingViewId, name: renameName },
   };
 }
 

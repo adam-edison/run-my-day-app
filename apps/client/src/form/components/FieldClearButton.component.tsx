@@ -4,7 +4,7 @@ import { Pressable } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { FieldClearButtonProps } from '../form.domain';
+import type { FieldClearButtonProps } from '../button.domain';
 
 export function FieldClearButton({ label, disabled, onPress }: FieldClearButtonProps) {
   const styles = useStyles();

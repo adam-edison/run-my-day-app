@@ -15,12 +15,7 @@ export function Sidebar({ currentArea }: AreaLinksProps) {
   return (
     <View style={styles.sidebar}>
       <View style={styles.brand}>
-        <Sunrise
-          size={24}
-          color={colors.accentForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
+        <Sunrise size={24} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
         <ThemedText style={styles.brandText}>Run My Day</ThemedText>
       </View>
       <View role="tablist" aria-label="Areas" style={styles.links}>
@@ -41,9 +36,8 @@ const useStyles = themedStyles(colors => ({
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.card,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
-    boxShadow: colors.cardShadow,
   },
   links: { gap: spacing.xs },
   brand: {

@@ -41,7 +41,7 @@ const useStyles = themedStyles(colors => ({
   bar: {
     width: BAR_WIDTH,
     height: 6,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.border,
   },
   finishedBar: { backgroundColor: colors.mutedForeground },

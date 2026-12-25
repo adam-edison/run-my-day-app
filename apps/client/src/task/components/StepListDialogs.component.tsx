@@ -1,3 +1,4 @@
+import { useKeptDigits } from '../hooks/use-kept-digits.hook';
 import type { StepListDialogsProps } from '../step.domain';
 import { StepEstimateDialog } from './StepEstimateDialog.component';
 import { StepLoopCountDialog } from './StepLoopCountDialog.component';
@@ -14,6 +15,7 @@ export function StepListDialogs({
   doneStepKey,
   onClose,
 }: StepListDialogsProps) {
+  const keepDigits = useKeptDigits(onClose);
   const doneStep = steps.find(step => step.key === doneStepKey);
   const settingsStep = steps.find(step => step.key === settingsStepKey);
   const settingsStepIndex = steps.findIndex(step => step.key === settingsStepKey);
@@ -22,30 +24,30 @@ export function StepListDialogs({
     <>
       {estimateStepKey !== null && (
         <StepEstimateDialog
+          {...keepDigits(`length ${estimateStepKey}`)}
           onChoose={estimateSeconds => {
             stepActions.changeStepEstimate(estimateStepKey, estimateSeconds);
-            onClose();
+            keepDigits(`length ${estimateStepKey}`).onClose();
           }}
-          onClose={onClose}
         />
       )}
       {loopStepKey !== null && (
         <StepLoopCountDialog
+          {...keepDigits(`loops ${loopStepKey}`)}
           onChoose={loopCount => {
             stepActions.changeStepLoopCount(loopStepKey, loopCount);
-            onClose();
+            keepDigits(`loops ${loopStepKey}`).onClose();
           }}
-          onClose={onClose}
         />
       )}
       {loopGroupKey !== null && (
         <StepLoopCountDialog
+          {...keepDigits(`loops ${loopGroupKey}`)}
           title="Group loops"
           onChoose={loopCount => {
             stepActions.changeGroupLoopCount(loopGroupKey, loopCount);
-            onClose();
+            keepDigits(`loops ${loopGroupKey}`).onClose();
           }}
-          onClose={onClose}
         />
       )}
       {settingsStep !== undefined && (
@@ -60,13 +62,13 @@ export function StepListDialogs({
       )}
       {doneStep !== undefined && (
         <StepTimeSpentDialog
+          {...keepDigits(`time ${doneStep.key}`)}
           stepTitle={doneStep.title}
           estimateSeconds={doneStep.estimateSeconds}
           onChoose={timeSpentSeconds => {
             stepActions.markStepDone(doneStep.key, timeSpentSeconds);
-            onClose();
+            keepDigits(`time ${doneStep.key}`).onClose();
           }}
-          onClose={onClose}
         />
       )}
     </>

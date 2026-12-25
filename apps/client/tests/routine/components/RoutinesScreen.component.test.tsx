@@ -8,11 +8,11 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('routines screen', () => {
-  it('shows an empty list and a count of 0 when the user has no routines', async () => {
+  it('shows an empty list when the user has no routines', async () => {
     await openTasks(createAppClientsFake(), '/routines');
 
     expect(await screen.findByText('No routines yet.')).toBeOnTheScreen();
-    expect(screen.getByRole('tab', { name: 'Routines 0' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Routines' })).toBeSelected();
   });
 
   it('lists each routine with its task count, step count, and estimate', async () => {
@@ -88,10 +88,10 @@ describe('routines screen', () => {
       'Bedtime',
       '0 tasks · 0 steps · 0 min',
     ]);
-    expect(screen.getByRole('tab', { name: 'Routines 2' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Routines' })).toBeSelected();
   });
 
-  it('leaves the archived "Cleaning routine" out of the list and the count', async () => {
+  it('leaves the archived "Cleaning routine" out of the list', async () => {
     const routineApi = new RoutineApiFake([
       {
         id: 'cleaning',
@@ -114,7 +114,7 @@ describe('routines screen', () => {
     const list = await screen.findByLabelText('Routines');
     expect(within(list).getByText('Bedtime')).toBeOnTheScreen();
     expect(within(list).queryByText('Cleaning routine')).toBeNull();
-    expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Routines' })).toBeSelected();
   });
 
   it('adds a routine with the typed name and clears the field', async () => {
@@ -128,7 +128,7 @@ describe('routines screen', () => {
     expect(await screen.findByText('Morning routine')).toBeOnTheScreen();
     expect(screen.getByText('0 tasks · 0 steps · 0 min')).toBeOnTheScreen();
     expect(field).toHaveDisplayValue('');
-    expect(screen.getByRole('tab', { name: 'Routines 1' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'Routines' })).toBeSelected();
   });
 
   it('keeps Add routine disabled until the name has text, then adds the routine with it', async () => {
@@ -208,7 +208,7 @@ describe('routines screen', () => {
     await screen.findByText('No routines yet.');
     const tabs = screen.getByLabelText('Plan pages');
     const [routinesTab, tasksTab, ...otherTabs] = within(tabs).getAllByRole('tab');
-    expect(routinesTab).toHaveAccessibleName('Routines 0');
+    expect(routinesTab).toHaveAccessibleName('Routines');
     expect(tasksTab).toHaveAccessibleName('Tasks');
     expect(otherTabs).toEqual([]);
   });

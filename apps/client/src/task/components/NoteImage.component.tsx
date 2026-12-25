@@ -40,6 +40,6 @@ export function NoteImage({ block }: NoteImageProps) {
 
 const layout = StyleSheet.create({
   frame: { width: '100%', alignItems: 'flex-start' },
-  image: { width: '100%', maxHeight: IMAGE_MAX_HEIGHT, borderRadius: radius.row },
+  image: { width: '100%', maxHeight: IMAGE_MAX_HEIGHT, borderRadius: radius.base },
   loading: { height: 0 },
 });

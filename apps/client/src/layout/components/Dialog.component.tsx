@@ -2,31 +2,49 @@ import { type DimensionValue, Modal, Platform, Pressable, StyleSheet, View } fro
 
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import { useCloseRequest } from '../hooks/use-close-request.hook';
 import type { DialogProps } from '../layout.domain';
 import { DialogContents } from './DialogContents.component';
 import { DialogHeader } from './DialogHeader.component';
+import { RaisedSurface } from './RaisedSurface.component';
 
 export function Dialog({
   title,
   isOpen,
-  isDismissible = false,
+  isDismissible = true,
   isHeaderHidden,
   header,
   footer,
-  isFullScreenOnPhone = false,
+  isFullScreenOnPhone,
+  isNearTop,
   scrollRequest,
   onShow,
   onDismiss,
   onEscape,
   onClose,
+  onPressOutside = onClose,
   children,
 }: DialogProps) {
   const styles = useStyles();
   const isPhone = useScreenSizeName() === 'phone';
-  const isFullScreen = isFullScreenOnPhone && isPhone;
+  const isFullScreen = isFullScreenOnPhone === true && isPhone;
   const onRequestClose = useCloseRequest(isOpen, onEscape ?? onClose, isDismissible);
+  const contents = (
+    <>
+      <DialogHeader
+        title={title}
+        header={header}
+        isHidden={isHeaderHidden}
+        isDismissible={isDismissible}
+        onClose={onClose}
+      />
+      <DialogContents footer={footer} scrollRequest={scrollRequest}>
+        {children}
+      </DialogContents>
+    </>
+  );
+  const dialogProps = { role: 'dialog', 'aria-label': title, 'aria-modal': true } as const;
 
   return (
     <Modal
@@ -37,32 +55,29 @@ export function Dialog({
       onDismiss={onDismiss}
       onRequestClose={onRequestClose}
     >
-      <View style={[styles.scrim, isFullScreen && styles.fullScreenScrim]}>
-        {isDismissible && (
-          <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
-        )}
-        <View
-          role="dialog"
-          aria-label={title}
-          aria-modal
-          style={[
-            styles.dialog,
-            footer !== undefined && styles.scrollingDialog,
-            isFullScreen && styles.fullScreenDialog,
-          ]}
-        >
-          <DialogHeader
-            title={title}
-            header={header}
-            isHidden={isHeaderHidden}
-            isDismissible={isDismissible}
-            onClose={onClose}
-          />
-          <DialogContents footer={footer} scrollRequest={scrollRequest}>
-            {children}
-          </DialogContents>
+      {isFullScreen ? (
+        <View {...dialogProps} style={styles.fullScreenDialog}>
+          {contents}
         </View>
-      </View>
+      ) : (
+        <View style={[styles.scrim, isNearTop && styles.nearTop]}>
+          {isDismissible && (
+            <Pressable
+              aria-hidden
+              tabIndex={-1}
+              style={StyleSheet.absoluteFill}
+              onPress={onPressOutside}
+            />
+          )}
+          <RaisedSurface
+            {...dialogProps}
+            shape="dialog"
+            style={[styles.dialog, footer !== undefined && styles.scrollingDialog]}
+          >
+            {contents}
+          </RaisedSurface>
+        </View>
+      )}
     </Modal>
   );
 }
@@ -70,35 +85,26 @@ export function Dialog({
 const fullScreenHeight: DimensionValue =
   Platform.OS === 'web' ? ('100dvh' as DimensionValue) : '100%';
 
+const nearTopOffset = 92;
+
 const useStyles = themedStyles(colors => ({
   scrim: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 14,
     paddingVertical: spacing.md,
     backgroundColor: colors.scrim,
   },
-  dialog: {
-    width: '100%',
-    maxWidth: 420,
-    gap: spacing.md,
-    padding: spacing.xxl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.card,
-    backgroundColor: colors.card,
-    boxShadow: colors.cardShadow,
-  },
+  nearTop: { justifyContent: 'flex-start', paddingTop: nearTopOffset },
+  dialog: { width: '100%', maxWidth: 420, gap: spacing.md, padding: 14 },
   scrollingDialog: { maxHeight: '100%' },
-  fullScreenScrim: { justifyContent: 'flex-start', paddingHorizontal: 0, paddingVertical: 0 },
   fullScreenDialog: {
-    maxWidth: '100%',
+    width: '100%',
     height: fullScreenHeight,
-    maxHeight: fullScreenHeight,
-    paddingVertical: spacing.sm,
     gap: spacing.sm,
-    borderWidth: 0,
-    borderRadius: 0,
+    paddingHorizontal: 15,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.card,
   },
 }));

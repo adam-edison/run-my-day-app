@@ -44,6 +44,7 @@ export {
   keepStepProgress,
   markStepDone,
   restartRecurringTask,
+  toShareDone,
   toCompletionRecord,
   toStatusAfterSteps,
   toTaskProgress,

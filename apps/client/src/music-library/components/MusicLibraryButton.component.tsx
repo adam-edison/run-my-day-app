@@ -47,7 +47,7 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.sm,
     height: buttonHeight,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   primary: { flex: 1, backgroundColor: colors.primary },
   secondary: {

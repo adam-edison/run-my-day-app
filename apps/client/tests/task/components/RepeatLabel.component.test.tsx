@@ -1,13 +1,13 @@
+import type { Task } from '@run-my-day/core/task';
 import { screen, within } from '@testing-library/react-native';
 
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
-import { TaskApiFake } from '../../_fakes/task/task-api.fake';
-import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { createRoutineClients, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
-describe('repeats in the task list', () => {
+describe('repeats on the task rows of a routine', () => {
   it('shows the due date, then the repeat icon with the short rule, then when the repeat ends', async () => {
-    const taskApi = new TaskApiFake([
+    const tasks: Task[] = [
       {
         id: 'a',
         createdAt: '2026-12-10T10:00:00.000Z',
@@ -40,10 +40,13 @@ describe('repeats in the task list', () => {
           ends: { type: 'onDate' as const, date: '2026-12-20' },
         },
       },
-    ]);
+    ];
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
 
-    await openTasks(createAppClientsFake({ taskApi, clock }));
+    const { clients } = createRoutineClients([toRoutine('morning', 'Morning', tasks)], tasks, {
+      clock,
+    });
+    await openTasks(clients, '/routines/morning');
 
     const row = await screen.findByRole('link', { name: 'Call the bank' });
     const repeatMark = within(row).getByLabelText('Repeats daily');

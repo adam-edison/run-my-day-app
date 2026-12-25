@@ -7,7 +7,7 @@ import type { BackButtonProps } from '../navigation.domain';
 
 export function BackButton({ fallback = '/' }: BackButtonProps) {
   useScreenHeaderActions({
-    start: <IconButton label="Back" icon={ArrowLeft} onPress={() => goBackOr(fallback)} />,
+    start: <IconButton label="Back" icon={ArrowLeft} isInBar onPress={() => goBackOr(fallback)} />,
     end: null,
   });
 

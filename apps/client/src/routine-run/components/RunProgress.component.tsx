@@ -48,7 +48,7 @@ const useStyles = themedStyles(colors => ({
   track: {
     height: 4,
     overflow: 'hidden',
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.border,
   },
   bar: { height: '100%', backgroundColor: colors.mutedForeground },

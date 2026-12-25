@@ -3,6 +3,9 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
+import type { ComponentType } from 'react';
+
+import type { IconProps } from '../form/form.domain';
 import type {
   FilterBuilderProps,
   FilterIdsProps,
@@ -35,6 +38,7 @@ export interface TaskViewListProps {
 
 export interface TaskViewTitleProps extends TaskViewListProps {
   chosenName: string;
+  count: number | null;
 }
 
 export interface TaskViewRowProps {
@@ -90,6 +94,7 @@ export interface RenameViewProps {
   nameProblem: string | null;
   problem: string | null;
   onClose: () => void;
+  onPressOutside: () => void;
   onNameChange: (name: string) => void;
   onSave: () => void;
   onDismiss: () => void;
@@ -108,14 +113,49 @@ export interface DeleteViewProps {
   onDismiss: () => void;
 }
 
-export interface TaskViewToolsProps {
+export type TaskQuerySheet = 'filter' | 'sort';
+
+export interface TaskListMenuProps {
+  conditionCount: number;
+  sortCount: number;
+  areDoneAndCanceledShown: boolean | null;
+  onShowDoneAndCanceled: (areShown: boolean) => void;
+  onOpenSheet: (sheet: TaskQuerySheet) => void;
+}
+
+export interface TaskViewLineProps extends TaskListMenuProps {
+  chosenName: string;
+  count: number | null;
+  viewListProps: TaskViewListProps;
   search: string;
   onSearch: (text: string) => void;
+}
+
+export interface MenuIconProps {
+  icon: ComponentType<IconProps>;
+}
+
+export interface MenuCountProps {
+  count: number;
+}
+
+export interface TaskViewQueryLineProps {
   conditionCount: number;
-  filterBuilderProps: FilterBuilderProps<TaskViewProperty>;
-  sortListProps: SortListProps<TaskViewSort['property']>;
+  sortCount: number;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
+  onOpenSheet: (sheet: TaskQuerySheet) => void;
+}
+
+export interface TaskQuerySheetsProps {
+  openSheet: TaskQuerySheet | null;
+  filterBuilderProps: FilterBuilderProps<TaskViewProperty>;
+  sortListProps: SortListProps<TaskViewSort['property']>;
+  onClose: () => void;
+}
+
+export interface TaskViewDialogsProps {
+  saveViewProps: SaveViewProps;
   renameViewProps: RenameViewProps;
   deleteViewProps: DeleteViewProps;
 }

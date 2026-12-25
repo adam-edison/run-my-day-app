@@ -1,18 +1,14 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import { isLockedStatus } from '@run-my-day/core/task';
 import type { TaskEditorState, UnconfirmedTaskChange } from '@run-my-day/core/task-editor';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { useSaveStatusText } from '../../form/hooks/use-save-status-text.hook';
+import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
 import { useTaskEditor } from '../hooks/use-task-editor.hook';
 import type { TaskEditorScreenProps } from '../task.domain';
 import { SHORTEN_TASK_MESSAGE, TASK_EDITOR_ERRORS } from '../task.messages';
@@ -29,9 +25,7 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   const editor = useTaskEditor(id, onDone);
   const { state, stepActions } = editor;
   const { phase, saveStatus, rejection } = state;
-  const saveStatusText = useSaveStatusText(saveStatus);
-  const isOpen = phase !== 'loading' && phase !== 'loadFailed' && phase !== 'done';
-  useScreenTitle(state.title, isOpen);
+  useScreenTitle(state.title);
   useScreenSaveStatus(saveStatus);
   const header = (
     <EditorHeaderActions
@@ -50,18 +44,21 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
     return (
       <>
         {header}
-        <ThemedText aria-live="polite">Loading your task…</ThemedText>
+        <PageMessage kind="loading" message="Loading your task…" />
       </>
     );
   }
 
   if (phase === 'loadFailed') {
     return (
-      <View style={styles.form}>
+      <>
         {header}
-        <FormErrorMessage message={toLoadErrorMessage(state)} />
-        {rejection === null && <Button title="Try again" onPress={editor.retryLoad} />}
-      </View>
+        <PageMessage
+          kind="failed"
+          message={toLoadErrorMessage(state)}
+          onRetry={rejection === null ? editor.retryLoad : undefined}
+        />
+      </>
     );
   }
 
@@ -89,13 +86,12 @@ export function TaskEditorScreen({ id, onDone }: TaskEditorScreenProps) {
   );
 
   return (
-    <View role="form" aria-label="Edit task" style={styles.editor}>
+    <View role="form" aria-label="Edit task">
       {header}
       <TaskEditorForm
         taskId={id}
         title={state.title}
         titleError={state.titleError}
-        saveStatusText={saveStatusText}
         errorMessage={errorMessage}
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
@@ -185,8 +181,3 @@ function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState)
 
   return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }
-
-const styles = StyleSheet.create({
-  form: { gap: spacing.md },
-  editor: { gap: spacing.xl },
-});

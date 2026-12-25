@@ -62,7 +62,7 @@ function toNextIndex(key: string, current: number, count: number): number | null
 const STEPS: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
 
 function toItems(menu: HTMLElement): HTMLElement[] {
-  return [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  return [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
 }
 
 function toHtmlElement(element: ViewElement | null): HTMLElement | null {

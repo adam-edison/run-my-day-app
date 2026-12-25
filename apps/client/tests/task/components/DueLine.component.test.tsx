@@ -7,7 +7,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('due dates in the task list', () => {
-  it('shows a due date in the muted color, marks an overdue date in red, and says No due date on a task without one', async () => {
+  it('shows a due date in the muted color, marks an overdue date in red, and shows no due date on a task without one', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -96,17 +96,15 @@ describe('due dates in the task list', () => {
 
     await openTasks(clients);
 
-    const dueTodayRow = await screen.findByRole('link', { name: 'Submit form' });
-    expect(within(dueTodayRow).getByLabelText('Today 02:00')).toBeOnTheScreen();
-    expect(within(dueTodayRow).getByText('Today 02:00')).toHaveStyle({ color: '#6B5C47' });
+    const dueTodayRow = await screen.findByRole('link', { name: 'Submit form, Today 02:00' });
+    expect(within(dueTodayRow).getByText('Today 02:00')).toHaveStyle({ color: '#74674F' });
 
-    const overdueRow = screen.getByRole('link', { name: 'Pay rent' });
-    expect(within(overdueRow).getByLabelText('Wed, overdue')).toBeOnTheScreen();
+    const overdueRow = screen.getByRole('link', { name: 'Pay rent, Wed, overdue' });
     expect(within(overdueRow).getByText('Wed')).toHaveStyle({ color: '#A8321F' });
     expect(within(overdueRow).queryByText('overdue')).toBeNull();
 
     const undatedRow = screen.getByRole('link', { name: 'Call the dentist' });
-    expect(within(undatedRow).getByText('No due date')).toBeOnTheScreen();
+    expect(within(undatedRow).queryByText('No due date')).toBeNull();
   });
 
   it('uses the saved day start in place of 4:00 to decide which tasks are due today', async () => {
@@ -152,6 +150,6 @@ describe('due dates in the task list', () => {
 
     await openTasks(createAppClientsFake({ taskApi, dayAndTimeApi, clock }));
 
-    expect(await screen.findByLabelText('Thu, overdue')).toBeOnTheScreen();
+    expect(await screen.findByRole('link', { name: 'Pay rent, Thu, overdue' })).toBeOnTheScreen();
   });
 });

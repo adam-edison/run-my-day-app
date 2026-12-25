@@ -1,10 +1,4 @@
-import {
-  screen,
-  userEvent,
-  waitFor,
-  waitForElementToBeRemoved,
-  within,
-} from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
 import { RefusingTaskSaveApiFake } from '../../_fakes/task/refusing-task-save-api.fake';
@@ -13,6 +7,7 @@ import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-s
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { goBackFromAddWindow, openAddWindow } from '../../_fixtures/task/add-window';
 
 describe('task capture dialog', () => {
   it('adds a task from History with the Capture button and closes the dialog', async () => {
@@ -101,73 +96,52 @@ describe('task capture dialog', () => {
     expect(screen.getByLabelText('Task title')).toBeEnabled();
   });
 
-  it('offers to open Tasks, keeping the title, when the server does not confirm the task', async () => {
+  it('keeps the title and adds one task when the user adds it again after an unconfirmed add', async () => {
     const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
-    await user.type(screen.getByLabelText('Task title'), 'Pay rent', { submitEditing: true });
+    const title = await openAddWindow(user);
+    await user.type(title, 'Pay rent', { submitEditing: true });
 
     expect(
-      await screen.findByText(
-        'The server did not confirm the task. Open Tasks to check whether it was added.'
-      )
+      await screen.findByText('The server did not confirm this. Add the task again.')
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Task title')).toHaveDisplayValue('Pay rent');
+    expect(title).toHaveDisplayValue('Pay rent');
 
-    await user.press(screen.getByRole('button', { name: 'Open Tasks' }));
+    await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
-    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+    await screen.findByText('The server did not confirm this. Add the task again.');
+    expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 
-  it('shows an unconfirmed task in the list when the user opens Tasks from the Tasks page', async () => {
-    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Request failed'));
-    await openTasks(createAppClientsFake({ taskApi }));
-    const user = userEvent.setup();
-    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
-
-    await user.press(screen.getByRole('button', { name: 'Quick capture a task' }));
-    const dialog = await screen.findByLabelText('Capture a task');
-    await user.type(within(dialog).getByLabelText('Task title'), 'Pay rent', {
-      submitEditing: true,
-    });
-    await user.press(await screen.findByRole('button', { name: 'Open Tasks' }));
-
-    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Capture a task')).toBeNull();
-  });
-
-  it('hides the Close button while the task is being added', async () => {
+  it('stays open while the task is being added, then closes', async () => {
     const taskApi = new PendingTaskSaveApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
-    expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
-
-    await user.type(screen.getByLabelText('Task title'), 'Pay rent', { submitEditing: true });
-
+    await user.type(await openAddWindow(user), 'Pay rent', { submitEditing: true });
     expect(await screen.findByText('Adding task…')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    await goBackFromAddWindow();
 
-    taskApi.finishSave();
+    expect(screen.getByLabelText('Capture a task')).toBeOnTheScreen();
 
-    await waitForElementToBeRemoved(() => screen.queryByLabelText('Capture a task'));
+    await act(() => taskApi.finishSave());
+
+    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 
-  it('closes without adding a task when the user presses Close', async () => {
+  it('keeps the typed title when the user goes back without adding the task', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
-    await user.type(screen.getByLabelText('Task title'), 'Pay rent');
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.type(await openAddWindow(user), 'Pay rent');
+    await goBackFromAddWindow();
 
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.createSignals).toEqual([]);
+    expect(await openAddWindow(user)).toHaveDisplayValue('Pay rent');
   });
 });

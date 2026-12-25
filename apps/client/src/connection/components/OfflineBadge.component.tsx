@@ -28,7 +28,7 @@ export function OfflineBadge({ connection }: OfflineBadgeProps) {
         }}
       >
         <CloudOff
-          size={15}
+          size={14}
           color={colors.mutedForeground}
           strokeWidth={iconStrokeWidth}
           aria-hidden
@@ -55,11 +55,11 @@ const useStyles = themedStyles(colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    height: 32,
-    paddingHorizontal: spacing.md,
+    height: 28,
+    paddingHorizontal: 9,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   label: {
@@ -73,7 +73,7 @@ const useStyles = themedStyles(colors => ({
     right: -1,
     width: 9,
     height: 9,
-    borderRadius: radius.pill,
-    backgroundColor: colors.newBadge,
+    borderRadius: radius.round,
+    backgroundColor: colors.focus,
   },
 }));

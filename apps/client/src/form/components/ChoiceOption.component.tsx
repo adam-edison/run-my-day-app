@@ -1,7 +1,7 @@
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { ChoiceOptionProps } from '../form.domain';
 
 export function ChoiceOption({ choice, isSelected, isOneLine, onChoose }: ChoiceOptionProps) {
@@ -17,7 +17,10 @@ export function ChoiceOption({ choice, isSelected, isOneLine, onChoose }: Choice
       style={[styles.choice, isSelected && styles.selectedChoice]}
       onPress={() => onChoose(choice.value)}
     >
-      <Text style={[styles.text, isDisabled && styles.disabledText]} numberOfLines={lineLimit}>
+      <Text
+        style={[styles.text, isSelected && styles.selectedText, isDisabled && styles.disabledText]}
+        numberOfLines={lineLimit}
+      >
         {choice.label}
       </Text>
     </Pressable>
@@ -26,11 +29,13 @@ export function ChoiceOption({ choice, isSelected, isOneLine, onChoose }: Choice
 
 const useStyles = themedStyles(colors => ({
   choice: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderRadius: radius.row,
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingHorizontal: 13,
+    paddingVertical: 5,
   },
-  selectedChoice: { backgroundColor: colors.background },
+  selectedChoice: { backgroundColor: colors.stripe },
   text: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
+  selectedText: { fontFamily: fontFamily.semibold },
   disabledText: { color: colors.mutedForeground },
 }));

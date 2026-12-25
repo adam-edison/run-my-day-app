@@ -1,7 +1,7 @@
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import type { ChoicePillProps } from '../form.domain';
 
 export function ChoicePill({ label, text, isChosen, isDisabled, onPress }: ChoicePillProps) {
@@ -28,15 +28,15 @@ export function ChoicePill({ label, text, isChosen, isDisabled, onPress }: Choic
 const useStyles = themedStyles(colors => ({
   option: {
     justifyContent: 'center',
-    height: 36,
-    paddingHorizontal: spacing.lg,
+    height: 32,
+    paddingHorizontal: 11,
     borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.pill,
+    borderColor: colors.border,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
-  chosenOption: { borderColor: colors.primary, backgroundColor: colors.primary },
+  chosenOption: { borderColor: colors.foreground },
   disabledOption: { opacity: 0.5 },
   optionText: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
-  chosenText: { color: colors.primaryForeground },
+  chosenText: { fontFamily: fontFamily.semibold },
 }));

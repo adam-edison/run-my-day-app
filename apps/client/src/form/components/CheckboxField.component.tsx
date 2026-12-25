@@ -1,17 +1,13 @@
-import Square from 'lucide-react-native/icons/square';
-import SquareCheck from 'lucide-react-native/icons/square-check';
 import { Pressable, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, iconStrokeWidth, spacing } from '../../theme/theme.domain';
+import { fontFamily, spacing } from '../../theme/theme.domain';
 import type { CheckboxFieldProps } from '../form.domain';
+import { TickBox } from './TickBox.component';
 
 export function CheckboxField({ label, hint, isChecked, isDisabled, onPress }: CheckboxFieldProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
-  const BoxIcon = isChecked ? SquareCheck : Square;
 
   return (
     <View style={styles.field}>
@@ -24,12 +20,7 @@ export function CheckboxField({ label, hint, isChecked, isDisabled, onPress }: C
         onPress={onPress}
       >
         <View style={styles.box}>
-          <BoxIcon
-            size={20}
-            color={isChecked ? colors.accentForeground : colors.mutedForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
+          <TickBox isChecked={isChecked} />
         </View>
         <ThemedText style={styles.label}>{label}</ThemedText>
       </Pressable>
@@ -41,7 +32,7 @@ export function CheckboxField({ label, hint, isChecked, isDisabled, onPress }: C
 const useStyles = themedStyles(() => ({
   field: { gap: spacing.xxs },
   row: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', minHeight: 36 },
-  disabledRow: { opacity: 0.5 },
+  disabledRow: { opacity: 0.42 },
   box: { alignItems: 'center', justifyContent: 'center', width: 28 },
   label: { fontFamily: fontFamily.medium },
 }));

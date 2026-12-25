@@ -4,10 +4,11 @@ import { DigitEntryDialog } from './DigitEntryDialog.component';
 
 export function StepLoopCountDialog({
   title = 'Step loops',
+  keptDigits,
   onChoose,
-  onClose,
+  ...closeProps
 }: StepLoopCountDialogProps) {
-  const entry = useLoopCountEntry(onChoose);
+  const entry = useLoopCountEntry(keptDigits, onChoose);
 
   return (
     <DigitEntryDialog
@@ -15,7 +16,7 @@ export function StepLoopCountDialog({
       label="Loops"
       placeholder="Number of loops"
       entry={entry}
-      onClose={onClose}
+      {...closeProps}
     />
   );
 }

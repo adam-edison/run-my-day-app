@@ -38,10 +38,10 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.now,
   },
   text: {
-    color: colors.accentForeground,
+    color: colors.foreground,
     fontFamily: fontFamily.medium,
     fontSize: fontSize.body,
     textAlign: 'center',

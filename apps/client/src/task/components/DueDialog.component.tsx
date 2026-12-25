@@ -65,7 +65,6 @@ export function DueDialog({
     <Dialog
       title="Choose the due date"
       isOpen
-      isDismissible
       isFullScreenOnPhone
       scrollRequest={{
         edge: toErrorEdge(error ?? time.error, repeatEnds?.error),
