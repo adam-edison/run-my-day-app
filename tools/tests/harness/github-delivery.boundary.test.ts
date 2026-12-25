@@ -27,6 +27,7 @@ const NO_SESSION = {
   sessionId: 'none',
   wasWorking: false,
   isReconnectWaiting: false,
+  options: null,
 };
 
 describe('delivering GitHub posts to a stream', () => {

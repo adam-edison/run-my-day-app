@@ -22,6 +22,7 @@ import { stopRunningSession, stopTaggedPrograms } from './stop-streams';
 import { toCloneFolder } from './stream-clones';
 import {
   chooseSessionStep,
+  hasSameOptions,
   type ClaudeSession,
   type SessionStep,
   type StartedSession,
@@ -35,12 +36,12 @@ export async function readStreams(harness: Harness): Promise<StreamWithSession[]
   const sessions = await listClaudeSessions(harness);
   const savedSessions = withProgressStore(harness.databasePath, listStreamSessions);
   return savedSessions.flatMap(saved => {
-    if (isStarted(saved)) {
+    if (isStarted(saved) && saved.options !== null) {
       const session = sessions.find(({ sessionId }) => sessionId === saved.sessionId);
       return [{ saved, session }];
     }
 
-    return adoptUnsavedSession(harness, saved, sessions);
+    return findUnconfirmedStream(harness, saved, sessions);
   });
 }
 
@@ -53,16 +54,18 @@ export async function readPlacedStreams(harness: Harness): Promise<StreamWithSes
 export async function startStreamSession(harness: Harness, held: HeldTicket): Promise<void> {
   const { stream, ticketNumber } = held;
   const tag = randomUUID();
+  const { sessions: options } = harness.settings;
   const unstarted = { stream, tag, wasWorking: true, isReconnectWaiting: false };
-  saveSession(harness, { ...unstarted, sessionId: null });
+  saveSession(harness, { ...unstarted, sessionId: null, options: null });
 
   const sessionId = await launchSession(harness, {
     folder: toCloneFolder(harness, stream),
     name: nameSession(harness, stream),
     tag,
+    options,
     message: `/next-ticket ${ticketNumber}`,
   });
-  saveSession(harness, { ...unstarted, sessionId });
+  saveSession(harness, { ...unstarted, sessionId, options });
 }
 
 export function saveRunningWork(harness: Harness, { saved, session }: StreamWithSession): void {
@@ -160,39 +163,53 @@ async function wakeStreamSession(
     await stopTaggedPrograms(harness, programTag => programTag === tag);
   }
 
-  if (session !== undefined) {
+  const { sessions: options } = harness.settings;
+
+  if (session !== undefined && hasSameOptions(saved.options, options)) {
     await wakeSession(harness, session, { folder, message });
     return;
   }
 
+  saveSession(harness, { ...saved, options: null });
   const name = nameSession(harness, stream);
-  const launch = { folder, name, tag, resumedSessionId: sessionId, message };
+  const launch = { folder, name, tag, options, resumedSessionId: sessionId, message };
   const resumedId = await launchSession(harness, launch);
-  saveSession(harness, { ...saved, sessionId: resumedId });
+  saveSession(harness, { ...saved, sessionId: resumedId, options });
 }
 
-function adoptUnsavedSession(
+function findUnconfirmedStream(
   harness: Harness,
   saved: StreamSession,
   sessions: ClaudeSession[]
 ): StreamWithSession[] {
-  const cloneFolder = toCloneFolder(harness, saved.stream);
-
-  if (!existsSync(cloneFolder)) {
-    return [];
-  }
-
-  const folder = realpathSync(cloneFolder);
-  const name = nameSession(harness, saved.stream);
-  const session = sessions.find(listed => listed.folder === folder && listed.name === name);
+  const session = findNewestSession(harness, saved, sessions);
 
   if (session === undefined) {
-    return [];
+    return isStarted(saved) ? [{ saved, session }] : [];
   }
 
-  const adopted = { ...saved, sessionId: session.sessionId };
-  saveSession(harness, adopted);
-  return [{ saved: adopted, session }];
+  const found = { ...saved, sessionId: session.sessionId };
+
+  if (saved.sessionId === null) {
+    saveSession(harness, found);
+  }
+
+  return [{ saved: found, session }];
+}
+
+function findNewestSession(
+  harness: Harness,
+  { stream, sessionId }: StreamSession,
+  sessions: ClaudeSession[]
+): ClaudeSession | undefined {
+  const cloneFolder = toCloneFolder(harness, stream);
+  const folder = existsSync(cloneFolder) ? realpathSync(cloneFolder) : cloneFolder;
+  const name = nameSession(harness, stream);
+  const candidates = sessions.filter(
+    listed => listed.sessionId === sessionId || (listed.folder === folder && listed.name === name)
+  );
+  const newestFirst = candidates.sort((first, second) => second.startedAt - first.startedAt);
+  return newestFirst[0];
 }
 
 function joinMessages(messages: (string | undefined)[]): string | undefined {

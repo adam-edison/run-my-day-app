@@ -1,8 +1,15 @@
 import { readGitHubSettings } from '../github/github-settings';
-import { parseSettings, readObject, readText, readWholeNumber } from '../github/settings-value';
+import {
+  parseSettings,
+  readChoice,
+  readObject,
+  readText,
+  readWholeNumber,
+} from '../github/settings-value';
 import type { HarnessSettings } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { findNumbersProblem, type StreamNumbers } from './stream-place.domain';
+import { EFFORT_LEVELS, type SessionOptions } from './stream-session.domain';
 
 export function readSettingsFile(path: string): HarnessSettings {
   const settings = parseSettings(path);
@@ -10,9 +17,19 @@ export function readSettingsFile(path: string): HarnessSettings {
   return {
     ...readGitHubSettings(path),
     streams: readStreamNumbers(settings, path),
+    sessions: readSessionOptions(settings, path),
     macMini: {
       sshAlias: readText({ record: macMini, key: 'sshAlias', label: 'macMini.', path }),
     },
+  };
+}
+
+function readSessionOptions(settings: Record<string, unknown>, path: string): SessionOptions {
+  const record = readObject({ record: settings, key: 'sessions', label: '', path });
+  const value = { record, label: 'sessions.', path };
+  return {
+    model: readText({ ...value, key: 'model' }),
+    effort: readChoice({ ...value, key: 'effort' }, EFFORT_LEVELS),
   };
 }
 

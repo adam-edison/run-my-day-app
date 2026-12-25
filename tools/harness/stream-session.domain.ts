@@ -4,6 +4,13 @@ const CONNECT_MILLISECONDS = 300_000;
 export const STREAM_TAG_VARIABLE = 'RUN_MY_DAY_STREAM_TAG';
 export const HARNESS_FOLDER_VARIABLE = 'RUN_MY_DAY_HARNESS_FOLDER';
 
+export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+
+export interface SessionOptions {
+  model: string;
+  effort: (typeof EFFORT_LEVELS)[number];
+}
+
 export interface ClaudeSession {
   id: string;
   sessionId: string;
@@ -20,6 +27,7 @@ export interface StreamSession {
   sessionId: string | null;
   wasWorking: boolean;
   isReconnectWaiting: boolean;
+  options: SessionOptions | null;
 }
 
 export type StartedSession = StreamSession & { sessionId: string };
@@ -33,6 +41,7 @@ export interface SessionLaunch {
   folder: string;
   name: string;
   tag: string;
+  options: SessionOptions;
   resumedSessionId?: string;
   message?: string;
 }
@@ -42,6 +51,10 @@ export interface SessionView {
   isConnected: boolean;
   isReconnectWaiting: boolean;
   now: number;
+}
+
+export function hasSameOptions(started: SessionOptions | null, wanted: SessionOptions): boolean {
+  return started?.model === wanted.model && started.effort === wanted.effort;
 }
 
 export type SessionStep = 'leave' | 'wake' | 'restart';

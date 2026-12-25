@@ -14,6 +14,8 @@ interface FakeSession {
   startedAt: number;
   name: string;
   cwd: string;
+  model?: string;
+  effort?: string;
 }
 
 const [, , stateFolder = '', ...claudeArgs] = process.argv;
@@ -49,19 +51,33 @@ function startSession(): void {
   process.stdout.write(`backgrounded · ${identity.id} · ${identity.name}\n`);
 }
 
-function chooseIdentity(): Pick<FakeSession, 'id' | 'sessionId' | 'name' | 'cwd'> {
-  const cwd = process.cwd();
+function chooseIdentity(): Omit<FakeSession, 'pid' | 'kind' | 'state' | 'startedAt'> {
   const resumedId = readOption('--resume');
   const listed = readdirSync(sessionsFolder).map(readSession);
   const resumed = listed.find(session => session.sessionId === resumedId);
-  const name = readOption('--name') ?? resumed?.name ?? 'unnamed';
+  const options = chooseOptions(resumed);
 
-  if (resumedId === undefined || resumed?.pid !== undefined) {
+  if (resumedId === undefined || isResumedAsCopy(resumed)) {
     const id = randomBytes(4).toString('hex');
-    return { id, sessionId: `${id}-0000-4000-8000-000000000000`, name, cwd };
+    return { id, sessionId: `${id}-0000-4000-8000-000000000000`, ...options };
   }
 
-  return { id: resumedId.slice(0, 8), sessionId: resumedId, name, cwd };
+  return { id: resumedId.slice(0, 8), sessionId: resumedId, ...options };
+}
+
+function chooseOptions(
+  resumed: FakeSession | undefined
+): Pick<FakeSession, 'name' | 'cwd' | 'model' | 'effort'> {
+  return {
+    name: readOption('--name') ?? resumed?.name ?? 'unnamed',
+    cwd: process.cwd(),
+    model: readOption('--model') ?? resumed?.model,
+    effort: readOption('--effort') ?? resumed?.effort,
+  };
+}
+
+function isResumedAsCopy(resumed: FakeSession | undefined): boolean {
+  return resumed !== undefined && (resumed.pid !== undefined || hasNewOptions());
 }
 
 function failWhenUntrusted(): void {
@@ -92,6 +108,11 @@ function saveSession(session: FakeSession): void {
 function readOption(name: string): string | undefined {
   const index = claudeArgs.indexOf(name);
   return index === -1 ? undefined : claudeArgs[index + 1];
+}
+
+function hasNewOptions(): boolean {
+  const options = claudeArgs.filter(argument => argument.startsWith('--'));
+  return options.some(option => option !== '--bg' && option !== '--resume');
 }
 
 function readUntrustedFolders(): string[] {

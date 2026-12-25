@@ -8,7 +8,7 @@ import { createEmptyFolder } from '../_fixtures/secret-scan-folders';
 
 describe('reading the harness settings file', () => {
   describe('when every value is filled in', () => {
-    it('reads the account, the build order, the stream numbers, and the Mac mini', async () => {
+    it('reads the account, the build order, the streams, their sessions, and the Mac mini', async () => {
       const path = await writeSettingsFile(
         JSON.stringify({
           developerAccount: 'someone',
@@ -21,6 +21,7 @@ describe('reading the harness settings file', () => {
             statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
           },
           streams: { macMini: 3, macBookPro: 0 },
+          sessions: { model: 'sonnet', effort: 'medium' },
           macMini: { sshAlias: 'small-computer' },
         })
       );
@@ -38,6 +39,7 @@ describe('reading the harness settings file', () => {
           statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
         },
         streams: { macMini: 3, macBookPro: 0 },
+        sessions: { model: 'sonnet', effort: 'medium' },
         macMini: { sshAlias: 'small-computer' },
       });
     });
@@ -83,6 +85,18 @@ describe('reading the harness settings file', () => {
       { macMini: 5, macBookPro: 4 },
       'has wrong "streams". The harness runs at most 8 streams, not 9.',
     ],
+    ['sessions', undefined, 'needs "sessions" as an object.'],
+    ['sessions', { effort: 'medium' }, 'needs "sessions.model" as a text value.'],
+    [
+      'sessions',
+      { model: 'sonnet' },
+      'needs "sessions.effort" as low, medium, high, xhigh, or max.',
+    ],
+    [
+      'sessions',
+      { model: 'sonnet', effort: 'huge' },
+      'needs "sessions.effort" as low, medium, high, xhigh, or max.',
+    ],
     ['macMini', {}, 'needs "macMini.sshAlias" as a text value.'],
   ])('names a missing or wrong value of %s: %j', async (key, value, problem) => {
     const filled = {
@@ -96,6 +110,7 @@ describe('reading the harness settings file', () => {
         statusOptionIds: { Todo: 'waiting', 'In Progress': 'started' },
       },
       streams: { macMini: 3, macBookPro: 0 },
+      sessions: { model: 'sonnet', effort: 'medium' },
       macMini: { sshAlias: 'small-computer' },
     };
     const path = await writeSettingsFile(JSON.stringify({ ...filled, [key]: value }));

@@ -55,6 +55,21 @@ export function readWholeNumber(value: SettingsValue, lowest = 1): number {
   return found;
 }
 
+export function readChoice<Choice extends string>(
+  value: SettingsValue,
+  choices: readonly Choice[]
+): Choice {
+  const found = value.record[value.key];
+  const choice = choices.find(known => known === found);
+
+  if (choice === undefined) {
+    const list = new Intl.ListFormat('en', { type: 'disjunction' });
+    throw describeWrongValue(value, list.format(choices));
+  }
+
+  return choice;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

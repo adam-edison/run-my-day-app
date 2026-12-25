@@ -35,12 +35,14 @@ export async function listClaudeSessions(harness: Harness): Promise<ClaudeSessio
 }
 
 export async function launchSession(harness: Harness, launch: SessionLaunch): Promise<string> {
-  const { folder, name, tag, resumedSessionId, message } = launch;
+  const { folder, name, tag, options, resumedSessionId, message } = launch;
   const resumeArgs = resumedSessionId === undefined ? [] : ['--resume', resumedSessionId];
   const harnessFolder = { [HARNESS_FOLDER_VARIABLE]: harness.repositoryFolder };
   const environment = { [STREAM_TAG_VARIABLE]: tag, ...harnessFolder, ...DOPPLER_SETTINGS };
   const settings = JSON.stringify({ env: environment });
-  const optionArgs = ['--remote-control', name, '--name', name, '--settings', settings];
+  const nameArgs = ['--remote-control', name, '--name', name];
+  const modelArgs = ['--model', options.model, '--effort', options.effort];
+  const optionArgs = [...nameArgs, '--settings', settings, ...modelArgs];
   const messageArgs = message === undefined ? [] : [message];
   const launchArgs = ['--bg', ...resumeArgs, ...optionArgs, ...messageArgs];
 
