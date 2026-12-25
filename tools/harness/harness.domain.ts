@@ -2,6 +2,7 @@ import { compareMilestones } from '../github/build-order.domain';
 import type { GitHub } from '../github/github-client';
 import { IN_PROGRESS, TODO, type GitHubSettings } from '../github/github.domain';
 import type { StreamNumbers } from './stream-place.domain';
+import type { SessionOptions } from './stream-session.domain';
 
 const AREA_LABEL_PREFIX = 'area: ';
 
@@ -30,6 +31,7 @@ interface ContainerPrograms {
 
 export interface HarnessSettings extends GitHubSettings {
   streams: StreamNumbers;
+  sessions: SessionOptions;
   macMini: { sshAlias: string };
 }
 

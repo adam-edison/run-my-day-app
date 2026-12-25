@@ -48,7 +48,7 @@ describe('starting the harness', () => {
       ]);
     });
 
-    it('turns Remote Control on, names the ticket, and tags the session', async () => {
+    it('turns Remote Control on, names the ticket, tags the session, and chooses the model', async () => {
       const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
 
       await startHarness(harness);
@@ -62,7 +62,7 @@ describe('starting the harness', () => {
         '--name',
         '#38 Scan folders',
       ]);
-      expect(launch[7]).toBe('/next-ticket 38');
+      expect(launch.slice(7)).toEqual(['--model', 'opus', '--effort', 'high', '/next-ticket 38']);
       expect(settings.env).toEqual({
         RUN_MY_DAY_STREAM_TAG: expect.stringMatching(/^[\w-]{36}$/) as string,
         RUN_MY_DAY_HARNESS_FOLDER: harness.repositoryFolder,

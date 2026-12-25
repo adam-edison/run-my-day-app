@@ -23,6 +23,8 @@ This skill works from any folder. The personal skills folder holds a link to it,
 
    When the developer names how many streams run on each computer, add the two numbers, the Mac mini first, such as `4,2`. `0,4` runs everything on the MacBook Pro. Without numbers, the start uses the defaults in `tools/harness/harness.settings.json`.
 
+   The `sessions` part of the same file sets the model and the effort level of every stream. The effort level is `low`, `medium`, `high`, `xhigh`, or `max`. After a change, stop the harness with the `harness-stop` skill, and start it again. Each stopped stream then continues its conversation in a copy of its session with the new values.
+
 3. Tell the developer what each stream does, with its ticket and its computer. Also give them the address of the hand test page.
 4. When it says that the Mac mini cannot be used, nothing has started. Give the developer the reason, and ask whether to run everything on the MacBook Pro this time. Never choose that for the developer. `docs/mac-mini.md` describes the setup.
 5. When a line says "Workspace not trusted", ask the developer to run `claude` once in the folder that the line names, and to accept the trust question. Then run step 2 again. Never accept that question for the developer.

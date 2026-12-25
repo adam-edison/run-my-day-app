@@ -19,6 +19,10 @@
     "macMini": 4,
     "macBookPro": 0
   },
+  "sessions": {
+    "model": "opus",
+    "effort": "high"
+  },
   "macMini": {
     "sshAlias": "mac-mini"
   }

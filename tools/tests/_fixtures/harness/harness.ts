@@ -28,6 +28,8 @@ export interface ListedFakeSession {
   startedAt: number;
   name: string;
   cwd: string;
+  model?: string;
+  effort?: string;
 }
 
 export async function createDatabasePath(): Promise<string> {
@@ -63,6 +65,7 @@ export async function createHarness(
     settings: {
       ...TEST_SETTINGS,
       streams,
+      sessions: { model: 'opus', effort: 'high' },
       macMini: { sshAlias: 'mac-mini' },
     },
     repositoryFolder,

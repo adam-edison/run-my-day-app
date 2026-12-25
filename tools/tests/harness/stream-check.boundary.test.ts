@@ -53,7 +53,7 @@ describe('checking the streams', () => {
       const session = await findFakeSession(harness, '#38 Scan folders');
       expect(lines).toEqual(['Stream 1: woken, because its session was not running']);
       expect(session.sessionId).toBe(sessionId);
-      expect(resume.slice(3, 9)).toEqual(launch.slice(1, 7));
+      expect(resume.slice(3, 13)).toEqual(launch.slice(1, 11));
     });
   });
 

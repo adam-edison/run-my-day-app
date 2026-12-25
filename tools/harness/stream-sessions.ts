@@ -22,6 +22,7 @@ import { stopRunningSession, stopTaggedPrograms } from './stop-streams';
 import { toCloneFolder } from './stream-clones';
 import {
   chooseSessionStep,
+  hasSameOptions,
   type ClaudeSession,
   type SessionStep,
   type StartedSession,
@@ -53,13 +54,15 @@ export async function readPlacedStreams(harness: Harness): Promise<StreamWithSes
 export async function startStreamSession(harness: Harness, held: HeldTicket): Promise<void> {
   const { stream, ticketNumber } = held;
   const tag = randomUUID();
-  const unstarted = { stream, tag, wasWorking: true, isReconnectWaiting: false };
+  const { sessions: options } = harness.settings;
+  const unstarted = { stream, tag, wasWorking: true, isReconnectWaiting: false, options };
   saveSession(harness, { ...unstarted, sessionId: null });
 
   const sessionId = await launchSession(harness, {
     folder: toCloneFolder(harness, stream),
     name: nameSession(harness, stream),
     tag,
+    options,
     message: `/next-ticket ${ticketNumber}`,
   });
   saveSession(harness, { ...unstarted, sessionId });
@@ -160,15 +163,21 @@ async function wakeStreamSession(
     await stopTaggedPrograms(harness, programTag => programTag === tag);
   }
 
-  if (session !== undefined) {
+  const { sessions: options } = harness.settings;
+
+  if (session !== undefined && hasSameOptions(saved.options, options)) {
     await wakeSession(harness, session, { folder, message });
     return;
   }
 
+  if (session !== undefined) {
+    saveSession(harness, { ...saved, sessionId: null });
+  }
+
   const name = nameSession(harness, stream);
-  const launch = { folder, name, tag, resumedSessionId: sessionId, message };
+  const launch = { folder, name, tag, options, resumedSessionId: sessionId, message };
   const resumedId = await launchSession(harness, launch);
-  saveSession(harness, { ...saved, sessionId: resumedId });
+  saveSession(harness, { ...saved, sessionId: resumedId, options });
 }
 
 function adoptUnsavedSession(
@@ -184,7 +193,9 @@ function adoptUnsavedSession(
 
   const folder = realpathSync(cloneFolder);
   const name = nameSession(harness, saved.stream);
-  const session = sessions.find(listed => listed.folder === folder && listed.name === name);
+  const matching = sessions.filter(listed => listed.folder === folder && listed.name === name);
+  const newestFirst = matching.sort((first, second) => second.startedAt - first.startedAt);
+  const [session] = newestFirst;
 
   if (session === undefined) {
     return [];

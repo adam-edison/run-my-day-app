@@ -25,6 +25,14 @@ const CREATE_STREAM_SESSIONS = `
   )
 `;
 
+const CREATE_SESSION_OPTIONS = `
+  CREATE TABLE IF NOT EXISTS session_options (
+    stream INTEGER PRIMARY KEY,
+    model TEXT NOT NULL,
+    effort TEXT NOT NULL
+  )
+`;
+
 const CREATE_TICKET_POST_TIMES = `
   CREATE TABLE IF NOT EXISTS ticket_post_times (
     ticket_number INTEGER PRIMARY KEY,
@@ -90,6 +98,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   const database = new DatabaseSync(databasePath, { timeout: BUSY_TIMEOUT_MILLISECONDS });
   database.exec(CREATE_HELD_TICKETS);
   database.exec(CREATE_STREAM_SESSIONS);
+  database.exec(CREATE_SESSION_OPTIONS);
   database.exec(CREATE_TICKET_POST_TIMES);
   database.exec(CREATE_STREAM_PLACES);
   database.exec(CREATE_USED_COMPUTERS);
