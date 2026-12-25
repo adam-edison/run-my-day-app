@@ -26,11 +26,26 @@ Ask the developer to test only after this section has run for that branch, every
    - When it names a check that did not pass, read the file with the full output, fix the cause, commit, and run it again. When that file says that the tests did not finish, no test failed, so only run it again.
 
 2. Publish screenshots of every screen the hand test checks, by following the `pr-screenshots` skill. When the branch has no screen, say so in the pull request description instead.
-3. When the hand test uses the app, open the app copy of this stream by following the `harness-open-app` skill, and put the address that it prints in the preconditions of the hand test. Do this again after each fix, so that the copy has the fix. A chat that is not a stream of the harness starts the app as `README.md` describes.
+3. Put the hand test on the hand test page, from the branch's worktree:
+
+   ```bash
+   node_modules/.bin/tsx tools/harness/run-harness-publish.script.ts
+   ```
+
+   It reads the "Hand test" section of the working comment, and prints the address of the test. The page then opens the app copy of this stream, and opens it again after each fix.
+
+   - When it names a problem in the hand test, correct the working comment and run it again.
+   - Add `--without-app` when the hand test does not use the app.
+   - After a fix, the page asks for each test case whose text changed. Add `--again <number>` for each other test case that the fix affects.
+   - A chat that is not a stream of the harness cannot use the page. It starts the app as `README.md` describes, and gives the developer the hand test steps in chat.
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Then give the developer the hand test steps in chat. Also save the steps to test as `working-files/<number>/hand-test.md`, and open that file in Sublime Text with `subl --background working-files/<number>/hand-test.md`. The flag keeps the focus on the app the developer is using. After a fix, report what changed and which checks passed, and give the full text of each step to test again.
+Report the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again.
+
+The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
+
+The harness merges the newest `main` into a branch that waits for its hand test, and runs the script of section 1 again. When that fails, or when the app copy does not start, the harness wakes this chat with the reason.
 
 ## 3. Handle each finding
 
