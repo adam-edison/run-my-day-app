@@ -32,7 +32,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByText('No tasks yet.')).toBeVisible();
   });
 
-  await checkScreen(page, 'the Tasks page with 14 tasks of each status', async () => {
+  await checkScreen(page, 'the Tasks page with 14 tasks in five statuses', async () => {
     const statuses = ['inbox', 'ready', 'started', 'canceled'] as const;
     for (let number = 1; number <= 11; number += 1) {
       const status = statuses[number % 4] ?? 'ready';
