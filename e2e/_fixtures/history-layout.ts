@@ -15,9 +15,12 @@ export function readHistoryRows(list: Locator): Promise<HistoryRowsLayout> {
       return boxes.every(box => box.top >= row.top && box.bottom <= row.bottom);
     });
 
+    const texts = buttons.flatMap(button => [...button.children]);
+
     return {
       heights: [...new Set(buttons.map(button => button.getBoundingClientRect().height))],
       colors: buttons.map(button => getComputedStyle(button).backgroundColor),
+      textColors: [...new Set(texts.map(text => getComputedStyle(text).color))],
       areTextsApart,
       areTextsInsideRows,
     };

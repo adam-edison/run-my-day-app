@@ -26,7 +26,7 @@ export function HistoryFieldValue({ value }: HistoryFieldValueProps) {
 const useStyles = themedStyles(colors => ({
   text: {
     flex: 1,
-    flexShrink: 1,
+    minWidth: 0,
     color: colors.foreground,
     fontSize: fontSize.body,
     lineHeight: 20,

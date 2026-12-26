@@ -70,6 +70,7 @@ const useStyles = themedStyles(colors => ({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: {
     flex: 1,
+    minWidth: 0,
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
     fontSize: 18,

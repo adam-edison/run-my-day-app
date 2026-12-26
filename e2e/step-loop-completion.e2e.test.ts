@@ -156,6 +156,7 @@ test.describe('finishing loops in the task editor', () => {
 
     await page.goto('/history');
     await expect(page.getByText('Loop 999 of 999 finished', { exact: true })).toBeVisible();
+    expect(await page.getByRole('listitem').count()).toBeLessThanOrEqual(40);
     await page.getByRole('list', { name: 'History' }).hover();
     await page.mouse.wheel(0, 100_000);
     await expect(page.getByText('Loop 1 of 999 finished', { exact: true })).toBeInViewport();

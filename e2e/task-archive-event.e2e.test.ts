@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { historyField, openHistoryEntry } from './_fixtures/history';
+import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask, readTaskTitlesThroughApi } from './_fixtures/tasks';
@@ -97,5 +97,7 @@ test.describe('task archive event', () => {
     });
 
     await expect(historyField(archived, 'Status')).toContainText('AfterArchived');
+    await page.keyboard.press('Escape');
+    await expect(historyRow(page, { title: 'Renew passport', change: 'Added' })).toBeVisible();
   });
 });

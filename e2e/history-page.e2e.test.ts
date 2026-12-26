@@ -12,6 +12,10 @@ import { expect, test } from './_fixtures/test-with-server';
 
 const card = { light: 'rgb(255, 253, 248)', dark: 'rgb(51, 51, 51)' };
 const stripe = { light: 'rgb(249, 244, 233)', dark: 'rgb(67, 67, 67)' };
+const inks = {
+  light: ['rgb(116, 103, 79)', 'rgb(42, 33, 22)'],
+  dark: ['rgb(176, 176, 174)', 'rgb(216, 216, 214)'],
+};
 const twelve = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
 
 test.describe('History page', () => {
@@ -49,6 +53,7 @@ test.describe('History page', () => {
     const light = await readHistoryRows(list);
     expect(light).toMatchObject({
       heights: [50],
+      textColors: inks.light,
       areTextsApart: true,
       areTextsInsideRows: true,
     });
@@ -80,6 +85,8 @@ test.describe('History page', () => {
     await expect(menu).toBeHidden();
     await expect(range).toBeFocused();
 
+    await kinds.getByRole('button', { name: 'Metrics', exact: true }).click();
+    await expect(page.getByText('Nothing matches the search and filters.')).toBeVisible();
     await kinds.getByRole('button', { name: 'Tasks', exact: true }).click();
     await expect(rows.first()).toContainText('Today 12');
     await expect(rows.first()).toBeInViewport({ ratio: 1 });
@@ -101,6 +108,7 @@ test.describe('History page', () => {
     await expect
       .poll(async () => (await readHistoryRows(list)).colors.slice(0, 2))
       .toEqual([card.dark, stripe.dark]);
+    expect((await readHistoryRows(list)).textColors).toEqual(inks.dark);
     await savePullRequestScreenshot(page, testInfo, '04-history-dark');
   });
 
