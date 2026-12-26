@@ -35,7 +35,6 @@ export function readHarness(longestWaitSeconds = COMMAND_WAIT_SECONDS): Harness 
     repositoryFolder,
     databasePath: join(repositoryFolder, '.harness/progress.sqlite'),
     cloneFolderPrefix: join(repositoriesFolder, CLONE_NAME),
-    startLimit: { tickets: 2, minutes: 10 },
     sessionRecordsFolder: join(claudeFolder, 'sessions'),
     personalSkillsFolder: join(claudeFolder, 'skills'),
     check: {

@@ -29,11 +29,6 @@ interface ContainerPrograms {
   imageFilePath: string;
 }
 
-export interface StartLimit {
-  tickets: number;
-  minutes: number;
-}
-
 export interface HarnessSettings extends GitHubSettings {
   streams: StreamNumbers;
   sessions: SessionOptions;
@@ -45,7 +40,6 @@ export interface Harness {
   repositoryFolder: string;
   databasePath: string;
   cloneFolderPrefix: string;
-  startLimit: StartLimit;
   sessionRecordsFolder: string;
   personalSkillsFolder: string;
   check: BackgroundProgram;

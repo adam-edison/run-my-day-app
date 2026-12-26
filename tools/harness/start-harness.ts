@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs';
-import type { DatabaseSync } from 'node:sqlite';
 
 import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
@@ -8,12 +7,12 @@ import { removeLeftoverContainers } from './containers';
 import { findFinishedTicket } from './finished-tickets';
 import { startPage } from './hand-tests/page-program';
 import { holdNextTicket } from './harness';
-import { describeTicket, type Harness, type HeldTicket, type StartLimit } from './harness.domain';
+import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
 import { describeHarnessError } from './harness.error';
 import { checkMacMini } from './mac-mini-check';
 import { linkHarnessSkills } from './personal-skills';
 import { listSavedPlaces, readPlaces, savePlaces } from './place-store';
-import { countTicketsHeldSince, listHeldTickets, withProgressStore } from './progress-store';
+import { listHeldTickets, withProgressStore } from './progress-store';
 import { listStreamSessions } from './session-store';
 import { removeUnusedParts } from './shared-parts';
 import { stopStreams } from './stop-streams';
@@ -34,8 +33,6 @@ import {
 } from './stream-sessions';
 import { listTicketsWithoutPlace } from './stream-status';
 import { listUsedComputers } from './used-computers';
-
-const MILLISECONDS_PER_MINUTE = 60_000;
 
 interface HandedOutTickets {
   stopReason: string;
@@ -147,33 +144,20 @@ async function holdTicketsForFreeStreams(harness: Harness): Promise<HandedOutTic
     const streams = readPlaces(harness).map(place => place.stream);
     const tickets: ProjectTicket[] = [];
     const stopReason = withProgressStore(harness.databasePath, database => {
-      while (countNewTickets(harness, database) < harness.startLimit.tickets) {
-        const pick = holdNextTicket(database, buildOrder, streams);
+      let pick = holdNextTicket(database, buildOrder, streams);
 
-        if (pick.kind === 'none') {
-          return pick.reason;
-        }
-
+      while (pick.kind === 'picked') {
         tickets.push(pick.ticket);
+        pick = holdNextTicket(database, buildOrder, streams);
       }
 
-      return describeStartLimit(harness.startLimit);
+      return pick.reason;
     });
     const statusLines = await setTicketsInProgress(harness, tickets);
     return { stopReason, statusLines };
   } catch (error) {
     return { stopReason: describeHarnessError(error), statusLines: [] };
   }
-}
-
-function countNewTickets({ startLimit }: Harness, database: DatabaseSync): number {
-  const since = new Date(Date.now() - startLimit.minutes * MILLISECONDS_PER_MINUTE);
-  return countTicketsHeldSince(database, since.toISOString());
-}
-
-function describeStartLimit({ tickets, minutes }: StartLimit): string {
-  const rule = `At most ${tickets} tickets start in ${minutes} minutes`;
-  return `${rule}, so that their questions do not all come at once. The next one starts later.`;
 }
 
 async function startStream(
