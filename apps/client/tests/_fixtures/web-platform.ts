@@ -7,16 +7,22 @@ export async function withWebPlatform(check: () => Promise<void>): Promise<void>
 }
 
 export async function withWebDocument(check: () => Promise<void>): Promise<void> {
-  const webDocument = {
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-    getElementById: () => null,
-  };
+  const webDocument = new EventTarget();
+  Object.assign(webDocument, { visibilityState: 'visible', getElementById: () => null });
   Object.assign(globalThis, { document: webDocument });
   await checkAndRestorePlatform(
     () => withWebPlatform(() => checkAndUnmount(check)),
     () => Reflect.deleteProperty(globalThis, 'document')
   );
+}
+
+export async function showPageAgain(): Promise<void> {
+  await act(async () => globalThis.document.dispatchEvent(new Event('visibilitychange')));
+}
+
+export async function pressEscape(): Promise<void> {
+  const keyDown = Object.assign(new Event('keydown'), { key: 'Escape' });
+  await act(async () => globalThis.document.dispatchEvent(keyDown));
 }
 
 async function checkAndUnmount(check: () => Promise<void>): Promise<void> {

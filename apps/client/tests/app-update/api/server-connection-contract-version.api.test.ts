@@ -5,6 +5,8 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { ContractVersionCheckClient } from '../../../src/app-update/api/contract-version-check.client';
+import { AuthenticationClient } from '../../../src/authentication/api/authentication.client';
+import { BetterAuthClient } from '../../../src/authentication/api/better-auth.client';
 import { HealthApiClient } from '../../../src/health/api/health-api.client';
 import { ServerConnectionClient } from '../../../src/server-connection/api/server-connection.client';
 import { startHttpServer } from '../../_fixtures/http-server';
@@ -26,6 +28,29 @@ describe('contract version check of the server connection', () => {
       const healthApi = new HealthApiClient({ serverConnection });
 
       await healthApi.checkHealth(new AbortController().signal);
+
+      expect(contractVersionCheck.getSnapshot()).toBe('unsupported');
+    });
+  });
+
+  describe('with a lowest supported version above the build in a sign-in response', () => {
+    it('reports an unsupported build', async () => {
+      const origin = await startHttpServer((_request, response) => {
+        response.setHeader('Content-Type', 'application/json');
+        response.setHeader('X-Lowest-Supported-Contract-Version', '9999.0.0');
+        response.end('{"success":true}');
+      });
+      const contractVersionCheck = new ContractVersionCheckClient();
+      const serverConnection = new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck,
+      });
+      const betterAuth = new BetterAuthClient({ serverConnection });
+      const authentication = new AuthenticationClient({ betterAuth });
+      const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+
+      await authentication.signIn(credentials, new AbortController().signal);
 
       expect(contractVersionCheck.getSnapshot()).toBe('unsupported');
     });

@@ -6,7 +6,16 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
-import { closeSheet, openSorts, openViews } from '../../_fixtures/task-view/view-tools';
+import { toTaskView } from '../../_fixtures/task-view/task-view';
+import {
+  chooseView,
+  closeSheet,
+  openFilters,
+  openSorts,
+  openViews,
+} from '../../_fixtures/task-view/view-tools';
+import { watchPageVisibility } from '../../_fixtures/page-visibility';
+import { withWebDocument } from '../../_fixtures/web-platform';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -111,5 +120,46 @@ describe('editing a saved task view', () => {
     expect(await taskViewApi.listTaskViews()).toMatchObject([
       { name: 'Replies', sorts: [{ property: 'title', direction: 'ascending' }] },
     ]);
+  });
+
+  it('keeps a filter with no value through a page reload without saving it, and saves it once it has a value', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Reply to boss', 'ready')]);
+    const view = toTaskView('0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c', 'Bills');
+    const taskViewApi = new TaskViewApiFake([view]);
+    const clients = createAppClientsFake({ taskApi, taskViewApi });
+
+    await withWebDocument(async () => {
+      const hidePage = watchPageVisibility();
+      await openTasks(clients);
+      await chooseView(user, 'Bills');
+      const filters = await openFilters(user);
+      await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
+
+      expect(screen.getByText('Not saved. Choose a value for each filter.')).toBeOnTheScreen();
+
+      await hidePage();
+      await screen.unmount();
+      await openTasks({
+        ...createAppClientsFake({ taskApi, taskViewApi }),
+        keptInput: clients.keptInput,
+      });
+
+      expect(await screen.findByRole('button', { name: 'View, Bills, 1 task' })).toBeOnTheScreen();
+      expect(
+        await screen.findByText('Not saved. Choose a value for each filter.')
+      ).toBeOnTheScreen();
+      expect(await taskViewApi.listTaskViews()).toEqual([view]);
+
+      const keptFilters = await openFilters(user);
+      await user.type(within(keptFilters).getByLabelText('Value'), 'boss');
+      await closeSheet(user);
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+
+      expect(screen.getByText('All changes saved')).toBeOnTheScreen();
+      expect(await taskViewApi.listTaskViews()).toMatchObject([
+        { name: 'Bills', filter: { conditions: [{ property: 'title', value: 'boss' }] } },
+      ]);
+    });
   });
 });
