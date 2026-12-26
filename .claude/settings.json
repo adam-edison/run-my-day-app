@@ -1,6 +1,7 @@
 {
   "permissions": {
     "deny": [
+      "AskUserQuestion",
       "Bash(gh pr merge *)",
       "Bash(gh * --admin *)",
       "Bash(git * --no-verify)",

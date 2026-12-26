@@ -18,6 +18,8 @@ const eventTypeTexts = {
   statusChanged: 'Status changed',
   runStarted: 'Run started',
   runEnded: 'Run ended',
+  paused: 'Paused',
+  resumed: 'Resumed',
 } as const;
 
 const stepListChanges = ['stepOrder', 'stepGroups'];
@@ -54,6 +56,10 @@ export function toChangeSearchTexts(
 function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): string[] {
   if (event.eventType === 'run') {
     return [event.changes.routineName, toStepRunSearchText(event)];
+  }
+
+  if (event.eventType === 'paused' || event.eventType === 'resumed') {
+    return [event.changes.routineName];
   }
 
   if (event.eventType === 'runEnded') {

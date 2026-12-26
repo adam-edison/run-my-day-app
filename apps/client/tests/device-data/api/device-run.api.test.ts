@@ -49,6 +49,7 @@ describe('device run on SQLite', () => {
       endedAt,
       outcome: 'complete',
       stepRuns: [],
+      pauseChanges: [],
     });
 
     const changes = outbox.readQueuedEntries().map(entry => entry.change);

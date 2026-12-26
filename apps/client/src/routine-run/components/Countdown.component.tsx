@@ -14,10 +14,10 @@ export function Countdown({
   leftMilliseconds,
   totalMilliseconds,
   isOvertime,
-  isPaused,
+  pauseText,
 }: CountdownProps) {
   const styles = useStyles();
-  const pausedLabel = isPaused && <Text style={styles.pausedLabel}>Paused</Text>;
+  const pausedLabel = pauseText !== null && <Text style={styles.pausedLabel}>{pauseText}</Text>;
 
   if (isOvertime) {
     const overMilliseconds = -leftMilliseconds;
@@ -77,5 +77,6 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.label,
     lineHeight: 16,
+    fontVariant: ['tabular-nums'],
   },
 }));

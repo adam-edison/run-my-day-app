@@ -1,6 +1,8 @@
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, PropsWithChildren, ReactNode, Ref } from 'react';
 import type { GestureResponderEvent, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
+
+import type { IconProps } from '../form/form.domain';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -123,6 +125,10 @@ export type PageSearchLineProps = PropsWithChildren<{
   trailing?: ReactNode;
   onSearch: (text: string) => void;
 }>;
+
+export interface MenuIconProps {
+  icon: ComponentType<IconProps>;
+}
 
 export interface MenuItemProps {
   label: string;

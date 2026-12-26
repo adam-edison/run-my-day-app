@@ -18,9 +18,6 @@ import type {
   TaskViewPickerSnapshot,
 } from '@run-my-day/core/task-view-picker';
 
-import type { ComponentType } from 'react';
-
-import type { IconProps } from '../form/form.domain';
 import type { FilterBuilderProps, SortListProps } from '../list-query/list-query.domain';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -184,10 +181,6 @@ export interface TaskViewLineProps extends TaskListMenuProps {
   viewListProps: TaskViewListProps;
   search: string;
   onSearch: (text: string) => void;
-}
-
-export interface MenuIconProps {
-  icon: ComponentType<IconProps>;
 }
 
 export interface MenuCountProps {

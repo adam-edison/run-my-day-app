@@ -57,7 +57,7 @@ Choose the open ticket that the new issue goes after. Put it behind the tickets 
 
 ## 5. Ask for approval
 
-Show the developer the title, the body, the milestone, the area labels, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval with a question card, as the `ask` skill describes, and wait. After a change from the developer, show the draft again.
+Show the developer the title, the body, the milestone, the area labels, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval, and wait. After a change from the developer, show the draft again.
 
 ## 6. File the issue
 

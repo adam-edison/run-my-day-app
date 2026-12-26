@@ -12,6 +12,10 @@ import type { ViewElement } from '../layout/layout.domain';
 
 import type { UnconfirmedSave } from './save-status.domain';
 
+export interface MoreMenuProps {
+  children: (close: () => void) => ReactNode;
+}
+
 export interface FormErrorMessageProps {
   message: string | null;
   nativeID?: string;

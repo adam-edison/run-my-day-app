@@ -50,6 +50,7 @@ const runEndEntry: OutboxEntry = {
       endedAt: '2026-12-16T07:05:00.000Z',
       outcome: 'complete',
       stepRuns: [],
+      pauseChanges: [],
     },
   },
 };

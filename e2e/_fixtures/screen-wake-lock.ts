@@ -34,23 +34,3 @@ export function countHeldScreenWakeLocks(page: Page): Promise<number> {
     () => (window as unknown as WatchedPage).screenWakeLocks.filter(lock => !lock.released).length
   );
 }
-
-export function countTakenScreenWakeLocks(page: Page): Promise<number> {
-  return page.evaluate(() => (window as unknown as WatchedPage).screenWakeLocks.length);
-}
-
-export async function hidePage(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
-    const locks = (window as unknown as WatchedPage).screenWakeLocks;
-    await Promise.all(locks.map(lock => lock.release()));
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-}
-
-export async function showPage(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-}

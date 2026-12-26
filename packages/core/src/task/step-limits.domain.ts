@@ -12,6 +12,8 @@ export const defaultStepLoopCount = 1;
 
 export const defaultStepWaitForDone = false;
 
+export const fewerThanOneSecondMessage = 'Enter at least 1 second.';
+
 export const fewerThanOneLoopMessage = 'Enter at least 1 loop.';
 
 export const tooManyLoopsMessage = `A step can loop at most ${maxStepLoopCount} times.`;
@@ -32,7 +34,7 @@ export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLon
 
 export const stepEstimateSecondsSchema = z
   .int()
-  .min(1, 'Enter at least 1 second.')
+  .min(1, fewerThanOneSecondMessage)
   .max(maxStepEstimateSeconds, stepTooLongMessage);
 
 export const timeSpentSecondsSchema = z

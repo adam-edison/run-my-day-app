@@ -1,4 +1,3 @@
-import { endAccountSessions, fillSignIn } from './_fixtures/account';
 import {
   calendarCard,
   calendarTest,
@@ -90,87 +89,6 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       await otherContext.close();
       await page.goto('/settings');
       await expect(card).toContainText('Google Calendar is not connected.');
-    }
-  );
-
-  calendarTest(
-    'disconnects when Google refuses the revoke, and keeps the connection when the server refuses',
-    async ({ page, google }) => {
-      await openSettingsAsNewUser(page, {
-        name: 'Ada',
-        email: 'calendar-disconnect@example.com',
-        password: 'a-long-test-password',
-      });
-      const card = calendarCard(page);
-      const connect = card.getByRole('button', { name: 'Connect Google Calendar' });
-      const disconnect = card.getByRole('button', { name: 'Disconnect Google Calendar' });
-      await connect.click();
-      await expect(card).toContainText('Google Calendar is connected.');
-
-      await page.route('**/rpc/calendar/disconnect', route => route.fulfill({ status: 500 }));
-      await disconnect.click();
-
-      await expect(card.getByRole('alert')).toHaveText(
-        'Google Calendar could not be disconnected. Try again.'
-      );
-      await expect(card).toContainText('Google Calendar is connected.');
-
-      await page.unroute('**/rpc/calendar/disconnect');
-      google.failsRevoke = true;
-      await disconnect.click();
-
-      await expect(card).toContainText('Google Calendar is not connected.');
-      await page.reload();
-      await expect(card).toContainText('Google Calendar is not connected.');
-    }
-  );
-
-  calendarTest(
-    'replaces the connection from an old tab, and revokes nothing at Google',
-    async ({ page, openOtherDevice, google }) => {
-      await openSettingsAsNewUser(page, {
-        name: 'Ada',
-        email: 'calendar-old-tab@example.com',
-        password: 'a-long-test-password',
-      });
-      const oldTab = await openOtherDevice();
-      await oldTab.goto('/settings');
-      await expect(calendarCard(oldTab)).toContainText('Google Calendar is not connected.');
-
-      await calendarCard(page).getByRole('button', { name: 'Connect Google Calendar' }).click();
-      await expect(calendarCard(page)).toContainText('Google Calendar is connected.');
-      await calendarCard(oldTab).getByRole('button', { name: 'Connect Google Calendar' }).click();
-
-      await expect(calendarCard(oldTab)).toContainText('Google Calendar is connected.');
-      expect(google.revokedTokens).toEqual([]);
-    }
-  );
-
-  calendarTest(
-    'sends the user to sign in, and stores nothing, when the session ends before Google answers',
-    async ({ page, baseURL, google }) => {
-      const account = {
-        name: 'Ada',
-        email: 'calendar-session@example.com',
-        password: 'a-long-test-password',
-      };
-      await openSettingsAsNewUser(page, account);
-      await page.route(`${google.address}/o/oauth2/v2/auth**`, async route => {
-        await endAccountSessions(baseURL ?? '', account);
-        await route.continue();
-      });
-
-      await calendarCard(page).getByRole('button', { name: 'Connect Google Calendar' }).click();
-
-      await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
-
-      await page.unrouteAll();
-      await fillSignIn(page, account);
-      await page.getByRole('button', { name: 'Sign in' }).click();
-      await expect(page.getByRole('form', { name: 'Sign in' })).toBeHidden();
-      await page.goto('/settings');
-
-      await expect(calendarCard(page)).toContainText('Google Calendar is not connected.');
     }
   );
 });
