@@ -1,9 +1,16 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import {
+  chooseInDueDialog,
+  completeRepeatingTask,
+  openDueDialog,
+  setDueDate,
+} from '../../_fixtures/task/due-dialog';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { goBackToTasks } from '../../_fixtures/task/task-status';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -102,5 +109,35 @@ describe('the last done date of a repeating task in the task editor', () => {
 
     expect(taskApi.tasks[0]?.lastCompletedAt).toBe('2026-12-07T15:00:00.000Z');
     expect(screen.getByLabelText('Last done, Dec 7')).toBeOnTheScreen();
+  });
+
+  it('leaves the row out after the first completion is undone, never shows it in the task list, and leaves it out once the repeat is removed', async () => {
+    const taskApi = new TaskApiFake(
+      [{ ...recycling, lastCompletedAt: null }],
+      '2026-12-13T15:00:00.000Z'
+    );
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.press(await screen.findByRole('link', { name: /^Take out recycling/ }));
+
+    await completeRepeatingTask(user, 'Due, Mon');
+    expect(screen.getByLabelText('Last done, Sun')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    await screen.findByRole('button', { name: 'Due, Mon, overdue' });
+    expect(screen.queryByLabelText(/^Last done/)).toBeNull();
+
+    await completeRepeatingTask(user, 'Due, Mon');
+    await goBackToTasks(user);
+    const row = await screen.findByRole('link', { name: 'Take out recycling, Mon' });
+    expect(within(row).queryByText(/last done/i)).toBeNull();
+
+    await user.press(row);
+    await openDueDialog(user);
+    await chooseInDueDialog(user, 'Repeat, Weekly on Monday', "Doesn't repeat");
+    await setDueDate(user);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(screen.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/^Last done/)).toBeNull();
   });
 });

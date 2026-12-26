@@ -1,10 +1,6 @@
-import { randomUUID } from 'node:crypto';
-
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { hasNoOverlaps, readBox } from './boxes';
-import { addTask } from './routine-run';
-import type { CreatedTask } from './routine-run.domain';
 
 export const tabataSteps = [
   'Tabata',
@@ -15,19 +11,6 @@ export const tabataSteps = [
   'Work',
   'Rest',
 ];
-
-export function addTabataWithRoundAtTheEnd(page: Page): Promise<CreatedTask> {
-  const groupId = randomUUID();
-  return addTask(page, {
-    title: 'Tabata',
-    steps: tabataSteps.map((title, index) => ({
-      title,
-      estimateSeconds: 60,
-      ...(index >= 5 ? { groupId } : {}),
-    })),
-    groups: [{ id: groupId, name: 'Round', loopCount: 8, position: 5 }],
-  });
-}
 
 export async function scrollToBottom(page: Page): Promise<void> {
   await page.getByRole('list', { name: 'Steps' }).hover();

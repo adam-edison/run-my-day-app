@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu, openEditorMenu } from '../../_fixtures/form/editor-menu';
+import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('archiving a task in the task editor', () => {
@@ -45,6 +46,12 @@ describe('archiving a task in the task editor', () => {
     expect(screen.getByText('Archive this task?')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByText('Archive this task?')).toBeNull();
+    expect(taskApi.tasks.map(saved => saved.status)).toEqual(['ready']);
+
+    await chooseInEditorMenu(user, 'Archive task');
+    await user.press(getOnlyHostElement(node => node.props.tabIndex === -1));
 
     expect(screen.queryByText('Archive this task?')).toBeNull();
     expect(taskApi.tasks.map(saved => saved.status)).toEqual(['ready']);

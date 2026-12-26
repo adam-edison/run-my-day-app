@@ -5,8 +5,10 @@ import {
   keptRunControls,
   readRunBarLayout,
   readTimerSeconds,
+  runBarLaidOut,
 } from './_fixtures/kept-run';
-import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtures/routine-run';
+import { runScreenLaidOut } from './_fixtures/run-screen';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -71,15 +73,7 @@ test.describe('flows around a kept run', () => {
     const lastRow = page.getByRole('link', { name: 'Task 30', exact: true });
 
     await expect(runBar).toContainText('Task 01');
-    await expect
-      .poll(() => readRunBarLayout(page, bottomBar))
-      .toEqual({
-        isRunBarOnScreen: true,
-        isRunBarAboveTheBar: true,
-        areTextsInsideRunBar: true,
-        areTextsApart: true,
-        isStepTitleCut: false,
-      });
+    await expect.poll(() => readRunBarLayout(page, bottomBar)).toEqual(runBarLaidOut);
     await expect(runBar).toHaveAccessibleName(
       new RegExp(`^Open the run of ${longName}, Task 01, `)
     );
@@ -96,5 +90,46 @@ test.describe('flows around a kept run', () => {
     const empty = page.getByText(/No tasks match/);
     await expect(empty).toBeVisible();
     await expect.poll(() => isAbove(empty, runBar)).toBe(true);
+  });
+  test('fits the run bar above the bottom bar of the task editor, and cuts the longest step title in overtime after a reload', async ({
+    page,
+  }) => {
+    const longTitle = `Get dressed ${'and lay out the clothes for tomorrow '.repeat(7)}`
+      .slice(0, 200)
+      .trim();
+    const { current, overtime, done, minimize, tasksTab, bottomBar, runBar } =
+      keptRunControls(page);
+    await page.clock.install({ time: new Date('2026-12-22T12:00:00.000Z') });
+    await createAccount(page, 'kept-run-overtime@example.com');
+    const makeBed = await addTask(page, { title: 'Make bed' });
+    const getDressed = await addTask(page, {
+      title: longTitle,
+      steps: [{ title: longTitle, estimateSeconds: 300, waitForDone: true }],
+    });
+    await addRoutine(page, 'Morning routine', [makeBed, getDressed]);
+    await startRoutine(page, 'Morning routine');
+    await minimize.click();
+    await tasksTab.click();
+    await page.getByRole('link', { name: 'Make bed', exact: true }).click();
+    await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
+    await expect.poll(() => readRunBarLayout(page, bottomBar)).toEqual(runBarLaidOut);
+
+    await runBar.click();
+    await done.click();
+    await expect(current.getByRole('heading', { name: longTitle })).toBeVisible();
+    await page.clock.fastForward('06:00');
+    await expect(overtime).toHaveText(/^\+1:0\d$/);
+    await page.reload();
+
+    await expect(current.getByRole('heading', { name: longTitle })).toBeVisible();
+    await expect(overtime).toHaveText(/^\+1:0\d$/);
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
+
+    await minimize.click();
+    await tasksTab.click();
+    await expect(runBar).toContainText(/\+1:0\d/);
+    await expect
+      .poll(() => readRunBarLayout(page, bottomBar))
+      .toEqual({ ...runBarLaidOut, isStepTitleCut: true });
   });
 });

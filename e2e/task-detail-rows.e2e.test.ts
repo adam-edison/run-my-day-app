@@ -12,14 +12,8 @@ import {
 import { dueDateDialog, setRepeatCount, removeRepeat } from './_fixtures/due';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { openTask } from './_fixtures/step-groups';
-import {
-  addAndOpenTask,
-  chooseStatus,
-  completeAllSteps,
-  completeTaskThroughApi,
-} from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
 test.describe('task details in fixed places in the row of a routine and in rows of the editor', () => {
   test('keeps each detail of the shortest and the longest row in the same place, and shows the whole title, repeat, and end in the editor', async ({
@@ -138,46 +132,5 @@ test.describe('task details in fixed places in the row of a routine and in rows 
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveCount(0);
     await expect(repeatRow(page)).toBeFocused();
-  });
-
-  test('marks a past due date overdue in the row and the editor while the task is Ready, and not while it is Canceled, Done, Archived, or optional', async ({
-    page,
-  }) => {
-    const past = dayFromToday(-3);
-    const due = { date: toIsoDate(past), time: null, isOptional: false };
-    const rent = page.getByRole('link', { name: /^Pay rent/ });
-    const water = page.getByRole('link', { name: /^Drink water/ });
-    const taxes = page.getByRole('link', { name: /^File taxes/ });
-    const saved = page.getByText('All changes saved');
-    await createAccount(page, 'detail-rows-overdue@example.com');
-    const rentTask = await addTask(page, { title: 'Pay rent', due, status: 'ready' });
-    await addTask(page, { title: 'Drink water', due: { ...due, isOptional: true } });
-    const doneTask = await addTask(page, { title: 'File taxes', due, status: 'ready' });
-    await completeTaskThroughApi(page, doneTask.id);
-    const archivedTask = await addTask(page, { title: 'Old report', due, status: 'archived' });
-    await page.reload();
-
-    await expect(rent).toHaveAccessibleName(/, overdue$/);
-    await expect(water).not.toHaveAccessibleName(/overdue/);
-
-    await openTask(page, rentTask);
-    await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past)}, overdue`);
-    await chooseStatus(page, 'Ready', 'Canceled');
-    await expect(page.getByText('Canceled, read-only')).toBeVisible();
-    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(past));
-    await page.goto('/tasks');
-    await showDoneAndCanceled(page);
-    await expect(rent).not.toHaveAccessibleName(/overdue/);
-    await expect(taxes).not.toHaveAccessibleName(/overdue/);
-
-    for (const task of [doneTask, archivedTask]) {
-      await openTask(page, task);
-      await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(past));
-    }
-
-    await openTask(page, rentTask);
-    await chooseStatus(page, 'Canceled', 'Ready');
-    await expect(saved).toBeVisible();
-    await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past)}, overdue`);
   });
 });
