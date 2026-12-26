@@ -87,7 +87,7 @@ describe('picking the next ticket by milestone', () => {
         reason:
           'Nothing in "3. Alpha 0" fits. ' +
           'The next milestone starts only when every ticket in "3. Alpha 0" is closed. ' +
-          'Held by a stream: #10. Sharing an area label with a held ticket: #11.',
+          'Held by a stream: #10. Sharing an area label with unfinished work: #11.',
       });
     });
   });
