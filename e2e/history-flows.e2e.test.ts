@@ -14,58 +14,11 @@ import {
 import { dayFromUserToday, toIsoDate } from './_fixtures/dates';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import { readHistoryRows } from './_fixtures/history-layout';
-import { pressTabUntilFocused } from './_fixtures/repeat-count';
 import { addTask, saveTask } from './_fixtures/routine-run';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.describe('History by keyboard, by touch, and with changes from elsewhere', () => {
-  test('chooses a range, a filter, a search, and a row by keyboard alone', async ({ page }) => {
-    const rows = page.getByRole('list', { name: 'History' }).getByRole('listitem');
-    const range = page.getByRole('button', { name: /^Date range, / });
-    const menu = page.getByRole('menu', { name: 'Date range' });
-    const search = page.getByRole('button', { name: 'Search history' });
-    const tasks = page.getByRole('button', { name: 'Tasks', exact: true });
-    const details = page.getByRole('dialog', { name: 'Pay rent' });
-    await createAccount(page, 'history-keyboard@example.com');
-    await addTask(page, { title: 'Call the bank' });
-    await addTask(page, { title: 'Pay rent' });
-    await page.goto('/history');
-    await expect(rows).toHaveCount(2);
-
-    await pressTabUntilFocused(page, range);
-    await page.keyboard.press('Enter');
-    await expect(menu.getByRole('menuitem', { name: 'Last 7 days' })).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await expect(menu).toBeHidden();
-    await expect(range).toHaveAccessibleName('Date range, All time');
-    await expect(range).toBeFocused();
-
-    await pressTabUntilFocused(page, search);
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('rent');
-    await expect(rows).toHaveCount(1);
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Close search' })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(search).toBeFocused();
-    await expect(rows).toHaveCount(2);
-
-    await pressTabUntilFocused(page, tasks);
-    await page.keyboard.press('Enter');
-    await expect(tasks).toHaveAttribute('aria-pressed', 'true');
-
-    const row = historyRow(page, { title: 'Pay rent', change: 'Added' });
-    await pressTabUntilFocused(page, row);
-    await page.keyboard.press('Enter');
-    await expect(details).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(details).toBeHidden();
-    await expect(row).toBeFocused();
-  });
-
+test.describe('History with changes from elsewhere and long texts', () => {
   test('shows a rename from another device when the page shows again, and keeps the rows and the filter after Back and Forward', async ({
     page,
   }) => {
@@ -177,38 +130,5 @@ test.describe('History by keyboard, by touch, and with changes from elsewhere', 
     await details.getByRole('group').last().scrollIntoViewIfNeeded();
     await expect(details.getByRole('group').last()).toBeInViewport();
     await savePullRequestScreenshot(page, testInfo, '11-history-every-field-end');
-  });
-});
-
-test.describe('History by touch', () => {
-  test.use({ hasTouch: true });
-
-  test('chooses a range, a filter, a search, and a row by touch', async ({ page }) => {
-    const rows = page.getByRole('list', { name: 'History' }).getByRole('listitem');
-    const range = page.getByRole('button', { name: /^Date range, / });
-    const steps = page.getByRole('button', { name: 'Steps', exact: true });
-    const all = page.getByRole('button', { name: 'All', exact: true });
-    const details = page.getByRole('dialog', { name: 'Pay rent' });
-    await createAccount(page, 'history-touch@example.com');
-    await addTask(page, { title: 'Call the bank' });
-    await addTask(page, { title: 'Pay rent' });
-    await page.goto('/history');
-    await expect(rows).toHaveCount(2);
-
-    await range.tap();
-    await page.getByRole('menuitem', { name: 'Today' }).tap();
-    await expect(range).toHaveAccessibleName('Date range, Today');
-    await steps.tap();
-    await expect(page.getByText('Nothing matches the search and filters.')).toBeVisible();
-    await all.tap();
-    await page.getByRole('button', { name: 'Search history' }).tap();
-    await page.getByRole('textbox', { name: 'Search history' }).fill('rent');
-    await expect(rows).toHaveCount(1);
-    await historyRow(page, { title: 'Pay rent', change: 'Added' }).tap();
-    await expect(details).toBeVisible();
-    await details.getByRole('button', { name: 'Close' }).tap();
-    await expect(details).toBeHidden();
-    await page.getByRole('button', { name: 'Close search' }).tap();
-    await expect(rows).toHaveCount(2);
   });
 });

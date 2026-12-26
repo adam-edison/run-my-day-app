@@ -16,6 +16,14 @@ export function toItemLayouts<Item>(
   });
 }
 
+export function toStickyHeight(
+  layouts: PageListItemLayout[],
+  stickyIndices: number[] | undefined = []
+): number {
+  const heights = stickyIndices.map(index => layouts[index - pageHeaderCount]?.length ?? 0);
+  return Math.max(0, ...heights);
+}
+
 export function toStickyIndices<Item>(
   data: Item[],
   isSticky: PageListProps<Item>['isSticky']
