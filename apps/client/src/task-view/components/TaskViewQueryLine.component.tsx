@@ -4,8 +4,10 @@ import { TextButton } from '../../form/components/TextButton.component';
 import { QueryLine } from '../../list-query/components/QueryLine.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { TaskViewQueryLineProps } from '../task-view.domain';
+import { toSortText } from '../task-view.messages';
 
 export function TaskViewQueryLine({
+  isManual,
   saveViewProps,
   viewAutosaveProps,
   ...queryProps
@@ -18,7 +20,7 @@ export function TaskViewQueryLine({
   }
 
   return (
-    <QueryLine {...queryProps}>
+    <QueryLine {...queryProps} sortText={toSortText(queryProps.sortCount, isManual)}>
       {statusText !== null && (
         <ThemedText variant="muted" role="status" style={styles.status}>
           {statusText}

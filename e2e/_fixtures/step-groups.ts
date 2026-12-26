@@ -7,7 +7,6 @@ import { addTask, readTask } from './routine-run';
 import type { Box } from './layout.domain';
 import type { CreatedTask, TaskSetup } from './routine-run.domain';
 import type { GroupedTask } from './step-groups.domain';
-import { openStep } from './step-list';
 
 export function addTabata(page: Page, loopCount: number): Promise<CreatedTask> {
   const setup = toTabataSetup(loopCount);
@@ -82,6 +81,23 @@ export async function dragRow(
   await page.mouse.up();
 }
 
+export async function holdRowOver(
+  page: Page,
+  { name, to, part }: { name: string; to: string; part: number }
+): Promise<void> {
+  const handle = page.getByLabel(`Move ${name}`, { exact: true });
+  const target = page.getByLabel(`Move ${to}`, { exact: true });
+  await target.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  const start = await readSettledBox(page, handle);
+  const end = await readBox(target);
+  const x = start.x + start.width / 2;
+  await page.mouse.move(x, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  await page.mouse.move(x, end.y + end.height * part, { steps: 15 });
+  await page.waitForTimeout(400);
+}
+
 export async function flickDragHandle(page: Page, name: string): Promise<void> {
   const handle = page.getByLabel(`Move ${name}`, { exact: true });
   const devTools = await page.context().newCDPSession(page);
@@ -102,7 +118,7 @@ export async function readStepListFit(page: Page) {
   return {
     isPageInside: await isPageInsideScreenWidth(page),
     areControlsInside: await isEachInside(
-      list.locator('[role="button"]:not([aria-label^="Insert a step"])'),
+      list.locator('[role="button"]:not([aria-label^="Insert "])'),
       list
     ),
     areNamesInside: await isEachInside(list.getByLabel(/^(Step \d+|Group name)$/), list),
@@ -115,20 +131,6 @@ export async function stopRun(page: Page, routineName: string): Promise<void> {
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await dialog.getByRole('button', { name: 'Stop' }).click();
   await expect(page.getByRole('heading', { name: `${routineName} stopped` })).toBeVisible();
-}
-
-export async function setGroupLoops(
-  page: Page,
-  { name, from, to }: { name: string; from: number; to: number }
-): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: 'Group loops' });
-  const loops = from === 1 ? '1 loop' : `${from} loops`;
-  await openStep(page, name);
-  await page.getByRole('button', { name: `Change the loop count of ${name}, ${loops}` }).click();
-  await expect(dialog).toBeVisible();
-  await page.keyboard.type(String(to));
-  await page.keyboard.press('Enter');
-  await expect(dialog).toBeHidden();
 }
 
 export async function checkOffStep(page: Page, name: string, digits: string): Promise<void> {

@@ -6,15 +6,17 @@ import type {
   CalendarStatus,
   ChooseBlocksCalendarRequest,
   GoogleCalendar,
+  ReadAhead,
 } from '@run-my-day/core/calendar';
 
 import type { api } from '../api/api.domain';
 import type { AppConfig } from '../app-config.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
+import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { LoggerClientInterface } from '../logging/logging.domain';
+import type { CalendarWatchServiceInterface, ChannelIdentity } from './calendar-watch.domain';
 
 export const GOOGLE_CALENDAR_CALLBACK_PATH = '/api/calendar/google/callback';
 
@@ -79,6 +81,11 @@ export interface CalendarEventRepositoryInterface {
   deleteEvents(userId: string): Promise<void>;
 }
 
+export interface CalendarSettingsRepositoryInterface {
+  findDaysAhead(userId: string): Promise<number>;
+  saveDaysAhead(userId: string, daysAhead: number): Promise<void>;
+}
+
 export interface ConnectionAttempt {
   codeVerifier: string;
   expiresAt: number;
@@ -93,6 +100,8 @@ export interface CalendarCryptoClientInterface {
   createProofKey(): ProofKey;
   sealAttempt(attempt: ConnectionAttempt, associatedData: string): string;
   openAttempt(sealed: string, associatedData: string): ConnectionAttempt;
+  createChannel(userId: string): ChannelIdentity;
+  openChannel(channel: ChannelIdentity): string;
   encrypt(plaintext: string, associatedData: string): string;
   decrypt(ciphertext: string, associatedData: string): string;
 }
@@ -131,6 +140,8 @@ export interface GoogleCalendarEventsClientInterface {
   listEvents(request: CalendarEventsReadRequest): Promise<CalendarEvent[]>;
 }
 
+export type UnlistedCalendarsState = 'clientRefused' | 'reconnectNeeded' | 'calendarsUnavailable';
+
 export interface CalendarListServiceInterface {
   findConnectedStatus(connection: StoredCalendarConnection): Promise<CalendarStatus>;
 }
@@ -138,6 +149,7 @@ export interface CalendarListServiceInterface {
 export interface CalendarListServiceInput {
   signedInUser: SignedInUser;
   loggerClient: LoggerClientInterface;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarListClient: GoogleCalendarListClientInterface;
 }
@@ -166,38 +178,12 @@ export interface CalendarEventsReadServiceInput {
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarEventsClient: GoogleCalendarEventsClientInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
   clockClient: ClockClientInterface;
   loggerClient: LoggerClientInterface;
-}
-
-export interface CalendarBackupCheckServiceInterface {
-  start(): void;
-  checkCalendars(): Promise<void>;
-}
-
-export interface CalendarReadRunnerInterface {
-  listReadUserIds(): Promise<string[]>;
-  readCalendarForUser(userId: string): Promise<void>;
-}
-
-interface CalendarReadScope {
-  register: (registrations: Record<string, unknown>) => unknown;
-  cradle: { calendarEventsReadService: { readEvents: () => Promise<unknown> } };
-  dispose: () => Promise<void>;
-}
-
-export interface CalendarReadRunnerInput {
-  appContainer: { createScope: () => CalendarReadScope };
-  databaseClient: DatabaseClientInterface;
-}
-
-export interface CalendarBackupCheckServiceInput {
-  calendarReadRunner: CalendarReadRunnerInterface;
-  loggerClient: LoggerClientInterface;
-  config: AppConfig;
 }
 
 export interface CalendarServiceInterface {
@@ -216,6 +202,19 @@ export interface CalendarEventRepositoryInput {
   databaseTransaction: DatabaseTransaction;
 }
 
+export interface CalendarSettingsServiceInterface {
+  saveReadAhead(readAhead: ReadAhead): Promise<ReadAhead>;
+}
+
+export interface CalendarSettingsServiceInput {
+  signedInUser: SignedInUser;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
+}
+
+export interface CalendarSettingsRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+}
+
 export interface CalendarServiceInput {
   config: AppConfig;
   signedInUser: SignedInUser;
@@ -225,6 +224,7 @@ export interface CalendarServiceInput {
   googleOAuthClient: GoogleOAuthClientInterface;
   calendarListService: CalendarListServiceInterface;
   calendarEventsReadService: CalendarEventsReadServiceInterface;
+  calendarWatchService: CalendarWatchServiceInterface;
   clockClient: ClockClientInterface;
   loggerClient: LoggerClientInterface;
 }

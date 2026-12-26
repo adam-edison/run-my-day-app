@@ -24,6 +24,9 @@ import {
 import {
   routineRunEndedEventSchema,
   routineRunStartedEventSchema,
+  stepExtendedEventSchema,
+  stepPausedEventSchema,
+  stepResumedEventSchema,
   stepRunEventSchema,
 } from './run-event.domain';
 import {
@@ -140,6 +143,9 @@ export const newActivityEventSchema = z.union([
   groupEditedEventSchema,
   routineRunStartedEventSchema,
   routineRunEndedEventSchema,
+  stepPausedEventSchema,
+  stepResumedEventSchema,
+  stepExtendedEventSchema,
   stepRunEventSchema,
   routineArchivedEventSchema,
   routineRestoredEventSchema,
@@ -165,6 +171,9 @@ export const activityEventSchema = z.union([
   groupEditedEventSchema.extend({ id: z.uuid() }),
   routineRunStartedEventSchema.extend({ id: z.uuid() }),
   routineRunEndedEventSchema.extend({ id: z.uuid() }),
+  stepPausedEventSchema.extend({ id: z.uuid() }),
+  stepResumedEventSchema.extend({ id: z.uuid() }),
+  stepExtendedEventSchema.extend({ id: z.uuid() }),
   stepRunEventSchema.extend({ id: z.uuid() }),
   routineArchivedEventSchema.extend({ id: z.uuid() }),
   routineRestoredEventSchema.extend({ id: z.uuid() }),

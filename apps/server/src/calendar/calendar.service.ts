@@ -21,6 +21,7 @@ import {
   type GoogleOAuthClientInterface,
   toTokenData,
 } from './calendar.domain';
+import type { CalendarWatchServiceInterface } from './calendar-watch.domain';
 import {
   BlocksCalendarMissingError,
   CalendarNotConfiguredError,
@@ -34,24 +35,28 @@ const ATTEMPT_LIFETIME_MILLISECONDS = 10 * 60 * 1000;
 export class CalendarService implements CalendarServiceInterface {
   private readonly googleCalendar: GoogleCalendarConfig;
   private readonly userId: string;
+  private readonly attemptData: string;
   private readonly repository: CalendarConnectionRepositoryInterface;
   private readonly calendarEventRepository: CalendarEventRepositoryInterface;
   private readonly cryptoClient: CalendarCryptoClientInterface;
   private readonly googleOAuthClient: GoogleOAuthClientInterface;
   private readonly calendarListService: CalendarListServiceInterface;
   private readonly calendarEventsReadService: CalendarEventsReadServiceInterface;
+  private readonly calendarWatchService: CalendarWatchServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
   constructor(input: CalendarServiceInput) {
     this.googleCalendar = input.config.googleCalendar;
     this.userId = input.signedInUser.id;
+    this.attemptData = `connection-attempt:${this.userId}`;
     this.repository = input.calendarConnectionRepository;
     this.calendarEventRepository = input.calendarEventRepository;
     this.cryptoClient = input.calendarCryptoClient;
     this.googleOAuthClient = input.googleOAuthClient;
     this.calendarListService = input.calendarListService;
     this.calendarEventsReadService = input.calendarEventsReadService;
+    this.calendarWatchService = input.calendarWatchService;
     this.clockClient = input.clockClient;
     this.loggerClient = input.loggerClient;
   }
@@ -88,6 +93,7 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     await this.calendarEventsReadService.chooseBlocksCalendar(blocksCalendar);
+    await this.calendarWatchService.keepWatch();
     const [connection] = await this.repository.findConnections(this.userId);
 
     if (connection === undefined) {
@@ -104,8 +110,7 @@ export class CalendarService implements CalendarServiceInterface {
 
     const { codeVerifier, codeChallenge } = this.cryptoClient.createProofKey();
     const expiresAt = this.clockClient.now().getTime() + ATTEMPT_LIFETIME_MILLISECONDS;
-    const attemptData = this.toAttemptData();
-    const state = this.cryptoClient.sealAttempt({ codeVerifier, expiresAt }, attemptData);
+    const state = this.cryptoClient.sealAttempt({ codeVerifier, expiresAt }, this.attemptData);
     const authorizationUrl = this.googleOAuthClient.createAuthorizationUrl({
       state,
       codeChallenge,
@@ -130,6 +135,7 @@ export class CalendarService implements CalendarServiceInterface {
     await this.calendarEventRepository.deleteEvents(this.userId);
 
     for (const { encryptedRefreshToken } of connections) {
+      await this.calendarWatchService.stopWatches([encryptedRefreshToken]);
       await this.revokeStoredToken(encryptedRefreshToken);
     }
 
@@ -167,11 +173,9 @@ export class CalendarService implements CalendarServiceInterface {
 
   private readCodeVerifier(state: string | undefined): string {
     try {
-      const attemptData = this.toAttemptData();
-      const attempt = this.cryptoClient.openAttempt(state ?? '', attemptData);
-      const isCurrent = attempt.expiresAt > this.clockClient.now().getTime();
+      const attempt = this.cryptoClient.openAttempt(state ?? '', this.attemptData);
 
-      if (!isCurrent) {
+      if (attempt.expiresAt <= this.clockClient.now().getTime()) {
         throw new ExpiredConnectionAttemptError();
       }
 
@@ -202,7 +206,10 @@ export class CalendarService implements CalendarServiceInterface {
   private async replaceConnection(refreshToken: string): Promise<void> {
     const tokenData = toTokenData(this.userId);
     const encryptedRefreshToken = this.cryptoClient.encrypt(refreshToken, tokenData);
+    const earlierConnections = await this.repository.lockConnections(this.userId);
+    const earlierTokens = earlierConnections.map(connection => connection.encryptedRefreshToken);
     await this.repository.saveConnection({ userId: this.userId, encryptedRefreshToken });
+    await this.calendarWatchService.restartWatch([...earlierTokens, encryptedRefreshToken]);
   }
 
   private async revokeUnusedGrant(refreshToken: string): Promise<void> {
@@ -229,9 +236,5 @@ export class CalendarService implements CalendarServiceInterface {
     } catch (error) {
       this.loggerClient.error(error, 'A Google Calendar token was not revoked');
     }
-  }
-
-  private toAttemptData(): string {
-    return `connection-attempt:${this.userId}`;
   }
 }

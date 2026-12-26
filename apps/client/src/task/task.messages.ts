@@ -7,6 +7,7 @@ import type {
 } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
+import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { PriorityMark } from './priority.domain';
 import type { TaskListMessageProps } from './task.domain';
 
@@ -99,6 +100,24 @@ export function toTaskErrorMessage(state: TaskEditorState): string | null {
   const unconfirmedMessage =
     unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
   return toRejectionMessage(state) ?? unconfirmedMessage;
+}
+
+export function toTaskSaveProblem(state: TaskEditorState, isErrorShown: boolean): string | null {
+  if (state.saveStatus === 'refused') {
+    return toTaskErrorMessage(state) ?? SAVE_STATUS_TEXTS.refused;
+  }
+
+  if (state.saveStatus === 'retrying') {
+    return SAVE_STATUS_TEXTS.retrying;
+  }
+
+  if (state.saveStatus !== 'invalid') {
+    return null;
+  }
+
+  return isErrorShown
+    ? SAVE_STATUS_TEXTS.invalid
+    : 'Not saved. Fix the errors on the task page to save.';
 }
 
 function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {

@@ -113,6 +113,11 @@ export type OptionRowProps = PropsWithChildren<{
   isTall?: boolean;
 }>;
 
+export type SettingRowProps = PropsWithChildren<{
+  label: string;
+  note?: string;
+}>;
+
 export type RowNoteProps = PropsWithChildren;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
@@ -142,6 +147,10 @@ export type PageSearchLineProps = PropsWithChildren<{
   onSearch: (text: string) => void;
 }>;
 
+export interface MenuIconProps {
+  icon: ComponentType<IconProps>;
+}
+
 export interface MenuItemProps {
   label: string;
   spokenLabel?: string;
@@ -160,12 +169,6 @@ export type SectionHeaderProps = PropsWithChildren<{
   title: string;
   detail?: string;
 }>;
-
-export interface AddRowProps {
-  label: string;
-  isMenuOpen: boolean;
-  onPress: (event: GestureResponderEvent) => void;
-}
 
 export type ToastProps = PropsWithChildren<{ message: string | null }>;
 

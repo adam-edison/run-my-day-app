@@ -10,14 +10,20 @@ import { chooseFromAccountMenu, fillNewAccount } from './account';
 import type { Account } from './account.domain';
 import {
   countTextLines,
+  hasLevelCenters,
   hasNoOverlaps,
+  isBoxLeftOf,
   isBoxWithin,
   isInsideScreen,
   isPageInsideScreenWidth,
   isStacked,
 } from './boxes';
-import type { CalendarCardLayout, CalendarDialogLayout } from './calendar-layout.domain';
-import { expect, test } from './test-with-server';
+import type {
+  CalendarCardLayout,
+  CalendarDialogLayout,
+  ReadAheadDialogLayout,
+} from './calendar-layout.domain';
+import { test } from './test-with-server';
 
 export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
   google: async ({ browser: _browser }, use) => {
@@ -49,20 +55,6 @@ export async function openSettingsAsNewUser(page: Page, account: Account): Promi
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
   await chooseFromAccountMenu(page, 'Settings');
-}
-
-export async function readCallbackAddress(page: Page, google: GoogleServiceFake): Promise<string> {
-  const consentPattern = `${google.address}/o/oauth2/v2/auth**`;
-  let consentAddress = '';
-  await page.route(consentPattern, route => {
-    consentAddress = route.request().url();
-    return route.abort();
-  });
-  await calendarCard(page).getByRole('button', { name: 'Connect Google Calendar' }).click();
-  await expect.poll(() => consentAddress).not.toBe('');
-  await page.unroute(consentPattern);
-  const consent = await fetch(consentAddress, { redirect: 'manual' });
-  return consent.headers.get('location') ?? '';
 }
 
 export async function readCalendarCardLayout(page: Page): Promise<CalendarCardLayout> {
@@ -108,5 +100,28 @@ export async function readCalendarDialogLayout(page: Page): Promise<CalendarDial
       const style = getComputedStyle(text);
       return style.webkitLineClamp === 'none' && text.scrollHeight <= text.clientHeight + 1;
     }),
+  };
+}
+
+export function readAheadDialog(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Read ahead' });
+}
+
+export async function readReadAheadDialogLayout(page: Page): Promise<ReadAheadDialogLayout> {
+  const dialog = readAheadDialog(page);
+  const field = dialog.getByLabel('Number of days');
+  const unit = dialog.getByText('days', { exact: true });
+  const save = dialog.getByRole('button', { name: 'Save' });
+  const messages = await dialog.getByRole('alert').all();
+  const parts = [field, unit, save, ...messages];
+  const dialogBox = await dialog.boundingBox();
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+
+  return {
+    isDialogOnScreen: await isInsideScreen(page, dialog),
+    isEachPartInsideDialog: boxes.every(box => isBoxWithin(box, dialogBox)),
+    arePartsApart: hasNoOverlaps(boxes),
+    isUnitBesideField:
+      hasLevelCenters(boxes.slice(0, 2)) && isBoxLeftOf(boxes[0] ?? null, boxes[1] ?? null),
   };
 }

@@ -187,6 +187,8 @@ describe('a routine run', () => {
             outcome: 'done',
           },
         ],
+        pauseChanges: [],
+        extensions: [],
       },
     ]);
     actor.stop();

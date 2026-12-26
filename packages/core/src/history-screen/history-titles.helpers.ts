@@ -1,6 +1,7 @@
 import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
+import { isStepOfRunEvent } from './history-run-text.helpers';
 import type { EventTitles } from './history-screen.domain';
 
 export function toEventTitles(
@@ -43,7 +44,7 @@ function toRelatedIds(event: ActivityEvent): string[] {
   if (event.itemType === 'comment') {
     return [event.taskId];
   }
-  if (event.eventType === 'run') {
+  if (isStepOfRunEvent(event)) {
     return [event.changes.taskId];
   }
   if (event.itemType !== 'task' || event.eventType !== 'edited') {
@@ -122,8 +123,8 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
   }
   if (
     event.eventType === 'statusChanged' ||
-    event.eventType === 'run' ||
-    event.eventType === 'loopEnded'
+    event.eventType === 'loopEnded' ||
+    isStepOfRunEvent(event)
   ) {
     return laterTitle;
   }

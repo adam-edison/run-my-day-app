@@ -5,7 +5,7 @@ import { addTask } from './_fixtures/routine-run';
 import { addTabata, dragRow, openTask, readOutline } from './_fixtures/step-groups';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, moveRow } from './_fixtures/step-list';
+import { addToSteps, closeStep, fillNewStep, moveRow, openStep } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('editing step groups', () => {
@@ -19,7 +19,7 @@ test.describe('editing step groups', () => {
     await openTask(page, task);
 
     await page.getByRole('button', { name: 'Expand Round' }).click();
-    await addToSteps(page, 'Step');
+    await addToSteps(page, 'Step', 'Walk');
     await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Work' }).click();
     await expect(group).toBeDisabled();
@@ -28,28 +28,30 @@ test.describe('editing step groups', () => {
     await expect(group).toBeEnabled();
     await bar.getByRole('button', { name: 'Done' }).click();
 
-    await addToSteps(page, 'Step group');
-    await expect(page.getByRole('textbox', { name: 'Group name' })).toHaveCount(2);
+    await addToSteps(page, 'Step group', 'Later');
+    await expect(page.getByLabel('Group name', { exact: true })).toHaveCount(2);
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Round x 8: Work, Rest', 'Set break', 'Step 4', 'Group 1 x 1: Step 5']);
+      .toEqual(['Round x 8: Work, Rest', 'Set break', 'Walk', 'Later x 1: ']);
 
-    await page.getByRole('textbox', { name: 'Group name' }).last().fill('');
+    await openStep(page, 'Later');
+    await page.getByRole('textbox', { name: 'Group name' }).fill('');
     await expect(page.getByRole('alert')).toHaveText('Enter a group name.');
-    await page.getByRole('textbox', { name: 'Group name' }).last().fill('Round');
+    await page.getByRole('textbox', { name: 'Group name' }).fill('Round');
+    await closeStep(page);
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Round x 8: Work, Rest', 'Set break', 'Step 4', 'Round x 1: Step 5']);
+      .toEqual(['Round x 8: Work, Rest', 'Set break', 'Walk', 'Round x 1: ']);
   });
 
   test('disables Group for two steps that are not next to each other', async ({ page }) => {
     await createAccount(page, 'group-apart@example.com');
     await addAndOpenTask(page, 'Work');
-    await addToSteps(page, 'Step');
-    await addToSteps(page, 'Step');
+    await addToSteps(page, 'Step', 'Rest');
+    await addToSteps(page, 'Step', 'Walk');
     await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Work' }).click();
-    await page.getByRole('checkbox', { name: 'Select Step 3' }).click();
+    await page.getByRole('checkbox', { name: 'Select Walk' }).click();
 
     await expect(page.getByRole('button', { name: 'Group selected steps' })).toBeDisabled();
   });
@@ -57,7 +59,7 @@ test.describe('editing step groups', () => {
   test('inserts a step just inside and just outside each edge of a group, and only outside a collapsed one', async ({
     page,
   }) => {
-    const gaps = page.getByRole('button', { name: /^Insert a step / });
+    const gaps = page.getByRole('button', { name: /^Insert (before|in|at) / });
     await createAccount(page, 'group-insert@example.com');
     const task = await addTabata(page, 8);
     await openTask(page, task);
@@ -69,27 +71,30 @@ test.describe('editing step groups', () => {
     await chooseInEditorMenu(page, 'Insert between steps');
     await expect(gaps).toHaveCount(6);
 
-    await page
-      .getByRole('button', { name: 'Insert a step in the group Round before Work' })
-      .click();
+    await page.getByRole('button', { name: 'Insert in the group Round before Work' }).click();
+    await expect(page.getByRole('tab', { name: 'Step group' })).toHaveCount(0);
+    await fillNewStep(page, { name: 'Jog' });
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Round x 8: Step 1, Work, Rest', 'Set break']);
+      .toEqual(['Round x 8: Jog, Work, Rest', 'Set break']);
     await chooseInEditorMenu(page, 'Insert between steps');
-    await page.getByRole('button', { name: 'Insert a step before the group Round' }).click();
+    await page.getByRole('button', { name: 'Insert before the group Round' }).click();
+    await fillNewStep(page, { name: 'Stand up' });
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Step 1', 'Round x 8: Step 1, Work, Rest', 'Set break']);
+      .toEqual(['Stand up', 'Round x 8: Jog, Work, Rest', 'Set break']);
     await chooseInEditorMenu(page, 'Insert between steps');
-    await page.getByRole('button', { name: 'Insert a step before Set break' }).click();
+    await page.getByRole('button', { name: 'Insert before Set break' }).click();
+    await fillNewStep(page, { name: 'Breathe' });
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Step 1', 'Round x 8: Step 1, Work, Rest', 'Step 5', 'Set break']);
+      .toEqual(['Stand up', 'Round x 8: Jog, Work, Rest', 'Breathe', 'Set break']);
     await chooseInEditorMenu(page, 'Insert between steps');
-    await page.getByRole('button', { name: 'Insert a step at the end of the group Round' }).click();
+    await page.getByRole('button', { name: 'Insert at the end of the group Round' }).click();
+    await fillNewStep(page, { name: 'Shake' });
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Step 1', 'Round x 8: Step 1, Work, Rest, Step 5', 'Step 5', 'Set break']);
+      .toEqual(['Stand up', 'Round x 8: Jog, Work, Rest, Shake', 'Breathe', 'Set break']);
   });
 
   test('drags a step into a group, drags it out again, and drags the whole group', async ({

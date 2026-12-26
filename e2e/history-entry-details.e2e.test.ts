@@ -13,7 +13,7 @@ import {
 } from './_fixtures/notes-page';
 import { addAndOpenTask, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, moveRow, openStep } from './_fixtures/step-list';
+import { addToSteps, moveRow, renameItem, setLoops } from './_fixtures/step-list';
 
 test.describe('History entry details', () => {
   test('opens a task edit, a step order, a step edit, and an add to their Before and After values, and closes with Escape, the X, and a press outside', async ({
@@ -22,7 +22,6 @@ test.describe('History entry details', () => {
     const today = dayFromToday(0);
     const form = page.getByRole('form', { name: 'Edit task' });
     const saved = page.getByText('All changes saved');
-    const loopDialog = page.getByRole('dialog', { name: 'Step loops' });
 
     await createAccount(page, 'history-entry-details@example.com');
     await addAndOpenTask(page, 'Pay rent');
@@ -31,20 +30,14 @@ test.describe('History entry details', () => {
     await openNotesPage(page);
     await notesField(page).fill('Transfer from checking.');
     await leaveNotesPage(page);
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Log in to the bank');
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Check the amount');
+    await renameItem(page, 'Pay rent', 'Log in to the bank');
+    await addToSteps(page, 'Step', 'Check the amount');
     await expect(saved).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await page.getByRole('link', { name: /^Pay December rent/ }).click();
     await moveRow(page, 'Check the amount', 'up');
-    await openStep(page, 'Check the amount');
-    await page
-      .getByRole('button', { name: 'Change the loop count of Check the amount, 1 loop' })
-      .click();
-    await loopDialog.getByRole('button', { name: '3', exact: true }).click();
-    await loopDialog.getByRole('button', { name: 'OK' }).click();
+    await setLoops(page, { name: 'Check the amount', to: 3 });
     await expect(saved).toBeVisible();
     await openHistory(page);
 

@@ -1,28 +1,30 @@
+import { isManualSort } from '@run-my-day/core/task-view';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
 import { QuerySheets } from '../../list-query/components/QuerySheets.component';
 import type { QuerySheet } from '../../list-query/list-query.domain';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
-import { PageList } from '../../navigation/components/PageList.component';
+import { OrderQuestion } from '../../task-view/components/OrderQuestion.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
-import { rowMinHeight } from '../../theme/theme.domain';
+import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView } from '../task.domain';
 import { TaskListMessage } from './TaskListMessage.component';
-import { TaskListRow } from './TaskListRow.component';
+import { TaskList } from './TaskList.component';
 
 export function TasksScreen() {
-  const { state, allItems, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } =
-    useTaskScreen();
-  const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
+  const taskViews = useTaskViews();
+  const list = useTaskScreen(taskViews.listQuery);
+  const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
+  const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
-  const { pickedTasks, conditionCount, sortListProps } = picker;
-  const view = toTaskListView(state, pickedTasks.length, picker.isNarrowed);
+  const { matchCount, conditionCount, sortListProps } = picker;
+  const view = toTaskListView(state, picker.isNarrowed);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
     return <TaskListMessage view={view} onRetry={refreshTasks} />;
@@ -32,7 +34,7 @@ export function TasksScreen() {
     <>
       <TaskViewLine
         chosenName={picker.chosenName}
-        count={pickedTasks.length}
+        count={matchCount}
         viewListProps={picker.viewListProps}
         search={picker.search}
         onSearch={picker.searchTasks}
@@ -45,18 +47,13 @@ export function TasksScreen() {
       <TaskViewQueryLine
         conditionCount={conditionCount}
         sortCount={sortListProps.sorts.length}
+        isManual={isManualSort(sortListProps.sorts)}
         saveViewProps={picker.saveViewProps}
         viewAutosaveProps={picker.viewAutosaveProps}
         onOpenSheet={setOpenSheet}
       />
       {view === 'tasks' ? (
-        <PageList
-          label="Tasks"
-          itemHeight={rowMinHeight}
-          data={pickedTasks}
-          keyExtractor={task => task.id}
-          renderItem={(task, index) => <TaskListRow task={task} isStriped={index % 2 === 1} />}
-        />
+        <TaskList tasks={items} moveTask={picker.moveTask} onEndReached={list.loadMoreTasks} />
       ) : (
         <TaskListMessage view={view} onRetry={refreshTasks} />
       )}
@@ -64,6 +61,7 @@ export function TasksScreen() {
         openSheet={openSheet}
         filterBuilderProps={picker.filterBuilderProps}
         sortListProps={sortListProps}
+        sortDialog={<OrderQuestion {...picker.orderQuestionProps} />}
         onClose={() => setOpenSheet(null)}
       />
       <TaskViewDialogs
@@ -75,20 +73,16 @@ export function TasksScreen() {
   );
 }
 
-function toTaskListView(
-  { phase, tasks }: TaskScreenState,
-  pickedCount: number,
-  isNarrowed: boolean
-): TaskListView {
+function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): TaskListView {
   if (phase === 'loadFailed') {
     return phase;
   }
 
-  if (tasks.length === 0) {
+  if (page === null || page.savedCount === 0) {
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (pickedCount > 0) {
+  if (page.matchCount > 0) {
     return 'tasks';
   }
 

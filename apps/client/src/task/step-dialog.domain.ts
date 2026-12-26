@@ -7,6 +7,32 @@ export interface KeptDigits {
   onLeave: (digits: string | null) => void;
 }
 
+export type StepDigitEntry = 'length' | 'loops';
+
+export interface StepNameFieldProps {
+  label: string;
+  name: string;
+  error: string | null;
+  canEdit: boolean;
+  onChangeName: (name: string) => void;
+}
+
+export interface StepValueRowProps {
+  label: string;
+  value: string;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface StepDigitDialogsProps {
+  openEntry: StepDigitEntry | null;
+  name: string;
+  isGroup: boolean;
+  onChooseLength: (estimateSeconds: number) => void;
+  onChooseLoops: (loopCount: number) => void;
+  onClose: () => void;
+}
+
 export interface StepTimeSpentDialogProps extends KeptDigits {
   stepTitle: string;
   estimateSeconds: number;

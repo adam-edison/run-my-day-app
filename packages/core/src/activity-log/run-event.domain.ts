@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { routineNameSchema } from '../routine/routine.domain';
 import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 
+export const pauseLengthSecondsSchema = z.int().positive();
+
+export const addedSecondsSchema = z.int().positive();
+
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemId: z.uuid(),
@@ -24,14 +28,33 @@ export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
   }),
 });
 
-export const stepRunEventSchema = runEventFieldsSchema.extend({
-  itemType: z.literal('step'),
+const stepEventFieldsSchema = runEventFieldsSchema.extend({ itemType: z.literal('step') });
+
+const stepRunChangesSchema = z.strictObject({
+  runId: z.uuid(),
+  routineId: z.uuid(),
+  routineName: routineNameSchema,
+  taskId: z.uuid(),
+});
+
+export const stepPausedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('paused'),
+  changes: stepRunChangesSchema.extend({ lengthSeconds: pauseLengthSecondsSchema.nullable() }),
+});
+
+export const stepResumedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('resumed'),
+  changes: stepRunChangesSchema,
+});
+
+export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('extended'),
+  changes: stepRunChangesSchema.extend({ addedSeconds: addedSecondsSchema }),
+});
+
+export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
-  changes: z.strictObject({
-    runId: z.uuid(),
-    routineId: z.uuid(),
-    routineName: routineNameSchema,
-    taskId: z.uuid(),
+  changes: stepRunChangesSchema.extend({
     estimateSeconds: stepEstimateSecondsSchema,
     realSeconds: timeSpentSecondsSchema.unwrap(),
     outcome: z.enum(['done', 'interrupted']),
@@ -41,6 +64,9 @@ export const stepRunEventSchema = runEventFieldsSchema.extend({
 export type RunEvent =
   | z.infer<typeof routineRunStartedEventSchema>
   | z.infer<typeof routineRunEndedEventSchema>
+  | z.infer<typeof stepPausedEventSchema>
+  | z.infer<typeof stepResumedEventSchema>
+  | z.infer<typeof stepExtendedEventSchema>
   | z.infer<typeof stepRunEventSchema>;
 
 export type StepRunEvent = z.infer<typeof stepRunEventSchema>;

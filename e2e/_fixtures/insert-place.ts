@@ -96,10 +96,18 @@ export async function isEachLineAbove(lines: Locator, bar: Locator): Promise<boo
 
 export async function hasNoPlusOverATitle(page: Page): Promise<boolean> {
   const list = page.getByRole('list', { name: 'Steps' });
-  const pluses = list.getByRole('button', { name: /^Insert a step / }).locator('svg');
-  const parts = await pluses.or(list.getByRole('textbox')).all();
-  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
-  return hasNoOverlaps(boxes.filter(box => box !== null));
+  const pluses = list.getByRole('button', { name: /^Insert (before|in|at) / }).locator('svg');
+  const titles = list.getByLabel(/^(Step \d+|Group name)$/);
+  const plusBoxes = await Promise.all((await pluses.all()).map(plus => plus.boundingBox()));
+  const titleBoxes = await titles.evaluateAll(elements =>
+    elements.map(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return { x, y, width, height };
+    })
+  );
+  return titleBoxes.length > 0 && hasNoOverlaps([...plusBoxes, ...titleBoxes]);
 }
 
 export async function tapLowerEdge(page: Page, line: Locator): Promise<void> {

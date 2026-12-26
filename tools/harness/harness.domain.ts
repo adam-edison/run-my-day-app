@@ -102,7 +102,7 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
   const milestoneTickets = buildOrder.filter(ticket => ticket.milestone === milestone);
   const candidates = listCandidates(milestoneTickets);
   const heldNumbers = new Set(heldTickets.map(held => held.ticketNumber));
-  const heldAreas = collectHeldAreas(buildOrder, heldNumbers);
+  const unfinishedAreas = collectUnfinishedAreas(buildOrder, heldNumbers);
   const otherStatus = milestoneTickets.filter(ticket => !candidates.includes(ticket));
   const skipped: SkippedTickets = {
     held: [],
@@ -117,11 +117,11 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
 
     if (heldNumbers.has(ticket.number)) {
       skipped.held.push(ticket.number);
-    } else if ((ticket.openBlockers ?? 0) > 0) {
+    } else if (isBlocked(ticket)) {
       skipped.blocked.push(ticket.number);
     } else if (areas.length === 0) {
       skipped.unlabeled.push(ticket.number);
-    } else if (areas.some(area => heldAreas.has(area))) {
+    } else if (areas.some(area => unfinishedAreas.has(area))) {
       skipped.overlapping.push(ticket.number);
     } else {
       return { kind: 'picked', stream: freeStream, ticket };
@@ -173,10 +173,23 @@ function listCandidates<Ticket extends BuildOrderTicket>(milestoneTickets: Ticke
   return [...inProgress, ...todo];
 }
 
-function collectHeldAreas(buildOrder: BuildOrderTicket[], heldNumbers: Set<number>): Set<string> {
-  const heldInBuildOrder = buildOrder.filter(ticket => heldNumbers.has(ticket.number));
-  const areas = heldInBuildOrder.flatMap(listAreaLabels);
+function collectUnfinishedAreas(
+  buildOrder: BuildOrderTicket[],
+  heldNumbers: Set<number>
+): Set<string> {
+  const unfinished = buildOrder.filter(
+    ticket => heldNumbers.has(ticket.number) || isStartedAndBlocked(ticket)
+  );
+  const areas = unfinished.flatMap(listAreaLabels);
   return new Set(areas);
+}
+
+function isStartedAndBlocked(ticket: BuildOrderTicket): boolean {
+  return ticket.status === IN_PROGRESS && isBlocked(ticket);
+}
+
+function isBlocked({ openBlockers = 0 }: BuildOrderTicket): boolean {
+  return openBlockers > 0;
 }
 
 function listAreaLabels(ticket: BuildOrderTicket): string[] {
@@ -186,7 +199,7 @@ function listAreaLabels(ticket: BuildOrderTicket): string[] {
 function describeNoFit(milestone: string | null, skipped: SkippedTickets): string {
   const groups = [
     { label: 'Held by a stream', numbers: skipped.held },
-    { label: 'Sharing an area label with a held ticket', numbers: skipped.overlapping },
+    { label: 'Sharing an area label with unfinished work', numbers: skipped.overlapping },
     { label: 'Waiting for another ticket', numbers: skipped.blocked },
     { label: 'With no area label', numbers: skipped.unlabeled },
     { label: 'Not In Progress or Todo', numbers: skipped.otherStatus },

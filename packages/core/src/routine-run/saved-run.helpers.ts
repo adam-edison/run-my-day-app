@@ -1,4 +1,5 @@
 import type { RoutineRunContext, SavedRun } from './routine-run.domain';
+import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
@@ -10,9 +11,13 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     currentIndex,
     currentStartedAt,
     pausedAt,
+    pauseSeconds,
     pausedMilliseconds,
+    extendedMilliseconds,
     runStartedAt,
     stepRuns,
+    pauseChanges,
+    extensions,
     saves,
   } = context;
   return {
@@ -24,17 +29,34 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     currentIndex,
     currentStartedAt,
     pausedAt,
+    pauseSeconds,
     pausedMilliseconds,
+    extendedMilliseconds,
     runStartedAt,
     stepRuns,
+    pauseChanges,
+    extensions,
     saves,
     savedAt,
   };
 }
 
-export function toRestoredContents({ savedAt, ...run }: SavedRun, now: number) {
-  const downtime = Math.max(0, now - savedAt);
-  const isPaused = run.pausedAt !== null;
-  const pausedMilliseconds = isPaused ? run.pausedMilliseconds : run.pausedMilliseconds + downtime;
+export function toRestoredContents(
+  {
+    savedAt,
+    pauseSeconds = null,
+    pauseChanges = [],
+    extendedMilliseconds = 0,
+    extensions = [],
+    ...savedRun
+  }: SavedRun,
+  now: number
+) {
+  const kept = { ...savedRun, pauseSeconds, pauseChanges, extendedMilliseconds, extensions };
+  const run = toContextAfterPause(kept, now);
+  const pauseEndsAt = toPauseEndsAt(kept);
+  const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
+  const downtime = run.pausedAt === null ? Math.max(0, now - downtimeStart) : 0;
+  const pausedMilliseconds = run.pausedMilliseconds + downtime;
   return { ...run, pausedMilliseconds, isRestored: true, isRunRequested: false, notes: [] };
 }

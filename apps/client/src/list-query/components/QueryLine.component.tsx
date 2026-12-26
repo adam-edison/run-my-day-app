@@ -7,7 +7,13 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import type { QueryLineProps } from '../list-query.domain';
 import { toFilterCountText, toSortCountText } from '../list-query.messages';
 
-export function QueryLine({ conditionCount, sortCount, onOpenSheet, children }: QueryLineProps) {
+export function QueryLine({
+  conditionCount,
+  sortCount,
+  sortText = toSortCountText(sortCount),
+  onOpenSheet,
+  children,
+}: QueryLineProps) {
   const styles = useStyles();
 
   return (
@@ -20,11 +26,7 @@ export function QueryLine({ conditionCount, sortCount, onOpenSheet, children }: 
         />
       )}
       {sortCount > 0 && (
-        <TextButton
-          title={toSortCountText(sortCount)}
-          icon={ArrowUpDown}
-          onPress={() => onOpenSheet('sort')}
-        />
+        <TextButton title={sortText} icon={ArrowUpDown} onPress={() => onOpenSheet('sort')} />
       )}
       <View style={styles.end}>{children}</View>
     </View>

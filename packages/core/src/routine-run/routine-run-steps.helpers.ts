@@ -6,6 +6,7 @@ import type {
   StepSave,
   StepEnd,
 } from './routine-run.domain';
+import { toPauseEndsAt } from './run-pause.helpers';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
 
@@ -25,9 +26,9 @@ export function toCurrentRealSeconds(context: RoutineRunContext, now: number): n
   return toRealSeconds(playedUntil - currentStartedAt - pausedMilliseconds);
 }
 
-export function toResumedContents(context: RoutineRunContext, now: number) {
-  const pausedAt = context.pausedAt ?? now;
-  return { pausedAt: null, pausedMilliseconds: context.pausedMilliseconds + now - pausedAt };
+export function toPauseTimeLeft(context: RoutineRunContext, clock: RoutineRunClock): number {
+  const endsAt = toPauseEndsAt(context);
+  return Math.max(0, endsAt - readNow(clock));
 }
 
 export function toEndedStepContents(
@@ -64,10 +65,20 @@ export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
 }
 
 export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
-  const { runId, routineId, routineName, steps, currentIndex, stepRuns } = context;
+  const { runId, routineId, routineName, steps, currentIndex } = context;
+  const { stepRuns, pauseChanges, extensions } = context;
   const outcome = currentIndex < steps.length ? 'incomplete' : 'complete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
-  return { runId, routineId, routineName, endedAt, outcome, stepRuns };
+  return {
+    runId,
+    routineId,
+    routineName,
+    endedAt,
+    outcome,
+    stepRuns,
+    pauseChanges,
+    extensions,
+  };
 }
 
 export function readFirstSave(context: RoutineRunContext): StepSave {
@@ -105,7 +116,10 @@ function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, e
   return {
     currentStartedAt: endedAt,
     pausedAt: null,
+    pauseSeconds: null,
     pausedMilliseconds: 0,
+    extendedMilliseconds: 0,
     stepRuns: [...context.stepRuns, stepRun],
+    pauseChanges: context.pauseChanges,
   };
 }

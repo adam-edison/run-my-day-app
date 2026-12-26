@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StepDraft } from '../../src/task-editor/step-draft.domain';
-import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
-import { toTaskDraft } from '../_fixtures/task-editor/task-draft';
+import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
+import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
+import { toOutline, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('inserting a step draft', () => {
-  it('inserts a step titled with its new position between two steps', () => {
+  it('inserts the step Rinse between two steps, with wait for done off', () => {
     const steps: StepDraft[] = [
       {
         key: 'dishes',
@@ -33,7 +34,13 @@ describe('inserting a step draft', () => {
       },
     ];
 
-    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 1 }).steps).toEqual([
+    expect(
+      addStepItem(
+        toTaskDraft(steps),
+        { type: 'step', key: 'new-1', title: 'Rinse', estimateSeconds: 300, loopCount: 1 },
+        { groupKey: null, index: 1 }
+      ).steps
+    ).toEqual([
       {
         key: 'dishes',
         title: 'Dishes',
@@ -48,7 +55,7 @@ describe('inserting a step draft', () => {
       },
       {
         key: 'new-1',
-        title: 'Step 2',
+        title: 'Rinse',
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
@@ -73,7 +80,7 @@ describe('inserting a step draft', () => {
     ]);
   });
 
-  it('inserts a step titled Step 1 before the first step', () => {
+  it('inserts the step Soak before the first step', () => {
     const steps: StepDraft[] = [
       {
         key: 'dishes',
@@ -89,10 +96,16 @@ describe('inserting a step draft', () => {
       },
     ];
 
-    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 0 }).steps).toEqual([
+    expect(
+      addStepItem(
+        toTaskDraft(steps),
+        { type: 'step', key: 'new-1', title: 'Soak', estimateSeconds: 300, loopCount: 1 },
+        { groupKey: null, index: 0 }
+      ).steps
+    ).toEqual([
       {
         key: 'new-1',
-        title: 'Step 1',
+        title: 'Soak',
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
@@ -115,5 +128,24 @@ describe('inserting a step draft', () => {
         finishedLoops: 0,
       },
     ]);
+  });
+});
+
+describe('inserting a step group', () => {
+  it('inserts the empty group Round with 8 loops between two steps', () => {
+    const draft = toTaskDraft([toGroupedStep('Warm up', null), toGroupedStep('Set break', null)]);
+    const added = { type: 'group' as const, key: 'round', name: 'Round', loopCount: 8 };
+
+    const inserted = addStepItem(draft, added, { groupKey: null, index: 1 });
+
+    expect(toOutline(inserted)).toEqual(['Warm up', 'Round: empty', 'Set break']);
+    expect(inserted.groups).toEqual([{ key: 'round', name: 'Round', loopCount: 8, position: 1 }]);
+  });
+
+  it('adds the empty group Round after the last step when no place is given', () => {
+    const draft = toTaskDraft([toGroupedStep('Warm up', null)]);
+    const added = { type: 'group' as const, key: 'round', name: 'Round', loopCount: 1 };
+
+    expect(toOutline(addStepItem(draft, added, null))).toEqual(['Warm up', 'Round: empty']);
   });
 });

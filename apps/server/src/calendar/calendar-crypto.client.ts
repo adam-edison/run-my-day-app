@@ -1,9 +1,10 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { z } from 'zod';
 
 import type { AppConfig } from '../app-config.domain';
 import type { CalendarCryptoClientInterface, ConnectionAttempt, ProofKey } from './calendar.domain';
+import type { ChannelIdentity } from './calendar-watch.domain';
 import { CalendarNotConfiguredError } from './calendar.error';
 
 const ALGORITHM = 'aes-256-gcm';
@@ -36,6 +37,17 @@ export class CalendarCryptoClient implements CalendarCryptoClientInterface {
     const attemptText = this.decrypt(sealed, associatedData);
     const attempt: unknown = JSON.parse(attemptText);
     return attemptSchema.parse(attempt);
+  }
+
+  createChannel(userId: string): ChannelIdentity {
+    const channelId = randomUUID();
+    const channelData = toChannelData(channelId);
+    return { channelId, channelToken: this.encrypt(userId, channelData) };
+  }
+
+  openChannel({ channelId, channelToken }: ChannelIdentity): string {
+    const channelData = toChannelData(channelId);
+    return this.decrypt(channelToken, channelData);
   }
 
   encrypt(plaintext: string, associatedData: string): string {
@@ -76,4 +88,8 @@ export class CalendarCryptoClient implements CalendarCryptoClientInterface {
 
     return this.key;
   }
+}
+
+function toChannelData(channelId: string): string {
+  return `calendar-channel:${channelId}`;
 }

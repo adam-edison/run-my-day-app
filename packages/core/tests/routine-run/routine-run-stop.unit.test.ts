@@ -68,9 +68,41 @@ describe('stopping a run', () => {
             outcome: 'interrupted',
           },
         ],
+        pauseChanges: [
+          {
+            type: 'paused',
+            taskId: packGymBag.id,
+            stepId: packGymBag.steps[0]?.id,
+            occurredAt: '2026-12-16T12:13:00.000Z',
+            lengthSeconds: null,
+          },
+        ],
+        extensions: [],
       },
     ]);
     run.actor.stop();
+  });
+
+  it('stops a run that resumed by itself after a 1-minute pause, with 4 min of Shower interrupted', async () => {
+    const shower = toTask('Shower', 10 * 60);
+    const { actor, runLogApi } = startStoppableRun([shower]);
+    await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    actor.send({ type: 'paused', lengthSeconds: 60 });
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    const phaseAtStop = toRoutineRunState(actor.getSnapshot()).phase;
+
+    actor.send({ type: 'stopConfirmed' });
+    await vi.advanceTimersByTimeAsync(10 * MINUTE);
+
+    const record = runLogApi.recordRunEnd.mock.calls[0]?.[0];
+    expect(phaseAtStop).toBe('running');
+    expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('stopped');
+    expect(record?.outcome).toBe('incomplete');
+    expect(record?.stepRuns.map(run => [run.realSeconds, run.outcome])).toEqual([
+      [240, 'interrupted'],
+    ]);
+    expect(record?.pauseChanges.map(change => change.type)).toEqual(['paused', 'resumed']);
+    actor.stop();
   });
 
   it('logs a 60 s Stretch stopped at 15 s as 15 s interrupted, then its full 60 s done in the next run', async () => {

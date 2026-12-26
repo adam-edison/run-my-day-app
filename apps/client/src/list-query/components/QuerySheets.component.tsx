@@ -9,6 +9,7 @@ export function QuerySheets<Property extends string, SortProperty extends string
   openSheet,
   filterBuilderProps,
   sortListProps,
+  sortDialog,
   onClose,
 }: QuerySheetsProps<Property, SortProperty>) {
   return (
@@ -22,6 +23,7 @@ export function QuerySheets<Property extends string, SortProperty extends string
         <View style={styles.contents}>
           <SortList {...sortListProps} />
         </View>
+        {sortDialog}
       </Sheet>
     </>
   );

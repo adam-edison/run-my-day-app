@@ -260,6 +260,27 @@
       "when": 1799000700000,
       "tag": "0041_task_completion_count",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1799000800000,
+      "tag": "0042_calendar_watch",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1799000900000,
+      "tag": "0043_task_view_manual_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1799001000000,
+      "tag": "0044_calendar_settings",
+      "breakpoints": true
     }
   ]
 }

@@ -22,6 +22,9 @@ export default function TaskEditor() {
       <HighlightedStepContext value={highlightedStep}>
         <TaskEditorScreen
           onDone={() => goBackOr('/tasks')}
+          onOpenItem={key =>
+            router.push({ pathname: '/tasks/[id]/steps/[step]', params: { id, step: key } })
+          }
           onOpenNotes={() => router.push({ pathname: '/tasks/[id]/notes', params: { id } })}
         />
       </HighlightedStepContext>

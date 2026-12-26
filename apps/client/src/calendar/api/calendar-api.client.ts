@@ -4,6 +4,7 @@ import type {
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
+  ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
@@ -48,6 +49,10 @@ export class CalendarApiClient implements CalendarApiInterface {
 
       throw error;
     }
+  }
+
+  saveReadAhead(readAhead: ReadAhead, signal: AbortSignal): Promise<ReadAhead> {
+    return this.serverConnection.rpc.calendar.saveReadAhead(readAhead, { signal });
   }
 
   readEvents(): Promise<CalendarEventsRead> {

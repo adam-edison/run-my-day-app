@@ -2,6 +2,7 @@ import { taskStatusLabels } from '@run-my-day/core/task';
 import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
 import type { TaskViewSaveStatus } from '@run-my-day/core/task-view-picker';
 
+import { toSortCountText } from '../list-query/list-query.messages';
 import { PRIORITY_MENU_LABELS } from '../task/task.messages';
 
 export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
@@ -35,18 +36,22 @@ export const FILTER_OPTION_LABELS: Record<string, string> = {
   ...PRIORITY_MENU_LABELS,
 };
 
+export const SORT_PROPERTY_LABELS: Record<TaskViewSort['property'], string> = {
+  ...FILTER_PROPERTY_LABELS,
+  manual: 'Manual',
+};
+
 export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
-  FILTER_PROPERTY_ORDER.filter(
-    (property): property is TaskViewSort['property'] => property !== 'id'
-  );
+  FILTER_PROPERTY_ORDER.filter(property => property !== 'id');
 
 export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
   saved: 'All changes saved',
   saving: 'Saving…',
   invalid: 'Not saved. Choose a value for each filter.',
-  retrying: 'Not saved yet. The app keeps trying to reach the server.',
   refused: 'Not saved. The server refused this change.',
 };
+
+export const VIEW_SAVED_ON_DEVICE_TEXT = 'Saved on this device.';
 
 export const SAVE_FAILED_MESSAGE = 'Your view could not be saved. Try again.';
 
@@ -55,6 +60,10 @@ export const RENAME_FAILED_MESSAGE = 'Your view could not be renamed. Try again.
 export const DELETE_FAILED_MESSAGE = 'Your view could not be deleted. Try again.';
 
 export const VIEW_DELETED_ELSEWHERE_MESSAGE = 'This view was deleted on another device.';
+
+export function toSortText(sortCount: number, isManual: boolean): string {
+  return isManual ? SORT_PROPERTY_LABELS.manual : toSortCountText(sortCount);
+}
 
 export function toMatchCountText(matchCount: number, taskCount: number): string {
   return taskCount === 1

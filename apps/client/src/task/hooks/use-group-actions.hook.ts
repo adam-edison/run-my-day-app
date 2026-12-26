@@ -1,33 +1,24 @@
 import {
-  addGroupDraft,
   changeGroupLoopCountDraft,
   deleteSelectedDrafts,
   groupStepDrafts,
   moveDraftItem,
   renameGroupDraft,
-  type SaveTiming,
+  type StepGroupDrop,
   type StepPlace,
-  type TaskDraft,
   type TaskEditorActor,
   toDropPlace,
+  toGroupDropPlace,
   ungroupDrafts,
 } from '@run-my-day/core/task-editor';
 
 import { useAppClients } from '../../app.context';
-import { readDraft } from '../task-draft.helpers';
+import { changeDraft, readDraft } from '../task-draft.helpers';
 
 export function useGroupActions(actor: TaskEditorActor) {
   const { ids } = useAppClients();
 
   return {
-    addGroup(): string {
-      const groupKey = ids.createId();
-      const stepKey = ids.createId();
-      const draft = readDraft(actor);
-      const added = addGroupDraft(draft, groupKey, stepKey);
-      changeDraft(actor, added, 'tapped');
-      return groupKey;
-    },
     renameGroup(key: string, name: string): void {
       const draft = readDraft(actor);
       const renamed = renameGroupDraft(draft, key, name);
@@ -43,9 +34,12 @@ export function useGroupActions(actor: TaskEditorActor) {
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
-    dropItem(key: string, rowKeys: string[]): void {
+    dropItem(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): void {
       const draft = readDraft(actor);
-      const place = toDropPlace(draft, key, rowKeys);
+      const place =
+        groupDrop === null
+          ? toDropPlace(draft, key, rowKeys)
+          : toGroupDropPlace(draft, key, groupDrop);
       const moved = moveDraftItem(draft, key, place);
       changeDraft(actor, moved, 'tapped');
     },
@@ -82,10 +76,4 @@ export function useGroupActions(actor: TaskEditorActor) {
       actor.send({ type: 'stepsDeleted', draft: deleted });
     },
   };
-}
-
-function changeDraft(actor: TaskEditorActor, draft: TaskDraft, timing: SaveTiming): void {
-  if (actor.getSnapshot().matches({ open: { steps: 'editing' } })) {
-    actor.send({ type: 'stepsChanged', draft, timing });
-  }
 }

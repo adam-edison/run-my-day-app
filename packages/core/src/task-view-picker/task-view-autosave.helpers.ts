@@ -1,6 +1,6 @@
 import { assertEvent, fromCallback } from 'xstate';
 
-import type { TaskView, UpdateTaskViewRequest } from '../task-view/task-view.domain';
+import type { UpdateTaskViewRequest } from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
 import {
   isChosenViewSaved,
@@ -8,6 +8,7 @@ import {
   isSameQuery,
   toDraftQuery,
   toKnownViews,
+  toSavedOrder,
 } from './picked-tasks.helpers';
 import type {
   KeptTaskViewEdit,
@@ -38,6 +39,7 @@ export const taskViewAutosaveRegion = {
   initial: 'checking',
   on: {
     draftChanged: [...draftChecks, { target: '.waiting', actions: 'recordUnsavedView' }],
+    saveRefused: { guard: 'isOnSavedView', target: '.refused' },
   },
   states: {
     checking: {
@@ -55,6 +57,8 @@ export const taskViewAutosaveRegion = {
       on: {
         draftChanged: [...draftChecks, waitAgain],
         viewChosen: { target: 'autosaving', actions: 'recordChosenView' },
+        pageHidden: 'autosaving',
+        saveRefused: {},
         deleteConfirmed: holdWhileDeleting,
       },
     },
@@ -62,20 +66,18 @@ export const taskViewAutosaveRegion = {
       invoke: { src: 'autosaveTaskView', input: toUnsavedViewInput },
       on: {
         draftChanged: {},
+        saveRefused: {},
         viewAutosaved: { target: 'checking', actions: 'recordAutosavedView' },
-        autosaveRefused: 'refused',
-        autosaveFailed: 'retrying',
+        autosaveFailed: 'waiting',
         autosaveMissing: { target: 'checking', actions: 'recordAutosaveMissing' },
         deleteConfirmed: holdWhileDeleting,
       },
     },
-    invalid: { on: { viewChosen: chooseAndCheck, refreshed: refreshWhenNotCreating } },
-    retrying: {
-      after: { taskViewRetryDelay: 'autosaving' },
-      on: { deleteConfirmed: holdWhileDeleting },
+    invalid: {
+      on: { viewChosen: chooseAndCheck, refreshed: refreshWhenNotCreating, saveRefused: {} },
     },
     held: { on: { deleteFailed: 'waiting' } },
-    refused: { on: { viewChosen: chooseAndCheck } },
+    refused: { on: { viewChosen: chooseAndCheck, refreshed: refreshWhenNotCreating } },
   },
 } as const;
 
@@ -106,26 +108,27 @@ export function toUnsavedView({ context }: TaskViewPickerPieceInput) {
 
 export function toAutosavedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewAutosaved');
-  return { taskViews: toReplacedViews(context.taskViews, event.view) };
-}
-
-export function toReplacedViews(taskViews: TaskView[], view: TaskView): TaskView[] {
-  return taskViews.map(item => (item.id === view.id ? view : item));
+  const { id, filter, sorts } = event.view;
+  const taskViews = context.taskViews.map(view =>
+    view.id === id ? { ...view, filter, sorts } : view
+  );
+  return { taskViews };
 }
 
 export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskViewEdit[] {
-  const { draft, saveName, renamingViewId, renameName } = context;
+  const { draft, saveName, renamingViewId, renameName, keptOrder } = context;
   const isKnown = isKnownView(context.taskViews, context.chosenViewId);
   const viewId = isKnown ? context.chosenViewId : null;
   const renaming =
     renamingViewId === null ? {} : { renaming: { viewId: renamingViewId, name: renameName } };
+  const order = keptOrder.length === 0 ? {} : { manualOrder: keptOrder };
   const isKept = draft !== null || saveName !== '' || renamingViewId !== null;
-  return isKept ? [{ viewId, draft, saveName, ...renaming }] : [];
+  return isKept ? [{ viewId, draft, saveName, ...order, ...renaming }] : [];
 }
 
 export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'editRestored');
-  const { viewId, draft, saveName, renaming } = event.edit;
+  const { viewId, draft, saveName, renaming, manualOrder: keptOrder = [] } = event.edit;
   const view = toKnownViews(context.taskViews).find(item => item.id === viewId);
   const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
   const renamed = context.taskViews.find(item => item.id === renaming?.viewId);
@@ -133,7 +136,9 @@ export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
     renamed === undefined || renaming === undefined
       ? {}
       : { renamingViewId: renamed.id, renameName: renaming.name };
-  return { chosenViewId: view?.id ?? null, openedQuery, draft, saveName, ...rename };
+  const openedOrder = toSavedOrder(context.taskViews, view?.id ?? null);
+  const opened = { chosenViewId: view?.id ?? null, openedQuery, openedOrder };
+  return { ...opened, draft, saveName, keptOrder, ...rename };
 }
 
 export function toPendingTaskViewSave(
@@ -175,11 +180,9 @@ async function attemptTaskViewAutosave(
 ): Promise<TaskViewPickerEvent> {
   try {
     const result = await taskViewApi.updateTaskView(request, signal);
-    if (result.type === 'saved') {
-      return { type: 'viewAutosaved', view: result.view };
-    }
-
-    return result.type === 'missing' ? { type: 'autosaveMissing' } : { type: 'autosaveRefused' };
+    return result.type === 'saved'
+      ? { type: 'viewAutosaved', view: result.view }
+      : { type: 'autosaveMissing' };
   } catch {
     return { type: 'autosaveFailed' };
   }

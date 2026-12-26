@@ -22,6 +22,8 @@ import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceTaskListClient } from './device-data/api/device-task-list.client';
+import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
@@ -38,7 +40,6 @@ import { TracksPerPageClient } from './music-library/api/tracks-per-page.client'
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
-import { TaskViewApiClient } from './task-view/api/task-view-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 import { ImagePickerClient } from './task-image/api/image-picker.client';
 import { TaskImageApiClient } from './task-image/api/task-image-api.client';
@@ -72,17 +73,19 @@ export function createAppClients(): AppClients {
   const clock = new ClockClient();
   const ids = new IdClient();
   const serverApis = createDeviceServerApis(serverConnection);
-  const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion());
+  const deviceTimeZone = new DeviceTimeZoneClient();
+  const momentSource = { clock, deviceTimeZone };
+  const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
-  const routineApi = new DeviceRoutineClient({ deviceLoader, ids, clock });
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
+    taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     copiedSteps: new CopiedStepsClient(),
-    taskViewApi: new TaskViewApiClient({ serverConnection, routineApi }),
-    routineApi,
+    taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
+    routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     taskImageApi: new TaskImageApiClient({ serverConnection }),
     imagePicker: new ImagePickerClient(),
@@ -96,7 +99,7 @@ export function createAppClients(): AppClients {
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
     musicFolderAccess: new MusicFolderAccessClient(),
-    deviceTimeZone: new DeviceTimeZoneClient(),
+    deviceTimeZone,
     deviceData,
     tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },

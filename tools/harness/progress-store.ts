@@ -67,6 +67,21 @@ const CREATE_FINISHED_TICKETS = `
   )
 `;
 
+const CREATE_READ_TEST_RUNS = `
+  CREATE TABLE IF NOT EXISTS read_test_runs (
+    run_id INTEGER NOT NULL,
+    attempt INTEGER NOT NULL,
+    PRIMARY KEY (run_id, attempt)
+  )
+`;
+
+const CREATE_FLAKY_TEST_TICKETS = `
+  CREATE TABLE IF NOT EXISTS flaky_test_tickets (
+    ticket_number INTEGER PRIMARY KEY,
+    test TEXT NOT NULL
+  )
+`;
+
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const START_POST_TIMES = `
   INSERT OR REPLACE INTO ticket_post_times (ticket_number, held_at, seen_at)
@@ -113,6 +128,8 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_STREAM_PLACES);
   database.exec(CREATE_USED_COMPUTERS);
   database.exec(CREATE_FINISHED_TICKETS);
+  database.exec(CREATE_READ_TEST_RUNS);
+  database.exec(CREATE_FLAKY_TEST_TICKETS);
   database.exec(CREATE_HAND_TEST_TABLES);
   database.exec(START_MISSING_POST_TIMES);
   return database;

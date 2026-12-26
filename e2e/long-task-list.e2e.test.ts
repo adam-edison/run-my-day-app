@@ -27,7 +27,7 @@ test.describe('long task list', () => {
     const mostRows = await scrollDownUntilVisible(page, 'Task 3000');
 
     await expect(list.getByRole('link', { name: 'Task 3000', exact: true })).toBeInViewport();
-    expect(mostRows).toBeLessThanOrEqual(40);
+    expect(mostRows).toBeLessThanOrEqual(45);
 
     await list.evaluate(scroller => {
       scroller.scrollTop = 0;

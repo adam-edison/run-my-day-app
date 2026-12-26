@@ -5,6 +5,8 @@ export interface RowSelectToggleProps {
   onToggle: () => void;
 }
 
+export const dragHandleWidth = 28;
+
 export interface RowDragHandleProps {
   name: string;
   height: number;

@@ -46,7 +46,7 @@ async function readStepRowLayout(row: Locator) {
     row.getByLabel(/^Move /),
     row.getByRole('checkbox'),
     row.getByLabel(/^Step \d+$/),
-    row.getByRole('button', { name: /^Change the length of / }),
+    row.getByText(/^\d+ (s|min|h)( \d+ (s|min))*$/),
   ];
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
 

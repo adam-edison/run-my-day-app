@@ -1,12 +1,38 @@
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
-import type { DeviceDatabase, DeviceStores } from '../../../src/device-data/device-data.domain';
+import type {
+  DeviceDatabase,
+  DeviceLoaderInterface,
+  DeviceMomentSource,
+  DeviceStores,
+} from '../../../src/device-data/device-data.domain';
+import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { DeviceDataFake } from '../../_fakes/device-data/device-data.fake';
 
-export function createOpenDeviceData(database: DeviceDatabase): DeviceDataFake {
-  const store = new DeviceStoreClient(database);
+export const deviceMomentSource: DeviceMomentSource = {
+  clock: { now: () => new Date('2026-12-17T08:00:00.000Z') },
+  deviceTimeZone: new DeviceTimeZoneFake('America/New_York'),
+};
+
+export function createOpenDeviceData(
+  database: DeviceDatabase,
+  momentSource = deviceMomentSource
+): DeviceDataFake {
+  const store = new DeviceStoreClient(database, momentSource);
   const outbox = new DeviceOutboxClient(database);
   return new OpenDeviceDataFake({ database, store, outbox });
+}
+
+export function createOpenDeviceLoader(
+  deviceData: DeviceDataFake,
+  queueChange: DeviceLoaderInterface['queueChange']
+): DeviceLoaderInterface {
+  return {
+    whenOpen: () => deviceData.whenOpen(),
+    whenCopied: () => deviceData.whenOpen(),
+    whenLoaded: () => deviceData.whenOpen(),
+    queueChange,
+  };
 }
 
 class OpenDeviceDataFake extends DeviceDataFake {

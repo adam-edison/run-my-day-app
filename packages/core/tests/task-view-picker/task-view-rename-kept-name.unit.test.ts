@@ -8,6 +8,7 @@ describe('the typed name in the rename window of a task view', () => {
       id: '1c7b6d2f-3e4a-4f6b-9c8d-0e1f2a3b4c5d',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Reading',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

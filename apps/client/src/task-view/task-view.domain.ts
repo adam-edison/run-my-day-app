@@ -1,16 +1,49 @@
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
-import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { TaskViewProperty } from '@run-my-day/core/task-view';
-import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
+import type { TaskListItem, TaskListPage, TaskListQuery } from '@run-my-day/core/task-screen';
+import type {
+  CreateTaskViewRequest,
+  DeleteTaskViewRequest,
+  ManualOrderRequest,
+  RenameTaskViewRequest,
+  TaskView,
+  UpdateTaskViewRequest,
+} from '@run-my-day/core/task-view';
+import type {
+  ShownTaskViewQuery,
+  TaskViewChoice,
+  TaskViewPickerActorRef,
+  TaskViewPickerEvent,
+  TaskViewPickerPhase,
+  TaskViewPickerSnapshot,
+} from '@run-my-day/core/task-view-picker';
 
-import type { FilterIdsProps, QueryCounts } from '../list-query/list-query.domain';
+import type { QueryCounts } from '../list-query/list-query.domain';
+import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export const allTasksName = 'All tasks';
 
 export interface TaskViewApiClientInput {
   serverConnection: ServerConnectionInterface;
-  routineApi: Pick<RoutineApiInterface, 'listRoutines'>;
+}
+
+export type TaskViewRejection = 'invalid' | 'notFound' | 'unauthorized' | 'forbidden';
+
+export type TaskViewServerResult =
+  { type: 'saved' } | { type: 'rejected'; rejection: TaskViewRejection };
+
+type TaskViewSend<Request> = (
+  request: Request,
+  signal: AbortSignal
+) => Promise<TaskViewServerResult>;
+
+export interface TaskViewServerInterface {
+  listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
+  createTaskView: TaskViewSend<CreateTaskViewRequest>;
+  updateTaskView: TaskViewSend<UpdateTaskViewRequest>;
+  renameTaskView: TaskViewSend<RenameTaskViewRequest>;
+  deleteTaskView: TaskViewSend<DeleteTaskViewRequest>;
+  saveManualOrder: TaskViewSend<ManualOrderRequest>;
+  addToManualOrder: TaskViewSend<ManualOrderRequest>;
 }
 
 export interface TaskViewListProps {
@@ -53,10 +86,6 @@ export interface TaskViewRowMenuProps {
   onFocusReturned: () => void;
 }
 
-export interface FilterTaskValueProps extends FilterIdsProps<TaskViewProperty> {
-  tasks: TaskListItem[];
-}
-
 export interface SaveViewProps {
   isEdited: boolean;
   isOpen: boolean;
@@ -75,6 +104,34 @@ export interface ViewAutosaveProps {
   isResetShown: boolean;
   onReset: () => void;
 }
+
+export interface OrderQuestionProps {
+  isOpen: boolean;
+  onUseLastOrder: () => void;
+  onUseScreenOrder: () => void;
+  onCancel: () => void;
+}
+
+export type TaskViewListQuery = Omit<TaskListQuery, 'areDoneAndCanceledShown'>;
+
+export interface TaskViewActor {
+  snapshot: TaskViewPickerSnapshot;
+  send: (event: TaskViewPickerEvent) => void;
+  actorRef: TaskViewPickerActorRef;
+}
+
+export interface TaskViews extends TaskViewActor {
+  refresh: () => void;
+  viewAutosaveProps: ViewAutosaveProps;
+  shownQuery: ShownTaskViewQuery;
+}
+
+export interface LoadedTaskList {
+  page: TaskListPage | null;
+  query: TaskListQuery;
+}
+
+export type TaskMoveHandler = (move: PageListMove<TaskListItem>) => void;
 
 export interface SaveViewDialogProps {
   save: SaveViewProps;
@@ -120,6 +177,7 @@ export interface TaskViewLineProps extends TaskListMenuProps {
 }
 
 export interface TaskViewQueryLineProps extends QueryCounts {
+  isManual: boolean;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
 }

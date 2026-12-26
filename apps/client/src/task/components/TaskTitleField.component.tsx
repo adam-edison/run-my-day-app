@@ -7,7 +7,13 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { TaskTitleFieldProps } from '../task.domain';
 
-export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskTitleFieldProps) {
+export function TaskTitleField({
+  label = 'Title',
+  title,
+  errorId,
+  canEdit,
+  onChangeTitle,
+}: TaskTitleFieldProps) {
   const styles = useStyles();
   const inputRef = useRef<TextInputInstance>(null);
   const enterProps = useEnterKey(() => inputRef.current?.blur());
@@ -15,7 +21,7 @@ export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskT
 
   if (!canEdit) {
     return (
-      <Text aria-label="Title" style={styles.title}>
+      <Text aria-label={label} style={styles.title}>
         {title}
       </Text>
     );
@@ -30,7 +36,7 @@ export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskT
         ref={inputRef}
         {...errorProps}
         {...enterProps}
-        aria-label="Title"
+        aria-label={label}
         aria-required
         multiline
         value={title}

@@ -76,22 +76,22 @@ describe('the rows of the step list', () => {
     );
 
     expect(openRows).toEqual([
-      'Insert a step before the group Round',
+      'Insert before the group Round',
       'round',
-      'Insert a step in the group Round before Work',
+      'Insert in the group Round before Work',
       'Work',
-      'Insert a step at the end of the group Round',
+      'Insert at the end of the group Round',
       'round:end',
-      'Insert a step before Set break',
+      'Insert before Set break',
       'Set break',
-      'Insert a step at the end',
+      'Insert at the end',
     ]);
     expect(collapsedRows).toEqual([
-      'Insert a step before the group Round',
+      'Insert before the group Round',
       'round',
-      'Insert a step before Set break',
+      'Insert before Set break',
       'Set break',
-      'Insert a step at the end',
+      'Insert at the end',
     ]);
   });
 

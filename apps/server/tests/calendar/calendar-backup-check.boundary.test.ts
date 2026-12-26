@@ -11,8 +11,10 @@ import {
   FAKE_TOKEN_ENCRYPTION_KEY,
 } from '../_fakes/google/google-service.fake';
 import {
+  chooseBlocksCalendar,
   connectCalendar,
   createCalendarApp,
+  createCalendarContainer,
   signUpCalendarUser,
   startGoogleServiceFake,
 } from '../_fixtures/calendar/calendar-app';
@@ -75,6 +77,25 @@ describe('Calendar backup check with PostgreSQL and a fake Google service', () =
 
     expect(google.calendarEvents.requests.map(request => request.calendarId)).toEqual([
       'blocks-active',
+    ]);
+  });
+
+  it('reads as many days ahead as the user saved', async () => {
+    const google = await startGoogleServiceFake();
+    const clock = { now: () => new Date('2026-12-18T10:42:00Z') };
+    const container = createCalendarContainer(google, { clockClient: clock });
+    const app = container.cradle.appRouter.createApp();
+    const { agent } = await signUpCalendarUser(app, '203.0.113.34');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+    await agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
+    google.calendarEvents.requests.length = 0;
+
+    await container.cradle.calendarBackupCheckService.checkCalendars();
+
+    expect(google.calendarEvents.requests.map(({ timeMax }) => timeMax)).toEqual([
+      '2027-01-17T10:42:00Z',
     ]);
   });
 

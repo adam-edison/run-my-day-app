@@ -5,8 +5,10 @@ import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { ConnectionEventsFake } from '../../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../../_fakes/health/health-api.fake';
 import { UnendingHealthApiFake } from '../../_fakes/health/unending-health-api.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
+import { toTask } from '../../_fixtures/routine/routine-editor';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -79,5 +81,34 @@ describe('connection badge', () => {
 
     expect(screen.queryByLabelText('Offline')).toBeNull();
     expect(screen.queryByText('Offline')).toBeNull();
+  });
+
+  it.each([
+    { page: 'the task editor', address: '/tasks/bank' },
+    { page: 'History', address: '/history' },
+    { page: 'Settings', address: '/settings' },
+  ])('shows the badge on $page when the network drops', async ({ address }) => {
+    const session = new SessionFake('signed-in');
+    const connectionEvents = new ConnectionEventsFake();
+    const taskApi = new TaskApiFake([toTask('bank', 'Call the bank', [5])]);
+    const clients = createAppClientsFake({ session, connectionEvents, taskApi });
+    await openSignedInScreens(clients, address);
+    await screen.findByText('Connecting…');
+
+    await act(async () => connectionEvents.change(false));
+
+    expect(screen.getByRole('button', { name: /^Offline/ })).toBeOnTheScreen();
+  });
+
+  it('shows no badge on the sign-in page when the network drops', async () => {
+    const session = new SessionFake('signed-out');
+    const connectionEvents = new ConnectionEventsFake();
+    await openSignedInScreens(createAppClientsFake({ session, connectionEvents }), '/sign-in');
+    await screen.findByRole('heading', { name: 'Sign in' });
+
+    await act(async () => connectionEvents.change(false));
+
+    expect(screen.queryByText('Offline')).toBeNull();
+    expect(screen.queryByText('Connecting…')).toBeNull();
   });
 });

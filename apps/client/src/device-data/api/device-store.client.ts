@@ -6,13 +6,15 @@ import {
   toSendableEntries,
   toKeptCopy,
 } from '@run-my-day/core/sync';
-import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
-import { asc, eq, gt, inArray, max } from 'drizzle-orm';
+import type { Task } from '@run-my-day/core/task';
+import type { TaskView } from '@run-my-day/core/task-view';
+import { asc, eq, inArray } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
   DeviceChange,
   DeviceDatabase,
+  DeviceMomentSource,
   DeviceStoreInterface,
   DeviceTransaction,
   ServerCopy,
@@ -22,15 +24,34 @@ import {
   deviceLoad,
   deviceRoutine,
   deviceTask,
+  deviceTaskView,
   outboxEntry,
 } from '../device-data.schema';
+import {
+  readRoutineRows,
+  readTaskRows,
+  readTaskViewRows,
+  toNextPosition,
+  toTaskFields,
+  writeHistory,
+  writeRoutines,
+  writeTasks,
+  writeTaskViews,
+} from '../device-store-rows.helpers';
+import {
+  toTaskValuesMoment,
+  replaceTaskValues,
+  writeTaskValues,
+} from '../device-task-values.helpers';
 import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
+  private readonly momentSource: DeviceMomentSource;
 
-  constructor(database: DeviceDatabase) {
+  constructor(database: DeviceDatabase, momentSource: DeviceMomentSource) {
     this.database = database;
+    this.momentSource = momentSource;
   }
 
   hasLoaded(): boolean {
@@ -38,15 +59,25 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return loads.length > 0;
   }
 
+  hasLoadedTaskViews(): boolean {
+    const loads = this.database.select().from(deviceLoad).all();
+    return loads.some(load => load.hasTaskViews);
+  }
+
+  hasTasks(): boolean {
+    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
+    return row !== undefined;
+  }
+
   readTasks(): Task[] {
     const rows = readTaskRows(this.database);
-    return rows.map(row => readTaskFields(row.task));
+    return rows.map(row => toTaskFields(row.task));
   }
 
   readTask(id: string): Task | null {
     const matchesTask = eq(deviceTask.id, id);
     const row = this.database.select().from(deviceTask).where(matchesTask).get();
-    return row === undefined ? null : readTaskFields(row.task);
+    return row === undefined ? null : toTaskFields(row.task);
   }
 
   readSavedEntries(): SavedEntries {
@@ -57,6 +88,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
   }
 
+  readTaskViews(): TaskView[] {
+    const rows = readTaskViewRows(this.database);
+    return rows.map(row => row.taskView);
+  }
+
   readHistory(): DayAndTimeVersion[] {
     const byPosition = asc(deviceDayAndTimeVersion.position);
     const rows = this.database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
@@ -64,7 +100,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   saveTask(task: Task, change: DeviceChange): void {
+    const history = this.readHistory();
+    const moment = toTaskValuesMoment(history, this.momentSource);
     this.database.transaction(transaction => {
+      writeTaskValues(transaction, task, moment);
       const position = toNextPosition(transaction, deviceTask);
       const values = { id: task.id, position, task };
       const update = { set: { task }, target: deviceTask.id };
@@ -83,6 +122,24 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
+  saveTaskView(taskView: TaskView, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const position = toNextPosition(transaction, deviceTaskView);
+      const values = { id: taskView.id, position, taskView };
+      const update = { set: { taskView }, target: deviceTaskView.id };
+      transaction.insert(deviceTaskView).values(values).onConflictDoUpdate(update).run();
+      queueChange(transaction, change);
+    });
+  }
+
+  deleteTaskView(change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const matchesTaskView = eq(deviceTaskView.id, change.itemId);
+      transaction.delete(deviceTaskView).where(matchesTaskView).run();
+      queueChange(transaction, change);
+    });
+  }
+
   queueChange(change: DeviceChange): void {
     this.database.transaction(transaction => queueChange(transaction, change));
   }
@@ -91,7 +148,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => writeHistory(transaction, history));
   }
 
-  replaceWithServerCopy({ tasks, routines, history, loadedAt }: ServerCopy): CopyReplacement {
+  replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
       const queuedEntries = toSendableEntries(entries);
@@ -103,38 +160,28 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const refusedItemIds = findRefusedItemIds(entries);
       const taskRows = readTaskRows(transaction);
       const routineRows = readRoutineRows(transaction);
-      const server = { tasks, routines: routines.map(toSavedRoutine) };
+      const taskViewRows = readTaskViewRows(transaction);
+      const routines = copy.routines.map(toSavedRoutine);
+      const server = { tasks: copy.tasks, routines, taskViews: copy.taskViews };
       const device = {
         tasks: taskRows.map(row => row.task),
         routines: routineRows.map(row => row.routine),
+        taskViews: taskViewRows.map(row => row.taskView),
       };
       const kept = toKeptCopy(server, device, refusedItemIds);
       writeTasks(transaction, kept.tasks);
       writeRoutines(transaction, kept.routines);
-      writeHistory(transaction, history);
+      writeTaskViews(transaction, kept.taskViews);
+      writeHistory(transaction, copy.history);
+      const moment = toTaskValuesMoment(copy.history, this.momentSource);
+      const replacement = { before: device.tasks, after: kept.tasks };
+      replaceTaskValues(transaction, replacement, moment);
       transaction.delete(deviceLoad).run();
-      transaction.insert(deviceLoad).values({ id: 1, loadedAt }).run();
+      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true };
+      transaction.insert(deviceLoad).values(load).run();
       return 'replaced';
     });
   }
-}
-
-function readTaskFields(task: Task): Task {
-  const steps = task.steps.map(step => ({
-    ...step,
-    groupId: step.groupId ?? null,
-    finishedRounds: step.finishedRounds ?? 0,
-    finishedLoops: step.finishedLoops ?? 0,
-  }));
-  const groups = (task.groups ?? []).map(group => ({ ...group, position: group.position ?? 0 }));
-  return {
-    ...task,
-    completionCount: task.completionCount ?? 0,
-    groups,
-    steps,
-    due: optionalDueSchema.parse(task.due),
-    repeat: optionalRepeatSchema.parse(task.repeat),
-  };
 }
 
 function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {
@@ -145,42 +192,6 @@ function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceCh
   transaction.insert(outboxEntry).values(entry).run();
 }
 
-function toNextPosition(
-  transaction: DeviceTransaction,
-  table: typeof deviceTask | typeof deviceRoutine
-): number {
-  const last = max(table.position);
-  const row = transaction.select({ last }).from(table).get();
-  return (row?.last ?? -1) + 1;
-}
-
-function writeTasks(transaction: DeviceTransaction, tasks: Task[]): void {
-  transaction.delete(deviceTask).run();
-
-  for (let start = 0; start < tasks.length; start += WRITE_PAGE_SIZE) {
-    const rows = tasks.slice(start, start + WRITE_PAGE_SIZE).map((task, offset) => ({
-      id: task.id,
-      position: start + offset,
-      task,
-    }));
-    transaction.insert(deviceTask).values(rows).run();
-  }
-}
-
-function writeRoutines(transaction: DeviceTransaction, saved: SavedRoutine[]): void {
-  transaction.delete(deviceRoutine).run();
-  saved.forEach((routine, position) =>
-    transaction.insert(deviceRoutine).values({ id: routine.id, position, routine }).run()
-  );
-}
-
-function writeHistory(transaction: DeviceTransaction, history: DayAndTimeVersion[]): void {
-  transaction.delete(deviceDayAndTimeVersion).run();
-  history.forEach((version, position) =>
-    transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
-  );
-}
-
 function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
   const savedEntries = entries.map(entry =>
     'task' in entry
@@ -188,37 +199,4 @@ function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
       : { id: entry.id, routineId: entry.routine.id }
   );
   return { ...routine, entries: savedEntries };
-}
-
-const READ_PAGE_SIZE = 100;
-const WRITE_PAGE_SIZE = 100;
-
-function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
-  const rows: (typeof deviceTask.$inferSelect)[] = [];
-  const byPosition = asc(deviceTask.position);
-  let lastPosition = -1;
-
-  for (;;) {
-    const afterPosition = gt(deviceTask.position, lastPosition);
-    const page = database
-      .select()
-      .from(deviceTask)
-      .where(afterPosition)
-      .orderBy(byPosition)
-      .limit(READ_PAGE_SIZE)
-      .all();
-    rows.push(...page);
-    const lastRow = page.at(-1);
-
-    if (page.length < READ_PAGE_SIZE || lastRow === undefined) {
-      return rows;
-    }
-
-    lastPosition = lastRow.position;
-  }
-}
-
-function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
-  const byPosition = asc(deviceRoutine.position);
-  return database.select().from(deviceRoutine).orderBy(byPosition).all();
 }

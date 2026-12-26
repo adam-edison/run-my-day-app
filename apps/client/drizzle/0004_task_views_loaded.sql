@@ -1,0 +1,1 @@
+ALTER TABLE `device_load` ADD `has_task_views` integer DEFAULT false NOT NULL;

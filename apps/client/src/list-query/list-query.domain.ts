@@ -29,6 +29,7 @@ export interface FilterFields<Property extends string> {
 export interface SortFields<Property extends string> {
   labels: Record<Property, string>;
   order: readonly Property[];
+  soleProperty?: Property;
   noSortText: string;
 }
 
@@ -86,12 +87,15 @@ export interface QueryMenuProps extends QueryCounts, Pick<MoreMenuProps, 'button
   renderOtherItems: (closeMenu: () => void) => ReactNode;
 }
 
-export type QueryLineProps = PropsWithChildren<QueryCounts>;
+export interface QueryLineProps extends PropsWithChildren<QueryCounts> {
+  sortText?: string;
+}
 
 export interface QuerySheetsProps<Property extends string, SortProperty extends string> {
   openSheet: QuerySheet | null;
   filterBuilderProps: FilterBuilderProps<Property>;
   sortListProps: SortListProps<SortProperty>;
+  sortDialog?: ReactNode;
   onClose: () => void;
 }
 

@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import {
   createTaskViewRequestSchema,
+  deleteTaskViewRequestSchema,
+  manualOrderRequestSchema,
   renameTaskViewRequestSchema,
   taskViewIdRequestSchema,
   taskViewListSchema,
@@ -27,7 +29,7 @@ export const taskViewContract = {
     .route({
       method: 'PATCH',
       path: '/task-views/{id}',
-      summary: "Save a task view's name, filter, and sort",
+      summary: "Save a task view's filter and sort",
     })
     .input(updateTaskViewRequestSchema)
     .output(taskViewSchema),
@@ -37,6 +39,22 @@ export const taskViewContract = {
     .output(taskViewSchema),
   delete: oc
     .route({ method: 'DELETE', path: '/task-views/{id}', summary: 'Delete a task view' })
-    .input(taskViewIdRequestSchema)
+    .input(deleteTaskViewRequestSchema)
     .output(z.strictObject({})),
+  saveManualOrder: oc
+    .route({
+      method: 'PUT',
+      path: '/task-views/{id}/manual-order',
+      summary: "Save a task view's manual order",
+    })
+    .input(manualOrderRequestSchema)
+    .output(taskViewSchema),
+  addToManualOrder: oc
+    .route({
+      method: 'POST',
+      path: '/task-views/{id}/manual-order',
+      summary: "Add tasks without a place at the end of a task view's manual order",
+    })
+    .input(manualOrderRequestSchema)
+    .output(taskViewSchema),
 };

@@ -20,8 +20,10 @@ export {
   toOvertimeLabel,
   toOvertimeText,
   toRunEndText,
+  toStepTimeLeft,
   toStepTimeText,
 } from './run-time.helpers';
+export { toPauseText } from './run-pause.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';
 export type {
   RunEndRecord,

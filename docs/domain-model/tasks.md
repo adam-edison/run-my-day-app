@@ -6,7 +6,7 @@ A task view is a saved filter and sort over tasks. It is the only way a task out
 
 A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
-A view can be deleted on another device while it is open here. Its unsaved filter and sort changes are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
+A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
 ```text
 Views: "Errands", "Reading". "Errands" is open.
@@ -86,6 +86,53 @@ status is Ready, you choose Started        -> Started
 ```
 
 A sort is an ordered list of fields, and each field sorts ascending or descending. Each field appears at most once. Tasks that tie on every field keep the order they were created in, oldest first. Tasks with no due date come last when sorted by due date, in both directions. Example: sorting by status ascending, then title ascending, shows "call bank" and "Pay rent" (Ready), then "Book flight" (Started), then "Fix sink" (Done).
+
+A view that you made can sort by Manual instead of by fields. Manual is then the view's only sort. "All tasks" and the built-in views do not offer Manual. A view becomes manual only when you choose Manual for it.
+
+When you choose Manual, every task in the view gets a place at once, in the order on the screen. After that, only you change the order, by dragging a task to a new place. Each view has its own order, so a task can have a different place in each view. You can drag a task with any status that the view shows. You can drag only in a manual view, and not while a search hides part of it.
+
+A task that joins a manual view later gets the next place at the end when it joins. Tasks that join at the same time are placed in the order they were created in, oldest first. A task keeps its place while it does not match the filter, and it returns to that place when it matches again.
+
+```text
+"Today" matches tasks due today. You choose Manual, and the screen shows Meditate, Stretch, Vitamins.
+
+you drag Vitamins to the top      -> Vitamins, Meditate, Stretch
+you complete Meditate, due daily  -> Vitamins, Stretch
+Pay rent becomes due today        -> Vitamins, Stretch, Pay rent
+the next day, all 4 are due       -> Vitamins, Meditate, Stretch, Pay rent
+```
+
+A task that you drag goes right below the task above it on the screen. A task that you drag to the top goes right above the first task on the screen.
+
+```text
+The order is Vitamins, Meditate, Stretch, Pay rent. Meditate does not match the filter today.
+
+the screen shows                    Vitamins, Stretch, Pay rent
+you drag Pay rent below Vitamins -> Vitamins, Pay rent, Stretch
+Meditate matches again           -> Vitamins, Pay rent, Meditate, Stretch
+```
+
+A view keeps its manual order when you change it to another sort. When you choose Manual again and that order differs from the order on the screen, the app asks which one to use. A task without a place in the order you choose goes at the end.
+
+```text
+"Errands" has the manual order Pay rent, Buy milk, Call bank. You sort it by title.
+You choose Manual again. The screen shows Buy milk, Call bank, Pay rent.
+
+you use your last order  -> Pay rent, Buy milk, Call bank
+you use this order       -> Buy milk, Call bank, Pay rent
+you cancel               -> "Errands" stays sorted by title
+```
+
+Reset puts the filter, the sort, and the manual order of a view back to how they were when you opened it. Tasks that joined the view since then stay at the end.
+
+```text
+You open "Errands" with the order Pay rent, Buy milk.
+
+you drag Buy milk to the top, and Fix sink joins  -> Buy milk, Pay rent, Fix sink
+you reset the view                                -> Pay rent, Buy milk, Fix sink
+```
+
+When a manual view is deleted on another device while it is open here, the list keeps its order, and you cannot drag. Saving it as a new view keeps the manual order.
 
 ## Task
 
