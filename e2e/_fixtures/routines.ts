@@ -5,6 +5,7 @@ import { isAbove } from './boxes';
 import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 import { addTask } from './tasks';
+import { chooseInEditorMenu } from './editor-menu';
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -100,7 +101,7 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
 }
 
 export async function removeEntry(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+  await chooseInEditorMenu(page, 'Select tasks and routines');
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();

@@ -72,7 +72,7 @@ export function toRepeatText(repeat: Repeat): string {
   return `${toRepeatPatternText(repeat)}${endsText}`;
 }
 
-export function toRepeatPatternText(repeat: Repeat): string {
+export function toRepeatPatternText(repeat: Repeat, toDayList = toFullDayList): string {
   if (repeat.type === 'specificDates') {
     const count = repeat.dates.length;
     return `on ${count} specific ${count === 1 ? 'date' : 'dates'}`;
@@ -84,7 +84,7 @@ export function toRepeatPatternText(repeat: Repeat): string {
     return `${repeat.interval} ${unit} after completion`;
   }
 
-  return toRuleText(repeat.rule);
+  return toRuleText(repeat.rule, toDayList);
 }
 
 export function toShortRepeatText(repeat: Repeat): string {
@@ -100,13 +100,12 @@ export function toShortRepeatText(repeat: Repeat): string {
 }
 
 export function toRuleLabel(rule: CalendarRule): string {
-  const text = toRuleText(rule);
+  const text = toRuleText(rule, toFullDayList);
   return toSentence(text);
 }
 
-export function toRepeatLabel(repeat: Repeat): string {
-  const text = toRepeatText(repeat);
-  return toSentence(text);
+export function toLabelDayList(days: DayOfTheWeek[]): string {
+  return days.length > 1 ? days.map(day => shortDayNames[day]).join(', ') : toFullDayList(days);
 }
 
 export function toMonthlyText(on: MonthlyOn, names = dayNames): string {
@@ -160,7 +159,7 @@ function toShortUnitText(interval: number, unit: CompletionUnit): string {
   return `${interval} ${interval === 1 ? names.one : names.many}`;
 }
 
-function toRuleText(rule: CalendarRule): string {
+function toRuleText(rule: CalendarRule, toDayList: (days: DayOfTheWeek[]) => string): string {
   if (rule.frequency === 'weekly' && rule.interval === 1 && rule.days.join() === workdays) {
     return 'every weekday';
   }
@@ -172,14 +171,15 @@ function toRuleText(rule: CalendarRule): string {
     return rule.skipWeekends ? `${every}, skipping weekends` : every;
   }
 
-  return `${every} on ${toPatternText(rule)}`;
+  return `${every} on ${toPatternText(rule, toDayList)}`;
 }
 
-function toPatternText(rule: Exclude<CalendarRule, { frequency: 'daily' }>): string {
+function toPatternText(
+  rule: Exclude<CalendarRule, { frequency: 'daily' }>,
+  toDayList: (days: DayOfTheWeek[]) => string
+): string {
   if (rule.frequency === 'weekly') {
-    const list = new Intl.ListFormat('en', { type: 'conjunction' });
-    const names = rule.days.map(day => dayNames[day]);
-    return list.format(names);
+    return toDayList(rule.days);
   }
 
   if (rule.frequency === 'monthly') {
@@ -200,4 +200,10 @@ function toEndsText(ends: RepeatEnds): string {
   }
 
   return '';
+}
+
+function toFullDayList(days: DayOfTheWeek[]): string {
+  const list = new Intl.ListFormat('en', { type: 'conjunction' });
+  const names = days.map(day => dayNames[day]);
+  return list.format(names);
 }

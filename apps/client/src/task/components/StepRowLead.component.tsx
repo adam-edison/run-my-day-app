@@ -1,39 +1,45 @@
+import { StyleSheet, View } from 'react-native';
+
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
 import { RowSelectToggle } from '../../form/components/RowSelectToggle.component';
-import type { StepRowLeadProps } from '../step.domain';
-import { StepDoneCheckbox } from './StepDoneCheckbox.component';
+import { stepRowHeight, type StepRowLeadProps } from '../step-list-row.domain';
+import { toMoveHandlers } from '../step-move.helpers';
 
-export function StepRowLead({
-  name,
-  step,
-  canMarkDone,
-  height,
-  isSelected,
-  onToggleSelected,
-  onOpenTimeSpent,
-  isSortable,
-}: StepRowLeadProps) {
-  if (onToggleSelected !== null) {
+const height = stepRowHeight - 1;
+
+export function StepRowLead({ rowKey, list, name }: StepRowLeadProps) {
+  if (list.mode === 'selecting') {
     return (
-      <RowSelectToggle
-        name={name}
-        isSelected={isSelected}
-        height={height}
-        onToggle={() => onToggleSelected(step.key)}
-      />
+      <View style={styles.tick}>
+        <RowSelectToggle
+          name={name}
+          isSelected={list.selectedKeys.includes(rowKey)}
+          height={height}
+          onToggle={() => list.stepActions.toggleStep(rowKey)}
+        />
+      </View>
     );
   }
 
+  if (list.mode === 'readOnly') {
+    return <View style={styles.space} />;
+  }
+
+  const { onMoveUp, onMoveDown } = toMoveHandlers(list, rowKey);
   return (
-    <>
-      <RowDragHandle name={name} height={height} isDraggable isSortable={isSortable} />
-      <StepDoneCheckbox
+    <View style={styles.handle}>
+      <RowDragHandle
         name={name}
-        isDone={step.status === 'done'}
-        canMarkDone={canMarkDone}
         height={height}
-        onPress={() => onOpenTimeSpent(step.key)}
+        isDraggable={list.mode === 'editing'}
+        onMove={offset => (offset < 0 ? onMoveUp?.() : onMoveDown?.())}
       />
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  tick: { paddingLeft: 5, marginRight: -1 },
+  handle: { marginRight: -3 },
+  space: { width: 10 },
+});

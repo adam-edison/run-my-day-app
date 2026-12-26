@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  addGroupDraft,
+  addStepItem,
   isGroupingAllowed,
   deleteSelectedDrafts,
   groupStepDrafts,
-  insertStepAt,
   ungroupDrafts,
 } from '../../src/task-editor/step-group-draft.helpers';
 import {
@@ -87,10 +86,14 @@ describe('copying and pasting a group', () => {
 
 describe('making, filling, and removing groups', () => {
   it('names each new group with the next free number and keeps two groups with one name', () => {
-    const first = addGroupDraft(toTaskDraft([toGroupedStep('Work', null)]), 'g1', 's1');
+    const first = groupStepDrafts(
+      toTaskDraft([toGroupedStep('Rest', null), toGroupedStep('Work', null)]),
+      ['Rest'],
+      'g1'
+    );
     const second = groupStepDrafts(first, ['Work'], 'g2');
 
-    expect(toOutline(second)).toEqual(['Group 2: Work', 'Group 1: Step 2']);
+    expect(toOutline(second)).toEqual(['Group 1: Rest', 'Group 2: Work']);
   });
 
   it('groups only plain steps that are next to each other', () => {
@@ -117,11 +120,21 @@ describe('making, filling, and removing groups', () => {
       { groupKey: null, index: 1 },
     ];
 
-    expect(places.map(place => toOutline(insertStepAt(draft, 'new', place)))).toEqual([
-      ['Step 1', 'Round: Work'],
-      ['Round: Step 1', 'Round: Work'],
-      ['Round: Work', 'Round: Step 2'],
-      ['Round: Work', 'Step 2'],
+    expect(
+      places.map(place =>
+        toOutline(
+          addStepItem(
+            draft,
+            { type: 'step', key: 'new', title: 'New', estimateSeconds: 300, loopCount: 1 },
+            place
+          )
+        )
+      )
+    ).toEqual([
+      ['New', 'Round: Work'],
+      ['Round: New', 'Round: Work'],
+      ['Round: Work', 'Round: New'],
+      ['Round: Work', 'New'],
     ]);
   });
 
@@ -129,9 +142,13 @@ describe('making, filling, and removing groups', () => {
     const steps = [toGroupedStep('Warm up', null), toGroupedStep('Set break', null)];
     const draft = toTaskDraft(steps, [{ ...round, position: 1 }]);
 
-    const filled = insertStepAt(draft, 'new', { groupKey: 'round', index: 0 });
+    const filled = addStepItem(
+      draft,
+      { type: 'step', key: 'new', title: 'New', estimateSeconds: 300, loopCount: 1 },
+      { groupKey: 'round', index: 0 }
+    );
 
-    expect(toOutline(filled)).toEqual(['Warm up', 'Round: Step 2', 'Set break']);
+    expect(toOutline(filled)).toEqual(['Warm up', 'Round: New', 'Set break']);
   });
 
   it('keeps the steps of an ungrouped group in place without their finished rounds', () => {

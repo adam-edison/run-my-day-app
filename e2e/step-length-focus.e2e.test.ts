@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readStepLengthDialogLayout } from './_fixtures/layout';
+import { closeStep, openStep } from './_fixtures/step-list';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -20,9 +21,8 @@ test.describe('step length focus', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await addAndOpenTask(page, 'Write the report');
-    await page
-      .getByRole('button', { name: 'Change the length of Write the report, 5 min' })
-      .click();
+    await openStep(page, 'Write the report');
+    await page.getByRole('button', { name: 'Length, 5 min' }).click();
 
     await expect(length).toBeFocused();
     await expect
@@ -79,8 +79,9 @@ test.describe('step length focus', () => {
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
+    await closeStep(page);
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 34 min 56 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 34 min 56 s')
     ).toBeVisible();
   });
 });

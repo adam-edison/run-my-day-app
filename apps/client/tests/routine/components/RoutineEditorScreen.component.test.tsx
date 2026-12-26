@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
@@ -51,10 +52,10 @@ describe('routine editor', () => {
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('link', { name: 'Vitamins' }));
-    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
+    await chooseInEditorMenu(user, 'Archive task');
     await user.press(await screen.findByRole('button', { name: 'Archive' }));
     await screen.findByRole('button', { name: 'Status, Archived' });
-    await screen.findByText('All changes saved');
+    await screen.findByText('Archived, read-only');
     await user.press(screen.getByRole('button', { name: 'Back' }));
 
     const list = await screen.findByLabelText('Tasks and routines in this routine');
@@ -207,13 +208,13 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Select tasks and routines' }));
+    await chooseInEditorMenu(user, 'Select tasks and routines');
     await user.press(screen.getByRole('checkbox', { name: 'Select Pack gym bag' }));
     expect(screen.getByText('1 selected')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(toSavedEntryIds(routineApi)).toEqual(['shower', 'vitamins']);
-    expect(screen.getByRole('button', { name: 'Select tasks and routines' })).toBeOnTheScreen();
+    expect(screen.queryByRole('checkbox', { name: 'Select Shower' })).toBeNull();
   });
 });

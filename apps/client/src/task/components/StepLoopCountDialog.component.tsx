@@ -4,6 +4,7 @@ import { DigitEntryDialog } from './DigitEntryDialog.component';
 
 export function StepLoopCountDialog({
   title = 'Step loops',
+  detail,
   keptDigits,
   onChoose,
   ...closeProps
@@ -13,6 +14,7 @@ export function StepLoopCountDialog({
   return (
     <DigitEntryDialog
       title={title}
+      detail={detail}
       label="Loops"
       placeholder="Number of loops"
       entry={entry}

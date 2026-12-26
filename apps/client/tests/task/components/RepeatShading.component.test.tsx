@@ -51,13 +51,13 @@ describe('shaded repeat dates on the due date calendar', () => {
     const shadedName = /, comes due again$/;
     expect(within(calendar).queryAllByRole('button', { name: shadedName })).toEqual([]);
     await user.press(within(dialog).getByRole('button', { name: /^Repeat, / }));
-    await user.press(screen.getByRole('radio', { name: 'Weekly on Monday' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Weekly on Monday' }));
     const weeklyNames = within(calendar)
       .getAllByRole('button', { name: shadedName })
       .map(day => day.props.accessibilityLabel);
     await user.press(within(dialog).getByRole('button', { name: /^Repeat ends, / }));
-    await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
-    await user.type(within(dialog).getByLabelText('Number of times'), '2');
+    await user.press(screen.getByRole('menuitem', { name: 'End by a repeat count' }));
+    await user.type(screen.getByPlaceholderText('Type a number'), '2');
     const countedNames = within(calendar)
       .getAllByRole('button', { name: shadedName })
       .map(day => day.props.accessibilityLabel);

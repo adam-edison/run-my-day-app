@@ -114,7 +114,6 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     'stepsChanged',
     'draftReplaced',
     'stepsDeleted',
-    'stepInserted',
   ]);
   const timing = toSaveTiming(event);
   return {

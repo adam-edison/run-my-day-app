@@ -1,9 +1,10 @@
-import { endAccountSessions, fillNewAccount, fillSignIn } from './_fixtures/account';
+import { createAccount, endAccountSessions, fillSignIn } from './_fixtures/account';
+import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comments after an expired session', () => {
-  test('keeps an open comment edit and a typed new comment through signing in again', async ({
+  test('keeps a changed comment through signing in again, and saves it', async ({
     page,
     baseURL,
   }) => {
@@ -12,37 +13,27 @@ test.describe('task comments after an expired session', () => {
       email: 'comments-expiry@example.com',
       password: 'a-long-test-password',
     };
-    const comments = page.getByRole('group', { name: 'Comments' });
-    const newComment = comments.getByLabel('New comment');
-    const editField = comments.getByRole('textbox', { name: 'Comment text' });
+    const rows = commentRows(page);
     const signInForm = page.getByRole('form', { name: 'Sign in' });
 
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, account.email);
     await addAndOpenTask(page, 'Fix sink');
-    await newComment.fill('Plumber says the valve is worn');
-    await comments.getByRole('button', { name: 'Add comment' }).click();
-    await expect(comments.getByRole('listitem')).toHaveCount(1);
-
-    await newComment.fill('Bought a new valve');
-    await comments.getByRole('button', { name: 'Edit comment' }).click();
-    await editField.fill('Plumber says the valve is old');
+    await openNotesPage(page);
+    await writeComment(page, 'Plumber says the valve is worn');
     await endAccountSessions(baseURL ?? '', account);
-    await comments.getByRole('button', { name: 'Save' }).click();
+    await rows.getByText('Plumber says the valve is worn').click();
+    await commentField(page).fill('Plumber says the valve is old');
 
     await expect(signInForm).toBeVisible();
     await fillSignIn(page, account);
     await signInForm.getByRole('button', { name: 'Sign in' }).click();
+    await expect(rows).toHaveText([/Plumber says the valve is old/]);
 
-    await expect(editField).toHaveValue('Plumber says the valve is old');
-    await expect(newComment).toHaveValue('Bought a new valve');
-    await comments.getByRole('button', { name: 'Save' }).click();
-    await expect(editField).toHaveCount(0);
-    await expect(comments.getByText('Plumber says the valve is old')).toBeVisible();
+    await page.reload();
+    await expect(rows).toHaveText([/Plumber says the valve is old/]);
   });
 
-  test('keeps a new comment sent after the session expired through signing in again', async ({
+  test('keeps a new comment typed after the session expired through signing in again, and saves it once', async ({
     page,
     baseURL,
   }) => {
@@ -51,24 +42,22 @@ test.describe('task comments after an expired session', () => {
       email: 'comments-add-expiry@example.com',
       password: 'a-long-test-password',
     };
-    const comments = page.getByRole('group', { name: 'Comments' });
-    const newComment = comments.getByLabel('New comment');
+    const rows = commentRows(page);
     const signInForm = page.getByRole('form', { name: 'Sign in' });
 
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, account.email);
     await addAndOpenTask(page, 'Fix sink');
-    await newComment.fill('Bought a new valve');
+    await openNotesPage(page);
     await endAccountSessions(baseURL ?? '', account);
-    await comments.getByRole('button', { name: 'Add comment' }).click();
+    await page.getByRole('button', { name: 'Add comment', exact: true }).click();
+    await commentField(page).fill('Bought a new valve');
 
     await expect(signInForm).toBeVisible();
     await fillSignIn(page, account);
     await signInForm.getByRole('button', { name: 'Sign in' }).click();
+    await expect(rows).toHaveText([/^[A-Z][a-z]{2} \d{1,2}.*Bought a new valve/]);
 
-    await expect(newComment).toHaveValue('Bought a new valve');
-    await comments.getByRole('button', { name: 'Add comment' }).click();
-    await expect(comments.getByRole('listitem')).toHaveText([/Bought a new valve/]);
+    await page.reload();
+    await expect(rows).toHaveText([/Bought a new valve/]);
   });
 });

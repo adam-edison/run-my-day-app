@@ -1,13 +1,13 @@
 import { fromCallback } from 'xstate';
 
-import type {
-  AddTaskCommentRequest,
-  EditTaskCommentRequest,
-  TaskCommentIdRequest,
-  TaskCommentsRequest,
+import {
+  commentTextSchema,
+  type TaskCommentIdRequest,
+  type TaskCommentsRequest,
 } from '../task-comment/task-comment.domain';
 import type {
   AttemptTaskCommentRequest,
+  SaveCommentRequest,
   TaskCommentApiInterface,
   TaskCommentListEvent,
 } from './task-comment-list.domain';
@@ -40,33 +40,25 @@ export async function attemptCommentsLoad(
   }
 }
 
-export async function attemptCommentAdd(
+export async function attemptCommentSave(
   commentApi: TaskCommentApiInterface,
-  request: AddTaskCommentRequest,
+  { taskId, editEventId, draft }: SaveCommentRequest,
   signal: AbortSignal
 ): Promise<TaskCommentListEvent> {
-  try {
-    const result = await commentApi.addComment(request, signal);
-    return result.type === 'added'
-      ? { type: 'added', comment: result.comment }
-      : { type: 'addRefused', rejection: result.rejection };
-  } catch {
-    return { type: 'addUnconfirmed' };
-  }
-}
+  const { key, commentId } = draft;
+  const text = commentTextSchema.parse(draft.text);
+  const change = { taskId, editEventId, text };
 
-export async function attemptCommentEdit(
-  commentApi: TaskCommentApiInterface,
-  request: EditTaskCommentRequest,
-  signal: AbortSignal
-): Promise<TaskCommentListEvent> {
   try {
-    const result = await commentApi.editComment(request, signal);
-    return result.type === 'edited'
-      ? { type: 'edited', comment: result.comment }
-      : { type: 'editRefused', rejection: result.rejection };
+    const result =
+      commentId === null
+        ? await commentApi.addComment({ ...change, operationId: key }, signal)
+        : await commentApi.editComment({ ...change, id: commentId }, signal);
+    return result.type === 'rejected'
+      ? { type: 'saveRefused', rejection: result.rejection }
+      : { type: 'saved', comment: result.comment };
   } catch {
-    return { type: 'editUnconfirmed' };
+    return { type: 'saveUnconfirmed' };
   }
 }
 

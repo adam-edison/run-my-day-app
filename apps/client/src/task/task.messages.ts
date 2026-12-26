@@ -1,7 +1,13 @@
+import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
-import type { TaskEditorRejection } from '@run-my-day/core/task-editor';
+import type {
+  TaskEditorRejection,
+  TaskEditorState,
+  UnconfirmedTaskChange,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
+import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { PriorityMark } from './priority.domain';
 import type { TaskListMessageProps } from './task.domain';
 
@@ -50,12 +56,12 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   none: 'No priority',
 };
 
-export const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
+const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
 
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
+const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
   invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
@@ -77,4 +83,51 @@ export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineToo
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
   return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+}
+
+const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
+  stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
+  complete: 'The server did not confirm that the task is done. Open the task again to check.',
+  restore: 'The server did not confirm the undo. Open the task again to check.',
+};
+
+export function toTaskLoadErrorMessage(state: TaskEditorState): string {
+  return toRejectionMessage(state) ?? 'Your task could not be loaded.';
+}
+
+export function toTaskErrorMessage(state: TaskEditorState): string | null {
+  const { unconfirmedChange } = state;
+  const unconfirmedMessage =
+    unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return toRejectionMessage(state) ?? unconfirmedMessage;
+}
+
+export function toTaskSaveProblem(state: TaskEditorState, isErrorShown: boolean): string | null {
+  if (state.saveStatus === 'refused') {
+    return toTaskErrorMessage(state) ?? SAVE_STATUS_TEXTS.refused;
+  }
+
+  if (state.saveStatus === 'retrying') {
+    return SAVE_STATUS_TEXTS.retrying;
+  }
+
+  if (state.saveStatus !== 'invalid') {
+    return null;
+  }
+
+  return isErrorShown
+    ? SAVE_STATUS_TEXTS.invalid
+    : 'Not saved. Fix the errors on the task page to save.';
+}
+
+function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
+  if (rejection === 'routineTooLong') {
+    const routineMessage =
+      tooLongRoutineNames.length === 0
+        ? routineTooLongMessage
+        : toContainerTooLongMessage(tooLongRoutineNames);
+    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
+  }
+
+  return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }

@@ -46,7 +46,7 @@ export const customRepeatMachine = setup({
         dateToggled: { actions: 'toggleDate' },
         monthShifted: { actions: 'shiftMonth' },
         thisMonthPressed: { actions: 'showThisMonth' },
-        backPressed: [{ guard: 'isCustomInvalid', actions: 'recordError' }, { target: 'done' }],
+        repeatSet: [{ guard: 'isCustomInvalid', actions: 'recordError' }, { target: 'done' }],
       },
     },
     done: { type: 'final' },

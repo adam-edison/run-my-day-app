@@ -1,42 +1,18 @@
-import { StyleSheet, View } from 'react-native';
-
-import { ROW_GAP, type StepListRowViewProps } from '../step-list-row.domain';
-import { StepGroupFrame } from './StepGroupFrame.component';
+import { groupEndHeights, type StepListRowViewProps } from '../step-list-row.domain';
+import { StepGroupEnd } from './StepGroupEnd.component';
 import { StepGroupRow } from './StepGroupRow.component';
-import { StepListItemRow } from './StepListItemRow.component';
+import { StepRow } from './StepRow.component';
 
-export function StepListRowView({ row, list }: StepListRowViewProps) {
+export function StepListRowView({ row, list, isDragging = false }: StepListRowViewProps) {
   if (row.type === 'step') {
-    const item = <StepListItemRow row={row} list={list} />;
-    return row.groupKey === null ? (
-      <View style={styles.spaced}>{item}</View>
-    ) : (
-      <StepGroupFrame part="middle" isSelected={list.selectedKeys.includes(row.groupKey)}>
-        {item}
-      </StepGroupFrame>
-    );
+    return <StepRow row={row} list={list} />;
   }
 
-  if (row.type === 'groupEnd') {
-    return (
-      <View style={styles.spaced}>
-        <StepGroupFrame part="bottom" isSelected={list.selectedKeys.includes(row.groupKey)} />
-      </View>
-    );
+  if (row.type === 'group') {
+    return <StepGroupRow row={row} list={list} />;
   }
 
-  return (
-    <View style={!row.isOpen && styles.spaced}>
-      <StepGroupFrame
-        part={row.isOpen ? 'top' : 'whole'}
-        isSelected={list.selectedKeys.includes(row.key)}
-      >
-        <StepGroupRow row={row} list={list} />
-      </StepGroupFrame>
-    </View>
-  );
+  const editingHeight = isDragging ? groupEndHeights.dragging : groupEndHeights.idle;
+  const height = list.mode === 'inserting' ? groupEndHeights.inserting : editingHeight;
+  return <StepGroupEnd row={row} height={height} />;
 }
-
-const styles = StyleSheet.create({
-  spaced: { paddingBottom: ROW_GAP },
-});

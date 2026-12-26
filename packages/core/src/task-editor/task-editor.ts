@@ -18,8 +18,10 @@ export type {
 } from './task-editor.domain';
 export type {
   DurationParts,
+  NewStepItem,
   StepDraft,
   StepGroupDraft,
+  StepGroupDrop,
   StepItem,
   StepPlace,
   StepPastePosition,
@@ -46,12 +48,11 @@ export {
   toStepDrafts,
 } from './step-draft.helpers';
 export {
-  addGroupDraft,
+  addStepItem,
   isGroupingAllowed,
   changeGroupLoopCountDraft,
   deleteSelectedDrafts,
   groupStepDrafts,
-  insertStepAt,
   renameGroupDraft,
   ungroupDrafts,
 } from './step-group-draft.helpers';
@@ -59,6 +60,7 @@ export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
 export type {
   StepInsertRow,
   StepListGapRow,
+  StepListGroupEndRow,
   StepListGroupRow,
   StepListRow,
   StepListStepRow,
@@ -71,7 +73,13 @@ export {
   toStepListRows,
 } from './step-list-rows.helpers';
 export { toItemKey, toItemSteps, toStepItems } from './step-items.helpers';
-export { moveDraftItem, toDropPlace, toGroupEndKey, toMovePlaces } from './step-moves.helpers';
+export {
+  moveDraftItem,
+  toDropPlace,
+  toGroupDropPlace,
+  toGroupEndKey,
+  toMovePlaces,
+} from './step-moves.helpers';
 export { isPasteAllowed, pasteItems, toCopiedItems } from './step-paste.helpers';
 export { toDueDraft } from './task-changes.helpers';
 export { deleteLastDigit } from './digit-entry.helpers';

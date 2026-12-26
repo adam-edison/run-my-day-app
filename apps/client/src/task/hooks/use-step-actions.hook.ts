@@ -1,24 +1,24 @@
 import {
+  addStepItem,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
-  insertStepAt,
   pasteItems,
   renameStepDraft,
   type SaveTiming,
   type StepDraft,
-  type StepMode,
+  type StepGroupDrop,
   type StepPastePosition,
   type StepPlace,
   type TaskEditorActor,
   toAllKeys,
   toCopiedItems,
-  toStepItems,
 } from '@run-my-day/core/task-editor';
 import { useSyncExternalStore } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { readDraft } from '../task-draft.helpers';
+import type { NewStep } from '../step-adder.domain';
+import { changeDraft, readDraft } from '../task-draft.helpers';
 import { useGroupActions } from './use-group-actions.hook';
 
 export function useStepActions(actor: TaskEditorActor) {
@@ -29,18 +29,17 @@ export function useStepActions(actor: TaskEditorActor) {
   return {
     ...groupActions,
     copiedItems,
-    addStep(): void {
-      const draft = readDraft(actor);
-      const items = toStepItems(draft);
-      const key = ids.createId();
-      const added = insertStepAt(draft, key, { groupKey: null, index: items.length });
-      changeSteps(actor, added.steps, 'tapped');
-    },
-    insertStep(place: StepPlace): void {
+    addStep({ kind, title, ...values }: NewStep, place: StepPlace | null): string {
       const draft = readDraft(actor);
       const key = ids.createId();
-      const inserted = insertStepAt(draft, key, place);
-      actor.send({ type: 'stepInserted', draft: inserted });
+      const name = title.trim();
+      const item =
+        kind === 'group'
+          ? { type: kind, key, name, loopCount: values.loopCount }
+          : { type: kind, key, title: name, ...values };
+      const added = addStepItem(draft, item, place);
+      changeDraft(actor, added, 'tapped');
+      return key;
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);
@@ -65,9 +64,9 @@ export function useStepActions(actor: TaskEditorActor) {
     startDrag(): void {
       actor.send({ type: 'dragStarted' });
     },
-    endDrag(key: string, rowKeys: string[]): void {
+    endDrag(key: string, rowKeys: string[], groupDrop: StepGroupDrop | null): void {
       actor.send({ type: 'dragEnded' });
-      groupActions.dropItem(key, rowKeys);
+      groupActions.dropItem(key, rowKeys, groupDrop);
     },
     startSelecting(): void {
       actor.send({ type: 'selectStarted' });
@@ -114,13 +113,6 @@ function readSteps(actor: TaskEditorActor): StepDraft[] {
 }
 
 function changeSteps(actor: TaskEditorActor, steps: StepDraft[], timing: SaveTiming): void {
-  if (isInMode(actor, 'editing')) {
-    const draft = { ...actor.getSnapshot().context.draft, steps };
-    actor.send({ type: 'stepsChanged', draft, timing });
-  }
-}
-
-function isInMode(actor: TaskEditorActor, mode: StepMode): boolean {
-  const snapshot = actor.getSnapshot();
-  return snapshot.matches({ open: { steps: mode } });
+  const draft = { ...readDraft(actor), steps };
+  changeDraft(actor, draft, timing);
 }

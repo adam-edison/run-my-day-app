@@ -3,8 +3,8 @@ import type { SaveStatus } from '@run-my-day/core/task-editor';
 export const SAVE_STATUS_TEXTS: Record<SaveStatus, string> = {
   saved: 'All changes saved',
   saving: 'Saving…',
-  invalid: 'Not saved. Fix the errors below to save.',
-  retrying: 'Not saved yet. The app keeps trying to reach the server.',
+  invalid: 'Not saved. Fix the errors below.',
+  retrying: 'Not saved yet. Trying again…',
   refused: 'Not saved.',
 };
 

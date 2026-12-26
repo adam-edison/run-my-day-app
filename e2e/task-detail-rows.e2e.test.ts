@@ -7,9 +7,9 @@ import {
   readRowPlaces,
   repeatRow,
   toDueRowName,
-  toFullDayText,
+  toRowDayText,
 } from './_fixtures/detail-rows';
-import { dueDateDialog, setRepeatCount } from './_fixtures/due';
+import { dueDateDialog, setRepeatCount, removeRepeat } from './_fixtures/due';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { openTask } from './_fixtures/step-groups';
 import {
@@ -71,14 +71,14 @@ test.describe('task details in fixed places in the row of a routine and in rows 
     await openTask(page, longTask);
     await expect(title).toHaveValue(longTitle);
     expect(await title.evaluate(field => field.scrollHeight <= field.clientHeight + 1)).toBe(true);
-    const pill = dueRow(page).getByText(`${toFullDayText(lastYear)}, 08:00`, { exact: true });
+    const pill = dueRow(page).getByText(`${toRowDayText(lastYear)} 08:00`, { exact: true });
     await expect(pill).toBeVisible();
     expect(await pill.evaluate(text => text.scrollHeight <= text.clientHeight)).toBe(true);
     expect(await isEachInside(pill, dueRow(page))).toBe(true);
     await expect(repeatRow(page)).toHaveAccessibleName(
-      'Repeat, Every 2 weeks on Monday, Tuesday, Wednesday, Thursday, Friday, and Saturday'
+      'Repeat, Every 2 weeks on Mon, Tue, Wed, Thu, Fri, Sat'
     );
-    await expect(endsRow(page)).toHaveAccessibleName('Ends, On December 31, 2099');
+    await expect(endsRow(page)).toHaveAccessibleName('Ends, On Dec 31 2099');
     await endsRow(page).scrollIntoViewIfNeeded();
     expect(await isInsideScreen(page, endsRow(page))).toBe(true);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
@@ -99,8 +99,8 @@ test.describe('task details in fixed places in the row of a routine and in rows 
     await expect(repeatControl).toBeFocused();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(today));
     await repeatControl.click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
-    await setRepeatCount(page, 'Never', '3');
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(repeatRow(page)).toBeFocused();
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
@@ -130,11 +130,11 @@ test.describe('task details in fixed places in the row of a routine and in rows 
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('group', { name: /^Last done, / })).toHaveAccessibleName(
-      `Last done, ${toFullDayText(today)}`
+      `Last done, ${toRowDayText(today)}`
     );
 
     await endsRow(page).click();
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveCount(0);
     await expect(repeatRow(page)).toBeFocused();
@@ -163,7 +163,7 @@ test.describe('task details in fixed places in the row of a routine and in rows 
     await openTask(page, rentTask);
     await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past)}, overdue`);
     await chooseStatus(page, 'Ready', 'Canceled');
-    await expect(saved).toBeVisible();
+    await expect(page.getByText('Canceled, read-only')).toBeVisible();
     await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(past));
     await page.goto('/tasks');
     await showDoneAndCanceled(page);

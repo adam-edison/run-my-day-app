@@ -1,102 +1,50 @@
-import { insertImageMarkdown } from '@run-my-day/core/task-image';
-import { useRef, useState } from 'react';
-import { StyleSheet, type TextInputInstance, View } from 'react-native';
+import Image from 'lucide-react-native/icons/image';
+import { View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { FormField } from '../../form/components/FormField.component';
-import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
-import { useCaretScroll } from '../../form/hooks/use-caret-scroll.hook';
-import { AddImageButton } from '../../task-image/components/AddImageButton.component';
-import { useImageUpload } from '../../task-image/hooks/use-image-upload.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { WordButton } from '../../form/components/WordButton.component';
+import { SectionHeader } from '../../layout/components/SectionHeader.component';
+import { cardPadding } from '../../layout/layout.domain';
+import { ADD_IMAGE_TEXTS } from '../../task-image/task-image.messages';
+import { themedStyles } from '../../theme/themed-styles.hook';
 import type { TaskNotesProps } from '../notes.domain';
-import { FormattedNotes } from './FormattedNotes.component';
+import { MarkdownField } from './MarkdownField.component';
 
-export function TaskNotes({
-  taskId,
-  notes,
-  notesError,
-  canEdit,
-  isReadOnly,
-  onChangeNotes,
-}: TaskNotesProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [caret, setCaret] = useState<number | null>(null);
-  const inputRef = useRef<TextInputInstance>(null);
-  const lastCursorRef = useRef<number | null>(null);
-  const upload = useImageUpload(taskId, markdown => {
-    const cursor = lastCursorRef.current;
-    lastCursorRef.current = null;
-    const notesWithImage = insertImageMarkdown(notes, markdown, cursor);
-    onChangeNotes(notesWithImage);
-  });
-  useCaretScroll(inputRef, caret);
-  const isFormatted = notes.trim() !== '' && notesError === null && !isEditing;
+export function TaskNotes({ notes, notesError, canEdit, image, onChangeNotes }: TaskNotesProps) {
+  const styles = useStyles();
 
   return (
     <View style={styles.section}>
-      <View style={styles.header}>
-        <ThemedText variant="label">Notes</ThemedText>
+      <SectionHeader title="Notes">
         {canEdit && (
-          <AddImageButton isUploading={upload.isUploading} onPress={upload.chooseImage} />
-        )}
-      </View>
-      {isFormatted ? (
-        <FormattedNotes
-          notes={notes}
-          canEdit={canEdit}
-          onEdit={position => {
-            setIsEditing(true);
-            setCaret(position);
-          }}
-        />
-      ) : (
-        <ReadOnlyFields isReadOnly={isReadOnly}>
-          <FormField
-            ref={inputRef}
-            label="Notes"
-            isLabelShown={false}
-            placeholder={canEdit ? 'Write notes in Markdown' : undefined}
-            value={notes}
-            errorMessage={notesError}
-            isRequired={false}
-            multiline
-            autoFocus={isEditing}
-            selection={caret === null ? undefined : { start: caret, end: caret }}
-            editable={canEdit}
-            focusable={canEdit}
-            onChangeText={text => {
-              setCaret(null);
-              onChangeNotes(text);
-            }}
-            onSelectionChange={event => {
-              lastCursorRef.current = event.nativeEvent.selection.end;
-            }}
-            onKeyPress={event => {
-              if (event.nativeEvent.key === 'Escape') {
-                inputRef.current?.blur();
-              }
-            }}
-            onFocus={() => setIsEditing(true)}
-            onBlur={() => {
-              setIsEditing(false);
-              setCaret(null);
-            }}
+          <WordButton
+            text={image.isUploading ? ADD_IMAGE_TEXTS.busyTitle : ADD_IMAGE_TEXTS.title}
+            icon={Image}
+            isBusy={image.isUploading}
+            onPress={image.chooseImage}
           />
-        </ReadOnlyFields>
+        )}
+      </SectionHeader>
+      {canEdit && image.errorMessage !== null && (
+        <View style={styles.error}>
+          <FormErrorMessage message={image.errorMessage} />
+        </View>
       )}
-      <FormErrorMessage message={canEdit ? upload.errorMessage : null} />
+      <MarkdownField
+        label="Notes"
+        placeholder="Write notes in Markdown"
+        emptyText="No notes"
+        text={notes}
+        errorMessage={notesError}
+        canEdit={canEdit}
+        onChange={onChangeNotes}
+        onMoveCursor={image.moveCursor}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 36,
-  },
-});
+const useStyles = themedStyles(colors => ({
+  section: { borderBottomWidth: 1, borderColor: colors.border },
+  error: { paddingHorizontal: cardPadding, paddingTop: 9 },
+}));

@@ -22,18 +22,18 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
-  useAddressKey,
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
-import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
+import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView } from '../completion.domain';
 import { isTaskEditorRejection } from '../task.messages';
 import { useRefreshedProgress } from './use-refreshed-progress.hook';
 import { useStepActions } from './use-step-actions.hook';
+import { useTaskLeave } from './use-task-leave.hook';
 
-export function useTaskEditor(id: string, onDone: () => void) {
+export function useTaskEditor(id: string, onDone: () => void, comments: TaskCommentControls) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, copiedSteps, ids } = useAppClients();
   const [machine] = useState(() =>
     createTaskEditorMachine(
@@ -72,7 +72,7 @@ export function useTaskEditor(id: string, onDone: () => void) {
     [send]
   );
   useRefreshedProgress(id, isOpen, refreshProgress);
-  const keptInputKey = useAddressKey('task-draft');
+  const keptInputKey = `task-draft-${id}`;
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
     send({ type: 'titleChanged', draft: kept })
@@ -89,11 +89,12 @@ export function useTaskEditor(id: string, onDone: () => void) {
     selectedKeys,
   };
 
-  const leaveActions = useBlockedLeave({
+  const leaveActions = useTaskLeave({
+    actor,
+    comments,
     isLeaveBlocked: status.isLeaveBlocked,
     isDone: status.phase === 'done',
     onDone,
-    send,
   });
 
   const completion = toCompletionView(state, calendarSettings.today);

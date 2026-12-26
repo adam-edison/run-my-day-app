@@ -19,6 +19,7 @@ export {
   formatEstimate,
   formatGroupEstimate,
   isTaskTooLong,
+  toCountText,
   toGroupEstimateSeconds,
   toTaskEstimateSeconds,
   toTaskEstimateText,
@@ -31,6 +32,7 @@ export {
   toLoopTotal,
   toRoundCount,
 } from './step-loops.helpers';
+export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
 export { toPlacedGroups } from './step-group-rules.helpers';

@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the repeat in the task editor', () => {
-  it('shows the repeat and that it never ends in the rows under Due of a repeating task', async () => {
+  it('shows the repeat of an endless task under Due, with no row for its end', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -46,7 +46,7 @@ describe('the repeat in the task editor', () => {
 
     const repeatRow = await screen.findByRole('button', { name: 'Repeat, Weekly on Monday' });
     expect(within(repeatRow).getByText('Weekly on Monday')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Ends, Never' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });
 
   it('says that a one-time task does not repeat, with no row for its end', async () => {
@@ -82,7 +82,7 @@ describe('the repeat in the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/b');
 
-    expect(await screen.findByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });
@@ -123,7 +123,7 @@ describe('the repeat in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
-    await user.press(screen.getByRole('radio', { name: 'Weekly on Monday' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Weekly on Monday' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
 
     expect(screen.getByRole('button', { name: 'Repeat, Weekly on Monday' })).toBeOnTheScreen();

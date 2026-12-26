@@ -3,6 +3,7 @@ import { readPageBackground, saveThemeScreenshots } from './_fixtures/screenshot
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.use({ timezoneId: 'America/New_York' });
 
@@ -60,7 +61,7 @@ test.describe('design screenshots', () => {
     await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
     await saveThemeScreenshots(page, testInfo, 'task-editor');
 
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await expect(page.getByText('Archive this task?')).toBeVisible();
     await saveThemeScreenshots(page, testInfo, 'archive-confirmation');
 

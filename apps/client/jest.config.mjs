@@ -21,6 +21,7 @@ export default {
   moduleNameMapper: {
     '^lucide-react-native/icons/(.*)$':
       '<rootDir>/../../node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+    '^react-native-reanimated/mock$': '<rootDir>/tests/_fakes/reanimated/reanimated.fake.ts',
     '^react-native-sortables$': '<rootDir>/tests/_fakes/sortable/sortable.fake.tsx',
   },
   ...(process.env.CI ? CI_SETTINGS : LOCAL_SETTINGS),

@@ -11,8 +11,7 @@ export function shadedDays(calendar: Locator): Locator {
 export async function readShadedLooks(calendar: Locator): Promise<string[]> {
   const looks = await shadedDays(calendar).evaluateAll(days =>
     days.map(day => {
-      const text = day.querySelector('[dir="auto"]') ?? day;
-      return `${getComputedStyle(day).backgroundColor} ${getComputedStyle(text).color}`;
+      return getComputedStyle(day).backgroundColor;
     })
   );
   return [...new Set(looks)];

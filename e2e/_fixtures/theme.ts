@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import {
   hasNoOverlaps,
@@ -10,6 +10,19 @@ import {
 
 export const lightBackground = 'rgb(251, 247, 239)';
 export const darkBackground = 'rgb(61, 61, 61)';
+
+export function readBackground(locator: Locator): Promise<string> {
+  return locator.evaluate(start => {
+    const transparent = 'rgba(0, 0, 0, 0)';
+    let element: Element | null = start;
+
+    while (element !== null && getComputedStyle(element).backgroundColor === transparent) {
+      element = element.parentElement;
+    }
+
+    return element === null ? transparent : getComputedStyle(element).backgroundColor;
+  });
+}
 
 export function readPageBackground(page: Page): Promise<string> {
   return page.evaluate(() => {

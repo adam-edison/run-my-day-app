@@ -46,14 +46,6 @@ export function toRepeatChipText(repeat: Repeat): string {
   return toSentence(text);
 }
 
-export function toDayText(dueDate: string, today: string): string {
-  const date = Temporal.PlainDate.from(dueDate);
-  const todayDate = Temporal.PlainDate.from(today);
-  const month = shortMonthNames[date.month - 1] ?? '';
-  const year = date.year === todayDate.year ? '' : ` ${date.year}`;
-  return `${date.day} ${month}${year}`;
-}
-
 export function toMonthDayText(dueDate: string, calendarToday: string): string {
   const date = Temporal.PlainDate.from(dueDate);
   const month = shortMonthNames[date.month - 1] ?? '';

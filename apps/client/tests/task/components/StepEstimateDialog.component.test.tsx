@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -45,9 +46,10 @@ describe('step length dialog', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Change the length of Dishes, 10 min' }));
+    await openStep(user, 'Dishes');
+    await user.press(await screen.findByRole('button', { name: 'Length, 10 min' }));
 
     expect(screen.getByLabelText('Length')).toHaveDisplayValue('00h 00m 00s');
 
@@ -59,7 +61,9 @@ describe('step length dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
-    expect(screen.getByText('1 step · 1 min 30 s')).toBeOnTheScreen();
+    await closeStep(user);
+
+    expect(await screen.findByText('1 step, 1 min 30 s')).toBeOnTheScreen();
 
     expect(taskApi.savedRequests[0]?.steps).toEqual([
       {
@@ -104,9 +108,10 @@ describe('step length dialog', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Change the length of Dishes, 10 min' }));
+    await openStep(user, 'Dishes');
+    await user.press(await screen.findByRole('button', { name: 'Length, 10 min' }));
     await user.press(screen.getByRole('button', { name: '5' }));
     await user.press(screen.getByRole('button', { name: 'Delete the last digit' }));
     await user.press(screen.getByRole('button', { name: 'OK' }));
@@ -116,7 +121,7 @@ describe('step length dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Length, 10 min' })).toBeOnTheScreen();
   });
 
   it('refuses 26 hours with a message, keeps the typed length, and saves 24 hours', async () => {
@@ -150,11 +155,8 @@ describe('step length dialog', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findAllByDisplayValue('Write the report');
-
-    await user.press(
-      screen.getByRole('button', { name: 'Change the length of Write the report, 5 min' })
-    );
+    await openStep(user, 'Write the report');
+    await user.press(await screen.findByRole('button', { name: 'Length, 5 min' }));
     for (const digit of ['2', '6', '0', '0', '0', '0']) {
       await user.press(screen.getByRole('button', { name: digit }));
     }

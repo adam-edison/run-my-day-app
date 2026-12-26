@@ -11,18 +11,21 @@ import type {
 import { toGroupEndKey } from './step-moves.helpers';
 
 export function toStepListRows(draft: StepListDraft, openGroupKeys: string[]): StepListRow[] {
-  return toStepItems(draft).flatMap(item => toItemRows(draft, item, openGroupKeys));
+  const rows = toStepItems(draft).flatMap(item => toItemRows(draft, item, openGroupKeys));
+  return withStripes(rows);
 }
 
 export function toStepInsertRows(draft: StepListDraft, openGroupKeys: string[]): StepInsertRow[] {
   const items = toStepItems(draft);
+  const listRows = toStepListRows(draft, openGroupKeys);
   const rows = items.flatMap((item, index): StepInsertRow[] => {
     const label = toOuterGapLabel(draft, item);
     const gap = toGap({ groupKey: null, index }, label);
-    const itemRows = toItemRows(draft, item, openGroupKeys);
+    const itemKeys = toItemRows(draft, item, openGroupKeys).map(row => row.key);
+    const itemRows = listRows.filter(row => itemKeys.includes(row.key));
     return [gap, ...withInnerGaps(itemRows)];
   });
-  return [...rows, toGap({ groupKey: null, index: items.length }, 'Insert a step at the end')];
+  return [...rows, toGap({ groupKey: null, index: items.length }, 'Insert at the end')];
 }
 
 export function toItemName(item: StepItem): string {
@@ -53,13 +56,34 @@ function toItemRows(draft: StepListDraft, item: StepItem, openGroupKeys: string[
 
   const { group, steps } = item;
   const isOpen = openGroupKeys.includes(group.key);
-  const header: StepListRow = { type: 'group', key: group.key, group, isOpen };
+  const header: StepListRow = {
+    type: 'group',
+    key: group.key,
+    isStriped: false,
+    group,
+    isOpen,
+  };
   const end: StepListRow = {
     type: 'groupEnd',
     key: toGroupEndKey(group.key),
+    isStriped: false,
     groupKey: group.key,
+    isGroupEmpty: steps.length === 0,
   };
   return isOpen ? [header, ...steps.map(step => toStepRow(draft, step)), end] : [header];
+}
+
+function withStripes(rows: StepListRow[]): StepListRow[] {
+  const fullRows = rows.filter(isFullRow);
+  return rows.map((row, index) => {
+    const shownRow = isFullRow(row) ? row : rows[index - 1];
+    const position = fullRows.findIndex(fullRow => fullRow === shownRow);
+    return { ...row, isStriped: position % 2 === 1 };
+  });
+}
+
+function isFullRow(row: StepListRow): boolean {
+  return row.type !== 'groupEnd' || row.isGroupEmpty;
 }
 
 function toStepRow({ groups, steps }: StepListDraft, step: StepDraft): StepListStepRow {
@@ -68,11 +92,17 @@ function toStepRow({ groups, steps }: StepListDraft, step: StepDraft): StepListS
   return {
     type: 'step',
     key: step.key,
+    isStriped: false,
     step,
     index: steps.findIndex(candidate => candidate.key === step.key),
     groupKey: step.groupId,
-    progressText: toLoopProgressText(step, roundCount),
+    loopsText: toLoopsText(step, roundCount),
   };
+}
+
+function toLoopsText(step: StepDraft, roundCount: number): string {
+  const loopCountText = step.loopCount > 1 ? String(step.loopCount) : '';
+  return toLoopProgressText(step, roundCount) || loopCountText;
 }
 
 function withInnerGaps(rows: StepListRow[]): StepInsertRow[] {
@@ -87,22 +117,22 @@ function withInnerGaps(rows: StepListRow[]): StepInsertRow[] {
     const place = { groupKey: key, index: rowIndex - 1 };
 
     if (row.type === 'step') {
-      const label = `Insert a step in ${toGroupName(group.name)} before ${toStepName(row)}`;
+      const label = `Insert in ${toGroupName(group.name)} before ${toStepName(row)}`;
       return [toGap(place, label), row];
     }
 
-    const label = `Insert a step at the end of ${toGroupName(group.name)}`;
+    const label = `Insert at the end of ${toGroupName(group.name)}`;
     return row.type === 'groupEnd' ? [toGap(place, label), row] : [row];
   });
 }
 
 function toOuterGapLabel(draft: StepListDraft, item: StepItem): string {
   if (item.type === 'group') {
-    return `Insert a step before ${toGroupName(item.group.name)}`;
+    return `Insert before ${toGroupName(item.group.name)}`;
   }
 
   const row = toStepRow(draft, item.step);
-  return `Insert a step before ${toStepName(row)}`;
+  return `Insert before ${toStepName(row)}`;
 }
 
 function toGap(place: StepPlace, label: string): StepListGapRow {

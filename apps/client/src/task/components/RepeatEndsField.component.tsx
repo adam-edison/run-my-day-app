@@ -1,4 +1,6 @@
-import { ChoiceField } from '../../form/components/ChoiceField.component';
+import { ChoiceRow } from '../../form/components/ChoiceRow.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { RowNote } from '../../layout/components/RowNote.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { type RepeatEndsFieldProps, repeatEndsChoices } from '../repeat.domain';
 import { RepeatEndCountDialog } from './RepeatEndCountDialog.component';
@@ -17,24 +19,30 @@ export function RepeatEndsField({
 }: RepeatEndsFieldProps) {
   return (
     <>
-      <ChoiceField
+      <ChoiceRow
         label="Repeat ends"
+        valueText={boxText}
         buttonRef={buttonRef}
         choices={repeatEndsChoices}
         selectedValue={ends.choice}
-        emptyLabel="Endless"
-        shownValue={boxText}
-        errorMessage={error}
-        disabled={!canEdit}
-        isStacked
+        isDisabled={!canEdit}
         isChosenAfterClose
         onChoose={onChooseEnds}
       />
-      {note !== null && <ThemedText variant="muted">{note}</ThemedText>}
+      {error !== null && (
+        <RowNote>
+          <FormErrorMessage message={error} />
+        </RowNote>
+      )}
+      {note !== null && (
+        <RowNote>
+          <ThemedText variant="muted">{note}</ThemedText>
+        </RowNote>
+      )}
       {calendar.isOpen && (
         <RepeatEndDateDialog {...calendar} endDate={ends.date} canEdit={canEdit} />
       )}
-      {count.isOpen && <RepeatEndCountDialog {...count} canEdit={canEdit} />}
+      {count.isOpen && <RepeatEndCountDialog {...count} />}
     </>
   );
 }

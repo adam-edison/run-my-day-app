@@ -1,8 +1,9 @@
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, waitFor } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu, openEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('archiving a task in the task editor', () => {
@@ -39,7 +40,7 @@ describe('archiving a task in the task editor', () => {
     const user = userEvent.setup();
 
     await screen.findByDisplayValue('Pay rent');
-    await user.press(screen.getByRole('button', { name: 'Archive task' }));
+    await chooseInEditorMenu(user, 'Archive task');
 
     expect(screen.getByText('Archive this task?')).toBeOnTheScreen();
 
@@ -48,15 +49,15 @@ describe('archiving a task in the task editor', () => {
     expect(screen.queryByText('Archive this task?')).toBeNull();
     expect(taskApi.tasks.map(saved => saved.status)).toEqual(['ready']);
 
-    await user.press(screen.getByRole('button', { name: 'Archive task' }));
+    await chooseInEditorMenu(user, 'Archive task');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
 
     expect(await screen.findByRole('button', { name: 'Status, Archived' })).toBeOnTheScreen();
     expect(screen.queryByText('Archive this task?')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Archive task' })).toBeDisabled();
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(taskApi.tasks.map(saved => saved.status)).toEqual(['archived']);
-
+    expect(await screen.findByText('Archived, read-only')).toBeOnTheScreen();
+    await waitFor(() => expect(taskApi.tasks.map(saved => saved.status)).toEqual(['archived']));
+    await openEditorMenu(user);
+    expect(screen.queryByRole('menuitem', { name: 'Archive task' })).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();

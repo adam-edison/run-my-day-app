@@ -2,7 +2,6 @@ import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { FailingTaskSaveApiFake } from '../../_fakes/task/failing-task-save-api.fake';
-import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -45,18 +44,15 @@ describe('task editor screen', () => {
       ],
     };
     const taskApi = new TaskApiFake([task]);
-    const ids = new IdClientFake(['3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e']);
-    await openTasks(createAppClientsFake({ taskApi, ids }));
+    await openTasks(createAppClientsFake({ taskApi }));
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
-
     const title = await screen.findByDisplayValue('Pay rent');
     await user.clear(title);
     await user.type(title, '  Pay December rent  ');
 
     expect(screen.getByText('Saving…')).toBeOnTheScreen();
-
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
@@ -79,7 +75,7 @@ describe('task editor screen', () => {
         ],
         due: null,
         repeat: null,
-        editEventId: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
+        editEventId: '00000000-0000-4000-8000-000000000002',
       },
     ]);
 
@@ -128,7 +124,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a title.');
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Title')).toHaveDisplayValue('   ');
     expect(taskApi.savedRequests).toEqual([]);
   });
@@ -167,7 +163,6 @@ describe('task editor screen', () => {
     const title = await screen.findByDisplayValue('Pay rent');
 
     await user.type(title, ' Friday');
-
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -214,9 +209,7 @@ describe('task editor screen', () => {
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(
-      await screen.findByText('Not saved yet. The app keeps trying to reach the server.')
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Not saved yet. Trying again…')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent Friday');
   });
 });

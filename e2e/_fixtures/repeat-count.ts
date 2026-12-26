@@ -12,7 +12,7 @@ export async function createAccountWithDailyTask(page: Page, email: string): Pro
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await addAndOpenTask(page, 'Vitamins');
   await chooseTodayAndDaily(page, dayFromToday(0));
-  await setRepeatCount(page, 'Never', '3');
+  await setRepeatCount(page, 'Endless', '3');
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
   await expect(page.getByText('All changes saved')).toBeVisible();
 }

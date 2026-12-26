@@ -54,7 +54,7 @@ describe('Repeat ends refusals in the due date dialog', () => {
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     expect(
-      within(dialog).getByRole('button', { name: 'Repeat ends, Ends Dec 15' })
+      within(dialog).getByRole('button', { name: 'Repeat ends, On Dec 15' })
     ).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: /^December 16, 2026/ }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -64,7 +64,7 @@ describe('Repeat ends refusals in the due date dialog', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('refuses a repeat count of 0 in its panel and keeps the earlier end when the panel closes', async () => {
+  it('refuses a repeat count of 0 in its dialog and keeps the earlier end after Cancel', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -103,17 +103,17 @@ describe('Repeat ends refusals in the due date dialog', () => {
 
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
-    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
-    await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
-    const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Number of times'), '0');
-    await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' }));
+    await user.press(screen.getByRole('menuitem', { name: 'End by a repeat count' }));
+    expect(screen.getByText('Choose the repeat count')).toBeOnTheScreen();
+    await user.type(screen.getByPlaceholderText('Type a number'), '0');
+    await user.press(screen.getByRole('button', { name: 'Set' }));
     expect(
-      within(countPanel).getByText('Enter a number of times from 1 to 999.')
+      screen.getByText('Enter the number of times as a whole number, such as 5.')
     ).toBeOnTheScreen();
-    await user.press(within(countPanel).getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.queryByLabelText('Choose the repeat count')).toBeNull();
-    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Never' })).toBeOnTheScreen();
+    expect(screen.queryByText('Choose the repeat count')).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' })).toBeOnTheScreen();
   });
 });

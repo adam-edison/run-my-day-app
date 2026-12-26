@@ -22,7 +22,7 @@ test.describe('routine with many tasks', () => {
 
     await expect(field).toBeInViewport();
     await expect
-      .poll(() => isInsideScreen(page, page.getByRole('toolbar', { name: 'Routine actions' })))
+      .poll(() => isInsideScreen(page, page.getByRole('tablist', { name: 'Areas' })))
       .toBe(true);
 
     await entries.getByRole('link', { name: 'Task 12', exact: true }).tap();

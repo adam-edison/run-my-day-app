@@ -61,12 +61,6 @@ export interface EntryRowProps {
   onToggleSelected: ((key: string) => void) | null;
 }
 
-export interface RoutineEditorBarProps {
-  undoControls: UndoControls;
-  canEdit: boolean;
-  onSelect: () => void;
-}
-
 export interface EntrySelectionBarProps {
   undoControls: UndoControls;
   selectedCount: number;

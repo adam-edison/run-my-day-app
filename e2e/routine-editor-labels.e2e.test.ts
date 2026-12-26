@@ -8,6 +8,7 @@ import {
   addThroughPicker,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
+import { chooseInEditorMenu, expectInEditorMenu } from './_fixtures/editor-menu';
 import { expect, test } from './_fixtures/test-with-server';
 
 const headerLaidOut = {
@@ -31,7 +32,6 @@ test.describe('routine editor labels', () => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const select = page.getByRole('button', { name: 'Select tasks and routines', exact: true });
     const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const header = {
       heading: editor.getByText('Tasks and routines', { exact: true }),
@@ -47,8 +47,6 @@ test.describe('routine editor labels', () => {
     await expect(header.heading).toBeVisible();
     await expect(page.getByText('No tasks or routines yet.', { exact: true })).toBeVisible();
     await expect(opener).toHaveText('Add a task or routine, press Enter');
-    await expect(select).toBeDisabled();
-    await expect(select).toHaveText('Select');
     await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
 
     await addThroughPicker(page, 'Shower');
@@ -71,7 +69,7 @@ test.describe('routine editor labels', () => {
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine/]);
 
-    await select.click();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
 
     await expect(page.getByRole('toolbar', { name: 'Selected tasks and routines' })).toContainText(
       '0 selected'
@@ -79,7 +77,7 @@ test.describe('routine editor labels', () => {
 
     await page.getByRole('button', { name: 'Done' }).click();
 
-    await expect(select).toBeVisible();
+    await expectInEditorMenu(page, 'Select tasks and routines');
   });
 
   test('keeps the heading, summary, add field, and rows apart with long names, and shows the title error inside the picker', async ({

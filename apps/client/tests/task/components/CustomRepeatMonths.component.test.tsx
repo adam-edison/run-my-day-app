@@ -16,7 +16,7 @@ describe('the month choices on the custom repeat page', () => {
     const { user, dialog } = await openCustomRepeatPage('2027-01-25');
 
     await user.press(within(dialog).getByRole('button', { name: 'Unit, Day' }));
-    await user.press(screen.getByRole('radio', { name: 'Month' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Month' }));
     expect(
       within(dialog).getByText('A month without this day, such as the 31st in April, is skipped.')
     ).toBeOnTheScreen();
@@ -24,9 +24,9 @@ describe('the month choices on the custom repeat page', () => {
 
     const choices = ['On the 25th', 'On the 4th Monday', 'On the last Monday', 'On the last day'];
 
-    expect(screen.getAllByRole('radio')).toHaveLength(choices.length);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(choices.length);
     for (const choice of choices) {
-      expect(screen.getByRole('radio', { name: choice })).toBeOnTheScreen();
+      expect(screen.getByRole('menuitem', { name: choice })).toBeOnTheScreen();
     }
   });
 
@@ -39,10 +39,10 @@ describe('the month choices on the custom repeat page', () => {
     const { taskApi, user, dialog } = await openCustomRepeatPage('2027-01-25');
 
     await user.press(within(dialog).getByRole('button', { name: 'Unit, Day' }));
-    await user.press(screen.getByRole('radio', { name: 'Month' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Month' }));
     await user.press(within(dialog).getByRole('button', { name: 'On, On the 25th' }));
-    await user.press(screen.getByRole('radio', { name: choice }));
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(screen.getByRole('menuitem', { name: choice }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
@@ -60,8 +60,8 @@ describe('the month choices on the custom repeat page', () => {
     const { taskApi, user, dialog } = await openCustomRepeatPage('2027-01-25');
 
     await user.press(within(dialog).getByRole('button', { name: 'Unit, Day' }));
-    await user.press(screen.getByRole('radio', { name: 'Year' }));
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Year' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
     expect(
       within(dialog).getByRole('button', { name: 'Repeat, Yearly on January 25' })
     ).toBeOnTheScreen();

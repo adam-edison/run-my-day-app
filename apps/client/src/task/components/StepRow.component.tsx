@@ -1,132 +1,61 @@
 import { formatEstimate } from '@run-my-day/core/task';
-import { Pressable, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
-import {
-  rowFirstLineHeight,
-  rowTitleLineHeight,
-  rowTitlePadding,
-  type StepRowProps,
-} from '../step.domain';
-import { useScrollIntoView } from '../hooks/use-scroll-into-view.hook';
-import { useHighlightedStep } from '../context/highlighted-step.context';
-import { RowTitleField } from './RowTitleField.component';
-import { StepRowActions } from './StepRowActions.component';
-import { StepRowLead } from './StepRowLead.component';
+import { fontFamily, fontSize } from '../../theme/theme.domain';
+import type { StepRowProps } from '../step-list-row.domain';
+import { RowTitle } from './RowTitle.component';
+import { StepDoneCheckbox } from './StepDoneCheckbox.component';
+import { StepRowFrame } from './StepRowFrame.component';
+import { StepRowMarks } from './StepRowMarks.component';
 
-export function StepRow({
-  step,
-  index,
-  progressText,
-  canEdit,
-  canMarkDone,
-  onRenameStep,
-  onOpenEstimate,
-  onOpenLoopCount,
-  onOpenSettings,
-  onOpenTimeSpent,
-  onMoveUp,
-  onMoveDown,
-  isSelected,
-  onToggleSelected,
-  isSortable = true,
-}: StepRowProps) {
+export function StepRow({ row, list }: StepRowProps) {
   const styles = useStyles();
-  const highlightedStep = useHighlightedStep();
-  const isHighlighted = highlightedStep === step.key;
-  const rowRef = useScrollIntoView(isHighlighted);
+  const { step, index, groupKey, loopsText } = row;
+  const { key, title, waitForDone } = step;
   const position = index + 1;
-  const name = step.title.trim() === '' ? `step ${position}` : step.title.trim();
-  const estimate = formatEstimate(step.estimateSeconds);
-  const canChangeStep = canEdit && step.status !== 'done';
+  const name = title.trim() === '' ? `step ${position}` : title.trim();
+  const isDone = step.status === 'done';
 
   return (
-    <View
-      ref={rowRef}
-      role="listitem"
-      aria-current={isHighlighted ? 'step' : undefined}
-      style={[styles.row, isHighlighted && styles.highlightedRow]}
-    >
-      <View style={styles.mainLine}>
-        <StepRowLead
-          name={name}
-          step={step}
-          canMarkDone={canMarkDone}
-          height={rowFirstLineHeight}
-          isSelected={isSelected}
-          onToggleSelected={onToggleSelected}
-          onOpenTimeSpent={onOpenTimeSpent}
-          isSortable={isSortable}
-        />
-        <Text aria-hidden style={styles.number}>
-          {position}
-        </Text>
-        <RowTitleField
-          label={`Step ${position}`}
-          placeholder="Step title"
-          value={step.title}
-          canEdit={canEdit}
-          isReadOnly={step.status === 'done'}
-          onChange={title => onRenameStep(step.key, title)}
-        />
-        <Pressable
-          role="button"
-          aria-label={`Change the length of ${name}, ${estimate}`}
-          disabled={!canChangeStep}
-          style={styles.estimateButton}
-          onPress={() => onOpenEstimate(step.key)}
-        >
-          <ThemedText variant="muted" style={styles.estimate}>
-            {estimate}
-          </ThemedText>
-        </Pressable>
-      </View>
-      <StepRowActions
+    <StepRowFrame row={row} list={list} name={name} isDone={isDone} isInGroup={groupKey !== null}>
+      <Text aria-hidden numberOfLines={1} pointerEvents="none" style={styles.number}>
+        {position}
+      </Text>
+      <StepDoneCheckbox
         name={name}
-        step={step}
-        progressText={progressText}
-        canEdit={canEdit}
-        onOpenLoopCount={onOpenLoopCount}
-        onOpenSettings={onOpenSettings}
-        onMoveUp={onMoveUp}
-        onMoveDown={onMoveDown}
+        isDone={isDone}
+        canMarkDone={list.canMarkDone}
+        onPress={() => list.onOpenTimeSpent(key)}
       />
-    </View>
+      <RowTitle label={`Step ${position}`} placeholder="Step title" value={title} />
+      <StepRowMarks columns={list.columns} loopsText={loopsText} isWaiting={waitForDone} />
+      <Text numberOfLines={1} pointerEvents="none" style={styles.length}>
+        {formatEstimate(step.estimateSeconds)}
+      </Text>
+    </StepRowFrame>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  row: {
-    gap: spacing.xs,
-    minHeight: rowMinHeight,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.base,
-    backgroundColor: colors.card,
-  },
-  mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   number: {
-    paddingVertical: rowTitlePadding,
+    flexShrink: 0,
+    minWidth: 15,
+    marginLeft: -3,
+    marginRight: 2,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
-    fontSize: fontSize.body,
-    lineHeight: rowTitleLineHeight,
+    fontSize: fontSize.caption,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
   },
-  highlightedRow: {
-    backgroundColor: colors.stripe,
-    borderColor: colors.primary,
+  length: {
+    flexShrink: 0,
+    minWidth: 46,
+    color: colors.foreground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.caption,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
   },
-  estimateButton: {
-    justifyContent: 'center',
-    height: rowFirstLineHeight,
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.base,
-  },
-  estimate: { fontSize: fontSize.caption },
 }));

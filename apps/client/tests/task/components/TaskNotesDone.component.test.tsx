@@ -42,7 +42,7 @@ describe('task notes of a Done task', () => {
         },
       ],
     };
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const notes = await screen.findByRole('region', { name: 'Notes' });
 

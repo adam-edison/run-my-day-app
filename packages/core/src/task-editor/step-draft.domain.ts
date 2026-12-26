@@ -19,9 +19,18 @@ export interface StepGroupDraft {
 export type StepItem =
   { type: 'step'; step: StepDraft } | { type: 'group'; group: StepGroupDraft; steps: StepDraft[] };
 
+export type NewStepItem =
+  | { type: 'step'; key: string; title: string; estimateSeconds: number; loopCount: number }
+  | { type: 'group'; key: string; name: string; loopCount: number };
+
 export interface StepPlace {
   groupKey: string | null;
   index: number;
+}
+
+export interface StepGroupDrop {
+  groupKey: string;
+  isOpen: boolean;
 }
 
 export interface StepMove {

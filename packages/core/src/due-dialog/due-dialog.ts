@@ -8,7 +8,11 @@ export type {
 } from './due-dialog.domain';
 export type { CustomRepeatActor, CustomRepeatDraft, MonthlyOnOption } from './custom-repeat.domain';
 export { monthlyOnChoiceSchema, repeatTypeSchema } from './custom-repeat.domain';
-export { toFirstSpecificDate, toMonthlyOnOptions } from './custom-repeat.helpers';
+export {
+  toCustomSummaryText,
+  toFirstSpecificDate,
+  toMonthlyOnOptions,
+} from './custom-repeat.helpers';
 export {
   dialHourRings,
   dialMinuteMarks,
@@ -24,6 +28,7 @@ export {
   isLastTimeChosen,
   toDueCalendarSettings,
   toCustomBoxText,
+  toDraftCompletedCount,
   toShadedDialogDates,
   toShownPreset,
 } from './due-dialog.helpers';

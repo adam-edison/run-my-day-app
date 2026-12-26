@@ -1,129 +1,65 @@
 import { formatGroupEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import Layers from 'lucide-react-native/icons/layers';
-import { Pressable, Text, View } from 'react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { Pressable, Text } from 'react-native';
 
-import { MoveButtons } from '../../form/components/MoveButtons.component';
-import { RowDragHandle } from '../../form/components/RowDragHandle.component';
-import { RowSelectToggle } from '../../form/components/RowSelectToggle.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import { rowFirstLineHeight } from '../step.domain';
-import type { StepGroupRowProps } from '../step-list-row.domain';
-import { toMoveHandlers } from '../step-move.helpers';
-import { RowTitleField } from './RowTitleField.component';
-import { StepLoopButton } from './StepLoopButton.component';
+import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
+import { stepRowHeight, type StepGroupRowProps } from '../step-list-row.domain';
+import { RowTitle } from './RowTitle.component';
+import { StepRowFrame } from './StepRowFrame.component';
+import { StepRowMarks } from './StepRowMarks.component';
 
 export function StepGroupRow({ row, list }: StepGroupRowProps) {
-  const { group, isOpen } = row;
-  const { steps, canEditSteps, isSelecting, isSortable, selectedKeys, stepActions } = list;
   const styles = useStyles();
   const colors = useThemeColors();
-  const name = group.name.trim() === '' ? 'group' : group.name.trim();
-  const { onMoveUp, onMoveDown } = toMoveHandlers(list, group.key);
+  const { group, isOpen } = row;
   const { key, loopCount } = group;
-  const estimateSeconds = toGroupEstimateSeconds(steps, { id: key, loopCount });
-  const Chevron = isOpen ? ChevronUp : ChevronDown;
+  const name = group.name.trim() === '' ? 'group' : group.name.trim();
+  const rowName = list.mode === 'selecting' ? `group ${name}` : name;
+  const estimateSeconds = toGroupEstimateSeconds(list.steps, { id: key, loopCount });
+  const Arrow = isOpen ? ChevronDown : ChevronRight;
 
   return (
-    <View style={styles.row}>
-      <View style={styles.mainLine}>
-        {isSelecting ? (
-          <RowSelectToggle
-            name={`group ${name}`}
-            isSelected={selectedKeys.includes(group.key)}
-            height={rowFirstLineHeight}
-            onToggle={() => stepActions.toggleStep(group.key)}
-          />
-        ) : (
-          <RowDragHandle
-            name={name}
-            height={rowFirstLineHeight}
-            isDraggable
-            isSortable={isSortable}
-          />
-        )}
-        <View style={styles.tile}>
-          <Layers
-            size={14}
-            color={colors.mutedForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
-        </View>
-        <RowTitleField
-          label="Group name"
-          placeholder="Group name"
-          value={group.name}
-          canEdit={canEditSteps}
-          onChange={value => stepActions.renameGroup(group.key, value)}
-        />
-        <ThemedText variant="muted" style={styles.estimate}>
-          {formatGroupEstimate(estimateSeconds)}
-        </ThemedText>
-        <Pressable
-          role="button"
-          aria-label={isOpen ? `Collapse ${name}` : `Expand ${name}`}
-          aria-expanded={isOpen}
-          pointerEvents="auto"
-          style={styles.collapse}
-          onPress={() => list.onToggleGroupOpen(group.key)}
-        >
-          <Chevron size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-        </Pressable>
-      </View>
-      <View style={styles.actionLine}>
-        <View style={styles.settings}>
-          <Text style={styles.label}>Step group</Text>
-          <StepLoopButton
-            name={name}
-            loopCount={group.loopCount}
-            canEdit={canEditSteps}
-            onPress={() => list.onOpenGroupLoops(group.key)}
-          />
-        </View>
-        <MoveButtons
-          name={name}
-          onMoveUp={canEditSteps ? onMoveUp : null}
-          onMoveDown={canEditSteps ? onMoveDown : null}
-        />
-      </View>
-    </View>
+    <StepRowFrame row={row} list={list} name={rowName} isDone={false} isInGroup={false}>
+      <Pressable
+        role="button"
+        aria-label={isOpen ? `Collapse ${name}` : `Expand ${name}`}
+        aria-expanded={isOpen}
+        style={styles.arrow}
+        onPress={() => list.onToggleGroupOpen(key)}
+      >
+        <Arrow size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
+      </Pressable>
+      <RowTitle label="Group name" placeholder="Group name" value={group.name} isStrong />
+      <StepRowMarks
+        columns={list.columns}
+        loopsText={loopCount > 1 ? String(loopCount) : ''}
+        isWaiting={false}
+      />
+      <Text numberOfLines={1} pointerEvents="none" style={styles.length}>
+        {formatGroupEstimate(estimateSeconds)}
+      </Text>
+    </StepRowFrame>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  row: { gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-  tile: {
+  arrow: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 24,
-    height: 24,
-    marginVertical: (rowFirstLineHeight - 24) / 2,
-    borderWidth: 1.5,
-    borderColor: colors.input,
-    borderRadius: radius.base,
+    width: 28,
+    height: stepRowHeight - 1,
+    marginHorizontal: -4,
   },
-  collapse: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 32,
-    height: rowFirstLineHeight,
-  },
-  settings: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  estimate: { fontSize: fontSize.caption, lineHeight: rowFirstLineHeight },
-  actionLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  label: {
-    paddingHorizontal: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.input,
-    borderRadius: radius.base,
-    color: colors.mutedForeground,
+  length: {
+    flexShrink: 0,
+    minWidth: 46,
+    color: colors.foreground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.caption,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'right',
   },
 }));

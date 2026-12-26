@@ -5,6 +5,8 @@ import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { addTabata, openTask, readGroupedTask, readOutline } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
+import { moveRow } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('groups beside done steps, other groups, and closed tasks', () => {
   test('moves and ungroups a group with a done step, then moves and deletes the done step, and keeps its time in History', async ({
@@ -16,11 +18,11 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
     await markFirstStepDone(page, task);
     await openTask(page, task);
 
-    await page.getByRole('button', { name: 'Move Round down' }).click();
+    await moveRow(page, 'Round', 'down');
     await expect
       .poll(() => readOutline(page, task))
       .toEqual(['Set break', 'Round x 1: Work, Rest']);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await bar.getByRole('button', { name: 'Ungroup' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(['Set break', 'Work', 'Rest']);
@@ -30,9 +32,9 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
     });
 
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Move Work up' }).click();
+    await moveRow(page, 'Work', 'up');
     await expect.poll(() => readOutline(page, task)).toEqual(['Work', 'Set break', 'Rest']);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Work' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(['Set break', 'Rest']);
@@ -63,12 +65,12 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
     });
     await openTask(page, task);
 
-    await page.getByRole('button', { name: 'Move Round up' }).click();
+    await moveRow(page, 'Round', 'up');
     await expect
       .poll(() => readOutline(page, task))
       .toEqual(['Round x 8: Work, Rest', 'Warm-up x 2: Jog', 'Later x 5: ']);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Later' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await bar.getByRole('button', { name: 'Paste' }).click();
@@ -82,7 +84,7 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
     { status: 'canceled', label: 'Canceled' },
     { status: 'archived', label: 'Archived' },
   ]) {
-    test(`shows a group on a task with the status ${label} with none of its controls working`, async ({
+    test(`shows a group on a task with the status ${label} with none of its editing controls`, async ({
       page,
     }) => {
       const roundId = randomUUID();
@@ -96,11 +98,10 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
       await openTask(page, task);
 
       await expect(page.getByRole('button', { name: `Status, ${label}` })).toBeVisible();
-      await expect(page.getByRole('textbox', { name: 'Group name' })).not.toBeEditable();
-      await expect(
-        page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' })
-      ).toBeDisabled();
-      await expect(page.getByRole('button', { name: 'Add group' })).toBeDisabled();
+      await expect(page.getByLabel('Group name', { exact: true })).toHaveText('Round');
+      await expect(page.getByRole('img', { name: 'Loops: 8' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Settings of Round' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
     });
   }
 });

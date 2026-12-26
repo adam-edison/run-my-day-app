@@ -29,7 +29,6 @@ export function StatusMenu({
       label="Status"
       valueLabel={label}
       leading={<TaskStatusIcon status={status} />}
-      isFirst
       canChoose={canEdit}
       isSlidingIn={isSlidingIn}
       isOpen={menu.isOpen}
@@ -47,6 +46,7 @@ export function StatusMenu({
             key={option}
             label={taskStatusLabels[option]}
             leading={<TaskStatusIcon status={option} />}
+            isOption
             isChosen={option === status}
             isDisabled={option === 'done' && !canComplete}
             onPress={() => {

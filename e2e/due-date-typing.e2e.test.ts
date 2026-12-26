@@ -1,5 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
+import { notesRow } from './_fixtures/notes-page';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
@@ -21,7 +22,7 @@ test.describe('typing the due date', () => {
     await openDialog.click();
     await dateField.fill('2099-01-15');
     await setDate.click();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099');
 
     await openDialog.click();
     await dateField.fill('2026-13-40');
@@ -32,7 +33,7 @@ test.describe('typing the due date', () => {
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099');
 
     await openDialog.click();
     await dateField.fill('');
@@ -45,16 +46,16 @@ test.describe('typing the due date', () => {
     await dateField.fill('2099-02-20');
     await timeField.fill('09:30');
     await setDate.click();
-    await expect(due).toHaveAccessibleName('Due, Fri, Feb 20, 2099, 09:30');
+    await expect(due).toHaveAccessibleName('Due, Feb 20 2099 09:30');
     await clear.click();
     await expect(due).toHaveAccessibleName('Due, No due date');
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(due).toHaveAccessibleName('Due, Fri, Feb 20, 2099, 09:30');
+    await expect(due).toHaveAccessibleName('Due, Feb 20 2099 09:30');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('moves focus from the Due row to its clear button, the Repeat row, the Add image button, and the Notes field when Tab is pressed', async ({
+  test('moves focus from the Due row to its clear button, the Repeat row, and the Notes row when Tab is pressed', async ({
     page,
   }) => {
     const due = dueRow(page);
@@ -71,10 +72,8 @@ test.describe('typing the due date', () => {
     await page.keyboard.press('Tab');
     await expect(repeatRow(page)).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Add image' }).first()).toBeFocused();
-    await page.keyboard.press('Tab');
 
-    await expect(page.getByRole('textbox', { name: 'Notes' })).toBeFocused();
+    await expect(notesRow(page)).toBeFocused();
     await expect(dueDateDialog(page)).toBeHidden();
   });
 });

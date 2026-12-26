@@ -1,73 +1,48 @@
 import {
+  type CommentDraft,
   createTaskCommentListMachine,
-  type TaskCommentListState,
+  toTaskCommentListState,
 } from '@run-my-day/core/task-comment-list';
+import type { SaveTiming } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
   useKeepOnExpiry,
-  useKeptInput,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
-import type { KeptCommentEdit } from '../task-comment.domain';
 
 export function useTaskComments(taskId: string) {
-  const newTextKey = `comment-${taskId}`;
-  const [newText, setNewText] = useState(useKeptInput<string>(newTextKey) ?? '');
-  const [editText, setEditText] = useState('');
-  useKeepOnExpiry(newTextKey, newText || null);
-
   const { taskCommentApi, ids } = useAppClients();
   const [machine] = useState(() =>
-    createTaskCommentListMachine(
-      taskCommentApi,
-      { clearNewText: () => setNewText(''), setEditText },
-      { taskId, editEventId: ids.createId() }
-    )
+    createTaskCommentListMachine(taskCommentApi, { taskId, editEventId: ids.createId() })
   );
-  const [snapshot, send] = useMachine(machine);
-  const editKey = `comment-edit-${taskId}`;
-  const { editingCommentId } = snapshot.context;
-  const keptEdit =
-    editingCommentId === null ? null : { commentId: editingCommentId, text: editText };
-  useKeepOnExpiry(editKey, keptEdit);
-  useRestoreKeptInput<KeptCommentEdit>(editKey, snapshot.value === 'ready', kept => {
-    send({ type: 'editRequested', commentId: kept.commentId });
-    setEditText(kept.text);
-  });
-  const state: TaskCommentListState = {
-    ...snapshot.context,
-    phase: snapshot.value,
-    newText,
-    editText,
-  };
+  const [snapshot, send, actor] = useMachine(machine);
+  const state = toTaskCommentListState(snapshot);
+  const { unsavedDrafts } = state;
+  const keptKey = `comments-${taskId}`;
+  useKeepOnExpiry(keptKey, unsavedDrafts.length === 0 ? null : unsavedDrafts);
+  useRestoreKeptInput<CommentDraft[]>(keptKey, state.phase === 'open', drafts =>
+    send({ type: 'draftsRestored', drafts })
+  );
+  const closeComments = useCallback(() => send({ type: 'commentsClosed' }), [send]);
 
   return {
+    actor,
     state,
+    closeComments,
     retryLoad(): void {
       send({ type: 'retried' });
     },
-    changeNewText(value: string): void {
-      setNewText(value);
-      send({ type: 'newTextChanged' });
+    startComment(text: string): void {
+      send({ type: 'commentStarted', key: ids.createId(), text });
     },
-    addComment(): void {
-      send({ type: 'submitted', text: newText, operationId: ids.createId() });
+    changeText(key: string, text: string, timing: SaveTiming): void {
+      send({ type: 'textChanged', key, text, timing });
     },
-    startEdit(commentId: string): void {
-      send({ type: 'editRequested', commentId });
-    },
-    changeEditText(value: string): void {
-      setEditText(value);
-      send({ type: 'editTextChanged' });
-    },
-    saveEdit(): void {
-      send({ type: 'editSubmitted', text: editText });
-    },
-    cancelEdit(): void {
-      send({ type: 'editCanceled' });
+    leaveComment(key: string): void {
+      send({ type: 'commentLeft', key });
     },
     requestDelete(commentId: string): void {
       send({ type: 'deleteRequested', commentId });

@@ -3,7 +3,9 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { toTabataTask } from '../../_fixtures/task/tabata-task';
+import { addToSteps, closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -21,36 +23,38 @@ describe('step groups in the task editor', () => {
       '/tasks/a'
     );
 
-    expect(await screen.findByDisplayValue('Round')).toBeOnTheScreen();
-    expect(screen.getByText('× 8')).toBeOnTheScreen();
+    expect(await screen.findByText('Round')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loops: 8')).toBeOnTheScreen();
     expect(screen.getByText('8 min')).toBeOnTheScreen();
-    expect(screen.getByText('3 steps · 8 min 30 s')).toBeOnTheScreen();
+    expect(screen.getByText('3 steps, 8 min 30 s')).toBeOnTheScreen();
   });
 
-  it('adds a group named Group 1 with one step and saves it', async () => {
+  it('adds an empty group named Cool down at the end of the steps and saves it', async () => {
     const taskApi = new TaskApiFake([toTabataTask(false)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Work');
+    await screen.findByText('Work');
 
-    await user.press(screen.getByRole('button', { name: 'Add group' }));
+    await addToSteps(user, 'Step group', 'Cool down');
 
-    expect(screen.getByDisplayValue('Group 1')).toBeOnTheScreen();
-    expect(screen.getByDisplayValue('Step 4')).toBeOnTheScreen();
+    expect(screen.getByText('Cool down')).toBeOnTheScreen();
+    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([
+      { id: expect.any(String), name: 'Cool down', loopCount: 1, position: 3 },
+    ]);
   });
 
   it('groups the selected steps Work and Rest, then ungroups them again', async () => {
     const taskApi = new TaskApiFake([toTabataTask(false)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Work');
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await screen.findByText('Work');
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Work' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Rest' }));
 
     await user.press(screen.getByRole('button', { name: 'Group selected steps' }));
 
-    expect(screen.getByDisplayValue('Group 1')).toBeOnTheScreen();
+    expect(screen.getByText('Group 1')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('checkbox', { name: 'Select group Group 1' }));
 
@@ -58,15 +62,15 @@ describe('step groups in the task editor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Ungroup selected groups' }));
 
-    expect(screen.queryByDisplayValue('Group 1')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Group 1')).not.toBeOnTheScreen();
   });
 
   it('asks before deleting the group Round and deletes it with its 2 steps', async () => {
     const taskApi = new TaskApiFake([toTabataTask(true)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Round');
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await screen.findByText('Round');
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select group Round' }));
 
     expect(screen.getByText('1 group selected')).toBeOnTheScreen();
@@ -77,9 +81,9 @@ describe('step groups in the task editor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Delete' }));
 
-    expect(screen.queryByDisplayValue('Round')).not.toBeOnTheScreen();
-    expect(screen.queryByDisplayValue('Work')).not.toBeOnTheScreen();
-    expect(screen.getByDisplayValue('Set break')).toBeOnTheScreen();
+    expect(screen.queryByText('Round')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Work')).not.toBeOnTheScreen();
+    expect(screen.getByText('Set break')).toBeOnTheScreen();
   });
 
   it('sets 3 loops on the group Round from the Group loops dialog', async () => {
@@ -88,18 +92,53 @@ describe('step groups in the task editor', () => {
       '/tasks/a'
     );
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Round');
+    await screen.findByText('Round');
 
-    await user.press(
-      screen.getByRole('button', { name: 'Change the loop count of Round, 8 loops' })
-    );
+    await openStep(user, 'Round');
+    await user.press(await screen.findByRole('button', { name: 'Loops, 8' }));
 
     expect(screen.getByText('Group loops')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: '3' }));
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
-    expect(screen.getByText('× 3')).toBeOnTheScreen();
-    expect(screen.getByText('3 steps · 3 min 30 s')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Loops, 3' })).toBeOnTheScreen();
+    await closeStep(user);
+
+    expect(await screen.findByLabelText('Loops: 3')).toBeOnTheScreen();
+    expect(screen.getByText('3 steps, 3 min 30 s')).toBeOnTheScreen();
+  });
+
+  it('ungroups Round from its page, and shows its 2 steps in the list', async () => {
+    const taskApi = new TaskApiFake([toTabataTask(true)]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await openStep(user, 'Round');
+    await user.press(await screen.findByRole('button', { name: 'Ungroup' }));
+
+    expect(await screen.findByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('Rest')).toBeOnTheScreen();
+    expect(screen.queryByText('Round')).toBeNull();
+    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
+  });
+
+  it('undoes the ungrouping of Round and redoes it, saving each time', async () => {
+    const taskApi = new TaskApiFake([toTabataTask(true)]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openStep(user, 'Round');
+    await user.press(await screen.findByRole('button', { name: 'Ungroup' }));
+    await screen.findByLabelText('Step 1');
+
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.getByLabelText('Group name')).toHaveTextContent('Round');
+    expect(taskApi.savedRequests.at(-1)?.groups).toMatchObject([{ name: 'Round', loopCount: 8 }]);
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(screen.queryByLabelText('Group name')).toBeNull();
+    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
   });
 });
