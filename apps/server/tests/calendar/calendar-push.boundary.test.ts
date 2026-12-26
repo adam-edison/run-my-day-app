@@ -1,7 +1,12 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
-import { sendSignOut } from '../_fixtures/authentication/authentication-app';
+import {
+  readSessionCookie,
+  sendSignIn,
+  sendSignOut,
+  sendSignUp,
+} from '../_fixtures/authentication/authentication-app';
 import {
   chooseBlocksCalendar,
   connectCalendar,
@@ -113,6 +118,37 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     expect(signOut.status).toBe(200);
     expect(report.status).toBe(204);
     expect(google.calendarEvents.requests).toEqual([]);
+  });
+
+  it('reads for a user who signed out on one of two devices', async () => {
+    const google = await startGoogleServiceFake();
+    const container = createCalendarContainer(google, { googleSettings: PUSH_SETTINGS });
+    const app = container.cradle.appRouter.createApp();
+    const password = 'a-long-test-password';
+    const signUp = { name: 'Ada', email: 'two-devices@example.com', password };
+    const phone = await sendSignUp(
+      { app, headers: { 'X-Forwarded-For': '198.51.100.47' } },
+      signUp
+    );
+    const userId = String(phone.body.user.id);
+    const laptop = await sendSignIn({
+      app,
+      headers: { 'X-Forwarded-For': '198.51.100.47' },
+      email: signUp.email,
+      password,
+    });
+    const laptopAgent = request
+      .agent(app)
+      .set({ 'X-CSRF-Token': 'orpc', Cookie: readSessionCookie(laptop) });
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(laptopAgent);
+    await chooseBlocksCalendar(laptopAgent, 'blocks-id');
+    await sendSignOut({ app, cookie: readSessionCookie(phone), origin: 'http://localhost:3100' });
+    google.calendarEvents.requests.length = 0;
+
+    await container.cradle.calendarNotificationService.readChangedCalendar(userId);
+
+    expect(google.calendarEvents.requests).toMatchObject([{ calendarId: 'blocks-id' }]);
   });
 
   it('keeps the last good read when the read after a notification fails', async () => {

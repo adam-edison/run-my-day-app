@@ -87,6 +87,11 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     }
   }
 
+  async restartWatch(encryptedRefreshToken: string): Promise<void> {
+    await this.stopWatches(encryptedRefreshToken);
+    await this.keepWatch();
+  }
+
   async stopWatches(encryptedRefreshToken: string): Promise<void> {
     const watches = await this.calendarWatchRepository.listWatches(this.userId);
 

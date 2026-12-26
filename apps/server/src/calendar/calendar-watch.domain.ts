@@ -62,6 +62,7 @@ export interface WatchStart {
 
 export interface CalendarWatchServiceInterface {
   keepWatch(): Promise<void>;
+  restartWatch(encryptedRefreshToken: string): Promise<void>;
   stopWatches(encryptedRefreshToken: string): Promise<void>;
 }
 

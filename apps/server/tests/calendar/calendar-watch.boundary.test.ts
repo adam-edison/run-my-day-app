@@ -92,6 +92,22 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     expect(google.calendarWatch.stoppedChannelIds).toEqual([blocksChannel?.channelId]);
   });
 
+  it('starts a fresh watch when the user connects again', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });
+    const { agent } = await signUpCalendarUser(app, '198.51.100.58');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+    google.rejectIssuedRefreshTokens();
+
+    await connectCalendar(agent);
+    const [firstChannel, secondChannel] = google.calendarWatch.startedChannels;
+
+    expect(secondChannel?.calendarId).toBe('blocks-id');
+    expect(google.calendarWatch.stoppedChannelIds).toEqual([firstChannel?.channelId]);
+  });
+
   it('stops the watch before it gives back the permission on disconnect', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });
