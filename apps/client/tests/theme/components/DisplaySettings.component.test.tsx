@@ -1,8 +1,10 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { ThemeChoiceFake } from '../../_fakes/theme/theme-choice.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 import { withColorScheme } from '../../_fixtures/theme/color-scheme';
 
@@ -58,6 +60,39 @@ describe('display settings', () => {
       await openSettings(createAppClientsFake());
       const heading = await screen.findByRole('heading', { name: 'Display' });
       expect(heading).toHaveStyle({ color: '#D8D8D6' });
+    });
+  });
+
+  it('follows the device with System when its theme changes while Settings is open', async () => {
+    await withColorScheme('dark', async changeColorScheme => {
+      await openSettings(createAppClientsFake());
+      const heading = await screen.findByRole('heading', { name: 'Display' });
+      expect(heading).toHaveStyle({ color: '#D8D8D6' });
+
+      await changeColorScheme('light');
+
+      expect(screen.getByRole('heading', { name: 'Display' })).toHaveStyle({ color: '#2A2116' });
+    });
+  });
+
+  it('keeps Dark on the sign-in page after a sign-out and for the next account', async () => {
+    await withColorScheme('light', async () => {
+      const session = new SessionFake('signed-in');
+      const clients = createAppClientsFake({ session, themeChoice: new ThemeChoiceFake('dark') });
+      await openSignedInScreens(clients, '/settings');
+      await screen.findByRole('heading', { name: 'Display' });
+
+      await act(async () => session.publish('signed-out'));
+      const signInHeading = await screen.findByRole('heading', { name: 'Sign in' });
+      expect(signInHeading).toHaveStyle({ color: '#D8D8D6' });
+
+      await act(async () => session.publish('signed-in', 'grace'));
+      const user = userEvent.setup();
+      await user.press(await screen.findByRole('button', { name: 'Account' }));
+      await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+      const displayHeading = await screen.findByRole('heading', { name: 'Display' });
+      expect(displayHeading).toHaveStyle({ color: '#D8D8D6' });
+      expect(screen.getByRole('button', { name: 'Dark' })).toHaveProp('aria-pressed', true);
     });
   });
 });
