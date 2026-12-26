@@ -174,6 +174,7 @@ export interface CalendarDayProps {
 }
 
 export interface DueShortcutsProps {
+  today: string;
   canEdit: boolean;
   onChooseShortcut: (shortcut: DateShortcut) => void;
 }
@@ -182,6 +183,7 @@ export interface DueShortcutChoice {
   shortcut: DateShortcut;
   label: string;
   icon: ComponentType<IconProps>;
+  isDateShown: boolean;
 }
 
 export const dialRadius: DialRadii = { outer: 92, inner: 60 };

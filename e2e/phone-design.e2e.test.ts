@@ -123,7 +123,7 @@ test.describe('the phone design from the Tasks page to every other page', () => 
       ['/tasks', '11-tasks-dark', 'Water plants'],
       ['/routines', '12-routines-dark', 'Morning routine'],
       ['/history', '13-history-dark', 'Water plants'],
-      ['/library', '14-library-dark', 'No tracks yet'],
+      ['/library', '14-library-dark', 'No tracks yet. Add a music folder and scan it.'],
     ] as const) {
       await page.goto(path);
       await expect(areas).toBeVisible();
@@ -143,13 +143,14 @@ test.describe('the phone design from the Tasks page to every other page', () => 
   }, testInfo) => {
     const filters = page.getByLabel('Filters', { exact: true });
     const menu = page.getByRole('menu', { name: 'More' });
-    await page.route('**/rpc/tasks/list', route => route.fulfill({ status: 503, body: '' }));
+    const deviceCopy = '**/rpc/deviceSync/readCopy';
+    await page.route(deviceCopy, route => route.fulfill({ status: 503, body: '' }));
     await createAccount(page, 'phone-design-edges@example.com');
     await addTask(page, { title: 'Water plants' });
 
     await expect(page.getByText('Your tasks could not be loaded.')).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '15-failed-load');
-    await page.unroute('**/rpc/tasks/list');
+    await page.unroute(deviceCopy);
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('link', { name: 'Water plants' })).toBeVisible();
 

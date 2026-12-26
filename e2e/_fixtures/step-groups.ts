@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { isEachInside, isPageInsideScreenWidth, readBox } from './boxes';
+import { readBox } from './boxes';
 import { addTask, readTask } from './routine-run';
 import type { Box } from './layout.domain';
 import type { CreatedTask, TaskSetup } from './routine-run.domain';
@@ -11,29 +11,6 @@ import type { GroupedTask } from './step-groups.domain';
 export function addTabata(page: Page, loopCount: number): Promise<CreatedTask> {
   const setup = toTabataSetup(loopCount);
   return addTask(page, setup);
-}
-
-export function addDailyTabata(
-  page: Page,
-  loopCount: number,
-  dueDate: string
-): Promise<CreatedTask> {
-  return addTask(page, {
-    ...toTabataSetup(loopCount),
-    due: { date: dueDate, time: null, isOptional: false },
-    repeat: {
-      type: 'dueDates',
-      ifMissed: 'oweAll',
-      rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-      ends: { type: 'never' },
-    },
-  });
-}
-
-export async function finishRunSteps(page: Page, count: number): Promise<void> {
-  for (let finished = 0; finished < count; finished += 1) {
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-  }
 }
 
 export async function readGroupedTask(page: Page, task: CreatedTask): Promise<GroupedTask> {
@@ -111,26 +88,6 @@ export async function flickDragHandle(page: Page, name: string): Promise<void> {
   });
   await devTools.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(600);
-}
-
-export async function readStepListFit(page: Page) {
-  const list = page.getByRole('list', { name: 'Steps' });
-  return {
-    isPageInside: await isPageInsideScreenWidth(page),
-    areControlsInside: await isEachInside(
-      list.locator('[role="button"]:not([aria-label^="Insert "])'),
-      list
-    ),
-    areNamesInside: await isEachInside(list.getByLabel(/^(Step \d+|Group name)$/), list),
-  };
-}
-
-export async function stopRun(page: Page, routineName: string): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: `Stop ${routineName}?` });
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  await page.getByRole('button', { name: 'Stop', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByRole('heading', { name: `${routineName} stopped` })).toBeVisible();
 }
 
 export async function checkOffStep(page: Page, name: string, digits: string): Promise<void> {

@@ -52,10 +52,11 @@ describe('refused device changes', () => {
     await vi.waitFor(() => expect(outbox.refusals).toHaveLength(1));
     outbox.queue(toTaskSaveEntry(rename, cleaning, 'Clean kitchen'));
     actor.send({ type: 'changeQueued' });
-    await vi.waitFor(() => expect(syncServer.sentIds).toHaveLength(3));
-    await vi.waitFor(() => expect(outbox.entryIds).toEqual([stepDone]));
+    await vi.waitFor(() => expect(syncServer.sentIds).toHaveLength(4));
+    await vi.waitFor(() => expect(outbox.refusals).toHaveLength(1));
 
-    expect(syncServer.sentIds).toEqual([stepDone, stepDone, rename]);
+    expect(syncServer.sentIds).toEqual([stepDone, stepDone, rename, stepDone]);
+    expect(outbox.entryIds).toEqual([stepDone]);
     expect(outbox.readRefusals(cleaning)).toEqual(['notFound']);
   });
 

@@ -36,6 +36,10 @@ import type {
   DayAndTimeRepositoryInterface,
   DayAndTimeServiceInterface,
 } from './day-and-time/day-and-time.domain';
+import {
+  addDeviceSyncServices,
+  type DeviceSyncServices,
+} from './device-sync/device-sync.container';
 import { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
 import { UnknownRouteMiddleware } from './error-handling/unknown-route.middleware';
@@ -66,6 +70,7 @@ import type {
   TaskViewServiceInterface,
 } from './task-view/task-view.domain';
 import type {
+  CompletionUndoServiceInterface,
   OpenTaskLockServiceInterface,
   TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
@@ -82,7 +87,7 @@ import type {
   AppliedChangeServiceInterface,
 } from './applied-change/applied-change.domain';
 
-interface AppServices extends CalendarServices, TaskCommentServices {
+interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -121,6 +126,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   openTaskLockService: OpenTaskLockServiceInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  completionUndoService: CompletionUndoServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   groupEditLogService: GroupEditLogServiceInterface;
@@ -165,6 +171,7 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addRequestServices(container);
   addCalendarServices(container);
   addTaskCommentServices(container);
+  addDeviceSyncServices(container);
   addMiddlewares(container);
 
   return container;

@@ -3,12 +3,25 @@ import { assertEvent, fromCallback } from 'xstate';
 import type { TaskView } from '../task-view/task-view.domain';
 import { isKnownView } from './picked-tasks.helpers';
 import { toViewsWithoutMissing } from './missing-task-view.helpers';
+import { taskViewManageEvents } from './task-view-manage.helpers';
 import { toViewsWithUnsavedOrders } from './task-view-order.helpers';
+import { taskViewSaveWindowEvents } from './task-view-save.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerEvent,
   TaskViewPickerPieceInput,
 } from './task-view-picker.domain';
+
+export const taskViewReloadState = {
+  invoke: { src: 'loadTaskViews' },
+  on: {
+    ...taskViewManageEvents,
+    ...taskViewSaveWindowEvents,
+    loaded: { target: 'ready', actions: 'recordLoadedViews' },
+    loadFailed: 'loadFailed',
+    refreshed: { target: 'reloading', reenter: true },
+  },
+} as const;
 
 export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'loaded');

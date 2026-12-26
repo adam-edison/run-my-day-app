@@ -6,6 +6,8 @@ export * from './task-change.domain';
 export * from './task-create.domain';
 export * from './task-edit.domain';
 export * from './step-limits.domain';
+export * from './step-request.domain';
+export type * from './step-changes.domain';
 export * from './task-priority.domain';
 export {
   isInMonth,
@@ -14,6 +16,7 @@ export {
   toDayOfMonth,
   toMonthTitle,
   toWeekdayHeaders,
+  toShortcutDate,
 } from './due-picker.helpers';
 export {
   formatEstimate,
@@ -53,10 +56,18 @@ export {
 } from './task-progress.helpers';
 export { isLockedStatus, isLockedTaskEdited, isTerminalStatus } from './task-lock.helpers';
 export { toTaskUpdate } from './task-update.helpers';
+export { parseWholeTaskRequest, toWholeTaskRequest } from './whole-task-request.helpers';
+export * from './completion-undo.domain';
+export { isTaskCompletion, toCompletionUndo } from './completion-undo.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
 export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
-export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';
+export {
+  toDueChipText,
+  toNextDueText,
+  toRepeatChipText,
+  toWeekdayAndDayText,
+} from './due-text.helpers';
 export * from './task-request.domain';

@@ -21,6 +21,29 @@ describe('routine screen refresh', () => {
     actor.stop();
   });
 
+  it('loads the routines again when a refresh comes during a load', async () => {
+    const createdAt = '2026-12-18T06:00:00.000Z';
+    const morning = {
+      id: 'morning',
+      createdAt,
+      name: 'Morning routine',
+      isArchived: false,
+      entries: [],
+    };
+    const routineApi = new HeldRoutineApi();
+    vi.spyOn(routineApi, 'listRoutines')
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockResolvedValueOnce([morning]);
+    const actor = createActor(createRoutineScreenMachine(routineApi, { clearName: vi.fn() }));
+    actor.start();
+
+    actor.send({ type: 'refreshed' });
+    await waitFor(actor, snapshot => snapshot.value === 'ready');
+
+    expect(actor.getSnapshot().context.routines).toEqual([morning]);
+    actor.stop();
+  });
+
   it('loads the routines once when no refresh came during the save', async () => {
     const routineApi = new HeldRoutineApi();
     const actor = createActor(createRoutineScreenMachine(routineApi, { clearName: vi.fn() }));

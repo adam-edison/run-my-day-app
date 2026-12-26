@@ -35,6 +35,8 @@ describe('a new task typed in the routine editor', () => {
       },
     });
     expect(state.tasks.map(task => task.title)).toEqual(['Pack gym bag']);
-    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag])).toEqual([['Pack gym bag']]);
+    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag], routine)).toEqual([
+      ['Pack gym bag'],
+    ]);
   });
 });

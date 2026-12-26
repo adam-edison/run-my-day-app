@@ -1,4 +1,4 @@
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, waitFor } from '@testing-library/react-native';
 import { act, screen } from 'expo-router/testing-library';
 
 import type { TagsRead } from '@run-my-day/core/music-library-screen';
@@ -7,13 +7,14 @@ import { MusicCatalogFake } from '../../_fakes/music-library/music-catalog.fake'
 import { MusicFolderAccessFake } from '../../_fakes/music-library/music-folder-access.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
+import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
 
-describe('music library in settings', () => {
+describe('music library page', () => {
   it('shows Add folder, a disabled Scan, and "No tracks yet" before any folder is added', async () => {
-    await openSettings(createAppClientsFake());
+    await openSettings(createAppClientsFake(), '/settings/music-library');
 
     expect(await screen.findByText('No tracks yet')).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'Music Library' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Music library' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Add folder' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled();
@@ -31,7 +32,7 @@ describe('music library in settings', () => {
         },
       }
     );
-    await openSettings(createAppClientsFake({ musicFolderAccess }));
+    await openSettings(createAppClientsFake({ musicFolderAccess }), '/settings/music-library');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add folder' }));
@@ -48,7 +49,10 @@ describe('music library in settings', () => {
     const musicFolderAccess = new MusicFolderAccessFake([], {
       workout: { 'song.mp3': heldRead.promise },
     });
-    await openSettings(createAppClientsFake({ musicCatalog, musicFolderAccess }));
+    await openSettings(
+      createAppClientsFake({ musicCatalog, musicFolderAccess }),
+      '/settings/music-library'
+    );
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Scan' }));
@@ -67,7 +71,10 @@ describe('music library in settings', () => {
       { id: 'private', name: 'Private', problem: null },
     ]);
     const musicFolderAccess = new MusicFolderAccessFake([], { private: 'refused' });
-    await openSettings(createAppClientsFake({ musicCatalog, musicFolderAccess }));
+    await openSettings(
+      createAppClientsFake({ musicCatalog, musicFolderAccess }),
+      '/settings/music-library'
+    );
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Scan' }));
@@ -80,7 +87,7 @@ describe('music library in settings', () => {
     const musicFolderAccess = new MusicFolderAccessFake([
       { type: 'containsListed', folderName: 'Rock' },
     ]);
-    await openSettings(createAppClientsFake({ musicFolderAccess }));
+    await openSettings(createAppClientsFake({ musicFolderAccess }), '/settings/music-library');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add folder' }));
@@ -92,6 +99,67 @@ describe('music library in settings', () => {
     ).toBeOnTheScreen();
   });
 
+  it('asks for access to the listed folder with Allow, and then takes the message away', async () => {
+    const musicCatalog = new MusicCatalogFake([{ id: 'music', name: 'Music', problem: null }]);
+    const musicFolderAccess = new MusicFolderAccessFake([
+      { type: 'listedNotAllowed', folderId: 'music', folderName: 'Music' },
+    ]);
+    const requestAccess = jest.spyOn(musicFolderAccess, 'requestAccess');
+    const clients = createAppClientsFake({ musicCatalog, musicFolderAccess });
+    await openSettings(clients, '/settings/music-library');
+    const user = userEvent.setup();
+    const message = 'Allow access to "Music" to add another folder.';
+
+    await user.press(await screen.findByRole('button', { name: 'Add folder' }));
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Allow' }));
+
+    await waitFor(() => expect(screen.queryByText(message)).not.toBeOnTheScreen());
+    expect(requestAccess).toHaveBeenCalledWith('music');
+    expect(screen.getByRole('button', { name: 'Add folder' })).toBeEnabled();
+  });
+
+  it('keeps the message and Allow when the access is refused again', async () => {
+    const musicCatalog = new MusicCatalogFake([{ id: 'music', name: 'Music', problem: null }]);
+    const musicFolderAccess = new MusicFolderAccessFake(
+      [{ type: 'listedNotAllowed', folderId: 'music', folderName: 'Music' }],
+      { music: 'refused' }
+    );
+    const clients = createAppClientsFake({ musicCatalog, musicFolderAccess });
+    await openSettings(clients, '/settings/music-library');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Add folder' }));
+    await user.press(await screen.findByRole('button', { name: 'Allow' }));
+
+    expect(await screen.findByRole('button', { name: 'Add folder' })).toBeEnabled();
+    expect(screen.getByText('Allow access to "Music" to add another folder.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Allow' })).toBeOnTheScreen();
+  });
+
+  it('keeps 50 tracks per page after it is chosen on this page', async () => {
+    await openSettings(createAppClientsFake(), '/settings/music-library');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Tracks per page, 100' }));
+    await user.press(await screen.findByRole('menuitem', { name: '50 per page' }));
+
+    expect(await screen.findByRole('button', { name: 'Tracks per page, 50' })).toBeOnTheScreen();
+  });
+
+  it('shows the track count on "Music library" in Settings, which opens the page', async () => {
+    const tracks = [toCatalogTrack('a.mp3'), toCatalogTrack('b.mp3')];
+    const musicCatalog = new MusicCatalogFake([], [], tracks);
+    await openSettings(createAppClientsFake({ musicCatalog }));
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('2 tracks')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add folder' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: /Music library/ }));
+
+    expect(await screen.findByRole('button', { name: 'Add folder' })).toBeOnTheScreen();
+  });
+
   it('says "You can add up to 20 music folders." when a 21st folder is added', async () => {
     const folders = Array.from({ length: 20 }, (_, index) => ({
       id: `folder-${index + 1}`,
@@ -99,7 +167,7 @@ describe('music library in settings', () => {
       problem: null,
     }));
     const musicCatalog = new MusicCatalogFake(folders);
-    await openSettings(createAppClientsFake({ musicCatalog }));
+    await openSettings(createAppClientsFake({ musicCatalog }), '/settings/music-library');
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add folder' }));
@@ -143,11 +211,27 @@ describe('music library in settings', () => {
     expect(await screen.findByText('No files were left out.')).toBeOnTheScreen();
   });
 
+  it('shows the page after a failed load and Try again', async () => {
+    const musicCatalog = new MusicCatalogFake();
+    jest.spyOn(musicCatalog, 'readSummary').mockRejectedValueOnce(new Error('The disk is full'));
+    await openSettings(createAppClientsFake({ musicCatalog }), '/settings/music-library');
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Your music folders could not be loaded.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add folder' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('button', { name: 'Add folder' })).toBeOnTheScreen();
+  });
+
   it('says "Finding your music files…" while a scan lists the folders', async () => {
     const musicCatalog = new MusicCatalogFake([{ id: 'workout', name: 'Workout', problem: null }]);
     const musicFolderAccess = new MusicFolderAccessFake();
     jest.spyOn(musicFolderAccess, 'openFolders').mockReturnValue(new Promise(() => undefined));
-    await openSettings(createAppClientsFake({ musicCatalog, musicFolderAccess }));
+    await openSettings(
+      createAppClientsFake({ musicCatalog, musicFolderAccess }),
+      '/settings/music-library'
+    );
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Scan' }));

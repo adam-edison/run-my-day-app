@@ -16,11 +16,11 @@ import {
   toStatusAfterSteps,
 } from './task-progress.helpers';
 import type { Task } from './task.domain';
-import type { UpdateTaskRequest } from './task-request.domain';
+import type { WholeTaskRequest } from './task-request.domain';
 
 export function toTaskUpdate(
   before: Task,
-  request: UpdateTaskRequest,
+  request: WholeTaskRequest,
   { previousRepeat, now }: TaskUpdateMoment
 ): TaskUpdateResult {
   const { id, title, status, priority, notes, groups, steps, due, repeat } = request;

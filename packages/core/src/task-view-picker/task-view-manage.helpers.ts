@@ -13,15 +13,32 @@ import type {
   TaskViewPickerPieceInput,
 } from './task-view-picker.domain';
 
+const renameNameEvents = { renameNameChanged: { actions: 'recordRenameName' } } as const;
+
+const renameWindowEvents = {
+  renameOpened: { actions: 'openRename' },
+  renameClosed: { actions: 'closeRename' },
+  renameLeft: { actions: ['keepRename', 'closeRename'] },
+} as const;
+
+const deleteWindowEvents = {
+  deleteOpened: { actions: 'openDelete' },
+  deleteClosed: { actions: 'closeDelete' },
+} as const;
+
+export const taskViewManageEvents = {
+  ...renameNameEvents,
+  ...renameWindowEvents,
+  ...deleteWindowEvents,
+} as const;
+
 export const taskViewRenameRegion = {
   initial: 'idle',
-  on: { renameNameChanged: { actions: 'recordRenameName' } },
+  on: renameNameEvents,
   states: {
     idle: {
       on: {
-        renameOpened: { actions: 'openRename' },
-        renameClosed: { actions: 'closeRename' },
-        renameLeft: { actions: ['keepRename', 'closeRename'] },
+        ...renameWindowEvents,
         renameRequested: [
           { guard: 'isRenameReady', target: 'renaming', actions: 'clearRenameProblem' },
           { actions: 'recordRenameProblem' },
@@ -44,8 +61,7 @@ export const taskViewDeleteRegion = {
   states: {
     idle: {
       on: {
-        deleteOpened: { actions: 'openDelete' },
-        deleteClosed: { actions: 'closeDelete' },
+        ...deleteWindowEvents,
         deleteConfirmed: { guard: 'isDeleteOpen', target: 'deleting' },
       },
     },

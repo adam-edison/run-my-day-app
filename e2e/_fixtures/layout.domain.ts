@@ -151,14 +151,6 @@ export interface ReadOnlyEditorLayout {
   isBarAtBottom: boolean;
 }
 
-export interface TimeZoneListLayout {
-  isDialogInsideScreen: boolean;
-  areChoicesInsideDialog: boolean;
-  isPageInsideScreenWidth: boolean;
-  choiceLineCounts: number[];
-  fieldLineCount: number;
-}
-
 export interface TaskRefusalLayout {
   isPageInsideScreenWidth: boolean;
   isAlertInsideScreen: boolean;
@@ -178,12 +170,4 @@ export interface NotesLayout {
   areNotesAboveComments: boolean;
   areNotesInsidePage: boolean;
   isPageInsideScreenWidth: boolean;
-}
-
-export interface PartsLayout {
-  isPageInsideScreenWidth: boolean;
-  arePartsOnScreen: boolean;
-  arePartsApart: boolean;
-  arePartsInsideFrame: boolean;
-  isEachPartOnOneLine: boolean;
 }

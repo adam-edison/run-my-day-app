@@ -1,4 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
+import { dayFromToday } from './_fixtures/dates';
+import { toRowDayText } from './_fixtures/detail-rows';
 import { quickAddForm } from './_fixtures/quick-add';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
@@ -110,7 +112,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await expect(viewTitle).toHaveAccessibleName('View, Due soon, 0 tasks');
     await openAddWindow(page);
     await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dateChip).toHaveAccessibleName('Date, Today');
+    await expect(dateChip).toHaveAccessibleName(`Date, ${toRowDayText(dayFromToday(0))}`);
 
     await title.fill('Pay rent');
     await title.press('Enter');
@@ -127,7 +129,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await expect(taskLinks.nth(1).getByRole('img', { name: 'Started' })).toBeVisible();
     await openAddWindow(page);
     await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dateChip).toHaveAccessibleName('Date, Today');
+    await expect(dateChip).toHaveAccessibleName(`Date, ${toRowDayText(dayFromToday(0))}`);
     await page.keyboard.press('Escape');
 
     await viewTitle.click();

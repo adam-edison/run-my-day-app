@@ -1,19 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import {
-  hasNoOverlaps,
-  isEachInside,
-  isEachInsideWidth,
-  isInsideScreen,
-  isPageInsideScreenWidth,
-} from './boxes';
+import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
 import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
   RoutineSetup,
   RunScreenLayout,
-  RunStepsLayout,
   SavedTask,
   TaskSetup,
 } from './routine-run.domain';
@@ -73,23 +66,6 @@ export async function addRoutine(
   return routine.id;
 }
 
-export async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Promise<void> {
-  await page.request.patch(`/api/routines/${id}`, {
-    data: { name, entries: contents.map(toEntryRequest) },
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-}
-
-export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<void> {
-  const [step] = task.steps;
-  await page.request.post(`/api/tasks/${task.id}/steps/${step?.id ?? ''}/done`, {
-    data: { timeSpentSeconds: 60 },
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-}
-
 export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask> {
   const response = await page.request.get(`/api/tasks/${task.id}`, {
     headers: CSRF_HEADERS,
@@ -146,22 +122,6 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
   };
 }
 
-export async function readRunStepsLayout(page: Page): Promise<RunStepsLayout> {
-  const steps = page.getByRole('list', { name: 'Steps in this run' });
-  const rows = steps.getByRole('listitem');
-  const title = page.getByRole('heading', { level: 1, name: /^Step \d+ of \d+$/ });
-  const back = page.getByRole('button', { name: 'Back', exact: true });
-  const rowBoxes = await Promise.all((await rows.all()).map(row => row.boundingBox()));
-
-  return {
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    isTopBarOnScreen: (await isInsideScreen(page, title)) && (await isInsideScreen(page, back)),
-    areRowTextsInsideTheList: await isEachInsideWidth(rows.getByText(/./), steps),
-    areRowsApart: hasNoOverlaps(rowBoxes),
-    areRowsTallEnough: rowBoxes.every(box => box !== null && box.height >= 33),
-  };
-}
-
 export async function archiveTask(page: Page, task: CreatedTask): Promise<void> {
   const response = await page.request.get(`/api/tasks/${task.id}`, {
     headers: CSRF_HEADERS,
@@ -176,6 +136,14 @@ export async function archiveTask(page: Page, task: CreatedTask): Promise<void> 
       repeat: saved.repeat,
       status: 'archived',
     },
+    headers: CSRF_HEADERS,
+    failOnStatusCode: true,
+  });
+}
+
+async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Promise<void> {
+  await page.request.patch(`/api/routines/${id}`, {
+    data: { name, entries: contents.map(toEntryRequest) },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });

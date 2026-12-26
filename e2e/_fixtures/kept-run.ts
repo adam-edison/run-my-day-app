@@ -1,11 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { createAccount } from './account';
 import { hasNoOverlaps, isAbove, isEachInside, isInsideScreen } from './boxes';
-import type { KeptRunControls, MorningRoutine, RunBarLayout } from './kept-run.domain';
-import { addRoutine, addTask } from './routine-run';
-
-const SECONDS_PER_MINUTE = 60;
+import type { KeptRunControls, RunBarLayout } from './kept-run.domain';
 
 export const runBarLaidOut = {
   isRunBarOnScreen: true,
@@ -28,22 +24,6 @@ export function keptRunControls(page: Page): KeptRunControls {
     bottomBar: page.getByRole('tablist', { name: 'Areas' }),
     runBar: findRunBar(page),
   };
-}
-
-export async function addMorningRoutine(page: Page, email: string): Promise<MorningRoutine> {
-  await page.clock.install({ time: new Date('2026-12-22T12:00:00.000Z') });
-  await createAccount(page, email);
-  const makeBed = await addTask(page, { title: 'Make bed' });
-  const shower = await addTask(page, { title: 'Shower' });
-  const getDressed = await addTask(page, { title: 'Get dressed' });
-  const id = await addRoutine(page, 'Morning routine', [makeBed, shower, getDressed]);
-  return { id, makeBed, shower, getDressed };
-}
-
-export async function readTimerSeconds(timer: Locator): Promise<number> {
-  const text = await timer.innerText();
-  const [minutes = 0, seconds = 0] = text.replace('+', '').split(':').map(Number);
-  return minutes * SECONDS_PER_MINUTE + seconds;
 }
 
 export async function readRunBarLayout(page: Page, bar: Locator): Promise<RunBarLayout> {

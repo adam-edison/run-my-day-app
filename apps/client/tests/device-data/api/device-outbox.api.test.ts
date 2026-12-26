@@ -30,6 +30,33 @@ describe('device outbox on SQLite', () => {
     expect(outbox.readQueuedEntries()).toEqual([]);
   });
 
+  it('sends a refused title again after new notes of the same task are accepted', async () => {
+    const database = await openDeviceDatabase();
+    const outbox = new DeviceOutboxClient(database);
+    const store = new DeviceStoreClient(database, deviceMomentSource);
+    const title = {
+      id: 'b1b2c3d4-0000-4000-8000-000000000001',
+      change: {
+        type: 'updateTask' as const,
+        request: { id: taskId, title: 'Vitamins', editEventId: null },
+      },
+    };
+    const notes = {
+      id: 'b1b2c3d4-0000-4000-8000-000000000002',
+      change: {
+        type: 'updateTask' as const,
+        request: { id: taskId, notes: 'With food', editEventId: null },
+      },
+    };
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: title, itemId: taskId });
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: notes, itemId: taskId });
+    outbox.refuseEntry(title, 'other');
+
+    outbox.removeEntry(notes);
+
+    expect(outbox.readQueuedEntries()).toEqual([title]);
+  });
+
   it('sends refused entries again only when the app version changes', async () => {
     const database = await openDeviceDatabase();
     const outbox = new DeviceOutboxClient(database);

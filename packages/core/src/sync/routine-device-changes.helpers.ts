@@ -1,4 +1,4 @@
-import { findRoutineUpdateRefusals } from '../routine/routine-entries.helpers';
+import { toRoutineUpdate } from '../routine/routine-update.helpers';
 import {
   type SavedEntries,
   type SavedRoutine,
@@ -16,15 +16,17 @@ export function applyRoutineSave(
     return { type: 'rejected', rejection: 'invalidName' };
   }
 
-  const [refusal] = findRoutineUpdateRefusals(request, saved);
   const before = saved.routinesById.get(request.id);
+  const result = toRoutineUpdate(request, saved);
 
-  if (refusal !== undefined || before === undefined) {
-    return { type: 'rejected', rejection: refusal?.rejection ?? 'notFound' };
+  if (result.type === 'refused' || before === undefined) {
+    const rejection = result.type === 'refused' ? result.refusal.rejection : 'notFound';
+    return { type: 'rejected', rejection };
   }
 
-  const entries = request.entries.map(entry => ({ ...entry, id: createId() }));
-  return { type: 'changed', routine: { ...before, name: request.name, entries } };
+  const { name } = result.update;
+  const entries = result.update.entries.map(entry => ({ ...entry, id: entry.id ?? createId() }));
+  return { type: 'changed', routine: { ...before, name, entries } };
 }
 
 export function applyRoutineArchive(before: SavedRoutine, isArchived: boolean): SavedRoutine {

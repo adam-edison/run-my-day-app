@@ -75,7 +75,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(tools.getByRole('button', { name: 'Undo' }));
 
     expect(screen.queryByLabelText('Step 3')).not.toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -97,7 +97,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(tools.getByRole('button', { name: 'Redo' }));
 
     expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -125,7 +125,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     ]);
   });
 
-  it('undoes a delete and redoes it, saving each time', async () => {
+  it('undoes the delete of the first step in its place and redoes it, saving each time', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -171,13 +171,13 @@ describe('undoing and redoing step changes in the task editor', () => {
     await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
-    await user.press(screen.getByRole('checkbox', { name: 'Select Floor' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Floor');
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Dishes');
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -199,11 +199,11 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
     expect(screen.queryByLabelText('Step 2')).not.toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
-        id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-        title: 'Dishes',
-        estimateSeconds: 600,
+        id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
+        title: 'Floor',
+        estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
         groupId: null,

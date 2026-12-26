@@ -32,6 +32,8 @@ export interface RoutineEditorScreenProps {
 
 export interface EntryActions {
   moveEntry: (key: string, toIndex: number) => void;
+  startDrag: () => void;
+  endDrag: (key: string, toIndex: number) => void;
   startSelecting: () => void;
   stopSelecting: () => void;
   toggleEntry: (key: string) => void;

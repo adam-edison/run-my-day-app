@@ -4,12 +4,10 @@ import { useCopiedText } from '../../clipboard/hooks/use-copied-text.hook';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontSize, radius } from '../../theme/theme.domain';
 import { MusicLibraryButton } from './MusicLibraryButton.component';
 
 const SETTING_ADDRESS = 'brave://flags/#file-system-access-api';
-
-const buttonWidth = 92;
 
 export function BraveSettingAddress() {
   const styles = useStyles();
@@ -18,9 +16,11 @@ export function BraveSettingAddress() {
   return (
     <>
       <View style={styles.row}>
-        <ThemedText selectable style={styles.address}>
-          {SETTING_ADDRESS}
-        </ThemedText>
+        <View style={styles.address}>
+          <ThemedText selectable style={styles.addressText}>
+            {SETTING_ADDRESS}
+          </ThemedText>
+        </View>
         <View aria-live="polite" style={styles.button}>
           <MusicLibraryButton
             title={copyState === 'copied' ? 'Copied' : 'Copy'}
@@ -42,18 +42,18 @@ export function BraveSettingAddress() {
 }
 
 const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  address: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.input,
     borderRadius: radius.base,
-    backgroundColor: colors.stripe,
+    backgroundColor: colors.card,
   },
-  address: { flex: 1, minWidth: 0, fontSize: fontSize.label },
-  button: { flexDirection: 'row', width: buttonWidth },
+  addressText: { fontSize: fontSize.caption },
+  button: { flexDirection: 'row', width: 84 },
 }));

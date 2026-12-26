@@ -16,7 +16,7 @@ import {
 import { readCompletionToastLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { dueRow, toDueRowName } from './_fixtures/detail-rows';
+import { dueRow, toDueRowName, toDueRowPattern } from './_fixtures/detail-rows';
 
 const laidOut = {
   isToastOnScreen: true,
@@ -138,7 +138,7 @@ test.describe('the completion confirmation of a recurring task', () => {
     await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), /^Yearly on /);
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await expect(dueDate).toHaveAccessibleName(new RegExp(`^${toDueRowName(today, '09:30')}`));
+    await expect(dueDate).toHaveAccessibleName(toDueRowPattern(today, '09:30'));
     await expect(saved).toBeVisible();
     await completeAllSteps(page, 'Ready');
     await expect(dueDate).toHaveAccessibleName(toDueRowName(nextYear, '09:30'));

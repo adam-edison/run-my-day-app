@@ -84,12 +84,19 @@ export async function writeNumberedSongs(
     async ({ name, songCount, bytes }) => {
       const root = await navigator.storage.getDirectory();
       const folder = await root.getDirectoryHandle(name, { create: true });
-      for (let number = 1; number <= songCount; number += 1) {
-        const fileName = `Song ${String(number).padStart(4, '0')}.flac`;
-        const file = await folder.getFileHandle(fileName, { create: true });
-        const writer = await file.createWritable();
-        await writer.write(new Uint8Array(bytes));
-        await writer.close();
+      const numbers = Array.from({ length: songCount }, (_, index) => index + 1);
+      for (let start = 0; start < songCount; start += 100) {
+        await Promise.all(
+          numbers.slice(start, start + 100).map(async number => {
+            const partName = `Part ${Math.ceil(number / 500)}`;
+            const part = await folder.getDirectoryHandle(partName, { create: true });
+            const fileName = `Song ${String(number).padStart(4, '0')}.flac`;
+            const file = await part.getFileHandle(fileName, { create: true });
+            const writer = await file.createWritable();
+            await writer.write(new Uint8Array(bytes));
+            await writer.close();
+          })
+        );
       }
     },
     { name: folderName, songCount: count, bytes: [...content] }
@@ -121,6 +128,12 @@ export async function refuseMusicFolder(page: Page, name: string): Promise<void>
   await page.evaluate(refusedName => {
     (window as unknown as MusicFolderPage).refusedMusicFolders.push(refusedName);
   }, name);
+}
+
+export async function allowMusicFolders(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (window as unknown as MusicFolderPage).refusedMusicFolders = [];
+  });
 }
 
 export async function holdMusicFiles(page: Page): Promise<void> {

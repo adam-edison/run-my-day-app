@@ -1,6 +1,7 @@
 import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
 import { UnconfirmedTaskCommentAddApiFake } from '../../_fakes/task-comment/unconfirmed-task-comment-add-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -69,6 +70,22 @@ describe('task comments on the notes page', () => {
     expect(await taskCommentApi.listComments()).toMatchObject({
       comments: [{ text: 'Bought a new valve' }, { text: 'Plumber says the valve is worn' }],
     });
+  });
+
+  it('shows a comment written on January 1 without its year at 1:00 on that day', async () => {
+    const taskCommentApi = new TaskCommentApiFake([
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        createdAt: '2027-01-01T05:30:00.000Z',
+        text: 'Happy new year',
+      },
+    ]);
+    const taskApi = new TaskApiFake([task]);
+    const clock = new ClockClientFake(new Date('2027-01-01T06:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, taskCommentApi, clock }), '/tasks/a/notes');
+
+    expect(await screen.findByText('Happy new year')).toBeOnTheScreen();
+    expect(screen.getByText('Jan 1')).toBeOnTheScreen();
   });
 
   it('edits a pressed comment in place, saves it as the user types, and keeps its date', async () => {

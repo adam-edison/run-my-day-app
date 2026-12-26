@@ -3,6 +3,7 @@ import { act, screen, userEvent, within } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { moveRow } from '../../_fixtures/form/move-row';
 import { openAddWindow } from '../../_fixtures/task/add-window';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
@@ -156,7 +157,7 @@ describe('the places of tasks in a manual task view', () => {
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     await chooseView(user, 'My order');
     await openListedTask(user, 'Call bank');
-    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
+    await chooseInEditorMenu(user, 'Archive task');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
     await screen.findByRole('button', { name: 'Status, Archived' });
     await goBackToTasks(user);

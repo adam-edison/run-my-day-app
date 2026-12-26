@@ -1,9 +1,10 @@
 import {
   findAllRefusedEntryIds,
+  findDroppedUndoIds,
   findItemRefusals,
-  findRemovedOnAcceptance,
   type OutboxEntry,
   type StoredOutboxEntry,
+  toAcceptance,
   toSendableEntries,
 } from '@run-my-day/core/sync';
 import { asc, eq, inArray } from 'drizzle-orm';
@@ -30,9 +31,17 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
   removeEntry(entry: OutboxEntry): void {
     this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const removed = findRemovedOnAcceptance(entries, entry);
-      const isRemoved = inArray(outboxEntry.id, removed);
+      const { removedIds, shortened, requeuedIds } = toAcceptance(entries, entry);
+      const isRemoved = inArray(outboxEntry.id, removedIds);
       transaction.delete(outboxEntry).where(isRemoved).run();
+
+      for (const { id, change } of shortened) {
+        const matchesEntry = eq(outboxEntry.id, id);
+        transaction.update(outboxEntry).set({ change }).where(matchesEntry).run();
+      }
+
+      const isRequeued = inArray(outboxEntry.id, requeuedIds);
+      transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
     });
   }
 
@@ -49,6 +58,13 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
   readRefusedEntries(): StoredOutboxEntry[] {
     const entries = readStoredEntries(this.database);
     return entries.filter(entry => entry.refusal !== null);
+  }
+
+  forgetDroppedUndos(itemId: string): void {
+    const entries = readStoredEntries(this.database);
+    const droppedIds = findDroppedUndoIds(entries, itemId);
+    const isDropped = inArray(outboxEntry.id, droppedIds);
+    this.database.delete(outboxEntry).where(isDropped).run();
   }
 
   startVersion(version: string): void {

@@ -28,6 +28,8 @@ export const timeSpentTooLongMessage = 'A time spent can be at most 2,147,483,64
 
 export const repeatedStepMessage = 'Each step can appear once.';
 
+export const stepNeededMessage = 'A task needs at least one step.';
+
 export type StepLimitRefusal = 'repeatedStep' | 'stepTooLong' | 'groupTooLong' | 'timeSpentTooLong';
 
 export type TaskLimitRefusal = StepLimitRefusal | 'taskTooLong' | 'routineTooLong';

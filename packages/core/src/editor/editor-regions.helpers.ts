@@ -65,6 +65,8 @@ export function toLoadingStates<Load extends string, Input>(load: Load, input: I
   } as const;
 }
 
+const heldRefresh = { guard: 'isHolding', actions: 'holdRefresh' } as const;
+
 export function toAutosaveRegion<Done extends string, Save extends string, Input>(
   done: Done,
   save: Save,
@@ -76,8 +78,9 @@ export function toAutosaveRegion<Done extends string, Save extends string, Input
       draftChanged: [
         { guard: 'isEventDraftInvalid', target: '.invalid', actions: 'recordDraft' },
         { guard: 'isTypedChange', target: '.waiting', actions: 'recordDraft' },
-        { target: '.saving', actions: 'recordDraft' },
+        { target: '.resuming', actions: 'recordDraft' },
       ],
+      itemRefreshed: [heldRefresh, { actions: 'recordRefreshed' }],
       saveRefused: { target: '.refused', actions: 'recordRefusal' },
     },
     states: {
@@ -86,7 +89,7 @@ export function toAutosaveRegion<Done extends string, Save extends string, Input
         on: { leaveRequested: done },
       },
       waiting: {
-        after: { typedChangeSaveDelay: 'saving' },
+        after: { typedChangeSaveDelay: 'resuming' },
         on: {
           draftChanged: {
             guard: 'isValidTypedChange',
@@ -94,27 +97,32 @@ export function toAutosaveRegion<Done extends string, Save extends string, Input
             reenter: true,
             actions: 'recordDraft',
           },
-          leaveRequested: { target: 'saving', actions: 'markLeaving' },
+          leaveRequested: { target: 'resuming', actions: 'markLeaving' },
         },
       },
       saving: {
         entry: 'recordSaving',
         invoke: { src: save, input },
         on: {
-          draftChanged: { actions: ['recordDraft', 'markPendingChange'] },
+          draftChanged: { actions: 'recordDraft' },
           leaveRequested: { actions: 'markLeaving' },
-          saved: [
-            { guard: 'hasPendingChange', target: 'resuming', actions: 'recordSaved' },
-            { target: 'saved', actions: 'recordSaved' },
-          ],
+          saved: { target: 'resuming', actions: 'recordSaved' },
           saveRefused: { target: 'refused', actions: 'recordRefusal' },
           saveUnconfirmed: 'retrying',
         },
       },
       resuming: {
-        always: [{ guard: 'isDraftInvalid', target: 'invalid' }, { target: 'saving' }],
+        always: [
+          { guard: 'isNothingUnsent', target: 'saved' },
+          { guard: 'isDraftInvalid', target: 'invalid' },
+          { target: 'saving' },
+        ],
       },
-      invalid: {},
+      invalid: {
+        on: {
+          itemRefreshed: [heldRefresh, { target: 'resuming', actions: 'recordRefreshed' }],
+        },
+      },
       retrying: { after: { retryDelay: 'resuming' }, exit: 'countRetry' },
       refused: {},
     },

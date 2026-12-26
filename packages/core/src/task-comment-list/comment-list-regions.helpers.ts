@@ -1,4 +1,8 @@
-import { readDeleteRequest, readSaveRequest } from './comment-list-changes.helpers';
+import {
+  readDeleteRequest,
+  readListRequest,
+  readSaveRequest,
+} from './comment-list-changes.helpers';
 
 export const autosaveRegion = {
   initial: 'saved',
@@ -80,6 +84,28 @@ export const deletionRegion = {
         deleteRefused: { target: 'closed', actions: ['recordDeleteProblem', 'closeDelete'] },
         deleteUnconfirmed: { target: 'closed', actions: ['recordDeleteProblem', 'closeDelete'] },
       },
+    },
+  },
+} as const;
+
+export const refreshRegion = {
+  initial: 'current',
+  states: {
+    current: { on: { changeNoticed: 'outdated' } },
+    outdated: { always: { guard: 'isNothingSending', target: 'reading' } },
+    reading: {
+      always: { guard: 'isSending', target: 'outdated' },
+      invoke: { src: 'loadComments', input: readListRequest },
+      on: {
+        changeNoticed: { target: 'reading', reenter: true },
+        loaded: { target: 'current', actions: 'recordRefreshedComments' },
+        loadRefused: 'current',
+        loadFailed: 'waiting',
+      },
+    },
+    waiting: {
+      after: { refreshRetryDelay: 'outdated' },
+      on: { changeNoticed: 'outdated' },
     },
   },
 } as const;

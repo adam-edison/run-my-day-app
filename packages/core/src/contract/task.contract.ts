@@ -7,6 +7,7 @@ import {
   markStepDoneRequestSchema,
   restoreProgressRequestSchema,
   taskIdRequestSchema,
+  undoCompletionRequestSchema,
   updateTaskRequestSchema,
 } from '../task/task-request.domain';
 import { savedTaskSchema, taskListSchema, taskSchema } from '../task/task.domain';
@@ -28,7 +29,7 @@ export const taskContract = {
     .route({
       method: 'PATCH',
       path: '/tasks/{id}',
-      summary: "Save a task's title, status, notes, steps, and due date",
+      summary: 'Save the changed fields and steps of a task',
     })
     .input(updateTaskRequestSchema)
     .output(savedTaskSchema),
@@ -47,6 +48,14 @@ export const taskContract = {
       summary: "Restore a task's status and its steps' statuses and times spent",
     })
     .input(restoreProgressRequestSchema)
+    .output(taskSchema),
+  undoCompletion: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/completions/{completionId}/undo',
+      summary: 'Undo one step done or one completion, and keep every other change',
+    })
+    .input(undoCompletionRequestSchema)
     .output(taskSchema),
   complete: oc
     .route({

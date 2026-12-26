@@ -9,7 +9,7 @@ import type { RoutineEditorApiInterface } from '../routine-editor/routine-editor
 import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
-} from '../task-editor/task-editor.domain';
+} from '../task-editor/task-editor-api.domain';
 import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';

@@ -1,6 +1,7 @@
 import { and, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
+import { stepNeededMessage } from '../task/step-limits.domain';
 import {
   copyEventSteps,
   isDraftInvalid,
@@ -12,10 +13,19 @@ import {
   toDraftChangedEvent,
   toDraftContents,
   toLoadedContents,
+  toRestoredChangeEvent,
   toRefusalContents,
-  toRefreshedProgressContents,
-  toSavedContents,
 } from './task-editor-autosave.helpers';
+import {
+  hasHeldRefresh,
+  isHolding,
+  isNothingUnsent,
+  toHeldContents,
+  toHeldRefreshEvent,
+  toRefreshedContents,
+  toSavedContents,
+  toSendingContents,
+} from './task-editor-merge.helpers';
 import {
   hasRedo,
   hasUndo,
@@ -26,6 +36,7 @@ import {
   isMovingBackChange,
   isSameTypedField,
   isUnchangedDraft,
+  toJoinedHistory,
   toRecordedHistory,
   toRedoChangeEvent,
   toRedoneContents,
@@ -33,6 +44,7 @@ import {
   toUndoneContents,
 } from './task-editor-history.helpers';
 import {
+  attemptCompletionUndo,
   attemptStepDone,
   attemptTaskComplete,
   attemptProgressRestore,
@@ -44,6 +56,7 @@ import {
   isRedoMark,
   toPendingActionContents,
   toRecordedProgress,
+  toRefusedUndoContents,
   toReplayedActionContents,
   toStepFoundDoneContents,
   toStepMarkedDoneContents,
@@ -72,6 +85,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
       restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
+      undoCompletion: createTaskEditorRequest(taskApi, attemptCompletionUndo),
     },
     delays: {
       typedChangeSaveDelay: typedChangeSaveDelayMilliseconds,
@@ -85,7 +99,9 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       isTypedChange,
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
-      hasPendingChange: ({ context }) => context.hasPendingChange,
+      isNothingUnsent,
+      isHolding,
+      hasHeldRefresh,
       canUndo: and([hasUndo, isEditingOpen, or([isUndoDraft, isProgressSettled])]),
       canRedo: and([hasRedo, isEditingOpen, or([isRedoDraft, isProgressSettled])]),
       isIgnoredChange: or([isHistoryChange, isUnchangedDraft]),
@@ -97,14 +113,16 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
     actions: {
       copySteps: input => copyEventSteps(effects, input),
       raiseChange: raise(toDraftChangedEvent),
+      raiseRestored: raise(toRestoredChangeEvent),
       raiseArchive: raise(toArchiveChangeEvent),
       clearErrors: assign(toClearedContents),
       recordDraft: assign(toDraftContents),
       recordLoadedDraft: assign(toLoadedContents),
-      recordSaving: assign({ hasPendingChange: false }),
+      recordSaving: assign(toSendingContents),
       recordSaved: assign(toSavedContents),
-      recordRefreshedProgress: assign(toRefreshedProgressContents),
-      markPendingChange: assign({ hasPendingChange: true }),
+      recordRefreshed: assign(toRefreshedContents),
+      holdRefresh: assign(toHeldContents),
+      raiseHeldRefresh: raise(toHeldRefreshEvent),
       markLeaving: assign({ isLeaving: true }),
       clearLeaving: assign({ isLeaving: false }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
@@ -113,21 +131,24 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordStepFoundDone: assign(toStepFoundDoneContents),
       recordCompletion: assign(toCompletionContents),
       recordProgressHistory: assign(toRecordedProgress),
-      recordPendingAction: assign(toPendingActionContents),
-      recordReplayedAction: assign(toReplayedActionContents),
+      recordPendingAction: assign(input => toPendingActionContents(effects, input)),
+      recordReplayedAction: assign(input => toReplayedActionContents(effects, input)),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordRestoreUnconfirmed: assign({ unconfirmedChange: 'restore' }),
-      recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
+      recordLastStepKept: assign({ stepsError: stepNeededMessage }),
       clearSelection: assign({ selectedKeys: [] }),
       toggleSelection: assign(toToggledSelection),
       selectAll: assign(toAllSelected),
       recordHistory: assign(toRecordedHistory),
+      joinHistory: assign(toJoinedHistory),
       clearHistory: assign({ undoEntries: [], redoEntries: [], typingField: null }),
       raiseUndo: raise(toUndoChangeEvent),
       recordUndo: assign(toUndoneContents),
       raiseRedo: raise(toRedoChangeEvent),
       recordRedo: assign(toRedoneContents),
+      recordUndoDropped: assign({ rejection: 'undoOutdated' }),
+      dropRefusedUndo: assign(toRefusedUndoContents),
     },
   });
 }

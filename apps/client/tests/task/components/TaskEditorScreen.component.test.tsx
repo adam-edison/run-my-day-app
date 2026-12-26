@@ -60,21 +60,6 @@ describe('task editor screen', () => {
       {
         id: 'a',
         title: 'Pay December rent',
-        priority: 'none',
-        notes: '',
-        groups: [],
-        steps: [
-          {
-            id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-            title: 'Transfer money',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-          },
-        ],
-        due: null,
-        repeat: null,
         editEventId: '00000000-0000-4000-8000-000000000002',
       },
     ]);

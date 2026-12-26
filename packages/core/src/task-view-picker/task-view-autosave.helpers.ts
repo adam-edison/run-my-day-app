@@ -24,7 +24,7 @@ const holdWhileDeleting = { guard: 'isUnsavedViewDeleting', target: 'held' } as 
 
 const refreshWhenNotCreating = {
   guard: 'isNotBusy',
-  target: '#taskViewPicker.loading',
+  target: '#taskViewPicker.reloading',
 } as const;
 
 const draftChecks = [

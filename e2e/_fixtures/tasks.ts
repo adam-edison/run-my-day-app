@@ -87,6 +87,10 @@ export async function saveTaskStepsThroughApi(
   await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
 }
 
+export async function changeTaskThroughApi(page: Page, id: string, data: object): Promise<void> {
+  await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
+}
+
 export async function addTaskWithLoopedStepsThroughApi(
   page: Page,
   title: string,

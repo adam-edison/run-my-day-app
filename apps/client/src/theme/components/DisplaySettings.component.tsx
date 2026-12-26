@@ -1,5 +1,4 @@
 import { type ThemeChoice, themeChoices } from '@run-my-day/core/theme';
-import type { PropsWithChildren } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Card } from '../../layout/components/Card.component';
@@ -14,7 +13,7 @@ const themeLabels: Record<ThemeChoice, string> = {
   dark: 'Dark',
 };
 
-export function DisplaySettings({ children }: PropsWithChildren) {
+export function DisplaySettings() {
   const styles = useStyles();
   const { choice, choose } = useThemeChoice();
 
@@ -47,7 +46,6 @@ export function DisplaySettings({ children }: PropsWithChildren) {
           })}
         </View>
       </View>
-      {children}
     </Card>
   );
 }

@@ -2,7 +2,7 @@ import { createORPCClient } from '@orpc/client';
 import { RPCLink } from '@orpc/client/fetch';
 import { SimpleCsrfProtectionLinkPlugin } from '@orpc/client/plugins';
 import { ResponseValidationPlugin } from '@orpc/contract/plugins';
-import { contract, RPC_PATH } from '@run-my-day/core/contract';
+import { CLIENT_ID_HEADER, contract, RPC_PATH } from '@run-my-day/core/contract';
 
 import type { ContractVersionCheckInterface } from '../../app-update/app-update.domain';
 import type {
@@ -15,20 +15,24 @@ import { ServerRequestError } from '../server-connection.error';
 
 const UNAUTHORIZED_STATUS = 401;
 const UPLOAD_TIMEOUT_MILLISECONDS = 120_000;
+const CHANGE_STREAM_PATH = `${RPC_PATH}/deviceSync/watchChanges`;
 
 export class ServerConnectionClient implements ServerConnectionInterface {
   readonly serverOrigin: string;
   readonly rpc: RpcClient;
+  private readonly clientId: string;
   private readonly requestTimeoutMilliseconds: number;
   private readonly contractVersionCheck: ContractVersionCheckInterface;
   private readonly unauthorizedListeners = new Set<() => void>();
 
   constructor({
     serverOrigin,
+    clientId = '',
     requestTimeoutMilliseconds,
     contractVersionCheck,
   }: ServerConnectionClientInput) {
     this.serverOrigin = serverOrigin;
+    this.clientId = clientId;
     this.requestTimeoutMilliseconds = requestTimeoutMilliseconds;
     this.contractVersionCheck = contractVersionCheck;
     this.rpc = this.createRpcClient();
@@ -69,6 +73,7 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   private createRpcClient(): RpcClient {
     const link = new RPCLink({
       url: new URL(RPC_PATH, this.serverOrigin),
+      headers: { [CLIENT_ID_HEADER]: this.clientId },
       plugins: [new SimpleCsrfProtectionLinkPlugin(), new ResponseValidationPlugin(contract)],
       fetch: this.fetchRpc.bind(this),
     });
@@ -92,6 +97,10 @@ export class ServerConnectionClient implements ServerConnectionInterface {
   }
 
   private withDeadline(input: string | URL | Request, init?: RequestInit): AbortSignal {
+    if (input instanceof Request && isChangeStream(input)) {
+      return input.signal;
+    }
+
     const isUpload = init?.body instanceof FormData || isMultipartRequest(input);
     const timeout = isUpload ? UPLOAD_TIMEOUT_MILLISECONDS : this.requestTimeoutMilliseconds;
     const deadline = AbortSignal.timeout(timeout);
@@ -106,6 +115,10 @@ export class ServerConnectionClient implements ServerConnectionInterface {
 
     return deadline;
   }
+}
+
+function isChangeStream({ url }: Request): boolean {
+  return new URL(url).pathname === CHANGE_STREAM_PATH;
 }
 
 function isMultipartRequest(input: string | URL | Request): boolean {

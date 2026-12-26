@@ -5,14 +5,16 @@ import { Platform } from 'react-native';
 import { useAppClients } from '../../app.context';
 import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 
-export function useRefreshOnReturn(refresh: () => void): void {
+const copyEvents: DeviceDataEvent[] = ['copyReplaced'];
+
+export function useRefreshOnReturn(refresh: () => void, events = copyEvents): void {
   const { deviceData } = useAppClients();
   const hasFocused = useRef(false);
 
   useEffect(() => {
-    const refreshOnCopy = toCopyListener(refresh);
-    return deviceData.subscribe(refreshOnCopy);
-  }, [deviceData, refresh]);
+    const refreshOnEvent = toEventListener(refresh, events);
+    return deviceData.subscribe(refreshOnEvent);
+  }, [deviceData, refresh, events]);
 
   const refreshOnReturn = useCallback(() => {
     if (hasFocused.current) {
@@ -36,9 +38,9 @@ function toShownListener(page: Document | null, refresh: () => void) {
   };
 }
 
-function toCopyListener(refresh: () => void) {
+function toEventListener(refresh: () => void, events: DeviceDataEvent[]) {
   return (event: DeviceDataEvent) => {
-    if (event === 'copyReplaced') {
+    if (events.includes(event)) {
       refresh();
     }
   };

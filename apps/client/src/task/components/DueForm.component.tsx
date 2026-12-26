@@ -38,7 +38,7 @@ export function DueForm({
         onClearDraft={onClearDraft}
         onSet={onSet}
       />
-      <DueShortcuts canEdit={canEdit} onChooseShortcut={onChooseShortcut} />
+      <DueShortcuts today={calendar.today} canEdit={canEdit} onChooseShortcut={onChooseShortcut} />
       <DueCalendar
         {...calendarProps}
         draft={draft}

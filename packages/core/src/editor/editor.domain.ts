@@ -14,6 +14,14 @@ export interface KeyedDraft {
   key: string;
 }
 
+export interface EditorDrafts<Draft> {
+  savedDraft: Draft;
+  sentDraft: Draft | null;
+  draft: Draft;
+}
+
+export type MergeDrafts<Draft> = (base: Draft, own: Draft, latest: Draft) => Draft;
+
 export interface RetryInput {
   context: { retryCount: number };
 }

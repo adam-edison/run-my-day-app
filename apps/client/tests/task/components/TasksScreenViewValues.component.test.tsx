@@ -83,8 +83,8 @@ describe('adding a task on the Tasks page with a view chosen', () => {
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
       ['Prep slides', 'ready', null],
-      ['Pay rent', 'ready', { date: '2026-12-18', time: null, isOptional: false }],
-      ['Call bank', 'inbox', { date: '2026-12-18', time: null, isOptional: false }],
+      ['Pay rent', 'ready', { date: '2026-12-17', time: null, isOptional: false }],
+      ['Call bank', 'inbox', { date: '2026-12-17', time: null, isOptional: false }],
     ]);
   });
 });

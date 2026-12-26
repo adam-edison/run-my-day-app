@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
-import { toDayLabel } from './dates';
+import { dayFromToday, toDayLabel } from './dates';
 import { addAndOpenTask } from './tasks';
 import { dueRow } from './detail-rows';
 
@@ -37,13 +37,6 @@ export async function typeDueTime(page: Page, time: string): Promise<void> {
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
-export async function typeDueDateAndTime(page: Page, date: string, time: string): Promise<void> {
-  await dueRow(page).click();
-  await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
-  await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
-  await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-}
-
 export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {
   const dialog = dueDateDialog(page);
   await dueRow(page).click();
@@ -60,7 +53,7 @@ export async function chooseRepeatEnds(page: Page, from: string, to: string): Pr
 }
 
 export async function pressCalendarDay(calendar: Locator, date: Date): Promise<void> {
-  if (date.getMonth() !== new Date().getMonth()) {
+  if (date.getMonth() !== dayFromToday(0).getMonth()) {
     await calendar.getByRole('button', { name: 'Show the next month' }).click();
   }
   await calendar.getByRole('button', { name: toDayLabel(date) }).click();
@@ -94,20 +87,6 @@ export async function setRepeatCount(page: Page, from: string, count: string): P
 
 export function repeatEndsBox(page: Page, shown: string): Locator {
   return dueDateDialog(page).getByRole('button', { name: `Repeat ends, ${shown}` });
-}
-
-export async function openDueDialogOnDate(page: Page, email: string, date: string): Promise<void> {
-  const dialog = dueDateDialog(page);
-
-  await page.goto('/create-account');
-  await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-  await addAndOpenTask(page, 'Call the bank');
-
-  await dueRow(page).click();
-  await dialog.getByLabel('Date', { exact: true }).fill(date);
-  await dialog.getByLabel('Date', { exact: true }).blur();
 }
 
 export async function openHardestDueDialog(page: Page, email: string): Promise<void> {
@@ -153,4 +132,18 @@ export async function reopenDueDialog(page: Page): Promise<void> {
   await expect(dueRow(page)).toHaveAccessibleName(/^Due, (?!No due date)/);
   await dueRow(page).click();
   await expect(dueDateDialog(page)).toBeVisible();
+}
+
+async function openDueDialogOnDate(page: Page, email: string, date: string): Promise<void> {
+  const dialog = dueDateDialog(page);
+
+  await page.goto('/create-account');
+  await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
+  await addAndOpenTask(page, 'Call the bank');
+
+  await dueRow(page).click();
+  await dialog.getByLabel('Date', { exact: true }).fill(date);
+  await dialog.getByLabel('Date', { exact: true }).blur();
 }

@@ -17,7 +17,7 @@ Survivor - Burning Heart.mp3  -> Survivor - Burning Heart
 AC_DC live.mp3                -> AC DC Live
 ```
 
-Search in the library finds text in the title, artist, album, genre, and mood. The library filters and sorts by title, artist, album, genre, mood, year, BPM, key, language, length, and date added. Search, filters, and sorts use the title that the library shows. A filter is a group of conditions, the same as in a task view. A sort is an ordered list of fields, and each field sorts ascending or descending. Tracks with no value for a field come last when sorted by it, in both directions. Tracks that tie on every field are sorted by title, then by the date they were added.
+Search in the library finds text in the title, artist, and album. The library filters and sorts by title, artist, album, genre, mood, year, BPM, key, language, length, and date added. Search, filters, and sorts use the title that the library shows. A filter is a group of conditions, the same as in a task view. A sort is an ordered list of fields, and each field sorts ascending or descending. Tracks with no value for a field come last when sorted by it, in both directions. Tracks that tie on every field are sorted by title, then by the date they were added.
 
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.
 
