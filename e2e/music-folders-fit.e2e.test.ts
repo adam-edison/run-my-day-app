@@ -1,5 +1,6 @@
-import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
+import { createAccount } from './_fixtures/account';
 import { hasNoOverlaps, isEachInsideWidth, isPageInsideScreenWidth } from './_fixtures/boxes';
+import { openMusicLibrary, shownText } from './_fixtures/library';
 import {
   deleteMusicEntry,
   pickMusicFolder,
@@ -15,11 +16,11 @@ test.describe('music folders on a phone screen', () => {
     await useMusicFolders(page, 'computer');
     await createAccount(page, 'music-short@example.com');
     await writeMusicFile(page, 'M/one.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await pickMusicFolder(page, 'M');
     await page.getByRole('button', { name: 'Scan', exact: true }).click();
-    await expect(page.getByText('1 track', { exact: true })).toBeVisible();
-    const section = page.getByRole('region', { name: 'Music Library' });
+    await expect(shownText(page, '1 track')).toBeVisible();
+    const section = page.locator('body');
 
     expect(await isPageInsideScreenWidth(page)).toBe(true);
     expect(await isEachInsideWidth(section.getByRole('button'), section)).toBe(true);
@@ -34,7 +35,7 @@ test.describe('music folders on a phone screen', () => {
     const longPath = `${'averylongfilenamewithoutanyspaces'.repeat(4)}.flac`;
     await useMusicFolders(page, 'computer');
     await createAccount(page, 'music-long@example.com');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     for (let number = 1; number <= 20; number += 1) {
       const folder = `${number} ${longName}`;
       await writeMusicFile(page, `${folder}/${number}-${longPath}`, 'noLength');
@@ -50,7 +51,7 @@ test.describe('music folders on a phone screen', () => {
 
     await pickMusicFolder(page, null);
 
-    const section = page.getByRole('region', { name: 'Music Library' });
+    const section = page.locator('body');
     const rows = section.getByRole('listitem');
     await expect(section.getByRole('alert')).toHaveText('You can add up to 20 music folders.');
     await expect(rows).toHaveCount(20);

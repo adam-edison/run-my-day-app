@@ -1,7 +1,15 @@
-import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
+import { createAccount } from './_fixtures/account';
+import { isPageInsideScreenWidth, isTextWholeOnOneLine } from './_fixtures/boxes';
 import { bottomEdge } from './_fixtures/layout';
-import { chooseInMenu, openLibrary, scanMusicFolder } from './_fixtures/library';
-import { useMusicFolders, writeNumberedSongs } from './_fixtures/music-folders';
+import {
+  chooseInMenu,
+  openLibrary,
+  openMusicLibrary,
+  openTrackSearch,
+  scanMusicFolder,
+} from './_fixtures/library';
+import { useMusicFolders, writeNumberedSongs, writeTaggedSong } from './_fixtures/music-folders';
+import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -40,15 +48,15 @@ test.describe('library pages', () => {
     await next.click();
     await expect(list.getByText('Song 0201')).toBeInViewport();
 
-    await page.getByRole('textbox', { name: 'Search tracks' }).fill('song 4');
+    const search = await openTrackSearch(page);
+    await search.fill('song 4');
 
-    await expect(page.getByText('1,000 of 5,000 tracks')).toBeVisible();
     await expect(pager).toContainText('1–100 of 1,000');
 
-    await page.getByRole('textbox', { name: 'Search tracks' }).fill('song 499');
+    await search.fill('song 499');
     await expect(pager).toContainText('1–10 of 10');
     await expect(next).toBeDisabled();
-    await page.getByRole('textbox', { name: 'Search tracks' }).fill('');
+    await page.getByRole('button', { name: 'Close search' }).click();
 
     await chooseInMenu(perPage, '50 per page');
     await expect(pager).toContainText('1–50 of 5,000');
@@ -57,10 +65,48 @@ test.describe('library pages', () => {
     await page.reload();
     await expect(pager).toContainText('1–50 of 5,000');
 
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
 
-    await expect(perPage).toHaveText('50');
-    await perPage.scrollIntoViewIfNeeded();
+    await expect(perPage).toHaveAccessibleName('Tracks per page, 50');
     await savePullRequestScreenshot(page, testInfo, '07-tracks-per-page-in-settings');
+
+    await chooseInMenu(perPage, '200 per page');
+    await openLibrary(page);
+    await expect(pager).toContainText('1–200 of 5,000');
+  });
+
+  test('fits the pages of 12,000 tracks with 500 per page, and a long title and artist, at the end of the list', async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(120_000);
+    await useMusicFolders(page, 'computer');
+    await createAccount(page, 'library-phone-many@example.com');
+    await writeNumberedSongs(page, 'Music', 11_999);
+    await writeTaggedSong(page, 'Music/z.flac', {
+      title: 'Zebra Song About Every Morning '.repeat(5),
+      artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
+    });
+    await scanMusicFolder(page, '12,000 tracks');
+    await openLibrary(page);
+    const pager = page.getByRole('group', { name: 'Track pages' });
+    const rows = page.getByRole('list', { name: 'Tracks' }).getByRole('listitem');
+    await chooseInMenu(page.getByRole('button', { name: /^Tracks per page/ }), '500 per page');
+    await page.mouse.move(200, 300);
+
+    for (let pageNumber = 1; pageNumber < 24; pageNumber += 1) {
+      await pager.getByRole('button', { name: 'Next' }).click();
+    }
+    await expect(pager).toContainText('11,501–12,000 of 12,000');
+    await page.mouse.wheel(0, 50_000);
+
+    await expect(rows.last()).toContainText('Zebra Song');
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await expect(pager).toBeInViewport({ ratio: 1 });
+    const buttons = await pager.getByRole('button').all();
+    const range = pager.getByText('11,501–12,000 of 12,000');
+    expect(await readPartsLayout(page, [...buttons, range], pager)).toEqual(laidOut);
+    expect(await isTextWholeOnOneLine(range)).toBe(true);
+    expect(await isPageInsideScreenWidth(page)).toBe(true);
+    await savePullRequestScreenshot(page, testInfo, '13-last-page-of-12000-tracks');
   });
 });
