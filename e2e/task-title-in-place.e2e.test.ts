@@ -37,7 +37,7 @@ test.describe('the task title edited in place', () => {
     await expect(page.getByRole('heading', { name: 'Water the plants' })).toHaveCount(1);
 
     await title.fill('');
-    const saveLine = page.getByText('Not saved. Fix the errors below to save.');
+    const saveLine = page.getByText('Not saved. Fix the errors below.');
     const titleError = page.getByText('Enter a title.', { exact: true });
     await expect(titleError).toBeVisible();
     await expect(title).toHaveAccessibleDescription('Enter a title.');

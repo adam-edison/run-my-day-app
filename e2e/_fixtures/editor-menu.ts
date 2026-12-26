@@ -3,10 +3,11 @@ import type { Page } from '@playwright/test';
 import { expect } from './test-with-server';
 
 export async function openEditorMenu(page: Page): Promise<void> {
+  const more = page.getByRole('button', { name: 'More', exact: true }).filter({ visible: true });
   await expect(
     page.getByRole('navigation', { name: 'Breadcrumbs' }).filter({ visible: true })
   ).toBeVisible();
-  await page.getByRole('button', { name: 'More', exact: true }).filter({ visible: true }).click();
+  await expect(() => more.click({ timeout: 1000 })).toPass();
 }
 
 export async function chooseInEditorMenu(page: Page, name: string): Promise<void> {

@@ -71,7 +71,10 @@ test.describe('the task editor at phone size', () => {
     await createAccount(page, 'fit-error@example.com');
     await openTask(page, await addFullTask(page));
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
-    await expect(page.getByText('Not saved. Fix the errors below to save.')).toBeVisible();
+    const saveLine = page.getByText('Not saved. Fix the errors below.');
+    await expect(saveLine).toBeVisible();
+    await expect(page.getByText('Connecting…')).toHaveCount(0);
+    expect(await saveLine.evaluate(line => line.scrollWidth - line.clientWidth)).toBe(0);
     await expect(page.getByRole('alert').first()).toBeVisible();
     await expectFit(page, page.locator('body'));
   });

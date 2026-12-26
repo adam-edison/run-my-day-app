@@ -1,4 +1,5 @@
 import { type DimensionValue, Modal, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
@@ -20,6 +21,7 @@ export function FullPage({
   children,
 }: FullPageProps) {
   const styles = useStyles();
+  const { top, bottom } = useSafeAreaInsets();
   const onRequestClose = useCloseRequest(isOpen, onClose);
   const returnFocus = useFocusReturn(isOpen);
   const scrollRef = useEdgeScroll(scrollRequest);
@@ -33,7 +35,7 @@ export function FullPage({
       onDismiss={returnFocus}
       onRequestClose={onRequestClose}
     >
-      <View role="dialog" aria-label={label} aria-modal style={styles.page}>
+      <View role="dialog" aria-label={label} aria-modal style={[styles.page, { paddingTop: top }]}>
         <FullPageHeader title={title} onBack={onBack} onClose={onClose} />
         <ScrollView
           ref={scrollRef}
@@ -44,7 +46,7 @@ export function FullPage({
         >
           {children}
         </ScrollView>
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: footerPadding + bottom }]}>
           <View style={styles.column}>{footer}</View>
         </View>
       </View>
@@ -56,9 +58,11 @@ const pageHeight: DimensionValue = Platform.OS === 'web' ? ('100dvh' as Dimensio
 
 const columnWidth = 640;
 
+const footerPadding = 10;
+
 const useStyles = themedStyles(colors => ({
-  page: { width: '100%', height: pageHeight, backgroundColor: colors.card },
-  body: { flex: 1, minHeight: 0 },
+  page: { width: '100%', height: pageHeight, backgroundColor: colors.background },
+  body: { flex: 1, minHeight: 0, backgroundColor: colors.card },
   content: {
     width: '100%',
     maxWidth: columnWidth,
@@ -68,7 +72,6 @@ const useStyles = themedStyles(colors => ({
   column: { width: '100%', maxWidth: columnWidth, alignSelf: 'center' },
   footer: {
     paddingTop: spacing.sm,
-    paddingBottom: 10,
     paddingHorizontal: cardPadding,
     borderTopWidth: 1,
     borderColor: colors.border,
