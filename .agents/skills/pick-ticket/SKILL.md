@@ -11,12 +11,11 @@ description: Clean up finished branches, check the pull request queue, and choos
    node_modules/.bin/tsx tools/harness/run-harness-clean-up.script.ts
    ```
 
-   It updates `main`, and removes each branch whose ticket is closed and whose work is on GitHub, with its worktree. It also deletes the merged branches of closed tickets on GitHub, and frees each stream whose ticket is closed. It prints what it removed, what it kept, and why.
+   It updates `main`, and removes each branch whose ticket is closed and whose work is on GitHub, with its worktree. It also deletes the merged branches of closed tickets on GitHub. It prints what it removed, what it kept, and why. The harness runs the same clean-up after each finished ticket, so there is often nothing left.
 
    - When it names uncommitted files in the main folder, tell the developer which files it lists, and stop.
    - When it keeps a branch because of uncommitted files or commits that are not on GitHub, tell the developer which branch holds that work, and stop.
    - When git refuses to delete a branch, show the developer the printed command to run with `!`.
-   - When this chat is the session of a stream whose ticket is closed, the script prints the command that frees the stream. Tell the developer first that freeing the stream ends this chat, and run the command last.
 
 2. List what each stream holds:
 

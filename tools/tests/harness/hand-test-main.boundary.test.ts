@@ -3,8 +3,13 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { forgetOpenApps, updateHandTest } from '../../harness/hand-tests/app-updates';
+import {
+  forgetOpenApps,
+  listWaitingTickets,
+  updateHandTest,
+} from '../../harness/hand-tests/app-updates';
 import { checkStreams } from '../../harness/stream-check';
+import { makeIssue } from '../_fixtures/github/answers';
 import { listContainerCalls } from '../_fixtures/harness/containers';
 import { readLastMessage } from '../_fixtures/harness/github';
 import {
@@ -17,7 +22,7 @@ import {
   submitTest,
   TWO_CASES,
 } from '../_fixtures/harness/hand-tests';
-import { changeFakeSession } from '../_fixtures/harness/harness';
+import { answerGitHub, changeFakeSession } from '../_fixtures/harness/harness';
 import { listLoggedChecks, runWithLoggedChecks } from '../_fixtures/harness/logged-checks';
 import { commitFile } from '../_fixtures/harness/ticket-repository';
 import { runGit } from '../_fixtures/secret-scan-folders';
@@ -68,6 +73,21 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
 
     runGit(folder, ['fetch', '--quiet', 'origin']);
     expect(runGit(folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
+  });
+
+  it('is no longer waiting after its ticket is finished', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES, { needsApp: false });
+    const waitingBefore = listWaitingTickets(harness);
+    answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+
+    await checkStreams(harness);
+
+    const address = await openPage(harness);
+    const response = await fetch(`${address}/api/tests`);
+    expect(waitingBefore).toEqual([38]);
+    expect(listWaitingTickets(harness)).toEqual([]);
+    expect(await response.json()).toEqual([]);
   });
 
   it('gives a conflict to the stream once for each commit of main', async () => {

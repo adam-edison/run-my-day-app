@@ -16,7 +16,7 @@ This skill works from any folder. The personal skills folder holds a link to it,
    The repository is the printed path without `/.agents/skills/harness-free` at its end.
 
 2. Show which ticket the stream holds, with the `harness-status` skill.
-3. Ask the developer to confirm, and wait for the answer. Say that the stream loses its conversation and the data of its app copy. Its branch and its uncommitted files stay in its clone.
+3. Ask the developer to confirm, and wait for the answer. Say that the stream loses its conversation and the data of its app copy. Its branch and its uncommitted files stay in its clone. When the ticket is finished, suggest the `harness-done` skill instead.
 4. Run the free script with the full path of the repository and the number of the stream:
 
    ```bash

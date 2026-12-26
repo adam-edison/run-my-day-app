@@ -9,6 +9,7 @@ const SKILL_NAMES = [
   'harness-status',
   'harness-reconnect',
   'harness-free',
+  'harness-done',
   'harness-open-app',
 ];
 

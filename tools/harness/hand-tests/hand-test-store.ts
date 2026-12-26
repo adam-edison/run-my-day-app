@@ -36,7 +36,11 @@ interface Revision {
 }
 
 export function listHandTests(database: DatabaseSync): ListedHandTest[] {
-  const query = database.prepare('SELECT ticket_number FROM hand_tests ORDER BY ticket_number');
+  const query = database.prepare(
+    `SELECT ticket_number FROM hand_tests
+    WHERE ticket_number NOT IN (SELECT ticket_number FROM finished_tickets)
+    ORDER BY ticket_number`
+  );
   const rows = query.all() as unknown as { ticket_number: number }[];
   return rows.flatMap(row => readHandTest(database, row.ticket_number) ?? []);
 }

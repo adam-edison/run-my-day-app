@@ -1,5 +1,6 @@
 import { isConnectedToPhone } from './claude-sessions';
 import { listPageLines } from './hand-tests/page-program';
+import { findFinishedTicket } from './finished-tickets';
 import { describeStreamCount, describeTicket, type Harness } from './harness.domain';
 import { readPlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
@@ -21,7 +22,8 @@ export async function listStreams(harness: Harness): Promise<string> {
 
     const own = streams.find(({ saved }) => saved.stream === stream);
     const state = await describeSession(harness, own?.session);
-    return `${label}: ${describeTicket(held.ticketNumber, held.ticketTitle)}. ${state}`;
+    const ticket = describeTicket(held.ticketNumber, held.ticketTitle);
+    return [`${label}: ${ticket}.`, ...describeFinish(harness, held.ticketNumber), state].join(' ');
   });
   const lines = await Promise.all(placeLines);
   const pageLines = await listPageLines(harness);
@@ -34,11 +36,24 @@ export function listTicketsWithoutPlace(harness: Harness): string[] {
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const waiting = heldTickets.filter(held => !running.has(held.stream));
   const count = describeStreamCount(places.length);
-  return waiting.map(
-    ({ stream, ticketNumber, ticketTitle }) =>
+  return waiting.map(({ stream, ticketNumber, ticketTitle }) => {
+    const line =
       `Stream ${stream} does not run, because the harness has ${count} now. ` +
-      `It keeps ${describeTicket(ticketNumber, ticketTitle)}`
-  );
+      `It keeps ${describeTicket(ticketNumber, ticketTitle)}`;
+    return [line, ...describeFinish(harness, ticketNumber)].join('. ');
+  });
+}
+
+function describeFinish(harness: Harness, ticketNumber: number): string[] {
+  const finished = findFinishedTicket(harness, ticketNumber);
+
+  if (finished === undefined) {
+    return [];
+  }
+
+  return finished.isSessionDone
+    ? ['Its session is marked done, and the next check ends it.']
+    : ['Its ticket is finished, but its session is not done yet.'];
 }
 
 async function describeSession(

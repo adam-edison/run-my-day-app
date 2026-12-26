@@ -4,6 +4,7 @@ import type { ProjectTicket } from '../github/github.domain';
 import { readBuildOrder, setTicketsInProgress } from './build-order';
 import { startBackgroundProgram, stopBackgroundProgram } from './background-programs';
 import { removeLeftoverContainers } from './containers';
+import { findFinishedTicket } from './finished-tickets';
 import { startPage } from './hand-tests/page-program';
 import { holdNextTicket } from './harness';
 import { describeTicket, type Harness, type HeldTicket } from './harness.domain';
@@ -178,6 +179,10 @@ async function startStream(
 }
 
 async function startHeldTicket(harness: Harness, held: HeldTicket): Promise<string> {
+  if (findFinishedTicket(harness, held.ticketNumber)?.isSessionDone === true) {
+    return 'done with ';
+  }
+
   const streams = await readStreams(harness);
   const stream = streams.find(({ saved }) => saved.stream === held.stream);
 
