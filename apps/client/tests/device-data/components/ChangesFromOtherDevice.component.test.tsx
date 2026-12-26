@@ -1,14 +1,17 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
+import { HistoryApiFake } from '../../_fakes/history/history-api.fake';
 import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { readEntryNames, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
 
 const rentId = '6e9d7c1f-9e4b-4b54-9e3f-1b2a5a8b0d22';
+const routineId = '3c9b8d4f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -31,6 +34,86 @@ describe('open screens while another device makes changes', () => {
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
     expect(readTaskTitles()).toEqual(['Pay March rent']);
+  });
+
+  it('shows the new priority in the open task, and keeps the title being typed', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const server = new DeviceServerFake({ tasks: [toOneStepTask(rentId, 'Pay rent', 'ready')] });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), `/tasks/${rentId}`);
+    const title = await screen.findByLabelText('Title');
+    await user.type(title, ' today', { skipBlur: true });
+    const change = { title: 'Pay March rent', priority: 'high' as const };
+    await server.taskApi.saveTask({ id: rentId, ...change, editEventId: null });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(title).toHaveDisplayValue('Pay rent today');
+    expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
+    expect(server.taskApi.tasks).toMatchObject([{ title: 'Pay rent today', priority: 'high' }]);
+  });
+
+  it('shows a routine with its new name on the open Routines screen', async () => {
+    const server = new DeviceServerFake({
+      routines: [toRoutine(routineId, 'Morning routine', [])],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), '/routines');
+    await screen.findByRole('link', { name: /^Morning routine/ });
+    const request = { id: routineId, name: 'Weekday routine', editEventId: null };
+    await server.routineApi.saveRoutine(request, new AbortController().signal);
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(screen.getByRole('link', { name: /^Weekday routine/ })).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: /^Morning routine/ })).toBeNull();
+  });
+
+  it('shows the new name and a removed entry in the open routine', async () => {
+    const rent = toOneStepTask(rentId, 'Pay rent', 'ready');
+    const server = new DeviceServerFake({
+      tasks: [rent],
+      routines: [toRoutine(routineId, 'Morning routine', [rent])],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), `/routines/${routineId}`);
+    const name = await screen.findByLabelText('Name');
+    const namesBefore = readEntryNames();
+    const request = { id: routineId, name: 'Weekday routine', entries: [], editEventId: null };
+    await server.routineApi.saveRoutine(request, new AbortController().signal);
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(namesBefore).toEqual(['Pay rent']);
+    expect(name).toHaveDisplayValue('Weekday routine');
+    expect(screen.queryByText('Pay rent')).toBeNull();
+  });
+
+  it('shows a change from another device in the open History', async () => {
+    const historyApi = new HistoryApiFake([]);
+    const server = new DeviceServerFake({ tasks: [toOneStepTask(rentId, 'Pay rent', 'ready')] });
+    const database = await openDeviceDatabase();
+    const clients = { ...createDeviceAppClients(database, server), historyApi };
+    await openSignedInScreens(clients, '/history');
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+    jest.spyOn(historyApi, 'listActivityLog').mockResolvedValue([
+      {
+        id: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',
+        occurredAt: '2026-12-18T05:00:00.000Z',
+        itemType: 'task',
+        itemId: rentId,
+        eventType: 'edited',
+        changes: { title: { old: 'Pay rent', new: 'Pay March rent' } },
+      },
+    ]);
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(screen.getByRole('button', { name: /Pay March rent, Edited, Task$/ })).toBeOnTheScreen();
   });
 
   it('shows a comment from another device on the open Notes page, and keeps the comment being typed', async () => {

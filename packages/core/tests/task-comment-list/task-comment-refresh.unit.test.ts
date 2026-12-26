@@ -57,7 +57,7 @@ describe('open comments after a change on another device', () => {
     expect(state.unsavedDrafts).toEqual([]);
   });
 
-  it('drops the typed change of a comment that another device deleted', async () => {
+  it('drops the typed change of a comment that another device deleted, and says that the comment is gone', async () => {
     const { actor, commentApi } = await startCommentList([worn]);
     commentApi.listComments.mockResolvedValue({ type: 'loaded', comments: [] });
     actor.send({ type: 'textChanged', key: 'worn', text: 'The valve is old', timing: 'typed' });
@@ -68,6 +68,7 @@ describe('open comments after a change on another device', () => {
     expect(toTaskCommentListState(actor.getSnapshot())).toMatchObject({
       rows: [],
       unsavedDrafts: [],
+      deleteProblem: 'notFound',
     });
     expect(commentApi.editComment).not.toHaveBeenCalled();
   });

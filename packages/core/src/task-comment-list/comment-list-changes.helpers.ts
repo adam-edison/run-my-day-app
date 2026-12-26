@@ -113,7 +113,12 @@ export function toLoadedContents({ event }: TaskCommentListPieceInput) {
 
 export function toRefreshedContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, 'loaded');
-  return refreshComments(context, event.comments);
+  const { comments } = event;
+  const isTypedCommentGone = findUnsavedDrafts(context).some(
+    ({ commentId }) => commentId !== null && !comments.some(({ id }) => id === commentId)
+  );
+  const deleteProblem = isTypedCommentGone ? 'notFound' : context.deleteProblem;
+  return { ...refreshComments(context, comments), deleteProblem } as const;
 }
 
 export function toLoadRefusalContents({ event }: TaskCommentListPieceInput) {

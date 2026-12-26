@@ -33,6 +33,7 @@ export class DeviceServerFake {
   readonly changeStream = new ChangeStreamFake();
   readonly taskApi: TaskApiFake;
   readonly taskViewApi: TaskViewServerFake;
+  readonly routineApi: CurrentTasksRoutineApiFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
@@ -43,10 +44,11 @@ export class DeviceServerFake {
   constructor({ tasks = [], taskViews = [], routines = [] }: DeviceServerContents = {}) {
     this.taskApi = new TaskApiFake(tasks);
     this.taskViewApi = new TaskViewServerFake(taskViews);
+    this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
-      routineApi: this.toAnswering(new CurrentTasksRoutineApiFake(routines, this.taskApi)),
+      routineApi: this.toAnswering(this.routineApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);
