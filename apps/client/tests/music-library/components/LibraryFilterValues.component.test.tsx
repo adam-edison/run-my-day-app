@@ -74,6 +74,22 @@ describe('values of a library filter', () => {
     expect(list.queryByRole('checkbox')).not.toBeOnTheScreen();
   });
 
+  it('draws only the first rows of 5,000 artists, and finds "Artist 4321" by search', async () => {
+    const user = await openLibraryWith(
+      Array.from({ length: 5000 }, (_, index) =>
+        toCatalogTrack(`${index}.mp3`, { artist: `Artist ${String(index).padStart(4, '0')}` })
+      )
+    );
+    await addFilter(user, 'Artist');
+    const list = await openValues(user, 'Artist');
+    expect(list.getAllByRole('checkbox').length).toBeLessThanOrEqual(40);
+
+    await user.type(list.getByLabelText('Search values'), '4321');
+
+    expect(list.getAllByRole('checkbox')).toHaveLength(1);
+    expect(list.getByRole('checkbox', { name: 'Artist 4321' })).toBeOnTheScreen();
+  });
+
   it('says that there are no values when no track has a mood', async () => {
     const user = await openLibraryWith([toCatalogTrack('a.mp3', { artist: 'Ada' })]);
     await addFilter(user, 'Mood');

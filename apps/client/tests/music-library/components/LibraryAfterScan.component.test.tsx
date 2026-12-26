@@ -7,6 +7,8 @@ import { MusicFolderAccessFake } from '../../_fakes/music-library/music-folder-a
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
+import { addFilter, openValues } from '../../_fixtures/music-library/library-filters';
+import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the Library after a scan and after a folder is removed', () => {
@@ -32,6 +34,47 @@ describe('the Library after a scan and after a folder is removed', () => {
     await act(async () => heldRead.resolve({ type: 'read', tags }));
 
     expect(await screen.findByText('Calm Water')).toBeOnTheScreen();
+  });
+
+  it('keeps a chosen artist in the filter when a scan finds no more tracks of that artist', async () => {
+    const deviceData = createOpenDeviceData(await openDeviceDatabase());
+    const musicCatalog = new MusicCatalogClient({ deviceData });
+    await musicCatalog.addFolder({ id: 'music', name: 'Music' });
+    const zoeTrack = { ...toScannedTrack('music', 'b.mp3'), artist: 'Zoe' };
+    await musicCatalog.saveScan(
+      [
+        {
+          type: 'read',
+          folderId: 'music',
+          tracks: [{ ...toScannedTrack('music', 'a.mp3'), artist: 'Ada' }, zoeTrack],
+          unaddedFiles: [],
+        },
+      ],
+      '2026-12-01T08:00:00.000Z'
+    );
+    const heldRead = Promise.withResolvers<TagsRead>();
+    const musicFolderAccess = new MusicFolderAccessFake([], {
+      music: { 'b.mp3': heldRead.promise },
+    });
+    const clients = createAppClientsFake({ musicCatalog, musicFolderAccess });
+    await openTasks(clients, '/settings/music-library');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Scan' }));
+    await user.press(screen.getByRole('tab', { name: 'Music' }));
+    await screen.findByRole('button', { name: 'More' });
+    await addFilter(user, 'Artist');
+    const list = await openValues(user, 'Artist');
+    await user.press(list.getByRole('checkbox', { name: 'Ada' }));
+    await user.press(list.getByRole('button', { name: 'Close' }));
+    expect(screen.getByText('1 of 2 tracks match')).toBeOnTheScreen();
+
+    await act(async () =>
+      heldRead.resolve({ type: 'read', tags: { artist: 'Zoe', lengthInSeconds: 200 } })
+    );
+
+    expect(await screen.findByText('0 of 1 track matches')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Ada' }));
+    expect(screen.getByText('1 of 1 track matches')).toBeOnTheScreen();
   });
 
   it('is empty again, with no link to files not added, after the folder is removed', async () => {

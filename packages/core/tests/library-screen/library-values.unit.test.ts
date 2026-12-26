@@ -36,6 +36,26 @@ describe('values of the library filters', () => {
     expect(found.map(track => track.shownTitle)).toEqual(titles);
   });
 
+  it('finds the tracks of an artist or of a genre in an Or group', () => {
+    const tracks = [
+      toCatalogTrack('a.mp3', { title: 'By Ada', artist: 'Ada' }),
+      toCatalogTrack('b.mp3', { title: 'Jazz Song', artist: 'Zoe', genres: ['Jazz'] }),
+      toCatalogTrack('c.mp3', { title: 'Other', artist: 'Zoe', genres: ['Rock'] }),
+    ];
+    const filter = toFilter({
+      type: 'group',
+      match: 'any',
+      conditions: [
+        { type: 'condition', property: 'artist', operator: 'isAnyOf', value: ['Ada'] },
+        { type: 'condition', property: 'genre', operator: 'isAnyOf', value: ['Jazz'] },
+      ],
+    });
+
+    const found = toFoundTracks(toFoundTracksInput(tracks, { filter }));
+
+    expect(found.map(track => track.shownTitle)).toEqual(['By Ada', 'Jazz Song']);
+  });
+
   it('finds "Hip-Hop" and "Hip-hop" when "Hip-Hop" is chosen', () => {
     const tracks = [
       toCatalogTrack('a.mp3', { title: 'Capital', genres: ['Hip-Hop'] }),
