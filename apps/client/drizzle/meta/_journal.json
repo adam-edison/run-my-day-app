@@ -43,6 +43,20 @@
       "when": 1798301967546,
       "tag": "0005_task_values",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798324763449,
+      "tag": "0006_track_genres",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798324774967,
+      "tag": "0007_drop_joined_genre",
+      "breakpoints": true
     }
   ]
 }

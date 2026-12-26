@@ -1,0 +1,1 @@
+ALTER TABLE `catalog_tracks` DROP COLUMN `genre`;

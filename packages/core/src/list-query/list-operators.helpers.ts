@@ -30,8 +30,8 @@ export const listOperators: Record<ListOperator, ListOperatorTest> = {
   },
   isAnyOf: isInList,
   isNoneOf: (value, operand) => !isInList(value, operand),
-  isEmpty: value => value === null,
-  isNotEmpty: value => value !== null,
+  isEmpty: isEmptyValue,
+  isNotEmpty: value => !isEmptyValue(value),
   isBefore: (value, operand) => compareOrdered(value, operand) < 0,
   isAfter: (value, operand) => compareOrdered(value, operand) > 0,
   isOnOrBefore: (value, operand) => compareOrdered(value, operand) <= 0,
@@ -42,6 +42,15 @@ export const listOperators: Record<ListOperator, ListOperatorTest> = {
   lessThanOrEqualTo: (value, operand) => compareOrdered(value, operand) <= 0,
 };
 
+export function hasListValue(values: string[], value: string): boolean {
+  const key = toListValueKey(value);
+  return values.some(item => toListValueKey(item) === key);
+}
+
+export function toListValueKey(value: string): string {
+  return value.normalize('NFC').toLocaleLowerCase();
+}
+
 export function compareListValues(
   first: Exclude<ListSingleValue, null>,
   second: Exclude<ListSingleValue, null>
@@ -51,6 +60,10 @@ export function compareListValues(
   }
 
   return Number(first) - Number(second);
+}
+
+function isEmptyValue(value: ListValue): boolean {
+  return value === null || (Array.isArray(value) && value.length === 0);
 }
 
 function isSameValue(value: ListValue, operand: ListResolvedOperand): boolean {
@@ -65,7 +78,7 @@ function isInList(value: ListValue, operand: ListResolvedOperand): boolean {
   const values = Array.isArray(value) ? value : [value];
   return (
     Array.isArray(operand) &&
-    values.some(item => typeof item === 'string' && operand.includes(item))
+    values.some(item => typeof item === 'string' && hasListValue(operand, item))
   );
 }
 

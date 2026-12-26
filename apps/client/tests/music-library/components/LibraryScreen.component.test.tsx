@@ -131,7 +131,7 @@ describe('library page', () => {
   });
 
   it('says that no tracks match a search for the genre "polka"', async () => {
-    const tracks = [toCatalogTrack('a.mp3', { genre: 'Polka' })];
+    const tracks = [toCatalogTrack('a.mp3', { genres: ['Polka'] })];
     const musicCatalog = new MusicCatalogFake([], [], tracks);
     await openTasks(createAppClientsFake({ musicCatalog }), '/library');
     const user = userEvent.setup();
