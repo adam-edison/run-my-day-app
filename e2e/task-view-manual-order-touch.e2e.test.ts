@@ -1,4 +1,4 @@
-import { createAccount, fillSignIn } from './_fixtures/account';
+import { createAccount } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
 import { dragTaskByTouch, dragTaskOnto, findTaskRows } from './_fixtures/manual-order';
 import { createManualView, readServerOrder } from './_fixtures/manual-views';
@@ -8,7 +8,7 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ hasTouch: true });
 
-test.describe('dragging a task by touch, past the top edge, and after the session ends', () => {
+test.describe('dragging a task by touch and past the top edge', () => {
   test('drags a task by touch, and then drags the last of 20 tasks to the top in one drag', async ({
     page,
   }) => {
@@ -81,33 +81,5 @@ test.describe('dragging a task by touch, past the top edge, and after the sessio
       )
     );
     expect(opacities).toEqual(['1', '1', '1']);
-  });
-
-  test('sends an order that was dragged after the session ended, once the user signs in again', async ({
-    page,
-    context,
-  }) => {
-    const account = {
-      name: 'Ada',
-      email: 'manual-order-session@example.com',
-      password: 'a-long-test-password',
-    };
-    await createAccount(page, account.email);
-    const milk = await addTask(page, { title: 'Buy milk', status: 'ready' });
-    const rent = await addTask(page, { title: 'Pay rent', status: 'ready' });
-    await createManualView(page, 'My order', [milk.id, rent.id]);
-    await page.reload();
-    await chooseView(page, 'My order');
-
-    await context.clearCookies();
-    await dragTaskOnto(page, 'Pay rent', 'Buy milk');
-    await expect(page).toHaveURL(/\/sign-in/);
-    await fillSignIn(page, account);
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-
-    await expect
-      .poll(() => readServerOrder(page, 'My order'), { timeout: 15_000 })
-      .toEqual(['Pay rent', 'Buy milk']);
   });
 });

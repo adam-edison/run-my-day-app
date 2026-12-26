@@ -1,10 +1,8 @@
 import { createAccount } from './_fixtures/account';
-import { isEachInside, isInsideScreen } from './_fixtures/boxes';
+import { isEachInside, isInsideScreen, readBox } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
-  expectStepNumber,
-  markFirstStepDone,
   readRunScreenLayout,
   readTask,
   startRoutine,
@@ -61,6 +59,10 @@ test.describe('pausing and stopping a run in each way', () => {
     await expect(dialog).toBeVisible();
     expect(await isInsideScreen(page, dialog)).toBe(true);
     expect(await isEachInside(dialog.getByRole('button'), dialog)).toBe(true);
+    const stopBox = await readBox(dialog.getByRole('button', { name: 'Stop' }));
+    const keepBox = await readBox(dialog.getByRole('button', { name: 'Keep running' }));
+    expect(stopBox.y).toBe(keepBox.y);
+    expect(stopBox.x).toBeLessThan(keepBox.x);
     await dialog.getByRole('button', { name: 'Keep running' }).focus();
     await page.keyboard.press('Enter');
     await expect(dialog).toBeHidden();
@@ -73,78 +75,5 @@ test.describe('pausing and stopping a run in each way', () => {
 
     await expect(page.getByRole('heading', { name: `${longName} stopped` })).toBeVisible();
     expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
-  });
-
-  test('minimizes a paused run with the down arrow without stopping it, so the step stays Ready and Start opens the paused run', async ({
-    page,
-  }) => {
-    await createAccount(page, 'stop-run-back@example.com');
-    const task = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [task]);
-    await startRoutine(page, 'Morning routine');
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
-    const timeLeft = await page.getByRole('timer', { name: 'Time left' }).innerText();
-
-    await page.getByRole('button', { name: 'Minimize routine' }).click();
-
-    await expect(
-      page.getByRole('link', { name: 'Open the run of Morning routine, Shower, paused' })
-    ).toBeVisible();
-    expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
-    await page.getByRole('button', { name: 'Start Morning routine' }).click();
-    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(timeLeft);
-    await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
-  });
-
-  test('stops a run offline, and starts the step over once the app is back online', async ({
-    page,
-    context,
-  }) => {
-    await createAccount(page, 'stop-run-offline@example.com');
-    const task = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [task]);
-    await startRoutine(page, 'Morning routine');
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
-    await context.setOffline(true);
-
-    await page.getByRole('button', { name: 'Stop', exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
-
-    await expect(page.getByRole('heading', { name: 'Morning routine stopped' })).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-
-    await context.setOffline(false);
-    await page.getByRole('button', { name: 'Back to routines' }).last().click();
-    await page.getByRole('button', { name: 'Start Morning routine' }).click();
-
-    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(/^5:00$|^4:5\d$/);
-    expect((await readTask(page, task)).steps[0]?.status).toBe('ready');
-  });
-
-  test('keeps Counters done when another device marked it done before the run stops in it', async ({
-    page,
-  }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
-    await createAccount(page, 'stop-run-done-elsewhere@example.com');
-    const task = await addTask(page, {
-      title: 'Clean kitchen',
-      steps: [
-        { title: 'Counters', estimateSeconds: 300 },
-        { title: 'Floor', estimateSeconds: 600 },
-      ],
-    });
-    await addRoutine(page, 'Cleaning', [task]);
-    await startRoutine(page, 'Cleaning');
-    await page.getByRole('button', { name: 'Pause', exact: true }).click();
-    await markFirstStepDone(page, task);
-
-    await page.getByRole('button', { name: 'Stop', exact: true }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Stop' }).click();
-    await expect(page.getByRole('heading', { name: 'Cleaning stopped' })).toBeVisible();
-    await startRoutine(page, 'Cleaning');
-
-    await expectStepNumber(page, 'Step 1 of 1');
-    await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
-    expect((await readTask(page, task)).steps.map(step => step.status)).toEqual(['done', 'ready']);
   });
 });

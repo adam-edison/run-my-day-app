@@ -136,4 +136,15 @@ describe('screen wake lock on the run screen', () => {
     expect(await isKeepAwakeOn()).toBe(false);
     expect(screenWakeLock.events).toEqual(['taken 1', 'refused', 'released 1']);
   });
+
+  it('still finishes the routine when the browser refuses to keep the screen on', async () => {
+    const screenWakeLock = new ScreenWakeLockFake(true);
+    await openShowerRun(screenWakeLock);
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(await screen.findByText('Morning routine complete')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Keep screen awake' })).not.toBeOnTheScreen();
+    expect(screenWakeLock.events).toEqual(['refused']);
+  });
 });
