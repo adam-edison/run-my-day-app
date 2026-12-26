@@ -10,8 +10,8 @@ import {
   type HistoryStepEvent,
   type HistoryTaskEvent,
 } from './history-screen.domain';
-import { toText, toTextOr, toYesNo } from './history-value.helpers';
-import { toKnownField, toLoopFields, toRunFields } from './history-run-text.helpers';
+import { toKnownField, toText, toTextOr, toYesNo } from './history-value.helpers';
+import { toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
   toLength,

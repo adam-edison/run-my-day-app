@@ -1,4 +1,4 @@
-import type { HistoryValue } from './history-screen.domain';
+import type { HistoryField, HistoryValue } from './history-screen.domain';
 
 export function toText(text: string): HistoryValue {
   return { type: 'text', text };
@@ -17,4 +17,12 @@ export function toTextOr(emptyText: string) {
 
 export function toYesNo(value: boolean | null): HistoryValue {
   return toText(value === true ? 'Yes' : 'No');
+}
+
+export function toKnownField(label: string, text: string): HistoryField[] {
+  return text === '' ? [] : [toTextField(label, text)];
+}
+
+export function toTextField(label: string, text: string): HistoryField {
+  return { label, type: 'value', value: toText(text) };
 }

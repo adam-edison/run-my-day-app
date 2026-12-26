@@ -4,6 +4,7 @@ import type { RunEndRecord } from '../routine-run/run-record.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { stepStatusLabels } from '../task/task.domain';
 import type { HistoryDetailsMoment, HistoryField, HistoryLoopEvent } from './history-screen.domain';
+import { toKnownField, toTextField } from './history-value.helpers';
 
 const runOutcomeLabels = { complete: 'Complete', incomplete: 'Incomplete' };
 
@@ -101,14 +102,6 @@ export function toRunFields(event: RunEvent, moment: HistoryDetailsMoment): Hist
   ];
 }
 
-export function toKnownField(label: string, text: string): HistoryField[] {
-  return text === '' ? [] : [toTextField(label, text)];
-}
-
 function toStepCountText(count: number): string {
   return count === 1 ? '1 step' : `${count} steps`;
-}
-
-function toTextField(label: string, text: string): HistoryField {
-  return { label, type: 'value', value: { type: 'text', text } };
 }

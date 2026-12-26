@@ -18,8 +18,6 @@ const eventTypeTexts = {
   statusChanged: 'Status changed',
   runStarted: 'Run started',
   runEnded: 'Run ended',
-  run: 'Run',
-  loopEnded: 'Loop finished',
 } as const;
 
 const stepListChanges = ['stepOrder', 'stepGroups'];
@@ -50,14 +48,10 @@ export function toChangeSearchTexts(
   event: ActivityEvent,
   doneStepCounts: Map<string, number>
 ): string[] {
-  return [
-    toChangeText(event),
-    eventTypeTexts[event.eventType],
-    ...toRunTexts(event, doneStepCounts),
-  ];
+  return [toChangeText(event), ...toEventSearchTexts(event, doneStepCounts)];
 }
 
-function toRunTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): string[] {
+function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): string[] {
   if (event.eventType === 'run') {
     return [event.changes.routineName, toStepRunSearchText(event)];
   }
@@ -67,7 +61,9 @@ function toRunTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): 
     return [toRunEndedSearchText(doneStepCounts.get(runId) ?? 0, outcome)];
   }
 
-  return event.eventType === 'loopEnded' ? [toLoopEndedSearchText(event)] : [];
+  return event.eventType === 'loopEnded'
+    ? [toLoopEndedSearchText(event)]
+    : [eventTypeTexts[event.eventType]];
 }
 
 function isStepListEdit(event: HistoryTaskEvent): boolean {

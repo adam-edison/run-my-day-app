@@ -56,6 +56,30 @@ test.describe('History with changes from elsewhere and long texts', () => {
     await expect(rows).toHaveCount(3);
   });
 
+  test('keeps the details open when a load fails behind them, and closed after the next load', async ({
+    page,
+  }) => {
+    const historyList = '**/rpc/activityLog/list';
+    const failed = page.getByText('Your history could not be loaded.');
+    const added = { title: 'Pay rent', change: 'Added' };
+    await createAccount(page, 'history-details-failed-load@example.com');
+    await addTask(page, { title: 'Pay rent' });
+    await page.goto('/history');
+    const details = await openHistoryEntry(page, added);
+
+    await page.route(historyList, route => route.fulfill({ status: 503, body: '' }));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(failed).toBeAttached();
+    await expect(details).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toBeHidden();
+    await page.unroute(historyList);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    await expect(historyRow(page, added)).toBeVisible();
+    await expect(details).toBeHidden();
+  });
+
   test('sends the user to sign in after the session ends, and shows the rows after the sign-in', async ({
     page,
     baseURL,

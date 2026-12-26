@@ -15,6 +15,7 @@ import type {
 import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { useHistoryScreen } from './hooks/use-history-screen.hook';
 
 export const historyKindIcons = {
   routine: RefreshCw,
@@ -38,6 +39,10 @@ export interface LastHistory {
 export interface LastHistoryProviderProps {
   isShown: boolean;
   children: ReactNode;
+}
+
+export interface HistoryContentsProps {
+  history: ReturnType<typeof useHistoryScreen>;
 }
 
 export interface HistoryListProps {
