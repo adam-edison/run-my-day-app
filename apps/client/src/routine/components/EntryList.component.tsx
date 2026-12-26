@@ -58,6 +58,7 @@ export function EntryList({
             customHandle
             scrollableRef={pageScroll}
             dragActivationDelay={0}
+            dragActivationFailOffset={Infinity}
             itemsLayoutTransitionMode="reorder"
             sortEnabled={canEdit}
             renderItem={({ item, index }) => (
