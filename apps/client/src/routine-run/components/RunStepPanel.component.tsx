@@ -38,6 +38,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
       />
       <RunControls
         routineName={routineName}
+        currentIndex={currentIndex}
         isPaused={isPaused}
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}

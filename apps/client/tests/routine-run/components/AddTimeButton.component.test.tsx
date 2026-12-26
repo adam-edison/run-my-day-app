@@ -74,4 +74,30 @@ describe('adding time to the current step', () => {
     expect(steps.getByText(/^(6:00|5:5\d) left$/)).toBeOnTheScreen();
     expect(steps.getByText('20 min')).toBeOnTheScreen();
   });
+
+  it('closes another time without adding any when you press Close', async () => {
+    const user = userEvent.setup();
+    await openMorningRun(toTask('shower', 'Shower', [5]));
+    await user.press(screen.getByRole('button', { name: 'Add more time' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Another time' }));
+    await user.press(await screen.findByRole('button', { name: '7' }));
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByLabelText('Length')).not.toBeOnTheScreen();
+    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent(/^5:00$|^4:5\d$/);
+  });
+
+  it('closes another time when the next step starts, so that step keeps its 20 min', async () => {
+    const user = userEvent.setup();
+    await openMorningRun(toTask('breakfast', 'Breakfast', [5, 20]));
+    await user.press(screen.getByRole('button', { name: 'Add more time' }));
+    await user.press(await screen.findByRole('menuitem', { name: 'Another time' }));
+    await user.press(await screen.findByRole('button', { name: '7' }));
+
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(screen.queryByLabelText('Length')).not.toBeOnTheScreen();
+    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent(/^20:00$|^19:5\d$/);
+  });
 });

@@ -152,6 +152,7 @@ export interface CountdownProps {
 
 export interface RunControlsProps {
   routineName: string;
+  currentIndex: number;
   isPaused: boolean;
   onExtend: (addedSeconds: number) => void;
   onPause: () => void;

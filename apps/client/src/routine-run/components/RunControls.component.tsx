@@ -13,6 +13,7 @@ import { StopRunDialog } from './StopRunDialog.component';
 
 export function RunControls({
   routineName,
+  currentIndex,
   isPaused,
   onExtend,
   onPause,
@@ -45,7 +46,7 @@ export function RunControls({
           </View>
         )}
         <View style={styles.addTime}>
-          <AddTimeButton onExtend={onExtend} />
+          <AddTimeButton key={currentIndex} onExtend={onExtend} />
         </View>
       </View>
       <StopRunDialog
