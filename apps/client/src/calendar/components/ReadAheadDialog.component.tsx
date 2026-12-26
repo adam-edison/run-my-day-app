@@ -64,7 +64,7 @@ export function ReadAheadDialog({
 }
 
 const useStyles = themedStyles((_colors, sizes) => ({
-  row: { flexDirection: 'row', gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   field: { flex: 1 },
   number: { textAlign: 'center', fontFamily: fontFamily.semibold, fontSize: 19 },
   unit: { fontSize: 16, lineHeight: sizes.inputHeight },

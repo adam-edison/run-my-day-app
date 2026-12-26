@@ -54,7 +54,6 @@ const useStyles = themedStyles(colors => ({
     marginHorizontal: -cardPadding,
     paddingHorizontal: cardPadding,
     borderTopWidth: 1,
-    borderBottomWidth: 1,
     borderColor: colors.border,
   },
   disabledRow: { opacity: 0.42 },
