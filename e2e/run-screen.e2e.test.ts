@@ -85,10 +85,23 @@ test.describe('the run screen in the phone design', () => {
     await savePullRequestScreenshot(page, testInfo, '05-later-task-open');
     await page.getByRole('button', { name: 'Back', exact: true }).click();
 
-    await finishRunSteps(page, 3);
+    await finishRunSteps(page, 2);
+    await openRunSteps(page);
+    await expect(rows).toHaveText([
+      /^Wake up2 steps2 min$/,
+      /^Morning workout3 steps8 min$/,
+      /^Warm up[12]:\d\d left$/,
+      /^Set3 loops6 min$/,
+      /^Squats1 min 30 s$/,
+      /^Rest30 s$/,
+      /^Breakfast1 step10 min$/,
+    ]);
+    await savePullRequestScreenshot(page, testInfo, '06-steps-of-the-next-task');
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await finishRunSteps(page, 1);
     await expect(current.getByRole('heading', { name: 'Squats' })).toBeVisible();
     await expect(current.getByRole('group', { name: 'Set 1 of 3' })).toBeVisible();
-    await savePullRequestScreenshot(page, testInfo, '06-round-of-a-group');
+    await savePullRequestScreenshot(page, testInfo, '07-round-of-a-group');
 
     await minimize.click();
     await tasksTab.click();
@@ -106,20 +119,20 @@ test.describe('the run screen in the phone design', () => {
     await runBar.click();
     await expect(current.getByRole('heading', { name: 'Squats' })).toBeVisible();
     await expect.poll(() => readPageBackground(page)).toBe(darkBackground);
-    await savePullRequestScreenshot(page, testInfo, '07-run-in-the-dark-theme');
+    await savePullRequestScreenshot(page, testInfo, '08-run-in-the-dark-theme');
     await page.emulateMedia({ colorScheme: 'light' });
 
     await finishRunSteps(page, 6);
     await expect(current.getByRole('heading', { name: 'Eat' })).toBeVisible();
     await expect(nextStep).toHaveAccessibleName('All steps');
-    await savePullRequestScreenshot(page, testInfo, '08-last-step');
+    await savePullRequestScreenshot(page, testInfo, '09-last-step');
     await expectStepNumber(page, 'Step 10 of 10');
     await done.click();
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to routines' })).toBeVisible();
     expect(await isPageInsideScreenWidth(page)).toBe(true);
-    await savePullRequestScreenshot(page, testInfo, '09-routine-complete');
+    await savePullRequestScreenshot(page, testInfo, '10-routine-complete');
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page).toHaveURL('/routines');
   });

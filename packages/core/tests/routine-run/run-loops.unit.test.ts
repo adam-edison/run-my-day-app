@@ -127,6 +127,30 @@ describe('the outline of a run', () => {
     ]);
   });
 
+  it('opens a later group in the task of the current step, closes it when you press it, and closes the task that is over', () => {
+    const tabata = toTabata(8, { work: 0, rest: 0 });
+    const [work, rest, setBreak] = tabata.steps;
+    const steps = [setBreak, work, rest].flatMap(step => (step === undefined ? [] : [step]));
+    const groups = tabata.groups.map(group => ({ ...group, position: 1 }));
+    const workout = { ...tabata, steps, groups };
+    const routine = toRoutine('Morning routine', [toTask('Shower', 60), workout]);
+    const runSteps = toRunSteps(routine, newYorkHistory, now);
+
+    const atFirst = toRunOutline({ steps: runSteps, currentIndex: 1 }, new Set());
+    const groupKey = atFirst.find(line => line.name === 'Round')?.key ?? '';
+    const pressed = toRunOutline({ steps: runSteps, currentIndex: 1 }, new Set([groupKey]));
+
+    expect(toRows(atFirst)).toEqual([
+      ['Shower', '1 step', 'closed'],
+      ['Tabata', '3 steps', 'keptOpen'],
+      ['Set break', '', 'none'],
+      ['Round', '8 loops', 'open'],
+      ['Work', '', 'none'],
+      ['Rest', '', 'none'],
+    ]);
+    expect(toRows(pressed).slice(3)).toEqual([['Round', '8 loops', 'closed']]);
+  });
+
   it('shows the loop of the current step, every loop of a done step, and the number of loops of a later step', () => {
     const task = toTask('Workout', 60);
     const [step] = task.steps;
@@ -169,14 +193,16 @@ describe('the outline of a run', () => {
     ]);
   });
 
-  it('closes "Round" at 2 of 2 and marks it done once the run is at "Set break"', () => {
+  it('keeps "Round" open at 2 of 2 and marks it done once the run is at "Set break"', () => {
     const routine = toRoutine('Morning routine', [toTabata(2, { work: 0, rest: 0 })]);
     const steps = toRunSteps(routine, newYorkHistory, now);
 
     const lines = toRunOutline({ steps, currentIndex: 4 }, new Set());
 
     expect(lines.slice(1).map(line => [line.name, line.detail, line.phase, line.fold])).toEqual([
-      ['Round', '2 of 2', 'done', 'closed'],
+      ['Round', '2 of 2', 'done', 'open'],
+      ['Work', '', 'done', 'none'],
+      ['Rest', '', 'done', 'none'],
       ['Set break', '', 'current', 'none'],
     ]);
   });

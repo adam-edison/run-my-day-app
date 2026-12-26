@@ -9,23 +9,30 @@ import { toLoopDetail, toPositionText, toStepCountText } from './run-outline-tex
 
 export function toRunOutline(
   { steps, currentIndex }: RunProgress,
-  openedKeys: ReadonlySet<string>
+  pressedKeys: ReadonlySet<string>
 ): RunOutlineLine[] {
   const parts = steps.map((step, index) => ({ step, index }));
   const nodes = toRoutineNodes(parts, currentIndex, 0);
-  return toShownLines(nodes, openedKeys);
+  return toShownLines(nodes, pressedKeys, false);
 }
 
-function toShownLines(nodes: RunOutlineNode[], openedKeys: ReadonlySet<string>): RunOutlineLine[] {
+function toShownLines(
+  nodes: RunOutlineNode[],
+  pressedKeys: ReadonlySet<string>,
+  isParentAroundCurrentStep: boolean
+): RunOutlineLine[] {
   return nodes.flatMap(node => {
-    const fold = toFold(node, openedKeys);
+    const isOpenAtFirst = isParentAroundCurrentStep && node.line.kind === 'group';
+    const fold = toFold(node, pressedKeys.has(node.line.key) !== isOpenAtFirst);
     const isOpen = fold === 'open' || fold === 'keptOpen';
-    const children = isOpen ? toShownLines(node.children, openedKeys) : [];
+    const children = isOpen
+      ? toShownLines(node.children, pressedKeys, node.isAroundCurrentStep)
+      : [];
     return [{ ...node.line, fold }, ...children];
   });
 }
 
-function toFold(node: RunOutlineNode, openedKeys: ReadonlySet<string>): RunOutlineLine['fold'] {
+function toFold(node: RunOutlineNode, isOpen: boolean): RunOutlineLine['fold'] {
   if (node.children.length === 0) {
     return 'none';
   }
@@ -34,7 +41,7 @@ function toFold(node: RunOutlineNode, openedKeys: ReadonlySet<string>): RunOutli
     return 'keptOpen';
   }
 
-  return openedKeys.has(node.line.key) ? 'open' : 'closed';
+  return isOpen ? 'open' : 'closed';
 }
 
 function toRoutineNodes(parts: RunPart[], currentIndex: number, depth: number): RunOutlineNode[] {

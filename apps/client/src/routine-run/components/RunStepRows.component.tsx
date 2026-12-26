@@ -8,10 +8,10 @@ import { RunOutlineRow } from './RunOutlineRow.component';
 
 export function RunStepRows({ state, now, onCurrentRowLayout }: RunStepRowsProps) {
   const { steps, currentIndex } = state;
-  const [openedKeys, setOpenedKeys] = useState<ReadonlySet<string>>(new Set());
+  const [pressedKeys, setPressedKeys] = useState<ReadonlySet<string>>(new Set());
   const lines = useMemo(
-    () => toRunOutline({ steps, currentIndex }, openedKeys),
-    [steps, currentIndex, openedKeys]
+    () => toRunOutline({ steps, currentIndex }, pressedKeys),
+    [steps, currentIndex, pressedKeys]
   );
 
   return (
@@ -24,7 +24,7 @@ export function RunStepRows({ state, now, onCurrentRowLayout }: RunStepRowsProps
             line={line}
             index={index}
             timeText={isCurrent ? toStepTimeText(state, now) : formatEstimate(line.estimateSeconds)}
-            onPress={() => setOpenedKeys(keys => toToggledKeys(keys, line.key))}
+            onPress={() => setPressedKeys(keys => toToggledKeys(keys, line.key))}
             onLayoutTop={isCurrent ? onCurrentRowLayout : undefined}
           />
         );
