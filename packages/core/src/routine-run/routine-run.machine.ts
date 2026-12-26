@@ -7,8 +7,10 @@ import {
   createRunGuards,
   createRunWrites,
   emptyRunContents,
+  endedAtTimeUp,
   isRunEnded,
   isRunGoing,
+  pauseStates,
   requestedRun,
 } from './routine-run-actions.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
@@ -41,6 +43,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
+    id: 'routineRun',
     context: ({ input }) => ({ ...input, ...emptyRunContents }),
     initial: 'closed',
     on: {
@@ -78,6 +81,9 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         states: {
           run: {
             initial: 'advancing',
+            on: {
+              stopConfirmed: { guard: isRunGoing, target: '.stopped', actions: 'stopStep' },
+            },
             states: {
               advancing: {
                 always: [
@@ -95,14 +101,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-                  paused: [
-                    {
-                      guard: 'isTimeUp',
-                      target: 'advancing',
-                      actions: ['endStepAtTimeUp', 'saveRun'],
-                    },
-                    { target: 'paused', actions: ['pauseStep', 'saveRun'] },
-                  ],
+                  paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
                 },
               },
               overtime: {
@@ -112,10 +111,15 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               paused: {
+                initial: 'starting',
+                states: pauseStates,
                 on: {
+                  paused: [
+                    endedAtTimeUp,
+                    { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
+                  ],
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
-                  stopConfirmed: { target: 'stopped', actions: 'stopStep' },
                 },
               },
               stopped: {},

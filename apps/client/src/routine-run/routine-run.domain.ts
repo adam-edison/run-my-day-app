@@ -57,6 +57,28 @@ export interface RunStepPanelProps {
   send: RunPage['send'];
 }
 
+export interface RunMenuProps {
+  onPauseFor: (lengthSeconds: number) => void;
+}
+
+export interface StopRunDialogProps {
+  routineName: string;
+  isOpen: boolean;
+  onStop: () => void;
+  onClose: () => void;
+}
+
+export interface PauseLengthDialogProps {
+  isOpen: boolean;
+  onChoose: (lengthSeconds: number) => void;
+  onClose: () => void;
+}
+
+export interface PauseLengthEntryProps {
+  isShown: boolean;
+  onChoose: (lengthSeconds: number) => void;
+}
+
 export interface RunStepNameProps {
   step: RunStep;
 }
@@ -118,7 +140,7 @@ export interface CountdownProps {
   leftMilliseconds: number;
   totalMilliseconds: number;
   isOvertime: boolean;
-  isPaused: boolean;
+  pauseText: string | null;
 }
 
 export interface RunControlsProps {
