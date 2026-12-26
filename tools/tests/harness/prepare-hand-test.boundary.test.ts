@@ -73,16 +73,22 @@ describe('preparing a branch for a hand test', () => {
   });
 
   it.each([
-    { failingCheck: 'lint:check', logName: 'lint-check.log', lastCheck: 'run duplicates:check' },
     {
-      failingCheck: 'tests',
+      check: 'lint:check',
+      program: 'lint:check',
+      logName: 'lint-check.log',
+      lastCheck: 'run duplicates:check',
+    },
+    {
+      check: 'tests',
+      program: 'run-harness-test.script.ts',
       logName: 'tests.log',
       lastCheck: 'harness',
     },
   ])(
-    'names $failingCheck and its output when it fails, and pushes nothing',
-    async ({ failingCheck, logName, lastCheck }) => {
-      const harness = await runWithLoggedChecks(await createHarness([]), failingCheck);
+    'names $check and its output when it fails, and pushes nothing',
+    async ({ check, program, logName, lastCheck }) => {
+      const harness = await runWithLoggedChecks(await createHarness([]), program);
       const repository = await createTicketRepository(harness);
       const worktree = await pushTicketBranch(repository, '38-scan', {});
       await commitFile(worktree, 'scan.unit.test.ts', 'unit');
@@ -93,9 +99,9 @@ describe('preparing a branch for a hand test', () => {
       const logPath = join(worktree, 'working-files/38', logName);
       await expect(preparing).rejects.toThrow(
         'These checks did not pass, so nothing was pushed. Each file has the full output:\n' +
-          `${failingCheck}: ${logPath}`
+          `${check}: ${logPath}`
       );
-      expect(await readFile(logPath, 'utf8')).toBe(`The full output of ${failingCheck}\n`);
+      expect(await readFile(logPath, 'utf8')).toBe(`The full output of ${program}\n`);
       expect((await listLoggedChecks(harness)).at(-1)).toBe(lastCheck);
       expect(runGit(repository.gitHubFolder, ['rev-parse', '38-scan'])).toBe(pushedCommit);
     }
