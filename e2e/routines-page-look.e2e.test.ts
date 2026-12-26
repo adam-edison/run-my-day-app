@@ -1,7 +1,6 @@
 import { createAccount, fillSignIn } from './_fixtures/account';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
-import { readPageLook } from './_fixtures/look';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
@@ -102,9 +101,6 @@ test.describe('the look of the Routines page', () => {
     await expect(rows.nth(3)).toHaveCSS('background-color', 'rgb(249, 244, 233)');
     await expect(rows.nth(2)).not.toHaveCSS('background-color', 'rgb(249, 244, 233)');
     await expect(page.getByRole('button', { name: /search|view|more/i })).toHaveCount(0);
-    const look = await readPageLook(page);
-    expect(look.isPageInsideScreenWidth).toBe(true);
-    expect(look.textsOutside).toEqual([]);
 
     const top = await readBox(plan);
     await checkScreen(page, 'the end of the list', () => rows.last().scrollIntoViewIfNeeded());

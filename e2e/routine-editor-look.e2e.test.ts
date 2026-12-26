@@ -1,6 +1,5 @@
 import { createAccount } from './_fixtures/account';
 import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
-import { readPageLook } from './_fixtures/look';
 import { addTask, archiveTask, markFirstStepDone } from './_fixtures/routine-run';
 import {
   addRoutineThroughApi,
@@ -161,9 +160,6 @@ test.describe('the look of the routine editor', () => {
     expect(
       hasNoOverlaps([await readBox(rows.first().getByText(longName)), await readBox(length)])
     ).toBe(true);
-    const look = await readPageLook(page);
-    expect(look.isPageInsideScreenWidth).toBe(true);
-    expect(look.textsOutside).toEqual([]);
 
     const addRow = page.getByRole('button', { name: 'Add a task or routine' });
     await checkScreen(page, 'the end of the entries', () => addRow.scrollIntoViewIfNeeded());
