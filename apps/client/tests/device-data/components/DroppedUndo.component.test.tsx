@@ -60,7 +60,7 @@ describe('an Undo that the server can never accept', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
     await user.press(screen.getByRole('button', { name: 'Undo' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     const stepDone = { id: taskId, stepId: dishes!.id, timeSpentSeconds: 60 };
     await server.taskApi.markStepDone(stepDone);
     await server.taskApi.saveTask({ id: taskId, title: 'Wash the dishes', editEventId: null });
@@ -69,7 +69,7 @@ describe('an Undo that the server can never accept', () => {
 
     await user.press(await screen.findByRole('link', { name: 'Wash the dishes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await user.press(await screen.findByRole('link', { name: 'Wash the dishes' }));
     await screen.findByLabelText('Title');
     await act(() => jest.advanceTimersByTimeAsync(1000));

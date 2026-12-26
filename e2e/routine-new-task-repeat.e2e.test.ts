@@ -88,7 +88,7 @@ test.describe('new task added from the routine editor', () => {
         data: settings,
         failOnStatusCode: true,
       });
-      const settingsRead = page.waitForResponse('**/rpc/dayAndTime/**');
+      const settingsRead = page.waitForResponse('**/rpc/deviceSync/readCopy');
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await settingsRead;
 
