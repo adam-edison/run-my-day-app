@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
 
-import { googleCalendarSettings } from '@run-my-day/core/calendar';
 import { ENV } from 'varlock/env';
 
 import rootPackage from '../../../package.json' with { type: 'json' };
@@ -11,8 +10,6 @@ import type {
   DatabaseMaintenanceConfig,
   ImageStorageConfig,
   ImageStorageSettings,
-  GoogleCalendarConfig,
-  GoogleCalendarCredentials,
   MaintenanceSettings,
   MigrationSettings,
   OwnerSettings,
@@ -20,7 +17,7 @@ import type {
   RestoreSettings,
   SentryConfig,
 } from './app-config.domain';
-import { GOOGLE_CALENDAR_CALLBACK_PATH } from './calendar/calendar.domain';
+import { toGoogleCalendarConfig } from './calendar/google-calendar.config';
 import {
   createDatabaseUrl,
   createMigrationDatabaseUrl,
@@ -30,13 +27,6 @@ import {
 const RATE_LIMIT_WINDOW_MILLISECONDS = 60_000;
 const RATE_LIMIT_REQUESTS_PER_WINDOW = 120;
 const DATABASE_TIMEOUT_MILLISECONDS = 30_000;
-const ENCRYPTION_KEY_BYTES = 32;
-const GOOGLE_ENDPOINTS = {
-  authorization: 'https://accounts.google.com/o/oauth2/v2/auth',
-  token: 'https://oauth2.googleapis.com/token',
-  revoke: 'https://oauth2.googleapis.com/revoke',
-  calendar: 'https://www.googleapis.com/calendar/v3',
-};
 
 export function readAppConfig(): AppConfig {
   if (ENV.RUN_MY_DAY_SERVICE !== 'server' && ENV.RUN_MY_DAY_SERVICE !== 'all') {
@@ -159,41 +149,6 @@ function toTailscaleOrigins(
 function toSentryConfig(settings: Pick<AppSettings, 'SENTRY_DSN'>): SentryConfig {
   const dsn = settings.SENTRY_DSN || undefined;
   return { dsn, release: `run-my-day@${rootPackage.version}` };
-}
-
-function toGoogleCalendarConfig(settings: AppSettings): GoogleCalendarConfig {
-  const missingSettings = googleCalendarSettings.filter(name => !settings[name]);
-  const redirectUri = new URL(GOOGLE_CALENDAR_CALLBACK_PATH, settings.BETTER_AUTH_URL).toString();
-  const isConfigured = missingSettings.length === 0;
-  return {
-    credentials: isConfigured ? toGoogleCalendarCredentials(settings) : null,
-    missingSettings,
-    redirectUri,
-    endpoints: GOOGLE_ENDPOINTS,
-    checkIntervalMilliseconds: settings.CALENDAR_CHECK_MINUTES * 60_000,
-  };
-}
-
-function toGoogleCalendarCredentials(settings: AppSettings): GoogleCalendarCredentials {
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, CALENDAR_TOKEN_ENCRYPTION_KEY } = settings;
-  return {
-    clientId: GOOGLE_CLIENT_ID ?? '',
-    clientSecret: GOOGLE_CLIENT_SECRET ?? '',
-    tokenEncryptionKey: toEncryptionKey(CALENDAR_TOKEN_ENCRYPTION_KEY ?? ''),
-  };
-}
-
-function toEncryptionKey(base64Key: string): Buffer {
-  const key = Buffer.from(base64Key, 'base64');
-
-  if (key.length !== ENCRYPTION_KEY_BYTES) {
-    throw new Error(
-      'CALENDAR_TOKEN_ENCRYPTION_KEY must be 32 bytes in base64. ' +
-        'Create a key with openssl rand -base64 32.'
-    );
-  }
-
-  return key;
 }
 
 function toAppDatabaseConfig(settings: AppSettings): AppDatabaseConfig {

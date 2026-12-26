@@ -30,15 +30,20 @@ export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
     }
   },
   serverEnv: async ({ google }, use) => {
-    await use({
-      GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID,
-      GOOGLE_CLIENT_SECRET: FAKE_GOOGLE_CLIENT_SECRET,
-      CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
-      FAKE_GOOGLE_ORIGIN: google.address,
-    });
+    const fakeGoogleEnv = toFakeGoogleEnv(google);
+    await use(fakeGoogleEnv);
   },
   serverScript: 'tests/_fixtures/fake-google-server.script.ts',
 });
+
+export function toFakeGoogleEnv(google: GoogleServiceFake): Record<string, string> {
+  return {
+    GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: FAKE_GOOGLE_CLIENT_SECRET,
+    CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
+    FAKE_GOOGLE_ORIGIN: google.address,
+  };
+}
 
 export function calendarCard(page: Page): Locator {
   return page.getByRole('region', { name: 'Calendar' });
