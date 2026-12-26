@@ -112,4 +112,22 @@ describe('device calendar events on SQLite', () => {
     expect((await grace.calendar.findEvents()).events).toEqual([work]);
     expect((await ada.calendar.findEvents()).events).toEqual([morning]);
   });
+
+  it('keeps a read that one user started away from the next user of the device', async () => {
+    const ada = await openDeviceCalendar([morning]);
+    const grace = await openDeviceCalendar([work]);
+    const adaAnswer = Promise.withResolvers<CalendarEventsRead>();
+    vi.spyOn(ada.server, 'readEvents').mockReturnValueOnce(adaAnswer.promise);
+    const adaRead = ada.calendar.readEvents();
+    await vi.waitFor(() => expect(ada.server.readEvents).toHaveBeenCalledOnce());
+    vi.spyOn(ada.deviceData, 'whenOpen').mockImplementation(() => grace.deviceData.whenOpen());
+    ada.server.events = [work];
+
+    const graceRead = await ada.calendar.findEvents();
+    adaAnswer.resolve({ events: [morning], lastReadAt: null, daysAhead: 2 });
+    await adaRead;
+
+    expect(graceRead.events).toEqual([work]);
+    expect((await grace.calendar.findEvents()).events).toEqual([work]);
+  });
 });

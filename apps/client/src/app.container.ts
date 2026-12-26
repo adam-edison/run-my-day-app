@@ -95,7 +95,11 @@ export function createAppClients(): AppClients {
     runStore: deviceRun,
     healthApi: new HealthApiClient({ serverConnection }),
     connectionEvents: new ConnectionEventsClient(),
-    dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
+    dayAndTimeApi: new DeviceDayAndTimeClient({
+      deviceData,
+      deviceLoader,
+      serverApi: serverApis.dayAndTimeApi,
+    }),
     calendarApi: new DeviceCalendarClient({
       deviceData,
       serverApi: new CalendarApiClient({ serverConnection }),

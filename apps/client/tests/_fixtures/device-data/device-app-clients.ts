@@ -29,6 +29,10 @@ export function createDeviceAppClients(
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
-    dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, apis.dayAndTimeApi),
+    dayAndTimeApi: new DeviceDayAndTimeClient({
+      deviceData,
+      deviceLoader,
+      serverApi: apis.dayAndTimeApi,
+    }),
   };
 }

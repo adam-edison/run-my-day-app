@@ -15,13 +15,14 @@ import type {
   DeviceCalendarClientInput,
   DeviceDatabase,
   DeviceDataInterface,
+  OpenCalendarRead,
 } from '../device-data.domain';
 import { deviceCalendarRead } from '../device-data.schema';
 
 export class DeviceCalendarClient implements CalendarApiInterface, CalendarEventsApiInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly serverApi: CalendarApiInterface;
-  private openRead: Promise<CalendarEventsRead> | null = null;
+  private openRead: OpenCalendarRead | null = null;
   private lastReadNumber = 0;
 
   constructor({ deviceData, serverApi }: DeviceCalendarClientInput) {
@@ -60,15 +61,15 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     return this.serverApi.saveReadAhead(readAhead, signal);
   }
 
-  readEvents(): Promise<CalendarEventsRead> {
-    this.openRead ??= this.requestRead();
-    return this.openRead;
+  async readEvents(): Promise<CalendarEventsRead> {
+    const { database } = await this.deviceData.whenOpen();
+    return this.shareRead(database);
   }
 
   async findEvents(): Promise<CalendarEventsRead> {
     const { database } = await this.deviceData.whenOpen();
     const saved = database.select().from(deviceCalendarRead).get();
-    return saved?.read ?? this.readEvents();
+    return saved?.read ?? this.shareRead(database);
   }
 
   private async replaceSavedRead(): Promise<void> {
@@ -79,15 +80,23 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     void this.readEvents().catch(() => undefined);
   }
 
-  private async requestRead(): Promise<CalendarEventsRead> {
+  private shareRead(database: DeviceDatabase): Promise<CalendarEventsRead> {
+    if (this.openRead?.database !== database) {
+      this.openRead = { database, answer: this.requestRead(database) };
+    }
+
+    return this.openRead.answer;
+  }
+
+  private async requestRead(database: DeviceDatabase): Promise<CalendarEventsRead> {
     this.lastReadNumber += 1;
     const readNumber = this.lastReadNumber;
 
     try {
-      const { database } = await this.deviceData.whenOpen();
       const read = await this.serverApi.readEvents();
+      const { database: openDatabase } = await this.deviceData.whenOpen();
 
-      if (readNumber === this.lastReadNumber) {
+      if (readNumber === this.lastReadNumber && openDatabase === database) {
         saveRead(database, read);
         this.deviceData.notify('calendarRead');
       }

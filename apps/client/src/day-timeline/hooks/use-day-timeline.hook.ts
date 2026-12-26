@@ -23,6 +23,7 @@ export function useDayTimeline() {
   const timeZone = deviceTimeZone.readTimeZone();
   return {
     input: lists === null ? null : { ...lists, deviceTimeZone: timeZone, now, isRunGoing },
+    isRunGoing,
     hasFailed: snapshot.value === 'loadFailed',
     retry: refresh,
   };

@@ -156,4 +156,20 @@ describe('Home', () => {
     expect(screen.getByText('Nothing is planned today.')).toBeOnTheScreen();
     jest.useRealTimers();
   });
+
+  it('shows the run above the message when the day could not be loaded', async () => {
+    const user = userEvent.setup();
+    const makeBed = toRunTask('Make bed');
+    const morning = toRoutine('morning', 'Morning routine', [makeBed]);
+    const { clients } = await openTimedRun([morning], [makeBed]);
+    jest.spyOn(clients.calendarApi, 'findEvents').mockRejectedValue(new Error('No server'));
+    await user.press(screen.getByRole('button', { name: 'Minimize routine' }));
+
+    await user.press(screen.getByRole('tab', { name: 'Home' }));
+
+    expect(await screen.findByText('Your day could not be loaded.')).toBeOnTheScreen();
+    expect(
+      screen.getByRole('link', { name: /^Open the run of Morning routine/ })
+    ).toHaveTextContent(/^NowMake bed/);
+  });
 });
