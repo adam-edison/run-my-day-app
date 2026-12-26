@@ -1,0 +1,39 @@
+import { toRunEndText } from '@run-my-day/core/routine-run';
+import { View } from 'react-native';
+
+import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
+import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
+import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
+import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import type { CurrentRunProps } from '../routine-run.domain';
+import { MinimizeButton } from './MinimizeButton.component';
+import { RunNextStep } from './RunNextStep.component';
+import { RunNotice } from './RunNotice.component';
+import { RunStepPanel } from './RunStepPanel.component';
+
+export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
+  const styles = useStyles();
+  const { state, now, screenOn, send } = run;
+  useScreenTitle(state.routineName);
+  useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
+  useScreenHeaderActions({
+    start: <MinimizeButton onPress={onMinimize} />,
+    end: <KeepScreenOnButton screenOn={screenOn} />,
+  });
+  useScreenFooter(
+    <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />
+  );
+
+  return (
+    <View style={styles.page}>
+      <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
+      <RunStepPanel state={state} now={now} send={send} />
+    </View>
+  );
+}
+
+const useStyles = themedStyles(() => ({
+  page: { paddingTop: 14, paddingHorizontal: 18, paddingBottom: 12 },
+}));

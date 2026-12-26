@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import { IconButton } from '../../form/components/IconButton.component';
 import { RowListItem } from '../../layout/components/RowListItem.component';
 import { cardPadding } from '../../layout/layout.domain';
+import { useRunStart } from '../../routine-run/hooks/use-routine-run.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
@@ -14,6 +15,7 @@ import { RoutineIcon } from './RoutineIcon.component';
 
 export function RoutineItems({ routines }: RoutineItemsProps) {
   const styles = useStyles();
+  const startRun = useRunStart();
 
   return (
     <View role="list" aria-label="Routines">
@@ -33,7 +35,10 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
           <IconButton
             label={`Start ${routine.name}`}
             icon={Play}
-            onPress={() => startRun(routine.id)}
+            onPress={() => {
+              startRun(routine.id);
+              openRun(routine.id);
+            }}
           />
         </RowListItem>
       ))}
@@ -41,7 +46,7 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
   );
 }
 
-function startRun(id: string): void {
+function openRun(id: string): void {
   router.push({ pathname: '/routines/[id]/run', params: { id } });
 }
 

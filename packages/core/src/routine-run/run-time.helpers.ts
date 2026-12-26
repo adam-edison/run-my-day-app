@@ -20,10 +20,14 @@ export function toCurrentEndsAt(
 }
 
 export function toRunEndText(
-  state: Pick<RoutineRunState, 'steps' | 'currentIndex' | 'currentEndsAt' | 'timeZone'>,
+  state: Pick<
+    RoutineRunState,
+    'steps' | 'currentIndex' | 'currentEndsAt' | 'pausedAt' | 'timeZone'
+  >,
   now: number
 ): string {
-  const currentEndsAt = Math.max(state.currentEndsAt, now);
+  const pausedMilliseconds = state.pausedAt === null ? 0 : now - state.pausedAt;
+  const currentEndsAt = Math.max(state.currentEndsAt + pausedMilliseconds, now);
   const laterSteps = state.steps.slice(state.currentIndex + 1);
   const laterSeconds = laterSteps.reduce((sum, step) => sum + step.estimateSeconds, 0);
   const endsAt = currentEndsAt + laterSeconds * MILLISECONDS_PER_SECOND;

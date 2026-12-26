@@ -1,8 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
-import { isEachInside, isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
-import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtures/routine-run';
+import { isEachInside, isInsideScreen } from './_fixtures/boxes';
+import {
+  addRoutine,
+  addTask,
+  openRunSteps,
+  readRunScreenLayout,
+  readRunStepsLayout,
+  startRoutine,
+} from './_fixtures/routine-run';
 import { openTask, readStepListFit } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -21,7 +28,7 @@ const fitting = {
 
 test.describe('step groups on a phone', () => {
   for (const { size, name, title, loopCount, estimateSeconds } of cases) {
-    test(`fits the editor modes, the dialogs, the run screen, and its list with ${size}`, async ({
+    test(`fits the editor modes, the dialogs, the run screen, and the page of steps with ${size}`, async ({
       page,
     }) => {
       const list = page.getByRole('list', { name: 'Steps' });
@@ -74,12 +81,16 @@ test.describe('step groups on a phone', () => {
           arePartsApart: true,
           areTextsInsideTheirCards: true,
         });
-      await page.getByRole('button', { name: /^Morning routine/ }).click();
-      const sheet = page.getByRole('dialog', { name: 'Morning routine steps' });
-      const rows = sheet.getByRole('listitem');
-      await expect(rows.first()).toBeVisible();
-      await expect.poll(() => isPageInsideScreenWidth(page)).toBe(true);
-      await expect.poll(() => isEachInside(rows.nth(2).getByText(/./), rows.nth(2))).toBe(true);
+      await openRunSteps(page);
+      await expect
+        .poll(() => readRunStepsLayout(page))
+        .toEqual({
+          isPageInsideScreenWidth: true,
+          isTopBarOnScreen: true,
+          areRowTextsInsideTheList: true,
+          areRowsApart: true,
+          areRowsTallEnough: true,
+        });
     });
   }
 });

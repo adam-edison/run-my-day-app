@@ -24,14 +24,14 @@ describe('run controls', () => {
     expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeOnTheScreen();
   });
 
-  it('shows Paused in place of the end time and above the countdown', async () => {
+  it('shows Paused with the countdown and keeps the end time while paused', async () => {
     const user = userEvent.setup();
     await openMorningRun(toTask('shower', 'Shower', [5]));
 
     await user.press(screen.getByRole('button', { name: 'Pause' }));
 
-    expect(screen.getAllByText('Paused')).toHaveLength(2);
-    expect(screen.queryByText(/^ends /)).not.toBeOnTheScreen();
+    expect(screen.getByText('Paused')).toBeOnTheScreen();
+    expect(screen.getByText(/^ends /)).toBeOnTheScreen();
     expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent('5:00');
   });
 
