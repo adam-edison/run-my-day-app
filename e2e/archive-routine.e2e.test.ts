@@ -92,7 +92,9 @@ test.describe('archive a routine', () => {
 
     await page.getByRole('button', { name: 'More', exact: true }).focus();
     await page.keyboard.press('Enter');
-    await page.getByRole('menuitem', { name: 'Archive routine' }).focus();
+    await expect(page.getByRole('menuitem', { name: 'Outline' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Archive routine' })).toBeFocused();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Archive this routine?' });
     await expect(dialog).toBeVisible();
