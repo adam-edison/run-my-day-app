@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -58,21 +59,21 @@ describe('step list while selecting', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
 
-    expect(screen.queryByDisplayValue('Counters')).toBeNull();
-    expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
+    expect(screen.queryByText('Counters')).toBeNull();
+    expect(screen.getByText('1 step, 10 min')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Select all' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent('A task needs at least one step.');
-    expect(screen.getByDisplayValue('Dishes')).toBeOnTheScreen();
+    expect(screen.getByText('Dishes')).toBeOnTheScreen();
   });
 
-  it('locks step titles, lengths, and move buttons while selecting', async () => {
+  it('shows step titles and lengths as text while selecting', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -116,17 +117,16 @@ describe('step list while selecting', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
 
-    expect(screen.getByLabelText('Step 1')).not.toBeEnabled();
+    expect(screen.queryByDisplayValue('Dishes')).toBeNull();
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Dishes');
     expect(
-      screen.getByRole('button', { name: 'Change the length of Dishes, 10 min' })
-    ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeDisabled();
+      screen.queryByRole('button', { name: 'Change the length of Dishes, 10 min' })
+    ).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(screen.getByLabelText('Step 1')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeEnabled();
+    expect(screen.getByLabelText('Step 1')).toHaveDisplayValue('Dishes');
   });
 });

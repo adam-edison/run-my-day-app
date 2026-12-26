@@ -3,12 +3,8 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 import { FailingRoutineArchiveApiFake } from '../../_fakes/routine/failing-routine-archive-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import {
-  chooseFromMenu,
-  createRoutineClients,
-  toRoutine,
-  toTask,
-} from '../../_fixtures/routine/routine-editor';
+import { createRoutineClients, toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
+import { chooseInEditorMenu, openEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('archiving a routine in the routine editor', () => {
@@ -20,7 +16,7 @@ describe('archiving a routine in the routine editor', () => {
     const user = userEvent.setup();
 
     await screen.findByDisplayValue('Cleaning routine');
-    await chooseFromMenu(user, 'Archive routine');
+    await chooseInEditorMenu(user, 'Archive routine');
 
     expect(screen.getByText('Archive this routine?')).toBeOnTheScreen();
 
@@ -29,7 +25,7 @@ describe('archiving a routine in the routine editor', () => {
     expect(screen.queryByText('Archive this routine?')).toBeNull();
     expect(routineApi.archiveRequests).toEqual([]);
 
-    await chooseFromMenu(user, 'Archive routine');
+    await chooseInEditorMenu(user, 'Archive routine');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
 
     expect(await screen.findByRole('button', { name: 'Restore' })).toBeOnTheScreen();
@@ -53,7 +49,7 @@ describe('archiving a routine in the routine editor', () => {
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
 
-    await chooseFromMenu(user, 'Archive routine');
+    await chooseInEditorMenu(user, 'Archive routine');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
     await screen.findByRole('button', { name: 'Restore' });
 
@@ -68,6 +64,8 @@ describe('archiving a routine in the routine editor', () => {
 
     expect(screen.getByDisplayValue('Cleaning routine')).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Add a task or routine' })).toBeEnabled();
+    await openEditorMenu(user);
+    expect(screen.getByRole('menuitem', { name: 'Select' })).toBeEnabled();
   });
 
   it('keeps the archived routine in the routine that holds it', async () => {
@@ -78,7 +76,7 @@ describe('archiving a routine in the routine editor', () => {
     await openTasks(clients, '/routines/cleaning');
     const user = userEvent.setup();
 
-    await chooseFromMenu(user, 'Archive routine');
+    await chooseInEditorMenu(user, 'Archive routine');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
     await screen.findByRole('button', { name: 'Restore' });
     await user.press(screen.getByRole('button', { name: 'Back to routines' }));
@@ -97,7 +95,7 @@ describe('archiving a routine in the routine editor', () => {
     const user = userEvent.setup();
 
     await screen.findByDisplayValue('Cleaning routine');
-    await chooseFromMenu(user, 'Archive routine');
+    await chooseInEditorMenu(user, 'Archive routine');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

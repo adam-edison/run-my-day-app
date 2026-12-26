@@ -59,7 +59,7 @@ describe('step length dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
-    expect(screen.getByText('1 step · 1 min 30 s')).toBeOnTheScreen();
+    expect(screen.getByText('1 step, 1 min 30 s')).toBeOnTheScreen();
 
     expect(taskApi.savedRequests[0]?.steps).toEqual([
       {
@@ -116,7 +116,7 @@ describe('step length dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByText('1 step · 10 min')).toBeOnTheScreen();
+    expect(screen.getByText('1 step, 10 min')).toBeOnTheScreen();
   });
 
   it('refuses 26 hours with a message, keeps the typed length, and saves 24 hours', async () => {

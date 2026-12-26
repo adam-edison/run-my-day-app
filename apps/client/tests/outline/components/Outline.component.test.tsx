@@ -3,6 +3,7 @@ import { screen, userEvent, waitFor, within } from '@testing-library/react-nativ
 import { FailingRoutineLoadApiFake } from '../../_fakes/routine/failing-routine-load-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import {
   createOutlineClients,
   openOutline,
@@ -27,7 +28,7 @@ describe('outline', () => {
       'Morning routine, Routine',
       'Circuit, Routine',
       'Tabata, Task',
-      'Work, Step',
+      'Work, Step, 3 loops',
       'Rest, Step',
       'Stretch, Task',
       'Step 1, Step',
@@ -42,12 +43,11 @@ describe('outline', () => {
 
     const dialog = await openOutline(user);
 
-    const work = await within(dialog).findByRole('button', { name: 'Work, Step' });
-    expect(within(work).getByText('× 3')).toBeOnTheScreen();
+    const work = await within(dialog).findByRole('button', { name: 'Work, Step, 3 loops' });
+    expect(within(work).getByText('Step, 3 loops')).toBeOnTheScreen();
     expect(within(work).getByText('15 min')).toBeOnTheScreen();
     const tabata = within(dialog).getByRole('button', { name: 'Tabata, Task' });
     expect(within(tabata).getByText('20 min')).toBeOnTheScreen();
-    expect(within(tabata).queryByText(/×/)).toBeNull();
     const morning = within(dialog).getByRole('button', { name: 'Morning routine, Routine' });
     expect(within(morning).getByText('25 min')).toBeOnTheScreen();
   });
@@ -90,7 +90,7 @@ describe('outline', () => {
     expect(toCrumbNames()).toEqual(['Routines', 'Morning routine']);
   });
 
-  it('closes the outline with the down arrow and leaves the editor where it is', async () => {
+  it('closes the outline with its X and leaves the editor where it is', async () => {
     await openTasks(createOutlineClients().clients, '/tasks/stretch?trail=morning');
     const user = userEvent.setup();
 
@@ -108,7 +108,7 @@ describe('outline', () => {
     const dialog = await openOutline(user);
     await within(dialog).findByRole('button', { name: 'Rest, Step' });
 
-    expect(toLineNames(dialog)).toEqual(['Tabata, Task', 'Work, Step', 'Rest, Step']);
+    expect(toLineNames(dialog)).toEqual(['Tabata, Task', 'Work, Step, 3 loops', 'Rest, Step']);
     await user.press(within(dialog).getByRole('button', { name: 'Rest, Step' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Close outline' })).toBeNull());
     expect(await toMarkedStepTitles()).toEqual(['Rest']);
@@ -123,7 +123,7 @@ describe('outline', () => {
     await openTasks(createAppClientsFake({ taskApi, routineApi }), '/tasks/tabata?trail=morning');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Outline' }));
+    await chooseInEditorMenu(user, 'Outline');
     expect(await screen.findByText('The outline could not be loaded.')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Try again' }));
 

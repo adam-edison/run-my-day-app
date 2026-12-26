@@ -3,7 +3,9 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { toTabataTask } from '../../_fixtures/task/tabata-task';
+import { moveRow } from '../../_fixtures/form/move-row';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -49,19 +51,17 @@ describe('collapsing step groups in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
 
-    await user.press(screen.getByRole('button', { name: 'Move Set break up' }));
+    await moveRow('Set break', 'moveUp');
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
 
     expect(screen.queryByDisplayValue('Set break')).not.toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Expand Round' }));
-    await user.press(screen.getByRole('button', { name: 'Move Set break down' }));
+    await moveRow('Set break', 'moveDown');
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
-    await user.press(screen.getByRole('button', { name: 'Move Set break up' }));
+    await moveRow('Set break', 'moveUp');
 
     expect(screen.getByDisplayValue('Set break')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Move Round up' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Move Set break up' })).toBeDisabled();
   });
 
   it('shows gaps inside and outside the open group, and adds a step above Round from the outer gap', async () => {
@@ -70,7 +70,7 @@ describe('collapsing step groups in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
 
-    await user.press(screen.getByRole('button', { name: 'Insert step' }));
+    await chooseInEditorMenu(user, 'Insert between steps');
 
     expect(
       screen
@@ -96,11 +96,11 @@ describe('collapsing step groups in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select group Round' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
 
-    expect(screen.getByText('1 group selected · 1 group copied')).toBeOnTheScreen();
+    expect(screen.getByText('1 group selected, 1 group copied')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('checkbox', { name: 'Select group Round' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Work' }));
@@ -110,7 +110,7 @@ describe('collapsing step groups in the task editor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 
-    expect(screen.getAllByDisplayValue('Round')).toHaveLength(2);
-    expect(screen.getAllByDisplayValue('Work')).toHaveLength(2);
+    expect(screen.getAllByText('Round')).toHaveLength(2);
+    expect(screen.getAllByText('Work')).toHaveLength(2);
   });
 });

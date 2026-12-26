@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
-  chooseFromMenu,
   createRoutineClients,
   openAddPicker,
   toRoutine,
@@ -54,7 +54,7 @@ describe('routine editor', () => {
 
     await user.press(await screen.findByRole('link', { name: 'Vitamins, 1 min' }));
     await screen.findByDisplayValue('Vitamins');
-    await chooseFromMenu(user, 'Archive task');
+    await chooseInEditorMenu(user, 'Archive task');
     await user.press(await screen.findByRole('button', { name: 'Archive' }));
     await screen.findByText('Archived, read-only');
     await user.press(screen.getByRole('button', { name: 'Back to Morning routine' }));
@@ -211,7 +211,7 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
 
-    await chooseFromMenu(user, 'Select');
+    await chooseInEditorMenu(user, 'Select');
     await user.press(screen.getByRole('checkbox', { name: 'Select Pack gym bag' }));
     expect(screen.getByText('1 selected')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Remove from routine' }));

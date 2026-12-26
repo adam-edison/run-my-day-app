@@ -107,7 +107,7 @@ describe('quick add', () => {
     await user.press(await screen.findByRole('button', { name: 'Repeat' }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: /^Repeat, / }));
-    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     expect(await screen.findByRole('button', { name: 'Repeat, Daily' })).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Add task' }));
@@ -180,7 +180,7 @@ describe('quick add', () => {
     await user.press(screen.getByRole('button', { name: 'Repeat' }));
     const chooseDate = within(screen.getByLabelText('Choose the due date'));
     await user.press(chooseDate.getByRole('button', { name: /^Repeat, / }));
-    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(chooseDate.getByRole('button', { name: 'Set date' }));
 
     expect(await screen.findByRole('button', { name: 'Date, Today' })).toBeOnTheScreen();
@@ -198,7 +198,7 @@ describe('quick add', () => {
     await user.press(screen.getByRole('button', { name: 'Repeat' }));
     const chooseRepeat = within(screen.getByLabelText('Choose the due date'));
     await user.press(chooseRepeat.getByRole('button', { name: /^Repeat, / }));
-    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(chooseRepeat.getByRole('button', { name: 'Set date' }));
     await user.press(await screen.findByRole('button', { name: 'Date, Today' }));
     const clearDate = within(screen.getByLabelText('Choose the due date'));

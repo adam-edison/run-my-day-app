@@ -55,11 +55,11 @@ describe('the due date dialog in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: null, isOptional: false },
     ]);
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     expect(await screen.findByText('Tomorrow')).toBeOnTheScreen();
   });
 
@@ -104,7 +104,7 @@ describe('the due date dialog in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19, 08:00' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Tomorrow 08:00' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: '08:00', isOptional: false },
     ]);
@@ -152,7 +152,7 @@ describe('the due date dialog in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText(/^Choose the due/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 

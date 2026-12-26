@@ -65,7 +65,7 @@ describe('the due date dialog at phone width', () => {
       await act(() => jest.advanceTimersByTimeAsync(1000));
 
       expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Due, Thu, Dec 24, 17:00' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Due, Thu 17:00' })).toBeOnTheScreen();
       expect(taskApi.savedRequests.map(request => request.due)).toEqual([
         { date: '2026-12-24', time: '17:00', isOptional: false },
       ]);
