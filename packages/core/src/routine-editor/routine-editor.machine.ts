@@ -139,7 +139,10 @@ export function createRoutineEditorMachine(
                 ...autosaveRegion.states.waiting,
                 on: { ...autosaveRegion.states.waiting.on, archiveConfirmed: 'resuming' },
               },
-              refused: { entry: 'refreshOnStaleEntries' },
+              refused: {
+                entry: 'refreshOnStaleEntries',
+                on: { itemRefreshed: { guard: 'isRefusedEntryLost' } },
+              },
               saved: {
                 always: {
                   guard: and(['isLeaving', not('isTaskWaiting')]),
