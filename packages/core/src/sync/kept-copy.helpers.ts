@@ -4,7 +4,11 @@ import type { Task } from '../task/task.domain';
 import type { DeviceCopy } from './device-changes.domain';
 import { withRefusedItemsKept } from './refused-entries.helpers';
 
-export function toKeptCopy(server: DeviceCopy, device: DeviceCopy, refusedItemIds: string[]) {
+export function toKeptCopy(
+  server: DeviceCopy,
+  device: DeviceCopy,
+  refusedItemIds: string[]
+): DeviceCopy {
   const tasks = withRefusedItemsKept(server.tasks, device.tasks, refusedItemIds);
   const serverEntries = toSavedEntries(server.tasks, server.routines);
   const fittingRoutineIds = device.routines
@@ -12,7 +16,8 @@ export function toKeptCopy(server: DeviceCopy, device: DeviceCopy, refusedItemId
     .filter(routine => isFittingRoutine(routine, serverEntries))
     .map(routine => routine.id);
   const routines = withRefusedItemsKept(server.routines, device.routines, fittingRoutineIds);
-  return { tasks, routines };
+  const taskViews = withRefusedItemsKept(server.taskViews, device.taskViews, refusedItemIds);
+  return { tasks, routines, taskViews };
 }
 
 function isFittingRoutine(routine: SavedRoutine, serverEntries: SavedEntries): boolean {

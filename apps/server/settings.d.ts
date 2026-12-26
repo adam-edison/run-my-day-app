@@ -156,6 +156,14 @@ export type CoercedEnvSchema = {
   CALENDAR_TOKEN_ENCRYPTION_KEY?: string;
   
   /**
+   * **CALENDAR_PUSH_ADDRESS**  
+   * Public HTTPS address at which Google can reach the server, such as https://my-machine.my-tailnet.ts.net:8443.  
+   * Google then tells the server about each change to a blocks calendar, at <CALENDAR_PUSH_ADDRESS>/api/calendar/google/notifications.  
+   * Leave it empty to find changes only when the app opens and every CALENDAR_CHECK_MINUTES minutes.  
+   */
+  CALENDAR_PUSH_ADDRESS?: string;
+  
+  /**
    * **BACKUP_DIRECTORY**  
    * Folder that holds the encrypted backups.  
    */
@@ -235,11 +243,11 @@ export type CoercedEnvSchema = {
   
 };
 
-type _CoercedEnvSchema_53636c5d = CoercedEnvSchema;
+type _CoercedEnvSchema_a7a17013 = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_53636c5d> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_53636c5d, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'CALENDAR_CHECK_MINUTES' | 'GOOGLE_CLIENT_ID' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_a7a17013> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_a7a17013, 'APP_ENV' | 'WORKTREE' | 'RUN_MY_DAY_SERVICE' | 'PORT' | 'TAILSCALE_HOST' | 'TAILSCALE_HTTPS_PORT' | 'COMPOSE_PROJECT_NAME' | 'DATABASE_HOST' | 'DATABASE_PORT' | 'DATABASE_NAME' | 'DATABASE_OWNER_USER' | 'DATABASE_APP_USER' | 'DATABASE_AUTH_USER' | 'BETTER_AUTH_URL' | 'AUTHENTICATION_SIGN_UPS_PER_HOUR' | 'CALENDAR_CHECK_MINUTES' | 'GOOGLE_CLIENT_ID' | 'CALENDAR_PUSH_ADDRESS' | 'BACKUP_DIRECTORY' | 'BACKUP_PUBLIC_KEY' | 'IMAGE_STORAGE_PORT' | 'IMAGE_STORAGE_ENDPOINT' | 'IMAGE_STORAGE_REGION' | 'IMAGE_STORAGE_BUCKET' | 'LOG_FORMAT' | 'LOG_LEVEL' | 'WEB_DIRECTORY'>> {}
 }
 
 
@@ -249,4 +257,4 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_53636c5d = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_a7a17013 = EnvSchemaAsStrings;

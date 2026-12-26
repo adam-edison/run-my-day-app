@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  emptyTaskViewFilter,
+  type ManualOrderRequest,
   type RenameTaskViewRequest,
   type TaskView,
   type TaskViewIdRequest,
+  toOrderWithJoinedTasks,
   type UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
 
@@ -17,9 +18,9 @@ import { TaskViewNotFoundError } from '../../../src/task-view/task-view.error';
 export class TaskViewRepositoryFake implements TaskViewRepositoryInterface {
   private readonly taskViewsByUser = new Map<string, TaskView[]>();
 
-  async createTaskView({ name, userId }: NewTaskView): Promise<TaskView> {
+  async createTaskView({ operationId, userId, ...fields }: NewTaskView): Promise<TaskView> {
     const createdAt = new Date().toISOString();
-    const taskView = { id: randomUUID(), createdAt, name, filter: emptyTaskViewFilter, sorts: [] };
+    const taskView = { id: operationId ?? randomUUID(), createdAt, ...fields };
     const taskViews = this.taskViewsByUser.get(userId) ?? [];
     this.taskViewsByUser.set(userId, [...taskViews, taskView]);
     return structuredClone(taskView);
@@ -57,6 +58,19 @@ export class TaskViewRepositoryFake implements TaskViewRepositoryInterface {
       userId,
       taskViews.filter(saved => saved.id !== id)
     );
+  }
+
+  async saveManualOrder({ id, taskIds }: ManualOrderRequest, userId: string): Promise<TaskView> {
+    const taskView = this.requireTaskView(id, userId);
+    Object.assign(taskView, { manualOrder: taskIds });
+    return structuredClone(taskView);
+  }
+
+  async addToManualOrder({ id, taskIds }: ManualOrderRequest, userId: string): Promise<TaskView> {
+    const taskView = this.requireTaskView(id, userId);
+    const manualOrder = toOrderWithJoinedTasks(taskView.manualOrder, taskIds);
+    Object.assign(taskView, { manualOrder });
+    return structuredClone(taskView);
   }
 
   private requireTaskView(id: string, userId: string): TaskView {

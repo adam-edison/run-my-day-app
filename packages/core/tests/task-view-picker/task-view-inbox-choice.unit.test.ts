@@ -19,7 +19,7 @@ describe('choosing the built-in Inbox view', () => {
 
     expect(toShownQuery(context)).toEqual({
       isQueried: true,
-      query: { filter: inboxTaskView.filter, sorts: [] },
+      query: { filter: inboxTaskView.filter, sorts: [], manualOrder: [] },
     });
     expect(isNewViewEdited(context)).toBe(false);
   });

@@ -53,6 +53,8 @@ mockup are samples.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
   of its own. A step group has the same kind of page.
+- A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
+  no handles.
 
 ## Parts that wait for a rule
 

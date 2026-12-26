@@ -5,7 +5,9 @@ const LOCAL_SETTINGS = { testTimeout: LOCAL_TIMEOUT_MILLISECONDS, maxWorkers: '5
 
 export default {
   preset: 'jest-expo',
+  resolver: 'react-native-reanimated/jest/resolver',
   testMatch: ['<rootDir>/tests/**/*.component.test.tsx'],
+  setupFiles: ['<rootDir>/tests/_setup/mock-worklets.ts', 'react-native-gesture-handler/jestSetup'],
   setupFilesAfterEnv: [
     '<rootDir>/tests/_setup/load-react-native.ts',
     '<rootDir>/tests/_setup/fail-on-console-output.ts',

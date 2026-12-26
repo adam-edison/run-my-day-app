@@ -1,103 +1,91 @@
-import { ORPCError } from '@orpc/client';
 import type {
   CreateTaskViewRequest,
+  DeleteTaskViewRequest,
+  ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
-  TaskViewIdRequest,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
-import type {
-  TaskViewApiInterface,
-  TaskViewDeleteResult,
-  TaskViewSaveResult,
-} from '@run-my-day/core/task-view-picker';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
-import type { TaskViewApiClientInput } from '../task-view.domain';
+import { toRejection } from '../../server-connection/server-connection.error';
+import type {
+  TaskViewApiClientInput,
+  TaskViewRejection,
+  TaskViewServerInterface,
+  TaskViewServerResult,
+} from '../task-view.domain';
 
-const REFUSAL_CODES = new Set([
-  'BAD_REQUEST',
-  'UNPROCESSABLE_CONTENT',
-  'UNAUTHORIZED',
-  'FORBIDDEN',
-]);
+const REJECTION_BY_CODE: Partial<Record<string, TaskViewRejection>> = {
+  BAD_REQUEST: 'invalid',
+  UNPROCESSABLE_CONTENT: 'invalid',
+  NOT_FOUND: 'notFound',
+  UNAUTHORIZED: 'unauthorized',
+  FORBIDDEN: 'forbidden',
+};
 
-export class TaskViewApiClient implements TaskViewApiInterface {
+export class TaskViewApiClient implements TaskViewServerInterface {
   private readonly serverConnection: ServerConnectionInterface;
-  private readonly routineApi: TaskViewApiClientInput['routineApi'];
 
-  constructor({ serverConnection, routineApi }: TaskViewApiClientInput) {
+  constructor({ serverConnection }: TaskViewApiClientInput) {
     this.serverConnection = serverConnection;
-    this.routineApi = routineApi;
   }
 
   listTaskViews(signal: AbortSignal): Promise<TaskView[]> {
     return this.serverConnection.rpc.taskViews.list({}, { signal });
   }
 
-  createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView> {
-    return this.serverConnection.rpc.taskViews.create(request, { signal });
+  createTaskView(
+    request: CreateTaskViewRequest,
+    signal: AbortSignal
+  ): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.create(request, { signal });
+    return toServerResult(answer);
   }
 
-  async updateTaskView(
+  updateTaskView(
     request: UpdateTaskViewRequest,
     signal: AbortSignal
-  ): Promise<TaskViewSaveResult> {
-    try {
-      const view = await this.serverConnection.rpc.taskViews.update(request, { signal });
-      return { type: 'saved', view };
-    } catch (error) {
-      return toSaveRefusal(error);
-    }
+  ): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.update(request, { signal });
+    return toServerResult(answer);
   }
 
-  async renameTaskView(
+  renameTaskView(
     request: RenameTaskViewRequest,
     signal: AbortSignal
-  ): Promise<TaskViewSaveResult> {
-    try {
-      const view = await this.serverConnection.rpc.taskViews.rename(request, { signal });
-      return { type: 'saved', view };
-    } catch (error) {
-      return toSaveRefusal(error);
-    }
+  ): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.rename(request, { signal });
+    return toServerResult(answer);
   }
 
-  async deleteTaskView(
-    request: TaskViewIdRequest,
+  deleteTaskView(
+    request: DeleteTaskViewRequest,
     signal: AbortSignal
-  ): Promise<TaskViewDeleteResult> {
-    try {
-      await this.serverConnection.rpc.taskViews.delete(request, { signal });
-      return { type: 'deleted' };
-    } catch (error) {
-      if (error instanceof ORPCError && error.code === 'NOT_FOUND') {
-        return { type: 'deleted' };
-      }
-
-      if (error instanceof ORPCError && REFUSAL_CODES.has(error.code)) {
-        return { type: 'refused' };
-      }
-
-      throw error;
-    }
+  ): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.delete(request, { signal });
+    return toServerResult(answer);
   }
 
-  async listRoutineTaskIds(signal: AbortSignal): Promise<string[]> {
-    const routines = await this.routineApi.listRoutines(signal);
-    const entries = routines.flatMap(routine => routine.entries);
-    return entries.flatMap(entry => ('task' in entry ? [entry.task.id] : []));
+  saveManualOrder(request: ManualOrderRequest, signal: AbortSignal): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.saveManualOrder(request, { signal });
+    return toServerResult(answer);
+  }
+
+  addToManualOrder(
+    request: ManualOrderRequest,
+    signal: AbortSignal
+  ): Promise<TaskViewServerResult> {
+    const answer = this.serverConnection.rpc.taskViews.addToManualOrder(request, { signal });
+    return toServerResult(answer);
   }
 }
 
-function toSaveRefusal(error: unknown): TaskViewSaveResult {
-  if (error instanceof ORPCError && error.code === 'NOT_FOUND') {
-    return { type: 'missing' };
+async function toServerResult(answer: Promise<unknown>): Promise<TaskViewServerResult> {
+  try {
+    await answer;
+    return { type: 'saved' };
+  } catch (error) {
+    return toRejection(error, REJECTION_BY_CODE);
   }
-
-  if (error instanceof ORPCError && REFUSAL_CODES.has(error.code)) {
-    return { type: 'refused' };
-  }
-
-  throw error;
 }

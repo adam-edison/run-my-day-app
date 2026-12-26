@@ -1,6 +1,5 @@
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import { holdNextRequest } from './_fixtures/held-request';
 import { bottomEdge } from './_fixtures/layout';
 import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { countShownLines, countWholeRows, readTaskListRows } from './_fixtures/task-list-rows';
@@ -161,12 +160,7 @@ test.describe('the Tasks page', () => {
     await page.getByRole('button', { name: 'Save view' }).click();
     await expect(dialog.getByLabel('Name')).toHaveValue('By name');
 
-    const release = await holdNextRequest(page, '**/rpc/taskViews/create');
     await dialog.getByRole('button', { name: 'Save' }).click();
-    await page.mouse.click(200, 640);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeVisible();
-    await release();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: 'View, By name, 2 tasks' })).toBeVisible();
   });

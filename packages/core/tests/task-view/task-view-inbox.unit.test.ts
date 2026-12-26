@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toPickedTasks } from '../../src/task-view-picker/picked-tasks.helpers';
-import { inboxTaskView } from '../../src/task-view-picker/task-view-picker.domain';
+import { inboxTaskView } from '../../src/task-view-picker/built-in-task-views.domain';
 import { toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
 
 const pickedInput = {

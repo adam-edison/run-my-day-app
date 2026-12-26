@@ -22,6 +22,20 @@
       "when": 1797919719078,
       "tag": "0002_routine_run",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798289059288,
+      "tag": "0003_task_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798293401989,
+      "tag": "0004_task_views_loaded",
+      "breakpoints": true
     }
   ]
 }
