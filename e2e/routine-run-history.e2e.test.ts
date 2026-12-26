@@ -2,6 +2,7 @@ import { historyField, openHistorySearch } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
@@ -14,7 +15,7 @@ const laidOut = {
 test.describe('routine runs in History', () => {
   test('runs a routine of two tasks and finds the run start, both step runs, and the run end in History, by kind and by search, at phone size', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const current = page.getByRole('region', { name: 'Current step' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
     const entries = page.getByRole('listitem');
@@ -67,6 +68,7 @@ test.describe('routine runs in History', () => {
     await expect(historyField(stepDetails, 'Length')).toHaveText('Length1 min');
     await expect(historyField(stepDetails, 'Time spent')).toHaveText(/^Time spent2\d s$/);
     await expect(historyField(stepDetails, 'Result')).toHaveText('ResultDone');
+    await savePullRequestScreenshot(page, testInfo, '01-history-details-of-a-step');
     await page.keyboard.press('Escape');
 
     await runEnded.getByRole('button').click();
@@ -74,6 +76,7 @@ test.describe('routine runs in History', () => {
     await expect(historyField(runDetails, 'Started')).toHaveText(/^Started\d+:\d\d$/);
     await expect(historyField(runDetails, 'Done')).toHaveText('Done2 steps');
     await expect(historyField(runDetails, 'Result')).toHaveText('ResultComplete');
+    await savePullRequestScreenshot(page, testInfo, '02-history-details-of-a-run-end');
     await page.keyboard.press('Escape');
     await expect(runDetails).toBeHidden();
 
@@ -86,6 +89,7 @@ test.describe('routine runs in History', () => {
     await filters.getByRole('button', { name: 'Steps', exact: true }).click();
     await expect(makeBedRun).toHaveCount(1);
     await expect(showerRun).toHaveCount(1);
+    await savePullRequestScreenshot(page, testInfo, '03-history-with-only-steps');
 
     await (await openHistorySearch(page)).fill('est 1 min');
     await expect(entries).toHaveCount(2);

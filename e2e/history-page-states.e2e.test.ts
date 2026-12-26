@@ -93,7 +93,7 @@ test.describe('History page while it loads, fails, or shows a run', () => {
     await page.keyboard.type('bank');
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Call the bank');
-    await savePullRequestScreenshot(page, testInfo, '05-history-search');
+    await savePullRequestScreenshot(page, testInfo, '01-history-search');
 
     await page.getByRole('button', { name: 'Close search' }).click();
     await expect(rows).toHaveCount(2);
