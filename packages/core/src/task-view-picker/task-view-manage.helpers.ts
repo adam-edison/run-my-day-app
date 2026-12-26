@@ -1,10 +1,11 @@
 import { assertEvent, fromCallback } from 'xstate';
 
 import {
+  type DeleteTaskViewRequest,
   type RenameTaskViewRequest,
-  type TaskViewIdRequest,
   taskViewNameSchema,
 } from '../task-view/task-view.domain';
+import { toViewsWithoutMissing } from './missing-task-view.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerContext,
@@ -108,10 +109,6 @@ export function toRenameMissing({ context }: TaskViewPickerPieceInput) {
   return { ...missing, isRenamedViewMissing: true };
 }
 
-export function toAutosaveMissing({ context }: TaskViewPickerPieceInput) {
-  return toViewsWithoutMissing(context, context.unsavedView?.id ?? null);
-}
-
 export function toOpenedDelete({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'deleteOpened');
   const view = context.taskViews.find(item => item.id === event.id);
@@ -130,12 +127,16 @@ export function isUnsavedViewDeleting({ context }: TaskViewPickerPieceInput): bo
 export function toDeletedViews({ context }: TaskViewPickerPieceInput) {
   const { deletingViewId, chosenViewId } = context;
   const taskViews = context.taskViews.filter(view => view.id !== deletingViewId);
-  const closed = { taskViews, deletingViewId: null, isDeletedElsewhere: false };
+  const unsavedOrders = context.unsavedOrders.filter(
+    ({ request }) => request.id !== deletingViewId
+  );
+  const closed = { taskViews, unsavedOrders, deletingViewId: null, isDeletedElsewhere: false };
   if (chosenViewId !== deletingViewId) {
     return closed;
   }
 
-  return { ...closed, chosenViewId: null, draft: null, openedQuery: null, unsavedView: null };
+  const cleared = { draft: null, openedQuery: null, openedOrder: [], unsavedView: null };
+  return { ...closed, ...cleared, chosenViewId: null, orderQuestion: null };
 }
 
 export function createTaskViewRenameRequest(taskViewApi: TaskViewApiInterface) {
@@ -149,28 +150,13 @@ export function createTaskViewRenameRequest(taskViewApi: TaskViewApiInterface) {
 }
 
 export function createTaskViewDeleteRequest(taskViewApi: TaskViewApiInterface) {
-  return fromCallback<TaskViewPickerEvent, TaskViewIdRequest>(({ input, sendBack }) => {
+  return fromCallback<TaskViewPickerEvent, DeleteTaskViewRequest>(({ input, sendBack }) => {
     const controller = new AbortController();
     const answer = attemptTaskViewDelete(taskViewApi, input, controller.signal);
     void answer.then(sendBack);
 
     return () => controller.abort();
   });
-}
-
-export function toViewsWithoutMissing(context: TaskViewPickerContext, id: string | null) {
-  const taskViews = context.taskViews.filter(view => view.id !== id);
-  if (id === null || context.chosenViewId !== id) {
-    return { taskViews };
-  }
-
-  return {
-    taskViews,
-    chosenViewId: null,
-    openedQuery: null,
-    unsavedView: null,
-    isDeletedElsewhere: true,
-  };
 }
 
 function toRenameProblems(name: string): string[] {
@@ -188,7 +174,7 @@ function toRenameInput({ context }: { context: TaskViewPickerContext }): RenameT
   return { id: renamingViewId, name: renameName };
 }
 
-function toDeleteInput({ context }: { context: TaskViewPickerContext }): TaskViewIdRequest {
+function toDeleteInput({ context }: { context: TaskViewPickerContext }): DeleteTaskViewRequest {
   const { deletingViewId } = context;
   if (deletingViewId === null) {
     throw new Error('A task view deletion started with no view to delete');
@@ -204,11 +190,9 @@ async function attemptTaskViewRename(
 ): Promise<TaskViewPickerEvent> {
   try {
     const result = await taskViewApi.renameTaskView(request, signal);
-    if (result.type === 'saved') {
-      return { type: 'viewRenamed', view: result.view };
-    }
-
-    return result.type === 'missing' ? { type: 'renameMissing' } : { type: 'renameFailed' };
+    return result.type === 'saved'
+      ? { type: 'viewRenamed', view: result.view }
+      : { type: 'renameMissing' };
   } catch {
     return { type: 'renameFailed' };
   }
@@ -216,12 +200,12 @@ async function attemptTaskViewRename(
 
 async function attemptTaskViewDelete(
   taskViewApi: TaskViewApiInterface,
-  request: TaskViewIdRequest,
+  request: DeleteTaskViewRequest,
   signal: AbortSignal
 ): Promise<TaskViewPickerEvent> {
   try {
-    const result = await taskViewApi.deleteTaskView(request, signal);
-    return result.type === 'deleted' ? { type: 'viewDeleted' } : { type: 'deleteFailed' };
+    await taskViewApi.deleteTaskView(request, signal);
+    return { type: 'viewDeleted' };
   } catch {
     return { type: 'deleteFailed' };
   }

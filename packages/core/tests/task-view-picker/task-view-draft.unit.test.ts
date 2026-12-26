@@ -9,6 +9,7 @@ describe('a task view being edited', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: {
         type: 'group' as const,
         match: 'all' as const,

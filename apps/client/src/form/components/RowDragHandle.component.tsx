@@ -1,12 +1,12 @@
 import GripVertical from 'lucide-react-native/icons/grip-vertical';
 import { useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { RowDragHandleProps } from '../row-controls.domain';
+import { dragHandleWidth, type RowDragHandleProps } from '../row-controls.domain';
 import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
 
 export function RowDragHandle({
@@ -66,5 +66,11 @@ const MOVE_ACTIONS = [
 ];
 
 const styles = StyleSheet.create({
-  handle: { alignItems: 'center', justifyContent: 'center', width: 28 },
+  handle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: dragHandleWidth,
+    touchAction: 'none',
+    userSelect: 'none',
+  } as ViewStyle,
 });

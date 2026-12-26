@@ -1,81 +1,95 @@
 import { assertEvent, fromCallback } from 'xstate';
 
 import {
+  type CreateTaskViewRequest,
   createTaskViewRequestSchema,
-  type TaskViewQuery,
-  updateTaskViewRequestSchema,
 } from '../task-view/task-view.domain';
 import { hasUnfinishedCondition } from '../task-view-builder/finished-filter.helpers';
-import { toDraftQuery } from './picked-tasks.helpers';
-import { toReplacedViews } from './task-view-autosave.helpers';
+import { toDraftQuery, toManualOrder } from './picked-tasks.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerEvent,
   TaskViewPickerPieceInput,
-  TaskViewSaveInput,
   TaskViewSaveProblem,
-  TaskViewSaveRun,
 } from './task-view-picker.domain';
 
 const unfinishedFilterMessage = 'Choose a value for each filter.';
 
-const savedViewSchema = updateTaskViewRequestSchema
-  .omit({ id: true })
-  .extend(createTaskViewRequestSchema.shape);
+export const taskViewCreateRegion = {
+  initial: 'idle',
+  on: {
+    saveOpened: { actions: 'openSave' },
+    saveClosed: { actions: 'closeSave' },
+    saveNameChanged: { actions: 'recordSaveName' },
+  },
+  states: {
+    idle: {
+      on: {
+        saveRequested: [
+          { guard: 'isNewViewReady', target: 'creating', actions: 'clearSaveProblems' },
+          { actions: 'recordNewViewProblems' },
+        ],
+      },
+    },
+    creating: {
+      invoke: { src: 'saveTaskView', input: toNewViewInput },
+      on: {
+        viewCreated: { target: 'idle', actions: 'recordCreatedView' },
+        saveFailed: { target: 'idle', actions: 'recordSaveFailure' },
+      },
+    },
+  },
+} as const;
 
-export function isNewViewReady({ context }: TaskViewPickerPieceInput): boolean {
-  const query = toDraftQuery(context);
-  return toSaveProblems(context.saveName, query).length === 0;
+export function isNewViewReady(input: TaskViewPickerPieceInput): boolean {
+  const request = toNewViewInput(input);
+  return toSaveProblems(request).length === 0;
 }
 
-export function toNewViewProblems({ context }: TaskViewPickerPieceInput) {
-  const query = toDraftQuery(context);
-  return { saveProblems: toSaveProblems(context.saveName, query), hasSaveFailed: false };
+export function toNewViewProblems(input: TaskViewPickerPieceInput) {
+  const request = toNewViewInput(input);
+  return { saveProblems: toSaveProblems(request), hasSaveFailed: false };
 }
 
 export function toCreatedView({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewCreated');
-  const draft = toDraftQuery(context);
-  const taskViews = [...context.taskViews, event.view];
+  const { view } = event;
   return {
-    taskViews,
-    chosenViewId: event.view.id,
-    draft,
-    openedQuery: draft,
+    taskViews: [...context.taskViews, view],
+    chosenViewId: view.id,
+    draft: null,
+    openedQuery: { filter: view.filter, sorts: view.sorts },
+    openedOrder: view.manualOrder,
+    keptOrder: [],
     saveName: '',
+    isSaveOpen: false,
     isDeletedElsewhere: false,
   };
 }
 
-export function toSavedNewView({ context, event }: TaskViewPickerPieceInput) {
-  assertEvent(event, 'viewSaved');
-  const { view } = event;
-  const taskViews = toReplacedViews(context.taskViews, view);
-  const openedQuery = { filter: view.filter, sorts: view.sorts };
-  return { taskViews, openedQuery, draft: null, saveName: '', isSaveOpen: false };
-}
-
-export function toNewViewInput({ context }: TaskViewPickerPieceInput): TaskViewSaveInput {
-  return { name: context.saveName, query: toDraftQuery(context) };
-}
-
 export function createTaskViewSaveRequest(taskViewApi: TaskViewApiInterface) {
-  return fromCallback<TaskViewPickerEvent, TaskViewSaveInput>(({ input, sendBack }) => {
+  return fromCallback<TaskViewPickerEvent, CreateTaskViewRequest>(({ input, sendBack }) => {
     const controller = new AbortController();
-    const run = { taskViewApi, signal: controller.signal, sendBack };
-    const answer = attemptTaskViewSave(run, input);
+    const answer = attemptTaskViewSave(taskViewApi, input, controller.signal);
     void answer.then(sendBack);
 
     return () => controller.abort();
   });
 }
 
-function toSaveProblems(name: string, query: TaskViewQuery): TaskViewSaveProblem[] {
-  if (hasUnfinishedCondition(query.filter)) {
+function toNewViewInput({
+  context,
+}: Pick<TaskViewPickerPieceInput, 'context'>): CreateTaskViewRequest {
+  const { filter, sorts } = toDraftQuery(context);
+  return { name: context.saveName, filter, sorts, manualOrder: toManualOrder(context) };
+}
+
+function toSaveProblems(request: CreateTaskViewRequest): TaskViewSaveProblem[] {
+  if (hasUnfinishedCondition(request.filter)) {
     return [{ field: 'filter', message: unfinishedFilterMessage }];
   }
 
-  const parsed = savedViewSchema.safeParse({ name, ...query });
+  const parsed = createTaskViewRequestSchema.safeParse(request);
   const issues = parsed.success ? [] : parsed.error.issues;
   const problems = issues.map(({ path, message }) => ({
     field: path[0] === 'name' ? ('name' as const) : ('filter' as const),
@@ -85,25 +99,14 @@ function toSaveProblems(name: string, query: TaskViewQuery): TaskViewSaveProblem
 }
 
 async function attemptTaskViewSave(
-  run: TaskViewSaveRun,
-  { name, query }: TaskViewSaveInput
+  taskViewApi: TaskViewApiInterface,
+  request: CreateTaskViewRequest,
+  signal: AbortSignal
 ): Promise<TaskViewPickerEvent> {
   try {
-    const id = await createTaskView(run, name);
-    const result = await run.taskViewApi.updateTaskView({ id, ...query }, run.signal);
-    return result.type === 'saved'
-      ? { type: 'viewSaved', view: result.view }
-      : { type: 'saveFailed' };
+    const view = await taskViewApi.createTaskView(request, signal);
+    return { type: 'viewCreated', view };
   } catch {
     return { type: 'saveFailed' };
   }
-}
-
-async function createTaskView(
-  { taskViewApi, signal, sendBack }: TaskViewSaveRun,
-  name: string
-): Promise<string> {
-  const view = await taskViewApi.createTaskView({ name }, signal);
-  sendBack({ type: 'viewCreated', view });
-  return view.id;
 }

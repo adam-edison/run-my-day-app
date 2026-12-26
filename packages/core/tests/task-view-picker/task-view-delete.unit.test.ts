@@ -20,13 +20,12 @@ describe('deleting a task view', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
     const updateTaskView = vi.fn<TaskViewApiInterface['updateTaskView']>();
-    const deleteTaskView = vi
-      .fn<TaskViewApiInterface['deleteTaskView']>()
-      .mockResolvedValue({ type: 'deleted' });
+    const deleteTaskView = vi.fn<TaskViewApiInterface['deleteTaskView']>().mockResolvedValue();
     const actor = await startTaskViewPicker({
       taskViews: [errands],
       updateTaskView,
@@ -53,7 +52,7 @@ describe('deleting a task view', () => {
       sorts: [],
     });
     expect(snapshot.value).toEqual({
-      ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle' },
+      ready: { create: 'idle', autosave: 'saved', rename: 'idle', delete: 'idle', order: 'saved' },
     });
   });
 
@@ -62,13 +61,12 @@ describe('deleting a task view', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
     const reading = { ...errands, id: '1c7b6d2f-3e4a-4f6b-9c8d-0e1f2a3b4c5d', name: 'Reading' };
-    const deleteTaskView = vi
-      .fn<TaskViewApiInterface['deleteTaskView']>()
-      .mockResolvedValue({ type: 'deleted' });
+    const deleteTaskView = vi.fn<TaskViewApiInterface['deleteTaskView']>().mockResolvedValue();
     const actor = await startTaskViewPicker({ taskViews: [errands, reading], deleteTaskView });
 
     actor.send({ type: 'viewChosen', id: errands.id });
@@ -86,6 +84,7 @@ describe('deleting a task view', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -95,7 +94,7 @@ describe('deleting a task view', () => {
       .mockResolvedValue({ type: 'saved', view: { ...errands, sorts } });
     const deleteTaskView = vi
       .fn<TaskViewApiInterface['deleteTaskView']>()
-      .mockResolvedValue({ type: 'refused' });
+      .mockRejectedValue(new Error('The device could not save'));
     const actor = await startTaskViewPicker({
       taskViews: [errands],
       updateTaskView,
