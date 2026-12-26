@@ -32,6 +32,7 @@ export type AppSettings = Required<
     | 'GOOGLE_CLIENT_ID'
     | 'GOOGLE_CLIENT_SECRET'
     | 'CALENDAR_TOKEN_ENCRYPTION_KEY'
+    | 'CALENDAR_PUSH_ADDRESS'
   >;
 
 type ImageStorageSettingName =
@@ -120,6 +121,7 @@ export interface GoogleCalendarConfig {
   credentials: GoogleCalendarCredentials | null;
   missingSettings: GoogleCalendarSetting[];
   redirectUri: string;
+  notificationsAddress: string | null;
   endpoints: GoogleEndpoints;
   checkIntervalMilliseconds: number;
 }

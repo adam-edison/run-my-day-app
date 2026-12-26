@@ -2,7 +2,7 @@ import type {
   CalendarBackupCheckServiceInput,
   CalendarBackupCheckServiceInterface,
   CalendarReadRunnerInterface,
-} from './calendar.domain';
+} from './calendar-check.domain';
 
 export class CalendarBackupCheckService implements CalendarBackupCheckServiceInterface {
   private readonly calendarReadRunner: CalendarReadRunnerInterface;
@@ -36,6 +36,7 @@ export class CalendarBackupCheckService implements CalendarBackupCheckServiceInt
     const userIds = await this.calendarReadRunner.listReadUserIds();
     for (const userId of userIds) {
       await this.readCalendarForUser(userId);
+      await this.keepWatchForUser(userId);
     }
   }
 
@@ -44,6 +45,14 @@ export class CalendarBackupCheckService implements CalendarBackupCheckServiceInt
       await this.calendarReadRunner.readCalendarForUser(userId);
     } catch (error) {
       this.loggerClient.error(error, 'A calendar backup read failed for one user');
+    }
+  }
+
+  private async keepWatchForUser(userId: string): Promise<void> {
+    try {
+      await this.calendarReadRunner.keepWatchForUser(userId);
+    } catch (error) {
+      this.loggerClient.error(error, 'A calendar watch check failed for one user');
     }
   }
 }
