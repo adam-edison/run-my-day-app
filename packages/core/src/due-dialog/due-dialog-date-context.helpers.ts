@@ -52,6 +52,11 @@ export function toOpenContents({ event }: DueDialogPieceInput) {
   };
 }
 
+export function toDayStartContents({ event }: DueDialogPieceInput) {
+  assertEvent(event, 'dayStarted');
+  return { today: event.today };
+}
+
 export function toOptionalContents({ event }: DueDialogPieceInput) {
   assertEvent(event, 'optionalSwitched');
   return { isOptional: event.isOptional };

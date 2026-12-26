@@ -120,6 +120,21 @@ describe('due dates at 1:00 on Friday, December 25, before the day starts at 4:0
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2026-12-26');
   });
 
+  it('fills in December 25 for a daily repeat chosen once the day starts at 4:00 in the open date dialog', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-25T08:58:30.000Z') });
+    await openTasks(createAppClientsFake({ clock: new ClockClient() }));
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openAddWindow(user);
+    await user.press(screen.getByRole('button', { name: 'Date' }));
+    const dialog = within(screen.getByLabelText('Choose the due date'));
+
+    await act(() => jest.advanceTimersByTimeAsync(90_000));
+    await user.press(dialog.getByRole('button', { name: /^Repeat, / }));
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
+
+    expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2026-12-25');
+  });
+
   it('says "Today (Thu 24th)" in the Last done row after a completion, names December 25 in the message, and undoes the completion', async () => {
     const taskApi = new TaskApiFake(
       [

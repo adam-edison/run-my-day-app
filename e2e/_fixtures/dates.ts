@@ -64,7 +64,8 @@ export function addMonths(date: Date, months: number): Date {
 
 export function toShortDayLabel(date: Date): string {
   const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
-  const year = date.getFullYear() === new Date().getFullYear() ? '' : ` ${date.getFullYear()}`;
+  const isThisYear = date.getFullYear() === dayFromToday(0).getFullYear();
+  const year = isThisYear ? '' : ` ${date.getFullYear()}`;
   return `${month} ${date.getDate()}${year}`;
 }
 

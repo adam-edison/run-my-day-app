@@ -29,6 +29,21 @@ describe('choosing a repeat for a task with no due date', () => {
     );
   });
 
+  it('makes "Water plants" due on December 18 when that day starts in the open dialog before weekly is chosen', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '', time: '', isOptional: false },
+      repeat: null,
+      today: '2026-12-17',
+    });
+    actor.send({ type: 'dayStarted', today: '2026-12-18' });
+    actor.send({ type: 'presetChosen', preset: 'weekly' });
+
+    expect(actor.getSnapshot().context.draft).toBe('2026-12-18');
+  });
+
   it('removes the repeat of "Water plants" when its due date is cleared afterward', () => {
     const { actor, effects } = startDueDialog();
 

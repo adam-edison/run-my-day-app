@@ -16,7 +16,7 @@ import {
   toTaskEditorDetails,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
-import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
+import { toCalendarDate, toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -100,13 +100,15 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   });
 
   const completion = toCompletionView(state, calendarSettings.today);
+  const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
 
   return {
     ...leaveActions,
     stepActions,
     state,
     calendarSettings,
-    dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
+    calendarDate: toCalendarDate(history, moment.now),
+    dayAndTimeHistory: history,
     completion,
     details: toTaskEditorDetails(
       { ...draft, completedDue: completion.completedDue, lastCompletedAt },

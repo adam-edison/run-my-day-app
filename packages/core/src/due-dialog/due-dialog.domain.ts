@@ -50,6 +50,7 @@ export interface DialogDueInput {
 
 type DueDialogEvent =
   | { type: 'opened'; due: DueDraft; repeat: Repeat | null; today: string }
+  | { type: 'dayStarted'; today: string }
   | { type: 'presetChosen'; preset: RepeatPreset }
   | { type: 'customChosen' }
   | { type: 'customLeft' }
