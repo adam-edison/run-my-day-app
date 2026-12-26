@@ -25,9 +25,10 @@ export async function expectBarUsableUnderLastRow(page: Page, lastRow: Locator):
 
   await page.getByRole('button', { name: 'Quick capture a task' }).click();
 
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const captureDialog = page.getByRole('dialog', { name: 'Capture a task' });
+  await expect(captureDialog).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(captureDialog).toHaveCount(0);
 }
 
 function readPageScroll(content: Locator): Promise<PageScroll> {

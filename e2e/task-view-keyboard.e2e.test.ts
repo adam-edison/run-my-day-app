@@ -63,6 +63,7 @@ test.describe('task views by keyboard alone', () => {
     await drawer.getByRole('button', { name: 'All tasks', exact: true }).focus();
     await page.keyboard.press(' ');
     await expect(viewTitle).toHaveAccessibleName('View, All tasks, 3 tasks');
+    await expect(viewTitle).toBeFocused();
 
     await more.focus();
     await page.keyboard.press('Enter');

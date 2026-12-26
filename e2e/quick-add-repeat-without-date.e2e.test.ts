@@ -134,6 +134,7 @@ test.describe('choosing a repeat before a date', () => {
     await page.getByRole('radio', { name: 'Daily' }).focus();
     await page.keyboard.press('Enter');
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
+    await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Set date' }).focus();
     await page.keyboard.press('Enter');
 
