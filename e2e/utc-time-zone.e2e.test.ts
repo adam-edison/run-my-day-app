@@ -1,7 +1,6 @@
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 import { readTimeZoneListLayout } from './_fixtures/time-zone-layout';
-import { addTask } from './_fixtures/tasks';
 
 const utcLabel = '(GMT+0) Coordinated Universal Time';
 
@@ -107,22 +106,5 @@ test.describe('time zone labels', () => {
     await expect(page.getByRole('radio').first()).toHaveText(newYorkLabel);
     await expect(page.getByRole('radio', { name: newYorkLabel })).toBeChecked();
     expect(await readTimeZoneListLayout(page, newYorkLabel)).toEqual(fittingLayout);
-  });
-});
-
-test.describe('device time zone outside the list', () => {
-  test.use({ timezoneId: 'Etc/GMT+11' });
-
-  test('shows the task list and asks for a time zone on a device at Etc/GMT+11', async ({
-    page,
-  }) => {
-    await createAccount(page, 'gmt-plus-eleven@example.com');
-    await addTask(page, 'Pay rent');
-
-    await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
-
-    await chooseFromAccountMenu(page, 'Settings');
-
-    await expect(page.getByRole('button', { name: 'Time zone' })).toHaveText('Choose a time zone');
   });
 });

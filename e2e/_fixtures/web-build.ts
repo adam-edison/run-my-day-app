@@ -25,7 +25,3 @@ export async function provideWebDirectory(
 export async function publishNewServiceWorkerBuild(webDirectory: string): Promise<void> {
   await appendFile(join(webDirectory, 'sw.js'), `\n// new build ${Date.now()}`);
 }
-
-export async function removeServiceWorkerBuild(webDirectory: string): Promise<void> {
-  await rm(join(webDirectory, 'sw.js'));
-}
