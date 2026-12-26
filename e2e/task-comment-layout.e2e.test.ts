@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readCommentsLayout } from './_fixtures/comment-layout';
 import { readConfirmationDialogLayout } from './_fixtures/routine-archive';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comment layout', () => {
@@ -31,6 +31,7 @@ test.describe('task comment layout', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix sink');
     await newComment.fill('Valve ordered');
     await comments.getByRole('button', { name: 'Add comment' }).click();

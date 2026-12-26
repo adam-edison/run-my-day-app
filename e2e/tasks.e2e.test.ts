@@ -1,8 +1,13 @@
-import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
+import {
+  chooseFromAccountMenu,
+  createAccount,
+  fillNewAccount,
+  fillSignIn,
+} from './_fixtures/account';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
 test.describe('task list', () => {
@@ -18,6 +23,7 @@ test.describe('task list', () => {
     await fillSignIn(page, account);
 
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await openPlan(page);
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
@@ -32,12 +38,7 @@ test.describe('task list', () => {
   });
 
   test("opens the task editor by clicking the edge of a task's row", async ({ page }) => {
-    const account = { name: 'Ada', email: 'row@example.com', password: 'a-long-test-password' };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'row@example.com');
 
     await addTask(page, 'Water plants');
 
@@ -56,12 +57,7 @@ test.describe('task list', () => {
   test('sets a due date and a due time, reloads the editor without saving by hand, and finds both', async ({
     page,
   }) => {
-    const account = { name: 'Ada', email: 'due@example.com', password: 'a-long-test-password' };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'due@example.com');
 
     await addTask(page, 'Renew passport');
 
@@ -86,16 +82,7 @@ test.describe('task list', () => {
   test('ignores Enter, renames a task, and removes it from the list after confirming the archive', async ({
     page,
   }) => {
-    const account = {
-      name: 'Ada',
-      email: 'task-editor@example.com',
-      password: 'a-long-test-password',
-    };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'task-editor@example.com');
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
@@ -136,12 +123,7 @@ test.describe('task list', () => {
   test('adds two steps, drags one to the top, types a length, goes back, and sees all three after reloading', async ({
     page,
   }) => {
-    const account = { name: 'Ada', email: 'steps@example.com', password: 'a-long-test-password' };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'steps@example.com');
 
     await addTask(page, 'Clean kitchen');
 
@@ -195,12 +177,7 @@ test.describe('task list', () => {
   test('selects two steps, copies them from the pinned bar, pastes them at the end, and sees all four after reloading', async ({
     page,
   }) => {
-    const account = { name: 'Ada', email: 'paste@example.com', password: 'a-long-test-password' };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'paste@example.com');
 
     await addTask(page, 'Clean kitchen');
 
@@ -253,12 +230,7 @@ test.describe('task list', () => {
   test('marks the only step of a task done, enters a time, and finds the task Done', async ({
     page,
   }) => {
-    const account = { name: 'Ada', email: 'done@example.com', password: 'a-long-test-password' };
-
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await createAccount(page, 'done@example.com');
 
     await addTask(page, 'Buy stamps');
 

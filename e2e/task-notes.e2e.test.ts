@@ -1,7 +1,7 @@
 import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readNotesLayout } from './_fixtures/notes-layout';
-import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
@@ -35,6 +35,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await expect(field).toBeVisible();
     expect(await readNotesLayout(page, field)).toEqual(laidOut);
@@ -113,6 +114,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await field.fill('- Washer');
     await page
@@ -161,6 +163,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await expect(field).toBeVisible();
     const editorAddress = new URL(page.url()).pathname;

@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { isInsideScreen } from './_fixtures/boxes';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView, listTaskViewNames } from './_fixtures/task-views';
-import { addReadyTask } from './_fixtures/tasks';
+import { addReadyTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { closeSheet, openSorts } from './_fixtures/task-view-tools';
 
@@ -28,6 +28,7 @@ test.describe('renaming and deleting task views', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addReadyTask(page, 'Buy milk');
     await expect(viewTitle).toBeVisible();
     for (const name of ['Errands', 'Reading', 'Chores']) {

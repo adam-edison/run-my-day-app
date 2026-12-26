@@ -1,4 +1,4 @@
-import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan, readStepTitles } from './_fixtures/tasks';
 import { createAccount, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { changeNextRequest } from './_fixtures/changed-request';
 import { expect, test } from './_fixtures/test-with-server';
@@ -156,6 +156,7 @@ test.describe('insert a step', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fill water bottle');
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Fill water bottle');
 

@@ -2,7 +2,7 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
 import { clickBeforeCharacter, endOf, readCaret } from './_fixtures/notes-cursor';
 import { readNotesLayout } from './_fixtures/notes-layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
@@ -50,6 +50,7 @@ test.describe('task notes cursor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await field.click();
     await field.fill(markdown);
@@ -150,6 +151,7 @@ test.describe('task notes cursor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await field.click();
     await field.fill('- Washer');
@@ -181,6 +183,7 @@ test.describe('task notes cursor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await field.click();
     await expect(field).toBeFocused();

@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readStepLengthDialogLayout } from './_fixtures/layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step length focus', () => {
@@ -19,6 +19,7 @@ test.describe('step length focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Write the report');
     await page
       .getByRole('button', { name: 'Change the length of Write the report, 5 min' })

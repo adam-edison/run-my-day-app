@@ -4,7 +4,7 @@ import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
 import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
-import { addTask } from './tasks';
+import { addTask, openPlan } from './tasks';
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -46,6 +46,7 @@ export async function addTasksAndOpenRoutine(
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
+  await openPlan(page);
   for (const title of titles) {
     await addTask(page, title);
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
@@ -111,6 +112,7 @@ export async function openEmptyRoutine(page: Page, email: string): Promise<void>
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
+  await openPlan(page);
   await expect(page.getByText('No tasks yet.')).toBeVisible();
   await page.goto('/routines');
   await page.getByLabel('Routine name').fill('Morning routine');

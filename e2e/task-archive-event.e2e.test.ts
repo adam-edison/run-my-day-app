@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask, readTaskTitlesThroughApi } from './_fixtures/tasks';
+import { addTask, openPlan, readTaskTitlesThroughApi } from './_fixtures/tasks';
 
 test.describe('task archive event', () => {
   test('archives a task with a status, priority, due date, and repeat, keeps each value, and records the archive as a status change', async ({
@@ -25,6 +25,7 @@ test.describe('task archive event', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Renew passport');
 
     await expect(passport).toBeVisible();

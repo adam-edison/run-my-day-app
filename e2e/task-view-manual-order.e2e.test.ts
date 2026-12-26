@@ -9,7 +9,7 @@ import {
 } from './_fixtures/manual-order';
 import { createTaskView } from './_fixtures/task-views';
 import { chooseView, closeSheet, openSorts } from './_fixtures/task-view-tools';
-import { addReadyTask, addTask, chooseStatus } from './_fixtures/tasks';
+import { addReadyTask, addTask, chooseStatus, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('sorting a task view by a manual order', () => {
@@ -26,6 +26,7 @@ test.describe('sorting a task view by a manual order', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Pay rent', 'Buy milk', 'Call bank']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
@@ -90,6 +91,7 @@ test.describe('sorting a task view by a manual order', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Pay rent', 'Call bank', 'Buy milk']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
@@ -118,7 +120,7 @@ test.describe('sorting a task view by a manual order', () => {
     await page.goto(taskAddress);
     await chooseStatus(page, 'Canceled', 'Ready');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.goto('/');
+    await page.goto('/tasks');
     await chooseView(page, 'My order');
     await expect(findTaskRows(page)).toHaveText([
       /^Call bank/,
@@ -146,6 +148,7 @@ test.describe('sorting a task view by a manual order', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Buy milk', 'Call bank', 'Pay rent']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();

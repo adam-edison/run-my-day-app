@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comments in Markdown', () => {
@@ -23,6 +23,7 @@ test.describe('task comments in Markdown', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix sink');
     await newComment.click();
     await newComment.pressSequentially('## Parts\n\n- Washer\n- **Wrench**\n\n');

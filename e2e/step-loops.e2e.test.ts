@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readDigitDialogLayout, readStepRowsLayout } from './_fixtures/step-layout';
 import { historyField, openHistoryEntry } from './_fixtures/history';
-import { addAndOpenTask, openHistory } from './_fixtures/tasks';
+import { addAndOpenTask, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const fittingRows = {
@@ -38,6 +38,7 @@ test.describe('step loops', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Push-ups');
 
     await expect(firstLoop).toHaveAccessibleName('Change the loop count of Push-ups, 1 loop');

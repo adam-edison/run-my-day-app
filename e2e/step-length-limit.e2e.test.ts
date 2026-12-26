@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readStepLengthDialogLayout, rightEdge } from './_fixtures/layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step length limit', () => {
@@ -24,6 +24,7 @@ test.describe('step length limit', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Write the report');
 
     await expect(

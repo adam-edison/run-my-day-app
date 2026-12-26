@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
+import { addReadyTask, openPlan } from './_fixtures/tasks';
 import { chooseView, openViews } from './_fixtures/task-view-tools';
 
 test.describe('task view picker', () => {
@@ -34,6 +34,7 @@ test.describe('task view picker', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Reply to boss', 'Pay rent', 'Reply to Sam']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();

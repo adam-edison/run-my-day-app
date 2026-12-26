@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { bottomEdge, scrollToEndAndMeasureGap } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 
 test.describe('task editor bars', () => {
   test('respond to a press at the edge of a button, away from its icon and label', async ({
@@ -12,6 +12,7 @@ test.describe('task editor bars', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Clean kitchen');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
@@ -37,6 +38,7 @@ test.describe('task editor bars', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Clean kitchen');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 

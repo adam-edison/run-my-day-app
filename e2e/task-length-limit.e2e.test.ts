@@ -4,6 +4,7 @@ import { readTaskRefusalLayout } from './_fixtures/task-refusal-layout';
 import {
   addTaskWithLoopedStepsThroughApi,
   markStepDoneThroughApi,
+  openPlan,
   readTaskThroughApi,
   saveTaskStepsThroughApi,
   setStepLoops,
@@ -36,6 +37,7 @@ test.describe('task length limit', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     const roadTrip = await addTaskWithLoopedStepsThroughApi(page, 'Road trip', [
       drive,

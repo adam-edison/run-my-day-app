@@ -3,7 +3,7 @@ import { dayFromToday, toIsoDate, toShortWeekdayName, toWeekdayName } from './_f
 import { dueDateDialog } from './_fixtures/due';
 import { readDueDialogFrame } from './_fixtures/due-layout';
 import { quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
-import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
+import { addAndOpenTask, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
@@ -32,6 +32,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await openAddWindow(page);
     await form.getByLabel('Task title').fill('Call the plumber');
 
@@ -98,6 +99,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await openAddWindow(page);
     await form.getByLabel('Task title').fill('Water the plants');
 
@@ -124,6 +126,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await openAddWindow(page);
     await form.getByLabel('Task title').fill('Stretch');
 
@@ -155,6 +158,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Pay rent');
 
     await dueRow(page).click();

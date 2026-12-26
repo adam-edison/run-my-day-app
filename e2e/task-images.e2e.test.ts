@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { chooseImage, drawImageFile, isImageShown } from './_fixtures/task-images';
-import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task images', () => {
@@ -25,6 +25,7 @@ test.describe('task images', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the bike light');
     await field.fill('Old light');
 
