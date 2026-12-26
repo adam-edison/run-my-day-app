@@ -11,7 +11,8 @@ import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
-import { TaskApiFake } from '../task/task-api.fake';
+import { RunTaskApiFake } from '../task/run-task-api.fake';
+import type { TaskApiFake } from '../task/task-api.fake';
 import { TaskViewServerFake } from '../task-view/task-view-server.fake';
 
 interface DeviceServerContents {
@@ -32,8 +33,8 @@ export class DeviceServerFake {
   readonly ids = new IdClientFake();
   readonly changeStream = new ChangeStreamFake();
   readonly taskApi: TaskApiFake;
-  readonly taskViewApi: TaskViewServerFake;
   readonly routineApi: CurrentTasksRoutineApiFake;
+  readonly taskViewApi: TaskViewServerFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
@@ -42,9 +43,9 @@ export class DeviceServerFake {
   private isSessionExpired = false;
 
   constructor({ tasks = [], taskViews = [], routines = [] }: DeviceServerContents = {}) {
-    this.taskApi = new TaskApiFake(tasks);
-    this.taskViewApi = new TaskViewServerFake(taskViews);
+    this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
+    this.taskViewApi = new TaskViewServerFake(taskViews);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),

@@ -6,6 +6,7 @@ import {
   type Completion,
   type CreateTaskInput,
   type CreateTaskResult,
+  isEndCountBelowCompletions,
   isStepDone,
   keepStepSettings,
   keepStepProgress,
@@ -39,6 +40,7 @@ import type {
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import { toCreatedTask } from '../../_fixtures/task/created-task';
+import { toSavedRepeat } from './saved-repeat';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
@@ -59,7 +61,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly savedRequests: UpdateTaskRequest[] = [];
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly completedTasks: TaskIdRequest[] = [];
-  private readonly savedTasks: Task[];
+  protected readonly savedTasks: Task[];
   private readonly taskIdsByOperation = new Map<string, string>();
   private readonly completions = new Map<string, Completion>();
   private readonly now: string;
@@ -113,8 +115,13 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
-    const requestedStatus = request.status ?? task.status;
     const save = toWholeTaskRequest(task, request);
+    const repeat = toSavedRepeat(task, save);
+    if (isEndCountBelowCompletions(repeat)) {
+      return { type: 'rejected', rejection: 'endCountBelowCompletions' };
+    }
+
+    const requestedStatus = request.status ?? task.status;
     const stepEdits = keepStepSettings(task.steps, save.steps);
     const steps = keepStepProgress(task, stepEdits, requestedStatus);
     task.title = save.title;
@@ -130,7 +137,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
     Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
-    task.repeat = save.due === null ? null : save.repeat;
+    task.repeat = repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
     return { type: 'saved', savedTask: { task: { ...task }, editEventId } };

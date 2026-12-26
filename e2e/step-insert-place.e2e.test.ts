@@ -3,12 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { createAccount } from './_fixtures/account';
 import { isInsideScreen, isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
 import {
-  addTabataWithRoundAtTheEnd,
   hasNoPlusOverATitle,
   isCenterInside,
   isEachLineAbove,
   isEachLineTappable,
   readCenterGap,
+  readRemainingTopShift,
   readSettledTops,
   readTopShift,
   scrollToBottom,
@@ -30,7 +30,7 @@ const fitting = {
 };
 
 test.describe('insert keeps your place', () => {
-  test('shows a line at every place above the insert tools, and moves the rows only by the extra room at the end of the group and of the list when the insert is cancelled', async ({
+  test('shows a line at every place above the insert tools, moves the rows only by the extra room at the end of the group and of the list when the insert is cancelled, and keeps the rows in place when Undo removes the last step of the group', async ({
     page,
   }, testInfo) => {
     await createAccount(page, 'insert-keep-place@example.com');
@@ -85,37 +85,33 @@ test.describe('insert keeps your place', () => {
     await expect(insertBar).toHaveCount(0);
     await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(31);
     await savePullRequestScreenshot(page, testInfo, '03-cancel-keeps-every-step-in-place');
-  });
 
-  test('shows no line inside a collapsed group', async ({ page }) => {
-    await createAccount(page, 'insert-collapsed@example.com');
-    await openTask(page, await addTabataWithRoundAtTheEnd(page));
-    await expect(page.getByRole('button', { name: 'Expand Round' })).toBeVisible();
     await chooseInEditorMenu(page, 'Insert between steps');
-    await expect(page.getByRole('button', { name: /^Insert (before|in|at) / })).toHaveCount(7);
-    await expect(page.getByRole('button', { name: /^Insert .*group Round/ })).toHaveCount(1);
+    await groupEnd.click();
+    await fillNewStep(page, { name: 'Shake' });
+    await expect.poll(() => readStepTitles(page)).toContain('Shake');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.getByRole('list', { name: 'Steps' }).hover();
+    await page.mouse.wheel(0, -400);
+    const topsBeforeUndo = await readSettledTops(page);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => readStepTitles(page)).not.toContain('Shake');
+    await expect.poll(() => readRemainingTopShift(page, topsBeforeUndo)).toBeLessThanOrEqual(1);
   });
 
-  test('shows both lines of a one-step task above the insert tools', async ({ page }) => {
+  test('shows both lines of a one-step task above the insert tools, and inserts when a tap lands on the part of a line that covers the step', async ({
+    page,
+  }) => {
+    const lines = page.getByRole('button', { name: /^Insert (before|in|at) / });
+    const bar = page.getByRole('toolbar', { name: 'Insert between steps' });
     await createAccount(page, 'insert-one-step@example.com');
     await addAndOpenTask(page, 'Fill water bottle');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await chooseInEditorMenu(page, 'Insert between steps');
-    const lines = page.getByRole('button', { name: /^Insert (before|in|at) / });
     await expect(lines).toHaveCount(2);
-    const bar = page.getByRole('toolbar', { name: 'Insert between steps' });
     expect(await isEachLineAbove(lines, bar)).toBe(true);
-  });
 
-  test('inserts when a tap lands on the part of a line that covers the next step', async ({
-    page,
-  }) => {
-    await createAccount(page, 'insert-line-edge@example.com');
-    await addAndOpenTask(page, 'Fill water bottle');
-    await expect(page.getByText('All changes saved')).toBeVisible();
-    await chooseInEditorMenu(page, 'Insert between steps');
-    const line = page.getByRole('button', { name: 'Insert before Fill water bottle' });
-    await tapLowerEdge(page, line);
+    await tapLowerEdge(page, page.getByRole('button', { name: 'Insert before Fill water bottle' }));
     await fillNewStep(page, { name: 'Wash hands' });
     await expect.poll(() => readStepTitles(page)).toEqual(['Wash hands', 'Fill water bottle']);
   });

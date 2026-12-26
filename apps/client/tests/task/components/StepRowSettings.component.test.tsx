@@ -80,11 +80,30 @@ describe('the page of a step', () => {
     expect(screen.getByRole('switch', { name: 'Wait for done' })).toBeDisabled();
   });
 
-  it('says so when the step is no longer in the task', async () => {
+  it('shows the settings of a ready step as text when its task is Archived', async () => {
+    const taskApi = new TaskApiFake([{ ...toGymTask('ready'), status: 'archived' }]);
+    await openTasks(
+      createAppClientsFake({ taskApi }),
+      '/tasks/a/steps/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'
+    );
+
+    expect(await screen.findByLabelText('Step name')).toHaveTextContent('Pack gym bag');
+    expect(screen.queryByRole('button', { name: /^(Length|Loops), / })).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Wait for done' })).toBeDisabled();
+  });
+
+  it('says so when the step is no longer in the task, and goes back to the task', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a/steps/unknown');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     expect(await screen.findByText('This step is no longer in the task.')).toBeOnTheScreen();
+
+    await closeStep(user);
+
+    expect(
+      await screen.findByRole('button', { name: 'Settings of Pack gym bag' })
+    ).toBeOnTheScreen();
   });
 
   it('opens no page from the row of a done step', async () => {

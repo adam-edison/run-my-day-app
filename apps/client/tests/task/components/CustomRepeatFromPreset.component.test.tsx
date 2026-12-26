@@ -3,6 +3,13 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openCustomRepeatPage } from '../../_fixtures/task/custom-repeat';
+import {
+  chooseInDueDialog,
+  chooseRepeatCount,
+  getDueDialog,
+  replaceText,
+} from '../../_fixtures/task/due-dialog';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -60,5 +67,50 @@ describe('Custom chosen after a repeat preset in the due date dialog', () => {
     expect(within(dialog).getByRole('button', { name: 'Unit, Week' })).toBeOnTheScreen();
     expect(within(dialog).getByRole('checkbox', { name: 'Monday' })).toBeChecked();
     expect(within(dialog).getAllByRole('checkbox', { checked: true })).toHaveLength(1);
+  });
+
+  it.each([
+    { preset: 'Daily', unit: 'Unit, Day', days: [] },
+    {
+      preset: 'Every weekday',
+      unit: 'Unit, Week',
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    },
+    { preset: 'Monthly on the 14th', unit: 'Unit, Month', days: [] },
+    { preset: 'Yearly on January 14', unit: 'Unit, Year', days: [] },
+  ])(
+    'replaces an earlier every 2 weeks on Thursday with every 1 and $unit after $preset',
+    async ({ preset, unit, days }) => {
+      const { user } = await openCustomRepeatPage('2027-01-14');
+      const dialog = getDueDialog();
+      await replaceText(user, 'Every', '2');
+      await chooseInDueDialog(user, 'Unit, Days', 'Weeks');
+      await user.press(dialog.getByRole('button', { name: 'Set repeat' }));
+
+      await chooseInDueDialog(user, 'Repeat, Every 2 weeks on Thursday', preset);
+      await chooseInDueDialog(user, `Repeat, ${preset}`, 'Custom');
+
+      expect(dialog.getByLabelText('Every')).toHaveDisplayValue('1');
+      expect(dialog.getByRole('button', { name: unit })).toBeOnTheScreen();
+      expect(dialog.queryAllByRole('checkbox', { checked: true })).toHaveLength(days.length);
+      for (const day of days) {
+        expect(dialog.getByRole('checkbox', { name: day })).toBeChecked();
+      }
+    }
+  );
+
+  it('keeps the end after 3 times when the custom repeat is set', async () => {
+    const { user } = await openCustomRepeatPage('2027-01-14');
+    const dialog = getDueDialog();
+    await user.press(dialog.getByRole('button', { name: 'Set repeat' }));
+    await chooseInDueDialog(user, 'Repeat, Daily', 'Weekly on Thursday');
+    await chooseRepeatCount(user, 'Repeat ends, Endless', '3');
+
+    await chooseInDueDialog(user, 'Repeat, Weekly on Thursday', 'Custom');
+    await user.press(dialog.getByRole('button', { name: 'Set repeat' }));
+
+    expect(
+      dialog.getByRole('button', { name: 'Repeat ends, After 3 times, 3 left' })
+    ).toBeOnTheScreen();
   });
 });
