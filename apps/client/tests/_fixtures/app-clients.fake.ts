@@ -9,9 +9,6 @@ import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 
 import type { AppClients } from '../../src/app.domain';
-import { AuthenticationEffectsClient } from '../../src/authentication/api/authentication-effects.client';
-import { KeptInputClient } from '../../src/authentication/api/kept-input.client';
-import { RememberedSessionStateClient } from '../../src/authentication/api/remembered-session-state.client';
 import { CopiedStepsClient } from '../../src/task/api/copied-steps.client';
 import { TabLockClient } from '../../src/device-data/api/tab-lock.client';
 import type {
@@ -25,11 +22,7 @@ import type { ConnectionEventsInterface } from '../../src/connection/connection.
 import type { ClockClientInterface } from '../../src/clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../../src/day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../../src/id/id.domain';
-import { AuthenticationFake } from '../_fakes/authentication/authentication.fake';
-import { PasswordStrengthFake } from '../_fakes/authentication/password-strength.fake';
-import { RememberedSignInFake } from '../_fakes/authentication/remembered-sign-in.fake';
-import { SessionFake } from '../_fakes/authentication/session.fake';
-import { SignInReloadFake } from '../_fakes/authentication/sign-in-reload.fake';
+import { createAuthenticationClientsFake } from './authentication/authentication-clients.fake';
 import { AuthorizationPageFake } from '../_fakes/calendar/authorization-page.fake';
 import { CalendarApiFake } from '../_fakes/calendar/calendar-api.fake';
 import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
@@ -49,6 +42,7 @@ import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
+import { TaskListApiFake } from '../_fakes/task/task-list-api.fake';
 import { TaskViewApiFake } from '../_fakes/task-view/task-view-api.fake';
 import { TaskCommentApiFake } from '../_fakes/task-comment/task-comment-api.fake';
 import { ImagePickerFake } from '../_fakes/task-image/image-picker.fake';
@@ -65,6 +59,7 @@ import type {
 
 interface AppClientFakes {
   taskApi?: AppClients['taskApi'];
+  taskListApi?: AppClients['taskListApi'];
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   taskCommentApi?: TaskCommentApiInterface;
@@ -98,11 +93,14 @@ interface AppClientFakes {
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
   const dataClients = createDataClientsFake(fakes);
   const deviceClients = createDeviceClientsFake(fakes);
+  const taskListApi =
+    fakes.taskListApi ?? new TaskListApiFake({ ...dataClients, ...deviceClients });
   const authenticationClients = createAuthenticationClientsFake(fakes);
   const appUpdateClients = createAppUpdateClientsFake(fakes);
   const calendarClients = createCalendarClientsFake(fakes);
   return {
     ...dataClients,
+    taskListApi,
     ...deviceClients,
     ...createRunClientsFake(fakes),
     ...authenticationClients,
@@ -184,29 +182,5 @@ function createDeviceClientsFake({
     screenWakeLock,
     ids,
     themeChoice,
-  };
-}
-
-function createAuthenticationClientsFake({
-  authentication = new AuthenticationFake(),
-  session = new SessionFake('unconfirmed'),
-  rememberedSignIn = new RememberedSignInFake(),
-  signInReload = new SignInReloadFake(),
-  passwordStrength = new PasswordStrengthFake(),
-}: AppClientFakes) {
-  const keptInput = new KeptInputClient();
-  const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
-  const authenticationEffects = new AuthenticationEffectsClient(
-    rememberedSignIn,
-    signInReload,
-    keptInput
-  );
-  return {
-    keptInput,
-    authentication,
-    authenticationEffects,
-    sessionState,
-    rememberedSignIn,
-    passwordStrength,
   };
 }

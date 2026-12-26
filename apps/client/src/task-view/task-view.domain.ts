@@ -1,4 +1,4 @@
-import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { TaskListItem, TaskListPage, TaskListQuery } from '@run-my-day/core/task-screen';
 import type {
   CreateTaskViewRequest,
   DeleteTaskViewRequest,
@@ -10,16 +10,15 @@ import type {
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
 import type {
-  PickedTasksInput,
+  ShownTaskViewQuery,
   TaskViewChoice,
+  TaskViewPickerActorRef,
+  TaskViewPickerEvent,
   TaskViewPickerPhase,
+  TaskViewPickerSnapshot,
 } from '@run-my-day/core/task-view-picker';
 
-import type {
-  FilterBuilderProps,
-  FilterIdsProps,
-  SortListProps,
-} from '../list-query/list-query.domain';
+import type { FilterBuilderProps, SortListProps } from '../list-query/list-query.domain';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -89,10 +88,6 @@ export interface TaskViewRowMenuProps {
   onFocusReturned: () => void;
 }
 
-export interface FilterTaskValueProps extends FilterIdsProps<TaskViewProperty> {
-  tasks: TaskListItem[];
-}
-
 export interface SaveViewProps {
   isEdited: boolean;
   isOpen: boolean;
@@ -119,9 +114,23 @@ export interface OrderQuestionProps {
   onCancel: () => void;
 }
 
-export interface ManualOrderInput {
-  picked: PickedTasksInput<TaskListItem>;
-  allTasks: TaskListItem[];
+export type TaskViewListQuery = Omit<TaskListQuery, 'areDoneAndCanceledShown'>;
+
+export interface TaskViewActor {
+  snapshot: TaskViewPickerSnapshot;
+  send: (event: TaskViewPickerEvent) => void;
+  actorRef: TaskViewPickerActorRef;
+}
+
+export interface TaskViews extends TaskViewActor {
+  refresh: () => void;
+  viewAutosaveProps: ViewAutosaveProps;
+  shownQuery: ShownTaskViewQuery;
+}
+
+export interface LoadedTaskList {
+  page: TaskListPage | null;
+  query: TaskListQuery;
 }
 
 export type TaskMoveHandler = (move: PageListMove<TaskListItem>) => void;

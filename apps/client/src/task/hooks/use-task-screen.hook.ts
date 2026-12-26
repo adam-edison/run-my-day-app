@@ -1,42 +1,63 @@
+import { toDayAndTimeHistory, toUserDate } from '@run-my-day/core/day-and-time';
 import {
   createTaskScreenMachine,
-  type TaskScreenState,
-  toShownTasks,
+  emptyTaskListPage,
+  type TaskListQuery,
   toTaskListItems,
+  toTaskScreenState,
 } from '@run-my-day/core/task-screen';
+import { isManualSort, toManuallyOrderedTasks } from '@run-my-day/core/task-view';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
-export function useTaskScreen() {
+export function useTaskScreen(viewQuery: Omit<TaskListQuery, 'areDoneAndCanceledShown'>) {
   const [areDoneAndCanceledShown, setDoneAndCanceledShown] = useState(false);
-  const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { taskListApi, deviceTimeZone, clock } = useAppClients();
   useMinuteRender(clock);
-  const [machine] = useState(() => createTaskScreenMachine(taskApi, dayAndTimeApi));
+  const [machine] = useState(() => createTaskScreenMachine(taskListApi));
   const [snapshot, send] = useMachine(machine);
+  const queryText = JSON.stringify({ ...viewQuery, areDoneAndCanceledShown });
+  const query = useMemo<TaskListQuery>(() => JSON.parse(queryText), [queryText]);
+  useEffect(() => send({ type: 'queried', query }), [send, query]);
   const refreshTasks = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refreshTasks);
   useRefreshOnCapture(refreshTasks);
 
-  const { tasks, dayAndTimeHistory } = snapshot.context;
-  const state: TaskScreenState = { phase: snapshot.value, tasks, dayAndTimeHistory };
+  const state = toTaskScreenState(snapshot);
+  const { page } = state;
+  const { tasks, dayAndTimeHistory } = page ?? emptyTaskListPage;
+  const timeZone = deviceTimeZone.readTimeZone();
+  const now = clock.now().toISOString();
+  const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
+  const today = toUserDate(history, now);
+  const isDayOver = page !== null && page.today !== today;
+  useEffect(() => {
+    if (isDayOver) {
+      refreshTasks();
+    }
+  }, [isDayOver, today, refreshTasks]);
+
   const items = toTaskListItems({
     tasks,
     dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
-    now: clock.now().toISOString(),
+    deviceTimeZone: timeZone,
+    now,
   });
+  const { view } = viewQuery;
+  const isManual = view !== null && isManualSort(view.sorts);
 
   return {
     state,
-    allItems: items,
-    items: toShownTasks(items, areDoneAndCanceledShown),
+    query,
+    items: isManual ? toManuallyOrderedTasks(items, view.manualOrder ?? []) : items,
     areDoneAndCanceledShown,
     refreshTasks,
+    loadMoreTasks: useCallback(() => send({ type: 'moreRequested' }), [send]),
     showDoneAndCanceled: setDoneAndCanceledShown,
   };
 }

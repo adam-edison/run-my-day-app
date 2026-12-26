@@ -1,6 +1,7 @@
-import type { PageListItemLayout, PageListProps } from './navigation.domain';
+import type { PageListItemLayout, PageListProps, PageListViewport } from './navigation.domain';
 
 const pageHeaderCount = 1;
+const screensBeforeEnd = 5;
 
 export const pageListWindow = {
   initialNumToRender: 12,
@@ -8,6 +9,10 @@ export const pageListWindow = {
   updateCellsBatchingPeriod: 20,
   windowSize: 3,
 };
+
+export function isNearEnd({ top, height }: PageListViewport, contentHeight: number): boolean {
+  return contentHeight - top - height <= screensBeforeEnd * height;
+}
 
 export function toItemLayouts<Item>(
   data: Item[],

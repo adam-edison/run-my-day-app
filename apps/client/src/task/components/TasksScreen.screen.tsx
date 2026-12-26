@@ -8,6 +8,7 @@ import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.comp
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
+import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
 import type { TaskQuerySheet } from '../../task-view/task-view.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView } from '../task.domain';
@@ -15,13 +16,14 @@ import { TaskListMessage } from './TaskListMessage.component';
 import { TaskList } from './TaskList.component';
 
 export function TasksScreen() {
-  const { state, allItems, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } =
-    useTaskScreen();
-  const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
+  const taskViews = useTaskViews();
+  const list = useTaskScreen(taskViews.listQuery);
+  const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
+  const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const [openSheet, setOpenSheet] = useState<TaskQuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
-  const { pickedTasks, conditionCount, sortListProps } = picker;
-  const view = toTaskListView(state, pickedTasks.length, picker.isNarrowed);
+  const { matchCount, conditionCount, sortListProps } = picker;
+  const view = toTaskListView(state, picker.isNarrowed);
 
   if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
     return <TaskListMessage view={view} onRetry={refreshTasks} />;
@@ -31,7 +33,7 @@ export function TasksScreen() {
     <>
       <TaskViewLine
         chosenName={picker.chosenName}
-        count={pickedTasks.length}
+        count={matchCount}
         viewListProps={picker.viewListProps}
         search={picker.search}
         onSearch={picker.searchTasks}
@@ -50,7 +52,7 @@ export function TasksScreen() {
         onOpenSheet={setOpenSheet}
       />
       {view === 'tasks' ? (
-        <TaskList tasks={pickedTasks} moveTask={picker.moveTask} />
+        <TaskList tasks={items} moveTask={picker.moveTask} onEndReached={list.loadMoreTasks} />
       ) : (
         <TaskListMessage view={view} onRetry={refreshTasks} />
       )}
@@ -70,20 +72,16 @@ export function TasksScreen() {
   );
 }
 
-function toTaskListView(
-  { phase, tasks }: TaskScreenState,
-  pickedCount: number,
-  isNarrowed: boolean
-): TaskListView {
+function toTaskListView({ phase, page }: TaskScreenState, isNarrowed: boolean): TaskListView {
   if (phase === 'loadFailed') {
     return phase;
   }
 
-  if (tasks.length === 0) {
+  if (page === null || page.savedCount === 0) {
     return phase === 'loading' ? 'loading' : 'empty';
   }
 
-  if (pickedCount > 0) {
+  if (page.matchCount > 0) {
     return 'tasks';
   }
 

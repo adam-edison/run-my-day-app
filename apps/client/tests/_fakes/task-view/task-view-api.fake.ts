@@ -11,19 +11,13 @@ import type { TaskViewApiInterface, TaskViewSaveResult } from '@run-my-day/core/
 
 export class TaskViewApiFake implements TaskViewApiInterface {
   private readonly taskViews: TaskView[];
-  private readonly routineTaskIds: string[];
 
-  constructor(taskViews: TaskView[] = [], routineTaskIds: string[] = []) {
+  constructor(taskViews: TaskView[] = []) {
     this.taskViews = structuredClone(taskViews);
-    this.routineTaskIds = [...routineTaskIds];
   }
 
   async listTaskViews(): Promise<TaskView[]> {
     return structuredClone(this.taskViews);
-  }
-
-  async listRoutineTaskIds(): Promise<string[]> {
-    return [...this.routineTaskIds];
   }
 
   async createTaskView({

@@ -93,6 +93,48 @@ describe('time zone search', () => {
     ).toBeOnTheScreen();
   });
 
+  it('lists only Automatic and UTC after typing "coordinated" on a UTC device, and saves UTC when it is chosen', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake([
+      {
+        effectiveFrom: '2026-12-01T00:00:00.000Z',
+        dayStartsAt: '04:00',
+        timeZoneMode: 'automatic',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+    const deviceTimeZone = new DeviceTimeZoneFake('UTC');
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', {
+        name: 'Time zone, Automatic: (GMT+0) Coordinated Universal Time',
+      })
+    );
+    await user.type(screen.getByLabelText('Search time zones'), 'coordinated');
+    const radios = screen.getAllByRole('radio');
+
+    expect(radios).toHaveLength(2);
+    expect(radios[0]).toHaveTextContent('Automatic: (GMT+0) Coordinated Universal Time');
+    expect(radios[0]).toBeChecked();
+    expect(radios[1]).toHaveTextContent('(GMT+0) Coordinated Universal Time');
+
+    await user.press(screen.getByRole('radio', { name: '(GMT+0) Coordinated Universal Time' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Time zone, (GMT+0) Coordinated Universal Time' })
+    ).toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'UTC',
+        firstDayOfWeek: 'monday',
+      },
+    ]);
+  });
+
   it('shows the whole list with an empty search after the dialog is cancelled and opened again', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
