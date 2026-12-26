@@ -33,9 +33,12 @@ Write a test for each automated step at the first level of this list that can ch
 1. A unit test, for a rule or a calculation.
 2. A component test, for what a screen shows and what it does with each answer of the server. A component test can open a whole screen with a fake server.
 3. A boundary test, for the database, the API, or an outside service.
-4. An end-to-end test, only for what none of the others can check, such as the layout, the keyboard focus, dragging, or a change that must survive a reload with the real server.
 
-- Before you write an end-to-end test, add the check to an existing end-to-end journey when one already opens that screen.
+A ticket never adds an end-to-end test, not even when its text asks for one or for Playwright. The whole app keeps fewer than 20 of them.
+
+- Add a layout check to an existing end-to-end test that checks layout. When none opens the new screen, let one of them open it.
+- Check a reload with the unit or component test of what the app saves and reads again.
+- When none of the three levels can check something else, such as dragging with real touch, ask the developer before you write or extend an end-to-end test. Name the behavior, and say why no lower level can check it.
 - An end-to-end test uses the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels. The fixture starts its own database and server, so the app copy for the hand test and its data stay untouched.
 - Never keep an end-to-end test only for its screenshots. The `pr-screenshots` skill takes them with a temporary test.
 - Commit the tests with the branch.
