@@ -60,12 +60,12 @@ calendarTest(
       await page.goto('/tasks');
       await chooseView(page, 'My order');
       await handle.focus();
-      const viewsAfterDown = page.waitForResponse('**/rpc/taskViews/list');
+      const viewsAfterDown = page.waitForResponse('**/rpc/deviceSync/readCopy');
       await page.keyboard.press('Alt+ArrowDown');
       await expect(findTaskRows(page)).toHaveText([/^Buy milk/, /^Pay rent/]);
       await viewsAfterDown;
       await expect(handle).toBeFocused();
-      const viewsAfterUp = page.waitForResponse('**/rpc/taskViews/list');
+      const viewsAfterUp = page.waitForResponse('**/rpc/deviceSync/readCopy');
       await page.keyboard.press('Alt+ArrowUp');
       await expect(findTaskRows(page)).toHaveText([/^Pay rent/, /^Buy milk/]);
       await viewsAfterUp;
