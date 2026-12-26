@@ -30,6 +30,26 @@ describe('read ahead setting', () => {
     expect(calendarApi.savedDaysAhead).toEqual([30]);
   });
 
+  it('saves the number with the Enter key', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      daysAhead: 2,
+      lastReadAt: null,
+      calendars: [],
+      blocksCalendar: null,
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
+    const field = screen.getByLabelText('Number of days');
+    await user.clear(field);
+    await user.type(field, '30', { submitEditing: true });
+
+    expect(await screen.findByRole('button', { name: 'Read ahead, 30 days' })).toBeOnTheScreen();
+    expect(calendarApi.savedDaysAhead).toEqual([30]);
+  });
+
   it.each(['1', '91', '2.5', ''])('refuses "%s" with a message and saves nothing', async text => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',

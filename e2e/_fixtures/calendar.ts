@@ -126,12 +126,6 @@ export function readAheadDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Read ahead' });
 }
 
-export async function saveDaysAhead(page: Page, days: string): Promise<void> {
-  const dialog = readAheadDialog(page);
-  await dialog.getByLabel('Number of days').fill(days);
-  await dialog.getByRole('button', { name: 'Save' }).click();
-}
-
 export async function readReadAheadDialogLayout(page: Page): Promise<ReadAheadDialogLayout> {
   const dialog = readAheadDialog(page);
   const field = dialog.getByLabel('Number of days');
