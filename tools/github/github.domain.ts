@@ -30,6 +30,7 @@ export interface ProjectTicket {
   status: string;
   milestone: string | null;
   labels: string[];
+  openBlockers: number;
 }
 
 export interface Ticket {

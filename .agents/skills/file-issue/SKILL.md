@@ -69,4 +69,5 @@ Show the developer the title, the body, the milestone, the area labels, and the 
 
    The command creates the issue, sets it to Todo, and moves it to its place. It creates nothing when the milestone, a label, or the place is unknown. When it says that the issue is filed but a later step failed, do only that step with the `build-order` commands of the `github` skill, and never file the issue again.
 
-2. Give the developer the issue address.
+2. When the issue needs the work of another open ticket, save the link with `blockers add <number> <blocker>` of the `github` skill. The harness starts the issue only after that ticket is closed.
+3. Give the developer the issue address.
