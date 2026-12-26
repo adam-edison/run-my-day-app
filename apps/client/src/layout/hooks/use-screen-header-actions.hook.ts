@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react';
 
-import type { ScreenHeaderActions } from '../layout.domain';
+import type { ScreenHeaderActions } from '../screen.domain';
 import { ScreenSlotsContext } from '../screen-slots.context';
 
 export function useScreenHeaderActions(actions: ScreenHeaderActions): void {

@@ -10,7 +10,8 @@ export type {
   SavedRun,
 } from './routine-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
-export { toLoopText, toRunOutline } from './run-outline.helpers';
+export { toRunPlace } from './run-outline-text.helpers';
+export { toRunOutline } from './run-outline.helpers';
 export { createRoutineRunMachine } from './routine-run.machine';
 export { toRoutineRunState } from './routine-run-state.helpers';
 export { toFillPercent, toRunBarTime } from './run-bar.helpers';

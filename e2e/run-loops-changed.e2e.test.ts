@@ -2,9 +2,16 @@ import { stepRunRow } from './_fixtures/history';
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
-import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  openRunSteps,
+  startRoutine,
+} from './_fixtures/routine-run';
 import {
   addTabata,
+  finishRunSteps,
   openTask,
   readGroupedTask,
   readOutline,
@@ -24,10 +31,7 @@ test.describe('changing a group between two runs', () => {
     const task = await addTabata(page, 2);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (const step of [1, 2]) {
-      await expect(current.getByText(`Step ${step} of 5`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 2);
     await expect(current.getByText('2 of 2', { exact: true })).toBeVisible();
     await stopRun(page, 'Morning routine');
 
@@ -57,16 +61,11 @@ test.describe('changing a group between two runs', () => {
   });
 
   test('deletes a started group and keeps its finished loops in History', async ({ page }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
-    const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'loops-deleted-group@example.com');
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (const step of [1, 2, 3]) {
-      await expect(current.getByText(`Step ${step} of 17`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 3);
     await stopRun(page, 'Morning routine');
 
     await openTask(page, task);
@@ -111,25 +110,20 @@ test.describe('changing a group between two runs', () => {
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByText('1 of 2', { exact: true })).toBeVisible();
   });
 
   test('saves each loop finished without a connection once', async ({ page, context }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
-    const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'loops-offline@example.com');
     const task = await addTabata(page, 3);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 7')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 7');
 
     await context.setOffline(true);
-    for (const step of [1, 2, 3]) {
-      await expect(current.getByText(`Step ${step} of 7`)).toBeVisible();
-      await done.click();
-    }
-    await expect(current.getByText('Step 4 of 7')).toBeVisible();
+    await finishRunSteps(page, 3);
+    await expectStepNumber(page, 'Step 4 of 7');
     await context.setOffline(false);
 
     await expect
@@ -144,13 +138,11 @@ test.describe('changing a group between two runs', () => {
     await expect(stepRunRow(page, 'Rest')).toHaveCount(1);
   });
 
-  test('shows the round in the step list in the first, middle, and last round, and checks off only finished lines', async ({
+  test('shows the round on the page of steps in the first, middle, and last round, and checks off only finished lines', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
-    const sheet = page.getByRole('dialog', { name: 'Morning routine steps' });
-    const rows = sheet.getByRole('listitem');
     await createAccount(page, 'loops-list@example.com');
     const task = await addTabata(page, 3);
     await addRoutine(page, 'Morning routine', [task]);
@@ -160,20 +152,20 @@ test.describe('changing a group between two runs', () => {
       await expect(current.getByText(`${round} of 3`, { exact: true })).toBeVisible();
       await done.click();
       await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();
-      await page.getByRole('button', { name: /^Morning routine/ }).click();
-      await expect(rows).toHaveCount(6);
-      await expect(rows.nth(2)).toContainText('Round');
-      await expect(rows.nth(2)).toContainText(`${round} of 3`);
-      await expect(rows.nth(3).getByLabel('Done')).toBeVisible();
-      await expect(rows.nth(4)).toHaveAttribute('aria-current', 'step');
-      await expect(sheet.getByLabel('Done')).toHaveCount(1);
-      await sheet.getByRole('button', { name: 'Close steps' }).click();
-      await expect(sheet).toBeHidden();
+      const steps = await openRunSteps(page);
+      const rows = steps.getByRole('listitem');
+      await expect(rows).toHaveCount(5);
+      await expect(rows.nth(1)).toContainText('Round');
+      await expect(rows.nth(1)).toContainText(`${round} of 3`);
+      await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
+      await expect(rows.nth(3)).toHaveAttribute('aria-current', 'step');
+      await expect(steps.getByLabel('Done')).toHaveCount(1);
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
       await done.click();
     }
 
     await expect(current.getByRole('heading', { name: 'Set break' })).toBeVisible();
-    await page.getByRole('button', { name: /^Morning routine/ }).click();
-    await expect(rows.nth(2).getByLabel('Done')).toBeVisible();
+    const steps = await openRunSteps(page);
+    await expect(steps.getByRole('listitem').nth(1).getByLabel('Done')).toBeVisible();
   });
 });

@@ -22,7 +22,7 @@ export function IconButton({
   menuState,
   isPressed,
   isInBar = false,
-  tone = 'muted',
+  tone = isInBar ? 'plain' : 'muted',
   onPressStart,
   onPress,
 }: IconButtonProps) {
@@ -48,7 +48,7 @@ export function IconButton({
     >
       <Icon
         size={isInBar ? 19 : 18}
-        color={toIconColor(colors, isInBar ? 'plain' : tone, isPressed)}
+        color={toIconColor(colors, tone, isPressed)}
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />
@@ -80,7 +80,7 @@ function toLookStyles(
 
 function toIconColor(
   colors: ThemeColors,
-  tone: 'plain' | NonNullable<IconButtonProps['tone']>,
+  tone: NonNullable<IconButtonProps['tone']>,
   isPressed: boolean | undefined
 ): string {
   const toneColors = {

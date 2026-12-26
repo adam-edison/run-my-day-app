@@ -4,21 +4,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConnectionBadge } from '../../connection/components/ConnectionBadge.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
+import { hiddenHeading } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily } from '../../theme/theme.domain';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { ScreenHeaderProps } from '../navigation.domain';
 import { AccountMenu } from './AccountMenu.component';
 import { AreaTabs } from './AreaTabs.component';
 import { CaptureButton } from './CaptureButton.component';
 import { HeaderSaveStatus } from './HeaderSaveStatus.component';
+import { ScreenTitles } from './ScreenTitles.component';
 
 export function ScreenHeader({
   title,
+  titleNote,
   breadcrumbs,
-  parentName,
   saveStatus,
   actions,
+  hasLine,
 }: ScreenHeaderProps) {
   const styles = useStyles();
   const { top } = useSafeAreaInsets();
@@ -41,24 +43,10 @@ export function ScreenHeader({
   }
 
   return (
-    <View style={[barStyle, styles.nestedBar]}>
+    <View style={[barStyle, styles.nestedBar, hasLine ? styles.line : styles.plainBar]}>
       {actions?.start}
       <View style={styles.titles}>
-        {breadcrumbs}
-        {parentName !== undefined && (
-          <ThemedText variant="muted" numberOfLines={1} style={styles.parentName}>
-            {parentName}
-          </ThemedText>
-        )}
-        <ThemedText
-          role="heading"
-          aria-level={1}
-          variant="sectionTitle"
-          numberOfLines={1}
-          style={breadcrumbs !== undefined && styles.hiddenHeading}
-        >
-          {title}
-        </ThemedText>
+        <ScreenTitles title={title} titleNote={titleNote} breadcrumbs={breadcrumbs} />
         {saveStatus !== null && <HeaderSaveStatus {...saveStatus} />}
       </View>
       <ConnectionBadge />
@@ -70,14 +58,9 @@ export function ScreenHeader({
 const useStyles = themedStyles(colors => ({
   bar: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background },
   areaBar: { gap: 6, paddingLeft: 5, paddingRight: 9 },
-  nestedBar: { paddingRight: 3, borderBottomWidth: 1, borderColor: colors.border },
+  nestedBar: { paddingRight: 3 },
+  plainBar: { paddingLeft: 5 },
+  line: { borderBottomWidth: 1, borderColor: colors.border },
   titles: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  parentName: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 14 },
-  hiddenHeading: {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    overflow: 'hidden',
-    opacity: 0,
-  },
+  hiddenHeading,
 }));

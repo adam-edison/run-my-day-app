@@ -3,6 +3,7 @@ import { isEachInside, isInsideScreen } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
+  expectStepNumber,
   markFirstStepDone,
   readRunScreenLayout,
   readTask,
@@ -142,7 +143,7 @@ test.describe('pausing and stopping a run in each way', () => {
     await expect(page.getByRole('heading', { name: 'Cleaning stopped' })).toBeVisible();
     await startRoutine(page, 'Cleaning');
 
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 1');
     await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
     expect((await readTask(page, task)).steps.map(step => step.status)).toEqual(['done', 'ready']);
   });

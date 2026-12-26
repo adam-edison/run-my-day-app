@@ -9,6 +9,7 @@ import { IconButton } from '../../form/components/IconButton.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { Toast } from '../../layout/components/Toast.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { COMMENT_SAVE_ERRORS } from '../../task-comment/task-comment.messages';
@@ -23,6 +24,7 @@ export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
   const { phase, rejection } = state;
   const { closeComments } = comments;
   useEffect(() => closeComments, [closeComments]);
+  useScreenTitleNote({ text: state.title, place: 'above' });
   useScreenHeaderActions({
     start: <IconButton label="Back to the task" icon={ArrowLeft} isInBar onPress={onBack} />,
     end: null,

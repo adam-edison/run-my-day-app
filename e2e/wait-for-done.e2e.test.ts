@@ -3,6 +3,7 @@ import { isEachInside } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
+  expectStepNumber,
   readRunScreenLayout,
   readTask,
   startRoutine,
@@ -99,7 +100,7 @@ test.describe('wait for done', () => {
 
     await page.clock.fastForward('00:31');
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
     await expect(overtime).toHaveText(/^\+0:0\d$/);
     await expect(timeLeft).toHaveCount(0);
@@ -112,7 +113,7 @@ test.describe('wait for done', () => {
 
     await done.click();
 
-    await expect(current.getByText('Step 2 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 2');
     await expect(current.getByRole('heading', { name: 'Put on shoes' })).toBeVisible();
     await expect(timeLeft).toHaveText('0:30');
     await expect(overtime).toHaveCount(0);

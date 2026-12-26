@@ -3,20 +3,15 @@ import { assign, setup } from 'xstate';
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
 import {
   createRunContents,
+  createRunDelays,
   createRunGuards,
   createRunWrites,
   emptyRunContents,
   isRunEnded,
   isRunGoing,
   requestedRun,
-  RUN_SAVE_MILLISECONDS,
 } from './routine-run-actions.helpers';
-import {
-  readFirstSave,
-  toRunEndRecord,
-  toRunStartRecord,
-  toTimeLeft,
-} from './routine-run-steps.helpers';
+import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
 import {
   createRoutineRunRequests,
   toSaveRefusalContents,
@@ -28,10 +23,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
-    delays: {
-      stepTimeLeft: ({ context }) => toTimeLeft(context, clock),
-      runSaveInterval: RUN_SAVE_MILLISECONDS,
-    },
+    delays: createRunDelays(clock),
     guards: createRunGuards(clock),
     actions: {
       ...createRunWrites(apis, clock),
@@ -43,6 +35,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       pauseStep: assign(contents.paused),
       resumeStep: assign(contents.resumed),
       stopStep: assign(contents.stopped),
+      closeNote: assign(contents.noteClosed),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -78,6 +71,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         type: 'parallel',
         on: {
           stepRefused: { actions: 'recordStepRefusal' },
+          noteClosed: { actions: 'closeNote' },
           pageHidden: { guard: isRunGoing, actions: 'saveRun' },
           runRequested: { ...requestedRun, guard: isRunEnded },
         },
