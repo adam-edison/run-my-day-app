@@ -1,6 +1,14 @@
+import { randomUUID } from 'node:crypto';
+
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
-import { addRoutine, addTask, readTask, startRoutine } from './_fixtures/routine-run';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  readTask,
+  startRoutine,
+} from './_fixtures/routine-run';
 import {
   addDailyTabata,
   finishRunSteps,
@@ -24,35 +32,50 @@ test.describe('a run follows what was defined when it started', () => {
       const yesterday = toIsoDate(dayFromToday(-1));
       const today = toIsoDate(dayFromToday(0));
       await createAccount(page, `run-rounds-${change}@example.com`);
-      const task = await addDailyTabata(page, 8, yesterday);
+      const groupId = randomUUID();
+      const task = await addTask(page, {
+        title: 'Tabata',
+        steps: [
+          { title: 'Work', estimateSeconds: 20, groupId },
+          { title: 'Set break', estimateSeconds: 60 },
+        ],
+        groups: [{ id: groupId, name: 'Round', loopCount: 8, position: 0 }],
+        due: { date: yesterday, time: null, isOptional: false },
+        repeat: {
+          type: 'dueDates',
+          ifMissed: 'oweAll',
+          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+          ends: { type: 'never' },
+        },
+      });
       await addRoutine(page, 'Morning routine', [task]);
       await startRoutine(page, 'Morning routine');
-      await finishRunSteps(page, { from: 1, to: 2, total: 17 });
+      await finishRunSteps(page, 1);
 
       const otherDevice = await openOtherDevice();
       await openTask(otherDevice, task);
       await setGroupLoops(otherDevice, { name: 'Round', from: 8, to: loopCount });
       await expect(otherDevice.getByText('All changes saved')).toBeVisible();
-      await finishRunSteps(page, { from: 3, to: 15, total: 17 });
+      await finishRunSteps(page, 6);
       await expect(current.getByText('8 of 8', { exact: true })).toBeVisible();
-      await finishRunSteps(page, { from: 16, to: 16, total: 17 });
+      await finishRunSteps(page, 1);
       await expect
         .poll(async () =>
           (await readGroupedTask(page, task)).steps.map(step => step.finishedRounds)
         )
-        .toEqual([8, 8, 0]);
+        .toEqual([8, 0]);
       expect((await readTask(page, task)).due?.date).toBe(yesterday);
-      await finishRunSteps(page, { from: 17, to: 17, total: 17 });
+      await finishRunSteps(page, 1);
 
       await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
       await expect(page.getByText(/was not saved/)).toHaveCount(0);
       await expect.poll(async () => (await readTask(page, task)).due?.date).toBe(today);
       const saved = await readGroupedTask(page, task);
-      expect(saved.steps.map(step => step.finishedRounds)).toEqual([0, 0, 0]);
+      expect(saved.steps.map(step => step.finishedRounds)).toEqual([0, 0]);
 
       await startRoutine(page, 'Morning routine');
       await expect(current.getByText(`1 of ${loopCount}`, { exact: true })).toBeVisible();
-      await expect(current.getByText(`Step 1 of ${loopCount * 2 + 1}`)).toBeVisible();
+      await expectStepNumber(page, `Step 1 of ${loopCount + 1}`);
     });
   }
 
@@ -67,18 +90,18 @@ test.describe('a run follows what was defined when it started', () => {
     });
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await finishRunSteps(page, { from: 1, to: 1, total: 4 });
+    await finishRunSteps(page, 1);
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
     await setStepLoops(otherDevice, { stepTitle: 'Push-ups', from: 4, to: 2 });
     await expect(otherDevice.getByText('All changes saved')).toBeVisible();
-    await finishRunSteps(page, { from: 2, to: 3, total: 4 });
+    await finishRunSteps(page, 2);
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps[0]?.finishedLoops)
       .toBe(3);
     expect((await readTask(page, task)).status).toBe('ready');
-    await finishRunSteps(page, { from: 4, to: 4, total: 4 });
+    await finishRunSteps(page, 1);
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await expect.poll(async () => (await readTask(page, task)).status).toBe('done');
@@ -95,7 +118,7 @@ test.describe('a run follows what was defined when it started', () => {
     const task = await addDailyTabata(page, 2, yesterday);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await finishRunSteps(page, { from: 1, to: 1, total: 5 });
+    await finishRunSteps(page, 1);
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
@@ -108,14 +131,14 @@ test.describe('a run follows what was defined when it started', () => {
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps.at(-1)?.title)
       .toBe('Stretch');
-    await finishRunSteps(page, { from: 2, to: 5, total: 5 });
+    await finishRunSteps(page, 4);
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await expect.poll(async () => (await readTask(page, task)).due?.date).toBe(today);
 
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 6')).toBeVisible();
-    await finishRunSteps(page, { from: 1, to: 5, total: 6 });
+    await expectStepNumber(page, 'Step 1 of 6');
+    await finishRunSteps(page, 5);
     await expect(current.getByRole('heading', { name: 'Stretch' })).toBeVisible();
   });
 
@@ -130,13 +153,13 @@ test.describe('a run follows what was defined when it started', () => {
     const task = await addDailyTabata(page, 3, yesterday);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await finishRunSteps(page, { from: 1, to: 2, total: 7 });
+    await finishRunSteps(page, 2);
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
     await completeAllSteps(otherDevice, 'Ready');
     await expect.poll(async () => (await readTask(page, task)).due?.date).toBe(today);
-    await finishRunSteps(page, { from: 3, to: 7, total: 7 });
+    await finishRunSteps(page, 5);
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await expect(page.getByText(/was not saved/)).toHaveCount(0);
@@ -151,6 +174,6 @@ test.describe('a run follows what was defined when it started', () => {
 
     await startRoutine(page, 'Morning routine');
     await expect(current.getByText('1 of 3', { exact: true })).toBeVisible();
-    await expect(current.getByText('Step 1 of 7')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 7');
   });
 });

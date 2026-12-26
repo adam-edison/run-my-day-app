@@ -7,7 +7,13 @@ import {
   readRunBarLayout,
   readTimerSeconds,
 } from './_fixtures/kept-run';
-import { addRoutine, addTask, saveTask, startRoutine } from './_fixtures/routine-run';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  saveTask,
+  startRoutine,
+} from './_fixtures/routine-run';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -56,7 +62,7 @@ test.describe('flows around a kept run', () => {
     await saveTask(page, morning.shower, { title: 'Rinse off' });
     await page.reload();
 
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
 
     await done.click();
@@ -67,7 +73,7 @@ test.describe('flows around a kept run', () => {
     await addRoutine(page, 'Morning routine', [read]);
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
 
     await minimize.click();

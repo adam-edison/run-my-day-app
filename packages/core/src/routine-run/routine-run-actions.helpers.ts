@@ -26,7 +26,7 @@ export const isRunEnded = or([
   stateIn({ active: { run: 'stopped' } }),
 ]);
 
-export const RUN_SAVE_MILLISECONDS = 30_000;
+const RUN_SAVE_MILLISECONDS = 30_000;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
@@ -47,6 +47,13 @@ export const emptyRunContents = {
   isRunRequested: false,
   isRestored: false,
 };
+
+export function createRunDelays(clock: RoutineRunClock) {
+  return {
+    stepTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock),
+    runSaveInterval: RUN_SAVE_MILLISECONDS,
+  };
+}
 
 export function createRunGuards(clock: RoutineRunClock) {
   return {
@@ -97,6 +104,7 @@ export function createRunContents(clock: RoutineRunClock) {
       const now = readNow(clock);
       return toStoppedStepContents(context, now);
     },
+    noteClosed: ({ context }: RoutineRunPieceInput) => ({ notes: context.notes.slice(1) }),
     saveSent: ({ context }: RoutineRunPieceInput) => ({ saves: context.saves.slice(1) }),
   };
 }

@@ -56,10 +56,12 @@ export interface RunScreenLayout {
   areTextsInsideTheirCards: boolean;
 }
 
-export interface RunStepSheetLayout {
-  isSheetFullScreen: boolean;
-  isHeaderInsideSheet: boolean;
-  areRowTextsInsideSheetWidth: boolean;
+export interface RunStepsLayout {
+  isPageInsideScreenWidth: boolean;
+  isTopBarOnScreen: boolean;
+  areRowTextsInsideTheList: boolean;
+  areRowsApart: boolean;
+  areRowsTallEnough: boolean;
 }
 
 export interface SavedTask {

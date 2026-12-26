@@ -1,23 +1,27 @@
 import { createAccount } from './_fixtures/account';
-import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
-import { readRunEndTimeLayout } from './_fixtures/run-end-time';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  readRunScreenLayout,
+  startRoutine,
+} from './_fixtures/routine-run';
+import { finishRunSteps } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
 
 const laidOut = {
   isPageInsideScreenWidth: true,
-  isEndTimeOnScreen: true,
-  areApart: true,
-  isOneLine: true,
-  areTextsInsideTheirCard: true,
+  arePartsOnScreen: true,
+  arePartsApart: true,
+  areTextsInsideTheirCards: true,
 };
 
 test.describe('the end time of a run', () => {
-  test('shows when the run ends beside the step count, keeps it while the countdown runs, and moves it earlier when a step is done early', async ({
+  test('shows when the run ends under the routine name, keeps it while the countdown runs, and moves it earlier when a step is done early', async ({
     page,
   }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
     const timer = page.getByRole('timer', { name: 'Time left' });
     await page.clock.install({ time: new Date('2026-12-16T12:30:00.000Z') });
     await createAccount(page, 'run-end-time@example.com');
@@ -29,24 +33,24 @@ test.describe('the end time of a run', () => {
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
-    await expect(current.getByText('ends 07:52')).toBeVisible();
-    await expect.poll(() => readRunEndTimeLayout(page)).toEqual(laidOut);
+    await expectStepNumber(page, 'Step 1 of 3');
+    await expect(page.getByText('ends 07:52')).toBeVisible();
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
 
     await page.clock.fastForward('01:10');
 
     await expect(timer).toHaveText(/^3:[45]\d$/);
-    await expect(current.getByText('ends 07:52')).toBeVisible();
+    await expect(page.getByText('ends 07:52')).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
-    await expect(current.getByText('ends 07:48')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
+    await expect(page.getByText('ends 07:48')).toBeVisible();
 
     await page.clock.fastForward('05:01');
 
-    await expect(current.getByText('Step 3 of 3')).toBeVisible();
-    await expect(current.getByText('ends 07:48')).toBeVisible();
+    await expectStepNumber(page, 'Step 3 of 3');
+    await expect(page.getByText('ends 07:48')).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
@@ -54,10 +58,9 @@ test.describe('the end time of a run', () => {
     await expect(page.getByText(/^ends /)).toHaveCount(0);
   });
 
-  test('fits the step count and the end time on one line on the last of 40 steps with a long step title', async ({
+  test('fits the end time in the top bar on the last of 40 steps with a long step title', async ({
     page,
   }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
     await page.clock.install({ time: new Date('2026-12-17T04:50:00.000Z') });
     await createAccount(page, 'run-end-time-longest@example.com');
     const longTitle = 'Wash every window in the house and wipe each sill dry '.repeat(3).trim();
@@ -70,13 +73,10 @@ test.describe('the end time of a run', () => {
     await page.clock.setSystemTime(new Date('2026-12-17T04:58:00.000Z'));
 
     await startRoutine(page, 'Evening routine');
-    for (let step = 1; step < 40; step += 1) {
-      await expect(current.getByText(`Step ${step} of 40`)).toBeVisible();
-      await page.getByRole('button', { name: 'Done', exact: true }).click();
-    }
+    await finishRunSteps(page, 39);
 
-    await expect(current.getByText('Step 40 of 40')).toBeVisible();
-    await expect(current.getByText('ends 23:59')).toBeVisible();
-    await expect.poll(() => readRunEndTimeLayout(page)).toEqual(laidOut);
+    await expectStepNumber(page, 'Step 40 of 40');
+    await expect(page.getByText('ends 23:59')).toBeVisible();
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
   });
 });

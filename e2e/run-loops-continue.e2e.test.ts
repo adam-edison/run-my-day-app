@@ -1,9 +1,10 @@
 import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
-import { addRoutine, archiveTask, startRoutine } from './_fixtures/routine-run';
+import { addRoutine, archiveTask, expectStepNumber, startRoutine } from './_fixtures/routine-run';
 import {
   addTabata,
   checkOffStep,
+  finishRunSteps,
   openTask,
   readGroupedTask,
   setGroupLoops,
@@ -22,10 +23,7 @@ test.describe('continuing loops after a stop', () => {
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (let step = 1; step <= 5; step += 1) {
-      await expect(current.getByText(`Step ${step} of 17`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 5);
     await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();
     await expect(current.getByText('3 of 8', { exact: true })).toBeVisible();
     await stopRun(page, 'Morning routine');
@@ -79,7 +77,7 @@ test.describe('continuing loops after a stop', () => {
 
     await startRoutine(page, 'Morning routine');
     await expect(current.getByRole('heading', { name: 'Set break' })).toBeVisible();
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 1');
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps.map(step => step.status))
       .toEqual(['done', 'done', 'ready']);
@@ -89,15 +87,11 @@ test.describe('continuing loops after a stop', () => {
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'loops-by-hand@example.com');
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (let step = 1; step <= 5; step += 1) {
-      await expect(current.getByText(`Step ${step} of 17`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 5);
     await stopRun(page, 'Morning routine');
     await openTask(page, task);
     await page.getByRole('button', { name: 'Expand Round' }).click();
@@ -148,7 +142,7 @@ test.describe('continuing loops after a stop', () => {
     const task = await addTabata(page, 3);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 7')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 7');
     await failNextRequest(page, '**/rpc/tasks/markStepDone');
     await done.click();
     await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();

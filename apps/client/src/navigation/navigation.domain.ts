@@ -11,7 +11,7 @@ import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { ScreenHeaderActions } from '../layout/layout.domain';
+import type { ScreenHeaderActions, ScreenTitleNote } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
@@ -64,6 +64,13 @@ export type ScreenLayoutProps = PropsWithChildren<{
   breadcrumbs?: ReactNode;
   hasList?: boolean;
   hidesRunBar?: boolean;
+  isOnPageColor?: boolean;
+}>;
+
+export type ScreenPageProps = PropsWithChildren<{
+  hasList: boolean;
+  isWide: boolean;
+  isOnPageColor: boolean;
 }>;
 
 export interface PageListProps<Item> {
@@ -77,11 +84,16 @@ export interface PageListProps<Item> {
   renderItem: (item: Item, index: number) => ReactNode;
 }
 
-export interface ScreenHeaderProps {
+export interface ScreenTitlesProps {
   title: string;
+  titleNote: ScreenTitleNote | null;
   breadcrumbs: ReactNode;
+}
+
+export interface ScreenHeaderProps extends ScreenTitlesProps {
   saveStatus: SaveStatus | null;
   actions: ScreenHeaderActions | null;
+  hasLine: boolean;
 }
 
 export interface HeaderSaveStatusProps {

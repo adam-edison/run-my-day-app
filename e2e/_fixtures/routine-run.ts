@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import {
   hasNoOverlaps,
@@ -13,7 +13,7 @@ import type {
   IncludedRoutine,
   RoutineSetup,
   RunScreenLayout,
-  RunStepSheetLayout,
+  RunStepsLayout,
   SavedTask,
   TaskSetup,
 } from './routine-run.domain';
@@ -105,21 +105,36 @@ export async function startRoutine(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: `Start ${name}` }).click();
 }
 
+export function findNextStep(page: Page): Locator {
+  return page.getByRole('button', { name: /^(Next .+|All steps)$/ });
+}
+
+export async function openRunSteps(page: Page): Promise<Locator> {
+  const steps = page.getByRole('list', { name: 'Steps in this run' });
+  await findNextStep(page).click();
+  await expect(steps).toBeVisible();
+  return steps;
+}
+
+export async function expectStepNumber(page: Page, stepNumber: string): Promise<void> {
+  await openRunSteps(page);
+  await expect(page.getByRole('heading', { level: 1, name: stepNumber })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Current step' })).toBeVisible();
+}
+
 export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> {
-  const step = page.getByRole('heading', { level: 2 }).first();
+  const card = page.getByRole('region', { name: 'Current step' });
   const parts: Locator[] = [
-    page.getByText(/^Step \d+ of \d+$/),
-    step,
+    page.getByRole('heading', { level: 1 }),
+    page.getByText(/^ends \d{1,2}:\d{2}$/),
+    card.getByRole('heading', { level: 2 }),
     page.getByRole('timer'),
     page.getByRole('button', { name: 'Done', exact: true }),
+    findNextStep(page),
   ];
-  const side = page
-    .getByRole('button', { name: /Up next|Last step/ })
-    .or(page.getByRole('list', { name: 'Steps in this run' }));
-  const allParts = [...parts, side];
-  const boxes = await Promise.all(allParts.map(part => part.boundingBox()));
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
   const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
-  const card = page.getByRole('region', { name: 'Current step' });
 
   return {
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
@@ -129,32 +144,19 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
   };
 }
 
-export async function readRunStepSheetLayout(
-  page: Page,
-  routineName: string
-): Promise<RunStepSheetLayout> {
-  const sheet = page.getByRole('dialog', { name: `${routineName} steps` });
-  const header = [
-    sheet.getByRole('heading', { name: routineName }),
-    sheet.getByRole('button', { name: 'Close steps' }),
-    sheet.getByRole('progressbar', { name: 'Run progress' }),
-  ];
-  const sheetBox = await sheet.boundingBox();
-  const size = page.viewportSize();
-  const headerInside = await Promise.all(header.map(part => isEachInside(part, sheet)));
+export async function readRunStepsLayout(page: Page): Promise<RunStepsLayout> {
+  const steps = page.getByRole('list', { name: 'Steps in this run' });
+  const rows = steps.getByRole('listitem');
+  const title = page.getByRole('heading', { level: 1, name: /^Step \d+ of \d+$/ });
+  const back = page.getByRole('button', { name: 'Back', exact: true });
+  const rowBoxes = await Promise.all((await rows.all()).map(row => row.boundingBox()));
 
   return {
-    isSheetFullScreen:
-      sheetBox !== null &&
-      size !== null &&
-      (await isInsideScreen(page, sheet)) &&
-      Math.abs(sheetBox.width - size.width) <= 1 &&
-      Math.abs(sheetBox.height - size.height) <= 1,
-    isHeaderInsideSheet: headerInside.every(Boolean),
-    areRowTextsInsideSheetWidth: await isEachInsideWidth(
-      sheet.getByRole('listitem').getByText(/./),
-      sheet
-    ),
+    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
+    isTopBarOnScreen: (await isInsideScreen(page, title)) && (await isInsideScreen(page, back)),
+    areRowTextsInsideTheList: await isEachInsideWidth(rows.getByText(/./), steps),
+    areRowsApart: hasNoOverlaps(rowBoxes),
+    areRowsTallEnough: rowBoxes.every(box => box !== null && box.height >= 33),
   };
 }
 

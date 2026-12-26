@@ -7,10 +7,16 @@ export interface ScreenHeaderActions {
   end: ReactNode;
 }
 
+export interface ScreenTitleNote {
+  text: string;
+  place: 'above' | 'below';
+}
+
 export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setTitle: (title: string | null) => void;
+  setTitleNote: (note: ScreenTitleNote | null) => void;
   setSaveStatus: (status: SaveStatus | null) => void;
 }
 
@@ -153,5 +159,3 @@ export type MenuFieldProps = PropsWithChildren<{
   isOpen: boolean;
   onOpen: (event: GestureResponderEvent) => void;
 }>;
-
-export type PopoverProps = AnchoredModalProps & { anchor: MenuAnchor | null };

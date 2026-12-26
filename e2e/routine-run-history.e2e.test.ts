@@ -1,5 +1,5 @@
 import { readHistoryLayout } from './_fixtures/layout';
-import { addRoutine, addTask } from './_fixtures/routine-run';
+import { addRoutine, addTask, expectStepNumber } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -42,12 +42,12 @@ test.describe('routine runs in History', () => {
 
     await page.goto('/routines');
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
 
     await page.clock.fastForward('00:20');
     await done.click();
-    await expect(current.getByText('Step 2 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 2');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
 
     await page.clock.fastForward('01:01');
