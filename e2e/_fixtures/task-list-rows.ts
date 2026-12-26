@@ -27,13 +27,6 @@ export function readTaskListRows(list: Locator): Promise<TaskListRowsLayout> {
   });
 }
 
-export function countShownLines(text: Locator): Promise<number> {
-  return text.evaluate(element => {
-    const { lineHeight } = getComputedStyle(element);
-    return Math.round(element.clientHeight / Number.parseFloat(lineHeight));
-  });
-}
-
 export async function countWholeRows(list: Locator, bar: Locator): Promise<number> {
   const listBox = await list.boundingBox();
   const barBox = await bar.boundingBox();
