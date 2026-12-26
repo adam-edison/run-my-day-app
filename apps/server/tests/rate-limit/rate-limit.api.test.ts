@@ -23,6 +23,22 @@ describe('rate limit', () => {
     });
   });
 
+  describe('when strangers use up the limit of the public path for Google notifications', () => {
+    it('refuses more notifications and still answers the app', async () => {
+      const app = createTestApp({
+        ...TEST_CONFIG,
+        rateLimit: { windowMilliseconds: 60_000, requestsPerWindow: 2 },
+      });
+      const first = await request(app).post('/api/calendar/google/notifications');
+      const second = await request(app).post('/API/calendar/google/notifications/');
+      const third = await request(app).post('/api/calendar/google/notifications');
+      const health = await request(app).get('/api/health');
+      const statuses = [first.status, second.status, third.status, health.status];
+
+      expect(statuses).toEqual([403, 403, 429, 200]);
+    });
+  });
+
   describe('when a proxy forwards requests from two addresses and one has used up the limit', () => {
     it('accepts a request from the other address', async () => {
       const app = createTestApp({

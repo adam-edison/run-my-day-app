@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { text } from 'node:stream/consumers';
 
 import type { GoogleEndpoints } from '../../../src/app-config.domain';
 import { CALENDAR_LIST_PATH, GoogleCalendarListFake, sendJson } from './google-calendar-list.fake';
 import { GoogleCalendarEventsFake } from './google-calendar-events.fake';
+import { GoogleCalendarWatchFake, isWatchPath } from './google-calendar-watch.fake';
 
 export const FAKE_GOOGLE_CLIENT_ID = 'fake-client-id.apps.googleusercontent.com';
 
@@ -33,6 +35,7 @@ export class GoogleServiceFake {
   refusedClientError: RefusedClientError | null = null;
   readonly calendarList = new GoogleCalendarListFake();
   readonly calendarEvents = new GoogleCalendarEventsFake();
+  readonly calendarWatch = new GoogleCalendarWatchFake();
   readonly authorizationRequests: URLSearchParams[] = [];
   readonly issuedRefreshTokens: string[] = [];
   readonly revokedTokens: string[] = [];
@@ -93,6 +96,11 @@ export class GoogleServiceFake {
 
     if (/^\/calendar\/v3\/calendars\/[^/]+\/events$/.test(url.pathname)) {
       await this.calendarEvents.handle(request, url, response);
+      return;
+    }
+
+    if (isWatchPath(url.pathname)) {
+      await this.calendarWatch.handle(request, url, response);
       return;
     }
 
@@ -205,6 +213,7 @@ export class GoogleServiceFake {
 
     const accessToken = this.calendarList.issueAccessToken();
     this.calendarEvents.issueAccessToken(accessToken);
+    this.calendarWatch.allowAccessToken(accessToken, refreshToken);
     sendJson(response, 200, { access_token: accessToken, expires_in: 3599, token_type: 'Bearer' });
   }
 
@@ -229,12 +238,6 @@ export function toFakeGoogleEndpoints(origin: string): GoogleEndpoints {
 }
 
 async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
-  const chunks: Buffer[] = [];
-
-  for await (const chunk of request) {
-    chunks.push(Buffer.from(chunk));
-  }
-
-  const body = Buffer.concat(chunks).toString('utf8');
+  const body = await text(request);
   return new URLSearchParams(body);
 }
