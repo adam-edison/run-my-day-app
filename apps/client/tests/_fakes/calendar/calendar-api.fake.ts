@@ -18,6 +18,7 @@ export class CalendarApiFake implements CalendarApiInterface {
   failsDisconnect = false;
   failsChoose = false;
   failsReadAhead = false;
+  losesReadAheadAnswer = false;
   disconnectCount = 0;
   readCount = 0;
   private heldRead: Promise<CalendarEventsRead> | null = null;
@@ -79,6 +80,15 @@ export class CalendarApiFake implements CalendarApiInterface {
     }
 
     this.savedDaysAhead.push(readAhead.daysAhead);
+
+    if ('daysAhead' in this.status) {
+      this.status = { ...this.status, daysAhead: readAhead.daysAhead };
+    }
+
+    if (this.losesReadAheadAnswer) {
+      throw new Error('The answer of the server got lost');
+    }
+
     return readAhead;
   }
 

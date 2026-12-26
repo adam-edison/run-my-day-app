@@ -102,6 +102,31 @@ describe('read ahead setting', () => {
     expect(await screen.findByRole('button', { name: 'Read ahead, 30 days' })).toBeOnTheScreen();
   });
 
+  it('shows the number the server has when the dialog closes after a lost answer', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      daysAhead: 2,
+      lastReadAt: null,
+      calendars: [],
+      blocksCalendar: null,
+    });
+    calendarApi.losesReadAheadAnswer = true;
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
+    const field = screen.getByLabelText('Number of days');
+    await user.clear(field);
+    await user.type(field, '30');
+    await user.press(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      await screen.findByText('The number of days was not saved. Try again.')
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(await screen.findByRole('button', { name: 'Read ahead, 30 days' })).toBeOnTheScreen();
+  });
+
   it('drops the typed number when the dialog closes', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',

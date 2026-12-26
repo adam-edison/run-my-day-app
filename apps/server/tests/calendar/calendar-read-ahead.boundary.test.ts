@@ -108,6 +108,23 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
     ]);
   });
 
+  it('keeps a separate number for each user', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google);
+    const alice = await signUpCalendarUser(app, '203.0.113.67');
+    const bob = await signUpCalendarUser(app, '203.0.113.68');
+    await connectCalendar(alice.agent);
+    await connectCalendar(bob.agent);
+
+    await alice.agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 30 });
+    await bob.agent.put('/api/settings/calendar/read-ahead').send({ daysAhead: 90 });
+    const aliceStatus = await alice.agent.get('/api/settings/calendar');
+    const bobStatus = await bob.agent.get('/api/settings/calendar');
+
+    expect(aliceStatus.body).toMatchObject({ state: 'connected', daysAhead: 30 });
+    expect(bobStatus.body).toMatchObject({ state: 'connected', daysAhead: 90 });
+  });
+
   it('keeps the number after disconnecting and connecting again', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);

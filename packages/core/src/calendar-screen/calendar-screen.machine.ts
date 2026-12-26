@@ -49,6 +49,7 @@ export function createCalendarScreenMachine(
         const daysAhead = toDaysAhead(context.readAheadDraft.text);
         return isDaysAheadAllowed(daysAhead);
       },
+      isReadAheadUnconfirmed: ({ context }) => context.readAheadDraft.problem === 'saveFailed',
     },
   }).createMachine({
     context: {
@@ -143,7 +144,7 @@ export function createCalendarScreenMachine(
               readAheadDraft: ({ event }) => ({ text: event.text, problem: null }),
             }),
           },
-          readAheadClosed: 'ready',
+          readAheadClosed: [{ guard: 'isReadAheadUnconfirmed', target: 'reloading' }, 'ready'],
           readAheadSaveRequested: [
             { guard: 'isReadAheadAllowed', target: 'savingReadAhead' },
             {
