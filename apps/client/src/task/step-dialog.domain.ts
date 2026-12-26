@@ -63,13 +63,6 @@ export interface DigitEntryDialogProps {
   onLeave: (digits: string) => void;
 }
 
-export interface StepSettingsDialogProps {
-  name: string;
-  waitForDone: boolean;
-  onChangeWaitForDone: (waitForDone: boolean) => void;
-  onClose: () => void;
-}
-
 export interface GroupDeleteConfirmationProps {
   message: string;
   onConfirm: () => void;

@@ -6,12 +6,12 @@ import ListFilter from 'lucide-react-native/icons/list-filter';
 import { IconButton } from '../../form/components/IconButton.component';
 import { SwitchMark } from '../../form/components/SwitchMark.component';
 import { Menu } from '../../layout/components/Menu.component';
+import { MenuIcon } from '../../layout/components/MenuIcon.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import { toFilterCountLabel, toSortCountLabel } from '../../list-query/list-query.messages';
 import type { TaskListMenuProps } from '../task-view.domain';
 import { MenuCount } from './MenuCount.component';
-import { MenuIcon } from './MenuIcon.component';
 
 export function TaskListMenu({
   conditionCount,

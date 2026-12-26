@@ -29,18 +29,20 @@ export function useStepActions(actor: TaskEditorActor) {
   return {
     ...groupActions,
     copiedItems,
-    addStep(): void {
+    addStep(): string {
       const draft = readDraft(actor);
       const items = toStepItems(draft);
       const key = ids.createId();
       const added = insertStepAt(draft, key, { groupKey: null, index: items.length });
       changeSteps(actor, added.steps, 'tapped');
+      return key;
     },
-    insertStep(place: StepPlace): void {
+    insertStep(place: StepPlace): string {
       const draft = readDraft(actor);
       const key = ids.createId();
       const inserted = insertStepAt(draft, key, place);
       actor.send({ type: 'stepInserted', draft: inserted });
+      return key;
     },
     renameStep(key: string, value: string): void {
       const steps = readSteps(actor);

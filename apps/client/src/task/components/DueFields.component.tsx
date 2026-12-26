@@ -29,6 +29,7 @@ export function DueFields({
       <DueRow
         openProps={toOpenProps('date', opener)}
         dueText={details.dueText}
+        isOptional={due.isOptional}
         isOverdue={details.isOverdue}
         isCompleted={isCompleted}
         isSlidingIn={isSlidingIn}

@@ -1,25 +1,37 @@
-import type { StepListGroupRow, StepListRow, StepListStepRow } from '@run-my-day/core/task-editor';
-import type { ReactNode } from 'react';
+import type {
+  StepListGroupEndRow,
+  StepListGroupRow,
+  StepListRow,
+  StepListStepRow,
+  StepPlace,
+} from '@run-my-day/core/task-editor';
+import type { ComponentType, ReactNode } from 'react';
 
-import { spacing } from '../theme/theme.domain';
+import type { IconProps } from '../form/form.domain';
+import type { StepListProps } from './step.domain';
 
-import type { StepListProps, StepRowProps } from './step.domain';
+type StepRowMode = 'editing' | 'selecting' | 'inserting' | 'readOnly';
 
-type StepRowHandlers = Pick<
-  StepRowProps,
-  'onRenameStep' | 'onOpenEstimate' | 'onOpenLoopCount' | 'onOpenSettings' | 'onOpenTimeSpent'
->;
+export interface StepRowColumns {
+  loopsWidth: number;
+  hasWaitMark: boolean;
+}
 
 export interface StepRowsContext extends Pick<StepListProps, 'groups' | 'steps' | 'stepActions'> {
-  canEditSteps: boolean;
+  mode: StepRowMode;
   canMarkDone: boolean;
-  isSelecting: boolean;
-  isSortable: boolean;
+  columns: StepRowColumns;
   selectedKeys: string[];
   openGroupKeys: string[];
-  rowProps: StepRowHandlers;
+  openKey: string | null;
+  newKey: string | null;
+  onOpenRow: (key: string) => void;
+  onToggleRow: (key: string) => void;
+  onOpenEstimate: (key: string) => void;
+  onOpenLoops: (key: string) => void;
+  onOpenTimeSpent: (key: string) => void;
   onToggleGroupOpen: (key: string) => void;
-  onOpenGroupLoops: (key: string) => void;
+  onInsertStep: (place: StepPlace) => void;
 }
 
 export interface StepRowsProps {
@@ -29,9 +41,10 @@ export interface StepRowsProps {
 export interface StepListRowViewProps {
   row: StepListRow;
   list: StepRowsContext;
+  isDragging?: boolean;
 }
 
-export interface StepListItemRowProps {
+export interface StepRowProps {
   row: StepListStepRow;
   list: StepRowsContext;
 }
@@ -41,12 +54,52 @@ export interface StepGroupRowProps {
   list: StepRowsContext;
 }
 
-type StepGroupFramePart = 'whole' | 'top' | 'middle' | 'bottom';
+export interface StepGroupEndProps {
+  row: StepListGroupEndRow;
+  height: number;
+}
 
-export interface StepGroupFrameProps {
-  part: StepGroupFramePart;
-  isSelected: boolean;
-  children?: ReactNode;
+export interface StepRowFrameProps {
+  row: StepListStepRow | StepListGroupRow;
+  list: StepRowsContext;
+  name: string;
+  isDone: boolean;
+  isInGroup: boolean;
+  actions: ReactNode;
+  children: ReactNode;
+}
+
+export interface StepRowLeadProps extends Pick<StepRowFrameProps, 'list' | 'name' | 'isDone'> {
+  rowKey: string;
+}
+
+export interface StepRowPressAreaProps extends StepRowLeadProps {
+  isOpen: boolean;
+}
+
+export interface StepRowMarksProps {
+  columns: StepRowColumns;
+  loopsText: string;
+  isWaiting: boolean;
+}
+
+export interface StepRowButtonProps {
+  label: string;
+  text: string;
+  icon: ComponentType<IconProps>;
+  isPressed?: boolean;
+  onPress: () => void;
+}
+
+export interface RowTitleFieldProps {
+  label: string;
+  placeholder: string;
+  value: string;
+  canEdit: boolean;
+  isStrong?: boolean;
+  isFocusedAtStart?: boolean;
+  onFocus: () => void;
+  onChange: (value: string) => void;
 }
 
 export interface DragEnd {
@@ -59,10 +112,25 @@ export interface MoveHandlers {
   onMoveDown: (() => void) | null;
 }
 
-export const GROUP_BORDER_WIDTH = 1.5;
-export const ROW_GAP = spacing.sm;
-export const GROUP_ROW_GAP = spacing.xs;
-export const GROUP_RULE_INSET = spacing.md;
-export const GROUP_RULE_GAP = spacing.sm;
-export const GROUP_RIGHT_INSET = spacing.xs;
-export const GROUP_END_ROOM = spacing.xxxl + spacing.sm;
+export const stepRowHeight = 42;
+
+export const rowTitleHeight = 34;
+
+export const guideWidth = 2;
+
+export const emptyGroupHeight = 36;
+
+export const groupEndHeights = { idle: 1, dragging: 16, inserting: 32 };
+
+const loopsIconWidth = 15;
+
+const loopsDigitWidth = 7;
+
+export function toRowColumns(rows: { loopsText: string; isWaiting: boolean }[]): StepRowColumns {
+  const longestLength = Math.max(0, ...rows.map(row => row.loopsText.length));
+  const textWidth = loopsIconWidth + longestLength * loopsDigitWidth;
+  return {
+    loopsWidth: longestLength === 0 ? 0 : Math.max(36, textWidth),
+    hasWaitMark: rows.some(row => row.isWaiting),
+  };
+}

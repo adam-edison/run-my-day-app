@@ -1,5 +1,6 @@
 import type { StepDraft, StepItem, StepPastePosition } from '@run-my-day/core/task-editor';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { StepListProps } from './step.domain';
 
 interface StepSelection {
@@ -11,25 +12,20 @@ interface StepSelection {
   isPasteAllowed: (position: StepPastePosition) => boolean;
 }
 
-export interface StepListBarProps {
-  isSelecting: boolean;
-  isInserting: boolean;
-  undoControls: StepListProps['undoControls'];
+export type StepSelectionToolsProps = Pick<
+  StepListProps,
+  'groups' | 'steps' | 'selectedKeys' | 'canEdit' | 'stepActions' | 'undoControls'
+>;
+
+export interface StepSelectionBarProps {
+  undoControls: UndoControls;
   selection: StepSelection;
   copiedItems: StepItem[];
   canEdit: boolean;
-  canEditSteps: boolean;
-  actions: StepListProps['stepActions'];
-  onDelete: () => void;
-}
-
-export interface StepSelectionBarProps extends Pick<
-  StepListBarProps,
-  'undoControls' | 'selection' | 'copiedItems' | 'canEdit' | 'onDelete'
-> {
   onSelectAll: () => void;
   onSelectNone: () => void;
   onCopy: () => void;
+  onDelete: () => void;
   onPaste: (position: StepPastePosition) => void;
   onGroup: () => void;
   onUngroup: () => void;
