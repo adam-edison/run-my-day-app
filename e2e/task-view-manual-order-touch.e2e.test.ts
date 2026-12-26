@@ -53,6 +53,36 @@ test.describe('dragging a task by touch, past the top edge, and after the sessio
       .toEqual(['Task 20', 'Task 03', 'Task 01']);
   });
 
+  test('still shows and drags every task after a press and a release that reach the app together', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await createAccount(page, 'manual-order-taps@example.com');
+    const milk = await addTask(page, { title: 'Buy milk', status: 'ready' });
+    const bank = await addTask(page, { title: 'Call bank', status: 'ready' });
+    const rent = await addTask(page, { title: 'Pay rent', status: 'ready' });
+    await createManualView(page, 'My order', [milk.id, bank.id, rent.id]);
+    await page.reload();
+    await chooseView(page, 'My order');
+
+    await page.getByLabel('Move Call bank', { exact: true }).evaluate(handle => {
+      const box = handle.getBoundingClientRect();
+      const point = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+      const press = { ...point, bubbles: true, pointerId: 1, isPrimary: true, button: 0 };
+      handle.dispatchEvent(new PointerEvent('pointerdown', { ...press, buttons: 1 }));
+      handle.dispatchEvent(new PointerEvent('pointerup', { ...press, buttons: 0 }));
+    });
+    await dragTaskOnto(page, 'Pay rent', 'Buy milk');
+
+    await expect(findTaskRows(page)).toHaveText([/^Pay rent/, /^Buy milk/, /^Call bank/]);
+    const opacities = await findTaskRows(page).evaluateAll(rows =>
+      rows.map(
+        row => getComputedStyle(row.closest('[role="listitem"]')?.parentElement ?? row).opacity
+      )
+    );
+    expect(opacities).toEqual(['1', '1', '1']);
+  });
+
   test('sends an order that was dragged after the session ended, once the user signs in again', async ({
     page,
     context,

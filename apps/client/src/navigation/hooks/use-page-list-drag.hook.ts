@@ -40,16 +40,15 @@ export function usePageListDrag<Item>({ data, itemHeight, drag }: PageListDragIn
   const values = { ...dragState, scrollOffset, pointerY, grabbedY, liftedTop, scale };
   const draggedRef = useRef<DraggedPageListItem<Item> | null>(null);
   const [dragged, setDragged] = useState<DraggedPageListItem<Item> | null>(null);
+  const [dropCount, setDropCount] = useState(0);
   const shownItems = dragged?.items ?? data;
   const rows = { itemHeight, itemCount: shownItems.length };
 
   useLayoutEffect(() => {
-    if (dragged === null) {
-      fromIndex.set(noDraggedIndex);
-      toIndex.set(noDraggedIndex);
-      isDropping.set(false);
-    }
-  }, [dragged, fromIndex, toIndex, isDropping]);
+    fromIndex.set(noDraggedIndex);
+    toIndex.set(noDraggedIndex);
+    isDropping.set(false);
+  }, [dropCount, fromIndex, toIndex, isDropping]);
 
   const edgeScroll = useFrameCallback(({ timeSincePreviousFrame }) => {
     const offset = toEdgeScrollOffset({
@@ -86,6 +85,7 @@ export function usePageListDrag<Item>({ data, itemHeight, drag }: PageListDragIn
       edgeScroll.setActive(false);
       draggedRef.current = null;
       setDragged(null);
+      setDropCount(count => count + 1);
     },
   };
 

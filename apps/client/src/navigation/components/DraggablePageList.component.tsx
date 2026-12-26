@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
@@ -14,21 +13,12 @@ export function DraggablePageList<Item>({
   itemHeight,
   data,
   drag,
-  scrollResetKey,
   keyExtractor,
   renderItem,
 }: DraggablePageListProps<Item>) {
   const { list, gesture, dragged, shownItems, dragState, liftedStyle, measureViewport } =
     usePageListDrag({ data, itemHeight, drag });
   const styles = useStyles();
-  const shownKey = useRef(scrollResetKey);
-
-  useEffect(() => {
-    if (shownKey.current !== scrollResetKey) {
-      shownKey.current = scrollResetKey;
-      list.current?.scrollToOffset({ offset: 0, animated: false });
-    }
-  }, [list, scrollResetKey]);
 
   return (
     <GestureDetector gesture={gesture} touchAction="pan-y" userSelect="auto">
