@@ -2,57 +2,67 @@ name: Browser tests
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '23 * * * *'
+
+concurrency:
+  group: browser-tests
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  select-branches:
-    name: Select branches with a commit in the last 30 minutes
+  select-commits:
+    name: Select the newest commits that have no finished run
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: read
     outputs:
-      branches: ${{ steps.select.outputs.branches }}
+      targets: ${{ steps.select.outputs.targets }}
     steps:
       - id: select
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name')
-          branches='[]'
+          targets='[]'
           for branch in main develop; do
             if ! grep -qx "$branch" <<< "$existing"; then
               echo "The branch $branch does not exist."
               continue
             fi
-            committed_at=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.committer.date)
-            age_seconds=$(( $(date +%s) - $(date -d "$committed_at" +%s) ))
-            if [ "$age_seconds" -le 1800 ]; then
-              branches=$(jq --compact-output --arg branch "$branch" '. + [$branch]' <<< "$branches")
+            commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .sha)
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/status?per_page=100" \
+              --jq '.statuses[] | select(.context == "Browser tests") | .state')
+            if [ -n "$result" ]; then
+              echo "The newest commit on $branch, $commit, already has a finished run: $result."
             else
-              echo "The last commit on $branch is older than 30 minutes."
+              echo "The newest commit on $branch, $commit, has no finished run."
+              targets=$(jq --compact-output --arg branch "$branch" --arg commit "$commit" \
+                'if any(.commit == $commit) then . else . + [{branch: $branch, commit: $commit}] end' <<< "$targets")
             fi
           done
-          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
   browser-tests:
-    name: Browser tests on ${{ matrix.branch }}
-    needs: select-branches
-    if: needs.select-branches.outputs.branches != '[]'
+    name: Browser tests on ${{ matrix.target.branch }}
+    needs: select-commits
+    if: needs.select-commits.outputs.targets != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    concurrency:
-      group: browser-tests-${{ matrix.branch }}
-      cancel-in-progress: false
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      statuses: write
     strategy:
       fail-fast: false
       matrix:
-        branch: ${{ fromJSON(needs.select-branches.outputs.branches) }}
+        target: ${{ fromJSON(needs.select-commits.outputs.targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.branch }}
+          ref: ${{ matrix.target.commit }}
           persist-credentials: false
       - name: Sign in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -65,4 +75,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:e2e:install -- --with-deps
-      - run: npm run test:e2e
+      - id: tests
+        run: npm run test:e2e
+      - name: Mark the commit with the result
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ matrix.target.commit }}
+          RESULT: ${{ steps.tests.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$COMMIT" --silent \
+            --raw-field context='Browser tests' \
+            --raw-field state="$RESULT" \
+            --raw-field target_url="$RUN_URL"
