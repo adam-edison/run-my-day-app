@@ -16,7 +16,7 @@ export async function createOriginalCopy(folder: string): Promise<void> {
   await writeFile(join(folder, 'docker/database/init/01-create-roles.sql'), 'SELECT 1;\n');
   await mkdir(join(folder, 'docker/garage'));
   await writeFile(join(folder, 'docker/garage/garage.toml'), 'db_engine = "sqlite"\n');
-  runGit(folder, ['init', '--quiet']);
+  runGit(folder, ['init', '--quiet', '--initial-branch=main']);
   runGit(folder, ['remote', 'add', 'origin', folder]);
   commitAllFiles(folder);
 }
