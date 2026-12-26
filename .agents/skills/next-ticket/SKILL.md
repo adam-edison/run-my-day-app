@@ -78,6 +78,8 @@ The developer reviews and merges the pull request. Never merge a pull request.
 
 ## Finish the ticket
 
+This section is only for the session of a stream. In any other chat, the ticket ends with the merge.
+
 A merge does not end the session of a stream. The harness tells the session once that its pull request merged or its ticket closed. The harness also cleans up the ticket's folder and branches by itself, so clean up nothing.
 
 1. Do each task that remains after the merge, other than cleanup. Most tickets have none.

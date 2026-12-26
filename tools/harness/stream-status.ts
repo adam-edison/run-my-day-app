@@ -1,6 +1,6 @@
 import { isConnectedToPhone } from './claude-sessions';
 import { listPageLines } from './hand-tests/page-program';
-import { readFinishedTicket } from './finished-tickets';
+import { findFinishedTicket } from './finished-tickets';
 import { describeStreamCount, describeTicket, type Harness } from './harness.domain';
 import { readPlaces } from './place-store';
 import { listHeldTickets, withProgressStore } from './progress-store';
@@ -36,17 +36,16 @@ export function listTicketsWithoutPlace(harness: Harness): string[] {
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const waiting = heldTickets.filter(held => !running.has(held.stream));
   const count = describeStreamCount(places.length);
-  return waiting.map(
-    ({ stream, ticketNumber, ticketTitle }) =>
+  return waiting.map(({ stream, ticketNumber, ticketTitle }) => {
+    const line =
       `Stream ${stream} does not run, because the harness has ${count} now. ` +
-      `It keeps ${describeTicket(ticketNumber, ticketTitle)}`
-  );
+      `It keeps ${describeTicket(ticketNumber, ticketTitle)}`;
+    return [line, ...describeFinish(harness, ticketNumber)].join('. ');
+  });
 }
 
 function describeFinish(harness: Harness, ticketNumber: number): string[] {
-  const finished = withProgressStore(harness.databasePath, database =>
-    readFinishedTicket(database, ticketNumber)
-  );
+  const finished = findFinishedTicket(harness, ticketNumber);
 
   if (finished === undefined) {
     return [];

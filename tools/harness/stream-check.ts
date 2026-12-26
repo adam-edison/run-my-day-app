@@ -1,5 +1,5 @@
 import { removeLeftoverContainers } from './containers';
-import { endDoneSession } from './done-session';
+import { endDoneSessions } from './done-session';
 import { readGitHubOverview, type GitHubOverview } from './github-posts';
 import type { Harness } from './harness.domain';
 import { describeHarnessError } from './harness.error';
@@ -35,9 +35,10 @@ const STEP_RESULTS: Record<SessionStep, string> = {
 };
 
 export async function checkStreams(harness: Harness): Promise<string[]> {
+  const doneLines = await endDoneSessions(harness);
   const streams = await readPlacedStreams(harness);
   const overview = await readOverview(harness);
-  const lines: string[] = [...overview.lines];
+  const lines: string[] = [...doneLines, ...overview.lines];
 
   for (const stream of streams) {
     const streamLines = await checkStream(harness, stream, overview.overview);
@@ -85,11 +86,12 @@ async function checkStream(
   const activity = await readStreamActivity(harness, stream, overview);
   const activityLines = activity.lines.map(line => `${label}: ${line}`);
 
+  if (activity.finished?.isSessionDone === true) {
+    return activityLines;
+  }
+
   try {
-    const stepLines =
-      activity.finished?.isSessionDone === true
-        ? await endDoneSession(harness, stream)
-        : await takeSessionStep(harness, stream, activity);
+    const stepLines = await takeSessionStep(harness, stream, activity);
     return [...activityLines, ...stepLines.map(line => `${label}: ${line}`)];
   } catch (error) {
     const reason = describeHarnessError(error);

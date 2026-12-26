@@ -1,19 +1,26 @@
-import { join } from 'node:path';
-
 import { readTicket } from '../github/tickets';
 import { cleanUp } from './clean-up';
-import { saveFinishedTicket, saveSessionDone, type FinishedTicket } from './finished-tickets';
+import {
+  findFinishedTicket,
+  saveFinishedTicket,
+  saveSessionDone,
+  takeBackSessionDone,
+} from './finished-tickets';
 import { TICKET_CLOSED_REASON } from './github-posts.domain';
 import { freeHeldStream } from './harness';
-import { listStreamChoices, type Harness, type HeldTicket } from './harness.domain';
+import {
+  listStreamChoices,
+  parseStreamNumber,
+  type Harness,
+  type HeldTicket,
+} from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { findOwnStream } from './place-store';
 import { inTransaction, listHeldTickets, withProgressStore } from './progress-store';
 import { toCloneFolder } from './stream-clones';
 import type { StreamWithSession } from './stream-session.domain';
+import { readStreams } from './stream-sessions';
 import { listUnsavedWork } from './unsaved-work';
-
-const DONE_SCRIPT = 'tools/harness/run-harness-done.script.ts';
 
 export async function markSessionDone(harness: Harness, streamText?: string): Promise<string> {
   const held = findHeldTicket(harness, streamText);
@@ -32,9 +39,10 @@ export async function markSessionDone(harness: Harness, streamText?: string): Pr
     throw new HarnessError([problem, ...unsavedWork].join('\n'));
   }
 
+  const end = { ticketNumber, reason: TICKET_CLOSED_REASON, isTicketClosed: true };
   withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
-      saveFinishedTicket(database, ticketNumber, TICKET_CLOSED_REASON);
+      saveFinishedTicket(database, end);
       saveSessionDone(database, ticketNumber);
     })
   );
@@ -44,30 +52,53 @@ export async function markSessionDone(harness: Harness, streamText?: string): Pr
   );
 }
 
-export async function endDoneSession(harness: Harness, own: StreamWithSession): Promise<string[]> {
-  const { session, saved } = own;
+export async function endDoneSessions(harness: Harness): Promise<string[]> {
+  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
+  const done = heldTickets.filter(
+    ({ ticketNumber }) => findFinishedTicket(harness, ticketNumber)?.isSessionDone === true
+  );
 
-  if (session?.pid !== undefined && session.isWorking) {
+  if (done.length === 0) {
     return [];
   }
 
-  await freeHeldStream(harness, saved.stream, [own]);
-  const cleanUpLines = await cleanUpClone(harness, saved.stream);
-  return ['freed, because its session is done', ...cleanUpLines];
+  const streams = await readStreams(harness);
+  const lines: string[] = [];
+
+  for (const held of done) {
+    const own = streams.find(({ saved }) => saved.stream === held.stream);
+    const streamLines = await endDoneSession(harness, held, own);
+    lines.push(...streamLines.map(line => `Stream ${held.stream}: ${line}`));
+  }
+
+  return lines;
 }
 
-export function writeFinishMessage(
+async function endDoneSession(
   harness: Harness,
-  { ticketNumber, reason }: FinishedTicket
-): string {
-  const command = `${harness.check.path} ${join(harness.repositoryFolder, DONE_SCRIPT)}`;
-  return [
-    `#${ticketNumber} is finished, because ${reason}.`,
-    'The harness cleans up its folder and branches automatically, so clean up nothing yourself.',
-    'When a task other than cleanup remains after the merge, do it now.',
-    `Then mark this session done with this command:\n${command}`,
-    'When the command refuses, follow the harness-done skill.',
-  ].join('\n');
+  held: HeldTicket,
+  own: StreamWithSession | undefined
+): Promise<string[]> {
+  if (own?.session?.pid !== undefined && own.session.isWorking) {
+    return [];
+  }
+
+  try {
+    const unsavedWork = await listUnsavedWork(harness, held);
+
+    if (unsavedWork.length > 0) {
+      withProgressStore(harness.databasePath, database =>
+        takeBackSessionDone(database, held.ticketNumber)
+      );
+      return ['not ended, because it has new work that is not on GitHub', ...unsavedWork];
+    }
+
+    await freeHeldStream(harness, held.stream, own === undefined ? [] : [own]);
+    const cleanUpLines = await cleanUpClone(harness, held.stream);
+    return ['freed, because its session is done', ...cleanUpLines];
+  } catch (error) {
+    return [describeHarnessError(error)];
+  }
 }
 
 function findHeldTicket(harness: Harness, streamText: string | undefined): HeldTicket {
@@ -77,13 +108,14 @@ function findHeldTicket(harness: Harness, streamText: string | undefined): HeldT
     throw new HarnessError('No stream holds a ticket, so there is nothing to mark done.');
   }
 
-  const stream = streamText === undefined ? findOwnStream(harness) : Number(streamText);
+  const listed = heldTickets.map(ticket => ticket.stream);
+  const choices = listed.sort((first, second) => first - second);
+  const stream =
+    streamText === undefined ? findOwnStream(harness) : parseStreamNumber(streamText, choices);
   const held = heldTickets.find(ticket => ticket.stream === stream);
 
   if (held === undefined) {
-    const streams = heldTickets.map(ticket => ticket.stream);
-    const choices = listStreamChoices(streams.sort((first, second) => first - second));
-    throw new HarnessError(`Name a stream that holds a ticket: ${choices}.`);
+    throw new HarnessError(`Name a stream that holds a ticket: ${listStreamChoices(choices)}.`);
   }
 
   return held;

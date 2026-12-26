@@ -2,7 +2,6 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { removeFinishedTicket } from './finished-tickets';
 import { CREATE_HAND_TEST_TABLES } from './hand-tests/hand-test-tables';
 import type { HeldTicket } from './harness.domain';
 
@@ -62,6 +61,7 @@ const CREATE_FINISHED_TICKETS = `
   CREATE TABLE IF NOT EXISTS finished_tickets (
     ticket_number INTEGER PRIMARY KEY,
     reason TEXT NOT NULL,
+    is_ticket_closed INTEGER NOT NULL,
     is_session_told INTEGER NOT NULL,
     is_session_done INTEGER NOT NULL
   )
@@ -154,6 +154,13 @@ export function readPostTimes(database: DatabaseSync, ticketNumber: number): Pos
   return { heldAt: row.held_at, seenAt: row.seen_at };
 }
 
+export function restartHold(database: DatabaseSync, ticketNumber: number): void {
+  const update = database.prepare(
+    `UPDATE ticket_post_times SET held_at = ${NOW} WHERE ticket_number = ?`
+  );
+  update.run(ticketNumber);
+}
+
 export function savePostsSeenAt(
   database: DatabaseSync,
   ticketNumber: number,
@@ -177,7 +184,8 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
 
   const removePostTimes = database.prepare('DELETE FROM ticket_post_times WHERE ticket_number = ?');
   removePostTimes.run(row.ticket_number);
-  removeFinishedTicket(database, row.ticket_number);
+  const removeFinish = database.prepare('DELETE FROM finished_tickets WHERE ticket_number = ?');
+  removeFinish.run(row.ticket_number);
   return toHeldTicket(row);
 }
 

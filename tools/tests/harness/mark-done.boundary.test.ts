@@ -6,12 +6,14 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { markSessionDone } from '../../harness/done-session';
 import { withProgressStore } from '../../harness/progress-store';
 import { listStreamSessions } from '../../harness/session-store';
+import { checkStreams } from '../../harness/stream-check';
 import { listStreams } from '../../harness/stream-status';
 import { makeIssue } from '../_fixtures/github/answers';
 import { startWithMergedTicket } from '../_fixtures/harness/finished-ticket';
 import { startIdleStreams } from '../_fixtures/harness/github';
 import { answerGitHub, createHarness } from '../_fixtures/harness/harness';
-import { commitFile } from '../_fixtures/harness/ticket-repository';
+import { commitFile, listBranches } from '../_fixtures/harness/ticket-repository';
+import { runGit } from '../_fixtures/secret-scan-folders';
 
 const TIMEOUT_MILLISECONDS = 15_000;
 const DONE_STATUS = 'Its session is marked done, and the next check ends it.';
@@ -84,6 +86,32 @@ describe('marking a session done', { timeout: TIMEOUT_MILLISECONDS }, () => {
       await expect(marking).rejects.toThrow(/\/38-scan-folders\/draft\.ts/);
       await expect(marking).rejects.toThrow(/\/38-scan-folders\/scan\.ts/);
       await expect(marking).rejects.toThrow(/\/stream-1\/notes\.md/);
+    });
+  });
+
+  describe('when the folder of the ticket is not on a branch', () => {
+    it('refuses, and names the commit and the new file there', async () => {
+      const { harness, worktree } = await startWithMergedTicket();
+      runGit(worktree, ['switch', '--quiet', '--detach']);
+      await commitFile(worktree, 'late.ts', 'late');
+      await writeFile(join(worktree, 'draft.ts'), 'draft');
+
+      const marking = markSessionDone(harness, '1');
+
+      await expect(marking).rejects.toThrow(/\nCommit [0-9a-f]+: .+\nFile .+\/draft\.ts$/);
+    });
+  });
+
+  describe('when the folder of the ticket was deleted by hand', () => {
+    it('marks the session done, and the check removes the branch', async () => {
+      const { harness, cloneFolder, worktree } = await startWithMergedTicket();
+      await rm(worktree, { recursive: true });
+
+      const output = await markSessionDone(harness, '1');
+      await checkStreams(harness);
+
+      expect(output).toContain('Stream 1 is marked done with #38.');
+      expect(listBranches(cloneFolder)).not.toContain('38-scan-folders');
     });
   });
 

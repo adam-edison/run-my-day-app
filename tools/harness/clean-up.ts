@@ -1,9 +1,10 @@
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 
 import { listPullRequests } from '../github/pull-requests';
 import { chooseGitHubBranchStep, findReasonToKeep } from './clean-up.domain';
 import {
   findMainFolder,
+  LOCAL_BRANCHES,
   listGitLines,
   listUncommittedFiles,
   listUnsavedFiles,
@@ -19,7 +20,6 @@ import { readBranchTicketState, readTicketStates, type TicketStates } from './ti
 
 const MAIN = 'main';
 const REMOTE_PREFIX = 'origin/';
-const LOCAL_BRANCHES = ['for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads'];
 const GITHUB_BRANCHES = ['for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin'];
 const WITHOUT_HINTS = ['-c', 'advice.forceDeleteBranch=false'];
 
@@ -53,7 +53,7 @@ export async function cleanUp(harness: Harness, folder: string): Promise<string>
 }
 
 async function updateMain(harness: Harness, mainFolder: string): Promise<void> {
-  const files = await listUncommittedFiles(harness, mainFolder);
+  const files = await listUnsavedFiles(harness, mainFolder);
 
   if (files.length > 0) {
     const problem = `${mainFolder} has uncommitted files, so nothing was cleaned up`;
@@ -137,9 +137,18 @@ async function removeWorktree(
     await runGit(harness, mainFolder, ['worktree', 'unlock', folder]);
   }
 
-  const missingFiles = await listUncommittedFiles(harness, folder);
-  const forceArgs = missingFiles.length > 0 ? ['--force'] : [];
+  const forceArgs = (await hasOnlyMissingFiles(harness, folder)) ? ['--force'] : [];
   await runGit(harness, mainFolder, ['worktree', 'remove', ...forceArgs, folder]);
+}
+
+async function hasOnlyMissingFiles(harness: Harness, folder: string): Promise<boolean> {
+  if (!existsSync(folder)) {
+    return false;
+  }
+
+  const changedFiles = await listUncommittedFiles(harness, folder);
+  const unsavedFiles = await listUnsavedFiles(harness, folder);
+  return changedFiles.length > 0 && unsavedFiles.length === 0;
 }
 
 async function deleteLocalBranch(

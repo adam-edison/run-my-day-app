@@ -1,5 +1,7 @@
-import { writeFinishMessage } from './done-session';
+import { join } from 'node:path';
+
 import {
+  findFinishedTicket,
   readFinishedTicket,
   removeFinishedTicket,
   saveFinishedTicket,
@@ -26,11 +28,13 @@ import {
   inTransaction,
   listHeldTickets,
   readPostTimes,
+  restartHold,
   savePostsSeenAt,
   withProgressStore,
 } from './progress-store';
 import type { StreamWithSession } from './stream-session.domain';
 
+const DONE_SCRIPT = 'tools/harness/run-harness-done.script.ts';
 const QUIET: TicketOutcome = { kind: 'quiet' };
 
 export interface StreamActivity {
@@ -77,8 +81,9 @@ export async function readStreamActivity(
     const view = { developerAccount: harness.settings.developerAccount, ...times };
     const activity = await readTicketActivity(harness, overview, { ticketNumber, view });
     const outcome = readTicketOutcome(activity, view);
-    const reason = findFinishReason(activity);
-    return { ...quiet, outcome, finished: saveFinish(harness, ticketNumber, reason), lines: [] };
+    const { isTicketClosed } = activity;
+    const end = { reason: findFinishReason(activity), isTicketClosed };
+    return { ...quiet, outcome, finished: saveFinish(harness, ticketNumber, end), lines: [] };
   } catch (error) {
     return { ...quiet, lines: [describeHarnessError(error)] };
   }
@@ -125,16 +130,10 @@ export function markDelivered(
   );
 }
 
-function findFinishedTicket(harness: Harness, ticketNumber: number): FinishedTicket | undefined {
-  return withProgressStore(harness.databasePath, database =>
-    readFinishedTicket(database, ticketNumber)
-  );
-}
-
 function saveFinish(
   harness: Harness,
   ticketNumber: number,
-  reason: string | undefined
+  { reason, isTicketClosed }: { reason: string | undefined; isTicketClosed: boolean }
 ): FinishedTicket | undefined {
   return withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
@@ -144,15 +143,32 @@ function saveFinish(
         return saved;
       }
 
-      if (reason === undefined) {
-        removeFinishedTicket(database, ticketNumber);
-      } else {
-        saveFinishedTicket(database, ticketNumber, reason);
+      const isOpenAgain = saved?.isTicketClosed === true && !isTicketClosed;
+
+      if (isOpenAgain) {
+        restartHold(database, ticketNumber);
       }
 
+      if (reason === undefined || isOpenAgain) {
+        removeFinishedTicket(database, ticketNumber);
+        return undefined;
+      }
+
+      saveFinishedTicket(database, { ticketNumber, reason, isTicketClosed });
       return readFinishedTicket(database, ticketNumber);
     })
   );
+}
+
+function writeFinishMessage(harness: Harness, { ticketNumber, reason }: FinishedTicket): string {
+  const command = `${harness.check.path} ${join(harness.repositoryFolder, DONE_SCRIPT)}`;
+  return [
+    `#${ticketNumber} is finished, because ${reason}.`,
+    'The harness cleans up its folder and branches automatically, so clean up nothing yourself.',
+    'When a task other than cleanup remains after the merge, do it now.',
+    `Then mark this session done with this command:\n${command}`,
+    'When the command refuses, follow the harness-done skill.',
+  ].join('\n');
 }
 
 function readHandTestNews(

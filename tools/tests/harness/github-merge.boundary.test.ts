@@ -94,6 +94,28 @@ describe('watching GitHub for merges and closed tickets', () => {
     });
   });
 
+  describe('when a merged ticket opens again and closes once more', () => {
+    it('counts as unfinished while it is open, and tells the session a second time', async () => {
+      const harness = await startIdleStreams(ONE_TICKET);
+      answerGitHub(harness, {
+        pulls: [makeMergedGitHubPull(PULL_URL)],
+        'issues/38': makeIssue(38, { state: 'closed' }),
+      });
+      await checkStreams(harness);
+      await changeFakeSession(harness, SESSION_NAME, IDLE);
+      answerGitHub(harness, { 'issues/38': makeIssue(38) });
+      const openLines = [...(await checkStreams(harness)), ...(await checkStreams(harness))];
+      const openStatus = await listStreams(harness);
+      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+
+      const closedLines = await checkStreams(harness);
+
+      expect(openLines).toEqual([]);
+      expect(openStatus).not.toContain('finished');
+      expect(closedLines).toEqual(['Stream 1: woken with the end of its ticket']);
+    });
+  });
+
   describe('when a closed ticket opens again and closes once more', () => {
     it('tells the session a second time', async () => {
       const harness = await startIdleStreams(ONE_TICKET);

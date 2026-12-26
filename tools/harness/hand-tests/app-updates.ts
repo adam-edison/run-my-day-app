@@ -1,7 +1,6 @@
 import { isAppCopyOpen } from '../app-copy';
 import { runGit } from '../git-folder';
 import type { Harness, HeldTicket } from '../harness.domain';
-import { readFinishedTicket } from '../finished-tickets';
 import { describeHarnessError } from '../harness.error';
 import { openHeldApp } from '../open-app';
 import { readPlaces } from '../place-store';
@@ -69,11 +68,8 @@ async function findWork(harness: Harness, handTest: ListedHandTest): Promise<Tes
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const held = heldTickets.find(ticket => ticket.ticketNumber === handTest.ticketNumber);
   const place = readPlaces(harness).find(({ stream }) => stream === held?.stream);
-  const finished = withProgressStore(harness.databasePath, database =>
-    readFinishedTicket(database, handTest.ticketNumber)
-  );
 
-  if (held === undefined || place === undefined || finished !== undefined) {
+  if (held === undefined || place === undefined) {
     return undefined;
   }
 

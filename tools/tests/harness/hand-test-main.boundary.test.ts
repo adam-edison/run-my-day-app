@@ -3,7 +3,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { forgetOpenApps, updateHandTest } from '../../harness/hand-tests/app-updates';
+import {
+  forgetOpenApps,
+  listWaitingTickets,
+  updateHandTest,
+} from '../../harness/hand-tests/app-updates';
 import { checkStreams } from '../../harness/stream-check';
 import { makeIssue } from '../_fixtures/github/answers';
 import { listContainerCalls } from '../_fixtures/harness/containers';
@@ -71,18 +75,19 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     expect(runGit(folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
   });
 
-  it('leaves the branch alone after its ticket is finished', async () => {
-    const { harness, folder } = await startWithTicketBranch();
+  it('is no longer waiting after its ticket is finished', async () => {
+    const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES, { needsApp: false });
+    const waitingBefore = listWaitingTickets(harness);
     answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+
     await checkStreams(harness);
-    await changeFakeSession(harness, '#38 Scan folders', { state: 'done', startedAt: 0 });
-    await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
 
-    await updateHandTest(harness, 38);
-
-    runGit(folder, ['fetch', '--quiet', 'origin']);
-    expect(runGit(folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
+    const address = await openPage(harness);
+    const response = await fetch(`${address}/api/tests`);
+    expect(waitingBefore).toEqual([38]);
+    expect(listWaitingTickets(harness)).toEqual([]);
+    expect(await response.json()).toEqual([]);
   });
 
   it('gives a conflict to the stream once for each commit of main', async () => {

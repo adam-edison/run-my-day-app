@@ -134,6 +134,21 @@ describe('cleaning up finished work', () => {
     });
   });
 
+  describe('when a file is missing from the main folder', () => {
+    it('still removes a finished branch', async () => {
+      const harness = await createHarness([]);
+      const repository = await createTicketRepository(harness);
+      await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
+      mergeIntoMain(repository, '38-scan');
+      await rm(join(repository.folder, 'scan.ts'));
+      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+
+      const output = await cleanUp(harness, repository.folder);
+
+      expect(output).toContain('Removed 38-scan.');
+    });
+  });
+
   describe('when files are missing from the folder of a finished branch', () => {
     it('removes the folder', async () => {
       const harness = await createHarness([]);

@@ -22,7 +22,12 @@ This skill works from any folder. The personal skills folder holds a link to it,
    ```
 
 3. When it says that the ticket is still open, ask the developer whether to close the ticket.
-   - On a yes, close the ticket with `tickets close <number>` of the `github` skill, and run step 2 again.
+   - On a yes, close the ticket with this command, and run step 2 again:
+
+     ```bash
+     <repository>/node_modules/.bin/tsx <repository>/tools/github/run-github.script.ts tickets close <number>
+     ```
+
    - On a no, change nothing. Tell the developer that nothing changed, and that `/harness-free` gives the ticket back.
 4. When it names work that is not on GitHub, tell the developer what that work is, and ask whether to save it or drop it. Never drop it without their answer. Do what they decide, and run step 2 again.
 5. When it says that the stream is marked done, tell the developer. When this chat is that stream's own session, also say that the harness ends this chat within about a minute.
