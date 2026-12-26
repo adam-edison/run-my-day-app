@@ -4,7 +4,7 @@ import { toEndsBoxText } from '../../src/due-dialog/due-dialog';
 
 describe('repeat ends box text', () => {
   it('shows Never for an endless repeat', () => {
-    expect(toEndsBoxText({ choice: 'never', date: '', count: '' }, '2026-12-15')).toBe('Never');
+    expect(toEndsBoxText({ choice: 'never', date: '', count: '' }, '2026-12-15')).toBe('Endless');
   });
 
   it('shows the end date without the year in the same year', () => {

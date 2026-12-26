@@ -33,10 +33,38 @@ describe('the rows of the step list', () => {
     const draft = toTaskDraft([work, toGroupedStep('Rest', 'round')], [round]);
 
     const texts = toStepListRows(draft, ['round']).map(row =>
-      row.type === 'step' ? row.progressText : row.type
+      row.type === 'step' ? row.loopsText : row.type
     );
 
     expect(texts).toEqual(['group', '9 of 16', '', 'groupEnd']);
+  });
+
+  it('shows the loop count of a step with loops that has no finished loop', () => {
+    const pushUps = { ...toGroupedStep('Push-ups', null), loopCount: 3 };
+    const draft = toTaskDraft([pushUps, toGroupedStep('Rest', null)], []);
+
+    const texts = toStepListRows(draft, []).map(row => (row.type === 'step' ? row.loopsText : ''));
+
+    expect(texts).toEqual(['3', '']);
+  });
+
+  it('stripes every second row, and gives the end of a group the stripe of the row above it', () => {
+    const steps = [
+      toGroupedStep('Work', 'round'),
+      toGroupedStep('Rest', 'round'),
+      toGroupedStep('Set break', null),
+    ];
+    const draft = toTaskDraft(steps, [round]);
+
+    const rows = toStepListRows(draft, ['round']).map(row => [row.key, row.isStriped]);
+
+    expect(rows).toEqual([
+      ['round', false],
+      ['Work', true],
+      ['Rest', false],
+      ['round:end', false],
+      ['Set break', true],
+    ]);
   });
 
   it('puts gaps inside and outside an open group, and only around a collapsed one', () => {

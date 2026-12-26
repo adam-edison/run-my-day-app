@@ -59,6 +59,7 @@ export { toGroupDeleteMessage } from './step-group-delete-message.helpers';
 export type {
   StepInsertRow,
   StepListGapRow,
+  StepListGroupEndRow,
   StepListGroupRow,
   StepListRow,
   StepListStepRow,

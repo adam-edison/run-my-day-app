@@ -1,3 +1,4 @@
+import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
 import type {
   AddTaskCommentRequest,
   EditTaskCommentRequest,
@@ -29,37 +30,18 @@ export interface TaskCommentApiInterface {
   deleteComment(request: TaskCommentIdRequest, signal: AbortSignal): Promise<DeleteCommentResult>;
 }
 
-export interface TaskCommentListEffects {
-  clearNewText(): void;
-  setEditText(text: string): void;
+export interface CommentDraft {
+  key: string;
+  commentId: string | null;
+  text: string;
+  isOpen: boolean;
 }
 
-type TaskCommentListPhase =
-  | 'loading'
-  | 'loadFailed'
-  | 'ready'
-  | 'adding'
-  | 'editing'
-  | 'savingEdit'
-  | 'confirmingDelete'
-  | 'deleting';
-
-export type UnconfirmedCommentChange = 'add' | 'edit' | 'delete';
-
-interface TaskCommentListContents {
-  comments: TaskComment[];
-  textError: string | null;
-  editTextError: string | null;
-  editingCommentId: string | null;
-  deletingCommentId: string | null;
-  rejection: TaskCommentRejection | null;
-  unconfirmedChange: UnconfirmedCommentChange | null;
-}
-
-export interface TaskCommentListState extends TaskCommentListContents {
-  phase: TaskCommentListPhase;
-  newText: string;
-  editText: string;
+export interface CommentRow {
+  key: string;
+  commentId: string | null;
+  createdAt: string | null;
+  text: string;
 }
 
 export interface TaskCommentListInput {
@@ -67,41 +49,61 @@ export interface TaskCommentListInput {
   editEventId: string;
 }
 
-interface TaskCommentListContext extends TaskCommentListContents, TaskCommentListInput {
-  addRequest: AddTaskCommentRequest;
-  editRequest: EditTaskCommentRequest;
+export interface TaskCommentListContext extends TaskCommentListInput {
+  comments: TaskComment[];
+  drafts: CommentDraft[];
+  sentDraft: CommentDraft | null;
+  deletingCommentId: string | null;
+  rejection: TaskCommentRejection | null;
+  deleteProblem: TaskCommentRejection | 'unconfirmed' | null;
+  retryCount: number;
+}
+
+export type CommentContents = Pick<TaskCommentListContext, 'comments' | 'drafts'>;
+
+type TaskCommentListPhase = 'loading' | 'loadFailed' | 'open';
+
+export type DeleteDialogPhase = 'closed' | 'confirming' | 'deleting';
+
+export interface TaskCommentListState extends Pick<
+  TaskCommentListContext,
+  'rejection' | 'deleteProblem'
+> {
+  phase: TaskCommentListPhase;
+  rows: CommentRow[];
+  unsavedDrafts: CommentDraft[];
+  saveStatus: SaveStatus;
+  deleteDialog: DeleteDialogPhase;
+  isConfirmingLeave: boolean;
 }
 
 export type TaskCommentListEvent =
   | { type: 'retried' }
-  | { type: 'newTextChanged' }
-  | { type: 'submitted'; text: string; operationId: string }
-  | { type: 'editRequested'; commentId: string }
-  | { type: 'editTextChanged' }
-  | { type: 'editSubmitted'; text: string }
-  | { type: 'editCanceled' }
+  | { type: 'commentStarted'; key: string; text: string }
+  | { type: 'textChanged'; key: string; text: string; timing: SaveTiming }
+  | { type: 'commentLeft'; key: string }
+  | { type: 'commentsClosed' }
+  | { type: 'draftsRestored'; drafts: CommentDraft[] }
+  | { type: 'leaveRequested' }
+  | { type: 'leaveCanceled' }
+  | { type: 'changesDiscarded' }
   | { type: 'deleteRequested'; commentId: string }
   | { type: 'deleteCanceled' }
   | { type: 'deleteConfirmed' }
   | { type: 'loaded'; comments: TaskComment[] }
   | { type: 'loadRefused'; rejection: TaskCommentRejection }
   | { type: 'loadFailed' }
-  | { type: 'added'; comment: TaskComment }
-  | { type: 'addRefused'; rejection: TaskCommentRejection }
-  | { type: 'addUnconfirmed' }
-  | { type: 'edited'; comment: TaskComment }
-  | { type: 'editRefused'; rejection: TaskCommentRejection }
-  | { type: 'editUnconfirmed' }
+  | { type: 'saved'; comment: TaskComment }
+  | { type: 'saveRefused'; rejection: TaskCommentRejection }
+  | { type: 'saveUnconfirmed' }
   | { type: 'deleted' }
   | { type: 'deleteRefused'; rejection: TaskCommentRejection }
   | { type: 'deleteUnconfirmed' };
 
-export type UnconfirmedCommentEventType =
-  'addUnconfirmed' | 'editUnconfirmed' | 'deleteUnconfirmed';
-
 export interface TaskCommentListMachineTypes {
   context: TaskCommentListContext;
   events: TaskCommentListEvent;
+  emitted: { type: 'readyToLeave' };
 }
 
 export interface TaskCommentListPieceInput {
@@ -109,20 +111,12 @@ export interface TaskCommentListPieceInput {
   event: TaskCommentListEvent;
 }
 
+export interface SaveCommentRequest extends TaskCommentListInput {
+  draft: CommentDraft;
+}
+
 export type AttemptTaskCommentRequest<Request extends TaskCommentsRequest> = (
   api: TaskCommentApiInterface,
   request: Request,
   signal: AbortSignal
 ) => Promise<TaskCommentListEvent>;
-
-export const clearedMessages = { rejection: null, unconfirmedChange: null };
-
-export const initialTaskCommentListContents: TaskCommentListContents = {
-  comments: [],
-  textError: null,
-  editTextError: null,
-  editingCommentId: null,
-  deletingCommentId: null,
-  rejection: null,
-  unconfirmedChange: null,
-};
