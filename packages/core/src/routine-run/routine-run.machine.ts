@@ -9,6 +9,7 @@ import {
   emptyRunContents,
   isRunEnded,
   isRunGoing,
+  pauseStates,
   requestedRun,
 } from './routine-run-actions.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
@@ -41,6 +42,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       recordStepRefusal: assign(toStepRefusalContents),
     },
   }).createMachine({
+    id: 'routineRun',
     context: ({ input }) => ({ ...input, ...emptyRunContents }),
     initial: 'closed',
     on: {
@@ -112,7 +114,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               paused: {
+                initial: 'starting',
+                states: pauseStates,
                 on: {
+                  paused: { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
                   stopConfirmed: { target: 'stopped', actions: 'stopStep' },

@@ -68,6 +68,15 @@ describe('stopping a run', () => {
             outcome: 'interrupted',
           },
         ],
+        pauseChanges: [
+          {
+            type: 'paused',
+            taskId: packGymBag.id,
+            stepId: packGymBag.steps[0]?.id,
+            occurredAt: '2026-12-16T12:13:00.000Z',
+            lengthSeconds: null,
+          },
+        ],
       },
     ]);
     run.actor.stop();

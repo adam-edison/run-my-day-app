@@ -6,12 +6,13 @@ import {
   readNow,
   toCurrentRealSeconds,
   toEndedStepContents,
-  toResumedContents,
+  toPauseTimeLeft,
   toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
 import { writeRun } from './routine-run-requests.helpers';
 import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
+import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { toRestoredContents, toSavedRun } from './saved-run.helpers';
 
@@ -30,6 +31,19 @@ const RUN_SAVE_MILLISECONDS = 30_000;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
+export const pauseStates = {
+  starting: { always: [{ guard: 'isPauseTimed', target: 'timed' }, { target: 'untimed' }] },
+  timed: {
+    after: {
+      pauseTimeLeft: {
+        target: '#routineRun.active.run.running',
+        actions: ['resumeStep', 'saveRun'],
+      },
+    },
+  },
+  untimed: {},
+} as const;
+
 export const emptyRunContents = {
   runId: '',
   routineId: '',
@@ -39,9 +53,11 @@ export const emptyRunContents = {
   currentIndex: 0,
   currentStartedAt: 0,
   pausedAt: null,
+  pauseSeconds: null,
   pausedMilliseconds: 0,
   runStartedAt: '',
   stepRuns: [],
+  pauseChanges: [],
   saves: [],
   notes: [],
   isRunRequested: false,
@@ -51,6 +67,7 @@ export const emptyRunContents = {
 export function createRunDelays(clock: RoutineRunClock) {
   return {
     stepTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock),
+    pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
     runSaveInterval: RUN_SAVE_MILLISECONDS,
   };
 }
@@ -60,6 +77,7 @@ export function createRunGuards(clock: RoutineRunClock) {
     isRunRequested: ({ context }: RoutineRunPieceInput) => context.isRunRequested,
     isRestored: ({ context }: RoutineRunPieceInput) => context.isRestored,
     isPaused: ({ context }: RoutineRunPieceInput) => context.pausedAt !== null,
+    isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
     isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,
     hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
     isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
@@ -92,17 +110,26 @@ export function createRunContents(clock: RoutineRunClock) {
     },
     endedByDone: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
-      const realSeconds = toCurrentRealSeconds(context, now);
-      return toEndedStepContents(context, realSeconds, now);
+      const played = toContextAfterPause(context, now);
+      const realSeconds = toCurrentRealSeconds(played, now);
+      const { pauseChanges } = toResumedContents(played, now);
+      return toEndedStepContents({ ...played, pauseChanges }, realSeconds, now);
     },
-    paused: () => ({ pausedAt: readNow(clock) }),
+    paused: ({ context, event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'paused');
+      const now = readNow(clock);
+      const played = toContextAfterPause(context, now);
+      return toPausedContents(played, now, event.lengthSeconds ?? null);
+    },
     resumed: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
-      return toResumedContents(context, now);
+      const played = toContextAfterPause(context, now);
+      return toResumedContents(played, now);
     },
     stopped: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
-      return toStoppedStepContents(context, now);
+      const played = toContextAfterPause(context, now);
+      return toStoppedStepContents(played, now);
     },
     noteClosed: ({ context }: RoutineRunPieceInput) => ({ notes: context.notes.slice(1) }),
     saveSent: ({ context }: RoutineRunPieceInput) => ({ saves: context.saves.slice(1) }),

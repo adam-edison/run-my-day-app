@@ -29,12 +29,27 @@ describe('routine run events in the activity log with PostgreSQL', () => {
           outcome: 'done' as const,
         },
       ],
+      pauseChanges: [
+        {
+          type: 'paused' as const,
+          taskId: '8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a',
+          stepId: '9e0f1a2b-3c4d-4e5f-9a6b-7c8d9e0f1a2b',
+          occurredAt: '2026-12-10T18:01:00.000Z',
+          lengthSeconds: 60,
+        },
+        {
+          type: 'resumed' as const,
+          taskId: '8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a',
+          stepId: '9e0f1a2b-3c4d-4e5f-9a6b-7c8d9e0f1a2b',
+          occurredAt: '2026-12-10T18:02:00.000Z',
+        },
+      ],
     };
 
     const eventTypes = await recordRunWithEndSentTwice(userId, runStart, runEnd);
     const otherEventTypes = await recordRunWithEndSentTwice(otherUserId, runStart, runEnd);
 
-    expect(eventTypes).toEqual(['runStarted', 'run', 'runEnded']);
-    expect(otherEventTypes).toEqual(['runStarted', 'run', 'runEnded']);
+    expect(eventTypes).toEqual(['runStarted', 'run', 'paused', 'resumed', 'runEnded']);
+    expect(otherEventTypes).toEqual(['runStarted', 'run', 'paused', 'resumed', 'runEnded']);
   });
 });

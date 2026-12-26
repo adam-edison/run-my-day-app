@@ -1,0 +1,65 @@
+import { formatEstimate } from '../task/task-estimate.helpers';
+import type { PausedStep, RoutineRunState } from './routine-run.domain';
+import type { PauseChange } from './run-record.domain';
+
+const MILLISECONDS_PER_SECOND = 1000;
+
+export function toPauseText({ pauseSeconds }: Pick<RoutineRunState, 'pauseSeconds'>): string {
+  return pauseSeconds === null ? 'Paused' : `Paused for ${formatEstimate(pauseSeconds)}`;
+}
+
+export function toPauseEndsAt({
+  pausedAt,
+  pauseSeconds,
+}: Pick<PausedStep, 'pausedAt' | 'pauseSeconds'>): number {
+  return pausedAt === null || pauseSeconds === null
+    ? Number.POSITIVE_INFINITY
+    : pausedAt + pauseSeconds * MILLISECONDS_PER_SECOND;
+}
+
+export function toContextAfterPause<Paused extends PausedStep>(context: Paused, now: number) {
+  const pauseEndsAt = toPauseEndsAt(context);
+  return pauseEndsAt > now ? context : { ...context, ...toResumedContents(context, pauseEndsAt) };
+}
+
+export function toPausedContents(context: PausedStep, now: number, pauseSeconds: number | null) {
+  return {
+    pausedAt: now,
+    pauseSeconds,
+    pausedMilliseconds: toPausedMilliseconds(context, now),
+    pauseChanges: toPauseChanges(context, now, { type: 'paused', lengthSeconds: pauseSeconds }),
+  };
+}
+
+export function toResumedContents(context: PausedStep, now: number) {
+  const pauseChanges =
+    context.pausedAt === null
+      ? context.pauseChanges
+      : toPauseChanges(context, now, { type: 'resumed' });
+  return {
+    pausedAt: null,
+    pauseSeconds: null,
+    pausedMilliseconds: toPausedMilliseconds(context, now),
+    pauseChanges,
+  };
+}
+
+function toPausedMilliseconds({ pausedAt, pausedMilliseconds }: PausedStep, now: number): number {
+  return pausedAt === null ? pausedMilliseconds : pausedMilliseconds + now - pausedAt;
+}
+
+function toPauseChanges(
+  { steps, currentIndex, pauseChanges }: PausedStep,
+  now: number,
+  change: { type: 'paused'; lengthSeconds: number | null } | { type: 'resumed' }
+): PauseChange[] {
+  const step = steps[currentIndex];
+
+  if (step === undefined) {
+    return pauseChanges;
+  }
+
+  const { taskId, stepId } = step;
+  const occurredAt = new Date(now).toISOString();
+  return [...pauseChanges, { ...change, taskId, stepId, occurredAt }];
+}
