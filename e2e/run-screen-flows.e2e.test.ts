@@ -145,7 +145,7 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     expect((await readTask(page, drinks)).steps.map(step => step.status)).toEqual(['done']);
   });
 
-  test('fits the longest names with an hour of overtime, a pause, the offline badge, and a notice, and still finishes and stops offline', async ({
+  test('fits the longest names with an hour of overtime, a pause, the offline badge, a notice, and the menu and dialog for more time, and still finishes and stops offline', async ({
     page,
     context,
   }) => {
@@ -192,14 +192,14 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     const title = await readBox(page.getByRole('heading', { level: 1 }));
     expect(title.x + title.width).toBeLessThanOrEqual(badge.x);
 
+    await openRunSteps(page);
+    await expect.poll(() => readRunStepsLayout(page)).toEqual(runStepsLaidOut);
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+
     await checkAddTimeLayout(page);
     await addLongestTime(page);
     await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText('100:40:39');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
-
-    await openRunSteps(page);
-    await expect.poll(() => readRunStepsLayout(page)).toEqual(runStepsLaidOut);
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
 
     await done.click();
     await expect(current.getByText('1 of 100, Loop 2 of 20', { exact: true })).toBeVisible();

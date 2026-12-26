@@ -236,7 +236,7 @@ Dishes, estimate 10 min
 07:14  the pause runs out                         -> Dishes resumes with 11 min left
 ```
 
-An extension never carries over to the next step. When a step's time runs out just before you extend it, the step has ended, and the next step keeps its own estimate.
+An extension belongs only to the step that is current when you add it, and it never carries over to the next step. A step that does not wait for done ends when its time runs out, so you can no longer extend it then.
 
 ## How a task ends
 
