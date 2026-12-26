@@ -60,6 +60,17 @@ export function recordSavedComment(
   };
 }
 
+export function refreshComments(
+  { comments: before, drafts, rowKeys }: CommentContents,
+  comments: TaskComment[]
+): CommentContents {
+  const kept = drafts.filter(
+    ({ commentId }) => commentId === null || comments.some(({ id }) => id === commentId)
+  );
+  const current = kept.map(draft => toCurrentDraft(before, comments, draft));
+  return { comments, drafts: keepNeededDrafts(comments, current), rowKeys };
+}
+
 export function restoreDrafts(
   { comments, drafts, rowKeys }: CommentContents,
   kept: CommentDraft[]
@@ -85,6 +96,19 @@ function toRowKey(rowKeys: RowKeys, commentId: string): string {
 
 function keepNeededDrafts(comments: TaskComment[], drafts: CommentDraft[]): CommentDraft[] {
   return drafts.filter(draft => draft.isOpen || isUnsavedDraft(comments, draft));
+}
+
+function toCurrentDraft(
+  before: TaskComment[],
+  after: TaskComment[],
+  draft: CommentDraft
+): CommentDraft {
+  const previous = before.find(({ id }) => id === draft.commentId);
+  const latest = after.find(({ id }) => id === draft.commentId);
+  const typed = commentTextSchema.safeParse(draft.text);
+  const isUntouched = previous !== undefined && typed.data === previous.text;
+  const isEdited = latest !== undefined && latest.text !== previous?.text;
+  return isUntouched && isEdited ? { ...draft, text: latest.text } : draft;
 }
 
 function isUnsavedDraft(comments: TaskComment[], { commentId, text }: CommentDraft): boolean {

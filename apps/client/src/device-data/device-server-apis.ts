@@ -4,12 +4,14 @@ import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import { TaskApiClient } from '../task/api/task-api.client';
 import { TaskViewApiClient } from '../task-view/api/task-view-api.client';
+import { DeviceCopyApiClient } from './api/device-copy-api.client';
 import type { DeviceServerApis } from './device-data.domain';
 
 export function createDeviceServerApis(
   serverConnection: ServerConnectionInterface
 ): DeviceServerApis {
   return {
+    deviceCopyApi: new DeviceCopyApiClient({ serverConnection }),
     taskApi: new TaskApiClient({ serverConnection }),
     routineApi: new RoutineApiClient({ serverConnection }),
     taskViewApi: new TaskViewApiClient({ serverConnection }),

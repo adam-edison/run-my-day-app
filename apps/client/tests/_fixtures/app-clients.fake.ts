@@ -29,6 +29,7 @@ import { ClockClientFake } from '../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../_fakes/day-and-time/device-time-zone.fake';
 import { DeviceDataFake } from '../_fakes/device-data/device-data.fake';
+import { ChangeStreamFake } from '../_fakes/device-data/change-stream.fake';
 import { createSyncApisFake } from '../_fakes/device-data/sync-apis.fake';
 import { ConnectionEventsFake } from '../_fakes/connection/connection-events.fake';
 import { HealthApiFake } from '../_fakes/health/health-api.fake';
@@ -88,6 +89,7 @@ interface AppClientFakes {
   appUpdate?: AppUpdateInterface;
   passwordStrength?: PasswordStrengthInterface;
   themeChoice?: ThemeChoiceInterface;
+  changeStream?: AppClients['changeStream'];
 }
 
 export function createAppClientsFake(fakes: AppClientFakes = {}): AppClients {
@@ -171,11 +173,13 @@ function createDeviceClientsFake({
   screenWakeLock = new ScreenWakeLockFake(),
   ids = new IdClientFake(),
   themeChoice = new ThemeChoiceFake(),
+  changeStream = new ChangeStreamFake(),
 }: AppClientFakes) {
   return {
     deviceData: new DeviceDataFake(),
     tabLock: new TabLockClient(),
     syncApis: createSyncApisFake(),
+    changeStream,
     deviceTimeZone,
     clock,
     clipboard,

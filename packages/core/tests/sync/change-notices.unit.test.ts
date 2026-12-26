@@ -1,0 +1,73 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  createSyncServer,
+  OutboxFake,
+  startSync,
+  toTitleEntry,
+} from '../_fixtures/sync/sync-fakes';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('refreshes after a change on another device', () => {
+  it('refreshes at once when nothing else is going on', async () => {
+    const syncServer = createSyncServer(async () => ({ type: 'sent' }));
+    const actor = startSync(new OutboxFake([]), syncServer);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    actor.send({ type: 'changeNoticed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(syncServer.refreshCount).toBe(2);
+  });
+
+  it('refreshes once more after a change that arrives during a refresh', async () => {
+    const syncServer = createSyncServer(async () => ({ type: 'sent' }));
+    const answerAfterHalfASecond = new Promise<void>(resolve => setTimeout(resolve, 500));
+    const refresh = vi.spyOn(syncServer, 'refresh').mockReturnValueOnce(answerAfterHalfASecond);
+    const actor = startSync(new OutboxFake([]), syncServer);
+    await vi.advanceTimersByTimeAsync(0);
+
+    actor.send({ type: 'changeNoticed' });
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes at most once a second during a row of changes', async () => {
+    const syncServer = createSyncServer(async () => ({ type: 'sent' }));
+    const actor = startSync(new OutboxFake([]), syncServer);
+    await vi.advanceTimersByTimeAsync(0);
+
+    for (let count = 0; count < 5; count += 1) {
+      actor.send({ type: 'changeNoticed' });
+      await vi.advanceTimersByTimeAsync(100);
+    }
+
+    expect(syncServer.refreshCount).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(syncServer.refreshCount).toBe(2);
+  });
+
+  it('sends a change of this device at once during the second after a refresh', async () => {
+    const outbox = new OutboxFake([]);
+    const syncServer = createSyncServer(async () => ({ type: 'sent' }));
+    const actor = startSync(outbox, syncServer);
+    await vi.advanceTimersByTimeAsync(0);
+
+    const entry = toTitleEntry('a1b2c3d4-0000-4000-8000-000000000001', 'Call the bank');
+    outbox.queue(entry);
+    actor.send({ type: 'changeQueued' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(syncServer.sentIds).toEqual(['a1b2c3d4-0000-4000-8000-000000000001']);
+  });
+});

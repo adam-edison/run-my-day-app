@@ -54,18 +54,12 @@ export class SyncServerClient implements SyncServerInterface {
   }
 
   async refresh(signal: AbortSignal): Promise<void> {
-    const { taskApi, routineApi, taskViewApi, dayAndTimeApi } = this.serverApis;
     let isChangeSent = false;
     const stopWatching = this.deviceData.subscribe(event => {
       isChangeSent ||= event === 'changeSent';
     });
-    const lists = Promise.all([
-      taskApi.listTasks(signal),
-      routineApi.listRoutines(signal),
-      taskViewApi.listTaskViews(signal),
-      dayAndTimeApi.listDayAndTimeHistory(signal),
-    ]);
-    const [tasks, routines, taskViews, history] = await lists.finally(stopWatching);
+    const read = this.serverApis.deviceCopyApi.readCopy(signal);
+    const copy = await read.finally(stopWatching);
 
     if (isChangeSent) {
       return;
@@ -73,8 +67,7 @@ export class SyncServerClient implements SyncServerInterface {
 
     const { store } = await this.deviceData.whenOpen();
     const loadedAt = this.clock.now().toISOString();
-    const copy = { tasks, routines, taskViews, history, loadedAt };
-    const replacement = store.replaceWithServerCopy(copy);
+    const replacement = store.replaceWithServerCopy({ ...copy, loadedAt });
 
     if (replacement === 'replaced') {
       this.deviceData.notify('copyReplaced');

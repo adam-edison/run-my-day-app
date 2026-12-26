@@ -9,6 +9,8 @@ import {
   type SyncMachineTypes,
 } from './sync.domain';
 
+const refreshPauseMilliseconds = 1000;
+
 const retry = { target: 'sending', actions: 'clearRetries' } as const;
 
 export function createSyncMachine(apis: SyncApis) {
@@ -23,6 +25,8 @@ export function createSyncMachine(apis: SyncApis) {
       recordOffline: assign({ isOffline: true }),
       recordQueuedChange: assign({ hasQueuedChange: true }),
       clearQueuedChange: assign({ hasQueuedChange: false }),
+      recordNotice: assign({ hasChangeNotice: true }),
+      clearNotice: assign({ hasChangeNotice: false }),
       clearRetries: assign({ retryCount: 0 }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
     },
@@ -30,14 +34,16 @@ export function createSyncMachine(apis: SyncApis) {
       isOutboxEmpty: ({ event }) => 'output' in event && event.output === 'empty',
       isSessionRejected: ({ event }) => 'output' in event && event.output === 'sessionRejected',
       hasQueuedChange: ({ context }) => context.hasQueuedChange,
+      hasChangeNotice: ({ context }) => context.hasChangeNotice,
     },
-    delays: { retryDelay: toRetryDelay },
+    delays: { retryDelay: toRetryDelay, refreshPause: refreshPauseMilliseconds },
   }).createMachine({
     id: 'sync',
     context: initialSyncContext,
     initial: 'sending',
     on: {
       changeQueued: { actions: 'recordQueuedChange' },
+      changeNoticed: { actions: 'recordNotice' },
       wentOffline: { actions: 'recordOffline' },
     },
     states: {
@@ -54,11 +60,12 @@ export function createSyncMachine(apis: SyncApis) {
         },
       },
       refreshing: {
+        entry: 'clearNotice',
         invoke: {
           src: 'refreshDevice',
           onDone: [
             { guard: 'hasQueuedChange', target: 'sending', actions: 'recordOnline' },
-            { target: 'idle', actions: 'recordOnline' },
+            { target: 'pausing', actions: 'recordOnline' },
           ],
           onError: { target: 'waiting', actions: 'recordOffline' },
         },
@@ -70,8 +77,19 @@ export function createSyncMachine(apis: SyncApis) {
       signedOut: {
         on: { refreshRequested: retry },
       },
-      idle: {
+      pausing: {
+        after: {
+          refreshPause: [{ guard: 'hasChangeNotice', target: 'sending' }, { target: 'idle' }],
+        },
         on: { changeQueued: 'sending', wentOnline: 'sending', refreshRequested: 'sending' },
+      },
+      idle: {
+        on: {
+          changeQueued: 'sending',
+          changeNoticed: 'sending',
+          wentOnline: 'sending',
+          refreshRequested: 'sending',
+        },
       },
     },
   });

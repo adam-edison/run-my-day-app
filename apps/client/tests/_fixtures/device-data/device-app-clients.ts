@@ -16,10 +16,11 @@ import { createOpenDeviceData } from './open-device-data';
 
 export function createDeviceAppClients(
   database: DeviceDatabase,
-  { apis, ids, session, connectionEvents }: DeviceServerFake,
+  { apis, ids, session, connectionEvents, changeStream }: DeviceServerFake,
   deviceClock?: ClockClientInterface
 ): AppClients {
-  const clients = createAppClientsFake({ ids, session, connectionEvents, clock: deviceClock });
+  const fakes = { ids, session, connectionEvents, changeStream, clock: deviceClock };
+  const clients = createAppClientsFake(fakes);
   const { clock, deviceTimeZone } = clients;
   const deviceData = createOpenDeviceData(database, { clock, deviceTimeZone });
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });

@@ -11,6 +11,7 @@ import {
   findUnsavedDrafts,
   leaveComment,
   recordSavedComment,
+  refreshComments,
   restoreDrafts,
 } from './comment-drafts.helpers';
 import type {
@@ -108,6 +109,11 @@ export function toDeletedContents({ context }: TaskCommentListPieceInput) {
 export function toLoadedContents({ event }: TaskCommentListPieceInput) {
   assertEvent(event, 'loaded');
   return { comments: event.comments };
+}
+
+export function toRefreshedContents({ context, event }: TaskCommentListPieceInput) {
+  assertEvent(event, 'loaded');
+  return refreshComments(context, event.comments);
 }
 
 export function toLoadRefusalContents({ event }: TaskCommentListPieceInput) {

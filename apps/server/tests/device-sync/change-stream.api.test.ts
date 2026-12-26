@@ -89,7 +89,7 @@ describe('the stream of changes from other devices', () => {
 
   it('sends the signal only after the save is finished', async () => {
     const databaseClient = new HeldDatabaseClientFake();
-    const origin = await startListeningServer(databaseClient);
+    const origin = await startListeningServer({ databaseClient });
     const laptop = openDevice(origin, { userId, clientId: 'laptop' });
     const phone = openDevice(origin, { userId, clientId: 'phone' });
     const { id } = await laptop.createTask('Pay rent');

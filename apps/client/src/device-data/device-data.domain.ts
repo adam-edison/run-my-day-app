@@ -1,6 +1,7 @@
+import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
-import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type { SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
@@ -44,11 +45,7 @@ export interface TaskQueryMoment {
   routineTaskIds: string[];
 }
 
-export interface ServerCopy {
-  tasks: Task[];
-  routines: Routine[];
-  taskViews: TaskView[];
-  history: DayAndTimeVersion[];
+export interface ServerCopy extends DeviceCopy {
   loadedAt: string;
 }
 
@@ -98,7 +95,8 @@ export interface DeviceDataInterface {
   notify(event: DeviceDataEvent): void;
 }
 
-export type DeviceDataEvent = 'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded';
+export type DeviceDataEvent =
+  'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded' | 'commentsChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -113,7 +111,12 @@ export interface TaskServerInterface
   ): Promise<RestoreProgressResult>;
 }
 
+export interface DeviceCopyApiInterface {
+  readCopy(signal: AbortSignal): Promise<DeviceCopy>;
+}
+
 export interface DeviceServerApis {
+  deviceCopyApi: DeviceCopyApiInterface;
   taskApi: TaskServerInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;

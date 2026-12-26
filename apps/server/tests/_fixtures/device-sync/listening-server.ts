@@ -5,6 +5,7 @@ import type { ChangeSignal } from '@run-my-day/core/contract';
 import { asValue } from 'awilix';
 import { expect, onTestFinished, vi } from 'vitest';
 
+import type { AuthenticationClientInterface } from '../../../src/authentication/authentication.domain';
 import type { DatabaseClientInterface } from '../../../src/database/database.domain';
 import { HeaderAuthenticationClientFake } from '../../_fakes/authentication/header-authentication-client.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
@@ -16,12 +17,17 @@ export interface TestDevice {
   clientId: string;
 }
 
-export async function startListeningServer(
-  databaseClient: DatabaseClientInterface = new DatabaseClientFake()
-): Promise<string> {
+interface ListeningServerClients {
+  databaseClient?: DatabaseClientInterface;
+  authenticationClient?: AuthenticationClientInterface;
+}
+
+export async function startListeningServer({
+  databaseClient = new DatabaseClientFake(),
+  authenticationClient = new HeaderAuthenticationClientFake(),
+}: ListeningServerClients = {}): Promise<string> {
   const clock = new ClockClientFake(new Date('2026-12-10T10:00:00.000Z'));
   const appContainer = createTaskApiContainer('', clock);
-  const authenticationClient = new HeaderAuthenticationClientFake();
   appContainer.register({
     authenticationClient: asValue(authenticationClient),
     databaseClient: asValue(databaseClient),

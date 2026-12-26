@@ -1,6 +1,9 @@
 export type * from './sync.domain';
 export type * from './sync-actor.domain';
 export type * from './device-changes.domain';
+export type { ChangeStreamEffects, ChangeStreamInterface, WatchEnd } from './change-stream.domain';
+export type { ChangeStreamActor } from './change-stream-actor.domain';
+export { createChangeStreamMachine } from './change-stream.machine';
 export { createSyncMachine } from './sync.machine';
 export { toSyncState } from './sync-state.helpers';
 export {

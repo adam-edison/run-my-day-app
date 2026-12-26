@@ -79,10 +79,12 @@ export interface SyncContext {
   retryCount: number;
   isOffline: boolean;
   hasQueuedChange: boolean;
+  hasChangeNotice: boolean;
 }
 
 export type SyncEvent =
   | { type: 'changeQueued' }
+  | { type: 'changeNoticed' }
   | { type: 'refreshRequested' }
   | { type: 'wentOnline' }
   | { type: 'wentOffline' };
@@ -108,4 +110,5 @@ export const initialSyncContext: SyncContext = {
   retryCount: 0,
   isOffline: false,
   hasQueuedChange: false,
+  hasChangeNotice: false,
 };

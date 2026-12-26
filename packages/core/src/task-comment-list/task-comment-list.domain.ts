@@ -89,6 +89,7 @@ export interface TaskCommentListState extends Pick<
 
 export type TaskCommentListEvent =
   | { type: 'retried' }
+  | { type: 'changeNoticed' }
   | { type: 'commentStarted'; key: string; text: string }
   | { type: 'textChanged'; key: string; text: string; timing: SaveTiming }
   | { type: 'commentLeft'; key: string }

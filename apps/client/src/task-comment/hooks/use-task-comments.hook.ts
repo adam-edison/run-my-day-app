@@ -5,7 +5,7 @@ import {
 } from '@run-my-day/core/task-comment-list';
 import type { SaveTiming } from '@run-my-day/core/task-editor';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
@@ -14,7 +14,7 @@ import {
 } from '../../authentication/hooks/use-kept-input.hook';
 
 export function useTaskComments(taskId: string) {
-  const { taskCommentApi, ids } = useAppClients();
+  const { taskCommentApi, ids, deviceData } = useAppClients();
   const [machine] = useState(() =>
     createTaskCommentListMachine(taskCommentApi, { taskId, editEventId: ids.createId() })
   );
@@ -25,6 +25,15 @@ export function useTaskComments(taskId: string) {
   useKeepOnExpiry(keptKey, unsavedDrafts.length === 0 ? null : unsavedDrafts);
   useRestoreKeptInput<CommentDraft[]>(keptKey, state.phase === 'open', drafts =>
     send({ type: 'draftsRestored', drafts })
+  );
+  useEffect(
+    () =>
+      deviceData.subscribe(event => {
+        if (event === 'commentsChanged') {
+          send({ type: 'changeNoticed' });
+        }
+      }),
+    [deviceData, send]
   );
   const closeComments = useCallback(() => send({ type: 'commentsClosed' }), [send]);
 

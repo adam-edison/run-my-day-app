@@ -1,5 +1,10 @@
 import { readListRequest } from './comment-list-changes.helpers';
-import { autosaveRegion, deletionRegion, leaveRegion } from './comment-list-regions.helpers';
+import {
+  autosaveRegion,
+  deletionRegion,
+  leaveRegion,
+  refreshRegion,
+} from './comment-list-regions.helpers';
 import { setupTaskCommentList } from './task-comment-list-setup.helpers';
 import type { TaskCommentApiInterface, TaskCommentListInput } from './task-comment-list.domain';
 
@@ -30,12 +35,18 @@ export function createTaskCommentListMachine(
           loaded: { target: 'open', actions: 'recordLoadedComments' },
           loadRefused: { target: 'loadFailed', actions: 'recordLoadRefusal' },
           loadFailed: 'loadFailed',
+          changeNoticed: { target: 'loading', reenter: true },
         },
       },
       loadFailed: { on: { retried: { target: 'loading', actions: 'clearRefusal' } } },
       open: {
         type: 'parallel',
-        states: { autosave: autosaveRegion, deletion: deletionRegion, leave: leaveRegion },
+        states: {
+          autosave: autosaveRegion,
+          deletion: deletionRegion,
+          leave: leaveRegion,
+          refresh: refreshRegion,
+        },
       },
     },
   });

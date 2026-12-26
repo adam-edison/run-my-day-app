@@ -1,14 +1,8 @@
 import type { TestProject } from 'vitest/node';
 
-import type { DatabaseTestSettings, TestPostgres } from './database.domain';
+import type { TestPostgres } from './database.domain';
 import { prepareTestDatabase } from './prepare-test-database';
 import { startTestPostgres } from './test-postgres';
-
-declare module 'vitest' {
-  export interface ProvidedContext {
-    databaseSettings: DatabaseTestSettings;
-  }
-}
 
 export default async function startSharedPostgres(
   project: TestProject
