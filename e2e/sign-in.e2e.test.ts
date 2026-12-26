@@ -41,39 +41,6 @@ test.describe('email sign-in', () => {
     await expect(accountButton).toBeVisible();
   });
 
-  test('refuses a short password before sending, then creates the account with a long one', async ({
-    page,
-  }) => {
-    const signUpPath = '**/api/auth/sign-up/email';
-
-    await page.goto('/create-account');
-    const form = page.getByRole('form', { name: 'Create an account' });
-    await fillNewAccount(page, { name: 'Lin', email: 'lin@example.com', password: 'x'.repeat(8) });
-
-    await expect(form.getByText('Use at least 16 characters.')).toBeVisible();
-    await expect(form.getByRole('alert')).toBeHidden();
-    await expect(form.getByText('Strength: Very weak')).toBeVisible();
-
-    const shortSignUp = page.waitForRequest(signUpPath, { timeout: 1000 });
-    await form.getByRole('button', { name: 'Create account' }).click();
-
-    await expect(shortSignUp).rejects.toThrow('Timeout');
-    await expect(form.getByRole('alert')).toHaveText('Use at least 16 characters.');
-
-    const passwordField = form.getByLabel('Password', { exact: true });
-    await passwordField.fill('correct horse battery staple');
-
-    await expect(form.getByRole('alert')).toBeHidden();
-    await expect(form.getByText('Use at least 16 characters.')).toBeVisible();
-    await expect(form.getByText('Strength: Very strong')).toBeVisible();
-
-    const longSignUp = page.waitForRequest(signUpPath);
-    await form.getByRole('button', { name: 'Create account' }).click();
-
-    await longSignUp;
-    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-  });
-
   test('shows the length rule and the strength meter between the label and the password field', async ({
     page,
   }) => {

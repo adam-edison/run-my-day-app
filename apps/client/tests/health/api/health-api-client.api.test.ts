@@ -44,6 +44,22 @@ describe('health API client', () => {
     });
   });
 
+  it('rejects when the server answers with an error', async () => {
+    const origin = await startHttpServer((_request, response) => {
+      response.statusCode = 500;
+      response.end();
+    });
+    const healthApi = new HealthApiClient({
+      serverConnection: new ServerConnectionClient({
+        serverOrigin: origin,
+        requestTimeoutMilliseconds: 10_000,
+        contractVersionCheck: new ContractVersionCheckClient(),
+      }),
+    });
+
+    await expect(healthApi.checkHealth(new AbortController().signal)).rejects.toThrow();
+  });
+
   it('reports the server unreachable after a network error', async () => {
     const origin = await startHttpServer(request => request.socket.destroy());
     const healthApi = new HealthApiClient({

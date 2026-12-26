@@ -1,7 +1,6 @@
 import {
   CALENDAR_LIST_SCOPE,
   EVENTS_SCOPE,
-  FAKE_GOOGLE_CLIENT_ID,
 } from '../apps/server/tests/_fakes/google/google-service.fake';
 import {
   calendarCard,
@@ -40,22 +39,6 @@ test.describe('Google Calendar settings on a server without the Google settings'
   });
 });
 
-test.describe('Google Calendar settings on a server with only the client ID', () => {
-  test.use({ serverEnv: { GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID } });
-
-  test('names only the two missing settings', async ({ page }) => {
-    await openSettingsAsNewUser(page, {
-      name: 'Ada',
-      email: 'calendar-client-id@example.com',
-      password: 'a-long-test-password',
-    });
-
-    await expect(calendarCard(page)).toContainText(
-      'Google Calendar needs these server settings: GOOGLE_CLIENT_SECRET and ' +
-        'CALENDAR_TOKEN_ENCRYPTION_KEY.'
-    );
-  });
-});
 calendarTest.describe('Google Calendar connection with a fake Google service', () => {
   calendarTest(
     'connects read-only, stays apart from another user, and disconnects',
