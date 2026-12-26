@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
+import { routineListSchema } from '../routine/routine.domain';
+import { taskViewListSchema } from '../task-view/task-view.domain';
+import { taskListSchema } from '../task/task.domain';
+
+export const CLIENT_ID_HEADER = 'X-Client-Id';
+
+export const ALIVE_SIGNAL_MILLISECONDS = 15_000;
+
+export const changedAreaSchema = z.enum(['copy', 'comments']);
+
+export const changeSignalSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('alive') }),
+  z.strictObject({ type: z.literal('changed'), area: changedAreaSchema }),
+]);
+
+export const deviceCopySchema = z.strictObject({
+  tasks: taskListSchema,
+  routines: routineListSchema,
+  taskViews: taskViewListSchema,
+  history: dayAndTimeHistorySchema,
+});
+
+export type ChangedArea = z.infer<typeof changedAreaSchema>;
+
+export type ChangeSignal = z.infer<typeof changeSignalSchema>;
+
+export type DeviceCopy = z.infer<typeof deviceCopySchema>;

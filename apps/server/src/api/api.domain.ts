@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http';
 
 import { implement, type Router } from '@orpc/server';
-import { contract, RPC_PATH } from '@run-my-day/core/contract';
+import { CLIENT_ID_HEADER, contract, RPC_PATH } from '@run-my-day/core/contract';
 import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
@@ -61,6 +61,7 @@ export interface ApiRouterInput {
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+  deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };
 }
 
@@ -69,6 +70,11 @@ export const api = implement(contract).$context<ApiContext>();
 export const REST_PATH = '/api';
 
 export const API_PATHS = [RPC_PATH, REST_PATH];
+
+export function readClientId(headers: IncomingHttpHeaders): string {
+  const clientId = headers[CLIENT_ID_HEADER.toLowerCase()];
+  return String(clientId ?? '');
+}
 
 export async function resolveApiResult<T>(
   result: Promise<T>,
