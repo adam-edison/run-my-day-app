@@ -15,13 +15,15 @@ import type {
 
 const unfinishedFilterMessage = 'Choose a value for each filter.';
 
+export const taskViewSaveWindowEvents = {
+  saveOpened: { actions: 'openSave' },
+  saveClosed: { actions: 'closeSave' },
+  saveNameChanged: { actions: 'recordSaveName' },
+} as const;
+
 export const taskViewCreateRegion = {
   initial: 'idle',
-  on: {
-    saveOpened: { actions: 'openSave' },
-    saveClosed: { actions: 'closeSave' },
-    saveNameChanged: { actions: 'recordSaveName' },
-  },
+  on: taskViewSaveWindowEvents,
   states: {
     idle: {
       on: {
