@@ -1,0 +1,55 @@
+import type { ListSingleValue, ListValue } from '../list-query/list-query.domain';
+import { isLockedStatus } from '../task/task-lock.helpers';
+import type { Task } from '../task/task.domain';
+import { taskViewProperties } from './task-view-properties.helpers';
+import type { TaskViewMoment } from './task-view.domain';
+import type {
+  StoredTaskViewProperty,
+  TaskViewPropertyValues,
+  TaskViewValues,
+  TaskViewValuesMoment,
+} from './task-view-values.domain';
+
+export function toTaskViewValues(task: Task, valuesMoment: TaskViewValuesMoment): TaskViewValues {
+  const { due, status } = task;
+  const isMovingOn = due !== null && due.isOptional && !isLockedStatus(status);
+  const moment: TaskViewMoment = { ...valuesMoment, routineTaskIds: new Set() };
+  const filterValues = toPropertyValues(property => {
+    const value = taskViewProperties[property].read(task, moment);
+    return toComparedValue(value);
+  });
+  const sortValues = toPropertyValues(property =>
+    taskViewProperties[property].sortValue(task, moment)
+  );
+  return {
+    searchText: toSearchText(task),
+    staleAfter: isMovingOn ? due.date : null,
+    filterValues,
+    sortValues,
+  };
+}
+
+function toPropertyValues(
+  toValue: (property: StoredTaskViewProperty) => ListSingleValue
+): TaskViewPropertyValues {
+  return {
+    title: toValue('title'),
+    status: toValue('status'),
+    priority: toValue('priority'),
+    due: toValue('due'),
+    repeat: toValue('repeat'),
+    estimate: toValue('estimate'),
+    steps: toValue('steps'),
+    createdAt: toValue('createdAt'),
+  };
+}
+
+function toComparedValue(value: ListValue): ListSingleValue {
+  const single = Array.isArray(value) ? value.join('\n') : value;
+  return typeof single === 'string' ? single.toLocaleLowerCase() : single;
+}
+
+function toSearchText({ title, steps }: Task): string {
+  const titles = [title, ...steps.map(step => step.title)];
+  return titles.join('\n').toLocaleLowerCase();
+}

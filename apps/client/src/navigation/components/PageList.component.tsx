@@ -17,6 +17,7 @@ export function PageList<Item>({
   header = null,
   footer = null,
   scrollResetKey,
+  onEndReached,
   keyExtractor,
   renderItem,
 }: PageListProps<Item>) {
@@ -43,6 +44,7 @@ export function PageList<Item>({
       style={[styles.list, { scrollPaddingTop } as ViewStyle]}
       keyboardShouldPersistTaps="handled"
       data={data}
+      onEndReached={onEndReached}
       getItemLayout={(_, index) => layouts[index] ?? { length: 0, offset: 0, index }}
       stickyHeaderIndices={stickyIndices}
       keyExtractor={keyExtractor}

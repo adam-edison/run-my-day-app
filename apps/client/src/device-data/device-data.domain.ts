@@ -1,4 +1,4 @@
-import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
@@ -8,14 +8,41 @@ import type { Task } from '@run-my-day/core/task';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
+import type { SQL, SQLWrapper } from 'drizzle-orm';
 import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
+import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
+
+export interface DeviceMomentSource {
+  clock: ClockClientInterface;
+  deviceTimeZone: DeviceTimeZoneInterface;
+}
+
+export interface TaskValuesMoment {
+  versions: DayAndTimeVersion[];
+  history: DayAndTimeHistory;
+  now: string;
+  today: string;
+  settings: string;
+}
+
+export interface TaskReplacement {
+  before: Task[];
+  after: Task[];
+}
+
+export type ConditionTest = (value: SQLWrapper, operand: unknown) => SQL;
+
+export interface TaskQueryMoment {
+  today: string;
+  routineTaskIds: string[];
+}
 
 export interface ServerCopy {
   tasks: Task[];
@@ -89,6 +116,7 @@ export type ServerResult = { type: 'rejected'; rejection: string } | { type: str
 
 export interface DeviceLoaderInterface {
   whenOpen(): Promise<DeviceStores>;
+  whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
   queueChange(): void;
 }
@@ -97,6 +125,10 @@ export interface DeviceClientInput {
   deviceLoader: DeviceLoaderInterface;
   ids: IdClientInterface;
   clock: ClockClientInterface;
+}
+
+export interface DeviceTaskListInput extends DeviceMomentSource {
+  deviceLoader: DeviceLoaderInterface;
 }
 
 export type ChangeSenders = {

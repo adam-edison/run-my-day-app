@@ -87,6 +87,7 @@ export interface PageListProps<Item> {
   header?: ReactNode;
   footer?: ReactNode;
   scrollResetKey?: number | string;
+  onEndReached?: () => void;
   keyExtractor: (item: Item) => string;
   renderItem: (item: Item, index: number) => ReactNode;
 }

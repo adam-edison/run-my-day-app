@@ -1,0 +1,149 @@
+import {
+  type ListOperator,
+  type ListResolvedOperand,
+  resolveListOperand,
+} from '@run-my-day/core/list-query';
+import {
+  isManualSort,
+  manualSortProperty,
+  type OrderedTaskViewQuery,
+  toHiddenStatuses,
+  type TaskViewCondition,
+  type TaskViewGroup,
+  type TaskViewProperty,
+  type TaskViewSort,
+} from '@run-my-day/core/task-view';
+import { and, asc, desc, notInArray, or, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
+
+import type { ConditionTest, TaskQueryMoment } from './device-data.domain';
+import { deviceTask, deviceTaskValues } from './device-data.schema';
+
+const everyTask = sql`1`;
+
+const manualPlace = sql`manual_place.key`;
+
+const operatorTests: Record<ListOperator, ConditionTest> = {
+  is: (value, operand) => sql`${value} is ${operand}`,
+  isNot: (value, operand) => sql`${value} is not ${operand}`,
+  contains: (value, operand) => sql`instr(${value}, ${operand}) > 0`,
+  doesNotContain: (value, operand) => sql`instr(${value}, ${operand}) = 0`,
+  startsWith: (value, operand) => sql`instr(${value}, ${operand}) = 1`,
+  endsWith: (value, operand) =>
+    sql`(${operand} = '' or substr(${value}, -length(${operand})) = ${operand})`,
+  isAnyOf: toListTest,
+  isNoneOf: (value, operand) => sql`${toListTest(value, operand)} is not 1`,
+  isEmpty: value => sql`${value} is null`,
+  isNotEmpty: value => sql`${value} is not null`,
+  isBefore: (value, operand) => sql`${value} < ${operand}`,
+  isAfter: (value, operand) => sql`${value} > ${operand}`,
+  isOnOrBefore: (value, operand) => sql`${value} <= ${operand}`,
+  isOnOrAfter: (value, operand) => sql`${value} >= ${operand}`,
+  greaterThan: (value, operand) => sql`${value} > ${operand}`,
+  lessThan: (value, operand) => sql`${value} < ${operand}`,
+  greaterThanOrEqualTo: (value, operand) => sql`${value} >= ${operand}`,
+  lessThanOrEqualTo: (value, operand) => sql`${value} <= ${operand}`,
+};
+
+export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment): SQL {
+  const hiddenStatuses = toHiddenStatuses(filter);
+  const isShown =
+    hiddenStatuses.length === 0 ? everyTask : notInArray(deviceTaskValues.status, hiddenStatuses);
+  const isMatch = toGroupCondition(filter, moment);
+  return sql`(${isShown} and ${isMatch})`;
+}
+
+export const isUnarchived = notInArray(deviceTaskValues.status, ['archived']);
+
+export function toAllTasksCondition(areDoneAndCanceledShown: boolean): SQL {
+  return areDoneAndCanceledShown
+    ? everyTask
+    : notInArray(deviceTaskValues.status, ['done', 'canceled']);
+}
+
+export function toSearchCondition(search: string): SQL {
+  const text = search.trim().toLocaleLowerCase();
+  return sql`instr(${deviceTaskValues.searchText}, ${text}) > 0`;
+}
+
+export function toTaskOrder(view: OrderedTaskViewQuery | null, moment: TaskQueryMoment): SQL[] {
+  const byPosition = asc(deviceTask.position);
+
+  if (view === null) {
+    return [byPosition];
+  }
+
+  const byCreation = asc(deviceTaskValues.createdAtOrder);
+  const orders = isManualSort(view.sorts)
+    ? [sql`${manualPlace} is null`, manualPlace]
+    : view.sorts.flatMap(sort => toFieldOrder(sort, moment));
+  return [...orders, byCreation, byPosition];
+}
+
+export function toManualPlaces(view: OrderedTaskViewQuery | null): SQL {
+  const places = JSON.stringify(view?.manualOrder ?? []);
+  return sql`(
+    with places as materialized (select key, value from json_each(${places}))
+    select key, value from places
+  ) as manual_place`;
+}
+
+export function isInManualPlace(): SQL {
+  return sql`manual_place.value = ${deviceTaskValues.id}`;
+}
+
+export function toIdListCondition(ids: string[]): SQL {
+  return toListTest(deviceTaskValues.id, ids);
+}
+
+function toGroupCondition({ match, conditions }: TaskViewGroup, moment: TaskQueryMoment): SQL {
+  const tests = conditions.map(item =>
+    item.type === 'group' ? toGroupCondition(item, moment) : toConditionTest(item, moment)
+  );
+  const isMatch = match === 'all' ? and(...tests) : or(...tests);
+  return isMatch === undefined ? everyTask : sql`(${isMatch})`;
+}
+
+function toConditionTest(
+  { property, operator, value }: TaskViewCondition,
+  moment: TaskQueryMoment
+) {
+  const operand = resolveListOperand(value, moment.today);
+  const filterValue = toFilterValue(property, moment);
+  const sqlOperand = toSqlOperand(operand);
+  return operatorTests[operator](filterValue, sqlOperand);
+}
+
+function toSqlOperand(operand: ListResolvedOperand): string | number | string[] {
+  if (typeof operand === 'boolean') {
+    return Number(operand);
+  }
+
+  return typeof operand === 'string' ? operand.toLocaleLowerCase() : (operand ?? '');
+}
+
+function toListTest(value: SQLWrapper, operand: unknown): SQL {
+  const list = JSON.stringify(operand);
+  return sql`(${value} in (select value from json_each(${list})))`;
+}
+
+function toFilterValue(property: TaskViewProperty, { routineTaskIds }: TaskQueryMoment) {
+  return property === 'routine' ? toIdListCondition(routineTaskIds) : deviceTaskValues[property];
+}
+
+function toFieldOrder({ property, direction }: TaskViewSort, moment: TaskQueryMoment): SQL[] {
+  if (property === manualSortProperty) {
+    return [];
+  }
+
+  const value = toSortValue(property, moment);
+  return [sql`${value} is null`, direction === 'ascending' ? asc(value) : desc(value)];
+}
+
+function toSortValue(
+  property: Exclude<TaskViewSort['property'], typeof manualSortProperty>,
+  { routineTaskIds }: TaskQueryMoment
+) {
+  return property === 'routine'
+    ? toIdListCondition(routineTaskIds)
+    : deviceTaskValues[`${property}Order`];
+}

@@ -13,11 +13,12 @@ export function DraggablePageList<Item>({
   itemHeight,
   data,
   drag,
+  onEndReached,
   keyExtractor,
   renderItem,
 }: DraggablePageListProps<Item>) {
   const { list, gesture, dragged, shownItems, dragState, liftedStyle, measureViewport } =
-    usePageListDrag({ data, itemHeight, drag });
+    usePageListDrag({ data, itemHeight, drag, keyExtractor });
   const styles = useStyles();
 
   return (
@@ -31,6 +32,7 @@ export function DraggablePageList<Item>({
           style={styles.list}
           keyboardShouldPersistTaps="handled"
           data={shownItems}
+          onEndReached={onEndReached}
           getItemLayout={(_, index) => ({ length: itemHeight, offset: index * itemHeight, index })}
           keyExtractor={keyExtractor}
           renderItem={({ item, index }) => (

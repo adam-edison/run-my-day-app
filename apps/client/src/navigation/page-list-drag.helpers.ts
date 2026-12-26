@@ -42,3 +42,17 @@ export function toEdgeScrollOffset({
   const offset = scrollOffset + (speed * elapsedMilliseconds) / 1000;
   return clamp(offset, 0, lastOffset);
 }
+
+export function toItemsDuringDrag<Item>(
+  itemsAtStart: Item[] | null,
+  data: Item[],
+  toKey: (item: Item) => string
+): Item[] {
+  if (itemsAtStart === null) {
+    return data;
+  }
+
+  const keys = data.map(toKey);
+  const hasOnlyMoreItems = itemsAtStart.every((item, index) => toKey(item) === keys[index]);
+  return hasOnlyMoreItems ? data : itemsAtStart;
+}

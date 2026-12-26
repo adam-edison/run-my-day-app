@@ -20,12 +20,22 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return this.deviceData.whenOpen();
   }
 
+  async whenCopied(): Promise<DeviceStores> {
+    const stores = await this.deviceData.whenOpen();
+
+    if (!stores.store.hasLoaded()) {
+      return this.whenLoaded();
+    }
+
+    void this.startRefresh().catch(() => undefined);
+    return stores;
+  }
+
   async whenLoaded(): Promise<DeviceStores> {
     const stores = await this.deviceData.whenOpen();
-    this.sessionRefresh ??= this.syncServer.refresh(new AbortController().signal);
 
     try {
-      await this.sessionRefresh;
+      await this.startRefresh();
     } catch (error) {
       this.keepLastLoad(stores, error);
     }
@@ -35,6 +45,11 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
 
   queueChange(): void {
     this.deviceData.notify('changeQueued');
+  }
+
+  private startRefresh(): Promise<void> {
+    this.sessionRefresh ??= this.syncServer.refresh(new AbortController().signal);
+    return this.sessionRefresh;
   }
 
   private keepLastLoad({ store }: DeviceStores, error: unknown): void {

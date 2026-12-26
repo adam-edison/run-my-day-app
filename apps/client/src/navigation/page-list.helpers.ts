@@ -7,6 +7,7 @@ export const pageListWindow = {
   maxToRenderPerBatch: 10,
   updateCellsBatchingPeriod: 20,
   windowSize: 3,
+  onEndReachedThreshold: 2,
 };
 
 export function toItemLayouts<Item>(
