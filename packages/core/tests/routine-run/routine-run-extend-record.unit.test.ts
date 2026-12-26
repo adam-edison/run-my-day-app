@@ -7,6 +7,8 @@ import {
   startKeptRun,
   startStoppableRun,
   toRunStore,
+  toSentTimes,
+  waitingForDone,
 } from '../_fixtures/routine-run/routine-run';
 
 const MINUTE = 60_000;
@@ -166,5 +168,30 @@ describe('the extensions in the record of a run', () => {
         addedSeconds: 300,
       },
     });
+  });
+});
+
+describe('the time spent on an extended step', () => {
+  it('spends 15 min on Dishes, 10 min, with a pause of 5 min, 2 min added during it, and 3 min of overtime', async () => {
+    const dishes = waitingForDone(toTask('Dishes', 10 * 60));
+    const { actor, markStepDone, runLogApi } = startStoppableRun([dishes]);
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    actor.send({ type: 'extended', addedSeconds: 120 });
+    await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    actor.send({ type: 'resumed' });
+    await vi.advanceTimersByTimeAsync(11 * MINUTE);
+    const { isOvertime } = toRoutineRunState(actor.getSnapshot());
+
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const [record] = runLogApi.recordRunEnd.mock.calls[0] ?? [];
+    expect(new Date().toISOString()).toBe('2026-12-16T12:20:00.000Z');
+    expect(isOvertime).toBe(true);
+    expect(toSentTimes(markStepDone)).toEqual([15 * 60]);
+    expect(record?.stepRuns.map(stepRun => stepRun.realSeconds)).toEqual([15 * 60]);
+    actor.stop();
   });
 });
