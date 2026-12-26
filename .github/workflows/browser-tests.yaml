@@ -1,6 +1,9 @@
 name: Browser tests
 
 on:
+  push:
+    branches:
+      - 803-run-the-browser-tests-on-every-change-to-main-even-when-github-starts-them-late
   schedule:
     - cron: '23 * * * *'
 
@@ -28,7 +31,7 @@ jobs:
         run: |
           existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/branches" --jq '.[].name')
           targets='[]'
-          for branch in main develop; do
+          for branch in 803-run-the-browser-tests-on-every-change-to-main-even-when-github-starts-them-late; do
             if ! grep -qx "$branch" <<< "$existing"; then
               echo "The branch $branch does not exist."
               continue
@@ -64,19 +67,16 @@ jobs:
         with:
           ref: ${{ matrix.target.commit }}
           persist-credentials: false
-      - name: Sign in to Docker Hub
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run test:e2e:install -- --with-deps
+      - name: Stand-in for the setup
+        run: |
+          message=$(git log -1 --format=%s)
+          [[ "$message" != *"broken setup"* ]]
       - id: tests
-        run: npm run test:e2e
+        name: Stand-in for the tests
+        run: |
+          sleep 45
+          message=$(git log -1 --format=%s)
+          [[ "$message" != *"failing tests"* ]]
       - name: Mark the commit with the result
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         env:
