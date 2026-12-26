@@ -117,7 +117,7 @@ test.describe('a Done or Canceled task is read-only', () => {
       .click();
     await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeEnabled();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Call the bank today', exact: true })).toHaveCount(
       0
     );

@@ -6,19 +6,27 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { SearchFieldProps } from '../form.domain';
 
-export function SearchField({ label, value, style, onChangeText }: SearchFieldProps) {
+export function SearchField({
+  label,
+  value,
+  isIconShown = true,
+  style,
+  onChangeText,
+}: SearchFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   return (
     <View style={[styles.search, style]}>
-      <Search
-        size={17}
-        color={colors.mutedForeground}
-        strokeWidth={iconStrokeWidth}
-        style={styles.icon}
-        aria-hidden
-      />
+      {isIconShown && (
+        <Search
+          size={17}
+          color={colors.mutedForeground}
+          strokeWidth={iconStrokeWidth}
+          style={styles.icon}
+          aria-hidden
+        />
+      )}
       <TextInput
         aria-label={label}
         placeholder={label}

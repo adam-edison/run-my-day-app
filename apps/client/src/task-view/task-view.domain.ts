@@ -38,7 +38,7 @@ export interface TaskViewListProps {
 
 export interface TaskViewTitleProps extends TaskViewListProps {
   chosenName: string;
-  count: number | null;
+  count: number;
 }
 
 export interface TaskViewRowProps {
@@ -125,7 +125,7 @@ export interface TaskListMenuProps {
 
 export interface TaskViewLineProps extends TaskListMenuProps {
   chosenName: string;
-  count: number | null;
+  count: number;
   viewListProps: TaskViewListProps;
   search: string;
   onSearch: (text: string) => void;

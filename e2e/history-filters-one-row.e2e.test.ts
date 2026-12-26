@@ -46,7 +46,7 @@ test.describe('History filters on one row', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addTask(page, 'Pay rent');
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();

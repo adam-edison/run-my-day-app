@@ -12,11 +12,10 @@ describe('the texts of the lines above a task list', () => {
     expect([toSortCountText(1), toSortCountText(3)]).toEqual(['1 sort', '3 sorts']);
   });
 
-  it('names the view with its number of tasks once the tasks are loaded', () => {
-    const labels = [null, 0, 1, 12].map(count => toViewLabel('All tasks', count));
+  it('names the view with its number of tasks', () => {
+    const labels = [0, 1, 12].map(count => toViewLabel('All tasks', count));
 
     expect(labels).toEqual([
-      'View, All tasks',
       'View, All tasks, 0 tasks',
       'View, All tasks, 1 task',
       'View, All tasks, 12 tasks',

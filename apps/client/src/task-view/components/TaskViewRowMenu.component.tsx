@@ -1,4 +1,4 @@
-import Ellipsis from 'lucide-react-native/icons/ellipsis';
+import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import { type ComponentRef, useEffect, useRef } from 'react';
 import type { View } from 'react-native';
 
@@ -35,7 +35,7 @@ export function TaskViewRowMenu({
       <IconButton
         ref={buttonRef}
         label={label}
-        icon={Ellipsis}
+        icon={EllipsisVertical}
         menuState={menu.isOpen ? 'open' : 'closed'}
         onPress={menu.open}
       />

@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
+import { addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -31,6 +32,7 @@ test.describe('the drawer of views', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await addReadyTask(page, 'Buy milk');
     await expect(viewTitle).toBeVisible();
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await createTaskView(page, 'Bills', { type: 'group', match: 'all', conditions: [] });
@@ -53,11 +55,11 @@ test.describe('the drawer of views', () => {
         )
         .toEqual(laidOut);
       await expect(viewRows).toHaveText([
-        'All tasks0',
+        'All tasks1',
         'Inbox0',
         'Archived0',
-        'Replies0',
-        'Bills0',
+        'Replies1',
+        'Bills1',
       ]);
 
       await page.keyboard.press('Escape');

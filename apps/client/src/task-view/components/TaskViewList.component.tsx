@@ -27,7 +27,13 @@ export function TaskViewList({
 
   return (
     <View style={styles.picker}>
-      <SearchField label="Find a view" value={find} style={styles.find} onChangeText={onFind} />
+      <SearchField
+        label="Find a view"
+        value={find}
+        isIconShown={false}
+        style={styles.find}
+        onChangeText={onFind}
+      />
       <View role="group" aria-label="Views">
         <TaskViewRow
           name={allTasksName}

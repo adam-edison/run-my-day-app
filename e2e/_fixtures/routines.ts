@@ -16,7 +16,7 @@ export async function openRoutineWithTasks(
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await page.goto('/routines');
   await page.getByLabel('Routine name').fill('Morning routine');
   await page.getByLabel('Routine name').press('Enter');
@@ -122,7 +122,7 @@ export async function openEmptyRoutine(page: Page, email: string): Promise<void>
 export async function openTasksPage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Back to routines' }).click();
   await page.getByRole('tab', { name: /Tasks/ }).click();
-  await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 }
 
 export function toDailyEntryParts(page: Page, title: string): TaskRowParts {

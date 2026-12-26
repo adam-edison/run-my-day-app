@@ -51,6 +51,7 @@ export interface FieldDescriptionInput extends FieldMessageInput {
 export interface SearchFieldProps {
   label: string;
   value: string;
+  isIconShown?: boolean;
   style?: ComponentProps<typeof View>['style'];
   onChangeText: (value: string) => void;
 }

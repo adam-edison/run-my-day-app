@@ -40,7 +40,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
 
   it('starts the new task as Ready and due today in a view of Ready tasks with a due date, and keeps a status chosen before adding', async () => {
     const user = userEvent.setup();
-    const taskApi = new TaskApiFake([]);
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Prep slides', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -81,6 +81,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
 
     await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
+      ['Prep slides', 'ready', null],
       ['Pay rent', 'ready', { date: '2026-12-18', time: null, isOptional: false }],
       ['Call bank', 'inbox', { date: '2026-12-18', time: null, isOptional: false }],
     ]);

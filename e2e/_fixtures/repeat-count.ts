@@ -9,7 +9,7 @@ export async function createAccountWithDailyTask(page: Page, email: string): Pro
   await page.goto('/create-account');
   await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await addAndOpenTask(page, 'Vitamins');
   await chooseTodayAndDaily(page, dayFromToday(0));
   await setRepeatCount(page, 'Never', '3');

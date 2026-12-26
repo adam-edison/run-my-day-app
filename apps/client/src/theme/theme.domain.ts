@@ -15,6 +15,7 @@ export interface ThemeColors {
   now: string;
   raisedShadow: string;
   scrim: string;
+  menuScrim: string;
   primary: string;
   primaryForeground: string;
   mutedForeground: string;
@@ -70,6 +71,7 @@ const lightColors: ThemeColors = {
   now: '#FBEEDB',
   raisedShadow: '0 14px 34px -12px rgba(42, 33, 22, 0.4)',
   scrim: 'rgba(42, 33, 22, 0.42)',
+  menuScrim: 'rgba(42, 33, 22, 0.16)',
   primary: '#E2A33B',
   primaryForeground: '#2A2116',
   mutedForeground: '#74674F',
@@ -100,6 +102,7 @@ const darkColors: ThemeColors = {
   now: '#48443B',
   raisedShadow: '0 14px 34px -12px rgba(0, 0, 0, 0.45)',
   scrim: 'rgba(24, 24, 24, 0.5)',
+  menuScrim: 'rgba(24, 24, 24, 0.28)',
   primary: '#CDAF6E',
   primaryForeground: '#262420',
   mutedForeground: '#B0B0AE',

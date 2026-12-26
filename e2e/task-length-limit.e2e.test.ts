@@ -37,7 +37,7 @@ test.describe('task length limit', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     const roadTrip = await addTaskWithLoopedStepsThroughApi(page, 'Road trip', [
       drive,
       { title: 'Rest', estimateSeconds: 1800, loopCount: 8 },

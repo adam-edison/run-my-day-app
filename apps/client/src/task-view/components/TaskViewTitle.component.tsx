@@ -59,11 +59,9 @@ export function TaskViewTitle({
           <ThemedText numberOfLines={1} style={styles.name}>
             {chosenName}
           </ThemedText>
-          {count !== null && (
-            <ThemedText variant="muted" style={styles.count}>
-              {count}
-            </ThemedText>
-          )}
+          <ThemedText variant="muted" style={styles.count}>
+            {count}
+          </ThemedText>
           <ChevronDown
             size={16}
             color={colors.mutedForeground}

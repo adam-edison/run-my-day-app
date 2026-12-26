@@ -3,6 +3,7 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { closeSheet, openViews } from '../../_fixtures/task-view/view-tools';
 
@@ -181,6 +182,7 @@ describe('task view picker', () => {
   it('finds views by name in the "Find a view" box', async () => {
     const user = userEvent.setup();
     const emptyFilter = { type: 'group' as const, match: 'all' as const, conditions: [] };
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: 'v1',
@@ -198,7 +200,7 @@ describe('task view picker', () => {
       },
     ]);
 
-    await openTasks(createAppClientsFake({ taskViewApi }));
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     const views = await openViews(user);
     await within(views).findByRole('button', { name: 'Email' });
     await user.type(screen.getByLabelText('Find a view'), 'err');

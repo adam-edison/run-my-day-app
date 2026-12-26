@@ -129,7 +129,7 @@ test.describe('task list', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(renamed).toHaveCount(0);
   });
 

@@ -23,13 +23,16 @@ export function TasksScreen() {
   useShareViewValues(picker.newTaskValues);
   const { pickedTasks, conditionCount, sortListProps } = picker;
   const view = toTaskListView(state, pickedTasks.length, picker.isNarrowed);
-  const isLoaded = view !== 'loading' && view !== 'loadFailed';
+
+  if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
+    return <TaskListMessage view={view} onRetry={refreshTasks} />;
+  }
 
   return (
     <>
       <TaskViewLine
         chosenName={picker.chosenName}
-        count={isLoaded ? pickedTasks.length : null}
+        count={pickedTasks.length}
         viewListProps={picker.viewListProps}
         search={picker.search}
         onSearch={picker.searchTasks}

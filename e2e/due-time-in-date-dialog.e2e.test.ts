@@ -60,7 +60,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
     await expect(due).toHaveAccessibleName('Due, No due date');
@@ -176,7 +176,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
     await due.click();

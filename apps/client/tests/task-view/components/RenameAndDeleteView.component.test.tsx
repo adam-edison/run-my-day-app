@@ -1,7 +1,9 @@
 import { act, screen, userEvent, within } from '@testing-library/react-native';
 
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { closeSheet, openSorts, openViews } from '../../_fixtures/task-view/view-tools';
 
@@ -16,6 +18,7 @@ afterEach(() => {
 describe('renaming and deleting a saved task view', () => {
   it('renames "Reading" to "Books" from its row menu and keeps "Errands" open', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
@@ -33,7 +36,7 @@ describe('renaming and deleting a saved task view', () => {
       },
     ]);
 
-    await openTasks(createAppClientsFake({ taskViewApi }));
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     const views = await openViews(user);
     await user.press(await within(views).findByRole('button', { name: 'Errands' }));
     await user.press(
@@ -52,7 +55,7 @@ describe('renaming and deleting a saved task view', () => {
     await act(() => jest.advanceTimersByTimeAsync(0));
 
     expect(screen.queryByLabelText('Rename view')).toBeNull();
-    expect(screen.getByRole('button', { name: 'View, Errands, 0 tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, Errands, 1 task' })).toBeOnTheScreen();
     expect(within(await openViews(user)).getByRole('button', { name: 'Books' })).toBeOnTheScreen();
     expect(await taskViewApi.listTaskViews()).toMatchObject([
       { name: 'Errands' },
@@ -62,6 +65,7 @@ describe('renaming and deleting a saved task view', () => {
 
   it('asks before deleting the open "Errands", then shows All tasks', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
@@ -72,7 +76,7 @@ describe('renaming and deleting a saved task view', () => {
       },
     ]);
 
-    await openTasks(createAppClientsFake({ taskViewApi }));
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     const views = await openViews(user);
     await user.press(await within(views).findByRole('button', { name: 'Errands' }));
     await user.press(
@@ -94,7 +98,7 @@ describe('renaming and deleting a saved task view', () => {
     );
     await act(() => jest.advanceTimersByTimeAsync(0));
 
-    expect(screen.getByRole('button', { name: 'View, All tasks, 0 tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeOnTheScreen();
     const emptyViews = await openViews(user);
     expect(within(emptyViews).queryByRole('button', { name: 'Errands' })).toBeNull();
     expect(within(emptyViews).getByText('No views yet.')).toBeOnTheScreen();
@@ -103,6 +107,7 @@ describe('renaming and deleting a saved task view', () => {
 
   it('shows "This view was deleted on another device." and keeps an unsaved sort when the autosave finds "Errands" gone', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
@@ -113,7 +118,7 @@ describe('renaming and deleting a saved task view', () => {
       },
     ]);
 
-    await openTasks(createAppClientsFake({ taskViewApi }));
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     const views = await openViews(user);
     await user.press(await within(views).findByRole('button', { name: 'Errands' }));
     await user.press(within(await openSorts(user)).getByRole('button', { name: 'Add sort' }));
@@ -125,7 +130,7 @@ describe('renaming and deleting a saved task view', () => {
     await closeSheet(user);
 
     expect(screen.getByText('This view was deleted on another device.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'View, All tasks, 0 tasks' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Save view' })).toBeOnTheScreen();
   });
 });

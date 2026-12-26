@@ -101,7 +101,7 @@ test.describe('routine add field', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await page.getByRole('tab', { name: /Tasks/ }).click();
-    await expect(page.getByRole('link', { name: 'Show, Today', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Show, / })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Show notes', exact: true })).toBeVisible();
   });
 

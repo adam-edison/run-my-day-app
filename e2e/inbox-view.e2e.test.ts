@@ -35,7 +35,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 0 tasks');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await addTask(page, 'Call the dentist');
     const dentist = page.getByRole('link', { name: 'Call the dentist', exact: true });
@@ -96,6 +96,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await addTask(page, 'Call the dentist');
     await createTaskView(page, 'Due soon', {
       type: 'group',
       match: 'all',

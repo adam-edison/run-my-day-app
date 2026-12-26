@@ -32,7 +32,7 @@ test.describe('routines screen', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await expect(tabs.getByRole('tab').first()).toHaveText('Routines');
     await expect(tabs.getByRole('tab')).toHaveCount(2);

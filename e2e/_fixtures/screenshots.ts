@@ -45,7 +45,7 @@ export async function readPageBackground(page: Page): Promise<string> {
   });
 }
 
-async function waitForSettledScreen(page: Page): Promise<void> {
+export async function waitForSettledScreen(page: Page): Promise<void> {
   await page.waitForFunction(isEveryDialogVisible);
   await page.evaluate(async () => {
     await document.fonts.ready;

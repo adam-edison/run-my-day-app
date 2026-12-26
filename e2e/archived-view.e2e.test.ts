@@ -25,7 +25,7 @@ test.describe('Archived view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 0 tasks');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
     await addReadyTask(page, 'Return library books');
     await expect(taskLinks).toHaveText([/^Return library books/]);
 

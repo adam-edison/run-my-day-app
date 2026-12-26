@@ -30,7 +30,7 @@ test.describe('routine editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
     await page.getByLabel('Routine name').fill('Morning routine');
     await page.getByLabel('Routine name').press('Enter');
@@ -105,7 +105,7 @@ test.describe('routine editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
     await page.getByLabel('Routine name').fill('Morning');
     await page.getByLabel('Routine name').press('Enter');

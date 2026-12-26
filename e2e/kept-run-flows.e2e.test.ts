@@ -101,7 +101,7 @@ test.describe('flows around a kept run', () => {
     await createAccount(page, 'kept-run-other-account@example.com');
     await tasksTab.click();
 
-    await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
     await expect(runBar).toHaveCount(0);
 
     await chooseFromAccountMenu(page, 'Sign out');

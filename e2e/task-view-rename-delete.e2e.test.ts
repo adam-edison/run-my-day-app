@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { isInsideScreen } from './_fixtures/boxes';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView, listTaskViewNames } from './_fixtures/task-views';
+import { addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { closeSheet, openSorts } from './_fixtures/task-view-tools';
 
@@ -29,6 +30,7 @@ test.describe('renaming and deleting task views', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await addReadyTask(page, 'Buy milk');
     await expect(viewTitle).toBeVisible();
     for (const name of ['Errands', 'Reading', 'Chores']) {
       await createTaskView(page, name, emptyFilter);
@@ -36,16 +38,16 @@ test.describe('renaming and deleting task views', () => {
     await page.reload();
     await viewTitle.click();
     await expect(viewRows).toHaveText([
-      'All tasks0',
+      'All tasks1',
       'Inbox0',
       'Archived0',
-      'Errands0',
-      'Reading0',
-      'Chores0',
+      'Errands1',
+      'Reading1',
+      'Chores1',
     ]);
 
     await views.getByRole('button', { name: 'Errands', exact: true }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, Errands, 0 tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, Errands, 1 task');
 
     await viewTitle.click();
     await views.getByRole('button', { name: 'More for Reading' }).click();
@@ -63,15 +65,15 @@ test.describe('renaming and deleting task views', () => {
     await nameField.fill('Books to read');
     await nameField.press('Enter');
     await expect(renameDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, Errands, 0 tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, Errands, 1 task');
     await viewTitle.click();
     await expect(viewRows).toHaveText([
-      'All tasks0',
+      'All tasks1',
       'Inbox0',
       'Archived0',
-      'Errands0',
-      'Books to read0',
-      'Chores0',
+      'Errands1',
+      'Books to read1',
+      'Chores1',
     ]);
 
     await views.getByRole('button', { name: 'More for Errands' }).click();
@@ -79,17 +81,17 @@ test.describe('renaming and deleting task views', () => {
     await nameField.fill('Chores');
     await renameDialog.getByRole('button', { name: 'Save' }).click();
     await expect(renameDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, Chores, 0 tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, Chores, 1 task');
 
     await page.reload();
     await viewTitle.click();
     await expect(viewRows).toHaveText([
-      'All tasks0',
+      'All tasks1',
       'Inbox0',
       'Archived0',
-      'Chores0',
-      'Books to read0',
-      'Chores0',
+      'Chores1',
+      'Books to read1',
+      'Chores1',
     ]);
 
     await views.getByRole('button', { name: 'More for Books to read' }).click();
@@ -113,7 +115,7 @@ test.describe('renaming and deleting task views', () => {
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(deleteDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, Chores, 0 tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, Chores, 1 task');
     expect(await listTaskViewNames(page)).toEqual(['Chores', 'Chores']);
 
     await openSorts(page);
@@ -124,7 +126,7 @@ test.describe('renaming and deleting task views', () => {
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(deleteDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 0 tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 1 task');
     await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
     await openSorts(page);
     await expect(sorts.getByText('Sorted by date created.')).toBeVisible();

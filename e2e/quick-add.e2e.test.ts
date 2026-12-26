@@ -2,6 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
+import { waitForSettledScreen } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 import { openAddWindow } from './_fixtures/tasks';
@@ -58,6 +59,7 @@ test.describe('the add window', () => {
     const repeatField = dueDateDialog(page).getByRole('button', {
       name: "Repeat, Doesn't repeat",
     });
+    await waitForSettledScreen(page);
     await expect(repeatField).toBeFocused();
     await repeatField.click();
     await page.getByRole('radio', { name: 'Daily' }).click();

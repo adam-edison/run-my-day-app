@@ -54,7 +54,7 @@ test.describe('repeat in the task editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
     await expect(dueDate).toHaveAccessibleName('Due, No due date');

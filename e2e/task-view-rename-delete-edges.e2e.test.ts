@@ -34,11 +34,12 @@ test.describe('renaming and deleting task views at the edges', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await addReadyTask(page, 'Buy milk');
     await expect(viewTitle).toBeVisible();
     await createTaskView(page, 'Errands', emptyFilter);
     await createTaskView(page, 'Reading', emptyFilter);
     await page.reload();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Buy milk', exact: true })).toBeVisible();
 
     await viewTitle.focus();
     await page.keyboard.press('Enter');

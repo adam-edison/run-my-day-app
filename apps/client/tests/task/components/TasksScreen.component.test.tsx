@@ -4,6 +4,7 @@ import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { UnendingTaskListApiFake } from '../../_fakes/task/unending-task-list-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task screen', () => {
@@ -16,12 +17,29 @@ describe('task screen', () => {
     expect(screen.getByText('Loading your tasks…')).toBeOnTheScreen();
   });
 
-  it('shows an empty list when the user has no tasks', async () => {
-    const clients = createAppClientsFake();
+  it('shows only "No tasks yet." and "Add a task" when the user has no tasks, and opens the add window from there', async () => {
+    const user = userEvent.setup();
 
-    await openTasks(clients);
+    await openTasks(createAppClientsFake());
 
     expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^View, / })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Search tasks' })).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Add a task' }));
+
+    expect(await screen.findByLabelText('Task title')).toBeOnTheScreen();
+  });
+
+  it('keeps the views on the page when the only task is archived', async () => {
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Return library books', 'archived')]);
+
+    await openTasks(createAppClientsFake({ taskApi }));
+
+    expect(
+      await screen.findByRole('button', { name: 'View, All tasks, 0 tasks' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add a task' })).toBeNull();
   });
 
   it('shows task links in the order the server returns them', async () => {

@@ -60,7 +60,7 @@ test.describe('canceling a recurring task', () => {
     await dialog.getByRole('button', { name: 'Cancel task' }).click();
     await expect(saved).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(row).toHaveCount(0);
     await showDoneAndCanceled(page);
     await expect(row.getByRole('img', { name: 'Canceled', exact: true })).toBeVisible();

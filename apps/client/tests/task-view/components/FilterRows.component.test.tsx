@@ -3,6 +3,7 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { openFilters } from '../../_fixtures/task-view/view-tools';
 
@@ -128,6 +129,23 @@ describe('filter rows and groups', () => {
     expect(groups).toHaveLength(2);
     expect(within(groups[1]!).queryByRole('button', { name: 'Add group' })).toBeNull();
     expect(within(groups[1]!).getByRole('button', { name: 'Add filter' })).toBeOnTheScreen();
+  });
+
+  it('removes the inner group with its filter, and keeps the outer group', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Pay rent', 'ready')]);
+
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
+    await screen.findByRole('link', { name: 'Pay rent' });
+    const filters = await openFilters(user);
+    await user.press(within(filters).getByRole('button', { name: 'Add group' }));
+    const [outerGroup] = within(filters).getAllByLabelText('Filter group');
+    await user.press(within(outerGroup!).getByRole('button', { name: 'Add group' }));
+    const [, innerGroup] = within(filters).getAllByLabelText('Filter group');
+    await user.press(within(innerGroup!).getByRole('button', { name: 'Remove group' }));
+
+    expect(within(filters).getAllByLabelText('Filter group')).toHaveLength(1);
+    expect(within(filters).getAllByLabelText('Value')).toHaveLength(1);
   });
 
   it('shows "by" and "In 1 week" for a Created date row and reads them out as "is on or before" and "One week from today"', async () => {

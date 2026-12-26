@@ -17,6 +17,7 @@ export interface ScreenSlots {
 export interface PageMessageProps {
   kind: 'loading' | 'failed' | 'empty';
   message: string;
+  addAction?: { title: string; onPress: () => void };
   onRetry?: () => void;
 }
 

@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 } });
@@ -61,6 +62,7 @@ test.describe('Capture', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await addReadyTask(page, 'Clean kitchen');
     await page.getByRole('button', { name: 'Search tasks' }).click();
     await page.keyboard.type('clean');
 
