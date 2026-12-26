@@ -78,6 +78,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       due = null,
       repeat = null,
       operationId,
+      stepId,
     }: CreateTaskInput,
     signal: AbortSignal
   ): Promise<CreateTaskResult> {
@@ -91,7 +92,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
     const createdAt = new Date().toISOString();
     const step = {
-      id: randomUUID(),
+      id: stepId ?? randomUUID(),
       title,
       estimateSeconds: 300,
       loopCount: 1,
@@ -100,7 +101,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     };
     const steps = [{ ...step, ...freshProgress }];
     const task = {
-      id: randomUUID(),
+      id: operationId ?? randomUUID(),
       title,
       status,
       priority,

@@ -1,5 +1,6 @@
 import { ErrorBoundary, Slot } from 'expo-router';
 import { Text } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import type { AppClients } from '../../../src/app.domain';
 import { UnsupportedBuildMessage } from '../../../src/app-update/components/UnsupportedBuildMessage.component';
@@ -55,9 +56,11 @@ export async function openSignedInScreens(clients: AppClients, initialUrl: strin
   await renderAppRoutes(
     {
       _layout: () => (
-        <Wrapper>
-          <ProtectedStack />
-        </Wrapper>
+        <GestureHandlerRootView>
+          <Wrapper>
+            <ProtectedStack />
+          </Wrapper>
+        </GestureHandlerRootView>
       ),
     },
     initialUrl
