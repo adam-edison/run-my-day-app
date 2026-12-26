@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   findFlakyTests,
+  isSummaryCut,
   isTicketOfTest,
   writeTicketBody,
   writeTicketTitle,
@@ -36,6 +37,47 @@ describe('finding the flaky tests of a run', () => {
         error: 'Error: no task\n\n  12 | expect(task)\n    at e2e/tasks.e2e.test.ts:12:3',
       },
     ]);
+  });
+
+  it('takes the first of two errors, because GitHub lists the newest note first', () => {
+    const header = '[chromium] › e2e/tasks.e2e.test.ts:12:3 › adds a task';
+    const annotations = [
+      { level: 'notice', title: '🎭 Playwright Run Summary', message: `  1 flaky\n    ${header} ` },
+      { level: 'failure', title: header, message: `  1) ${header} \n    Error: cleanup failed` },
+      { level: 'failure', title: header, message: `  1) ${header} \n    Error: no task` },
+    ];
+
+    const [test] = findFlakyTests(annotations);
+
+    expect(test?.error).toBe('Error: no task');
+  });
+
+  it('finds the error of a test whose title GitHub cut at 255 characters', () => {
+    const header = `[chromium] › e2e/tasks.e2e.test.ts:12:3 › ${'a'.repeat(300)}`;
+    const message = `  1) ${header} \n    Error: no task`;
+    const annotations = [
+      { level: 'notice', title: '🎭 Playwright Run Summary', message: `  1 flaky\n    ${header} ` },
+      { level: 'failure', title: header.slice(0, 255), message },
+    ];
+
+    const [test] = findFlakyTests(annotations);
+
+    expect(test?.error).toBe('Error: no task');
+  });
+
+  it('leaves out the last test of a summary that GitHub cut at 4096 characters', () => {
+    const summary = [
+      '  2 flaky',
+      '    [chromium] › e2e/tasks.e2e.test.ts:12:3 › adds a task ',
+      `    [chromium] › e2e/tasks.e2e.test.ts:30:3 › ${'a'.repeat(4096)}`,
+    ];
+    const message = summary.join('\n').slice(0, 4096);
+    const annotations = [{ level: 'notice', title: '🎭 Playwright Run Summary', message }];
+
+    const names = findFlakyTests(annotations).map(test => test.name);
+
+    expect(names).toEqual(['adds a task']);
+    expect(isSummaryCut(annotations)).toBe(true);
   });
 
   it('leaves out a test that failed both times', () => {

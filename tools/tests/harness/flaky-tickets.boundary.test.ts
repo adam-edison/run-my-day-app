@@ -13,6 +13,7 @@ import {
 } from '../_fixtures/harness/flaky-runs';
 import {
   answerGitHub,
+  changeBuildOrder,
   changeFakeSession,
   findFakeGitHub,
   removeFakeSession,
@@ -142,6 +143,28 @@ describe('filing a ticket for flaky browser tests', { timeout: TIMEOUT_MILLISECO
         `PATCH ${PROJECT_ITEMS_PATH}/9801`,
         'POST graphql',
       ]);
+    });
+  });
+
+  describe('when a new ticket cannot move to its place', () => {
+    it('moves the same ticket at the next check', async () => {
+      const harness = await createHarnessWithTickets({ 38: 'Scan folders' });
+      answerRun(harness, 500, { notes: makeFlakyNotes(ADDS_TASK) });
+      answerGitHub(harness, { 'POST graphql': new Refusal(403, 'No access') });
+
+      await fileFlakyTests(harness);
+      const [ticket] = listFiledTickets(harness);
+      changeBuildOrder(harness, { 801: 'Fix the test', 38: 'Scan folders' });
+      answerGitHub(harness, {
+        'issues/801': makeIssue(801, { body: ticket?.body }),
+        'POST graphql': { data: {} },
+      });
+      await fileFlakyTests(harness);
+
+      expect(listFiledTickets(harness)).toHaveLength(1);
+      expect(listChanges(findFakeGitHub(harness)).at(-1)?.body).toMatchObject({
+        variables: { project: 'project-node', item: 'item-node-801', after: 'item-node-38' },
+      });
     });
   });
 

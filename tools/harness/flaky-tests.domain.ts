@@ -9,7 +9,8 @@ const ERROR_INDENT = /^ {4}/gm;
 const TITLE_START = 'Fix the flaky browser test "';
 const TITLE_END = '"';
 const LONGEST_TITLE = 256;
-const LONGEST_ERROR = 5000;
+const LONGEST_NOTE_TITLE = 255;
+const LONGEST_NOTE_MESSAGE = 4096;
 const CUT_MARK = '…';
 
 export interface FlakyTest {
@@ -19,14 +20,17 @@ export interface FlakyTest {
 }
 
 export function findFlakyTests(annotations: JobAnnotation[]): FlakyTest[] {
-  const summaries = annotations.filter(({ title }) => title.includes(SUMMARY_TITLE));
-  const headers = summaries.flatMap(({ message }) => listFlakyHeaders(message));
+  const headers = listSummaries(annotations).flatMap(listFlakyHeaders);
   return headers.flatMap(header => {
     const [, file, name] = TEST_HEADER.exec(header) ?? [];
     return file === undefined || name === undefined
       ? []
       : [{ file, name, error: findFirstError(annotations, header) }];
   });
+}
+
+export function isSummaryCut(annotations: JobAnnotation[]): boolean {
+  return listSummaries(annotations).some(isMessageCut);
 }
 
 export function describeTest({ file, name }: FlakyTest): string {
@@ -63,8 +67,18 @@ export function hasRunLink(text: string, runUrl: string): boolean {
   return text.includes(linkRun(runUrl));
 }
 
+function listSummaries(annotations: JobAnnotation[]): string[] {
+  const summaries = annotations.filter(({ title }) => title.includes(SUMMARY_TITLE));
+  return summaries.map(({ message }) => message);
+}
+
+function isMessageCut(message: string): boolean {
+  return message.length >= LONGEST_NOTE_MESSAGE;
+}
+
 function listFlakyHeaders(summary: string): string[] {
-  const lines = summary.split('\n');
+  const allLines = summary.split('\n');
+  const lines = isMessageCut(summary) ? allLines.slice(0, -1) : allLines;
   const start = lines.findIndex(line => FLAKY_HEADING.test(line));
 
   if (start === -1) {
@@ -77,10 +91,11 @@ function listFlakyHeaders(summary: string): string[] {
   return listed.map(tidyHeader);
 }
 
-function findFirstError(annotations: JobAnnotation[], header: string): string | undefined {
-  const failure = annotations.find(
-    ({ level, title }) => level === 'failure' && tidyHeader(title) === header
+function findFirstError(newestFirst: JobAnnotation[], header: string): string | undefined {
+  const failures = newestFirst.filter(
+    ({ level, title }) => level === 'failure' && isTitleOf(title, header)
   );
+  const failure = failures.at(-1);
 
   if (failure === undefined) {
     return undefined;
@@ -88,7 +103,12 @@ function findFirstError(annotations: JobAnnotation[], header: string): string | 
 
   const [, ...errorLines] = failure.message.split('\n');
   const error = errorLines.join('\n').replace(ERROR_INDENT, '').trim();
-  return error === '' ? undefined : shorten(error, LONGEST_ERROR);
+  return error === '' ? undefined : error;
+}
+
+function isTitleOf(title: string, header: string): boolean {
+  const isCut = title.length >= LONGEST_NOTE_TITLE;
+  return isCut ? header.startsWith(title) : tidyHeader(title) === header;
 }
 
 function describeTries(runUrl: string): string {

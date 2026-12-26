@@ -1,4 +1,4 @@
-import { listOpenProjectTickets, setTicketStatus } from '../github/build-order';
+import { listOpenProjectTickets, moveInBuildOrder, setTicketStatus } from '../github/build-order';
 import { compareMilestones } from '../github/build-order.domain';
 import { addComment, listComments } from '../github/comments';
 import { placeTicket } from '../github/file-ticket';
@@ -21,6 +21,7 @@ import {
 import {
   findFlakyTests,
   hasRunLink,
+  isSummaryCut,
   isTicketOfTest,
   writeRunComment,
   writeTicketBody,
@@ -34,6 +35,7 @@ const WORKFLOW_FILE = 'browser-tests.yaml';
 const MAIN_JOB = 'Browser tests on main';
 const TESTS_LABEL = 'area: tests';
 const REMOVED_STATUSES = [404, 410];
+const UNSTARTED_STATUSES = ['', TODO];
 
 interface TicketPlace {
   milestone: string;
@@ -62,13 +64,15 @@ export async function fileFlakyTests(harness: Harness): Promise<string[]> {
 async function reportRun(harness: Harness, run: FinishedRun): Promise<string[]> {
   const annotations = await listJobAnnotations(harness.github, run.id, MAIN_JOB);
   const tests = findFlakyTests(annotations);
+  const lines = isSummaryCut(annotations)
+    ? [`GitHub cut the list of tests of ${run.url}, so a flaky test can be missing`]
+    : [];
 
   if (tests.length === 0) {
-    return [];
+    return lines;
   }
 
   const listedTickets = await listDeveloperTickets(harness.github);
-  const lines: string[] = [];
 
   for (const test of tests) {
     const ticketsOfTest = await findTicketsOfTest(harness, test, listedTickets);
@@ -99,7 +103,7 @@ async function reportTest(
     return `#${openTicket.number} got a comment about the flaky run ${runUrl}`;
   }
 
-  const { milestone, lastTicket } = await findPlace(github);
+  const { milestone, lastTicket } = await findPlace(github, await listOpenProjectTickets(github));
   const created = await createTicket(github, {
     title: writeTicketTitle(test),
     body: writeTicketBody(test, runUrl),
@@ -169,21 +173,25 @@ async function finishFiling(github: GitHub, ticket: Ticket): Promise<void> {
   const projectTickets = await listOpenProjectTickets(github);
   const placed = projectTickets.find(({ number }) => number === ticket.number);
 
+  if (placed !== undefined && !UNSTARTED_STATUSES.includes(placed.status)) {
+    return;
+  }
+
+  const otherTickets = projectTickets.filter(({ number }) => number !== ticket.number);
+  const { lastTicket } = await findPlace(github, otherTickets);
+
   if (placed === undefined) {
-    const { lastTicket } = await findPlace(github);
     await placeTicket(github, ticket, lastTicket);
     return;
   }
 
-  if (placed.status === '') {
-    await setTicketStatus(github, placed.itemId, TODO);
-  }
+  await setTicketStatus(github, placed.itemId, TODO);
+  await moveInBuildOrder(github, placed.itemNodeId, lastTicket.itemNodeId);
 }
 
-async function findPlace(github: GitHub): Promise<TicketPlace> {
+async function findPlace(github: GitHub, projectTickets: ProjectTicket[]): Promise<TicketPlace> {
   const milestones = await listMilestones(github);
   const openMilestones = new Set(milestones.map(({ title }) => title));
-  const projectTickets = await listOpenProjectTickets(github);
   const milestoneTickets = projectTickets.flatMap(ticket =>
     ticket.milestone !== null && openMilestones.has(ticket.milestone)
       ? [{ milestone: ticket.milestone, lastTicket: ticket }]
