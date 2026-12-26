@@ -112,7 +112,7 @@ describe('extending the current step', () => {
     actor.stop();
   });
 
-  it('ends Dishes, 10 min, only after its full time when six extensions of 99h 99m 99s add more than 25 days', async () => {
+  it('still runs Dishes, 10 min, an hour later when six extensions of 99h 99m 99s add more than 25 days', async () => {
     const tasks = [toTask('Dishes', 10 * 60), toTask('Counters', 5 * 60)];
     const { actor, markStepDone } = startStoppableRun(tasks);
     await vi.advanceTimersByTimeAsync(0);
@@ -120,15 +120,30 @@ describe('extending the current step', () => {
     for (let count = 0; count < 6; count += 1) {
       actor.send({ type: 'extended', addedSeconds: 362_439 });
     }
-    vi.advanceTimersByTime(2_175_233 * SECOND);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dishes');
+    expect(state.currentEndsAt - Date.now()).toBe((2_175_234 - 3600) * SECOND);
+    expect(toSentTimes(markStepDone)).toEqual([]);
+    actor.stop();
+  });
+
+  it('ends Dishes at 12:10 and not at 12:08 when the clock moves back from 12:06 to 12:04', async () => {
+    const tasks = [toTask('Dishes', 10 * 60), toTask('Counters', 5 * 60)];
+    const { actor, markStepDone } = startStoppableRun(tasks);
+    await vi.advanceTimersByTimeAsync(6 * MINUTE);
+    vi.setSystemTime(new Date('2026-12-16T12:04:00.000Z'));
+
+    await vi.advanceTimersByTimeAsync(6 * MINUTE - SECOND);
     const before = toRoutineRunState(actor.getSnapshot());
-    vi.advanceTimersByTime(SECOND);
+    await vi.advanceTimersByTimeAsync(SECOND);
     const after = toRoutineRunState(actor.getSnapshot());
-    await vi.advanceTimersByTimeAsync(0);
 
     expect(before.steps[before.currentIndex]?.taskTitle).toBe('Dishes');
     expect(after.steps[after.currentIndex]?.taskTitle).toBe('Counters');
-    expect(toSentTimes(markStepDone)).toEqual([2_175_234]);
+    expect(new Date().toISOString()).toBe('2026-12-16T12:10:00.000Z');
+    expect(toSentTimes(markStepDone)).toEqual([10 * 60]);
     actor.stop();
   });
 
