@@ -157,7 +157,6 @@ export type TaskEditorEvent =
   | { type: 'selectEnded' }
   | { type: 'insertStarted' }
   | { type: 'insertEnded' }
-  | { type: 'stepInserted'; draft: TaskDraft }
   | { type: 'stepToggled'; key: string }
   | { type: 'allSelected'; keys: string[] }
   | { type: 'noneSelected' }

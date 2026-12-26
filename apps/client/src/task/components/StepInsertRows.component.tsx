@@ -13,11 +13,7 @@ export function StepInsertRows({ list }: StepRowsProps) {
     <View>
       {rows.map(row =>
         row.type === 'gap' ? (
-          <InsertLine
-            key={row.key}
-            label={row.label}
-            onPress={() => list.onInsertStep(row.place)}
-          />
+          <InsertLine key={row.key} label={row.label} onPress={() => list.onInsertAt(row.place)} />
         ) : (
           <StepListRowView key={row.key} row={row} list={list} />
         )

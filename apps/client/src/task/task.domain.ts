@@ -1,6 +1,11 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { CapturedTask } from '@run-my-day/core/task-capture';
-import type { TaskEditorActor } from '@run-my-day/core/task-editor';
+import type {
+  StepDraft,
+  StepGroupDraft,
+  TaskEditorActor,
+  TaskEditorState,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren } from 'react';
@@ -11,6 +16,7 @@ import type { DueFieldsProps } from './due.domain';
 import type { NotesRowProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 import type { StepListProps } from './step.domain';
+import type { StepAdder } from './step-adder.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -35,7 +41,42 @@ export interface TaskLeaveInput {
 
 export interface TaskEditorScreenProps {
   onDone: () => void;
+  onOpenItem: (key: string) => void;
   onOpenNotes: () => void;
+}
+
+export interface TaskLoadMessageProps {
+  state: TaskEditorState;
+  onRetry: () => void;
+}
+
+export interface StepEditorScreenProps {
+  itemKey: string;
+  onBack: () => void;
+}
+
+export interface StepEditorProps {
+  step: StepDraft | undefined;
+  group: StepGroupDraft | undefined;
+  stepActions: StepListProps['stepActions'];
+  nameError: string | null;
+  isTaskOpen: boolean;
+  onBack: () => void;
+}
+
+interface ItemSettingsProps {
+  stepActions: StepListProps['stepActions'];
+  nameError: string | null;
+  canEdit: boolean;
+}
+
+export interface StepSettingsProps extends ItemSettingsProps {
+  step: StepDraft;
+}
+
+export interface StepGroupSettingsProps extends ItemSettingsProps {
+  group: StepGroupDraft;
+  onUngroup: () => void;
 }
 
 export interface TaskNotesScreenProps {
@@ -58,6 +99,7 @@ export interface TaskEditorFormProps
 }
 
 export interface TaskTitleFieldProps {
+  label?: string;
   title: string;
   errorId: string | null;
   canEdit: boolean;
@@ -101,6 +143,7 @@ export interface CompleteTaskConfirmationProps {
 export interface TaskCaptureDialogProps {
   isOpen: boolean;
   viewValues: NewTaskValues | null;
+  stepAdder: StepAdder | null;
   onClose: () => void;
   onCaptured: (task: CapturedTask) => void;
   onUnconfirmed: () => void;

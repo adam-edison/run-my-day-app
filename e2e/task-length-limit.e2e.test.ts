@@ -6,10 +6,9 @@ import {
   markStepDoneThroughApi,
   readTaskThroughApi,
   saveTaskStepsThroughApi,
-  setStepLoops,
 } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps } from './_fixtures/step-list';
+import { addToSteps, setLength, setLoops } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const fittingRefusal = {
@@ -47,7 +46,7 @@ test.describe('task length limit', () => {
 
     await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
 
-    await setStepLoops(page, { stepTitle: 'Rest', from: 8, to: 9 });
+    await setLoops(page, { name: 'Rest', to: 9 });
 
     await expect(alert).toHaveText(taskMessage);
     await expect(notSaved).toBeVisible();
@@ -67,7 +66,7 @@ test.describe('task length limit', () => {
     await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
     await expect(title).toHaveValue('Road trip');
 
-    await setStepLoops(page, { stepTitle: 'Rest', from: 8, to: 9 });
+    await setLoops(page, { name: 'Rest', to: 9 });
 
     await expect(alert).toHaveText(taskMessage);
 
@@ -77,14 +76,8 @@ test.describe('task length limit', () => {
     await expect(alert).toHaveCount(0);
     await expect(saved).toBeVisible();
 
-    await addToSteps(page, 'Step');
-    await steps.nth(2).getByRole('textbox').fill('Stretch');
-    await steps
-      .nth(2)
-      .getByRole('button', { name: /^Change the length of / })
-      .click();
-    await page.keyboard.type('1');
-    await page.keyboard.press('Enter');
+    await addToSteps(page, 'Step', 'Stretch');
+    await setLength(page, { name: 'Stretch', digits: '1' });
 
     await expect(page.getByText('3 steps, 24 h 1 s')).toBeVisible();
     await expect(alert).toHaveText(taskMessage);
@@ -111,7 +104,7 @@ test.describe('task length limit', () => {
       { taskId: dishes },
     ]);
     await page.reload();
-    await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 8 });
+    await setLoops(page, { name: 'Rest', to: 8 });
 
     await expect(alert).toHaveText(
       'Evening routine would be longer than 24 hours. Shorten the task to save again.'
@@ -121,7 +114,7 @@ test.describe('task length limit', () => {
 
     const weekend = await addRoutineThroughApi(page, 'Weekend routine', [{ routineId: evening }]);
     await page.reload();
-    await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 8 });
+    await setLoops(page, { name: 'Rest', to: 8 });
 
     await expect(alert).toHaveText(
       'Evening routine and Weekend routine would be longer than 24 hours. ' +
@@ -135,7 +128,7 @@ test.describe('task length limit', () => {
       entries: [{ routineId: evening }],
     });
     await page.reload();
-    await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 8 });
+    await setLoops(page, { name: 'Rest', to: 8 });
 
     await expect(alert).toContainText(longName);
     await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
@@ -144,7 +137,7 @@ test.describe('task length limit', () => {
     const driveId = savedRoadTrip.steps[0]?.id ?? '';
     await markStepDoneThroughApi(page, { id: roadTrip, stepId: driveId, timeSpentSeconds: 72_000 });
     await page.reload();
-    await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 9 });
+    await setLoops(page, { name: 'Rest', to: 9 });
 
     await expect(alert).toHaveText(taskMessage);
     await expect(page.getByText('2 steps, 24 h 30 min')).toBeVisible();

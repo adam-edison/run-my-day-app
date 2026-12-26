@@ -621,7 +621,7 @@ function stepRows(task, off) {
   const mark = (glyph, on, label) => `<span class="r" ${on ? `title="${label}"` : ''}>${on ? icon(glyph, 14, SOFT) : ''}</span>`;
   const paint = (item, id, deep, isLastInList) => {
     if (!item.c) number += 1;
-    const isPicked = picked?.includes(id), isFixed = off || picked || state.inserting;
+    const isPicked = picked?.includes(id), isFixed = off || item.done || picked || state.inserting;
     const lead = picked ? `<span class="tickbox ${isPicked ? 'on' : ''}">${isPicked ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m" ${off ? '' : `data-grip="${id}"`} title="Drag to move">${icon('grip', 15)}</span>`;
     const kind = item.c ? `<button class="fold" aria-label="${item.open ? 'Collapse' : 'Expand'} ${esc(item.n)}" title="${item.open ? 'Collapse' : 'Expand'}" ${act('fold', id)}>${icon(item.open ? 'down' : 'right', 16)}</button>` : `<button class="fold" aria-label="Mark ${esc(stepName(item, task))} done" title="${item.done ? 'Done' : 'Mark done'}" ${item.done || off || picked || state.inserting ? 'disabled' : act('check', id)}>${icon(item.done ? 'doneCircle' : 'circle', 19, item.done ? DEEP : SOFT)}</button>`;
     const total = item.c ? itemTime(item) : item.t;
@@ -674,7 +674,7 @@ function dropOn(from, to) {
   if (item === target || holds(item, target)) return from;
   const isInside = Boolean(target.c) && homeOf(from, task) !== target.c;
   if (!fits(isInside ? to + '.0' : to, [item])) { pastOf(task).undo.pop(); toast('A group inside a group cannot hold another group.'); return from; }
-  if (isInside) { removeItem(task, item); target.c.push(item); return idOf(item, task); }
+  if (isInside) { removeItem(task, item); if (target.open) target.c.unshift(item); else target.c.push(item); return idOf(item, task); }
   const isDown = String(from).localeCompare(String(to), undefined, { numeric: true }) < 0;
   removeItem(task, item);
   const home = homeOf(idOf(target, task), task);

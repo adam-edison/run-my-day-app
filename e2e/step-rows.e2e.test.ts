@@ -1,54 +1,47 @@
 import { createAccount } from './_fixtures/account';
-import { isInsideScreen, readBox } from './_fixtures/boxes';
+import { isAbove, isInsideScreen, readBox } from './_fixtures/boxes';
 import {
   addCleaningTask,
   addCleaningTaskWithGroupAtTheEnd,
   cleaningSteps,
 } from './_fixtures/editor-tasks';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
+import { readSettledTops } from './_fixtures/insert-place';
+import { addTask } from './_fixtures/routine-run';
 import { dragRowThroughEdge } from './_fixtures/step-drag';
 import { addTabata, checkOffStep, openTask, readOutline } from './_fixtures/step-groups';
-import { addToSteps, moveRow, pressRow } from './_fixtures/step-list';
+import {
+  addToSteps,
+  closeStep,
+  fillNewStep,
+  moveRow,
+  openStep,
+  setLoops,
+} from './_fixtures/step-list';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('the step rows of the task page', () => {
-  test('opens one row at a time, shows its loops and its wait mark when it is closed, and shows no move buttons', async ({
+  test('shows the loops and the wait mark of a step in its row after its page changes them, and shows no move buttons', async ({
     page,
   }) => {
     const rows = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
-    const openRowButtons = page.getByRole('button', { name: /^Change the loop count of / });
-    const dialog = page.getByRole('dialog', { name: 'Step loops' });
     await createAccount(page, 'step-rows-open@example.com');
     await openTask(page, await addCleaningTask(page));
     await expect(rows).toHaveCount(12);
     await expect(page.getByRole('button', { name: /^Move .*(up|down)$/ })).toHaveCount(0);
 
-    await pressRow(page, 'Clear the counters');
-    await expect(openRowButtons).toHaveAccessibleName(
-      'Change the loop count of Clear the counters, 1 loop'
-    );
-    await expect(rows.nth(0).getByRole('button', { name: 'Wait for done' })).toBeVisible();
-    await pressRow(page, 'Scrub the stove');
-    await expect(openRowButtons).toHaveAccessibleName(
-      'Change the loop count of Scrub the stove, 1 loop'
-    );
-
-    await openRowButtons.click();
-    await page.keyboard.type('3');
-    await page.keyboard.press('Enter');
-    await expect(dialog).toBeHidden();
-    await rows.nth(2).getByRole('button', { name: 'Wait for done' }).click();
-    await pressRow(page, 'Scrub the stove');
-    await expect(openRowButtons).toHaveCount(0);
+    await openStep(page, 'Scrub the stove');
+    await page.getByRole('switch', { name: 'Wait for done' }).click();
+    await closeStep(page);
+    await setLoops(page, { name: 'Scrub the stove', to: 3 });
     await expect(rows.nth(2).getByRole('img', { name: 'Loops: 3' })).toBeVisible();
     await expect(rows.nth(2).getByRole('img', { name: 'Waits for done' })).toBeVisible();
 
     await checkOffStep(page, 'Scrub the stove', '200');
     await expect(rows.nth(2).getByText('1 of 3', { exact: true })).toBeVisible();
     await checkOffStep(page, 'Clear the counters', '200');
-    await expect(rows.nth(0).getByRole('textbox')).toHaveCount(0);
-    await expect(rows.nth(0).getByRole('button', { name: /^Change the length/ })).toHaveCount(0);
+    await expect(rows.nth(0).getByRole('button', { name: /^Settings of / })).toHaveCount(0);
     await moveRow(page, 'Clear the counters', 'down');
     await expect
       .poll(() => readStepTitles(page))
@@ -83,7 +76,8 @@ test.describe('the step rows of the task page', () => {
     page,
   }) => {
     const handle = page.getByLabel('Move Scrub the stove', { exact: true });
-    const length = page.getByRole('button', { name: /^Change the length of Scrub the stove, / });
+    const row = page.getByRole('listitem').filter({ has: handle });
+    const length = row.getByText(/^\d+ min$/);
     await createAccount(page, 'step-rows-on-screen@example.com');
     await openTask(page, await addCleaningTask(page));
     const start = await readBox(handle);
@@ -139,27 +133,50 @@ test.describe('the step rows of the task page', () => {
       ]);
   });
 
-  test('adds a step and a step group with the cursor in the new name, and ungroups a group from its open row', async ({
+  test('adds a step and a step group with the + button, and ungroups a group from its page', async ({
     page,
   }) => {
     await createAccount(page, 'step-rows-add@example.com');
     const task = await addTabata(page, 8);
     await openTask(page, task);
 
-    await addToSteps(page, 'Step');
-    await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toBeFocused();
-    await expect(
-      page.getByRole('button', { name: /^Change the loop count of Step 4/ })
-    ).toBeVisible();
-    await addToSteps(page, 'Step group');
-    await expect(page.getByRole('textbox', { name: 'Group name' }).last()).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Ungroup Group 1' })).toBeVisible();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Step name' })).toBeFocused();
+    await fillNewStep(page, { name: 'Walk' });
+    await addToSteps(page, 'Step group', 'Cool down');
+    await expect.poll(() => isInsideScreen(page, page.getByText('Cool down'))).toBe(true);
 
-    await pressRow(page, 'Round');
-    await page.getByRole('button', { name: 'Ungroup Round' }).click();
+    await openStep(page, 'Round');
+    await page.getByRole('button', { name: 'Ungroup' }).click();
+    await expect(page.getByRole('heading', { name: 'Steps', exact: true })).toBeVisible();
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Work', 'Rest', 'Set break', 'Step 4', 'Group 1 x 1: Step 5']);
+      .toEqual(['Work', 'Rest', 'Set break', 'Walk', 'Cool down x 1: ']);
+  });
+
+  test('shows a new last step and a new last group whole above the bottom bar of a long task', async ({
+    page,
+  }) => {
+    const bottomBar = page.getByRole('tablist', { name: 'Areas' });
+    await createAccount(page, 'step-rows-last@example.com');
+    const task = await addTask(page, {
+      title: 'Clean the house',
+      steps: ['Hall', 'Kitchen', 'Bath', 'Office', 'Stairs', 'Porch', 'Attic'].map(title => ({
+        title,
+        estimateSeconds: 60,
+      })),
+    });
+    await openTask(page, task);
+
+    await addToSteps(page, 'Step', 'Garage');
+    await readSettledTops(page);
+    const newStep = page.getByRole('button', { name: 'Settings of Garage', exact: true });
+    expect(await isAbove(newStep, bottomBar)).toBe(true);
+
+    await addToSteps(page, 'Step group', 'Garden');
+    await readSettledTops(page);
+    const newGroup = page.getByRole('button', { name: 'Settings of Garden', exact: true });
+    expect(await isAbove(newGroup, bottomBar)).toBe(true);
   });
 
   test('refuses to delete every step, and shows the step that is pressed in the outline', async ({
@@ -167,7 +184,7 @@ test.describe('the step rows of the task page', () => {
   }) => {
     const bar = page.getByRole('toolbar', { name: 'Selected steps' });
     const outline = page.getByRole('dialog', { name: 'Outline' });
-    const lastStep = page.getByRole('textbox', { name: 'Step 12', exact: true });
+    const lastStep = page.getByLabel('Step 12', { exact: true });
     await createAccount(page, 'step-rows-outline@example.com');
     await openTask(page, await addCleaningTask(page));
 

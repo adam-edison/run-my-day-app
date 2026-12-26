@@ -6,6 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { toTabataTask } from '../../_fixtures/task/tabata-task';
 import { moveRow } from '../../_fixtures/form/move-row';
+import { fillNewStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -21,18 +22,18 @@ describe('collapsing step groups in the task editor', () => {
     const taskApi = new TaskApiFake([toTabataTask(true)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Round');
+    await screen.findByText('Round');
 
-    expect(screen.queryByDisplayValue('Work')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Work')).not.toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Expand Round' }));
 
-    expect(screen.getByDisplayValue('Work')).toBeOnTheScreen();
-    expect(screen.getByDisplayValue('Rest')).toBeOnTheScreen();
+    expect(screen.getByText('Work')).toBeOnTheScreen();
+    expect(screen.getByText('Rest')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
 
-    expect(screen.queryByDisplayValue('Work')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Work')).not.toBeOnTheScreen();
   });
 
   it('opens Round when the address names its step Rest', async () => {
@@ -42,7 +43,7 @@ describe('collapsing step groups in the task editor', () => {
       '/tasks/a?step=8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60'
     );
 
-    expect(await screen.findByDisplayValue('Rest')).toBeOnTheScreen();
+    expect(await screen.findByText('Rest')).toBeOnTheScreen();
   });
 
   it('moves Set break into the open group Round, and past it while Round is collapsed', async () => {
@@ -54,14 +55,14 @@ describe('collapsing step groups in the task editor', () => {
     await moveRow('Set break', 'moveUp');
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
 
-    expect(screen.queryByDisplayValue('Set break')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Set break')).not.toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Expand Round' }));
     await moveRow('Set break', 'moveDown');
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
     await moveRow('Set break', 'moveUp');
 
-    expect(screen.getByDisplayValue('Set break')).toBeOnTheScreen();
+    expect(screen.getByText('Set break')).toBeOnTheScreen();
   });
 
   it('shows gaps inside and outside the open group, and adds a step above Round from the outer gap', async () => {
@@ -74,21 +75,22 @@ describe('collapsing step groups in the task editor', () => {
 
     expect(
       screen
-        .getAllByRole('button', { name: /^Insert a step (in|at|before)/ })
+        .getAllByRole('button', { name: /^Insert (in|at|before)/ })
         .map(gap => String(gap.props.accessibilityLabel ?? gap.props['aria-label']))
     ).toEqual([
-      'Insert a step before the group Round',
-      'Insert a step in the group Round before Work',
-      'Insert a step in the group Round before Rest',
-      'Insert a step at the end of the group Round',
-      'Insert a step before Set break',
-      'Insert a step at the end',
+      'Insert before the group Round',
+      'Insert in the group Round before Work',
+      'Insert in the group Round before Rest',
+      'Insert at the end of the group Round',
+      'Insert before Set break',
+      'Insert at the end',
     ]);
 
-    await user.press(screen.getByRole('button', { name: 'Insert a step before the group Round' }));
+    await user.press(screen.getByRole('button', { name: 'Insert before the group Round' }));
+    await fillNewStep(user, 'Step', 'Warm up');
     await user.press(screen.getByRole('button', { name: 'Collapse Round' }));
 
-    expect(screen.getByDisplayValue('Step 1')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Warm up');
   });
 
   it('turns off the paste places inside Round while the copied items include a group', async () => {

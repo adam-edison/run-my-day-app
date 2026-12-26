@@ -1,6 +1,7 @@
 import type {
   StepDraft,
   StepGroupDraft,
+  StepGroupDrop,
   StepItem,
   StepMode,
   StepPastePosition,
@@ -8,16 +9,12 @@ import type {
 } from '@run-my-day/core/task-editor';
 
 import type { UndoControls } from '../form/editor.domain';
+import type { NewStep } from './step-adder.domain';
 
 export interface CopiedStepsInterface {
   getItems(): StepItem[];
   subscribe(listener: () => void): () => void;
   copy(items: StepItem[]): void;
-}
-
-export interface AddStepRowProps {
-  onAddStep: () => void;
-  onAddGroup: () => void;
 }
 
 export interface StepListProps {
@@ -30,6 +27,7 @@ export interface StepListProps {
   canMarkStepDone: boolean;
   selectedKeys: string[];
   stepActions: StepActions;
+  onOpenItem: (key: string) => void;
   undoControls: UndoControls;
 }
 
@@ -44,27 +42,16 @@ export interface StepDoneCheckboxProps {
   onPress: () => void;
 }
 
-export interface StepListDialogsProps {
-  steps: StepDraft[];
-  groups: StepGroupDraft[];
-  stepActions: StepListProps['stepActions'];
-  estimateStepKey: string | null;
-  loopsKey: string | null;
-  doneStepKey: string | null;
-  onClose: () => void;
-}
-
 interface StepActions {
   copiedItems: StepItem[];
-  addStep: () => string;
-  insertStep: (place: StepPlace) => string;
+  addStep: (step: NewStep, place: StepPlace | null) => string;
   renameStep: (key: string, title: string) => void;
   changeStepEstimate: (key: string, estimateSeconds: number) => void;
   changeStepLoopCount: (key: string, loopCount: number) => void;
   changeStepWaitForDone: (key: string, waitForDone: boolean) => void;
   moveItem: (key: string, place: StepPlace) => void;
   startDrag: () => void;
-  endDrag: (key: string, rowKeys: string[]) => void;
+  endDrag: (key: string, rowKeys: string[], groupDrop: StepGroupDrop | null) => void;
   startSelecting: () => void;
   stopSelecting: () => void;
   startInserting: () => void;
@@ -75,7 +62,6 @@ interface StepActions {
   copySteps: () => void;
   pasteSteps: (position: StepPastePosition) => void;
   deleteSelectedSteps: () => void;
-  addGroup: () => string;
   renameGroup: (key: string, name: string) => void;
   changeGroupLoopCount: (key: string, loopCount: number) => void;
   groupSelectedSteps: () => void;

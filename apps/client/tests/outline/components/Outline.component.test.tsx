@@ -75,7 +75,7 @@ describe('outline', () => {
     expect(here.map(line => line.props.accessibilityLabel)).toEqual(['Morning routine, Routine']);
     await user.press(within(dialog).getByRole('button', { name: 'Circuit, Routine' }));
 
-    await waitFor(() => expect(screen.getByDisplayValue('Circuit')).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText('Circuit')).toBeOnTheScreen());
     expect(toCrumbNames()).toEqual(['Routines', 'Morning routine']);
   });
 
@@ -86,7 +86,7 @@ describe('outline', () => {
     const dialog = await openOutline(user);
     await user.press(await within(dialog).findByRole('button', { name: 'Stretch, Task' }));
 
-    await waitFor(() => expect(screen.getByDisplayValue('Stretch')).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByText('Stretch')).toBeOnTheScreen());
     expect(toCrumbNames()).toEqual(['Routines', 'Morning routine']);
   });
 
@@ -98,7 +98,7 @@ describe('outline', () => {
     await user.press(screen.getByRole('button', { name: 'Close outline' }));
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Close outline' })).toBeNull());
-    expect(screen.getByDisplayValue('Stretch')).toBeOnTheScreen();
+    expect(screen.getByText('Stretch')).toBeOnTheScreen();
   });
 
   it('lists only the task and its steps for a task outside any routine', async () => {

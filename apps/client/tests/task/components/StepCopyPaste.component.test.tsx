@@ -77,7 +77,7 @@ describe('copying and pasting steps in the task editor', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi, ids }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
@@ -182,7 +182,7 @@ describe('copying and pasting steps in the task editor', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));

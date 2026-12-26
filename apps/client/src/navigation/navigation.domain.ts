@@ -113,6 +113,8 @@ export interface AreaLinksProps {
   currentArea: NavigationArea | null;
 }
 
+export type AddLabel = 'Quick capture a task' | 'Add';
+
 export interface AreaLinkProps {
   area: NavigationArea;
   isCurrent: boolean;

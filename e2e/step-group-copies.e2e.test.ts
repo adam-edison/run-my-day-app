@@ -2,7 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { addTabata, openTask, readGroupedTask, readOutline } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
-import { moveRow, openStep } from './_fixtures/step-list';
+import { moveRow, renameItem, setLoops } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('copying, deleting, and undoing step groups', () => {
@@ -64,7 +64,6 @@ test.describe('copying, deleting, and undoing step groups', () => {
   }) => {
     const bar = page.getByRole('toolbar', { name: 'Selected steps' });
     const paste = page.getByRole('dialog', { name: 'Paste copied steps' });
-    const loops = page.getByRole('dialog', { name: 'Group loops' });
     const undo = bar.getByRole('button', { name: 'Undo' });
     const redo = bar.getByRole('button', { name: 'Redo' });
     await createAccount(page, 'group-undo@example.com');
@@ -77,12 +76,9 @@ test.describe('copying, deleting, and undoing step groups', () => {
     const ungrouped = ['Set break', 'Work', 'Rest', 'Set x 4: Work, Rest'];
     await openTask(page, task);
 
-    await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
+    await renameItem(page, 'Round', 'Set');
     await expect.poll(() => readOutline(page, task)).toEqual(renamed);
-    await openStep(page, 'Set');
-    await page.getByRole('button', { name: 'Change the loop count of Set, 8 loops' }).click();
-    await loops.getByRole('button', { name: '4', exact: true }).click();
-    await loops.getByRole('button', { name: 'OK' }).click();
+    await setLoops(page, { name: 'Set', to: 4 });
     await expect.poll(() => readOutline(page, task)).toEqual(looped);
     await moveRow(page, 'Set', 'down');
     await expect.poll(() => readOutline(page, task)).toEqual(moved);
@@ -117,11 +113,8 @@ test.describe('copying, deleting, and undoing step groups', () => {
     await markFirstStepDone(page, task);
     await openTask(page, task);
 
-    await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
-    await openStep(page, 'Set');
-    await page.getByRole('button', { name: 'Change the loop count of Set, 1 loop' }).click();
-    await dialog.getByRole('button', { name: '4', exact: true }).click();
-    await dialog.getByRole('button', { name: 'OK' }).click();
+    await renameItem(page, 'Round', 'Set');
+    await setLoops(page, { name: 'Set', to: 4 });
     await expect.poll(() => readOutline(page, task)).toEqual(['Set x 4: Work, Rest', 'Set break']);
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps[0])

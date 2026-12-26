@@ -74,13 +74,13 @@ describe('pasting copied steps into another task', () => {
     const clients = createAppClientsFake({ taskApi: new TaskApiFake([kitchen, bathroom]) });
     await openTasks(clients, '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
     await act(() => router.push('/tasks/b'));
-    await screen.findByDisplayValue('Sink');
+    await screen.findByText('Sink');
     await chooseInEditorMenu(user, 'Select steps');
 
     expect(screen.getByText('0 selected, 1 step copied')).toBeOnTheScreen();

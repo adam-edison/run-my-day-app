@@ -43,11 +43,11 @@ test.describe('task editor bars', () => {
 
     const appBar = page.getByRole('tablist', { name: 'Areas' });
     for (let count = 0; count < 8; count += 1) {
-      await addToSteps(page, 'Step');
+      await addToSteps(page, 'Step', `Shelf ${count + 1}`);
     }
     const lastStep = page
       .getByRole('listitem')
-      .filter({ has: page.getByRole('textbox', { name: 'Step 9', exact: true }) });
+      .filter({ has: page.getByLabel('Step 9', { exact: true }) });
     await expect(lastStep).toBeVisible();
     await page.mouse.move(195, 300);
 

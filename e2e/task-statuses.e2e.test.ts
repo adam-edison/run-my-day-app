@@ -63,9 +63,8 @@ test.describe('task statuses and steps marked done', () => {
     await expect(firstDone).toBeChecked();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: 'Change the length of Clean kitchen 1, 10 min' })
+      page.getByRole('button', { name: 'Settings of Clean kitchen 1', exact: true })
     ).toHaveCount(0);
     await expect(page.getByLabel('Move Clean kitchen 1', { exact: true })).toBeVisible();
 

@@ -8,9 +8,9 @@ import {
   finishRunSteps,
   openTask,
   readGroupedTask,
-  setGroupLoops,
   stopRun,
 } from './_fixtures/step-groups';
+import { setLoops } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -37,7 +37,7 @@ test.describe('continuing loops after a stop', () => {
     await stopRun(page, 'Morning routine');
 
     await openTask(page, task);
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 3 });
+    await setLoops(page, { name: 'Round', to: 3 });
     await expect(page.getByText('All changes saved')).toBeVisible();
     await startRoutine(page, 'Morning routine');
     await expect(current.getByText('3 of 3', { exact: true })).toBeVisible();
@@ -74,7 +74,7 @@ test.describe('continuing loops after a stop', () => {
     await checkOffStep(page, 'Rest', '10');
     await expect(page.getByText('2 of 8', { exact: true })).toHaveCount(2);
 
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 2 });
+    await setLoops(page, { name: 'Round', to: 2 });
     await expect(page.getByText('All changes saved')).toBeVisible();
     expect((await readGroupedTask(page, task)).steps[0]?.status).toBe('ready');
 
@@ -155,7 +155,7 @@ test.describe('continuing loops after a stop', () => {
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
-    await setGroupLoops(otherDevice, { name: 'Round', from: 3, to: 5 });
+    await setLoops(otherDevice, { name: 'Round', to: 5 });
     await expect(otherDevice.getByText('All changes saved')).toBeVisible();
     await done.click();
     await expect(current.getByText('2 of 3', { exact: true })).toBeVisible();

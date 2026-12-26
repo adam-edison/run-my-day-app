@@ -1,6 +1,6 @@
 import { toDefaultOpenGroupKeys } from '@run-my-day/core/task-editor';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useNavigation } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 
 import { useHighlightedStep } from '../context/highlighted-step.context';
 import type { StepListProps } from '../step.domain';
@@ -12,14 +12,17 @@ export function useOpenGroups({ groups, steps }: Pick<StepListProps, 'groups' | 
   const [knownGroupKeys, setKnownGroupKeys] = useState(groupKeys);
   const [switchedKeys, setSwitchedKeys] = useState<string[]>([]);
   latestGroupKeys.current = groupKeys;
-  const collapseOnLeave = useCallback(
-    () => () => {
-      setKnownGroupKeys(latestGroupKeys.current);
-      setSwitchedKeys([]);
-    },
-    []
+  const taskNavigation = useNavigation().getParent();
+
+  useEffect(
+    () =>
+      taskNavigation?.addListener('blur', () => {
+        setKnownGroupKeys(latestGroupKeys.current);
+        setSwitchedKeys([]);
+      }),
+    [taskNavigation]
   );
-  useFocusEffect(collapseOnLeave);
+
   const openByDefault = toDefaultOpenGroupKeys({ groups, steps }, { knownGroupKeys, shownStepKey });
 
   return {

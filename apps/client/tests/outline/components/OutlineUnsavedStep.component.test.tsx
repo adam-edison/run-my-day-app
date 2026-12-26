@@ -6,6 +6,7 @@ import {
   getDialog,
   toLineNames,
 } from '../../_fixtures/outline/outline-screen';
+import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -22,8 +23,10 @@ describe('outline of a step typed just before it opens', () => {
     await openTasks(clients, '/tasks/tabata');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    const title = await screen.findByLabelText('Step 1');
-    await user.type(title, ' now');
+    await openStep(user, 'Work');
+    const name = await screen.findByLabelText('Step name');
+    await user.type(name, ' now');
+    await closeStep(user);
     await chooseInEditorMenu(user, 'Outline');
 
     await act(() => jest.advanceTimersByTimeAsync(3000));

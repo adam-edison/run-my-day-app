@@ -1,8 +1,9 @@
 import { createAccount } from './_fixtures/account';
 import { historyRow } from './_fixtures/history';
 import { addRoutine, addTask } from './_fixtures/routine-run';
-import { addTabata, dragRow, openTask, readOutline, setGroupLoops } from './_fixtures/step-groups';
+import { addTabata, dragRow, openTask, readOutline } from './_fixtures/step-groups';
 import { openHistory } from './_fixtures/tasks';
+import { renameItem, setLoops } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -14,8 +15,8 @@ test.describe('step groups in History, the outline, and saves', () => {
     await createAccount(page, 'group-history@example.com');
     const task = await addTabata(page, 8);
     await openTask(page, task);
-    await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
-    await setGroupLoops(page, { name: 'Set', from: 8, to: 4 });
+    await renameItem(page, 'Round', 'Set');
+    await setLoops(page, { name: 'Set', to: 4 });
     await expect(saved).toBeVisible();
     await openHistory(page);
     await expect(historyRow(page, { title: 'Set', change: 'Edited' })).toHaveCount(1);
@@ -66,7 +67,7 @@ test.describe('step groups in History, the outline, and saves', () => {
     await expect(page.getByRole('button', { name: 'Expand Round' })).toBeVisible();
 
     await context.setOffline(true);
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 5 });
+    await setLoops(page, { name: 'Round', to: 5 });
     await expect(page.getByRole('img', { name: 'Loops: 5' })).toBeVisible();
     await context.setOffline(false);
     await expect
@@ -76,7 +77,7 @@ test.describe('step groups in History, the outline, and saves', () => {
     await page.route('**/rpc/tasks/update', route => route.fulfill({ status: 500, body: '{}' }), {
       times: 1,
     });
-    await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
+    await renameItem(page, 'Round', 'Set');
     await expect
       .poll(() => readOutline(page, task), { timeout: 20_000 })
       .toEqual(['Set x 5: Work, Rest', 'Set break']);
@@ -94,7 +95,7 @@ test.describe('step groups in History, the outline, and saves', () => {
     await addRoutine(page, 'Day', [task, sleep]);
     await openTask(page, task);
 
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 200 });
+    await setLoops(page, { name: 'Round', to: 200 });
 
     await expect(page.getByText(/^Day would be longer than 24 hours/)).toBeVisible();
     expect(await readOutline(page, task)).toEqual(['Round x 8: Work, Rest', 'Set break']);

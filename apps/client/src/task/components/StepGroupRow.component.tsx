@@ -1,16 +1,13 @@
 import { formatGroupEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import Layers from 'lucide-react-native/icons/layers';
 import { Pressable, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import { stepRowHeight, type StepGroupRowProps } from '../step-list-row.domain';
-import { RowTitleField } from './RowTitleField.component';
-import { StepLoopsButton } from './StepLoopsButton.component';
-import { StepRowButton } from './StepRowButton.component';
+import { RowTitle } from './RowTitle.component';
 import { StepRowFrame } from './StepRowFrame.component';
 import { StepRowMarks } from './StepRowMarks.component';
 
@@ -19,35 +16,13 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
   const colors = useThemeColors();
   const { group, isOpen } = row;
   const { key, loopCount } = group;
-  const { steps, stepActions } = list;
   const name = group.name.trim() === '' ? 'group' : group.name.trim();
   const rowName = list.mode === 'selecting' ? `group ${name}` : name;
-  const estimateSeconds = toGroupEstimateSeconds(steps, { id: key, loopCount });
+  const estimateSeconds = toGroupEstimateSeconds(list.steps, { id: key, loopCount });
   const Arrow = isOpen ? ChevronDown : ChevronRight;
 
   return (
-    <StepRowFrame
-      row={row}
-      list={list}
-      name={rowName}
-      isDone={false}
-      isInGroup={false}
-      actions={
-        <>
-          <StepLoopsButton
-            name={name}
-            loopCount={loopCount}
-            onPress={() => list.onOpenLoops(key)}
-          />
-          <StepRowButton
-            label={`Ungroup ${name}`}
-            text="Ungroup"
-            icon={Layers}
-            onPress={() => stepActions.ungroup(key)}
-          />
-        </>
-      }
-    >
+    <StepRowFrame row={row} list={list} name={rowName} isDone={false} isInGroup={false}>
       <Pressable
         role="button"
         aria-label={isOpen ? `Collapse ${name}` : `Expand ${name}`}
@@ -57,16 +32,7 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
       >
         <Arrow size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
       </Pressable>
-      <RowTitleField
-        label="Group name"
-        placeholder="Group name"
-        value={group.name}
-        canEdit={list.mode === 'editing'}
-        isStrong
-        isFocusedAtStart={list.newKey === key}
-        onFocus={() => list.onOpenRow(key)}
-        onChange={value => stepActions.renameGroup(key, value)}
-      />
+      <RowTitle label="Group name" placeholder="Group name" value={group.name} isStrong />
       <StepRowMarks
         columns={list.columns}
         loopsText={loopCount > 1 ? String(loopCount) : ''}

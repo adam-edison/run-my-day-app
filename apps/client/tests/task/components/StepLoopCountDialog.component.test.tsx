@@ -5,7 +5,7 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { toGymTask } from '../../_fixtures/task/gym-task';
-import { openStep } from '../../_fixtures/task/step-list';
+import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -48,15 +48,13 @@ describe('step loops dialog', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('10 push-ups');
+    await screen.findByText('10 push-ups');
 
     expect(screen.getByText('1 step, 2 min')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Loops: 3')).not.toBeOnTheScreen();
 
     await openStep(user, '10 push-ups');
-    await user.press(
-      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 1 loop' })
-    );
+    await user.press(await screen.findByRole('button', { name: 'Loops, 1' }));
 
     expect(screen.getByText('Step loops')).toBeOnTheScreen();
     expect(screen.getByLabelText('Loops')).toHaveDisplayValue('');
@@ -65,11 +63,11 @@ describe('step loops dialog', () => {
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
     expect(screen.queryByText('Step loops')).not.toBeOnTheScreen();
-    expect(screen.getByLabelText('Loops: 3')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Loops, 3' })).toBeOnTheScreen();
+    await closeStep(user);
+
+    expect(await screen.findByLabelText('Loops: 3')).toBeOnTheScreen();
     expect(screen.getByText('1 step, 6 min')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 3 loops' })
-    ).toBeOnTheScreen();
     expect(taskApi.savedRequests[0]?.steps).toEqual([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -113,12 +111,10 @@ describe('step loops dialog', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('10 push-ups');
+    await screen.findByText('10 push-ups');
 
     await openStep(user, '10 push-ups');
-    await user.press(
-      screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 12 loops' })
-    );
+    await user.press(await screen.findByRole('button', { name: 'Loops, 12' }));
     await user.press(screen.getByRole('button', { name: '0' }));
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
@@ -132,7 +128,9 @@ describe('step loops dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByLabelText('Loops: 12')).toBeOnTheScreen();
+    await closeStep(user);
+
+    expect(await screen.findByLabelText('Loops: 12')).toBeOnTheScreen();
     expect(screen.getByText('1 step, 1 h')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
@@ -141,11 +139,11 @@ describe('step loops dialog', () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Pack gym bag');
-    const loops = { name: 'Change the loop count of Pack gym bag, 1 loop' };
+    await screen.findByText('Pack gym bag');
+    const loops = { name: 'Loops, 1' };
 
     await openStep(user, 'Pack gym bag');
-    await user.press(screen.getByRole('button', loops));
+    await user.press(await screen.findByRole('button', loops));
     await user.press(screen.getByRole('button', { name: '7' }));
     await user.press(
       getOnlyHostElement(

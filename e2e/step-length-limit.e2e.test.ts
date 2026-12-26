@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readStepLengthDialogLayout, rightEdge } from './_fixtures/layout';
+import { closeStep, openStep } from './_fixtures/step-list';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -14,12 +15,8 @@ test.describe('step length limit', () => {
     };
     const dialog = page.getByRole('dialog', { name: 'Step length' });
     const length = dialog.getByLabel('Length', { exact: true });
-    const fiveMinuteStep = page.getByRole('button', {
-      name: 'Change the length of Write the report, 5 min',
-    });
-    const oneDayStep = page.getByRole('button', {
-      name: 'Change the length of Write the report, 24 h',
-    });
+    const fiveMinuteStep = page.getByRole('button', { name: 'Length, 5 min' });
+    const oneDayStep = page.getByRole('button', { name: 'Length, 24 h' });
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -30,6 +27,7 @@ test.describe('step length limit', () => {
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 5 min')
     ).toBeVisible();
 
+    await openStep(page, 'Write the report');
     await fiveMinuteStep.click();
 
     await expect(length).toHaveValue('00h 00m 00s');
@@ -81,12 +79,15 @@ test.describe('step length limit', () => {
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
+    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(393);
+    await closeStep(page);
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 24 h')
     ).toBeVisible();
-    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(393);
+    await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
+    await openStep(page, 'Write the report');
 
     await expect(oneDayStep).toBeVisible();
 

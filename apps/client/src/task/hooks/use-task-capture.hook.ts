@@ -14,7 +14,7 @@ export function useTaskCapture({
   viewValues,
   onCaptured,
   onUnconfirmed,
-}: Omit<TaskCaptureDialogProps, 'onClose'>) {
+}: Omit<TaskCaptureDialogProps, 'stepAdder' | 'onClose'>) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {

@@ -28,9 +28,7 @@ test.describe('undoing a step marked done by hand', () => {
     await undo.click();
 
     await expect(markFirst).not.toBeChecked();
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
-      'Clean kitchen 1'
-    );
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Clean kitchen 1');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
 
     await page.reload();

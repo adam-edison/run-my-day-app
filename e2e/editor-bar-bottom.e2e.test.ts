@@ -13,12 +13,12 @@ test.describe('app bar at the bottom of the screen in the task editor', () => {
     await createAccount(page, 'editor-bar-phone@example.com');
     await addTask(page, 'Clean kitchen');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
-    await addToSteps(page, 'Step');
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
+    await addToSteps(page, 'Step', 'Counters');
+    await expect(page.getByLabel('Step 2', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Step 2', { exact: true })).toHaveCount(0);
     await expect.poll(() => bottomEdge(appBar)).toBe(659);
 
     await chooseInEditorMenu(page, 'Select steps');
