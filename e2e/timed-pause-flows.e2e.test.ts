@@ -120,8 +120,8 @@ test.describe('flows around a pause for a set time', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(pause).toBeVisible();
+    await expect(more).toBeFocused();
 
-    await more.focus();
     await page.keyboard.press('Enter');
     await expect(item).toBeFocused();
     await page.keyboard.press('Enter');
@@ -131,6 +131,7 @@ test.describe('flows around a pause for a set time', () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText('Paused for 20 min')).toBeVisible();
+    await expect(more).toBeFocused();
   });
 
   test('fits the run screen, the menu, and the dialog with the longest names and pause, an hour of overtime, the offline badge, and a notice', async ({

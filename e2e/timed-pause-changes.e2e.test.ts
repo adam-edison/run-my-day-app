@@ -52,6 +52,25 @@ test.describe('changes around a pause for a set time', () => {
     await expect(pauseLengthDialog(page)).toHaveCount(0);
   });
 
+  test('closes the Stop question when a timed pause runs out, and does not open it again at the next pause', async ({
+    page,
+  }) => {
+    const { pause, resume } = keptRunControls(page);
+    const question = page.getByRole('dialog', { name: 'Stop Morning routine?' });
+    await addMorningRoutine(page, 'timed-pause-stop-question@example.com');
+    await startRoutine(page, 'Morning routine');
+    await pauseFor(page, '1000');
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await expect(question).toBeVisible();
+
+    await page.clock.fastForward('10:00');
+    await expect(question).toHaveCount(0);
+    await pause.click();
+
+    await expect(resume).toBeVisible();
+    await expect(question).toHaveCount(0);
+  });
+
   test('leaves the run going when the dialog is closed by the browser back button or a reload', async ({
     page,
   }) => {
