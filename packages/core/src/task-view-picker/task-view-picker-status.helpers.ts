@@ -25,11 +25,7 @@ const saveStatusByState: Record<string, TaskViewSaveStatus> = {
 const pendingStates = new Set(['waiting', 'autosaving', 'checking']);
 
 export function toTaskViewPickerPhase(snapshot: TaskViewPickerSnapshot): TaskViewPickerPhase {
-  if (snapshot.matches('loading')) {
-    return 'loading';
-  }
-
-  return snapshot.matches('loadFailed') ? 'loadFailed' : 'ready';
+  return typeof snapshot.value === 'string' ? snapshot.value : 'ready';
 }
 
 export function toTaskViewSaveStatus(snapshot: TaskViewPickerSnapshot): TaskViewSaveStatus {
