@@ -20,8 +20,11 @@ test.describe('History page while it loads, fails, or shows a run', () => {
     await createAccount(page, 'history-states@example.com');
     await addTask(page, { title: 'Pay rent' });
 
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await page.route(historyList, route => route.fulfill({ status: 503, body: '' }));
-    await page.goto('/history');
+    await areas.getByRole('tab', { name: 'Progress' }).click();
     await expect(failed).toBeVisible();
     await page.unroute(historyList);
     await page.getByRole('button', { name: 'Try again' }).click();

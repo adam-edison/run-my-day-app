@@ -64,8 +64,11 @@ test.describe('History by keyboard', () => {
     for (let number = 1; number <= 24; number += 1) {
       await addTask(page, { title: `Task ${number}` });
     }
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Task 1', exact: true })).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await page.route(historyList, route => route.fulfill({ status: 503, body: '' }));
-    await page.goto('/history');
+    await areas.getByRole('tab', { name: 'Progress' }).click();
     await expect(tryAgain).toBeVisible();
     await page.unroute(historyList);
     await pressTabUntilFocused(page, tryAgain);
@@ -73,15 +76,17 @@ test.describe('History by keyboard', () => {
     await pressTabUntilFocused(page, historyRow(page, { title: 'Task 24', change: 'Added' }));
 
     for (let number = 23; number >= 1; number -= 1) {
-      await page.keyboard.press('Tab');
       const row = historyRow(page, { title: `Task ${number}`, change: 'Added' });
+      await expect(row).toBeAttached();
+      await page.keyboard.press('Tab');
       await expect(row).toBeFocused();
       await expect.poll(() => bottomEdge(row)).toBeLessThanOrEqual((await readBox(areas)).y);
     }
     const headerBottom = (await readBox(list)).y + 31;
     for (let number = 2; number <= 24; number += 1) {
-      await page.keyboard.press('Shift+Tab');
       const row = historyRow(page, { title: `Task ${number}`, change: 'Added' });
+      await expect(row).toBeAttached();
+      await page.keyboard.press('Shift+Tab');
       await expect(row).toBeFocused();
       await expect
         .poll(async () => (await readBox(row)).y)
