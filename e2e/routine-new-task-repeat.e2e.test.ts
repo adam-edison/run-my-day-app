@@ -2,7 +2,7 @@ import { dayFromToday } from './_fixtures/dates';
 import { dueDateDialog, removeRepeat } from './_fixtures/due';
 import { openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
-import { dueRow, repeatRow } from './_fixtures/detail-rows';
+import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 
 const middayMilliseconds = 12 * 60 * 60 * 1000;
@@ -11,6 +11,8 @@ test.describe('new task added from the routine editor', () => {
   test('repeats a new task daily from today, brings it back tomorrow after a run, lets the task editor remove the repeat, and leaves a chosen existing task unchanged', async ({
     page,
   }) => {
+    const today = toDueRowName(dayFromToday(0));
+    const tomorrow = toDueRowName(dayFromToday(1));
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
     const read = entries.getByRole('listitem', { name: 'Read', exact: true });
@@ -23,7 +25,7 @@ test.describe('new task added from the routine editor', () => {
 
     await page.reload();
     await stretch.getByRole('link').click();
-    await expect(dueField).toHaveAccessibleName('Due, Today');
+    await expect(dueField).toHaveAccessibleName(today);
     await expect(editorRepeat).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to Morning routine' }).click();
@@ -38,11 +40,11 @@ test.describe('new task added from the routine editor', () => {
 
     await stretchTask.click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(dueField).toHaveAccessibleName('Due, Tomorrow');
+    await expect(dueField).toHaveAccessibleName(tomorrow);
     await dueRow(page).click();
     await removeRepeat(page);
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await expect(dueField).toHaveAccessibleName('Due, Tomorrow');
+    await expect(dueField).toHaveAccessibleName(tomorrow);
     await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");
     await expect(saved).toBeVisible();
 
