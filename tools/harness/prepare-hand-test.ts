@@ -1,13 +1,13 @@
 import { join } from 'node:path';
 
 import { describeMerge, listPullRequests } from '../github/pull-requests';
+import { readTicketNumber } from '../github/ticket-branch.domain';
 import { planTestRuns } from './changed-tests.domain';
 import { listGitLines, listUncommittedFiles, runGit } from './git-folder';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { hasPassed } from './logged-run';
 import { runOutsideProgram } from './outside-program';
-import { readTicketNumber } from './ticket-branch.domain';
 
 const NEWEST_MAIN = 'origin/main';
 const TEST_SCRIPT = join(import.meta.dirname, 'run-harness-test.script.ts');

@@ -1,7 +1,7 @@
 import type { GitHub } from '../github/github-client';
 import { GitHubError } from '../github/github.error';
+import { readTicketNumber } from '../github/ticket-branch.domain';
 import { readTicket } from '../github/tickets';
-import { readTicketNumber } from './ticket-branch.domain';
 
 const MISSING_STATUSES = [404, 410];
 
