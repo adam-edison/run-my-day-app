@@ -1,6 +1,7 @@
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 import { readTimeZoneListLayout } from './_fixtures/time-zone-layout';
+import { addTask } from './_fixtures/tasks';
 
 const utcLabel = '(GMT+0) Coordinated Universal Time';
 
@@ -116,8 +117,7 @@ test.describe('device time zone outside the list', () => {
     page,
   }) => {
     await createAccount(page, 'gmt-plus-eleven@example.com');
-    await page.getByLabel('Task title').fill('Pay rent');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Pay rent');
 
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
 

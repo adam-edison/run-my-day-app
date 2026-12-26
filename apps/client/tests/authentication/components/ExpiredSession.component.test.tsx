@@ -5,6 +5,7 @@ import { AuthenticationFake } from '../../_fakes/authentication/authentication.f
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
+import { openAddWindow } from '../../_fixtures/task/add-window';
 
 describe('an expired session', () => {
   it('opens sign-in, then returns to the task screen with the typed title', async () => {
@@ -15,7 +16,7 @@ describe('an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/tasks');
     await screen.findByText('No tasks yet.');
-    await user.type(screen.getByLabelText('Task title'), 'Call the bank');
+    await user.type(await openAddWindow(user), 'Call the bank');
 
     await act(async () => session.publish('signed-out'));
 
@@ -40,7 +41,7 @@ describe('an expired session', () => {
     const user = userEvent.setup();
     await openSignedInScreens(clients, '/tasks');
     await screen.findByText('No tasks yet.');
-    await user.type(screen.getByLabelText('Task title'), 'Call the bank');
+    await user.type(await openAddWindow(user), 'Call the bank');
 
     clients.rememberedSignIn.remove();
     await act(async () => session.publish('signed-out'));
@@ -49,6 +50,6 @@ describe('an expired session', () => {
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
     await act(async () => session.publish('signed-in'));
 
-    expect(await screen.findByLabelText('Task title')).toHaveDisplayValue('');
+    expect(await openAddWindow(user)).toHaveDisplayValue('');
   });
 });

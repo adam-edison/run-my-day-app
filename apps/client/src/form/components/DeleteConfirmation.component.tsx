@@ -16,7 +16,13 @@ export function DeleteConfirmation({
   onDismiss,
 }: DeleteConfirmationProps) {
   return (
-    <Dialog title={title} isOpen={isOpen} onDismiss={onDismiss} onClose={onCancel}>
+    <Dialog
+      title={title}
+      isOpen={isOpen}
+      isDismissible={!isDeleting}
+      onDismiss={onDismiss}
+      onClose={onCancel}
+    >
       <FormErrorMessage message={problem} />
       <SubmitButton
         title={actionTitle}

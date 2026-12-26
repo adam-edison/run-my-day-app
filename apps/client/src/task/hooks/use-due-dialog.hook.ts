@@ -101,6 +101,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       onChange: (count: string) => send({ type: 'endCountChanged', count }),
       onSet: () => send({ type: 'endCountSet' }),
       onClose: () => send({ type: 'endCountClosed' }),
+      onPressOutside: () => send({ type: 'endCountLeft' }),
     },
     onChooseEnds: (choice: string) =>
       send({ type: 'endsChosen', choice: repeatEndsChoiceSchema.parse(choice), today }),

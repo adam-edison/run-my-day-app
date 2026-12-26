@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import type { LabeledIconButtonProps } from '../form.domain';
+import type { LabeledIconButtonProps } from '../button.domain';
 
 export function LabeledIconButton({
   label,
@@ -42,7 +42,7 @@ const useStyles = themedStyles(colors => ({
     alignItems: 'center',
     gap: 2,
     paddingVertical: spacing.md,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
   },
   primary: { backgroundColor: colors.primary },
   disabled: { opacity: 0.4 },

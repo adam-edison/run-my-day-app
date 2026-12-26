@@ -1,13 +1,12 @@
-import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
 import type {
-  Animated,
-  GestureResponderEvent,
-  StyleProp,
-  TextInput,
-  TextInputProps,
-  TextStyle,
-  View,
-} from 'react-native';
+  ComponentProps,
+  ComponentRef,
+  PropsWithChildren,
+  ReactNode,
+  Ref,
+  RefObject,
+} from 'react';
+import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 
 import type { ViewElement } from '../layout/layout.domain';
 
@@ -18,7 +17,7 @@ export interface FormErrorMessageProps {
   nativeID?: string;
 }
 
-export const inputPaddingHorizontal = 18;
+export const inputPaddingHorizontal = 12;
 
 export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -52,28 +51,9 @@ export interface FieldDescriptionInput extends FieldMessageInput {
 export interface SearchFieldProps {
   label: string;
   value: string;
+  isIconShown?: boolean;
   style?: ComponentProps<typeof View>['style'];
   onChangeText: (value: string) => void;
-}
-
-type ButtonVariant = 'primary' | 'secondary' | 'destructive';
-
-export interface ButtonProps {
-  title: string;
-  variant?: ButtonVariant;
-  disabled?: boolean;
-  'aria-busy'?: boolean;
-  'aria-label'?: string;
-  onPress: () => void;
-}
-
-export interface SubmitButtonProps {
-  title: string;
-  busyTitle: string;
-  variant?: ButtonVariant;
-  isBusy: boolean;
-  disabled?: boolean;
-  onPress: () => void;
 }
 
 export interface Choice {
@@ -139,40 +119,26 @@ export interface CheckboxFieldProps {
   onPress: () => void;
 }
 
+export interface TickBoxProps {
+  isChecked: boolean;
+}
+
+export interface SwitchMarkProps {
+  isOn: boolean;
+}
+
+export type SwitchFieldProps = PropsWithChildren<{
+  label: string;
+  isOn: boolean;
+  isDisabled?: boolean;
+  onChange: (isOn: boolean) => void;
+}>;
+
 export interface ChoicePillProps {
   label: string;
   text: string;
   isChosen: boolean;
   isDisabled: boolean;
-  onPress: () => void;
-}
-
-export interface IconButtonProps {
-  ref?: Ref<ComponentRef<typeof View>>;
-  label: string;
-  icon: ComponentType<IconProps>;
-  caption?: string;
-  disabled?: boolean;
-  isSkippedByTab?: boolean;
-  menuState?: 'open' | 'closed';
-  isPressed?: boolean;
-  tone?: 'muted' | 'destructive';
-  onPress: (event: GestureResponderEvent) => void;
-}
-
-export interface FieldClearButtonProps {
-  label: string;
-  disabled?: boolean;
-  onPress: () => void;
-}
-
-export interface LabeledIconButtonProps {
-  label: string;
-  shortLabel: string;
-  icon: ComponentType<IconProps>;
-  variant?: 'plain' | 'primary';
-  disabled?: boolean;
-  isBusy?: boolean;
   onPress: () => void;
 }
 

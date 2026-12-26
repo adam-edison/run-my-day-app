@@ -14,6 +14,7 @@ export function RepeatEndCountDialog({
   onChange,
   onSet,
   onClose,
+  onPressOutside,
 }: RepeatEndCountDialogProps) {
   const enterProps = useEnterKey(onSet);
   const fieldRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -29,10 +30,10 @@ export function RepeatEndCountDialog({
     <Dialog
       title="Choose the repeat count"
       isOpen
-      isDismissible
       footer={<Button title="Set" variant="primary" disabled={!canEdit} onPress={onSet} />}
       onShow={() => setIsShown(true)}
       onClose={onClose}
+      onPressOutside={onPressOutside}
     >
       <FormField
         label="Number of times"

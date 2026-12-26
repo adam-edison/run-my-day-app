@@ -5,7 +5,7 @@ export interface DueDialogLayout {
   areDateAndTimeTextsUncut: boolean;
   areFieldsStacked: boolean;
   areShadedDaysInsideCalendar: boolean;
-  areShadedDaysRoundInTheirCells: boolean;
+  areShadedDaysRoundedInTheirCells: boolean;
 }
 
 export interface DueDialogFrame {

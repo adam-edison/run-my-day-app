@@ -43,6 +43,6 @@ test.describe('Capture', () => {
 
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Book car service', exact: true })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Tasks 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeVisible();
   });
 });

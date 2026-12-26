@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
@@ -25,5 +26,5 @@ export function RunSaveNotes({ notes }: RunSaveNotesProps) {
 }
 
 const useStyles = themedStyles(() => ({
-  notes: { gap: spacing.xs },
+  notes: { gap: spacing.xs, padding: cardPadding },
 }));

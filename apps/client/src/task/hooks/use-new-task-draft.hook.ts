@@ -11,7 +11,7 @@ import {
   type NewTaskValues,
   withNewTaskValues,
 } from '@run-my-day/core/task-view-picker';
-import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 
 import { useKeepOnExpiry, useKeptInput } from '../../authentication/hooks/use-kept-input.hook';
 import type { KeptNewTaskDraft } from '../task.domain';
@@ -22,7 +22,6 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
   const [chosenFields, setChosenFields] = useState(kept?.chosenFields ?? []);
   useKeepOnExpiry(keptInputKey, isDraftTouched(draft) ? { draft, chosenFields } : null);
 
-  const submittedTitle = useRef('');
   const change = toDraftChanger(setDraft, onChange);
   const choose = toChooser(setChosenFields, change);
 
@@ -36,17 +35,6 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changePriority: (priority: TaskPriority) => choose('priority', { priority }),
     changeDue: (due: DueDraft, repeat: Repeat | null) =>
       choose('due', { due, repeat: due.date.trim() === '' ? null : repeat }),
-    submit(values: NewTaskValues | null = null): NewTaskDraft {
-      submittedTitle.current = draft.title;
-      return withNewTaskValues(draft, chosenFields, values);
-    },
-    clear: () => {
-      setChosenFields([]);
-      setDraft(({ title }) => ({
-        ...emptyNewTaskDraft,
-        title: withoutSubmittedTitle(title, submittedTitle.current),
-      }));
-    },
     discard: () => {
       setChosenFields([]);
       change(emptyNewTaskDraft);
@@ -62,10 +50,6 @@ function toChooser(
     setChosenFields(fields => (fields.includes(field) ? fields : [...fields, field]));
     change(changes);
   };
-}
-
-function withoutSubmittedTitle(title: string, submitted: string): string {
-  return title.startsWith(submitted) ? title.slice(submitted.length) : title;
 }
 
 function isDraftTouched({ title, status, priority, due, repeat }: NewTaskDraft): boolean {

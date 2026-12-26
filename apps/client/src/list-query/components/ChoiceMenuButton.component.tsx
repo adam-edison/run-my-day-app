@@ -6,7 +6,7 @@ import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ChoiceMenuButtonProps } from '../list-query.domain';
 
 export function ChoiceMenuButton<Value extends string>({
@@ -36,8 +36,8 @@ export function ChoiceMenuButton<Value extends string>({
           {valueLabel}
         </Text>
         <ChevronDown
-          size={15}
-          color={colors.mutedForeground}
+          size={14}
+          color={colors.foreground}
           strokeWidth={iconStrokeWidth}
           aria-hidden
         />
@@ -70,22 +70,22 @@ const useStyles = themedStyles(colors => ({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xxs,
+    gap: spacing.xs,
     flexShrink: 1,
     minWidth: 0,
-    height: 36,
+    height: 32,
     maxWidth: '100%',
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
+    paddingLeft: 9,
+    paddingRight: 6,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderColor: colors.input,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   text: {
     flexShrink: 1,
     color: colors.foreground,
     fontFamily: fontFamily.medium,
-    fontSize: fontSize.label,
+    fontSize: 13.5,
   },
 }));

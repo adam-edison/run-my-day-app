@@ -105,8 +105,8 @@ const useStyles = themedStyles(colors => ({
     paddingVertical: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
+    borderRadius: radius.base,
+    backgroundColor: colors.card,
   },
   mainLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   number: {
@@ -117,7 +117,7 @@ const useStyles = themedStyles(colors => ({
     lineHeight: rowTitleLineHeight,
   },
   highlightedRow: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.stripe,
     borderColor: colors.primary,
   },
   estimateButton: {
@@ -126,7 +126,7 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.input,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   estimate: { fontSize: fontSize.caption },
 }));

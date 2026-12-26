@@ -17,15 +17,10 @@ export type TaskSummary = Pick<
   | 'repeatEndText'
 >;
 
-export interface TaskItemProps {
-  task: TaskSummary;
-  indent: number;
-}
-
 export interface TaskRowProps {
   task: TaskSummary;
-  leading?: ReactNode;
-  isLinkDisabled?: boolean;
+  leading: ReactNode;
+  isLinkDisabled: boolean;
 }
 
 export type TaskRowDetailsProps = Pick<TaskRowProps, 'task'>;
@@ -42,9 +37,5 @@ export const taskRowDetailText = { fontSize: fontSize.caption, lineHeight: taskR
 
 export const taskRowLineGap = 3;
 
-const taskRowPaddingAndBorder = 18;
-
 export const TASK_ROW_HEIGHT =
-  taskRowTitleHeight + 2 * (taskRowLineGap + taskRowDetailHeight) + taskRowPaddingAndBorder;
-
-export const TASK_ITEM_HEIGHT = TASK_ROW_HEIGHT + spacing.sm;
+  taskRowTitleHeight + 2 * (taskRowLineGap + taskRowDetailHeight) + 2 * spacing.sm;

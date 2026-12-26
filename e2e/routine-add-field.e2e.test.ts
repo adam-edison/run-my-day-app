@@ -42,7 +42,7 @@ test.describe('routine add field', () => {
 
     await expect(matches.getByRole('option')).toHaveCount(3);
     await expect(create).toHaveAttribute('aria-selected', 'true');
-    await expect(create).toHaveCSS('background-color', 'rgb(241, 212, 163)');
+    await expect(create).toHaveCSS('background-color', 'rgb(239, 211, 162)');
     await expect(field).toHaveAttribute('aria-activedescendant', 'create-task');
 
     await field.press('ArrowDown');
@@ -99,7 +99,7 @@ test.describe('routine add field', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await page.getByRole('tab', { name: /Tasks/ }).click();
-    await expect(page.getByRole('link', { name: 'Show', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Show, / })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Show notes', exact: true })).toBeVisible();
   });
 
@@ -143,7 +143,7 @@ test.describe('routine add field', () => {
     await field.fill('Show');
     await shower.hover();
 
-    await expect(shower).toHaveCSS('background-color', 'rgb(241, 212, 163)');
+    await expect(shower).toHaveCSS('background-color', 'rgb(239, 211, 162)');
     await expect(shower).toHaveAttribute('aria-selected', 'false');
 
     await field.pressSequentially('e');

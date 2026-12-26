@@ -8,8 +8,10 @@ import {
   noNewTaskErrors,
   readNewTaskErrors,
   toCreateTaskRequest,
+  toRetryRequest,
 } from '../task/task-save.helpers';
 import {
+  type CapturedTask,
   initialTaskCaptureContents,
   type TaskCaptureEffects,
   type TaskCaptureEvent,
@@ -30,41 +32,64 @@ export function createTaskCaptureMachine(
     },
     guards: { draftInvalid: isSubmittedDraftInvalid },
     actions: {
-      clearErrors: assign({ ...noNewTaskErrors, saveRejection: null }),
+      clearErrors: assign(noCaptureErrors),
       recordDraftErrors: assign(toDraftErrorContents),
       recordRequest: assign(toRequestContents),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordDayAndTime: assign(toDayAndTimeContents),
-      closeCapture: () => effects.closeCapture(),
+      recordUnconfirmedSave: assign(toUnconfirmedContents),
+      forgetUnconfirmedSave: assign({ unconfirmedRequest: null }),
+      finishCapture: input => {
+        const task = toCapturedTask(input);
+        effects.finishCapture(task);
+      },
+      refreshTasks: () => effects.refreshTasks(),
     },
   }).createMachine({
     context: initialTaskCaptureContents,
-    initial: 'ready',
-    invoke: { src: 'loadDayAndTime' },
-    on: { dayAndTimeLoaded: { actions: 'recordDayAndTime' } },
+    type: 'parallel',
     states: {
-      ready: {
-        on: {
-          draftChanged: { actions: 'clearErrors' },
-          submitted: [
-            { guard: 'draftInvalid', actions: 'recordDraftErrors' },
-            { target: 'saving', actions: 'recordRequest' },
-          ],
+      dayAndTime: {
+        initial: 'waiting',
+        on: { opened: '.loading' },
+        states: {
+          waiting: {},
+          loading: {
+            invoke: { src: 'loadDayAndTime' },
+            on: { dayAndTimeLoaded: { target: 'waiting', actions: 'recordDayAndTime' } },
+          },
         },
       },
-      saving: {
-        invoke: { src: 'createTask', input: readRequest },
-        on: {
-          saved: { target: 'saved', actions: 'closeCapture' },
-          saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
-          saveUnconfirmed: 'saveUnconfirmed',
+      save: {
+        initial: 'ready',
+        states: {
+          ready: {
+            on: {
+              draftChanged: { actions: 'clearErrors' },
+              submitted: [
+                { guard: 'draftInvalid', actions: 'recordDraftErrors' },
+                { target: 'saving', actions: ['clearErrors', 'recordRequest'] },
+              ],
+            },
+          },
+          saving: {
+            invoke: { src: 'createTask', input: readRequest },
+            on: {
+              saved: { target: 'ready', actions: ['forgetUnconfirmedSave', 'finishCapture'] },
+              saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
+              saveUnconfirmed: {
+                target: 'ready',
+                actions: ['recordUnconfirmedSave', 'refreshTasks'],
+              },
+            },
+          },
         },
       },
-      saved: { type: 'final' },
-      saveUnconfirmed: {},
     },
   });
 }
+
+const noCaptureErrors = { ...noNewTaskErrors, saveRejection: null, isSaveUnconfirmed: false };
 
 function isSubmittedDraftInvalid({ event }: TaskCapturePieceInput): boolean {
   assertEvent(event, 'submitted');
@@ -76,10 +101,22 @@ function toDraftErrorContents({ event }: TaskCapturePieceInput) {
   return readNewTaskErrors(event.draft);
 }
 
-function toRequestContents({ event }: TaskCapturePieceInput) {
+function toRequestContents({ context, event }: TaskCapturePieceInput) {
   assertEvent(event, 'submitted');
-  const request = toCreateTaskRequest(event.draft);
-  return { request, saveRejection: null };
+  const request = toCreateTaskRequest(event.draft, event.operationId);
+  return {
+    request: toRetryRequest(context.unconfirmedRequest, request),
+    isEditorWanted: event.isEditorWanted,
+  };
+}
+
+function toUnconfirmedContents({ context }: TaskCapturePieceInput) {
+  return { unconfirmedRequest: context.request, isSaveUnconfirmed: true };
+}
+
+function toCapturedTask({ context, event }: TaskCapturePieceInput): CapturedTask {
+  assertEvent(event, 'saved');
+  return { id: event.task.id, isEditorWanted: context.isEditorWanted };
 }
 
 function toSaveRefusalContents({ event }: TaskCapturePieceInput) {

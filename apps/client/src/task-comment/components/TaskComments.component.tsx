@@ -3,15 +3,14 @@ import type {
   TaskCommentRejection,
 } from '@run-my-day/core/task-comment-list';
 import { insertImageMarkdown } from '@run-my-day/core/task-image';
-import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { DeleteConfirmation } from '../../form/components/DeleteConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
 import { useImageUpload } from '../../task-image/hooks/use-image-upload.hook';
+import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
 import { useTaskComments } from '../hooks/use-task-comments.hook';
 import {
   COMMENT_LOAD_ERRORS,
@@ -38,15 +37,19 @@ export function TaskComments({
   });
 
   if (phase === 'loading') {
-    return <ThemedText aria-live="polite">Loading comments…</ThemedText>;
+    return (
+      <Card>
+        <ThemedText aria-live="polite">Loading comments…</ThemedText>
+      </Card>
+    );
   }
 
   if (phase === 'loadFailed') {
     return (
-      <View style={styles.section}>
+      <Card>
         <FormErrorMessage message={toLoadErrorMessage(state.rejection)} />
         {state.rejection === null && <Button title="Try again" onPress={comments.retryLoad} />}
-      </View>
+      </Card>
     );
   }
 
@@ -55,7 +58,7 @@ export function TaskComments({
   const saveError = toSaveError(state);
 
   return (
-    <View role="group" aria-label="Comments" style={styles.section}>
+    <Card role="group" aria-label="Comments">
       <ThemedText variant="label">Comments</ThemedText>
       <ReadOnlyFields isReadOnly={isReadOnly}>
         <TaskCommentAddForm
@@ -86,7 +89,7 @@ export function TaskComments({
         onConfirm={comments.confirmDelete}
         onCancel={comments.cancelDelete}
       />
-    </View>
+    </Card>
   );
 }
 
@@ -102,7 +105,3 @@ function toSaveError({ rejection, unconfirmedChange }: TaskCommentListState): st
   const isOtherChange = unconfirmedChange !== null && unconfirmedChange !== 'add';
   return isOtherChange ? UNCONFIRMED_COMMENT_CHANGES[unconfirmedChange] : null;
 }
-
-const styles = StyleSheet.create({
-  section: { gap: spacing.md },
-});

@@ -31,16 +31,16 @@ describe('due statuses while the task list stays open', () => {
 
     await openTasks(createAppClientsFake({ taskApi, clock: new ClockClient() }));
 
-    const row = await screen.findByRole('link', { name: 'Call the bank' });
-    expect(within(row).getByLabelText('Today 10:00')).toBeOnTheScreen();
+    const row = await screen.findByRole('link', { name: /^Call the bank/ });
+    expect(row).toHaveAccessibleName('Call the bank, Today 10:00');
 
     await act(() => jest.advanceTimersByTimeAsync(60_000));
 
-    expect(within(row).getByLabelText('Today 10:00')).toBeOnTheScreen();
+    expect(row).toHaveAccessibleName('Call the bank, Today 10:00');
 
     await act(() => jest.advanceTimersByTimeAsync(30_000));
 
-    expect(within(row).getByLabelText('Today 10:00, overdue')).toBeOnTheScreen();
+    expect(row).toHaveAccessibleName('Call the bank, Today 10:00, overdue');
     expect(within(row).getByText('Today 10:00')).toHaveStyle({ color: '#A8321F' });
   });
 
@@ -79,14 +79,14 @@ describe('due statuses while the task list stays open', () => {
 
     await openTasks(createAppClientsFake({ taskApi, clock: new ClockClient() }));
 
-    const rent = await screen.findByRole('link', { name: 'Pay rent' });
-    const plants = screen.getByRole('link', { name: 'Water the plants' });
-    expect(within(rent).getByLabelText('Tomorrow')).toBeOnTheScreen();
-    expect(within(plants).getByLabelText('Today')).toBeOnTheScreen();
+    const rent = await screen.findByRole('link', { name: /^Pay rent/ });
+    const plants = screen.getByRole('link', { name: /^Water the plants/ });
+    expect(rent).toHaveAccessibleName('Pay rent, Tomorrow');
+    expect(plants).toHaveAccessibleName('Water the plants, Today');
 
     await act(() => jest.advanceTimersByTimeAsync(271 * 60_000));
 
-    expect(within(rent).getByLabelText('Today')).toBeOnTheScreen();
-    expect(within(plants).getByLabelText('Fri, overdue')).toBeOnTheScreen();
+    expect(rent).toHaveAccessibleName('Pay rent, Today');
+    expect(plants).toHaveAccessibleName('Water the plants, Fri, overdue');
   });
 });

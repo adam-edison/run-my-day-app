@@ -1,16 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import type { CapturedTask } from '@run-my-day/core/task-capture';
+import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
+import { router, usePathname } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolean) {
+  const isOnTasks = usePathname() === '/tasks';
+  const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const open = useCallback(() => setIsOpen(true), []);
-  const close = useCallback(() => setIsOpen(false), []);
+  const [viewValues, setViewValues] = useState<NewTaskValues | null>(null);
   const [capturedCount, setCapturedCount] = useState(0);
-  const finish = useCallback(() => {
-    setIsOpen(false);
-    setCapturedCount(count => count + 1);
+  const refreshLists = useCallback(() => setCapturedCount(count => count + 1), []);
+  const open = useCallback(() => {
+    setViewValues(isOnTasks ? latestViewValues.current : null);
+    setIsOpen(true);
+  }, [isOnTasks]);
+  const shareViewValues = useCallback((values: NewTaskValues | null) => {
+    latestViewValues.current = values;
   }, []);
   useCaptureKey(isShown && !isPhone && !isOpen, open);
 
@@ -18,7 +26,23 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
     setIsOpen(false);
   }
 
-  return { isOpen: isShown && isOpen, open, close, finish, capturedCount };
+  return {
+    isOpen: isShown && isOpen,
+    viewValues,
+    capturedCount,
+    open,
+    shareViewValues,
+    refreshLists,
+    close: () => setIsOpen(false),
+    finish: ({ id, isEditorWanted }: CapturedTask) => {
+      setIsOpen(false);
+      refreshLists();
+
+      if (isEditorWanted) {
+        router.push({ pathname: '/tasks/[id]', params: { id } });
+      }
+    },
+  };
 }
 
 function useCaptureKey(isActive: boolean, onCapture: () => void): void {

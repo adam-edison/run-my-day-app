@@ -21,7 +21,7 @@ export function InsertLine({ label, onPress }: InsertLineProps) {
             <View style={[styles.plus, isActive && styles.activePlus]}>
               <Plus
                 size={16}
-                color={isActive ? colors.primaryForeground : colors.accentForeground}
+                color={isActive ? colors.primaryForeground : colors.foreground}
                 strokeWidth={iconStrokeWidth}
                 aria-hidden
               />
@@ -50,8 +50,8 @@ const useStyles = themedStyles(colors => ({
     height: 26,
     borderWidth: 1.5,
     borderColor: colors.primary,
-    borderRadius: radius.pill,
-    backgroundColor: colors.popover,
+    borderRadius: radius.base,
+    backgroundColor: colors.card,
   },
   activePlus: { backgroundColor: colors.primary },
 }));

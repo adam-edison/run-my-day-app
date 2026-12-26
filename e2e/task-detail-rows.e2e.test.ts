@@ -10,7 +10,7 @@ import {
   toFullDayText,
 } from './_fixtures/detail-rows';
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
-import { addTask } from './_fixtures/routine-run';
+import { addRoutine, addTask } from './_fixtures/routine-run';
 import { openTask } from './_fixtures/step-groups';
 import {
   addAndOpenTask,
@@ -19,8 +19,9 @@ import {
   completeTaskThroughApi,
 } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
-test.describe('task details in fixed places in the row and in rows of the editor', () => {
+test.describe('task details in fixed places in the row of a routine and in rows of the editor', () => {
   test('keeps each detail of the shortest and the longest row in the same place, and shows the whole title, repeat, and end in the editor', async ({
     page,
   }) => {
@@ -32,7 +33,7 @@ test.describe('task details in fixed places in the row and in rows of the editor
     const taxes = page.getByRole('link', { name: longTitle, exact: true });
     const title = page.getByLabel('Title', { exact: true });
     await createAccount(page, 'detail-rows-fit@example.com');
-    await addTask(page, { title: 'Buy stamps' });
+    const shortTask = await addTask(page, { title: 'Buy stamps' });
     const longTask = await addTask(page, {
       title: longTitle,
       due: { date: toIsoDate(lastYear), time: '08:00', isOptional: false },
@@ -47,7 +48,8 @@ test.describe('task details in fixed places in the row and in rows of the editor
         ends: { type: 'onDate', date: '2099-12-31' },
       },
     });
-    await page.reload();
+    const routineId = await addRoutine(page, 'Paperwork', [shortTask, longTask]);
+    await page.goto(`/routines/${routineId}`);
 
     await expect(stamps.getByText('No due date', { exact: true })).toBeVisible();
     await expect(stamps.getByText("Doesn't repeat", { exact: true })).toBeVisible();
@@ -143,10 +145,9 @@ test.describe('task details in fixed places in the row and in rows of the editor
   }) => {
     const past = dayFromToday(-3);
     const due = { date: toIsoDate(past), time: null, isOptional: false };
-    const rent = page.getByRole('link', { name: 'Pay rent', exact: true });
-    const water = page.getByRole('link', { name: 'Drink water', exact: true });
-    const taxes = page.getByRole('link', { name: 'File taxes', exact: true });
-    const rentOverdue = rent.getByRole('img', { name: /, overdue$/ });
+    const rent = page.getByRole('link', { name: /^Pay rent/ });
+    const water = page.getByRole('link', { name: /^Drink water/ });
+    const taxes = page.getByRole('link', { name: /^File taxes/ });
     const saved = page.getByText('All changes saved');
     await createAccount(page, 'detail-rows-overdue@example.com');
     const rentTask = await addTask(page, { title: 'Pay rent', due, status: 'ready' });
@@ -156,9 +157,8 @@ test.describe('task details in fixed places in the row and in rows of the editor
     const archivedTask = await addTask(page, { title: 'Old report', due, status: 'archived' });
     await page.reload();
 
-    await expect(rentOverdue).toBeVisible();
-    await expect(water).toBeVisible();
-    await expect(water.getByRole('img', { name: /, overdue$/ })).toHaveCount(0);
+    await expect(rent).toHaveAccessibleName(/, overdue$/);
+    await expect(water).not.toHaveAccessibleName(/overdue/);
 
     await openTask(page, rentTask);
     await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past)}, overdue`);
@@ -166,11 +166,9 @@ test.describe('task details in fixed places in the row and in rows of the editor
     await expect(saved).toBeVisible();
     await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(past));
     await page.goto('/tasks');
-    await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();
-    await expect(rent).toBeVisible();
-    await expect(rentOverdue).toHaveCount(0);
-    await expect(taxes).toBeVisible();
-    await expect(taxes.getByRole('img', { name: /, overdue$/ })).toHaveCount(0);
+    await showDoneAndCanceled(page);
+    await expect(rent).not.toHaveAccessibleName(/overdue/);
+    await expect(taxes).not.toHaveAccessibleName(/overdue/);
 
     for (const task of [doneTask, archivedTask]) {
       await openTask(page, task);

@@ -1,9 +1,12 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readFilterRowLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.describe('History filters on one row', () => {
-  test('keeps the five History filter chips on one row, and filters by kind', async ({ page }) => {
+  test('keeps the five History filter buttons on one row at phone width, and filters by kind', async ({
+    page,
+  }) => {
     const account = {
       name: 'Ada',
       email: 'history-filters-one-row@example.com',
@@ -41,10 +44,9 @@ test.describe('History filters on one row', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
-    await page.getByLabel('Task title').fill('Pay rent');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Pay rent');
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
 
     await page
@@ -79,5 +81,9 @@ test.describe('History filters on one row', () => {
     await expect(metrics).toHaveAttribute('aria-pressed', 'false');
     await expect(nothingMatches).toBeHidden();
     await expect(added).toBeVisible();
+
+    await routines.click();
+    await expect(routines).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
   });
 });

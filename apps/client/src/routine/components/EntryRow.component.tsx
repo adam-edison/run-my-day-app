@@ -1,8 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
 import { RowSelectToggle } from '../../form/components/RowSelectToggle.component';
 import { TaskRow } from '../../task/components/TaskRow.component';
+import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { EntryRowProps } from '../routine.domain';
 import { IncludedRoutineRow } from './IncludedRoutineRow.component';
@@ -17,8 +18,10 @@ export function EntryRow({
   onMoveEntry,
   onToggleSelected,
 }: EntryRowProps) {
+  const styles = useStyles();
   const { entry } = item;
   const name = 'task' in item ? item.task.title : item.routine.name;
+  const isStriped = index % 2 === 1;
   const leading = (
     <View style={styles.lead}>
       {onToggleSelected === null ? (
@@ -40,7 +43,7 @@ export function EntryRow({
   );
 
   return (
-    <View role="listitem" aria-label={name}>
+    <View role="listitem" aria-label={name} style={[styles.row, isStriped && styles.stripedRow]}>
       {'task' in item ? (
         <TaskRow task={item.task} leading={leading} isLinkDisabled={onToggleSelected !== null} />
       ) : (
@@ -54,6 +57,8 @@ export function EntryRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors => ({
+  row: { borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  stripedRow: { backgroundColor: colors.stripe },
   lead: { justifyContent: 'center', paddingHorizontal: spacing.xs },
-});
+}));

@@ -2,10 +2,10 @@ import type { Locator } from '@playwright/test';
 
 import type { CreatedTask } from './routine-run.domain';
 
-export interface RunPillLayout {
-  isPillOnScreen: boolean;
-  isPillAboveTheBar: boolean;
-  areTextsInsidePill: boolean;
+export interface RunBarLayout {
+  isRunBarOnScreen: boolean;
+  isRunBarAboveTheBar: boolean;
+  areTextsInsideRunBar: boolean;
   areTextsApart: boolean;
   isStepTitleCut: boolean;
 }
@@ -20,7 +20,7 @@ export interface KeptRunControls {
   minimize: Locator;
   tasksTab: Locator;
   bottomBar: Locator;
-  pill: Locator;
+  runBar: Locator;
 }
 
 export interface MorningRoutine {

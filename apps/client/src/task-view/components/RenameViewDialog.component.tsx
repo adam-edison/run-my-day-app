@@ -14,7 +14,7 @@ export function RenameViewDialog({ rename }: RenameViewDialogProps) {
     <Dialog
       title="Rename view"
       isOpen={rename.isOpen}
-      isDismissible
+      isDismissible={!rename.isSaving}
       footer={
         <SubmitButton
           title="Save"
@@ -26,6 +26,7 @@ export function RenameViewDialog({ rename }: RenameViewDialogProps) {
       onShow={() => nameRef.current?.focus()}
       onDismiss={rename.onDismiss}
       onClose={rename.onClose}
+      onPressOutside={rename.onPressOutside}
     >
       <FormField
         ref={nameRef}

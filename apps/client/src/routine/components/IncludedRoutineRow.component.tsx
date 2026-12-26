@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, rowMinHeight, spacing } from '../../theme/theme.domain';
 import type { IncludedRoutineRowProps } from '../routine.domain';
 import { RoutineIcon } from './RoutineIcon.component';
 
@@ -46,10 +46,6 @@ const useStyles = themedStyles(colors => ({
     flexDirection: 'row',
     alignItems: 'stretch',
     minHeight: rowMinHeight,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-    backgroundColor: colors.popover,
   },
   content: {
     flex: 1,

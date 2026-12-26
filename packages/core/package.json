@@ -8,7 +8,6 @@
   "exports": {
     "./activity-log": "./src/activity-log/activity-log.ts",
     "./authentication": "./src/authentication/authentication.ts",
-    "./bottom-bar": "./src/bottom-bar/bottom-bar.ts",
     "./calendar": "./src/calendar/calendar.ts",
     "./calendar-screen": "./src/calendar-screen/calendar-screen.ts",
     "./connection": "./src/connection/connection.ts",

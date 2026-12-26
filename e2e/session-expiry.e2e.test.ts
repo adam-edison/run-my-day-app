@@ -1,7 +1,7 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { isSignInFormLaidOut } from './_fixtures/layout';
 import { readServerTasks } from './_fixtures/offline';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('session expiry', () => {
@@ -12,16 +12,16 @@ test.describe('session expiry', () => {
     context,
   }) => {
     const account = { name: 'Ada', email: 'expiry@example.com', password: 'a-long-test-password' };
-    const titleField = page.getByLabel('Task title');
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/tasks');
-    await titleField.fill('Call the bank');
+    const addWindow = await openAddWindow(page);
+    await addWindow.getByLabel('Task title').fill('Call the bank');
 
     await context.clearCookies();
-    await titleField.press('Enter');
+    await addWindow.getByLabel('Task title').press('Enter');
 
     await expect(page).toHaveURL('/sign-in');
     await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
@@ -38,7 +38,7 @@ test.describe('session expiry', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page).toHaveURL('/tasks');
-    await expect(titleField).toHaveValue('');
+    await expect(addWindow).toBeHidden();
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
     await expect
       .poll(async () => (await readServerTasks(page)).map(task => task.title))

@@ -6,6 +6,7 @@ import {
   openAddPicker,
 } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { openAddWindow } from './_fixtures/tasks';
 
 test.describe('add field focus', () => {
   test('adds two tasks to a routine in a row with the keyboard only', async ({ page }) => {
@@ -115,10 +116,7 @@ test.describe('add field focus', () => {
     await expect(field).toBeFocused();
   });
 
-  test('adds two tasks on the Tasks screen in a row with no click between them', async ({
-    page,
-  }) => {
-    const field = page.getByLabel('Task title');
+  test('adds two tasks on the Tasks page in a row with the keyboard alone', async ({ page }) => {
     const account = {
       name: 'Ada',
       email: 'add-focus-tasks@example.com',
@@ -129,19 +127,20 @@ test.describe('add field focus', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await field.click();
+    const addWindow = await openAddWindow(page);
     await page.keyboard.type('Pay rent');
     await page.keyboard.press('Enter');
 
+    await expect(addWindow).toBeHidden();
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Quick capture a task' })).toBeFocused();
 
+    await page.keyboard.press('Enter');
+    await expect(addWindow.getByLabel('Task title')).toBeFocused();
+    await expect(addWindow.getByLabel('Task title')).toHaveValue('');
     await page.keyboard.type('Water plants');
     await page.keyboard.press('Enter');
 
     await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
   });
 });

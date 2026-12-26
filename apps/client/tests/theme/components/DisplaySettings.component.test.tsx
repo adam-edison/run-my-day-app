@@ -25,7 +25,7 @@ describe('display settings', () => {
 
       await user.press(await screen.findByRole('button', { name: 'Dark' }));
 
-      expect(screen.getByRole('heading', { name: 'Display' })).toHaveStyle({ color: '#EEEDE8' });
+      expect(screen.getByRole('heading', { name: 'Display' })).toHaveStyle({ color: '#D8D8D6' });
       expect(screen.getByRole('button', { name: 'Dark' })).toHaveProp('aria-pressed', true);
       expect(themeChoice.read()).toBe('dark');
     });
@@ -38,7 +38,7 @@ describe('display settings', () => {
       await openSettings(createAppClientsFake({ themeChoice }));
 
       const heading = await screen.findByRole('heading', { name: 'Display' });
-      expect(heading).toHaveStyle({ color: '#EEEDE8' });
+      expect(heading).toHaveStyle({ color: '#D8D8D6' });
     });
   });
 
@@ -57,7 +57,7 @@ describe('display settings', () => {
     await withColorScheme('dark', async () => {
       await openSettings(createAppClientsFake());
       const heading = await screen.findByRole('heading', { name: 'Display' });
-      expect(heading).toHaveStyle({ color: '#EEEDE8' });
+      expect(heading).toHaveStyle({ color: '#D8D8D6' });
     });
   });
 });

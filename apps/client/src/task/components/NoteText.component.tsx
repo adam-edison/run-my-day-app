@@ -50,5 +50,5 @@ const useStyles = themedStyles(colors => ({
   bold: { fontFamily: fontFamily.semibold },
   italic: { fontStyle: 'italic' },
   code: { fontFamily: monoFontFamily },
-  link: { color: colors.accentForeground, textDecorationLine: 'underline' },
+  link: { color: colors.foreground, textDecorationLine: 'underline' },
 }));

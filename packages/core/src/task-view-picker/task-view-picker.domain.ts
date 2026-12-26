@@ -45,6 +45,7 @@ export interface TaskViewPickerContext {
   hasSaveFailed: boolean;
   renamingViewId: string | null;
   renameName: string;
+  keptRename: { viewId: string; name: string } | null;
   renameProblem: string | null;
   hasRenameFailed: boolean;
   isRenamedViewMissing: boolean;
@@ -83,6 +84,7 @@ export type TaskViewPickerEvent =
   | { type: 'saveFailed' }
   | { type: 'renameOpened'; id: string }
   | { type: 'renameClosed' }
+  | { type: 'renameLeft' }
   | { type: 'renameNameChanged'; name: string }
   | { type: 'renameRequested' }
   | { type: 'viewRenamed'; view: TaskView }
@@ -201,6 +203,7 @@ export const initialTaskViewPickerContext: TaskViewPickerContext = {
   hasSaveFailed: false,
   renamingViewId: null,
   renameName: '',
+  keptRename: null,
   renameProblem: null,
   hasRenameFailed: false,
   isRenamedViewMissing: false,

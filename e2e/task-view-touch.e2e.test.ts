@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
+import { closeSheet } from './_fixtures/task-view-tools';
 
 test.use({ hasTouch: true, isMobile: true });
 
@@ -33,20 +34,24 @@ test.describe('task views by touch', () => {
     await picker.getByRole('button', { name: 'Close' }).tap();
     await expect(picker).toBeHidden();
 
-    await page.getByRole('button', { name: 'Filter', exact: true }).tap();
+    await page.getByRole('button', { name: 'More', exact: true }).tap();
+    await page.getByRole('menuitem', { name: 'Filter' }).tap();
     await filters.getByRole('button', { name: 'Add filter' }).tap();
     await filters.getByLabel('Value').fill('reply');
     await expect(taskLinks).toHaveText([/^Reply to boss/]);
+    await closeSheet(page);
     await page.getByRole('button', { name: 'Save view' }).tap();
     await saveDialog.getByLabel('Name').fill('Errands');
     await saveDialog.getByRole('button', { name: 'Save' }).tap();
     await expect(saveDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, Errands');
+    await expect(viewTitle).toHaveAccessibleName('View, Errands, 1 task');
 
     await viewTitle.tap();
     await picker.getByRole('button', { name: 'All tasks' }).tap();
-    await page.getByRole('button', { name: 'Sort', exact: true }).tap();
+    await page.getByRole('button', { name: 'More', exact: true }).tap();
+    await page.getByRole('menuitem', { name: 'Sort' }).tap();
     await sorts.getByRole('button', { name: 'Add sort' }).tap();
+    await closeSheet(page);
     await page.getByRole('button', { name: 'Save view' }).tap();
     await saveDialog.getByLabel('Name').fill('Errands');
     await saveDialog.getByRole('button', { name: 'Save' }).tap();

@@ -30,7 +30,7 @@ test.describe('routines screen', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await expect(tabs.getByRole('tab').first()).toHaveText('Routines');
     await expect(tabs.getByRole('tab')).toHaveCount(2);
@@ -38,7 +38,7 @@ test.describe('routines screen', () => {
 
     await expect(page).toHaveURL('/routines');
     await expect(page.getByText('No routines yet.')).toBeVisible();
-    await expect(tabs.getByRole('tab', { name: 'Routines 0' })).toHaveAttribute(
+    await expect(tabs.getByRole('tab', { name: 'Routines' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
@@ -55,7 +55,6 @@ test.describe('routines screen', () => {
     await expect(list.getByText('Morning routine', { exact: true })).toBeVisible();
     await expect(list.getByText('0 tasks · 0 steps · 0 min')).toBeVisible();
     await expect(field).toHaveValue('');
-    await expect(tabs.getByRole('tab', { name: 'Routines 1' })).toBeVisible();
 
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 

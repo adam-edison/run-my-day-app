@@ -1,6 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
-import { addAndOpenTask, chooseStatus, readTaskThroughApi } from './_fixtures/tasks';
+import { addAndOpenTask, addTask, chooseStatus, readTaskThroughApi } from './_fixtures/tasks';
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -18,8 +18,7 @@ test.describe('task statuses and steps marked done', () => {
     const menu = page.getByRole('menu', { name: 'Status' });
     const row = page.getByRole('link', { name: 'Call the bank', exact: true });
     await createAccount(page, 'statuses-ready@example.com');
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the bank');
     await row.click();
 
     await page

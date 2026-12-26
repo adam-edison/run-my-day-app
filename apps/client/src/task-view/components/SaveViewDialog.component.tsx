@@ -9,7 +9,7 @@ export function SaveViewDialog({ save }: SaveViewDialogProps) {
     <Dialog
       title="Save view"
       isOpen={save.isOpen}
-      isDismissible
+      isDismissible={!save.isSaving}
       footer={
         <SubmitButton
           title="Save"

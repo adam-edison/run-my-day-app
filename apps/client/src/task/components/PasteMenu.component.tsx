@@ -22,7 +22,7 @@ export function PasteMenu({ isOpen, selection, onPaste, onClose }: PasteMenuProp
   ];
 
   return (
-    <Dialog title="Paste copied steps" isOpen={isOpen} isDismissible onClose={onClose}>
+    <Dialog title="Paste copied steps" isOpen={isOpen} onClose={onClose}>
       <View style={styles.options}>
         {options.map(({ title, position }) => (
           <Button

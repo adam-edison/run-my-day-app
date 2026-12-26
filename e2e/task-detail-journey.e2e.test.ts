@@ -1,13 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import {
-  dueRow,
-  endsRow,
-  readRowPlaces,
-  repeatRow,
-  toDueRowName,
-  toFullDayText,
-} from './_fixtures/detail-rows';
+import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
@@ -16,7 +9,7 @@ import { chooseStatus, completeAllSteps, readStepTitles } from './_fixtures/task
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task details from the editor to the task list', () => {
-  test('sets the details and the steps of a task in the editor, and shows the same details in its row, after it is completed once, and after it is canceled', async ({
+  test('sets the details and the steps of a task in the editor, and shows its due date in its row, after it is completed once, and after it is canceled', async ({
     page,
   }, testInfo) => {
     const past = dayFromToday(-3);
@@ -33,10 +26,7 @@ test.describe('task details from the editor to the task list', () => {
     await addTask(page, { title: 'Water plants', status: 'ready' });
     await page.reload();
 
-    await expect(stamps.getByText('No due date', { exact: true })).toBeVisible();
-    await expect(stamps.getByText("Doesn't repeat", { exact: true })).toBeVisible();
-    await expect(stamps.getByText('1 step · 5 min', { exact: true })).toBeVisible();
-    await expect(stamps.getByRole('img', { name: 'No priority' })).toHaveCount(0);
+    await expect(stamps).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '01-tasks-with-no-details');
 
     await water.click();
@@ -74,25 +64,8 @@ test.describe('task details from the editor to the task list', () => {
     await savePullRequestScreenshot(page, testInfo, '03-steps-after-the-drag-and-the-new-length');
 
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(
-      water.getByRole('img', { name: `${toShortWeekdayName(past)} 08:00, overdue`, exact: true })
-    ).toBeVisible();
-    await expect(water.getByText('daily', { exact: true })).toBeVisible();
-    await expect(water.getByText('3 left', { exact: true })).toBeVisible();
-    await expect(water.getByText('2 steps · 7 min', { exact: true })).toBeVisible();
-    await expect(water.getByText('P2', { exact: true })).toBeVisible();
-    expect(
-      await readRowPlaces(water, {
-        title: 'Water plants',
-        due: `${toShortWeekdayName(past)} 08:00`,
-        repeat: 'daily',
-      })
-    ).toEqual(
-      await readRowPlaces(stamps, {
-        title: 'Buy stamps',
-        due: 'No due date',
-        repeat: "Doesn't repeat",
-      })
+    await expect(water).toHaveAccessibleName(
+      `Water plants, ${toShortWeekdayName(past)} 08:00, overdue`
     );
     await savePullRequestScreenshot(page, testInfo, '04-same-details-in-the-list');
 
@@ -113,11 +86,11 @@ test.describe('task details from the editor to the task list', () => {
     await savePullRequestScreenshot(page, testInfo, '06-canceled-is-not-overdue');
   });
 
-  test('shows the same step total in the editor, the task list, and a routine after two steps join a group with 3 loops', async ({
+  test('shows the same step total in the editor and a routine after two steps join a group with 3 loops', async ({
     page,
   }) => {
     const past = dayFromToday(-3);
-    const row = page.getByRole('link', { name: 'Stretch', exact: true });
+    const row = page.getByRole('link', { name: /^Stretch/ });
     await createAccount(page, 'detail-journey-group@example.com');
     const task = await addTask(page, {
       title: 'Stretch',
@@ -141,13 +114,14 @@ test.describe('task details from the editor to the task list', () => {
     await expect(page.getByText('2 steps · 21 min', { exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    for (const path of ['/tasks', `/routines/${routineId}`]) {
-      await page.goto(path);
-      await expect(row.getByText('2 steps · 21 min', { exact: true })).toBeVisible();
-      await expect(row.getByText("Doesn't repeat", { exact: true })).toBeVisible();
-      await expect(
-        row.getByRole('img', { name: `${toShortWeekdayName(past)}, overdue`, exact: true })
-      ).toBeVisible();
-    }
+    await page.goto('/tasks');
+    await expect(row).toHaveAccessibleName(`Stretch, ${toShortWeekdayName(past)}, overdue`);
+
+    await page.goto(`/routines/${routineId}`);
+    await expect(row.getByText('2 steps · 21 min', { exact: true })).toBeVisible();
+    await expect(row.getByText("Doesn't repeat", { exact: true })).toBeVisible();
+    await expect(
+      row.getByRole('img', { name: `${toShortWeekdayName(past)}, overdue`, exact: true })
+    ).toBeVisible();
   });
 });

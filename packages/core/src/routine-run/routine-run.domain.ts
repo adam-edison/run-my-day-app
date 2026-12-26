@@ -159,14 +159,14 @@ export interface RoutineRunState {
 
 export type RoutineRunSnapshot = SnapshotFrom<ReturnType<typeof createRoutineRunMachine>>;
 
-export interface RunPillState extends Pick<
+export interface RunBarState extends Pick<
   RoutineRunState,
   'currentIndex' | 'currentEndsAt' | 'pausedAt' | 'isOvertime'
 > {
   steps: Pick<RunStep, 'estimateSeconds'>[];
 }
 
-export interface RunPillTime {
+export interface RunBarTime {
   text: string;
   label: string;
   fillPercent: number;

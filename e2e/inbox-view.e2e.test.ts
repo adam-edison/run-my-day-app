@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { quickAddForm } from './_fixtures/quick-add';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
-import { chooseStatus } from './_fixtures/tasks';
+import { addTask, chooseStatus, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
@@ -29,18 +29,13 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     const views = page.getByLabel('Views', { exact: true });
     const viewRows = views.getByRole('button').filter({ hasText: /\S/ });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
-    const title = quickAddForm(page).getByLabel('Task title');
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Quick capture a task' }).click();
-    const capture = page.getByRole('dialog', { name: 'Capture a task' });
-    await capture.getByLabel('Task title').fill('Call the dentist');
-    await capture.getByLabel('Task title').press('Enter');
-    await expect(capture).toHaveCount(0);
+    await addTask(page, 'Call the dentist');
     const dentist = page.getByRole('link', { name: 'Call the dentist', exact: true });
     await expect(dentist.getByRole('img', { name: 'Inbox' })).toBeVisible();
 
@@ -52,17 +47,15 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
       .poll(() => readTaskViewsLayout(page, { parts: [dialog], list: views, rows: viewRows }))
       .toEqual(laidOut);
     await views.getByRole('button', { name: 'Inbox', exact: true }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, Inbox');
+    await expect(viewTitle).toHaveAccessibleName('View, Inbox, 1 task');
     await expect(taskLinks).toHaveText([/^Call the dentist/]);
-    await expect(page.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
 
-    await title.fill('Book flight');
-    await title.press('Enter');
+    await addTask(page, 'Book flight');
     await expect(taskLinks).toHaveText([/^Call the dentist/, /^Book flight/]);
 
     await createTaskView(page, longName, { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 2 tasks');
     await viewTitle.click();
     await expect(viewRows).toHaveText(['All tasks2', 'Inbox2', 'Archived0', `${longName}2`]);
     await expect
@@ -82,7 +75,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await expect(viewRows).toHaveText(['All tasks2', 'Inbox1', 'Archived0', `${longName}2`]);
   });
 
-  test('starts a new task with the values of the chosen view, keeps a status chosen before adding, and goes back to Inbox on All tasks', async ({
+  test('starts a new task with the values of the chosen view, keeps a status chosen before adding, and goes back to Inbox with no date on All tasks and on History', async ({
     page,
   }) => {
     const account = {
@@ -101,6 +94,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
+    await addTask(page, 'Call the dentist');
     await createTaskView(page, 'Due soon', {
       type: 'group',
       match: 'all',
@@ -113,26 +107,41 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
 
     await viewTitle.click();
     await views.getByRole('button', { name: 'Due soon', exact: true }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, Due soon');
+    await expect(viewTitle).toHaveAccessibleName('View, Due soon, 0 tasks');
+    await openAddWindow(page);
     await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dateChip).toHaveAccessibleName('Date, Today');
 
     await title.fill('Pay rent');
     await title.press('Enter');
+    await expect(form).toBeHidden();
     await expect(taskLinks).toHaveText([/^Pay rent/]);
     await expect(taskLinks.first().getByRole('img', { name: 'Ready' })).toBeVisible();
 
+    await openAddWindow(page);
     await title.fill('Call bank');
     await chooseStatus(page, 'Ready', 'Started');
     await expect(page.getByRole('menu', { name: 'Status' })).toHaveCount(0);
     await title.press('Enter');
     await expect(taskLinks).toHaveText([/^Pay rent/, /^Call bank/]);
     await expect(taskLinks.nth(1).getByRole('img', { name: 'Started' })).toBeVisible();
+    await openAddWindow(page);
     await expect(form.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dateChip).toHaveAccessibleName('Date, Today');
+    await page.keyboard.press('Escape');
 
     await viewTitle.click();
     await views.getByRole('button', { name: 'All tasks', exact: true }).click();
+    await openAddWindow(page);
+    await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
+    await expect(dateChip).toHaveAccessibleName('Date');
+    await page.keyboard.press('Escape');
+
+    await viewTitle.click();
+    await views.getByRole('button', { name: 'Due soon', exact: true }).click();
+    await page.getByRole('tab', { name: 'Progress' }).click();
+    await expect(page.getByLabel('Search history')).toBeVisible();
+    await openAddWindow(page);
     await expect(form.getByRole('button', { name: 'Status, Inbox' })).toBeVisible();
     await expect(dateChip).toHaveAccessibleName('Date');
   });

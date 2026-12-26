@@ -3,6 +3,7 @@ import { isInsideScreen } from './_fixtures/boxes';
 import { readWhichRowsAreOnOneLine, readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
+import { closeSheet, openFilters } from './_fixtures/task-view-tools';
 
 test.describe('task view filters', () => {
   test('narrows the list live with filters and a group, and fits in the easiest and hardest case', async ({
@@ -35,13 +36,15 @@ test.describe('task view filters', () => {
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await openFilters(page);
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await expect(matchCount).toHaveText('3 of 3 tasks match');
     await filters.getByLabel('Value').fill('reply');
     await expect(matchCount).toHaveText('2 of 3 tasks match');
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/]);
-    await expect(page.getByRole('button', { name: 'Filter, 1 filter' })).toBeVisible();
+    await closeSheet(page);
+    await page.getByRole('button', { name: '1 filter' }).click();
+    await expect(filters).toBeVisible();
 
     await expect
       .poll(async () =>
@@ -70,7 +73,7 @@ test.describe('task view filters', () => {
     await group.getByRole('button', { name: 'Date, Today' }).click();
     await page.getByRole('menuitem', { name: 'One week from today' }).click();
     await expect(matchCount).toHaveText('2 of 3 tasks match');
-    await expect(page.getByRole('button', { name: 'Filter, 3 filters' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '3 filters' })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -101,6 +104,7 @@ test.describe('task view filters', () => {
 
     await filters.getByRole('button', { name: 'Clear' }).click();
     await expect(taskLinks).toHaveCount(3);
-    await expect(page.getByRole('button', { name: 'Filter', exact: true })).toBeVisible();
+    await closeSheet(page);
+    await expect(page.getByRole('button', { name: /filter/ })).toHaveCount(0);
   });
 });

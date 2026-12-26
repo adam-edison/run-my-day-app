@@ -20,7 +20,7 @@ test.describe('the if-missed setting and the optional due date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await addAndOpenTask(page, 'Push-ups');
 
     await dueRow(page).click();

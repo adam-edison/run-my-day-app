@@ -142,10 +142,6 @@ test.describe('step loops', () => {
 
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByRole('link', { name: 'Push-ups', exact: true })).toContainText(
-      '1 h 1 min'
-    );
-
     await page.getByRole('link', { name: 'Push-ups', exact: true }).click();
     await page.getByRole('button', { name: 'Select steps' }).click();
     await page.getByRole('checkbox').nth(0).click();

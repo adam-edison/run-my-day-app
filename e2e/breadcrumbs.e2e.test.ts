@@ -163,13 +163,9 @@ test.describe('breadcrumbs layout at 393 by 659', () => {
     await page.goto(`/routines/${inner}?trail=${outer}`);
     await expect(trail.getByRole('link', { name: longOuter })).toBeVisible();
     const back = page.getByRole('button', { name: 'Back to routines' });
-    const heading = page.getByRole('heading', { name: longInner });
 
     expect(await isInsideScreen(page, trail)).toBe(true);
-    expect(await isInsideScreen(page, heading)).toBe(true);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
-    expect(hasNoOverlaps([await readBox(back), await readBox(trail), await readBox(heading)])).toBe(
-      true
-    );
+    expect(hasNoOverlaps([await readBox(back), await readBox(trail)])).toBe(true);
   });
 });

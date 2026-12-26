@@ -5,6 +5,7 @@ import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
+import { closeSheet, openFilters, openSorts } from '../../_fixtures/task-view/view-tools';
 
 describe('sorting and saving a task view', () => {
   it('sorts by Title, turns it Descending, then by Priority instead', async () => {
@@ -56,8 +57,7 @@ describe('sorting and saving a task view', () => {
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
     await screen.findByRole('link', { name: /^Pay rent/ });
-    await user.press(screen.getByRole('button', { name: 'Sort' }));
-    const sorts = screen.getByLabelText('Sorts');
+    const sorts = await openSorts(user);
     await user.press(within(sorts).getByRole('button', { name: 'Add sort' }));
 
     expect(readTaskTitles()).toEqual(['Book flight', 'Pay rent', 'Water plants']);
@@ -71,7 +71,8 @@ describe('sorting and saving a task view', () => {
     await user.press(screen.getByRole('menuitem', { name: 'Priority' }));
 
     expect(readTaskTitles()).toEqual(['Book flight', 'Pay rent', 'Water plants']);
-    expect(screen.getByRole('button', { name: 'Sort, 1 sort' })).toBeOnTheScreen();
+    await closeSheet(user);
+    expect(screen.getByRole('button', { name: '1 sort' })).toBeOnTheScreen();
   });
 
   it('asks for a finished filter, keeps the typed name, asks for a name, then saves "Replies"', async () => {
@@ -110,9 +111,9 @@ describe('sorting and saving a task view', () => {
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
     await screen.findByRole('link', { name: 'Pay rent' });
-    await user.press(screen.getByRole('button', { name: 'Filter' }));
-    const filters = screen.getByLabelText('Filters');
+    const filters = await openFilters(user);
     await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
+    await closeSheet(user);
     await user.press(screen.getByRole('button', { name: 'Save view' }));
     const dialog = await screen.findByLabelText('Save view');
     await user.type(within(dialog).getByLabelText('Name'), 'Replies');
@@ -121,7 +122,9 @@ describe('sorting and saving a task view', () => {
     expect(within(dialog).getByText('Choose a value for each filter.')).toBeOnTheScreen();
 
     await user.press(within(dialog).getByRole('button', { name: 'Close' }));
-    await user.type(within(filters).getByLabelText('Value'), 'reply');
+    await user.press(screen.getByRole('button', { name: '1 filter' }));
+    await user.type(screen.getByLabelText('Value'), 'reply');
+    await closeSheet(user);
     await user.press(screen.getByRole('button', { name: 'Save view' }));
     const secondDialog = await screen.findByLabelText('Save view');
 
@@ -135,7 +138,7 @@ describe('sorting and saving a task view', () => {
     await user.type(within(secondDialog).getByLabelText('Name'), 'Replies');
     await user.press(within(secondDialog).getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('heading', { name: 'Replies' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'View, Replies, 1 task' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Save view')).toBeNull();
     expect(await taskViewApi.listTaskViews()).toMatchObject([{ name: 'Replies' }]);
     expect(readTaskTitles()).toEqual(['Reply to boss']);

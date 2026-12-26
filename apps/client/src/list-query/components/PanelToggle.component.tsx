@@ -40,7 +40,7 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   open: { backgroundColor: colors.background },
@@ -48,7 +48,7 @@ const useStyles = themedStyles(colors => ({
   count: {
     minWidth: 20,
     paddingHorizontal: spacing.xs,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     overflow: 'hidden',
     textAlign: 'center',
     backgroundColor: colors.primary,

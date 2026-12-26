@@ -12,14 +12,6 @@ export async function createTaskView(page: Page, name: string, filter: unknown):
   return id;
 }
 
-export async function chooseTaskView(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: /^View, / }).click();
-  await page
-    .getByLabel('Views', { exact: true })
-    .getByRole('button', { name, exact: true })
-    .click();
-}
-
 export async function renameTaskViewElsewhere(page: Page, id: string, name: string): Promise<void> {
   const renamed = await page.request.patch(`/api/task-views/${id}/name`, {
     headers,

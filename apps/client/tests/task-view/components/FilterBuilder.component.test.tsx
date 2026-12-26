@@ -4,6 +4,7 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
+import { closeSheet, openFilters } from '../../_fixtures/task-view/view-tools';
 
 describe('filter builder', () => {
   it('narrows the list live by a title filter, skips a priority filter until a priority is chosen, then Clear shows every task', async () => {
@@ -55,8 +56,7 @@ describe('filter builder', () => {
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
     await screen.findByRole('link', { name: 'Pay rent' });
-    await user.press(screen.getByRole('button', { name: 'Filter' }));
-    const filters = screen.getByLabelText('Filters');
+    const filters = await openFilters(user);
     await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
 
     expect(within(filters).getByText('3 of 3 tasks match')).toBeOnTheScreen();
@@ -77,12 +77,15 @@ describe('filter builder', () => {
 
     expect(within(filters).getByText('1 of 3 tasks match')).toBeOnTheScreen();
     expect(within(screen.getByLabelText('Tasks')).getAllByRole('link')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Filter, 2 filters' })).toBeOnTheScreen();
+    await closeSheet(user);
+    await user.press(screen.getByRole('button', { name: '2 filters' }));
+    await user.press(
+      within(screen.getByLabelText('Filters')).getByRole('button', { name: 'Clear' })
+    );
 
-    await user.press(within(filters).getByRole('button', { name: 'Clear' }));
-
+    await closeSheet(user);
     expect(within(screen.getByLabelText('Tasks')).getAllByRole('link')).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'Filter' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: '2 filters' })).toBeNull();
   });
 
   it('matches either condition after And changes to Or', async () => {
@@ -134,8 +137,7 @@ describe('filter builder', () => {
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
     await screen.findByRole('link', { name: 'Pay rent' });
-    await user.press(screen.getByRole('button', { name: 'Filter' }));
-    const filters = screen.getByLabelText('Filters');
+    const filters = await openFilters(user);
     await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
     await user.press(within(filters).getByRole('button', { name: 'Add filter' }));
     const [firstValue, secondValue] = within(filters).getAllByLabelText('Value');

@@ -2,11 +2,12 @@ import { isGroupAllowedIn } from '@run-my-day/core/list-query';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { spacing } from '../../theme/theme.domain';
 import type { FilterGroupProps } from '../list-query.domain';
 import { FilterAddButton } from './FilterAddButton.component';
 import { FilterConditionRow } from './FilterConditionRow.component';
 import { FilterConnector } from './FilterConnector.component';
+import { RemoveButton } from './RemoveButton.component';
 
 export function FilterGroup<Property extends string>({
   group,
@@ -61,6 +62,11 @@ export function FilterGroup<Property extends string>({
                     onPress={() => onEdit({ type: 'groupAdded', groupPath: nestedPath })}
                   />
                 )}
+                <View style={styles.spacer} />
+                <RemoveButton
+                  label="Remove group"
+                  onPress={() => onEdit({ type: 'itemRemoved', place: { groupPath, index } })}
+                />
               </View>
             </View>
           </View>
@@ -75,9 +81,11 @@ const useStyles = themedStyles(colors => ({
   item: { gap: spacing.sm },
   nested: {
     gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.row,
-    backgroundColor: colors.background,
+    marginVertical: spacing.xs,
+    paddingLeft: 9,
+    borderLeftWidth: 2,
+    borderLeftColor: colors.primary,
   },
+  spacer: { flexGrow: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 }));

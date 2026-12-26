@@ -4,9 +4,11 @@ import { Link, router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
+import { RowListItem } from '../../layout/components/RowListItem.component';
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, rowMinHeight, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
 import type { RoutineItemsProps } from '../routine.domain';
 import { RoutineIcon } from './RoutineIcon.component';
 
@@ -14,9 +16,9 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
   const styles = useStyles();
 
   return (
-    <View role="list" aria-label="Routines" style={styles.list}>
-      {routines.map(routine => (
-        <View key={routine.id} role="listitem" style={styles.row}>
+    <View role="list" aria-label="Routines">
+      {routines.map((routine, index) => (
+        <RowListItem key={routine.id} index={index} style={styles.row}>
           <Link href={{ pathname: '/routines/[id]', params: { id: routine.id } }} asChild>
             <Pressable aria-label={routine.name} style={styles.link}>
               <RoutineIcon />
@@ -33,7 +35,7 @@ export function RoutineItems({ routines }: RoutineItemsProps) {
             icon={Play}
             onPress={() => startRun(routine.id)}
           />
-        </View>
+        </RowListItem>
       ))}
     </View>
   );
@@ -44,28 +46,22 @@ function startRun(id: string): void {
 }
 
 const useStyles = themedStyles(colors => ({
-  list: { gap: spacing.sm },
   row: {
-    minHeight: rowMinHeight,
-    paddingRight: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.popover,
-    borderColor: colors.border,
-    borderRadius: radius.row,
-    borderWidth: 1,
+    paddingLeft: 0,
+    paddingRight: spacing.sm,
   },
   link: {
     flex: 1,
     minWidth: 0,
     alignSelf: 'stretch',
     paddingVertical: spacing.sm,
-    paddingLeft: spacing.lg,
+    paddingLeft: cardPadding,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.row,
   },
   details: { flex: 1 },
   name: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },

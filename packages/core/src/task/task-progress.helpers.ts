@@ -38,6 +38,11 @@ export function markStepDone(
   });
 }
 
+export function toShareDone(steps: Pick<Step, 'status'>[]): number {
+  const doneCount = steps.filter(step => step.status === 'done').length;
+  return steps.length === 0 ? 0 : doneCount / steps.length;
+}
+
 export function isStepDone(steps: Step[], stepId: string): boolean {
   return steps.some(step => step.id === stepId && step.status === 'done');
 }

@@ -16,7 +16,6 @@ export function HistoryEntryDialog({ entry, isOpen, onClose }: HistoryEntryDialo
     <Dialog
       title={title}
       isOpen={isOpen}
-      isDismissible
       header={
         entry !== null && (
           <View style={styles.header}>

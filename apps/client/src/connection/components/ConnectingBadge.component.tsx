@@ -21,7 +21,7 @@ const useStyles = themedStyles(colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    height: 32,
+    height: 28,
     paddingHorizontal: spacing.xs,
   },
   label: {

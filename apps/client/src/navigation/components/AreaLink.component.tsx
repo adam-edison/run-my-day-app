@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { AreaLinkProps } from '../navigation.domain';
 
 export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
@@ -12,7 +12,7 @@ export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
   const { icon: Icon, name, landingPath } = area;
   const pathname = usePathname();
   const isStacked = layout === 'stacked';
-  const color = isCurrent ? colors.accentForeground : colors.foreground;
+  const color = isCurrent ? colors.foreground : colors.mutedForeground;
 
   const link = (
     <Pressable
@@ -21,11 +21,19 @@ export function AreaLink({ area, isCurrent, layout }: AreaLinkProps) {
       aria-selected={isCurrent}
       style={StyleSheet.flatten([
         isStacked ? styles.stackedLink : styles.inlineLink,
-        isCurrent && styles.currentLink,
+        !isStacked && isCurrent && styles.currentLink,
       ])}
     >
       <Icon size={isStacked ? 20 : 22} color={color} strokeWidth={iconStrokeWidth} aria-hidden />
-      <Text style={[isStacked ? styles.stackedLabel : styles.inlineLabel, { color }]}>{name}</Text>
+      <Text
+        style={[
+          isStacked ? styles.stackedLabel : styles.inlineLabel,
+          { color },
+          isCurrent && styles.currentLabel,
+        ]}
+      >
+        {name}
+      </Text>
     </Pressable>
   );
 
@@ -47,16 +55,19 @@ const useStyles = themedStyles(colors => ({
     gap: spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   stackedLink: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
+    justifyContent: 'center',
+    gap: 3,
+    height: 48,
+    marginHorizontal: 2,
+    borderRadius: radius.base,
   },
-  currentLink: { backgroundColor: colors.accent },
+  currentLink: { backgroundColor: colors.stripe },
   inlineLabel: { fontFamily: fontFamily.medium, fontSize: 17 },
-  stackedLabel: { fontFamily: fontFamily.medium, fontSize: fontSize.caption },
+  stackedLabel: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 14 },
+  currentLabel: { fontFamily: fontFamily.bold },
 }));

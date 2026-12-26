@@ -24,6 +24,7 @@ export function EditorHeaderActions({
       <IconButton
         label={backLabel}
         icon={ArrowLeft}
+        isInBar
         disabled={!canAct}
         onPress={isLoaded ? onLeave : onClose}
       />
@@ -32,6 +33,7 @@ export function EditorHeaderActions({
       <IconButton
         label={archiveLabel}
         icon={isArchived ? ArchiveRestore : Archive}
+        isInBar
         disabled={!canAct || !canArchive}
         onPress={onArchive}
       />

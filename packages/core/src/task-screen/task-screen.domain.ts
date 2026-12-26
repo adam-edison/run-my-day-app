@@ -1,11 +1,6 @@
 import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { NewTaskDraft, NewTaskErrors } from '../task/new-task.domain';
-import type { DueStatus, Task, TaskRejection } from '../task/task.domain';
-import type {
-  CreateTaskRequest,
-  TaskCreateApiInterface,
-  TaskSaveEvent,
-} from '../task/task-create.domain';
+import type { DueStatus, Task } from '../task/task.domain';
+import type { TaskCreateApiInterface } from '../task/task-create.domain';
 
 export interface TaskApiInterface extends TaskCreateApiInterface {
   listTasks(signal: AbortSignal): Promise<Task[]>;
@@ -31,35 +26,21 @@ export interface TaskListMoment {
   calendarToday: string;
 }
 
-export interface TaskScreenEffects {
-  clearDraft(): void;
-}
+type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready';
 
-type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
-
-interface TaskScreenContents extends NewTaskErrors {
+export interface TaskScreenContext {
   tasks: Task[];
   dayAndTimeHistory: DayAndTimeVersion[];
-  saveRejection: TaskRejection | null;
 }
 
-export interface TaskScreenState extends TaskScreenContents {
+export interface TaskScreenState extends TaskScreenContext {
   phase: TaskScreenPhase;
 }
 
-export interface TaskScreenContext extends TaskScreenContents {
-  request: CreateTaskRequest;
-  unconfirmedRequest: CreateTaskRequest | null;
-  refreshPending: boolean;
-}
-
 export type TaskScreenEvent =
-  | { type: 'draftChanged' }
-  | { type: 'submitted'; draft: NewTaskDraft; operationId?: string }
   | { type: 'refreshed' }
   | { type: 'loaded'; tasks: Task[]; dayAndTimeHistory: DayAndTimeVersion[] }
-  | { type: 'loadFailed' }
-  | TaskSaveEvent;
+  | { type: 'loadFailed' };
 
 export interface TaskScreenMachineTypes {
   context: TaskScreenContext;
@@ -67,17 +48,7 @@ export interface TaskScreenMachineTypes {
 }
 
 export interface TaskScreenPieceInput {
-  context: TaskScreenContext;
   event: TaskScreenEvent;
 }
 
-export const initialTaskScreenContents: TaskScreenContext = {
-  tasks: [],
-  dayAndTimeHistory: [],
-  request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
-  unconfirmedRequest: null,
-  titleError: null,
-  dueError: null,
-  saveRejection: null,
-  refreshPending: false,
-};
+export const initialTaskScreenContents: TaskScreenContext = { tasks: [], dayAndTimeHistory: [] };

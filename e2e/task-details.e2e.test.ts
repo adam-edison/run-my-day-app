@@ -2,13 +2,12 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, setRepeatCount, typeDueTime } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
-import { readTaskRowLayout } from './_fixtures/task-row-layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, addTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
 
 test.describe('the same task details in the task list and the task editor', () => {
-  test('shows the overdue date, the repeat, the status, the priority, the step count, and the times left in the row and the editor, hides the empty priority flag, and fits the screen', async ({
+  test('shows the overdue date, the repeat, the status, the step count, and the times left in the editor, shows the same date and status in the row, and fits at phone width', async ({
     page,
   }) => {
     const account = {
@@ -31,43 +30,13 @@ test.describe('the same task details in the task list and the task editor', () =
       exact: true,
     });
     const editorRepeat = repeatRow(page);
-    const stamps = page.getByRole('link', { name: 'Buy stamps', exact: true });
-    const claim = page.getByRole('link', { name: `${longTitle}, Priority 1, Urgent` });
-    const claimDue = claim.getByRole('img', { name: `${overdueDate}, overdue`, exact: true });
-    const claimRepeat = claim.getByRole('img', { name: 'Repeats weekdays', exact: true });
-    const claimRow = {
-      row: claim,
-      lines: [
-        [
-          claim.getByText(longTitle, { exact: true }),
-          claim.getByRole('img', { name: 'Priority 1, Urgent' }).locator('svg'),
-          claim.getByText('P1', { exact: true }),
-        ],
-        [
-          claimDue.getByText(overdueDate, { exact: true }),
-          claim.getByText('2 steps · 10 min', { exact: true }),
-        ],
-        [
-          claimRepeat.locator('svg'),
-          claimRepeat.getByText('weekdays', { exact: true }),
-          claim.getByText('3 left', { exact: true }),
-        ],
-      ],
-    };
+    const stamps = page.getByRole('link', { name: /^Buy stamps/ });
+    const claim = page.getByRole('link', { name: new RegExp(`^${longTitle}`) });
     const editorParts = {
       card,
       repeat: editorRepeat,
       dueFields: [dueField],
       steps: card.getByText('Steps', { exact: true }),
-    };
-    const rowLaidOut = {
-      isRowOnScreen: true,
-      isPageInsideScreenWidth: true,
-      arePartsInsideRow: true,
-      arePartsSideBySide: true,
-      areLinePartsCentered: true,
-      areLinesStacked: true,
-      isEachPartOnOneLine: true,
     };
     const editorLaidOut = {
       isRepeatOnScreen: true,
@@ -82,12 +51,8 @@ test.describe('the same task details in the task list and the task editor', () =
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Buy stamps');
-    await page.getByLabel('Task title').press('Enter');
-    await expect(stamps.getByText('No due date', { exact: true })).toBeVisible();
-    await expect(stamps.getByText("Doesn't repeat", { exact: true })).toBeVisible();
-    await expect(stamps.getByText('1 step · 5 min', { exact: true })).toBeVisible();
-    await expect(stamps.getByRole('img', { name: 'No priority' })).toHaveCount(0);
+    await addTask(page, 'Buy stamps');
+    await expect(stamps).toHaveAccessibleName('Buy stamps');
 
     await addAndOpenTask(page, longTitle);
     await expect(card.getByText('1 step · 5 min', { exact: true })).toBeVisible();
@@ -117,12 +82,11 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(saved).toBeVisible();
     await backToTasks.click();
-    await expect(claimDue).toBeVisible();
-    await expect(claimDue.getByText(overdueDate)).toHaveCSS('color', red);
-    await expect(claimDue.getByText(overdueDate)).toHaveCSS('background-color', redTint);
+    await expect(claim).toHaveAccessibleName(`${longTitle}, ${overdueDate}, overdue`);
+    await expect(claim.getByText(overdueDate)).toHaveCSS('color', red);
+    await expect(claim.getByText(overdueDate)).toHaveCSS('background-color', redTint);
     await expect(claim.getByRole('img', { name: 'Ready', exact: true })).toBeVisible();
-    await claim.scrollIntoViewIfNeeded();
-    await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(rowLaidOut);
+
     await claim.click();
     await expect(overduePill).toBeVisible();
     await editorRepeat.scrollIntoViewIfNeeded();
@@ -136,6 +100,6 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(dueField).toHaveAccessibleName(toDueRowName(tomorrow));
     await expect(saved).toBeVisible();
     await backToTasks.click();
-    await expect(stamps.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
+    await expect(stamps).toHaveAccessibleName('Buy stamps, Tomorrow');
   });
 });

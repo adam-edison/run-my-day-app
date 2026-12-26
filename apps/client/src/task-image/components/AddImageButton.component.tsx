@@ -37,7 +37,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.input,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   compact: { minHeight: 36, paddingHorizontal: spacing.md },

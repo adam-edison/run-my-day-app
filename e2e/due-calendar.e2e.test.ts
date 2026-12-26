@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ timezoneId: 'America/New_York' });
 
@@ -19,8 +20,7 @@ test.describe('due date calendar', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Renew passport');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Renew passport');
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
     const dueDate = dueRow(page);
@@ -39,9 +39,10 @@ test.describe('due date calendar', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
     await page.reload();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
+    await page.getByRole('link', { name: 'Renew passport, Tomorrow', exact: true }).click();
     await expect(dueDate).toHaveAccessibleName('Due, Sat, Dec 19');
   });
 });

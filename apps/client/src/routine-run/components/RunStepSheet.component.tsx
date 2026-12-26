@@ -4,6 +4,7 @@ import { type ComponentRef, useRef } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { cardPadding } from '../../layout/layout.domain';
 import { useCloseRequest } from '../../layout/hooks/use-close-request.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -14,7 +15,7 @@ import { RunProgress } from './RunProgress.component';
 import { RunStepNames } from './RunStepNames.component';
 import { RunStepRows } from './RunStepRows.component';
 
-const ROW_ABOVE = 46;
+const ROW_ABOVE = 36;
 
 export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps) {
   const styles = useStyles();
@@ -27,7 +28,7 @@ export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps)
   const step = steps[currentIndex];
 
   return (
-    <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onRequestClose}>
+    <Modal transparent animationType="none" visible={isOpen} onRequestClose={onRequestClose}>
       <View
         role="dialog"
         aria-label={`${routineName} steps`}
@@ -60,7 +61,6 @@ export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps)
         <ScrollView
           ref={scrollRef}
           style={styles.scroll}
-          contentContainerStyle={styles.rows}
           onLayout={() => scrollToRow(scrollRef.current, currentTop.current)}
           onContentSizeChange={() => scrollToRow(scrollRef.current, currentTop.current)}
         >
@@ -85,13 +85,13 @@ function scrollToRow(scrollView: ComponentRef<typeof ScrollView> | null, top: nu
 }
 
 const useStyles = themedStyles(colors => ({
-  sheet: { flex: 1, backgroundColor: colors.popover },
+  sheet: { flex: 1, backgroundColor: colors.card },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingLeft: spacing.xl,
-    paddingRight: spacing.sm,
+    paddingLeft: cardPadding,
+    paddingRight: 3,
     paddingBottom: spacing.sm,
   },
   title: { flex: 1, minWidth: 0, fontSize: fontSize.cardTitle },
@@ -100,15 +100,14 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     width: 44,
     height: 44,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   progress: {
     gap: spacing.md,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: cardPadding,
     paddingBottom: spacing.md,
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
   scroll: { flex: 1 },
-  rows: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
 }));

@@ -41,7 +41,7 @@ test.describe('routine after task changes', () => {
     const otherDevice = await openOtherDevice();
 
     await otherDevice.goto('/tasks');
-    await otherDevice.getByRole('link', { name: 'Vitamins', exact: true }).click();
+    await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
     await otherDevice.getByRole('button', { name: 'Archive task' }).click();
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
@@ -62,7 +62,7 @@ test.describe('routine after task changes', () => {
     await openRoutineWithTasks(page, 'routine-archive-saved@example.com', ['Shower', 'Vitamins']);
     const otherDevice = await openOtherDevice();
     await otherDevice.goto('/tasks');
-    await otherDevice.getByRole('link', { name: 'Vitamins', exact: true }).click();
+    await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
     await otherDevice.getByRole('button', { name: 'Archive task' }).click();
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(otherDevice.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
@@ -105,7 +105,7 @@ test.describe('routine after task changes', () => {
     const otherDevice = await openOtherDevice();
 
     await otherDevice.goto('/tasks');
-    await otherDevice.getByRole('link', { name: 'Shower', exact: true }).click();
+    await otherDevice.getByRole('link', { name: /^Shower/ }).click();
     await otherDevice.getByLabel('Title', { exact: true }).fill('Cold shower');
     await expect(otherDevice.getByText('All changes saved').locator('visible=true')).toBeVisible();
     await page.bringToFront();

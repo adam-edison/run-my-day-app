@@ -1,0 +1,77 @@
+import { isLockedStatus, taskStatusLabels, toShareDone } from '@run-my-day/core/task';
+import { StyleSheet, View } from 'react-native';
+
+import { RowLink } from '../../navigation/components/RowLink.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
+import type { TaskListRowProps } from '../task.domain';
+import { toTaskRowLabel } from '../task.messages';
+import { OverduePill } from './OverduePill.component';
+import { TaskStatusIcon } from './TaskStatusIcon.component';
+
+export function TaskListRow({ task, isStriped }: TaskListRowProps) {
+  const styles = useStyles();
+  const { id, title, status, steps, dueText, dueStatus } = task;
+  const isLocked = isLockedStatus(status);
+  const rowStyle = StyleSheet.flatten([styles.row, isStriped && styles.stripedRow]);
+
+  return (
+    <View role="listitem">
+      <RowLink
+        pathname="/tasks/[id]"
+        id={id}
+        label={toTaskRowLabel(task)}
+        isDisabled={false}
+        style={rowStyle}
+      >
+        <View role="img" aria-label={taskStatusLabels[status]} style={styles.status}>
+          <TaskStatusIcon status={status} size={21} shareDone={toShareDone(steps)} />
+        </View>
+        <ThemedText numberOfLines={2} style={[styles.title, isLocked && styles.lockedTitle]}>
+          {title}
+        </ThemedText>
+        {dueText !== null && (
+          <View style={styles.due}>
+            {dueStatus === 'overdue' ? (
+              <OverduePill text={dueText} />
+            ) : (
+              <ThemedText
+                variant="muted"
+                numberOfLines={1}
+                style={[styles.dueText, status === 'done' && styles.doneDueText]}
+              >
+                {dueText}
+              </ThemedText>
+            )}
+          </View>
+        )}
+      </RowLink>
+    </View>
+  );
+}
+
+const useStyles = themedStyles(colors => ({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: rowMinHeight,
+    paddingLeft: 4,
+    paddingRight: 15,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  stripedRow: { backgroundColor: colors.stripe },
+  status: { alignItems: 'center', justifyContent: 'center', width: 44, height: 48 },
+  title: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: fontFamily.semibold,
+    lineHeight: 20,
+  },
+  lockedTitle: { color: colors.mutedForeground },
+  due: { flexShrink: 0, paddingLeft: 10 },
+  dueText: { fontSize: 13.5, lineHeight: 18 },
+  doneDueText: { textDecorationLine: 'line-through' },
+}));

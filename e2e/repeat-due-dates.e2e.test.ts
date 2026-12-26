@@ -41,9 +41,9 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(
-      row.getByRole('img', { name: `${toShortWeekdayName(twoDaysAgo)}, overdue`, exact: true })
-    ).toBeVisible();
+    await expect(row).toHaveAccessibleName(
+      `Take vitamins, ${toShortWeekdayName(twoDaysAgo)}, overdue`
+    );
 
     await page
       .getByRole('tablist', { name: 'Areas' })

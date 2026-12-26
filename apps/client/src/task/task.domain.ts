@@ -1,9 +1,8 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
-import type { NewTaskValueField } from '@run-my-day/core/task-view-picker';
-import type { PropsWithChildren } from 'react';
+import type { CapturedTask } from '@run-my-day/core/task-capture';
+import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 
-import { spacing } from '../theme/theme.domain';
-import type { TaskViewListProps } from '../task-view/task-view.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
@@ -21,31 +20,6 @@ export interface KeptNewTaskDraft {
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
-export interface TaskListProps {
-  view: TaskListView;
-  onRetry: () => void;
-}
-
-export interface DoneAndCanceledSwitchProps {
-  isOn: boolean;
-  onChange: (isOn: boolean) => void;
-}
-
-export interface TaskLoadFailureProps {
-  onRetry: () => void;
-}
-
-export type TasksHeaderProps = PropsWithChildren<{
-  isPhone: boolean;
-  viewListProps: TaskViewListProps;
-}>;
-
-export interface TaskListFooterProps {
-  view: TaskListView;
-  indent: number;
-  onRetry: () => void;
-}
-
 export interface TaskEditorScreenProps {
   id: string;
   onDone: () => void;
@@ -62,7 +36,6 @@ export interface TaskEditorFormProps
   isReadOnly: boolean;
   title: string;
   titleError: string | null;
-  saveStatusText: string;
   errorMessage: string | null;
   onChangeTitle: (title: string) => void;
 }
@@ -77,6 +50,13 @@ export interface TaskTitleFieldProps {
 export interface TaskStatusIconProps {
   status: TaskStatus;
   size?: number;
+  shareDone?: number;
+}
+
+export interface ProgressCircleProps {
+  size: number;
+  shareDone: number;
+  color: string;
 }
 
 export interface StatusMenuProps {
@@ -102,12 +82,19 @@ export interface CompleteTaskConfirmationProps {
 }
 
 export interface TaskCaptureDialogProps {
+  isOpen: boolean;
+  viewValues: NewTaskValues | null;
   onClose: () => void;
-  onCaptured: () => void;
+  onCaptured: (task: CapturedTask) => void;
+  onUnconfirmed: () => void;
 }
 
-export const TASK_VIEW_PANEL_WIDTH = 260;
+export interface TaskListMessageProps {
+  view: Exclude<TaskListView, 'tasks'>;
+  onRetry: () => void;
+}
 
-export function toTaskListIndent(isPhone: boolean): number {
-  return isPhone ? 0 : TASK_VIEW_PANEL_WIDTH + spacing.xxl;
+export interface TaskListRowProps {
+  task: TaskListItem;
+  isStriped: boolean;
 }

@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.describe('completing a task by hand', () => {
   test('chooses Done in the status menu, confirms, and finds the task Done after reloading', async ({
@@ -14,8 +15,7 @@ test.describe('completing a task by hand', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Clean kitchen');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Clean kitchen');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     await page

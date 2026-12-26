@@ -38,6 +38,7 @@ test.describe('the dialog for leaving an editor with unsaved changes', () => {
     await dialog.getByRole('button', { name: 'Leave without them' }).click();
 
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
     await page.reload();
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
   });

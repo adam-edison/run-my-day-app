@@ -91,18 +91,18 @@ export function toNumberScale<Property extends string>(
   return minuteFields.includes(property) ? SECONDS_PER_MINUTE : 1;
 }
 
+export function toFilterCountText(count: number): string {
+  return count === 1 ? '1 filter' : `${count} filters`;
+}
+
+export function toSortCountText(count: number): string {
+  return count === 1 ? '1 sort' : `${count} sorts`;
+}
+
 export function toFilterCountLabel(count: number): string {
-  return toCountLabel('Filter', count, 'filter');
+  return count === 0 ? 'Filter' : `Filter, ${toFilterCountText(count)}`;
 }
 
 export function toSortCountLabel(count: number): string {
-  return toCountLabel('Sort', count, 'sort');
-}
-
-function toCountLabel(label: string, count: number, unit: string): string {
-  if (count === 0) {
-    return label;
-  }
-
-  return count === 1 ? `${label}, 1 ${unit}` : `${label}, ${count} ${unit}s`;
+  return count === 0 ? 'Sort' : `Sort, ${toSortCountText(count)}`;
 }

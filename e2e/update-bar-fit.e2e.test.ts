@@ -23,7 +23,9 @@ test.describe('update bar fit', () => {
     await openSignedInAppWithServiceWorker(page);
     await waitForUpdateBar(page, webDirectory);
     await expect
-      .poll(() => readUpdateBarLayout(page, page.getByLabel('Task title')))
+      .poll(() =>
+        readUpdateBarLayout(page, page.getByRole('button', { name: 'Quick capture a task' }))
+      )
       .toEqual(laidOut);
 
     await addAndOpenTask(page, longTitle);

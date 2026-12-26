@@ -106,7 +106,7 @@ const useStyles = themedStyles(colors => ({
     marginVertical: (rowFirstLineHeight - 24) / 2,
     borderWidth: 1.5,
     borderColor: colors.input,
-    borderRadius: spacing.sm,
+    borderRadius: radius.base,
   },
   collapse: {
     alignItems: 'center',
@@ -121,7 +121,7 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: spacing.sm,
     borderWidth: 1,
     borderColor: colors.input,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.caption,

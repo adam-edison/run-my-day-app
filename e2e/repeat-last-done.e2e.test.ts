@@ -13,7 +13,7 @@ test.describe('the last done date of a repeating task', () => {
     const today = dayFromToday(0);
     const dialog = dueDateDialog(page);
     const saved = page.getByText('All changes saved');
-    const plants = page.getByRole('link', { name: 'Water the plants', exact: true });
+    const plants = page.getByRole('link', { name: /^Water the plants, / });
     const lastDone = page.getByRole('group', { name: /^Last done, / });
     const completedToast = page.getByText(/^Completed\. Next due /);
 

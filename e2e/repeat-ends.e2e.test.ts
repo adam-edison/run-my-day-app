@@ -38,7 +38,7 @@ test.describe('repeat ends', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Take antibiotics');
     await expect(dueDate).toHaveAccessibleName('Due, No due date');

@@ -3,29 +3,29 @@ import type { NewTaskDraft, NewTaskErrors } from '../task/new-task.domain';
 import type { TaskRejection } from '../task/task.domain';
 import type { CreateTaskRequest, TaskSaveEvent } from '../task/task-create.domain';
 
-export interface TaskCaptureEffects {
-  closeCapture(): void;
+export interface CapturedTask {
+  id: string;
+  isEditorWanted: boolean;
 }
 
-type TaskCapturePhase = 'ready' | 'saving' | 'saved' | 'saveUnconfirmed';
+export interface TaskCaptureEffects {
+  finishCapture(task: CapturedTask): void;
+  refreshTasks(): void;
+}
 
-interface TaskCaptureContents extends NewTaskErrors {
+export interface TaskCaptureContext extends NewTaskErrors {
+  dayAndTimeHistory: DayAndTimeVersion[];
+  request: CreateTaskRequest;
+  isEditorWanted: boolean;
+  unconfirmedRequest: CreateTaskRequest | null;
+  isSaveUnconfirmed: boolean;
   saveRejection: TaskRejection | null;
 }
 
-export interface TaskCaptureState extends TaskCaptureContents {
-  phase: TaskCapturePhase;
-  draft: NewTaskDraft;
-}
-
-export interface TaskCaptureContext extends TaskCaptureContents {
-  dayAndTimeHistory: DayAndTimeVersion[];
-  request: CreateTaskRequest;
-}
-
 export type TaskCaptureEvent =
+  | { type: 'opened' }
   | { type: 'draftChanged' }
-  | { type: 'submitted'; draft: NewTaskDraft }
+  | { type: 'submitted'; draft: NewTaskDraft; operationId: string; isEditorWanted: boolean }
   | { type: 'dayAndTimeLoaded'; dayAndTimeHistory: DayAndTimeVersion[] }
   | TaskSaveEvent;
 
@@ -42,6 +42,9 @@ export interface TaskCapturePieceInput {
 export const initialTaskCaptureContents: TaskCaptureContext = {
   dayAndTimeHistory: [],
   request: { title: '', status: 'inbox', priority: 'none', due: null, repeat: null },
+  isEditorWanted: false,
+  unconfirmedRequest: null,
+  isSaveUnconfirmed: false,
   titleError: null,
   dueError: null,
   saveRejection: null,

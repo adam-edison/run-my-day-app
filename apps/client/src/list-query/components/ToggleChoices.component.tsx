@@ -37,16 +37,16 @@ export function ToggleChoices({ label, values, choices, onChange }: ToggleChoice
 const useStyles = themedStyles(colors => ({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, maxWidth: '100%' },
   choice: {
-    height: 32,
+    height: 30,
     maxWidth: '100%',
     justifyContent: 'center',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 9,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
-  chosen: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chosen: { borderColor: colors.foreground },
   text: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
-  chosenText: { color: colors.accentForeground },
+  chosenText: { fontFamily: fontFamily.semibold },
 }));

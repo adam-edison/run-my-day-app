@@ -2,7 +2,7 @@ import type { Page, TestInfo } from '@playwright/test';
 
 export const pageBackgrounds = {
   light: 'rgb(251, 247, 239)',
-  dark: 'rgb(34, 33, 30)',
+  dark: 'rgb(61, 61, 61)',
 };
 
 export async function saveThemeScreenshots(
@@ -38,7 +38,7 @@ export async function readPageBackground(page: Page): Promise<string> {
   });
 }
 
-async function waitForSettledScreen(page: Page): Promise<void> {
+export async function waitForSettledScreen(page: Page): Promise<void> {
   await page.waitForFunction(isEveryDialogVisible);
   await page.evaluate(async () => {
     await document.fonts.ready;

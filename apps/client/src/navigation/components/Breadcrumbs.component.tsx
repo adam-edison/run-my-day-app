@@ -1,8 +1,9 @@
 import { Link } from 'expo-router';
+import { Fragment } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, radius } from '../../theme/theme.domain';
 import { useTrailNames } from '../hooks/use-trail-names.hook';
 import type { BreadcrumbsProps, CrumbLinkProps } from '../navigation.domain';
 import { toCrumbs } from '../trail';
@@ -16,7 +17,10 @@ export function Breadcrumbs({ root, trail }: BreadcrumbsProps) {
   return (
     <View role="navigation" aria-label="Breadcrumbs" style={styles.trail}>
       {crumbs.map((crumb, index) => (
-        <CrumbLink key={crumb.key} crumb={crumb} isRoot={index === 0} />
+        <Fragment key={crumb.key}>
+          {index > 0 && <CrumbSeparator />}
+          <CrumbLink crumb={crumb} isRoot={index === 0} />
+        </Fragment>
       ))}
     </View>
   );
@@ -26,32 +30,32 @@ function CrumbLink({ crumb, isRoot }: CrumbLinkProps) {
   const styles = useStyles();
 
   return (
-    <>
-      <Link href={crumb.href} dismissTo asChild>
-        <Pressable style={StyleSheet.flatten([styles.crumb, isRoot && styles.rootCrumb])}>
-          <Text numberOfLines={1} style={styles.crumbText}>
-            {crumb.name}
-          </Text>
-        </Pressable>
-      </Link>
-      <CrumbSeparator />
-    </>
+    <Link href={crumb.href} dismissTo asChild>
+      <Pressable
+        hitSlop={{ top: 14, bottom: 11 }}
+        style={StyleSheet.flatten([styles.crumb, isRoot && styles.rootCrumb])}
+      >
+        <Text numberOfLines={1} style={styles.crumbText}>
+          {crumb.name}
+        </Text>
+      </Pressable>
+    </Link>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  trail: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: 44 },
+  trail: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 19 },
   crumb: {
     flexShrink: 1,
     justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radius.pill,
+    height: 19,
+    borderRadius: radius.base,
   },
   rootCrumb: { flexShrink: 0 },
   crumbText: {
-    color: colors.accentForeground,
+    color: colors.mutedForeground,
     fontFamily: fontFamily.medium,
-    fontSize: fontSize.label,
+    fontSize: 13.5,
+    lineHeight: 19,
   },
 }));

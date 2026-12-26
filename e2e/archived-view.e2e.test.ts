@@ -23,7 +23,7 @@ test.describe('Archived view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
     await addReadyTask(page, 'Return library books');
     await expect(taskLinks).toHaveText([/^Return library books/]);
 
@@ -44,7 +44,7 @@ test.describe('Archived view', () => {
     await expect(saved).toBeVisible();
     await back.click();
 
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 0 tasks');
     await expect(taskLinks).toHaveCount(0);
 
     await viewTitle.click();
@@ -53,7 +53,7 @@ test.describe('Archived view', () => {
     await expect(views.getByRole('button', { name: 'More for Archived' })).toHaveCount(0);
 
     await views.getByRole('button', { name: 'Archived', exact: true }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, Archived');
+    await expect(viewTitle).toHaveAccessibleName('View, Archived, 1 task');
     await expect(taskLinks).toHaveText([/^Return library books/]);
 
     await taskLinks.first().click();
@@ -62,12 +62,12 @@ test.describe('Archived view', () => {
     await expect(saved).toBeVisible();
     await back.click();
 
-    await expect(viewTitle).toHaveAccessibleName('View, Archived');
+    await expect(viewTitle).toHaveAccessibleName('View, Archived, 0 tasks');
     await expect(taskLinks).toHaveCount(0);
 
     await viewTitle.click();
     await views.getByRole('button', { name: 'All tasks', exact: true }).click();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 1 task');
     await expect(taskLinks).toHaveText([/^Return library books/]);
   });
 });

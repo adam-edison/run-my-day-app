@@ -39,7 +39,7 @@ const useStyles = themedStyles(colors => ({
     paddingVertical: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
 }));

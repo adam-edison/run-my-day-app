@@ -5,6 +5,7 @@ import { dueDateDialog, chooseDueDateWithRepeat } from './_fixtures/due';
 import { addAndOpenTask, chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
+import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
 test.describe('canceling a recurring task', () => {
   test('asks before canceling a daily task, keeps it on Keep task, keeps its due date and repeat when canceled and after Undo, hides it from the list, moves it forward when Done after Ready, removes the repeat with the due date, and fits the question at phone size', async ({
@@ -55,9 +56,9 @@ test.describe('canceling a recurring task', () => {
     await dialog.getByRole('button', { name: 'Cancel task' }).click();
     await expect(saved).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(row).toHaveCount(0);
-    await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();
+    await showDoneAndCanceled(page);
     await expect(row.getByRole('img', { name: 'Canceled', exact: true })).toBeVisible();
 
     await row.getByRole('link', { name: new RegExp(`^${title}`) }).click();

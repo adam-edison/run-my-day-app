@@ -18,15 +18,8 @@ export interface RoutineRunScreenProps {
   onMinimize: () => void;
 }
 
-export interface RunPillDockProps {
+export interface RunBarProps {
   isShown: boolean;
-  bottom: number;
-  onHeightChange: (height: number) => void;
-}
-
-export interface RunPillProps {
-  state: RoutineRunState;
-  now: number;
 }
 
 export interface RunStepPanelProps {
@@ -56,6 +49,7 @@ export interface RunStepRowsProps extends RunStepListProps {
 
 export interface RunOutlineRowProps {
   line: RunOutlineLine;
+  index: number;
   timeText: string;
   onLayoutTop?: (top: number) => void;
 }

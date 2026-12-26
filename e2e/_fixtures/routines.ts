@@ -4,6 +4,7 @@ import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
 import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
+import { addTask } from './tasks';
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -15,7 +16,7 @@ export async function openRoutineWithTasks(
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByLabel('Task title')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await page.goto('/routines');
   await page.getByLabel('Routine name').fill('Morning routine');
   await page.getByLabel('Routine name').press('Enter');
@@ -42,13 +43,11 @@ export async function addTasksAndOpenRoutine(
   titles: string[]
 ): Promise<void> {
   const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  const taskField = page.getByLabel('Task title');
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
   for (const title of titles) {
-    await taskField.fill(title);
-    await taskField.press('Enter');
+    await addTask(page, title);
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   }
   await page.goto('/routines');
@@ -123,7 +122,7 @@ export async function openEmptyRoutine(page: Page, email: string): Promise<void>
 export async function openTasksPage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Back to routines' }).click();
   await page.getByRole('tab', { name: /Tasks/ }).click();
-  await expect(page.getByLabel('Task title')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 }
 
 export function toDailyEntryParts(page: Page, title: string): TaskRowParts {

@@ -2,7 +2,6 @@ import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { spacing } from '../../theme/theme.domain';
 import type { SortListProps } from '../list-query.domain';
 import { SORT_DIRECTION_CHOICES } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
@@ -64,7 +63,7 @@ export function SortList<Property extends string>({
 }
 
 const useStyles = themedStyles(() => ({
-  list: { gap: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  list: { gap: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 40 },
   space: { flexGrow: 1 },
 }));

@@ -103,8 +103,8 @@ const useStyles = themedStyles(colors => ({
     height: 36,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
-    boxShadow: colors.cardShadow,
+    boxShadow: colors.raisedShadow,
   },
 }));

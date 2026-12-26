@@ -42,6 +42,6 @@ describe('app navigation back button', () => {
 
     await userEvent.setup().press(back);
 
-    expect(await screen.findByRole('tab', { name: 'Tasks 1' })).toBeSelected();
+    expect(await screen.findByRole('tab', { name: 'Tasks' })).toBeSelected();
   });
 });

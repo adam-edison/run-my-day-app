@@ -2,10 +2,11 @@ import { formatEstimate, formatGroupEstimate } from '@run-my-day/core/task';
 import Repeat from 'lucide-react-native/icons/repeat';
 import { Pressable, View } from 'react-native';
 
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { OutlineRowProps } from '../outline.domain';
 import { outlineKindLabels } from '../outline.messages';
 import { OutlineKindIcon } from './OutlineKindIcon.component';
@@ -19,11 +20,7 @@ export function OutlineRow({ line, onPress }: OutlineRowProps) {
       role="button"
       aria-label={`${line.name}, ${kindLabel}`}
       aria-current={line.isHere ? 'location' : undefined}
-      style={[
-        styles.row,
-        { paddingLeft: spacing.sm + line.depth * 16 },
-        line.isHere && styles.hereRow,
-      ]}
+      style={[styles.row, { paddingLeft: 7 + line.depth * 16 }, line.isHere && styles.hereRow]}
       onPress={() => onPress(line)}
     >
       <OutlineKindIcon kind={line.kind} isHere={line.isHere} />
@@ -58,16 +55,17 @@ const useStyles = themedStyles(colors => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: 44,
-    paddingVertical: spacing.sm,
-    paddingRight: spacing.md,
-    borderRadius: radius.row,
+    gap: spacing.xs,
+    minHeight: 42,
+    paddingVertical: spacing.xs,
+    paddingRight: cardPadding,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
   },
-  hereRow: { backgroundColor: colors.accent, borderWidth: 1, borderColor: colors.primary },
+  hereRow: { backgroundColor: colors.now },
   nameBlock: { flex: 1, minWidth: 0 },
   name: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
-  hereName: { color: colors.accentForeground, fontFamily: fontFamily.semibold },
+  hereName: { color: colors.foreground, fontFamily: fontFamily.semibold },
   kindLabel: { fontSize: fontSize.caption },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   loop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },

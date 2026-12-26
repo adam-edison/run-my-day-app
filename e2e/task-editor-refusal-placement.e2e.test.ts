@@ -9,10 +9,10 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { focusAtEnd } from './_fixtures/caret';
 
-const shownUnderSaveLine = {
+const shownUnderTitle = {
   isPageInsideScreenWidth: true,
   isReasonInsideScreen: true,
-  isReasonBelowTitleAndSaveLine: true,
+  isReasonBelowSaveLineAndTitle: true,
 };
 
 const endCountRefusal =
@@ -35,7 +35,7 @@ const longSteps = Array.from({ length: 10 }, (_, index) => ({
 }));
 
 test.describe('task editor refusal placement', () => {
-  test('shows the reason for a refused repeat count right under "Not saved." on a phone, for a short task and a long task', async ({
+  test('shows the reason for a refused repeat count under the title on a phone, for a short task and a long task', async ({
     page,
   }) => {
     const due = { date: toIsoDate(dayFromToday(0)), time: null, isOptional: false };
@@ -59,11 +59,11 @@ test.describe('task editor refusal placement', () => {
 
       await expect(page.getByRole('alert')).toHaveText(endCountRefusal);
       await expect(page.getByText('Not saved.', { exact: true })).toBeVisible();
-      await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderSaveLine);
+      await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderTitle);
     }
   });
 
-  test('shows a refused step save under "Not saved." at the top while the last step sits below the screen', async ({
+  test('shows a refused step save under the title while the last step sits below the screen', async ({
     page,
   }) => {
     await createAccount(page, 'refusal-placement-steps@example.com');
@@ -82,6 +82,6 @@ test.describe('task editor refusal placement', () => {
     await expect(page.getByRole('alert')).toHaveText(repeatedStepRefusal);
     await expect(title).toHaveValue('Morning vitamins today');
     await expect(page.getByRole('textbox', { name: 'Step 10' })).not.toBeInViewport();
-    await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderSaveLine);
+    await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderTitle);
   });
 });

@@ -29,7 +29,7 @@ const useStyles = themedStyles(() => ({
     minWidth: 32,
     height: 32,
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
   },
   disabledButton: { opacity: 0.4 },
 }));

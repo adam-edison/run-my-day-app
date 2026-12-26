@@ -70,4 +70,23 @@ describe('repeat count panel in the due date dialog', () => {
       count: '',
     });
   });
+
+  it('keeps the typed count for the next time when the panel is left, and keeps the ends as they were', () => {
+    const { actor } = startDueDialog();
+    const due = { date: '2026-12-14', time: '', isOptional: false };
+
+    actor.send({ type: 'opened', due, repeat: null, today: '2026-12-14' });
+    actor.send({ type: 'presetChosen', preset: 'daily' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
+    actor.send({ type: 'endCountChanged', count: '5' });
+    actor.send({ type: 'endCountSet' });
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
+    actor.send({ type: 'endCountChanged', count: '12' });
+    actor.send({ type: 'endCountLeft' });
+    const endsAfterLeaving = toEditedEnds(actor.getSnapshot().context);
+    actor.send({ type: 'endsChosen', choice: 'afterCount', today: '2026-12-14' });
+
+    expect(endsAfterLeaving).toEqual({ choice: 'afterCount', date: '', count: '5' });
+    expect(toEditedEnds(actor.getSnapshot().context).count).toBe('12');
+  });
 });

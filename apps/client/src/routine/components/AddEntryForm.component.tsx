@@ -75,7 +75,7 @@ const useStyles = themedStyles((colors, sizes) => ({
     paddingHorizontal: inputPaddingHorizontal,
     borderWidth: 1,
     borderColor: colors.input,
-    borderRadius: radius.pill,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   openerText: { flex: 1, fontSize: fontSize.body },

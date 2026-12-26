@@ -2,7 +2,8 @@ import { fillSignIn } from './_fixtures/account';
 import {
   addMorningRoutine,
   keptRunControls,
-  readRunPillLayout,
+  readRunBarLayout,
+  runBarLaidOut,
   readTimerSeconds,
 } from './_fixtures/kept-run';
 import {
@@ -25,19 +26,11 @@ const runLaidOut = {
   areTextsInsideTheirCards: true,
 };
 
-const pillLaidOut = {
-  isPillOnScreen: true,
-  isPillAboveTheBar: true,
-  areTextsInsidePill: true,
-  areTextsApart: true,
-  isStepTitleCut: false,
-};
-
 test.describe('a run kept across downtime', () => {
-  test('keeps Make bed through a reload and a paused reload, shows it in a pill above the bottom bar and the editor bar, and opens it from another routine', async ({
+  test('keeps Make bed through a reload and a paused reload, shows it in a bar above the bottom bar and the editor bar, and opens it from another routine', async ({
     page,
   }, testInfo) => {
-    const { current, timeLeft, done, pause, resume, minimize, tasksTab, bottomBar, pill } =
+    const { current, timeLeft, done, pause, resume, minimize, tasksTab, bottomBar, runBar } =
       keptRunControls(page);
     await addMorningRoutine(page, 'kept-run-reload@example.com');
 
@@ -56,25 +49,25 @@ test.describe('a run kept across downtime', () => {
     await expect(page).toHaveURL('/routines');
     await tasksTab.click();
 
-    await expect(pill).toContainText('Make bed');
-    await expect(pill).toContainText('Morning routine · step 1 of 3');
-    await expect(pill).toContainText(/4:00|3:5\d/);
-    await expect.poll(() => readRunPillLayout(page, bottomBar)).toEqual(pillLaidOut);
-    await savePullRequestScreenshot(page, testInfo, '02-pill-above-the-bottom-bar');
+    await expect(runBar).toContainText('Make bed');
+    await expect(runBar).toHaveAccessibleName(/^Open the run of Morning routine, Make bed, /);
+    await expect(runBar).toContainText(/4:00|3:5\d/);
+    await expect.poll(() => readRunBarLayout(page, bottomBar)).toEqual(runBarLaidOut);
+    await savePullRequestScreenshot(page, testInfo, '02-run-bar-above-the-bottom-bar');
 
     await page.clock.fastForward('01:00');
-    await expect(pill).toContainText(/3:00|2:5\d/);
+    await expect(runBar).toContainText(/3:00|2:5\d/);
 
     await page.getByRole('link', { name: 'Make bed', exact: true }).click();
     const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
     await expect(editorBar).toBeVisible();
-    await expect.poll(() => readRunPillLayout(page, editorBar)).toEqual(pillLaidOut);
-    await savePullRequestScreenshot(page, testInfo, '03-pill-above-the-editor-bar');
+    await expect.poll(() => readRunBarLayout(page, editorBar)).toEqual(runBarLaidOut);
+    await savePullRequestScreenshot(page, testInfo, '03-run-bar-above-the-editor-bar');
 
-    await pill.click();
+    await runBar.click();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^3:00$|^2:5\d$/);
-    await expect(pill).toHaveCount(0);
+    await expect(runBar).toHaveCount(0);
 
     const read = await addTask(page, { title: 'Read' });
     await addRoutine(page, 'Evening routine', [read]);
@@ -92,8 +85,8 @@ test.describe('a run kept across downtime', () => {
     await expect(timeLeft).toHaveText(pausedTimeLeft);
 
     await minimize.click();
-    await expect(pill).toContainText('Paused');
-    await pill.click();
+    await expect(runBar).toContainText('Paused');
+    await runBar.click();
     await resume.click();
     await done.click();
 
@@ -110,7 +103,7 @@ test.describe('a run kept across downtime', () => {
       email: 'kept-run-sign-in@example.com',
       password: 'a-long-test-password',
     };
-    const { current, timeLeft, done, pause, pill } = keptRunControls(page);
+    const { current, timeLeft, done, pause, runBar } = keptRunControls(page);
     const entries = page.getByRole('listitem');
     const morning = await addMorningRoutine(page, account.email);
     await startRoutine(page, 'Morning routine');
@@ -120,7 +113,7 @@ test.describe('a run kept across downtime', () => {
     await page.goto('about:blank');
     await page.clock.fastForward('10:00');
     await page.goto('/');
-    await pill.click();
+    await runBar.click();
 
     await expect(current.getByText('Step 2 of 3')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
@@ -187,13 +180,14 @@ test.describe('a run kept across downtime', () => {
     await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
   });
 
-  test('keeps a step with the longest title in overtime through a reload, cuts its title in the pill, and removes the pill when the run completes', async ({
+  test('keeps a step with the longest title in overtime through a reload, cuts its title in the run bar, and removes the run bar when the run completes', async ({
     page,
   }, testInfo) => {
     const longTitle = `Get dressed ${'and lay out the clothes for tomorrow '.repeat(7)}`
       .slice(0, 200)
       .trim();
-    const { current, overtime, done, minimize, tasksTab, bottomBar, pill } = keptRunControls(page);
+    const { current, overtime, done, minimize, tasksTab, bottomBar, runBar } =
+      keptRunControls(page);
     const { getDressed } = await addMorningRoutine(page, 'kept-run-overtime@example.com');
     await saveTask(page, getDressed, {
       title: longTitle,
@@ -218,19 +212,23 @@ test.describe('a run kept across downtime', () => {
     await minimize.click();
     await tasksTab.click();
 
-    await expect(pill).toContainText(/\+1:0\d/);
+    await expect(runBar).toContainText(/\+1:0\d/);
     await expect
-      .poll(() => readRunPillLayout(page, bottomBar))
-      .toEqual({ ...pillLaidOut, isStepTitleCut: true });
-    await savePullRequestScreenshot(page, testInfo, '02-pill-in-overtime-with-the-longest-title');
+      .poll(() => readRunBarLayout(page, bottomBar))
+      .toEqual({ ...runBarLaidOut, isStepTitleCut: true });
+    await savePullRequestScreenshot(
+      page,
+      testInfo,
+      '02-run-bar-in-overtime-with-the-longest-title'
+    );
 
-    await pill.click();
+    await runBar.click();
     await done.click();
 
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await tasksTab.click();
     await expect(bottomBar).toBeVisible();
-    await expect(pill).toHaveCount(0);
+    await expect(runBar).toHaveCount(0);
   });
 });

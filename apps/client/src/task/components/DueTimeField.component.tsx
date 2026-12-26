@@ -49,7 +49,7 @@ export function DueTimeField({
         }
       />
       {isClockOpen && (
-        <Dialog title="Choose the due time" isOpen isDismissible onClose={onCloseClock}>
+        <Dialog title="Choose the due time" isOpen onClose={onCloseClock}>
           <DueClock
             time={draft}
             mode={clockMode}

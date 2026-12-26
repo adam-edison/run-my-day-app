@@ -38,7 +38,7 @@ test.describe('due time inside the date dialog', () => {
       areDateAndTimeTextsUncut: true,
       areFieldsStacked: true,
       areShadedDaysInsideCalendar: true,
-      areShadedDaysRoundInTheirCells: true,
+      areShadedDaysRoundedInTheirCells: true,
     };
     const phoneFrame = {
       isTitleOnScreen: true,
@@ -57,7 +57,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
     await expect(due).toHaveAccessibleName('Due, No due date');
@@ -165,7 +165,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
     await due.click();

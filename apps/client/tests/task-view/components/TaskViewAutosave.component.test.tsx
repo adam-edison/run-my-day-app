@@ -3,8 +3,10 @@ import { act, screen, userEvent, within } from '@testing-library/react-native';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
+import { closeSheet, openSorts, openViews } from '../../_fixtures/task-view/view-tools';
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -58,11 +60,11 @@ describe('editing a saved task view', () => {
     ]);
 
     await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
-    await user.press(await screen.findByRole('button', { name: 'Replies' }));
-    await user.press(screen.getByRole('button', { name: 'Sort' }));
-    await user.press(
-      within(screen.getByLabelText('Sorts')).getByRole('button', { name: 'Add sort' })
-    );
+    const views = await openViews(user);
+    await user.press(await within(views).findByRole('button', { name: 'Replies' }));
+    await user.press(within(await openSorts(user)).getByRole('button', { name: 'Add sort' }));
+
+    await closeSheet(user);
 
     expect(screen.getByText('Saving…')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Save view' })).toBeNull();
@@ -86,6 +88,7 @@ describe('editing a saved task view', () => {
 
   it('still saves a sort added to "Replies" when the Tasks screen closes during the pause', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Buy milk', 'ready')]);
     const taskViewApi = new TaskViewApiFake([
       {
         id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
@@ -96,12 +99,10 @@ describe('editing a saved task view', () => {
       },
     ]);
 
-    await openTasks(createAppClientsFake({ taskViewApi }));
-    await user.press(await screen.findByRole('button', { name: 'Replies' }));
-    await user.press(screen.getByRole('button', { name: 'Sort' }));
-    await user.press(
-      within(screen.getByLabelText('Sorts')).getByRole('button', { name: 'Add sort' })
-    );
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    const views = await openViews(user);
+    await user.press(await within(views).findByRole('button', { name: 'Replies' }));
+    await user.press(within(await openSorts(user)).getByRole('button', { name: 'Add sort' }));
     await screen.unmount();
     await jest.advanceTimersByTimeAsync(0);
 

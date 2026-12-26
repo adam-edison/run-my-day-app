@@ -1,7 +1,7 @@
 import { historyKindChoices, historyRangeChoices } from '@run-my-day/core/history-screen';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useState } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -18,21 +18,13 @@ export function HistoryFilters({
 }: HistoryFiltersProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { width: windowWidth } = useWindowDimensions();
-  const [barWidth, setBarWidth] = useState(windowWidth);
   const [isRangeMenuOpen, setIsRangeMenuOpen] = useState(false);
-  const isCompact = barWidth < compactBarWidth;
   const rangeLabel = historyRangeChoices.find(choice => choice.value === filter.range)?.label;
 
   return (
-    <View style={styles.bar} onLayout={event => setBarWidth(event.nativeEvent.layout.width)}>
-      <SearchField
-        label="Search history"
-        value={filter.search}
-        style={styles.search}
-        onChangeText={onSearch}
-      />
-      <View role="group" aria-label="Show" style={[styles.kinds, isCompact && styles.compactKinds]}>
+    <View style={styles.bar}>
+      <SearchField label="Search history" value={filter.search} onChangeText={onSearch} />
+      <View role="group" aria-label="Show" style={styles.kinds}>
         {historyKindChoices.map(choice => {
           const isChosen = choice.value === filter.kind;
           return (
@@ -40,7 +32,7 @@ export function HistoryFilters({
               key={choice.value}
               role="button"
               aria-pressed={isChosen}
-              style={[styles.kind, isCompact && styles.compactKind, isChosen && styles.chosenKind]}
+              style={[styles.kind, isChosen && styles.chosenKind]}
               onPress={() => onChooseKind(choice.value)}
             >
               <Text
@@ -80,45 +72,34 @@ export function HistoryFilters({
   );
 }
 
-const kindHeight = 32;
-const compactBarWidth = 400;
-
 const useStyles = themedStyles(colors => ({
-  bar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
-  search: { flexGrow: 1, flexBasis: 220, maxWidth: 360 },
-  kinds: {
-    flexShrink: 1,
-    flexDirection: 'row',
-    gap: 2,
-    padding: spacing.xs,
-    borderRadius: kindHeight / 2 + spacing.xs,
-    backgroundColor: colors.accent,
-  },
+  bar: { gap: spacing.md },
+  kinds: { flexDirection: 'row', gap: 6 },
   kind: {
-    height: kindHeight,
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    height: 36,
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.base,
   },
-  compactKinds: { flexBasis: '100%' },
-  compactKind: { flexGrow: 1, alignItems: 'center', paddingHorizontal: spacing.xs },
-  chosenKind: { backgroundColor: colors.card },
+  chosenKind: { borderColor: colors.foreground },
   kindLabel: {
-    color: colors.mutedForeground,
+    color: colors.foreground,
     fontFamily: fontFamily.medium,
-    fontSize: fontSize.body,
+    fontSize: fontSize.label,
   },
-  chosenKindLabel: { color: colors.foreground, fontFamily: fontFamily.semibold },
+  chosenKindLabel: { fontFamily: fontFamily.semibold },
   range: {
-    marginLeft: 'auto',
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    height: 40,
+    height: 42,
     paddingHorizontal: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderColor: colors.input,
+    borderRadius: radius.base,
     backgroundColor: colors.card,
   },
   rangeLabel: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },

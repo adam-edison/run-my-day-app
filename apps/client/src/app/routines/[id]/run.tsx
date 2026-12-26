@@ -8,7 +8,7 @@ export default function RoutineRun() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   return (
-    <ScreenLayout title="Run routine" isWide hidesRunPill>
+    <ScreenLayout title="Run routine" isWide hidesRunBar>
       <RoutineRunScreen
         key={id}
         id={id}

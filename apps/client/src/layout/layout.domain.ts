@@ -1,6 +1,6 @@
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { ComponentRef, PropsWithChildren, ReactNode } from 'react';
-import type { GestureResponderEvent, StyleProp, View, ViewStyle } from 'react-native';
+import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
+import type { GestureResponderEvent, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -10,18 +10,49 @@ export interface ScreenHeaderActions {
 export interface ScreenSlots {
   setFooter: (footer: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
-  setCount: (count: number | null) => void;
   setTitle: (title: string | null) => void;
-  setTitleHidden: (isHidden: boolean) => void;
   setSaveStatus: (status: SaveStatus | null) => void;
 }
 
-export type CardSectionProps = PropsWithChildren<{
-  position: 'top' | 'middle' | 'bottom';
-  style?: StyleProp<ViewStyle>;
-}>;
+export interface PageMessageProps {
+  kind: 'loading' | 'failed' | 'empty';
+  message: string;
+  addAction?: { title: string; onPress: () => void };
+  onRetry?: () => void;
+}
+
+export const cardPadding = 15;
+
+export type RowListProps = PropsWithChildren<{ label: string }>;
+
+export type RowListItemProps = PropsWithChildren<{ index: number; style?: StyleProp<ViewStyle> }>;
 
 export type ViewElement = ComponentRef<typeof View>;
+
+export type RaisedSurfaceProps = ViewProps & {
+  shape: 'menu' | 'dialog' | 'sheet' | 'drawer';
+  ref?: Ref<ViewElement>;
+};
+
+export interface PanelHeaderProps {
+  title: string;
+  closeLabel?: string;
+  onClose: () => void;
+}
+
+export type DrawerProps = PropsWithChildren<
+  PanelHeaderProps & { isOpen: boolean; onDismiss?: () => void }
+>;
+
+export type SheetProps = DrawerProps;
+
+export type EdgePanelProps = SheetProps & {
+  shape: 'drawer' | 'sheet';
+  scrimStyle: StyleProp<ViewStyle>;
+  style: StyleProp<ViewStyle>;
+};
+
+export type AnchoredModalProps = PropsWithChildren<{ isOpen: boolean; onClose: () => void }>;
 
 export interface EscapeLayer {
   onEscape: (() => void) | null;
@@ -35,10 +66,12 @@ export type DialogProps = PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
+  isNearTop?: boolean;
   scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
   onDismiss?: () => void;
   onEscape?: () => void;
+  onPressOutside?: () => void;
   onClose: () => void;
 }>;
 
@@ -46,13 +79,6 @@ interface DialogScrollRequest {
   edge: 'start' | 'end' | null;
   count: number;
 }
-
-export type AnchoredDialogProps = PropsWithChildren<{
-  title: string;
-  isOpen: boolean;
-  top: number | null;
-  onClose: () => void;
-}>;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
@@ -74,9 +100,11 @@ export interface MenuItemProps {
   label: string;
   spokenLabel?: string;
   leading?: ReactNode;
+  trailing?: ReactNode;
   isBusy?: boolean;
   isDisabled?: boolean;
   isChosen?: boolean;
+  isSwitchedOn?: boolean;
   onPress: () => void;
 }
 
@@ -126,8 +154,4 @@ export type MenuFieldProps = PropsWithChildren<{
   onOpen: (event: GestureResponderEvent) => void;
 }>;
 
-export type PopoverProps = PropsWithChildren<{
-  isOpen: boolean;
-  anchor: MenuAnchor | null;
-  onClose: () => void;
-}>;
+export type PopoverProps = AnchoredModalProps & { anchor: MenuAnchor | null };

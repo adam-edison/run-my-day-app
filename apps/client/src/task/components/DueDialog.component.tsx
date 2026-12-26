@@ -1,4 +1,4 @@
-import { type ComponentRef, useEffect, useRef } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { StyleSheet, type TextInput, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -42,6 +42,7 @@ export function DueDialog({
   const endsRef = useRef<ComponentRef<typeof View>>(null);
   const isCustomOpen = custom !== null;
   const wasCustomOpen = useRef(isCustomOpen);
+  const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
     if (wasCustomOpen.current && !isCustomOpen) {
@@ -59,13 +60,13 @@ export function DueDialog({
     } else if (!isPhone) {
       dateRef.current?.focus();
     }
-  }, [isPhone, focusedPart]);
+  }, [isPhone, focusedPart, isShown]);
 
   return (
     <Dialog
       title="Choose the due date"
       isOpen
-      isDismissible
+      onShow={() => setIsShown(true)}
       isFullScreenOnPhone
       scrollRequest={{
         edge: toErrorEdge(error ?? time.error, repeatEnds?.error),

@@ -1,6 +1,8 @@
 import { historyKindLabels } from '@run-my-day/core/history-screen';
 import { Pressable, View } from 'react-native';
 
+import { RowListItem } from '../../layout/components/RowListItem.component';
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
@@ -11,12 +13,12 @@ export function HistoryDays({ days, onOpenEntry }: HistoryDaysProps) {
   const styles = useStyles();
 
   return (
-    <View style={styles.days}>
+    <View>
       {days.map(day => (
         <View key={day.date} role="list" aria-label={day.label}>
           <ThemedText style={styles.dayLabel}>{day.label}</ThemedText>
-          {day.entries.map(entry => (
-            <View key={entry.id} role="listitem" style={styles.item}>
+          {day.entries.map((entry, index) => (
+            <RowListItem key={entry.id} index={index} style={styles.item}>
               <Pressable
                 role="button"
                 aria-label={`${entry.time}, ${entry.title}, ${entry.change}, ${historyKindLabels[entry.kind]}`}
@@ -42,7 +44,7 @@ export function HistoryDays({ days, onOpenEntry }: HistoryDaysProps) {
                   {historyKindLabels[entry.kind]}
                 </ThemedText>
               </Pressable>
-            </View>
+            </RowListItem>
           ))}
         </View>
       ))}
@@ -51,21 +53,27 @@ export function HistoryDays({ days, onOpenEntry }: HistoryDaysProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  days: { gap: spacing.lg },
   dayLabel: {
-    paddingBottom: spacing.sm,
+    paddingTop: 9,
+    paddingHorizontal: cardPadding,
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
     color: colors.mutedForeground,
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.caption,
   },
-  item: { borderTopWidth: 1, borderTopColor: colors.border },
+  item: { paddingHorizontal: 0 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
+    minHeight: 49,
+    paddingHorizontal: cardPadding,
+    paddingVertical: 6,
   },
-  time: { width: 44, textAlign: 'right', fontSize: fontSize.caption },
+  time: { width: 36, fontSize: fontSize.caption },
   details: { flex: 1 },
   title: { color: colors.foreground, fontFamily: fontFamily.semibold, fontSize: fontSize.body },
   change: { fontSize: fontSize.caption },

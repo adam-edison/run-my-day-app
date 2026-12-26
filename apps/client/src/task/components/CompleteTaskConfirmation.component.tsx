@@ -8,12 +8,7 @@ export function CompleteTaskConfirmation({
   onCancel,
 }: CompleteTaskConfirmationProps) {
   return (
-    <Dialog
-      title="Complete all steps of this task?"
-      isOpen={isOpen}
-      isDismissible
-      onClose={onCancel}
-    >
+    <Dialog title="Complete all steps of this task?" isOpen={isOpen} onClose={onCancel}>
       <Button title="Complete all steps" variant="primary" onPress={onConfirm} />
       <Button title="Cancel" onPress={onCancel} />
     </Dialog>

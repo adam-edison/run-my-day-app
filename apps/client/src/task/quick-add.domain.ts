@@ -9,34 +9,29 @@ import type {
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
-import type { UnconfirmedSave } from '../form/save-status.domain';
-
 export interface QuickAddFormProps {
+  isShown: boolean;
   draft: NewTaskDraft;
   titleError: string | null;
   dueError: string | null;
   saveError: string | null;
-  canAddTask: boolean;
   isSaving: boolean;
-  unconfirmedSave: UnconfirmedSave | null;
   calendarSettings: DueCalendarSettings;
-  autoFocus?: boolean;
   onChangeTitle: (title: string) => void;
   onChangeStatus: (status: NewTaskStatus) => void;
   onChangePriority: (priority: TaskPriority) => void;
   onChangeDue: (due: DueDraft, repeat: Repeat | null) => void;
-  onAddTask: () => void;
-  closeLabel: string;
-  onClose: () => void;
+  onClear: () => void;
+  onAdd: () => void;
+  onAddAndOpen: () => void;
 }
 
 export interface QuickAddChipProps {
   label: string;
   leading: ReactNode;
-  text?: string;
+  text: string;
   isChosen?: boolean;
   isMenuOpen?: boolean;
-  isExpanded?: boolean;
   canChoose: boolean;
   onPress: (event: GestureResponderEvent) => void;
 }

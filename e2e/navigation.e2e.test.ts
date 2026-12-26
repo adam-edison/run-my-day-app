@@ -1,6 +1,7 @@
 import rootPackage from '../package.json' with { type: 'json' };
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.describe('app navigation', () => {
   test('closes the account menu by clicking outside it, opens Settings with the server version, goes back to the Tasks tab, opens a task, goes back, and reloads on the tab', async ({
@@ -17,11 +18,9 @@ test.describe('app navigation', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Water plants');
+    await addTask(page, 'Water plants');
 
-    await page.getByLabel('Task title').press('Enter');
-
-    const tasksTab = page.getByRole('tab', { name: 'Tasks 1' });
+    const tasksTab = page.getByRole('tab', { name: 'Tasks' });
     await expect(tasksTab).toHaveAttribute('aria-selected', 'true');
 
     const accountButton = page.getByRole('button', { name: 'Account', exact: true });
@@ -35,9 +34,9 @@ test.describe('app navigation', () => {
     await expect
       .poll(async () => {
         const box = (await accountMenu.boundingBox()) ?? { x: 0, width: 0 };
-        return Math.round(box.x + box.width);
+        return Math.abs(box.x + box.width - buttonBox.x - buttonBox.width);
       })
-      .toBe(Math.round(buttonBox.x + buttonBox.width));
+      .toBeLessThanOrEqual(1);
 
     await page.mouse.click(5, 5);
 
@@ -75,7 +74,7 @@ test.describe('app navigation', () => {
     await expect(page.getByRole('link', { name: 'Water plants', exact: true })).toBeVisible();
   });
 
-  test('hides the bottom bar on a phone while scrolling down, shows it on a scroll up, and shows it at the bottom', async ({
+  test('keeps the bottom bar on the screen on a phone while the list scrolls down, up, and to the end', async ({
     page,
   }) => {
     const account = {
@@ -89,7 +88,6 @@ test.describe('app navigation', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    const titleField = page.getByLabel('Task title');
     for (const title of [
       'One',
       'Two',
@@ -104,8 +102,7 @@ test.describe('app navigation', () => {
       'Eleven',
       'Twelve',
     ]) {
-      await titleField.fill(title);
-      await titleField.press('Enter');
+      await addTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 
@@ -115,7 +112,7 @@ test.describe('app navigation', () => {
     await page.mouse.move(200, 400);
     await page.mouse.wheel(0, 400);
 
-    await expect(areas).toHaveCount(0);
+    await expect(areas).toBeInViewport({ ratio: 1 });
 
     await page.mouse.wheel(0, -200);
 

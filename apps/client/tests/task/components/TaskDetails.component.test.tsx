@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('task details in the task list and the task editor', () => {
-  it('shows an overdue daily task due Wed 08:00 as overdue, repeating with 3 times left, Ready, P2, with 2 steps of 15 min in the row and in the editor', async () => {
+  it('shows an overdue daily task as Ready and overdue in the row, and its repeat, end, priority, and 2 steps of 15 min in the editor', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -54,14 +54,11 @@ describe('task details in the task list and the task editor', () => {
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
 
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]), clock }));
-    const row = await screen.findByRole('link', { name: 'Water the plants, Priority 2, High' });
+    const row = await screen.findByRole('link', {
+      name: 'Water the plants, Wed 08:00, overdue',
+    });
 
-    expect(within(row).getByLabelText('Wed 08:00, overdue')).toBeOnTheScreen();
-    expect(within(row).getByLabelText('Repeats daily')).toBeOnTheScreen();
     expect(within(row).getByLabelText('Ready')).toBeOnTheScreen();
-    expect(within(row).getByLabelText('Priority 2, High')).toBeOnTheScreen();
-    expect(within(row).getByText('2 steps · 15 min')).toBeOnTheScreen();
-    expect(within(row).getByText('3 left')).toBeOnTheScreen();
 
     await userEvent.setup().press(row);
 

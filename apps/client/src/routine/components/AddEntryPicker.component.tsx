@@ -64,7 +64,6 @@ export function AddEntryPicker({
     <Dialog
       title={toAddPickerTitle(routineName)}
       isOpen
-      isDismissible
       isFullScreenOnPhone
       onEscape={() => {
         onChangeTitle('');

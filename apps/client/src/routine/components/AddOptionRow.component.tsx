@@ -49,12 +49,7 @@ export function AddOptionRow({
     >
       {'create' in option && (
         <View style={styles.createIcon}>
-          <Plus
-            size={16}
-            color={colors.accentForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
+          <Plus size={16} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
         </View>
       )}
       {'routine' in option && <RoutineIcon />}
@@ -80,7 +75,7 @@ const useStyles = themedStyles(colors => ({
     minHeight: rowMinHeight,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.row,
+    borderRadius: radius.base,
   },
   highlighted: { backgroundColor: colors.highlight },
   createIcon: {
@@ -88,8 +83,6 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     width: ICON_CIRCLE_SIZE,
     height: ICON_CIRCLE_SIZE,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
   },
   optionText: { flex: 1 },
   title: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },

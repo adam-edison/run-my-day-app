@@ -38,7 +38,7 @@ test.describe('History search', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Pay rent');
     await expect(page.getByRole('form', { name: 'Edit task' }).getByLabel('Title')).toHaveValue(

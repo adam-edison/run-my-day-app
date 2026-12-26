@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize } from '../../theme/theme.domain';
 import { ChosenMenuItemContext } from '../chosen-menu-item.context';
 import type { MenuItemProps } from '../layout.domain';
 
@@ -10,9 +10,11 @@ export function MenuItem({
   label,
   spokenLabel,
   leading,
-  isBusy = false,
-  isDisabled = false,
-  isChosen = false,
+  trailing,
+  isBusy,
+  isDisabled,
+  isChosen,
+  isSwitchedOn,
   onPress,
 }: MenuItemProps) {
   const styles = useStyles();
@@ -21,29 +23,42 @@ export function MenuItem({
   return (
     <Pressable
       ref={isChosen ? chosenItemRef : undefined}
-      role="menuitem"
+      role={toRole(isSwitchedOn)}
       aria-label={spokenLabel ?? label}
+      aria-checked={isSwitchedOn}
       aria-busy={isBusy}
       disabled={isBusy || isDisabled}
       style={[styles.item, isChosen && styles.chosenItem, isDisabled && styles.disabled]}
       onPress={onPress}
     >
       {leading}
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, isChosen && styles.chosenLabel]}>{label}</Text>
+      {trailing}
     </Pressable>
   );
+}
+
+function toRole(isSwitchedOn: boolean | undefined) {
+  return isSwitchedOn === undefined ? 'menuitem' : ('menuitemcheckbox' as 'menuitem');
 }
 
 const useStyles = themedStyles(colors => ({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.row,
+    gap: 11,
+    minHeight: 46,
+    paddingHorizontal: 15,
+    paddingVertical: 5,
   },
-  chosenItem: { backgroundColor: colors.accent },
-  disabled: { opacity: 0.5 },
-  label: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
+  chosenItem: { backgroundColor: colors.stripe },
+  disabled: { opacity: 0.42 },
+  label: {
+    flexGrow: 1,
+    flexShrink: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+  },
+  chosenLabel: { fontFamily: fontFamily.semibold },
 }));

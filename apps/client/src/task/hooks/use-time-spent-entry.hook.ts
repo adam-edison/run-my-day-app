@@ -9,12 +9,14 @@ import { useState } from 'react';
 
 export function useTimeSpentEntry(
   suggestedSeconds: number,
+  keptDigits: string | null,
   onChoose: (timeSpentSeconds: number | null) => void
 ) {
-  const [digits, setDigits] = useState(() => toDurationDigits(suggestedSeconds));
-  const [isSuggested, setIsSuggested] = useState(true);
+  const [digits, setDigits] = useState(() => keptDigits ?? toDurationDigits(suggestedSeconds));
+  const [isSuggested, setIsSuggested] = useState(keptDigits === null);
 
   return {
+    draftDigits: isSuggested ? null : digits,
     display: digits === '' ? '' : formatDurationDigits(digits),
     deleteLabel: isSuggested ? 'Clear the suggested time' : 'Delete the last digit',
     hasDigits: digits !== '',

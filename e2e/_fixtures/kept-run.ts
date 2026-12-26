@@ -2,10 +2,18 @@ import type { Locator, Page } from '@playwright/test';
 
 import { createAccount } from './account';
 import { hasNoOverlaps, isAbove, isEachInside, isInsideScreen } from './boxes';
-import type { KeptRunControls, MorningRoutine, RunPillLayout } from './kept-run.domain';
+import type { KeptRunControls, MorningRoutine, RunBarLayout } from './kept-run.domain';
 import { addRoutine, addTask } from './routine-run';
 
 const SECONDS_PER_MINUTE = 60;
+
+export const runBarLaidOut = {
+  isRunBarOnScreen: true,
+  isRunBarAboveTheBar: true,
+  areTextsInsideRunBar: true,
+  areTextsApart: true,
+  isStepTitleCut: false,
+};
 
 export function keptRunControls(page: Page): KeptRunControls {
   return {
@@ -18,7 +26,7 @@ export function keptRunControls(page: Page): KeptRunControls {
     minimize: page.getByRole('button', { name: 'Minimize routine' }),
     tasksTab: page.getByRole('tab', { name: 'Tasks' }),
     bottomBar: page.getByRole('tablist', { name: 'Areas' }),
-    pill: runPill(page),
+    runBar: findRunBar(page),
   };
 }
 
@@ -46,15 +54,15 @@ export async function readTimerSeconds(timer: Locator): Promise<number> {
   return minutes * SECONDS_PER_MINUTE + seconds;
 }
 
-export async function readRunPillLayout(page: Page, bar: Locator): Promise<RunPillLayout> {
-  const pill = runPill(page);
-  const texts = pill.getByText(/./);
+export async function readRunBarLayout(page: Page, bar: Locator): Promise<RunBarLayout> {
+  const runBar = findRunBar(page);
+  const texts = runBar.getByText(/./);
   const boxes = await Promise.all((await texts.all()).map(text => text.boundingBox()));
 
   return {
-    isPillOnScreen: await isInsideScreen(page, pill),
-    isPillAboveTheBar: await isAbove(pill, bar),
-    areTextsInsidePill: await isEachInside(texts, pill),
+    isRunBarOnScreen: await isInsideScreen(page, runBar),
+    isRunBarAboveTheBar: await isAbove(runBar, bar),
+    areTextsInsideRunBar: await isEachInside(texts, runBar),
     areTextsApart: hasNoOverlaps(boxes),
     isStepTitleCut: await texts
       .first()
@@ -66,6 +74,6 @@ export async function readRunPillLayout(page: Page, bar: Locator): Promise<RunPi
   };
 }
 
-function runPill(page: Page): Locator {
+function findRunBar(page: Page): Locator {
   return page.getByRole('link', { name: /^Open the run of / });
 }

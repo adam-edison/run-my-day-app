@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
+import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { DialogHeaderProps } from '../layout.domain';
 
 export function DialogHeader({
@@ -32,7 +32,7 @@ export function DialogHeader({
       )}
       {isDismissible && (
         <Pressable role="button" aria-label="Close" style={styles.close} onPress={onClose}>
-          <X size={18} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+          <X size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
         </Pressable>
       )}
     </View>
@@ -45,8 +45,9 @@ const useStyles = themedStyles(() => ({
   close: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
+    width: 42,
+    height: 44,
+    marginVertical: -10,
+    marginRight: -10,
   },
 }));

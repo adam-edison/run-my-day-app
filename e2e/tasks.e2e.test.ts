@@ -2,6 +2,8 @@ import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/a
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
+import { addTask } from './_fixtures/tasks';
+import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
 test.describe('task list', () => {
   test('adds a task after signing back in and sees it after reloading', async ({ page }) => {
@@ -19,9 +21,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByLabel('Task title').fill('Call the dentist');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the dentist');
 
     const task = page.getByRole('listitem').filter({ hasText: 'Call the dentist' });
     await expect(task).toBeVisible();
@@ -39,9 +39,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Water plants');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Water plants');
 
     const row = page.getByRole('listitem').filter({ hasText: 'Water plants' });
     await expect(row).toBeVisible();
@@ -65,9 +63,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Renew passport');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Renew passport');
 
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
@@ -103,9 +99,7 @@ test.describe('task list', () => {
 
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByLabel('Task title').fill('Pay rent');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Pay rent');
 
     await page.getByRole('link', { name: 'Pay rent', exact: true }).click();
 
@@ -135,7 +129,7 @@ test.describe('task list', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(renamed).toHaveCount(0);
   });
 
@@ -149,9 +143,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Clean kitchen');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Clean kitchen');
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
@@ -182,8 +174,8 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
-
-    await expect(task).toContainText('11 min 30 s');
+    await expect(task).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
@@ -210,9 +202,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Clean kitchen');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Clean kitchen');
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
@@ -241,8 +231,8 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
-
-    await expect(task).toContainText('20 min');
+    await expect(task).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
@@ -270,9 +260,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    await page.getByLabel('Task title').fill('Buy stamps');
-
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Buy stamps');
 
     const task = page.getByRole('listitem').filter({ hasText: 'Buy stamps' });
 
@@ -296,9 +284,10 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByText('Every task is Done, Canceled, or Archived.')).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
-    await page.getByRole('switch', { name: 'Show Done and Canceled tasks' }).click();
+    await showDoneAndCanceled(page);
 
     await expect(task.getByRole('img', { name: 'Done' })).toBeVisible();
   });

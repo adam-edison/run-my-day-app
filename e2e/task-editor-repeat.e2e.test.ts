@@ -8,13 +8,12 @@ import {
 } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
-import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 
 test.describe('repeat in the task editor', () => {
-  test('shows the repeat in the row under Due after Set date, the save, a reload, and an undone clear, fits the editor, and fits the overdue task list row', async ({
+  test('shows the repeat in the row under Due after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and shows the task as overdue in the list', async ({
     page,
   }) => {
     const account = {
@@ -33,21 +32,12 @@ test.describe('repeat in the task editor', () => {
     const repeat = repeatRow(page);
     const rowIcon = repeat.locator('svg').first();
     const repeatText = repeat.getByText(weekly, { exact: true });
-    const recycling = page.getByRole('link', { name: 'Take out recycling', exact: true });
-    const rowRepeat = recycling.getByRole('img', { name: `Repeats ${shortWeekday}` });
-    const rowDue = recycling.getByRole('img', { name: `${shortWeekday}, overdue` });
+    const recycling = page.getByRole('link', { name: /^Take out recycling/ });
     const editorParts = {
       card,
       repeat,
       dueFields: [dueDate],
       steps: card.getByText('Steps', { exact: true }),
-    };
-    const rowParts = {
-      row: recycling,
-      lines: [
-        [rowDue.getByText(shortWeekday, { exact: true }), recycling.getByText(/^\d+ steps? · /)],
-        [rowRepeat.locator('svg'), rowRepeat.getByText(shortWeekday, { exact: true })],
-      ],
     };
     const editorLaidOut = {
       isRepeatOnScreen: true,
@@ -58,20 +48,11 @@ test.describe('repeat in the task editor', () => {
       isRepeatBelowDueFields: true,
       isRepeatAboveSteps: true,
     };
-    const rowLaidOut = {
-      isRowOnScreen: true,
-      isPageInsideScreenWidth: true,
-      arePartsInsideRow: true,
-      arePartsSideBySide: true,
-      areLinePartsCentered: true,
-      areLinesStacked: true,
-      isEachPartOnOneLine: true,
-    };
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
     await expect(dueDate).toHaveAccessibleName('Due, No due date');
@@ -125,7 +106,6 @@ test.describe('repeat in the task editor', () => {
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
 
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(rowRepeat).toBeVisible();
-    expect(await readTaskRowLayout(page, rowParts)).toEqual(rowLaidOut);
+    await expect(recycling).toHaveAccessibleName(`Take out recycling, ${shortWeekday}, overdue`);
   });
 });

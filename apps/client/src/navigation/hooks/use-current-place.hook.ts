@@ -6,7 +6,7 @@ export function useCurrentPlace(): CurrentPlace {
   const pathname = usePathname();
   const area = navigationAreas.find(candidate => isInArea(candidate, pathname)) ?? null;
   const page = area?.pages.find(candidate => candidate.path === pathname) ?? null;
-  return { area, page };
+  return { area, page, hasBottomBar: page !== null || area === null };
 }
 
 function isInArea(area: NavigationArea, pathname: string): boolean {

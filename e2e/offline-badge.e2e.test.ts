@@ -8,6 +8,7 @@ import {
 } from './_fixtures/connection';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.describe('offline badge', () => {
   test('shows Connecting… for at least a second when the app opens, then nothing once the server answers', async ({
@@ -147,8 +148,7 @@ test.describe('offline badge', () => {
   }) => {
     await createAccount(page, 'offline-screens@example.com');
     const badge = page.getByRole('button', { name: /^Offline/ });
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the bank');
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
     await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
 

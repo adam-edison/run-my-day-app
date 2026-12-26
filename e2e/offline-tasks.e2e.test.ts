@@ -3,6 +3,7 @@ import { createAccount } from './_fixtures/account';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { readServerTasks } from './_fixtures/offline';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.describe('offline tasks', () => {
   test('edits a task offline after a reload and finds the edit on the server once back online', async ({
@@ -10,8 +11,7 @@ test.describe('offline tasks', () => {
     context,
   }) => {
     await createAccount(page, 'offline-edit@example.com');
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the bank');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
     await openSignedInAppWithServiceWorker(page);
     await page.reload();
