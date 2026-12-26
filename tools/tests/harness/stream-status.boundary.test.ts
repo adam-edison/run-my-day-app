@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
+import { checkStreams } from '../../harness/stream-check';
 import { listStreams } from '../../harness/stream-status';
+import { makeIssue } from '../_fixtures/github/answers';
+import { startIdleStreams } from '../_fixtures/harness/github';
 import {
+  answerGitHub,
   changeFakeSession,
   createHarness,
   disconnectFromPhone,
@@ -26,6 +30,21 @@ describe('the status of the harness', () => {
           'Stream 2 on the MacBook Pro: #267 Show tasks. ' +
           'It waits for you, and the phone is not connected.\n' +
           'Stream 3 on the MacBook Pro: free'
+      );
+    });
+  });
+
+  describe('when the ticket of a stream is finished', () => {
+    it('says that its session is not done yet', async () => {
+      const harness = await startIdleStreams({ 38: 'Scan folders' });
+      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+      await checkStreams(harness);
+
+      const status = await listStreams(harness);
+
+      expect(status).toContain(
+        'Stream 1 on the MacBook Pro: #38 Scan folders. ' +
+          'Its ticket is finished, but its session is not done yet. It is working'
       );
     });
   });

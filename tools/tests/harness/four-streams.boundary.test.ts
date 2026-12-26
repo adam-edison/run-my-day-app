@@ -1,8 +1,12 @@
+import { writeFile } from 'node:fs/promises';
+
 import { describe, expect, it } from 'vitest';
 
+import { markSessionDone } from '../../harness/done-session';
 import { checkStreams } from '../../harness/stream-check';
 import { listStreams } from '../../harness/stream-status';
-import { makeMergedGitHubPull, startIdleStreams } from '../_fixtures/harness/github';
+import { makeIssue } from '../_fixtures/github/answers';
+import { startIdleStreams } from '../_fixtures/harness/github';
 import { answerGitHub, changeBuildOrder, listFakeSessions } from '../_fixtures/harness/harness';
 
 const FIVE_TICKETS = {
@@ -46,12 +50,13 @@ describe('running four streams at once', () => {
     });
   });
 
-  describe('when the pull request of one stream merges', () => {
+  describe('when the session of one stream is marked done', () => {
     it('gives the fifth ticket to that stream, and the other three keep theirs', async () => {
       const harness = await startIdleStreams(FIVE_TICKETS);
-      const pull = makeMergedGitHubPull('https://github.com/o/r/pull/801');
-      const pullOfStream2 = { ...pull, head: { ref: '267-show-tasks' } };
-      answerGitHub(harness, { pulls: [pullOfStream2] });
+      answerGitHub(harness, { 'issues/267': makeIssue(267, { state: 'closed' }) });
+      const excludePath = `${harness.cloneFolderPrefix}2/.git/info/exclude`;
+      await writeFile(excludePath, 'node_modules/\n');
+      await markSessionDone(harness, '2');
       changeBuildOrder(harness, {
         38: 'Scan folders',
         399: 'Keep a run',
@@ -62,10 +67,8 @@ describe('running four streams at once', () => {
       const lines = await checkStreams(harness);
 
       const status = await listStreams(harness);
-      expect(lines).toEqual([
-        'Stream 2: freed, because its pull request #801 merged',
-        'Stream 2 on the MacBook Pro: started #503 Load a page',
-      ]);
+      expect(lines).toContain('Stream 2: freed, because its session is done');
+      expect(lines).toContain('Stream 2 on the MacBook Pro: started #503 Load a page');
       expect(status).toContain('Stream 1 on the MacBook Pro: #38 Scan folders');
       expect(status).toContain('Stream 3 on the MacBook Pro: #399 Keep a run');
       expect(status).toContain('Stream 4 on the MacBook Pro: #402 Connect a calendar');

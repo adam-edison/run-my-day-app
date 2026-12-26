@@ -2,6 +2,7 @@ import type { Harness } from './harness.domain';
 import { runOutsideProgram } from './outside-program';
 
 const FILE_NAME_START = 3;
+const MISSING_FILE_START = ' D ';
 
 export interface Worktree {
   folder: string;
@@ -26,6 +27,12 @@ export async function listGitLines(
 export async function listUncommittedFiles(harness: Harness, folder: string): Promise<string[]> {
   const lines = await listGitLines(harness, folder, ['status', '--porcelain']);
   return lines.map(line => line.slice(FILE_NAME_START));
+}
+
+export async function listUnsavedFiles(harness: Harness, folder: string): Promise<string[]> {
+  const lines = await listGitLines(harness, folder, ['status', '--porcelain']);
+  const unsaved = lines.filter(line => !line.startsWith(MISSING_FILE_START));
+  return unsaved.map(line => line.slice(FILE_NAME_START));
 }
 
 export async function listWorktrees(harness: Harness, folder: string): Promise<Worktree[]> {

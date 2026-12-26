@@ -1,14 +1,13 @@
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { cleanUp } from '../../harness/clean-up';
 import { listHeldTickets, withProgressStore } from '../../harness/progress-store';
-import { listStreamSessions } from '../../harness/session-store';
 import { makeIssue, makePull } from '../_fixtures/github/answers';
-import { answerGitHub, createHarness } from '../_fixtures/harness/harness';
+import { answerGitHub, createHarness, findFakeSession } from '../_fixtures/harness/harness';
 import { startWithTickets } from '../_fixtures/harness/started-harness';
 import {
   commitFile,
@@ -118,34 +117,36 @@ describe('cleaning up finished work', () => {
     });
   });
 
-  describe('when the tickets of two streams are closed', () => {
-    it('frees the other stream, and only reports the stream that runs the script', async () => {
-      const harness = await startWithTickets(
-        { 38: 'Scan folders', 39: 'Play music' },
-        { macMini: 0, macBookPro: 2 }
-      );
+  describe('when a stream holds a closed ticket', () => {
+    it('leaves the stream and its session alone', async () => {
+      const harness = await startWithTickets({ 38: 'Scan folders' }, { macMini: 0, macBookPro: 1 });
       const { folder } = await createTicketRepository(harness);
-      const sessions = withProgressStore(harness.databasePath, listStreamSessions);
-      const own = sessions.find(session => session.stream === 1);
-      vi.stubEnv('RUN_MY_DAY_STREAM_TAG', own?.tag);
-      onTestFinished(() => {
-        vi.unstubAllEnvs();
-      });
-      answerGitHub(harness, {
-        'issues/38': makeIssue(38, { state: 'closed' }),
-        'issues/39': makeIssue(39, { state: 'closed' }),
-      });
+      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
 
       const output = await cleanUp(harness, folder);
 
-      expect(output).toBe(
-        'Stream 1 still holds #38, which is closed. Freeing it ends this session. To free it, ' +
-          'run: node_modules/.bin/tsx tools/harness/run-harness-free.script.ts 1\n' +
-          'Stream 2 is free. It held #39.'
-      );
+      const { pid } = await findFakeSession(harness, '#38 Scan folders');
+      expect(output).toBe('There was nothing to clean up.');
+      expect(pid).toBeTypeOf('number');
       expect(withProgressStore(harness.databasePath, listHeldTickets)).toEqual([
         { stream: 1, ticketNumber: 38, ticketTitle: 'Scan folders' },
       ]);
+    });
+  });
+
+  describe('when files are missing from the folder of a finished branch', () => {
+    it('removes the folder', async () => {
+      const harness = await createHarness([]);
+      const repository = await createTicketRepository(harness);
+      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
+      mergeIntoMain(repository, '38-scan');
+      await rm(join(worktree, 'scan.ts'));
+      answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+
+      const output = await cleanUp(harness, repository.folder);
+
+      expect(output).toContain('Removed the folder of 38-scan. Removed 38-scan.');
+      expect(existsSync(worktree)).toBe(false);
     });
   });
 });

@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { removeFinishedTicket } from './finished-tickets';
 import { CREATE_HAND_TEST_TABLES } from './hand-tests/hand-test-tables';
 import type { HeldTicket } from './harness.domain';
 
@@ -57,6 +58,15 @@ const CREATE_USED_COMPUTERS = `
   )
 `;
 
+const CREATE_FINISHED_TICKETS = `
+  CREATE TABLE IF NOT EXISTS finished_tickets (
+    ticket_number INTEGER PRIMARY KEY,
+    reason TEXT NOT NULL,
+    is_session_told INTEGER NOT NULL,
+    is_session_done INTEGER NOT NULL
+  )
+`;
+
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const START_POST_TIMES = `
   INSERT OR REPLACE INTO ticket_post_times (ticket_number, held_at, seen_at)
@@ -102,6 +112,7 @@ export function openProgressStore(databasePath: string): DatabaseSync {
   database.exec(CREATE_TICKET_POST_TIMES);
   database.exec(CREATE_STREAM_PLACES);
   database.exec(CREATE_USED_COMPUTERS);
+  database.exec(CREATE_FINISHED_TICKETS);
   database.exec(CREATE_HAND_TEST_TABLES);
   database.exec(START_MISSING_POST_TIMES);
   return database;
@@ -166,6 +177,7 @@ export function freeStream(database: DatabaseSync, stream: number): HeldTicket |
 
   const removePostTimes = database.prepare('DELETE FROM ticket_post_times WHERE ticket_number = ?');
   removePostTimes.run(row.ticket_number);
+  removeFinishedTicket(database, row.ticket_number);
   return toHeldTicket(row);
 }
 

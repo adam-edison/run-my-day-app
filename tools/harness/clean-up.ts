@@ -2,11 +2,11 @@ import { realpathSync } from 'node:fs';
 
 import { listPullRequests } from '../github/pull-requests';
 import { chooseGitHubBranchStep, findReasonToKeep } from './clean-up.domain';
-import { freeFinishedStreams } from './finished-streams';
 import {
   findMainFolder,
   listGitLines,
   listUncommittedFiles,
+  listUnsavedFiles,
   listWorktrees,
   runGit,
   type Worktree,
@@ -14,7 +14,6 @@ import {
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
-import { listHeldTickets, withProgressStore } from './progress-store';
 import { readTicketNumber } from './ticket-branch.domain';
 import { readBranchTicketState, readTicketStates, type TicketStates } from './ticket-states';
 
@@ -37,21 +36,18 @@ export async function cleanUp(harness: Harness, folder: string): Promise<string>
   await updateMain(harness, mainFolder);
   const localBranches = await listOtherBranches(harness, mainFolder, LOCAL_BRANCHES);
   const gitHubBranches = await listOtherBranches(harness, mainFolder, GITHUB_BRANCHES);
-  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
   const openPulls = await listPullRequests(harness.github, { state: 'open' });
   const branchNumbers = [...localBranches, ...gitHubBranches].map(readTicketNumber);
-  const heldNumbers = heldTickets.map(held => held.ticketNumber);
   const run: CleanUp = {
     harness,
     mainFolder,
     usedFolder: realpathSync(folder),
     pulledBranches: new Set(openPulls.map(pull => pull.branch)),
-    ticketStates: await readTicketStates(harness.github, [...branchNumbers, ...heldNumbers]),
+    ticketStates: await readTicketStates(harness.github, branchNumbers),
   };
   const lines = [
     ...(await cleanUpLocalBranches(run, localBranches)),
     ...(await cleanUpGitHubBranches(run, gitHubBranches)),
-    ...(await freeFinishedStreams(harness, run.ticketStates, heldTickets)),
   ];
   return lines.length === 0 ? 'There was nothing to clean up.' : lines.join('\n');
 }
@@ -107,7 +103,7 @@ async function cleanUpLocalBranch(
   worktree: Worktree | undefined
 ): Promise<string> {
   const containing = ['branch', '--remotes', '--contains', branch];
-  const files = worktree === undefined ? [] : await listUncommittedFiles(harness, worktree.folder);
+  const files = worktree === undefined ? [] : await listUnsavedFiles(harness, worktree.folder);
   const gitHubCopies = await listGitLines(harness, mainFolder, containing);
   const ticketState = readBranchTicketState(ticketStates, branch);
   const reason = findReasonToKeep({
@@ -141,7 +137,9 @@ async function removeWorktree(
     await runGit(harness, mainFolder, ['worktree', 'unlock', folder]);
   }
 
-  await runGit(harness, mainFolder, ['worktree', 'remove', folder]);
+  const missingFiles = await listUncommittedFiles(harness, folder);
+  const forceArgs = missingFiles.length > 0 ? ['--force'] : [];
+  await runGit(harness, mainFolder, ['worktree', 'remove', ...forceArgs, folder]);
 }
 
 async function deleteLocalBranch(

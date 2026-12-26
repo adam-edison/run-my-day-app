@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { choosePullRequest, readTicketOutcome } from '../../harness/github-posts.domain';
+import {
+  choosePullRequest,
+  findFinishReason,
+  readTicketOutcome,
+} from '../../harness/github-posts.domain';
 import { makePullRequestSummary } from '../_fixtures/harness/github';
 
 const VIEW = {
@@ -89,7 +93,7 @@ describe('reading the new posts of a ticket', () => {
   });
 
   describe('when the pull request merged', () => {
-    it('frees the stream', () => {
+    it('finishes the ticket, and gives no post about the closed pull request', () => {
       const pullRequest = makePullRequestSummary({
         isOpen: false,
         isMerged: true,
@@ -97,16 +101,26 @@ describe('reading the new posts of a ticket', () => {
       });
 
       const outcome = readTicketOutcome({ isTicketClosed: false, pullRequest, posts: [] }, VIEW);
+      const reason = findFinishReason({ isTicketClosed: false, pullRequest });
 
-      expect(outcome).toEqual({ kind: 'free', reason: 'its pull request #801 merged' });
+      expect(outcome).toEqual({ kind: 'quiet' });
+      expect(reason).toBe('its pull request #801 merged');
     });
   });
 
   describe('when the ticket closed without a merge', () => {
-    it('frees the stream', () => {
-      const outcome = readTicketOutcome({ ...OPEN_TICKET, isTicketClosed: true, posts: [] }, VIEW);
+    it('finishes the ticket', () => {
+      const reason = findFinishReason({ ...OPEN_TICKET, isTicketClosed: true });
 
-      expect(outcome).toEqual({ kind: 'free', reason: 'its ticket is closed' });
+      expect(reason).toBe('its ticket is closed');
+    });
+  });
+
+  describe('when the ticket is open and has no pull request', () => {
+    it('does not finish the ticket', () => {
+      const reason = findFinishReason(OPEN_TICKET);
+
+      expect(reason).toBeUndefined();
     });
   });
 

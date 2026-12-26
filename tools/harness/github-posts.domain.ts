@@ -2,6 +2,8 @@ import { isOwnPost, removeOwnPostMarker } from '../github/own-post.domain';
 
 const CLOSED_TEXT = 'I closed this pull request without a merge.';
 
+export const TICKET_CLOSED_REASON = 'its ticket is closed';
+
 export interface GitHubPost {
   author: string;
   body: string;
@@ -43,9 +45,7 @@ export interface PostView {
 }
 
 export type TicketOutcome =
-  | { kind: 'free'; reason: string }
-  | { kind: 'posts'; posts: GitHubPost[]; newestAt: string }
-  | { kind: 'quiet' };
+  { kind: 'posts'; posts: GitHubPost[]; newestAt: string } | { kind: 'quiet' };
 
 export function choosePullRequest(
   pulls: PullRequestSummary[],
@@ -77,18 +77,19 @@ export function chooseNewPosts<Post extends GitHubPost>(posts: Post[], view: Pos
   );
 }
 
-export function readTicketOutcome(activity: TicketActivity, view: PostView): TicketOutcome {
-  const { pullRequest } = activity;
-
+export function findFinishReason({
+  isTicketClosed,
+  pullRequest,
+}: Omit<TicketActivity, 'posts'>): string | undefined {
   if (pullRequest?.isMerged === true) {
-    return { kind: 'free', reason: `its pull request #${pullRequest.number} merged` };
+    return `its pull request #${pullRequest.number} merged`;
   }
 
-  if (activity.isTicketClosed) {
-    return { kind: 'free', reason: 'its ticket is closed' };
-  }
+  return isTicketClosed ? TICKET_CLOSED_REASON : undefined;
+}
 
-  const closedPosts = describeClosedPullRequest(pullRequest, view.developerAccount);
+export function readTicketOutcome(activity: TicketActivity, view: PostView): TicketOutcome {
+  const closedPosts = describeClosedPullRequest(activity.pullRequest, view.developerAccount);
   const newPosts = chooseNewPosts([...activity.posts, ...closedPosts], view);
 
   if (newPosts.length === 0) {
@@ -144,10 +145,15 @@ function describeClosedPullRequest(
   pullRequest: PullRequestSummary | undefined,
   developerAccount: string
 ): GitHubPost[] {
-  if (pullRequest === undefined || pullRequest.isOpen || pullRequest.closedAt === null) {
+  if (pullRequest === undefined || pullRequest.isOpen || pullRequest.isMerged) {
     return [];
   }
 
   const { closedAt, url } = pullRequest;
+
+  if (closedAt === null) {
+    return [];
+  }
+
   return [{ author: developerAccount, body: CLOSED_TEXT, postedAt: closedAt, url }];
 }

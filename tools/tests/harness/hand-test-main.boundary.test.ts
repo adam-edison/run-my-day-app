@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { forgetOpenApps, updateHandTest } from '../../harness/hand-tests/app-updates';
 import { checkStreams } from '../../harness/stream-check';
+import { makeIssue } from '../_fixtures/github/answers';
 import { listContainerCalls } from '../_fixtures/harness/containers';
 import { readLastMessage } from '../_fixtures/harness/github';
 import {
@@ -17,7 +18,7 @@ import {
   submitTest,
   TWO_CASES,
 } from '../_fixtures/harness/hand-tests';
-import { changeFakeSession } from '../_fixtures/harness/harness';
+import { answerGitHub, changeFakeSession } from '../_fixtures/harness/harness';
 import { listLoggedChecks, runWithLoggedChecks } from '../_fixtures/harness/logged-checks';
 import { commitFile } from '../_fixtures/harness/ticket-repository';
 import { runGit } from '../_fixtures/secret-scan-folders';
@@ -62,6 +63,20 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     await publishText(harness, TWO_CASES, { needsApp: false });
     const address = await openPage(harness);
     await markCase(address, requireHandTest(harness), { number: 1, result: 'passed' });
+    await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
+
+    await updateHandTest(harness, 38);
+
+    runGit(folder, ['fetch', '--quiet', 'origin']);
+    expect(runGit(folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
+  });
+
+  it('leaves the branch alone after its ticket is finished', async () => {
+    const { harness, folder } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES, { needsApp: false });
+    answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+    await checkStreams(harness);
+    await changeFakeSession(harness, '#38 Scan folders', { state: 'done', startedAt: 0 });
     await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
 
     await updateHandTest(harness, 38);

@@ -9,7 +9,7 @@ import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe('the harness skills in the personal skills folder', () => {
   describe('when the personal skills folder has no harness skill', () => {
-    it('links all six skills there, and leaves another skill alone', async () => {
+    it('links all seven skills there, and leaves another skill alone', async () => {
       const harness = await createHarness(makeBuildOrder({}));
       await mkdir(join(harness.personalSkillsFolder, 'my-own-skill'), { recursive: true });
 
@@ -18,6 +18,7 @@ describe('the harness skills in the personal skills folder', () => {
       const names = await readdir(harness.personalSkillsFolder);
       const target = await readlink(join(harness.personalSkillsFolder, 'harness-free'));
       expect(names.sort()).toEqual([
+        'harness-done',
         'harness-free',
         'harness-open-app',
         'harness-reconnect',

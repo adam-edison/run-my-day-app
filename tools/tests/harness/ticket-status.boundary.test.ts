@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { pickTicketForFreeStream } from '../../harness/harness';
+import { freeStreamByNumber, pickTicketForFreeStream } from '../../harness/harness';
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
 import { checkStreams } from '../../harness/stream-check';
-import { makeMergedGitHubPull, startIdleStreams } from '../_fixtures/harness/github';
+import { startIdleStreams } from '../_fixtures/harness/github';
 import {
-  answerGitHub,
   changeBuildOrder,
   createHarness,
   failGitHub,
@@ -80,11 +79,10 @@ describe('setting a handed out ticket to In Progress', () => {
     });
   });
 
-  describe('when a merge frees a stream', () => {
+  describe('when a stream is freed', () => {
     it('sets the next ticket of that stream', async () => {
       const harness = await startIdleStreams({ 38: 'Scan folders' });
-      const pull = makeMergedGitHubPull('https://github.com/o/r/pull/801');
-      answerGitHub(harness, { pulls: [pull] });
+      await freeStreamByNumber(harness, '1');
       changeBuildOrder(harness, { 399: 'Keep a run' });
 
       await checkStreams(harness);

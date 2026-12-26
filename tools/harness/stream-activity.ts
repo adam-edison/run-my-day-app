@@ -1,0 +1,166 @@
+import { writeFinishMessage } from './done-session';
+import {
+  readFinishedTicket,
+  removeFinishedTicket,
+  saveFinishedTicket,
+  saveSessionTold,
+  type FinishedTicket,
+} from './finished-tickets';
+import { readTicketActivity, type GitHubOverview } from './github-posts';
+import {
+  findFinishReason,
+  readTicketOutcome,
+  writePostsMessage,
+  type TicketOutcome,
+} from './github-posts.domain';
+import { writeReplyCommand } from './github-reply';
+import { readHandTest } from './hand-tests/hand-test-store';
+import {
+  listStreamMessages,
+  removeStreamMessages,
+  type StreamMessage,
+} from './hand-tests/stream-messages';
+import type { Harness } from './harness.domain';
+import { describeHarnessError } from './harness.error';
+import {
+  inTransaction,
+  listHeldTickets,
+  readPostTimes,
+  savePostsSeenAt,
+  withProgressStore,
+} from './progress-store';
+import type { StreamWithSession } from './stream-session.domain';
+
+const QUIET: TicketOutcome = { kind: 'quiet' };
+
+export interface StreamActivity {
+  outcome: TicketOutcome;
+  finished: FinishedTicket | undefined;
+  ticketNumber: number | undefined;
+  messages: StreamMessage[];
+  isUpdating: boolean;
+  lines: string[];
+}
+
+export async function readStreamActivity(
+  harness: Harness,
+  { saved }: StreamWithSession,
+  overview: GitHubOverview | undefined
+): Promise<StreamActivity> {
+  const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
+  const held = heldTickets.find(ticket => ticket.stream === saved.stream);
+
+  if (held === undefined) {
+    return {
+      outcome: QUIET,
+      finished: undefined,
+      ticketNumber: undefined,
+      messages: [],
+      isUpdating: false,
+      lines: [],
+    };
+  }
+
+  const { ticketNumber } = held;
+  const finished = findFinishedTicket(harness, ticketNumber);
+  const news = readHandTestNews(harness, ticketNumber);
+  const quiet = { outcome: QUIET, finished, ticketNumber, ...news };
+
+  if (overview === undefined || finished?.isSessionDone === true) {
+    return { ...quiet, lines: [] };
+  }
+
+  try {
+    const times = withProgressStore(harness.databasePath, database =>
+      readPostTimes(database, ticketNumber)
+    );
+    const view = { developerAccount: harness.settings.developerAccount, ...times };
+    const activity = await readTicketActivity(harness, overview, { ticketNumber, view });
+    const outcome = readTicketOutcome(activity, view);
+    const reason = findFinishReason(activity);
+    return { ...quiet, outcome, finished: saveFinish(harness, ticketNumber, reason), lines: [] };
+  } catch (error) {
+    return { ...quiet, lines: [describeHarnessError(error)] };
+  }
+}
+
+export function describeNews(
+  harness: Harness,
+  { outcome, finished, messages }: StreamActivity
+): { news: string; text: string } {
+  const parts = messages.map(message => ({ news: 'a hand test message', text: message.text }));
+
+  if (outcome.kind === 'posts') {
+    const text = writePostsMessage(outcome.posts, writeReplyCommand(harness));
+    parts.push({ news: 'new posts from GitHub', text });
+  }
+
+  if (finished?.isSessionTold === false) {
+    const text = writeFinishMessage(harness, finished);
+    parts.push({ news: 'the end of its ticket', text });
+  }
+
+  return {
+    news: [...new Set(parts.map(part => part.news))].join(' and '),
+    text: parts.map(part => part.text).join('\n\n'),
+  };
+}
+
+export function markDelivered(
+  harness: Harness,
+  { outcome, finished, ticketNumber, messages }: StreamActivity
+): void {
+  withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      removeStreamMessages(database, messages);
+
+      if (finished !== undefined) {
+        saveSessionTold(database, finished.ticketNumber);
+      }
+
+      if (outcome.kind === 'posts' && ticketNumber !== undefined) {
+        savePostsSeenAt(database, ticketNumber, outcome.newestAt);
+      }
+    })
+  );
+}
+
+function findFinishedTicket(harness: Harness, ticketNumber: number): FinishedTicket | undefined {
+  return withProgressStore(harness.databasePath, database =>
+    readFinishedTicket(database, ticketNumber)
+  );
+}
+
+function saveFinish(
+  harness: Harness,
+  ticketNumber: number,
+  reason: string | undefined
+): FinishedTicket | undefined {
+  return withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      const saved = readFinishedTicket(database, ticketNumber);
+
+      if (saved?.isSessionDone === true) {
+        return saved;
+      }
+
+      if (reason === undefined) {
+        removeFinishedTicket(database, ticketNumber);
+      } else {
+        saveFinishedTicket(database, ticketNumber, reason);
+      }
+
+      return readFinishedTicket(database, ticketNumber);
+    })
+  );
+}
+
+function readHandTestNews(
+  harness: Harness,
+  ticketNumber: number
+): Pick<StreamActivity, 'messages' | 'isUpdating'> {
+  return withProgressStore(harness.databasePath, database => ({
+    messages: listStreamMessages(database, ticketNumber),
+    isUpdating: readHandTest(database, ticketNumber)?.app.state === 'updating',
+  }));
+}
