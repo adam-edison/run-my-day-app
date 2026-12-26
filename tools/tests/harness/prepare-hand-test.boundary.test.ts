@@ -24,17 +24,11 @@ const STATIC_CHECKS = [
 
 describe('preparing a branch for a hand test', () => {
   describe('when main moved on and every check passes', () => {
-    it('merges main, runs the checks and the changed tests, pushes, and reports', async () => {
+    it('merges main, runs the checks and the tests of the branch, pushes, and reports', async () => {
       const harness = await runWithLoggedChecks(await createHarness([]));
       const repository = await createTicketRepository(harness);
       const { folder, gitHubFolder } = repository;
-      const worktree = await pushTicketBranch(repository, '38-scan', {
-        'packages/core/tests/scan.unit.test.ts': 'unit',
-        'apps/client/tests/Scan.component.test.tsx': 'component',
-        'tools/tests/scan.boundary.test.ts': 'boundary',
-        'e2e/scan.e2e.test.ts': 'e2e',
-        'packages/core/src/scan.ts': 'code',
-      });
+      const worktree = await pushTicketBranch(repository, '38-scan', { 'scan.ts': 'scan' });
       await commitFile(folder, 'packages/core/tests/play.unit.test.ts', 'from main');
       runGit(folder, ['push', '--quiet', 'origin', 'main']);
       const pull = makePull(801, { head: { ref: '38-scan', sha: 'abc123' } });
@@ -46,19 +40,11 @@ describe('preparing a branch for a hand test', () => {
       expect(output).toBe(
         [
           `Pushed 38-scan at ${commit}, with the newest main.`,
-          'Passed: format:check, lint:check, typecheck, unused:check, duplicates:check, ' +
-            'test:unit, test:component, test:boundary, test:e2e',
+          'Passed: format:check, lint:check, typecheck, unused:check, duplicates:check, tests',
           'Pull request #801 can merge.',
         ].join('\n')
       );
-      expect(await listLoggedChecks(harness)).toEqual([
-        'install',
-        ...STATIC_CHECKS,
-        'run test:unit -- packages/core/tests/scan.unit.test.ts',
-        'run test:component -- tests/Scan.component.test.tsx',
-        'harness test:boundary tools/tests/scan.boundary.test.ts',
-        'harness test:e2e e2e/scan.e2e.test.ts',
-      ]);
+      expect(await listLoggedChecks(harness)).toEqual(['install', ...STATIC_CHECKS, 'harness']);
       expect(runGit(gitHubFolder, ['rev-parse', '--short', '38-scan']).trim()).toBe(commit);
       expect(runGit(worktree, ['branch', '--contains', 'main'])).toContain('38-scan');
     });
@@ -89,9 +75,9 @@ describe('preparing a branch for a hand test', () => {
   it.each([
     { failingCheck: 'lint:check', logName: 'lint-check.log', lastCheck: 'run duplicates:check' },
     {
-      failingCheck: 'test:unit',
-      logName: 'test-unit.log',
-      lastCheck: 'run test:unit -- scan.unit.test.ts',
+      failingCheck: 'tests',
+      logName: 'tests.log',
+      lastCheck: 'harness',
     },
   ])(
     'names $failingCheck and its output when it fails, and pushes nothing',
