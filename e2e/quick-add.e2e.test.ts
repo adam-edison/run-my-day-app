@@ -7,8 +7,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 import { openAddWindow } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isFormOnScreen: true,
   arePartsInsideForm: true,

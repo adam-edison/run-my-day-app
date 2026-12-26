@@ -17,7 +17,7 @@ import {
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 const runLaidOut = {
   isPageInsideScreenWidth: true,

@@ -6,8 +6,6 @@ import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the last done date of a repeating task', () => {
   test('shows today in the Last done row after a completion, leaves the row out after an undo and without a repeat, keeps it after a reload, and never shows it in the task list', async ({
     page,

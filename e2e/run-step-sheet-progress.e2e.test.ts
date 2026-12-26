@@ -4,8 +4,6 @@ import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { addTabata } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('run progress in the step sheet', () => {
   test('shows the step number, the end time, and the time left at the top of a full screen sheet, and keeps them in place while 40 steps scroll', async ({
     page,

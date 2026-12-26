@@ -1,8 +1,6 @@
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('routine after task changes', () => {
   test('keeps a task archived from the task editor opened from the routine, shows it as Archived, and keeps it after a reload', async ({
     page,

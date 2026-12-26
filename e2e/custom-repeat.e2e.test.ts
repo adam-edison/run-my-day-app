@@ -15,8 +15,6 @@ const sameWeekday =
   'Every 7 days, or any multiple of 7, always lands on the same day of the week. ' +
   'Turn off Skip weekends or change the number.';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('custom repeat page', () => {
   test('sets a custom repeat by due dates with each unit, refuses invalid drafts, goes back, sets it, and finds it after a reload', async ({
     page,

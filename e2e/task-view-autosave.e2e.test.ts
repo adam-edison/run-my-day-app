@@ -4,8 +4,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, closeSheet, openSorts } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('saving a task view on its own', () => {
   test('keeps a sort made just before a reload, retries after a server error, and stops on a refusal', async ({
     page,

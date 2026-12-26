@@ -4,8 +4,6 @@ import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('undoing a removed repeat', () => {
   test('brings back 1 done after undoing the removal of the repeat and after undoing a cleared due date, through redo, the keyboard, and reload', async ({
     page,

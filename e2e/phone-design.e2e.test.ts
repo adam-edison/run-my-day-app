@@ -11,7 +11,7 @@ import { openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { darkBackground, readPageBackground } from './_fixtures/theme';
 
-test.use({ viewport: { width: 393, height: 659 }, colorScheme: 'light' });
+test.use({ colorScheme: 'light' });
 
 test.describe('the phone design from the Tasks page to every other page', () => {
   test('changes the view, adds tasks to it with the + button, filters, and runs a routine above the bottom bar', async ({

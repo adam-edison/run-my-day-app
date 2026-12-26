@@ -2,8 +2,6 @@ import { fillNewAccount } from './_fixtures/account';
 import { addReadyTask, chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('Archived view', () => {
   test('archives a task, undoes and archives it again, finds it only in the Archived view, and brings it back by choosing Ready', async ({
     page,

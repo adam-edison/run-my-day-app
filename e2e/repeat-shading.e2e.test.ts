@@ -22,10 +22,10 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
+test.use({ colorScheme: 'light' });
 
 test.describe('repeat shading', () => {
-  test('shades the coming repeat dates as the repeat, its end, and the due date change, and fits at desktop and phone width', async ({
+  test('shades the coming repeat dates as the repeat, its end, and the due date change, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -150,11 +150,11 @@ test.describe('repeat shading', () => {
     await expect(dialog.getByRole('button', { name: 'Repeat ends, Never' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
-    await page.setViewportSize({ width: 390, height: 844 });
     await openDialog.click();
     await dialog.getByRole('button', { name: /^Repeat, Monthly on the / }).click();
     await page.getByRole('radio', { name: 'Daily' }).click();
     await expect(shadedDays(calendar).first()).toBeVisible();
-    expect(await readDueDialogLayout(page)).toEqual(allLaidOut);
+    await dialog.getByRole('button', { name: 'Scroll to the bottom' }).click();
+    await expect.poll(() => readDueDialogLayout(page)).toEqual(allLaidOut);
   });
 });

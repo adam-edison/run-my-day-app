@@ -4,8 +4,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, closeSheet, openFilters, openViews } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task views when something goes wrong', () => {
   test('recovers from views that fail to load, keeps the name when Save view fails, and does not save an unfinished filter', async ({
     page,

@@ -3,7 +3,7 @@ import { typeDueDate, typeDueDateAndTime } from './_fixtures/due';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('due statuses while the task list stays open', () => {
   test("turns a task overdue at its due time, shows tomorrow's task as due today after the day start, and turns it overdue a day later, without a reload", async ({

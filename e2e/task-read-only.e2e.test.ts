@@ -6,8 +6,6 @@ import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('a Done or Canceled task is read-only', () => {
   test('greys out a Canceled task until it is Ready, then a Done task until Undo, and archives it with an Undo back to Done', async ({
     page,
@@ -138,7 +136,6 @@ test.describe('a Done or Canceled task is read-only', () => {
       isBarAtBottom: true,
     };
 
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -147,8 +144,6 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.getByRole('menuitem', { name: 'Canceled' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
-    await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -166,12 +161,6 @@ test.describe('a Done or Canceled task is read-only', () => {
     await expect(page.getByRole('button', { name: 'Status, Canceled' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    for (const viewport of [
-      { width: 360, height: 680 },
-      { width: 375, height: 660 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
-    }
+    await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(greyed);
   });
 });

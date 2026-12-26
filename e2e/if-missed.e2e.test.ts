@@ -5,8 +5,6 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the if-missed setting and the optional due date', () => {
   test('keeps Stay overdue and Optional after a reload, shows If missed only for a repeat by due dates, and hides it while Optional is on', async ({
     page,

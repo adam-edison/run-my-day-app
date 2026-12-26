@@ -15,8 +15,6 @@ import { createTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the Tasks page', () => {
   test('shows at least 9 whole rows of one height with stripes, marks only the late task overdue, opens a task from its status icon, and keeps the bars in place while the list scrolls', async ({
     page,

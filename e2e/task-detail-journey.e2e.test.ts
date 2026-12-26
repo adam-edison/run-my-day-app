@@ -8,8 +8,6 @@ import { dragRow, openTask } from './_fixtures/step-groups';
 import { chooseStatus, completeAllSteps, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task details from the editor to the task list', () => {
   test('sets the details and the steps of a task in the editor, and shows its due date in its row, after it is completed once, and after it is canceled', async ({
     page,

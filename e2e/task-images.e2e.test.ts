@@ -3,8 +3,6 @@ import { chooseImage, drawImageFile, isImageShown } from './_fixtures/task-image
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task images', () => {
   test('adds a JPEG to the notes, brings it back with undo after its line is removed, adds a PNG to a comment, shows both after a reload, refuses a large image, and keeps the images on a Done task without Add image', async ({
     page,

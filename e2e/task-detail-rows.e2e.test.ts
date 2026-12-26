@@ -21,8 +21,6 @@ import {
 import { expect, test } from './_fixtures/test-with-server';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task details in fixed places in the row of a routine and in rows of the editor', () => {
   test('keeps each detail of the shortest and the longest row in the same place, and shows the whole title, repeat, and end in the editor', async ({
     page,

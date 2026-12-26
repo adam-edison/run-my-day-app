@@ -6,8 +6,6 @@ import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtu
 import { openTask, readStepListFit } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const longText = `Round ${'of slow squats with a long hold '.repeat(8)}`.slice(0, 200).trim();
 const cases = [
   { size: 'one short step', name: 'Round', title: 'Work', loopCount: 1, estimateSeconds: 20 },

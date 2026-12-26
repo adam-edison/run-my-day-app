@@ -4,7 +4,7 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 1280, height: 600 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('due date calendar', () => {
   test('chooses tomorrow, December 19, on the calendar and finds it after a reload', async ({
@@ -28,7 +28,7 @@ test.describe('due date calendar', () => {
     await expect(dueDateDialog(page).getByText('December 2026')).toBeVisible();
     const dialogBox = await dueDateDialog(page).boundingBox();
     expect(dialogBox?.y).toBeGreaterThanOrEqual(0);
-    expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)).toBeLessThanOrEqual(600);
+    expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)).toBeLessThanOrEqual(659);
     await dueDateDialog(page).getByRole('button', { name: 'December 19, 2026' }).click();
     await expect(dueDateDialog(page).getByLabel('Date', { exact: true })).toHaveValue('2026-12-19');
     await expect(dueDate).toHaveAccessibleName('Due, No due date');

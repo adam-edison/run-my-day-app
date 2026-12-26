@@ -2,7 +2,7 @@ import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
 import { readChoiceDialogLayout } from './_fixtures/settings-defaults';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('default day and time settings', () => {
   test('shows Monday, 04:00, and the automatic time zone on a new account, follows the device again after a fixed time zone, and fits the First day of the week dialog at 393 by 659', async ({
@@ -42,7 +42,6 @@ test.describe('default day and time settings', () => {
     await page.reload();
     await expect(timeZone).toHaveText(automatic);
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await firstDay.click();
     await expect(page.getByRole('dialog', { name: 'First day of the week' })).toBeVisible();
     await expect

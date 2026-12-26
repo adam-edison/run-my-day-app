@@ -2,8 +2,6 @@ import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('one active tab', () => {
   test('shows only the open in another tab message and Use here in a second tab', async ({
     page,

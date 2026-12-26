@@ -9,8 +9,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { focusAtEnd } from './_fixtures/caret';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const shownUnderTitle = {
   isPageInsideScreenWidth: true,
   isReasonInsideScreen: true,

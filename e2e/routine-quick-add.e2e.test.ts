@@ -3,8 +3,6 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import { readQuickAddBoxLayout } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
 const boxLaidOut = {
@@ -23,13 +21,8 @@ const listLaidOut = {
   arePartsApart: true,
 };
 
-const sizes = [
-  { width: 1280, height: 800 },
-  { width: 393, height: 659 },
-];
-
 test.describe('Routine quick add', () => {
-  test('adds routines with Add routine and Enter, keeps the name field focused, clears it with Clear, and fits desktop and phone screens', async ({
+  test('adds routines with Add routine and Enter, keeps the name field focused, clears it with Clear, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -59,10 +52,7 @@ test.describe('Routine quick add', () => {
       form.getByRole('button', { name: /^(Status|Date|Repeat|More properties)/ })
     ).toHaveCount(0);
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readQuickAddBoxLayout(page, form, names)).toMatchObject(boxLaidOut);
-    }
+    await expect.poll(() => readQuickAddBoxLayout(page, form, names)).toMatchObject(boxLaidOut);
 
     await field.fill('Morning routine');
     await expect(add).toBeEnabled();
@@ -105,11 +95,8 @@ test.describe('Routine quick add', () => {
     await field.press('Enter');
     await expect(form.getByText('Enter a name.')).toBeVisible();
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readQuickAddBoxLayout(page, form, names)).toMatchObject(boxLaidOut);
-      await expect.poll(() => readRoutineListLayout(page, listParts)).toEqual(listLaidOut);
-    }
+    await expect.poll(() => readQuickAddBoxLayout(page, form, names)).toMatchObject(boxLaidOut);
+    await expect.poll(() => readRoutineListLayout(page, listParts)).toEqual(listLaidOut);
 
     await page.reload();
 

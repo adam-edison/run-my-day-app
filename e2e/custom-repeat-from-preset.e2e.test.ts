@@ -8,8 +8,6 @@ import {
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 test.describe('Custom chosen after a repeat preset', () => {

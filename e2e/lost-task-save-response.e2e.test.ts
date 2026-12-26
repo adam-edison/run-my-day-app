@@ -6,8 +6,6 @@ import { addAndOpenTask, addTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { endsRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('a new task whose server response is lost', () => {
   test('sends the task again and keeps one copy of it on the server', async ({ page }) => {
     await createAccount(page, 'lost-save@example.com');

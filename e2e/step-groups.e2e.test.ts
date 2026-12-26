@@ -2,8 +2,6 @@ import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('step groups', () => {
   test('groups two steps, loops the group, and finds it collapsed after a reload', async ({
     page,

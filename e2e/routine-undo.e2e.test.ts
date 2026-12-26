@@ -10,8 +10,6 @@ import {
 import { readTaskStatusesThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('undo and redo in the routine editor', () => {
   test('undoes and redoes a removal from the selection bar, a rename, and every add, archiving the new tasks', async ({
     page,

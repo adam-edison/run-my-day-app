@@ -7,8 +7,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('canceling a recurring task', () => {
   test('asks before canceling a daily task, keeps it on Keep task, keeps its due date and repeat when canceled and after Undo, hides it from the list, moves it forward when Done after Ready, removes the repeat with the due date, and fits the question at phone size', async ({
     page,
@@ -38,9 +36,7 @@ test.describe('canceling a recurring task', () => {
     await expect(
       dialog.getByText('The task will not come back while it is Canceled.')
     ).toBeVisible();
-    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
-    await page.setViewportSize({ width: 390, height: 844 });
     await dialog.getByRole('button', { name: 'Keep task' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();

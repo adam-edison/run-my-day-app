@@ -3,8 +3,6 @@ import { addRoutine, addTask } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   arePartsOnScreen: true,
   isPageInsideScreenWidth: true,

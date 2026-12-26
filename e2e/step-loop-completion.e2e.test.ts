@@ -13,8 +13,6 @@ import {
 import { chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('finishing loops in the task editor', () => {
   test('completes a step with 1 of 3 loops checked off at 7 min, undoes it back to 1 of 3, and shows one History row for each loop', async ({
     page,

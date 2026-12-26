@@ -5,8 +5,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { closeSheet, openFilters } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task view filters', () => {
   test('narrows the list live with filters and a group, and fits in the easiest and hardest case', async ({
     page,
@@ -48,18 +46,15 @@ test.describe('task view filters', () => {
     await page.getByRole('button', { name: '1 filter' }).click();
     await expect(filters).toBeVisible();
 
-    for (const viewport of [{ width: 393, height: 659 }]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(async () =>
-          readTaskViewsLayout(page, {
-            parts: await filterButtons.all(),
-            list: filters,
-            rows: labeledButtons,
-          })
-        )
-        .toEqual(laidOut);
-    }
+    await expect
+      .poll(async () =>
+        readTaskViewsLayout(page, {
+          parts: await filterButtons.all(),
+          list: filters,
+          rows: labeledButtons,
+        })
+      )
+      .toEqual(laidOut);
 
     await filters.getByRole('button', { name: 'Add group' }).click();
     const group = filters.getByLabel('Filter group');
@@ -80,26 +75,23 @@ test.describe('task view filters', () => {
     await expect(matchCount).toHaveText('2 of 3 tasks match');
     await expect(page.getByRole('button', { name: '3 filters' })).toBeVisible();
 
-    for (const viewport of [{ width: 393, height: 659 }]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(() =>
-          readTaskViewsLayout(page, {
-            parts: [],
-            list: filters,
-            rows: labeledButtons,
-          })
-        )
-        .toEqual(laidOut);
+    await expect
+      .poll(() =>
+        readTaskViewsLayout(page, {
+          parts: [],
+          list: filters,
+          rows: labeledButtons,
+        })
+      )
+      .toEqual(laidOut);
+    expect(
+      await readWhichRowsAreOnOneLine(filters.getByRole('button', { name: /^Remove filter / }))
+    ).toEqual([true, true, true]);
+    for (const button of await filterButtons.all()) {
+      await button.scrollIntoViewIfNeeded();
       expect(
-        await readWhichRowsAreOnOneLine(filters.getByRole('button', { name: /^Remove filter / }))
-      ).toEqual([true, true, true]);
-      for (const button of await filterButtons.all()) {
-        await button.scrollIntoViewIfNeeded();
-        expect(
-          await readTaskViewsLayout(page, { parts: [button], list: filters, rows: button })
-        ).toMatchObject({ arePartsOnScreen: true, isPageInsideScreenWidth: true });
-      }
+        await readTaskViewsLayout(page, { parts: [button], list: filters, rows: button })
+      ).toMatchObject({ arePartsOnScreen: true, isPageInsideScreenWidth: true });
     }
 
     const fieldButton = filters.getByRole('button', { name: 'Field, Title' });

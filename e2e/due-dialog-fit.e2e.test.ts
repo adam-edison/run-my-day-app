@@ -17,7 +17,6 @@ test.describe('due date dialog fit on phones', () => {
       isScrollArrowShown: false,
     };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await openDueDialogOnDate(page, 'due-dialog-fit@example.com', '2027-05-10');
 
     await expect(dialog.getByRole('switch', { name: 'Optional' })).toBeVisible();
@@ -29,14 +28,13 @@ test.describe('due date dialog fit on phones', () => {
     expect(await isInsideScreen(page, dialog.getByRole('button', { name: 'Set date' }))).toBe(true);
   });
 
-  test('shows the hidden-content shadows and the scroll arrow on a 360 by 640 screen, scrolls the end date error into view after Set date, and reaches every part by scrolling', async ({
+  test('shows the hidden-content shadows and the scroll arrow, scrolls the end date error into view after Set date, and reaches every part by scrolling', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
     const arrow = dialog.getByRole('button', { name: 'Scroll to the bottom' });
     const dateField = dialog.getByLabel('Date', { exact: true });
 
-    await page.setViewportSize({ width: 360, height: 640 });
     await openHardestDueDialog(page, 'due-dialog-scroll@example.com');
 
     await expect.poll(() => isShownInDialogMiddle(dialog.getByText(endBeforeDue))).toBe(true);

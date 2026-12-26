@@ -3,8 +3,6 @@ import { createAccount, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { changeNextRequest } from './_fixtures/changed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('insert a step', () => {
   test('inserts at chosen positions and shows insert mode UI', async ({ page }) => {
     await createAccount(page, 'insert-step@example.com');

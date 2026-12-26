@@ -5,7 +5,7 @@ import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { addTabata, readGroupedTask, stopRun } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('running loops', () => {
   test('confirms each loop of a step that waits for done, lets the other loops run out, and counts them all in the end time', async ({

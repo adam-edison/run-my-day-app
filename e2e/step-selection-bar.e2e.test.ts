@@ -4,8 +4,6 @@ import { openTaskWithSteps } from './_fixtures/step-selection-bar';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 const longTitle = 'Wipe the counters, the stove top, and the inside of the microwave';
 
 test.describe('step selection bar', () => {
@@ -112,7 +110,6 @@ test.describe('step selection bar', () => {
       `Paste after ${longTitle}`,
       'Paste at the end',
     ].map(name => pasteDialog.getByRole('button', { name }));
-    await page.setViewportSize({ width: 393, height: 659 });
     await openTaskWithSteps(page, 'selection-bar-fit@example.com', ['Dishes', longTitle]);
     await page.getByRole('button', { name: 'Select steps' }).click();
 

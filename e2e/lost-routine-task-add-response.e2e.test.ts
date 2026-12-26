@@ -3,8 +3,6 @@ import { openAddPicker, openEmptyRoutine, openTasksPage } from './_fixtures/rout
 import { readTaskTitlesThroughApi, recordOperationIds } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const CREATE_URL = '**/rpc/tasks/create';
 
 test.describe('a routine editor task add whose response is lost', () => {

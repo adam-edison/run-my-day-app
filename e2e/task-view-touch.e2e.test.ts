@@ -3,7 +3,7 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { closeSheet } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
+test.use({ hasTouch: true, isMobile: true });
 
 test.describe('task views by touch', () => {
   test('shows no views yet, then saves two views with the same name by tapping, and tells them apart', async ({

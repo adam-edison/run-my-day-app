@@ -6,8 +6,6 @@ import { addReadyTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { closeSheet, openSorts } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('renaming and deleting task views', () => {
   test('renames and deletes views from the picker on a phone, keeps the open view when another view changes, drops an unsaved sort with the open view, and fits a long name, the menu, and both dialogs', async ({
     page,

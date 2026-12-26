@@ -6,8 +6,6 @@ import { historyField, historyRow, openHistoryEntry } from './_fixtures/history'
 import { addAndOpenTask, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('History entry details', () => {
   test('opens a task edit, a step order, a step edit, and an add to their Before and After values, and closes with Escape, the X, and a press outside', async ({
     page,

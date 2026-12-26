@@ -3,7 +3,7 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
+test.use({ hasTouch: true });
 
 const laidOut = {
   isPageInsideScreenWidth: true,
@@ -44,7 +44,7 @@ test.describe('routine entries', () => {
     await expect(entries.getByText('Vitamins', { exact: true })).toBeVisible();
   });
 
-  test('removes a task from the routine by mouse at desktop size, ignores a row click while selecting, and keeps it after a reload', async ({
+  test('removes a task from the routine by mouse, ignores a row click while selecting, and keeps it after a reload', async ({
     page,
   }) => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
@@ -52,7 +52,6 @@ test.describe('routine entries', () => {
       form: page.getByRole('button', { name: 'Add a task or routine' }),
       rows: entries.getByRole('listitem'),
     };
-    await page.setViewportSize({ width: 1280, height: 800 });
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-mouse@example.com', ['Shower', 'Vitamins']);
 

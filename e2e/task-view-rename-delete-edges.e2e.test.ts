@@ -9,8 +9,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { closeSheet, openFilters } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('renaming and deleting task views at the edges', () => {
   test('renames by keyboard, keeps the typed name and the dialogs open when the server fails, and keeps the typed name through an expired session', async ({
     page,

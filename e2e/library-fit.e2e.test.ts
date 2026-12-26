@@ -11,8 +11,6 @@ import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('library fit', () => {
   test('fits one short track, a very long title and artist, three filter levels, and all eleven sorts at phone width', async ({
     page,

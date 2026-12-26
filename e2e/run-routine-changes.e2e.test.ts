@@ -12,8 +12,6 @@ import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('which entries a run plays, and changes during a run', () => {
   test('passes over an Inbox task and a task due in two days, plays a task due yesterday that repeats every 7 days, and moves its due date past today', async ({
     page,

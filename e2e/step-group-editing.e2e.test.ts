@@ -6,8 +6,6 @@ import { addTabata, dragRow, openTask, readOutline } from './_fixtures/step-grou
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('editing step groups', () => {
   test('groups only plain steps next to each other, refuses an empty name, and saves two groups with one name', async ({
     page,

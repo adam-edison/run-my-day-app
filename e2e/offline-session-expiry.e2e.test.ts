@@ -4,8 +4,6 @@ import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('offline changes through an expired session', () => {
   test('keeps working on the device after the session expired, and sends every change after signing in again', async ({
     page,

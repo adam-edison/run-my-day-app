@@ -4,8 +4,6 @@ import { addAndOpenTask, addTask, chooseStatus, readTaskThroughApi } from './_fi
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 const laidOut = {
   isOnScreen: true,
   isPageInsideScreenWidth: true,
@@ -105,7 +103,6 @@ test.describe('task statuses and steps marked done', () => {
     page,
   }) => {
     const longTitle = 'Call the insurance company about the cracked windshield claim';
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, 'statuses-fit@example.com');
     await addAndOpenTask(page, longTitle);
 

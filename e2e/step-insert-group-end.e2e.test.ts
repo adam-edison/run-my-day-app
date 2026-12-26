@@ -11,8 +11,6 @@ import { openTask } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const roundSteps = [...tabataSteps.slice(0, 5), 'Round', ...tabataSteps.slice(5)];
 
 test.describe('insert at the end of a group', () => {

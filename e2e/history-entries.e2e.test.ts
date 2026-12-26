@@ -7,8 +7,6 @@ import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('History entries', () => {
   test('shows one Task row with the rename and due date of one visit, one Added row for a step renamed in the same visit, nothing for a step added and deleted, and an Edited row for a move that opens to the step order', async ({
     page,
@@ -121,7 +119,6 @@ test.describe('History entries', () => {
     await expect(page.getByRole('button', { name: 'Date range, All time' })).toBeVisible();
     await expect(entries).toHaveCount(2);
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await search.fill('added');
     await expect(entries).toHaveCount(1);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);

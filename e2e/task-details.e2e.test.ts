@@ -6,8 +6,6 @@ import { addAndOpenTask, addTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the same task details in the task list and the task editor', () => {
   test('shows the overdue date, the repeat, the status, the step count, and the times left in the editor, shows the same date and status in the row, and fits at phone width', async ({
     page,

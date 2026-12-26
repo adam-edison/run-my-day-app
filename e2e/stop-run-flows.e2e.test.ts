@@ -10,8 +10,6 @@ import {
 } from './_fixtures/routine-run';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const runLaidOut = {
   isPageInsideScreenWidth: true,
   arePartsOnScreen: true,

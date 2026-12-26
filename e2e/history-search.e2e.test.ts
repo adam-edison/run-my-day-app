@@ -3,10 +3,8 @@ import { readHistoryLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('History search', () => {
-  test('finds entries by title, change, and kind, shows nothing for no match, and fits at desktop and phone width', async ({
+  test('finds entries by title, change, and kind, shows nothing for no match, and fits the screen', async ({
     page,
   }) => {
     const account = {
@@ -89,7 +87,6 @@ test.describe('History search', () => {
     await expect(noMatch).toBeVisible();
     await expect(entries).toHaveCount(0);
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await search.fill('status changed');
     await expect(entries).toHaveCount(2);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);

@@ -4,8 +4,6 @@ import { openViews } from './_fixtures/task-view-tools';
 import { openAddWindow, readTaskTitlesThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('the Tasks page by touch', () => {
   test.use({ hasTouch: true });
 

@@ -10,8 +10,6 @@ import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('music folder flows', () => {
   test('shows a second account no folders after the first account signs out by an expired session', async ({
     page,
@@ -100,7 +98,6 @@ test.describe('music folder flows', () => {
       instructions.getByRole('heading', { name: 'Music folders in Brave' })
     ).toBeVisible();
     await expect(instructions.getByRole('listitem')).toHaveCount(4);
-    await instructions.setViewportSize({ width: 393, height: 659 });
     expect(await isPageInsideScreenWidth(instructions)).toBe(true);
     await savePullRequestScreenshot(instructions, testInfo, '02-brave-instructions-in-a-new-tab');
 

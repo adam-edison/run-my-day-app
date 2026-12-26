@@ -1,12 +1,5 @@
 import type { Page, TestInfo } from '@playwright/test';
 
-import type { ScreenSize } from './screenshots.domain';
-
-export const screenSizes: ScreenSize[] = [
-  { name: 'desktop', width: 1440, height: 900 },
-  { name: 'android', width: 412, height: 915 },
-];
-
 export const pageBackgrounds = {
   light: 'rgb(251, 247, 239)',
   dark: 'rgb(61, 61, 61)',

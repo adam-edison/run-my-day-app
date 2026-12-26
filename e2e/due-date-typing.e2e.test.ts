@@ -4,8 +4,6 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('typing the due date', () => {
   test('refuses a date that does not exist, clears the due date from an empty Date field, and brings back a cleared due date with Undo', async ({
     page,

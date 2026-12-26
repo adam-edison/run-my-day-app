@@ -5,8 +5,6 @@ import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const longTitle = 'Call the insurance company about the renewal letter and roadside cover';
 const tenTitles = Array.from({ length: 10 }, (_, index) => `Task ${index + 1}`);
 const tenRoutines = Array.from({ length: 10 }, (_, index) => `Routine ${index + 1}`);

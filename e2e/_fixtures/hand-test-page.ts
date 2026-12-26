@@ -76,7 +76,6 @@ export class HandTestPage {
 }
 
 export const test = base.extend<{ handTestPage: HandTestPage }>({
-  viewport: { width: 393, height: 659 },
   permissions: ['clipboard-read', 'clipboard-write'],
   handTestPage: async ({ browser: _browser }, provide) => {
     const folder = await mkdtemp(join(tmpdir(), 'run-my-day-hand-tests-'));

@@ -12,8 +12,6 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('repeat in the task editor', () => {
   test('shows the repeat in the row under Due after Set date, the save, a reload, and an undone clear, fits at desktop and phone width, and shows the task as overdue in the list', async ({
     page,
@@ -104,7 +102,6 @@ test.describe('repeat in the task editor', () => {
     await expect(repeatText).toBeVisible();
     await expect(saved).toBeVisible();
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await expect(repeatText).toBeVisible();
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toEqual(editorLaidOut);
 

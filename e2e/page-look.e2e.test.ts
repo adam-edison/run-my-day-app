@@ -4,8 +4,6 @@ import { addRoutine, addTask } from './_fixtures/routine-run';
 import { readTaskListRows } from './_fixtures/task-list-rows';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const themes = [
   {
     colorScheme: 'light',

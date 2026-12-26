@@ -4,8 +4,6 @@ import { pressTabUntilFocused } from './_fixtures/repeat-count';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task views by keyboard alone', () => {
   test('searches, chooses a view, filters, sorts, saves a new view, and resets a saved view with only the keyboard', async ({
     page,

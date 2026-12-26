@@ -4,8 +4,6 @@ import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('app areas', () => {
   test('shows the Areas bar on a phone, hides it in the task editor, brings it back with Back, keeps it in Settings, and removes it after Sign out', async ({
     page,
@@ -56,7 +54,6 @@ test.describe('app areas', () => {
       planPages.getByText('Routines', { exact: true }),
       planPages.getByText('Tasks', { exact: true }),
     ];
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, 'app-areas-header@example.com');
 
     await expect(planPages.getByRole('tab')).toHaveText(['Routines', 'Tasks']);

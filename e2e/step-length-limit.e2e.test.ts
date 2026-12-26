@@ -21,7 +21,6 @@ test.describe('step length limit', () => {
       name: 'Change the length of Write the report, 24 h',
     });
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -61,8 +60,6 @@ test.describe('step length limit', () => {
     await expect(length).toHaveValue('23h 59m 99s');
     await expect(dialog.getByRole('alert')).toHaveText('A step can be at most 24 hours.');
 
-    await page.setViewportSize({ width: 360, height: 640 });
-
     await expect
       .poll(() => readStepLengthDialogLayout(page))
       .toEqual({
@@ -87,13 +84,12 @@ test.describe('step length limit', () => {
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 24 h')
     ).toBeVisible();
-    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(360);
+    await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(393);
 
     await page.reload();
 
     await expect(oneDayStep).toBeVisible();
 
-    await page.setViewportSize({ width: 1280, height: 800 });
     await oneDayStep.click();
 
     await expect

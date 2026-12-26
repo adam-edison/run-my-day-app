@@ -4,7 +4,7 @@ import { scrollDownUntilVisible } from './_fixtures/long-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask, openAddWindow } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
+test.use({ hasTouch: true });
 
 test.describe('long task list', () => {
   test('draws only the rows near the screen of 3,000 tasks and scrolls to the last task and back to the first', async ({

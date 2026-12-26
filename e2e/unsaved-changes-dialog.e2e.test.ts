@@ -4,8 +4,6 @@ import { openRoutineWithTasks } from './_fixtures/routines';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 const laidOut = {
   isOnScreen: true,
   isPageInsideScreenWidth: true,
@@ -73,7 +71,6 @@ test.describe('the dialog for leaving an editor with unsaved changes', () => {
   test('fits the dialog with the field error reason at 393 by 659', async ({ page }) => {
     const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
     const dialog = page.getByRole('dialog', { name: 'Leave without your unsaved changes?' });
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, 'unsaved-fit@example.com');
     await addAndOpenTask(page, 'Call the bank');
 

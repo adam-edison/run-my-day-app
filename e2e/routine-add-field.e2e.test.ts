@@ -2,8 +2,6 @@ import { isPointOn } from './_fixtures/boxes';
 import { addTasksAndOpenRoutine, openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('routine add field', () => {
   test('leaves Select mode when the add field is clicked, then creates a typed task with Enter', async ({
     page,

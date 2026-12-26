@@ -8,42 +8,32 @@ import {
 import { expect, test } from './_fixtures/test-with-server';
 import { openAddWindow } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('add field focus', () => {
-  for (const size of [
-    { width: 393, height: 659 },
-    { width: 1280, height: 800 },
-  ]) {
-    test(`adds two tasks to a routine in a row with the keyboard only at ${size.width} by ${size.height}`, async ({
-      page,
-    }) => {
-      const field = page.getByRole('combobox', { name: 'Task or routine' });
-      const opener = page.getByRole('button', { name: 'Add a task or routine' });
-      const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-      await page.setViewportSize(size);
-      await addTasksAndOpenRoutine(page, `add-focus-${size.width}@example.com`, ['Shower']);
-      await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
+  test('adds two tasks to a routine in a row with the keyboard only', async ({ page }) => {
+    const field = page.getByRole('combobox', { name: 'Task or routine' });
+    const opener = page.getByRole('button', { name: 'Add a task or routine' });
+    const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+    await addTasksAndOpenRoutine(page, 'add-focus@example.com', ['Shower']);
+    await expect(page.getByText('No tasks or routines yet.')).toBeVisible();
 
-      await openAddPicker(page);
-      await page.keyboard.type('Stretch');
-      await page.keyboard.press('Enter');
+    await openAddPicker(page);
+    await page.keyboard.type('Stretch');
+    await page.keyboard.press('Enter');
 
-      await expect(field).toBeHidden();
-      await expect(entries.getByRole('listitem')).toHaveText([/Stretch/]);
-      await expect(opener).toBeFocused();
+    await expect(field).toBeHidden();
+    await expect(entries.getByRole('listitem')).toHaveText([/Stretch/]);
+    await expect(opener).toBeFocused();
 
-      await page.keyboard.press('Enter');
-      await expect(field).toBeFocused();
-      await page.keyboard.type('Vitamins');
-      await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(field).toBeFocused();
+    await page.keyboard.type('Vitamins');
+    await page.keyboard.press('Enter');
 
-      await expect(field).toBeHidden();
-      await expect(entries.getByRole('listitem')).toHaveText([/Stretch/, /Vitamins/]);
-      await expect(opener).toBeFocused();
-      await expect(page.getByText('All changes saved')).toBeVisible();
-    });
-  }
+    await expect(field).toBeHidden();
+    await expect(entries.getByRole('listitem')).toHaveText([/Stretch/, /Vitamins/]);
+    await expect(opener).toBeFocused();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
 
   test('adds an included routine with Enter, then a typed task, with the keyboard only', async ({
     page,

@@ -4,8 +4,6 @@ import { readNotesLayout } from './_fixtures/notes-layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isDueAboveNotes: true,
   isNotesAboveSteps: true,

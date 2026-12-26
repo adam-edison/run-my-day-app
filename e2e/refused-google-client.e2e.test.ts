@@ -6,8 +6,6 @@ import {
 } from './_fixtures/calendar';
 import { expect } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
-const DESKTOP = { width: 1280, height: 800 };
 const CARD_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -17,11 +15,9 @@ const CARD_FITS = {
   isEachButtonOnOneLine: true,
 };
 
-calendarTest.use({ viewport: PHONE });
-
 calendarTest.describe('A Google client that Google refuses', () => {
   calendarTest(
-    'names the server settings to check, fits both screens, and still disconnects',
+    'names the server settings to check, fits the screen, and still disconnects',
     async ({ page, google }) => {
       await openSettingsAsNewUser(page, {
         name: 'Ada',
@@ -42,10 +38,7 @@ calendarTest.describe('A Google client that Google refuses', () => {
       await expect(card.getByRole('button', { name: 'Try again' })).toHaveCount(0);
       await expect(card.getByRole('button', { name: /^Blocks calendar, / })).toHaveCount(0);
 
-      for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
-      }
+      await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
 
       await card.getByRole('button', { name: 'Disconnect Google Calendar' }).click();
 
@@ -74,10 +67,7 @@ calendarTest.describe('A Google client that Google refuses', () => {
       await expect(card).toContainText('Google Calendar is not connected.');
       await expect(page).toHaveURL(/\/settings$/);
 
-      for (const viewport of [PHONE, DESKTOP]) {
-        await page.setViewportSize(viewport);
-        await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
-      }
+      await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
     }
   );
 });

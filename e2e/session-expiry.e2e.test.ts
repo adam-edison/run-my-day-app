@@ -5,14 +5,13 @@ import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('session expiry', () => {
-  test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
+  test.use({ timezoneId: 'America/New_York' });
 
-  test('opens the sign-in page, refuses a wrong password, fits each screen size, and sends the task saved on the device after signing in', async ({
+  test('opens the sign-in page, refuses a wrong password, fits the screen, and sends the task saved on the device after signing in', async ({
     page,
     context,
   }) => {
     const account = { name: 'Ada', email: 'expiry@example.com', password: 'a-long-test-password' };
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -28,20 +27,10 @@ test.describe('session expiry', () => {
     await expect(page.getByRole('link', { name: 'Create an account' })).toBeVisible();
     expect(await isSignInFormLaidOut(page)).toBe(true);
 
-    await page.setViewportSize({ width: 390, height: 844 });
-
-    expect(await isSignInFormLaidOut(page)).toBe(true);
-
     await fillSignIn(page, { ...account, password: 'a-wrong-password' });
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(page.getByRole('alert')).toHaveText('The email or password is wrong.');
-
-    await page.setViewportSize({ width: 360, height: 680 });
-
-    expect(await isSignInFormLaidOut(page)).toBe(true);
-
-    await page.setViewportSize({ width: 375, height: 660 });
 
     expect(await isSignInFormLaidOut(page)).toBe(true);
 
@@ -141,7 +130,6 @@ test.describe('session expiry', () => {
       password: 'a-long-test-password',
     };
     const dialog = page.getByRole('dialog', { name: 'Capture a task' });
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();

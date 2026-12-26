@@ -4,8 +4,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('saving task views', () => {
   test('sorts, saves a filtered view, saves its next sort change by itself, and fits the sort list, the Save view dialog, and the save status at phone width', async ({
     page,
@@ -52,38 +50,32 @@ test.describe('saving task views', () => {
     await sorts.getByRole('button', { name: 'Sort field, Status' }).click();
     await page.getByRole('menuitem', { name: 'In a routine' }).click();
 
-    for (const viewport of [{ width: 393, height: 659 }]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(async () =>
-          readTaskViewsLayout(page, {
-            parts: await sortButtons.all(),
-            list: sorts,
-            rows: sortButtons.filter({ hasText: /\S/ }),
-          })
-        )
-        .toEqual(laidOut);
-      expect(
-        await readWhichRowsAreOnOneLine(sorts.getByRole('button', { name: /^Remove sort / }))
-      ).toEqual([true, true]);
-    }
+    await expect
+      .poll(async () =>
+        readTaskViewsLayout(page, {
+          parts: await sortButtons.all(),
+          list: sorts,
+          rows: sortButtons.filter({ hasText: /\S/ }),
+        })
+      )
+      .toEqual(laidOut);
+    expect(
+      await readWhichRowsAreOnOneLine(sorts.getByRole('button', { name: /^Remove sort / }))
+    ).toEqual([true, true]);
 
     await sorts.getByRole('button', { name: 'Remove sort In a routine' }).click();
     await closeSheet(page);
     await page.getByRole('button', { name: 'Save view' }).click();
     await dialog.getByLabel('Name').fill(longName);
-    for (const viewport of [{ width: 393, height: 659 }]) {
-      await page.setViewportSize(viewport);
-      await expect
-        .poll(() =>
-          readTaskViewsLayout(page, {
-            parts: [dialog],
-            list: dialog,
-            rows: dialog.getByRole('button', { name: 'Save' }),
-          })
-        )
-        .toEqual(laidOut);
-    }
+    await expect
+      .poll(() =>
+        readTaskViewsLayout(page, {
+          parts: [dialog],
+          list: dialog,
+          rows: dialog.getByRole('button', { name: 'Save' }),
+        })
+      )
+      .toEqual(laidOut);
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: `View, ${longName}, 2 tasks` })).toBeVisible();

@@ -4,8 +4,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 1280, height: 600 } });
-
 test.describe('repeating tasks', () => {
   test('chooses a weekly repeat, completes the task, finds its next due date with its step back at Ready, and undoes the move', async ({
     page,

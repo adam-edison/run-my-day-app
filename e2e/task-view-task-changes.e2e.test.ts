@@ -1,11 +1,9 @@
 import { fillNewAccount } from './_fixtures/account';
-import { createTaskView } from './_fixtures/task-views';
 import { completeAllSteps } from './_fixtures/tasks';
+import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView } from './_fixtures/task-view-tools';
-
-test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task view after tasks change', () => {
   test('keeps "Replies" chosen while its tasks are renamed, archived, and marked done, and after going back from a task', async ({

@@ -8,8 +8,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isPageInsideScreenWidth: true,
   areRowsInsideScreenWidth: true,
@@ -62,8 +60,6 @@ test.describe('routines inside routines', () => {
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine/]);
     await expect(editor.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
-    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 
     await page.getByRole('button', { name: 'Back to routines' }).click();

@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true, isMobile: true });
+test.use({ hasTouch: true, isMobile: true });
 
 test.describe('repeat end count by touch', () => {
   test('sets the number of times by tapping, changes it, and keeps it after a reload', async ({

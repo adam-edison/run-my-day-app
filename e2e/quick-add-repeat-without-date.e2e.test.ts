@@ -7,8 +7,6 @@ import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const frame = {
   isTitleOnScreen: true,
   isCloseOnScreen: true,

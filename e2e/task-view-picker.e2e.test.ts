@@ -5,8 +5,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, openViews } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task view picker', () => {
   test('picks a view from the drawer, searches tasks, and fits in the easiest and hardest case', async ({
     page,

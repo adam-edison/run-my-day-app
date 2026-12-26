@@ -4,7 +4,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 test.describe('due date shortcuts and calendar months', () => {
   test('fills the Date field from each shortcut, clamps Next month to the last day, moves the shown month by its buttons, a muted day, and a typed date, keeps the Due field on Escape, and sets it with Enter in the Date field', async ({

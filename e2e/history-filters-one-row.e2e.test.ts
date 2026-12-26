@@ -3,8 +3,6 @@ import { readFilterRowLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('History filters on one row', () => {
   test('keeps the five History filter buttons on one row at phone width, and filters by kind', async ({
     page,

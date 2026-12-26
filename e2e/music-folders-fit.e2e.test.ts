@@ -10,8 +10,6 @@ import {
 import { saveThemeScreenshots } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('music folders on a phone screen', () => {
   test('fits one short folder name', async ({ page }, testInfo) => {
     await useMusicFolders(page, 'computer');

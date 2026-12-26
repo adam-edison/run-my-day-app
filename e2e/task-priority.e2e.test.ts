@@ -4,8 +4,6 @@ import { readPriorityMenuLayout } from './_fixtures/priority-layout';
 import { addAndOpenTask, addTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('task priority', () => {
   test('sets P1 - Urgent from a menu of colored flags, undoes and redoes it, keeps it after a reload and on a Done task, and records it in History', async ({
     page,
@@ -91,7 +89,6 @@ test.describe('task priority', () => {
       isPageInsideScreenWidth: true,
     };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, 'task-priority-layout@example.com');
     await addAndOpenTask(page, 'Call the bank');
     await page.getByRole('button', { name: 'Priority, No priority' }).click();

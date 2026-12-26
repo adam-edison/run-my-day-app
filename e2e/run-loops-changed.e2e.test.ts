@@ -12,8 +12,6 @@ import {
 } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('changing a group between two runs', () => {
   test('plays a step added to the group from round 2 on, and ends after a raised round 3', async ({
     page,

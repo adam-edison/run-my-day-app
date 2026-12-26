@@ -4,8 +4,6 @@ import { clickBeforeCharacter, readCaret } from './_fixtures/notes-cursor';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task notes cursor scrolling', () => {
   test('shows the line with the cursor after a click on the last line of long notes', async ({
     page,
