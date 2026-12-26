@@ -24,15 +24,14 @@ export function RunMenu({ onPauseFor }: RunMenuProps) {
           />
         )}
       </MoreMenu>
-      {isPauseOpen && (
-        <PauseLengthDialog
-          onChoose={lengthSeconds => {
-            setIsPauseOpen(false);
-            onPauseFor(lengthSeconds);
-          }}
-          onClose={() => setIsPauseOpen(false)}
-        />
-      )}
+      <PauseLengthDialog
+        isOpen={isPauseOpen}
+        onChoose={lengthSeconds => {
+          setIsPauseOpen(false);
+          onPauseFor(lengthSeconds);
+        }}
+        onClose={() => setIsPauseOpen(false)}
+      />
     </>
   );
 }
