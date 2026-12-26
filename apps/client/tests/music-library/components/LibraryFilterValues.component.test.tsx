@@ -23,10 +23,12 @@ describe('values of a library filter', () => {
     const list = await openValues(user, 'Artist');
     const rows = list.getAllByRole('checkbox');
     const names = rows.map(row => String(row.props.accessibilityLabel));
+    const parentRoles = rows.map(row => row.parent?.props.role);
     await user.press(list.getByRole('checkbox', { name: 'Ada' }));
     await user.press(list.getByRole('checkbox', { name: 'Zoe' }));
 
     expect(names).toEqual(['Ada', 'Marlow', 'Zoe']);
+    expect(parentRoles).toEqual(['listitem', 'listitem', 'listitem']);
     expect(list.getByRole('checkbox', { name: 'Ada' })).toBeChecked();
     expect(list.getByRole('checkbox', { name: 'Marlow' })).not.toBeChecked();
     expect(list.getByRole('checkbox', { name: 'Zoe' })).toBeChecked();

@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { TickBox } from '../../form/components/TickBox.component';
 import { useSpaceToggle } from '../../form/hooks/use-space-toggle.hook';
@@ -12,19 +12,21 @@ export function FilterValueRow({ value, isChosen, onToggle }: FilterValueRowProp
   const toggleRef = useSpaceToggle(onToggle);
 
   return (
-    <Pressable
-      ref={toggleRef}
-      role="checkbox"
-      aria-label={value}
-      aria-checked={isChosen}
-      style={styles.row}
-      onPress={onToggle}
-    >
-      <ThemedText numberOfLines={1} style={styles.value}>
-        {value}
-      </ThemedText>
-      <TickBox isChecked={isChosen} />
-    </Pressable>
+    <View role="listitem">
+      <Pressable
+        ref={toggleRef}
+        role="checkbox"
+        aria-label={value}
+        aria-checked={isChosen}
+        style={styles.row}
+        onPress={onToggle}
+      >
+        <ThemedText numberOfLines={1} style={styles.value}>
+          {value}
+        </ThemedText>
+        <TickBox isChecked={isChosen} />
+      </Pressable>
+    </View>
   );
 }
 
