@@ -1,5 +1,12 @@
 import { createAccount, fillSignIn } from './_fixtures/account';
-import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtures/routine-run';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  findNextStep,
+  readRunScreenLayout,
+  startRoutine,
+} from './_fixtures/routine-run';
 import { openAddPicker } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -15,7 +22,7 @@ test.describe('a run keeps the routine it started with', () => {
       password: 'a-long-test-password',
     };
     const current = page.getByRole('region', { name: 'Current step' });
-    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
+    const nextStep = findNextStep(page);
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, account.email);
     const shower = await addTask(page, { title: 'Shower' });
@@ -23,7 +30,7 @@ test.describe('a run keeps the routine it started with', () => {
     await addTask(page, { title: 'Stretch' });
     await addRoutine(page, 'Morning routine', [shower, vitamins]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
 
     const otherDevice = await browser.newContext({ baseURL });
     const editor = await otherDevice.newPage();
@@ -41,19 +48,19 @@ test.describe('a run keeps the routine it started with', () => {
     await expect(editor.getByText('All changes saved')).toBeVisible();
     await otherDevice.close();
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
-    await expect(stepBar).toContainText('Up next: Vitamins');
+    await expectStepNumber(page, 'Step 1 of 2');
+    await expect(nextStep).toHaveAccessibleName('Next Vitamins');
     await expect.poll(() => readRunScreenLayout(page)).toMatchObject({ arePartsOnScreen: true });
     await done.click();
-    await expect(current.getByText('Step 2 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 2');
     await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
-    await expect(stepBar).toContainText('Last step');
+    await expect(nextStep).toHaveAccessibleName('All steps');
     await done.click();
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 1');
     await expect(current.getByRole('heading', { name: 'Stretch' })).toBeVisible();
   });
 });

@@ -8,6 +8,8 @@ type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 export interface ButtonProps {
   title: string;
   variant?: ButtonVariant;
+  icon?: ComponentType<IconProps>;
+  isLarge?: boolean;
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;
@@ -33,7 +35,7 @@ export interface IconButtonProps {
   menuState?: 'open' | 'closed';
   isPressed?: boolean;
   isInBar?: boolean;
-  tone?: 'muted' | 'destructive';
+  tone?: 'plain' | 'muted' | 'destructive';
   onPress: (event: GestureResponderEvent) => void;
 }
 

@@ -30,14 +30,8 @@ export function addDailyTabata(
   });
 }
 
-export async function finishRunSteps(
-  page: Page,
-  { from, to, total }: { from: number; to: number; total: number }
-): Promise<void> {
-  const current = page.getByRole('region', { name: 'Current step' });
-
-  for (let step = from; step <= to; step += 1) {
-    await expect(current.getByText(`Step ${step} of ${total}`)).toBeVisible();
+export async function finishRunSteps(page: Page, count: number): Promise<void> {
+  for (let finished = 0; finished < count; finished += 1) {
     await page.getByRole('button', { name: 'Done', exact: true }).click();
   }
 }

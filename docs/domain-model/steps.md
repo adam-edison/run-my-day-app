@@ -379,18 +379,6 @@ Dishes, estimate 10 min
 
 A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes.
 
-A quick capture pauses the running run while you capture. The run resumes as soon as you add the task or cancel the capture. A capture that you leave unfinished gets the return reminder described below, one interval after the capture started, until you add the task, cancel the capture, or pause.
-
-```text
-07:10  Shower running, 4 of 10 min elapsed
-07:10  you start a quick capture -> Morning pauses; Shower keeps 4 min elapsed
-07:11  you add "Buy stamps"      -> Morning resumes; Shower continues at 4 min elapsed
-
-08:20  you start a quick capture during Stretch and walk away
-08:30  return reminder sound
-08:32  you cancel the capture    -> Stretch resumes
-```
-
 An appointment pauses whatever is running with the same kind of pause. The pause lasts until you resume, even after the appointment ends.
 
 ```text
