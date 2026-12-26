@@ -23,7 +23,7 @@ afterEach(() => {
 const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('changes in the due date dialog before Set date', () => {
-  it('fills the date from each shortcut on January 31, moves to the month of a muted day, stays on March for a date that does not exist, and sets Today with Enter', async () => {
+  it('fills the date from each shortcut on January 31', async () => {
     const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Renew passport', 'ready')]);
     const clock = new ClockClientFake(new Date('2027-01-31T17:00:00.000Z'));
     await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
@@ -51,8 +51,15 @@ describe('changes in the due date dialog before Set date', () => {
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2027-02-01');
     await user.press(shortcuts.getByRole('button', { name: 'Next week' }));
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2027-02-07');
+  });
 
-    await user.press(dialog.getByRole('button', { name: 'Show this month' }));
+  it('moves to the month of a muted day, stays on March for a date that does not exist, and keeps nothing after Close', async () => {
+    const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Renew passport', 'ready')]);
+    const clock = new ClockClientFake(new Date('2027-01-31T17:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    const dialog = await openDueDialog(user);
     await user.press(dialog.getByRole('button', { name: 'December 31, 2026' }));
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2026-12-31');
     expect(dialog.getByText('December 2026')).toBeOnTheScreen();
@@ -61,10 +68,21 @@ describe('changes in the due date dialog before Set date', () => {
     expect(dialog.getByText('March 2027')).toBeOnTheScreen();
 
     await user.press(dialog.getByRole('button', { name: 'Close' }));
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+
     expect(screen.getByRole('button', { name: 'Due, No due date' })).toBeOnTheScreen();
-    const openedAgain = await openDueDialog(user);
-    await user.press(openedAgain.getByRole('button', { name: 'Today' }));
-    await user.type(openedAgain.getByLabelText('Date'), '', { submitEditing: true });
+    expect(taskApi.savedRequests).toEqual([]);
+  });
+
+  it('sets Today when Enter is pressed in the date', async () => {
+    const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Renew passport', 'ready')]);
+    const clock = new ClockClientFake(new Date('2027-01-31T17:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    const dialog = await openDueDialog(user);
+    await user.press(dialog.getByRole('button', { name: 'Today' }));
+    await user.type(dialog.getByLabelText('Date'), '', { submitEditing: true });
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
