@@ -81,6 +81,9 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         states: {
           run: {
             initial: 'advancing',
+            on: {
+              stopConfirmed: { guard: isRunGoing, target: '.stopped', actions: 'stopStep' },
+            },
             states: {
               advancing: {
                 always: [
@@ -117,7 +120,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                   ],
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
-                  stopConfirmed: { target: 'stopped', actions: 'stopStep' },
                 },
               },
               stopped: {},

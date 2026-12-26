@@ -61,7 +61,12 @@ export interface RunMenuProps {
   onPauseFor: (lengthSeconds: number) => void;
 }
 
-export type StopRunButtonProps = Pick<RunControlsProps, 'routineName' | 'onStop'>;
+export interface StopRunDialogProps {
+  routineName: string;
+  isOpen: boolean;
+  onStop: () => void;
+  onClose: () => void;
+}
 
 export interface PauseLengthDialogProps {
   isOpen: boolean;

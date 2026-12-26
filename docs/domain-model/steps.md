@@ -586,6 +586,8 @@ Tue  Work block starts           -> Draft resumes at 12 min
 
 Pausing keeps your place, and stopping does not. When you stop a run yourself, the step you were on goes back to the Ready status with no elapsed time, so it starts over with its full estimate. Steps that were already done stay done, and loops that were already finished stay finished. The next run of the routine then plays its entries by the rules in routines.md.
 
+A timed pause can run out while the app asks you to confirm a stop. The run then resumes, and the question stays open until you answer it. Confirming still stops the run.
+
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins, each 5 min, repeating daily
 07:05  Shower done -> next due tomorrow

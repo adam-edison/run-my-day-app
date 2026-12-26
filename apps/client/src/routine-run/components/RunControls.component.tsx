@@ -1,12 +1,14 @@
 import Pause from 'lucide-react-native/icons/pause';
 import Play from 'lucide-react-native/icons/play';
+import Square from 'lucide-react-native/icons/square';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { RunControlsProps } from '../routine-run.domain';
-import { StopRunButton } from './StopRunButton.component';
+import { StopRunDialog } from './StopRunDialog.component';
 
 export function RunControls({
   routineName,
@@ -16,26 +18,38 @@ export function RunControls({
   onStop,
 }: RunControlsProps) {
   const styles = useStyles();
-
-  if (!isPaused) {
-    return (
-      <View style={[styles.actions, styles.controls]}>
-        <View style={styles.action}>
-          <Button title="Pause" icon={Pause} onPress={onPause} />
-        </View>
-      </View>
-    );
-  }
+  const [isStopOpen, setIsStopOpen] = useState(false);
 
   return (
-    <View style={[styles.actions, styles.controls]}>
-      <View style={styles.action}>
-        <Button title="Resume" icon={Play} onPress={onResume} />
+    <>
+      <View style={[styles.actions, styles.controls]}>
+        {isPaused ? (
+          <>
+            <View style={styles.action}>
+              <Button title="Resume" icon={Play} onPress={onResume} />
+            </View>
+            <View style={styles.action}>
+              <Button
+                title="Stop"
+                variant="destructive"
+                icon={Square}
+                onPress={() => setIsStopOpen(true)}
+              />
+            </View>
+          </>
+        ) : (
+          <View style={styles.action}>
+            <Button title="Pause" icon={Pause} onPress={onPause} />
+          </View>
+        )}
       </View>
-      <View style={styles.action}>
-        <StopRunButton routineName={routineName} onStop={onStop} />
-      </View>
-    </View>
+      <StopRunDialog
+        routineName={routineName}
+        isOpen={isStopOpen}
+        onStop={onStop}
+        onClose={() => setIsStopOpen(false)}
+      />
+    </>
   );
 }
 
