@@ -9,7 +9,7 @@ import {
 } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
-  mergeDrafts,
+  type KeptTaskDraft,
   type SaveTiming,
   type StepItem,
   type TaskEditorState,
@@ -29,7 +29,6 @@ import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView } from '../completion.domain';
 import { isTaskEditorRejection } from '../task.messages';
-import type { KeptTaskDraft } from '../task-refresh.domain';
 import { useRefreshedTask } from './use-refreshed-task.hook';
 import { useStepActions } from './use-step-actions.hook';
 import { useTaskLeave } from './use-task-leave.hook';
@@ -76,10 +75,9 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const keptInputKey = `task-changes-${id}`;
   const unsaved = { saved: savedDraft, draft };
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? unsaved : null);
-  useRestoreKeptInput<KeptTaskDraft>(keptInputKey, isOpen, kept => {
-    const latest = actor.getSnapshot().context.draft;
-    send({ type: 'titleChanged', draft: mergeDrafts(kept.saved, kept.draft, latest) });
-  });
+  useRestoreKeptInput<KeptTaskDraft>(keptInputKey, isOpen, kept =>
+    send({ type: 'draftRestored', ...kept })
+  );
   const errors = { titleError, notesError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {
     ...draft,

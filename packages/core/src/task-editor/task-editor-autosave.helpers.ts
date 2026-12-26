@@ -4,7 +4,7 @@ import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import type { TaskIdRequest } from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
-import { toTaskDraft } from './task-draft-changes.helpers';
+import { mergeDrafts, toTaskDraft } from './task-draft-changes.helpers';
 import { parseTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
 import {
   noFieldErrors,
@@ -77,6 +77,18 @@ export function toDraftChangedEvent({ context, event }: TaskEditorPieceInput) {
     draft: withRepeatRules(event.draft),
     previous: context.draft,
     timing,
+    origin: 'edit' as const,
+  };
+}
+
+export function toRestoredChangeEvent({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, 'draftRestored');
+  const merged = mergeDrafts(event.saved, event.draft, context.draft);
+  return {
+    type: 'draftChanged' as const,
+    draft: withRepeatRules(merged),
+    previous: context.draft,
+    timing: 'typed' as const,
     origin: 'edit' as const,
   };
 }

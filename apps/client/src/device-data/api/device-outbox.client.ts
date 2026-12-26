@@ -30,14 +30,17 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
   removeEntry(entry: OutboxEntry): void {
     this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const { removedIds, shortened } = toAcceptance(entries, entry);
+      const { removedIds, shortened, requeuedIds } = toAcceptance(entries, entry);
       const isRemoved = inArray(outboxEntry.id, removedIds);
       transaction.delete(outboxEntry).where(isRemoved).run();
 
       for (const { id, change } of shortened) {
         const matchesEntry = eq(outboxEntry.id, id);
-        transaction.update(outboxEntry).set({ change, refusal: null }).where(matchesEntry).run();
+        transaction.update(outboxEntry).set({ change }).where(matchesEntry).run();
       }
+
+      const isRequeued = inArray(outboxEntry.id, requeuedIds);
+      transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
     });
   }
 

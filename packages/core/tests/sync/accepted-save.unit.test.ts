@@ -31,8 +31,9 @@ describe('refused saves after a newer save of the same item is accepted', () => 
       change: { type: 'updateTask', request: { ...details, title: 'Vitamin D' } },
     });
     actor.send({ type: 'changeQueued' });
-    await vi.waitFor(() => expect(syncServer.sentIds).toEqual([older, older, newer]));
-    await vi.waitFor(() => expect(outbox.entryIds).toEqual([older]));
+    await vi.waitFor(() => expect(syncServer.sentIds).toEqual([older, older, newer, older]));
+    await vi.waitFor(() => expect(outbox.refusals).toHaveLength(1));
+    expect(outbox.entryIds).toEqual([older]);
     const refusalsAfterRename = outbox.readRefusals(vitamins);
     outbox.queue({
       id: newest,
@@ -66,6 +67,7 @@ describe('refused saves after a newer save of the same item is accepted', () => 
 
     expect(result).toEqual({
       removedIds: [newer],
+      requeuedIds: [older],
       shortened: [
         {
           id: older,
@@ -156,7 +158,7 @@ describe('refused saves after a newer save of the same item is accepted', () => 
 
     const result = toAcceptance([refused, { ...accepted, refusal: null }], accepted);
 
-    expect(result).toEqual({ removedIds: [newer, older], shortened: [] });
+    expect(result).toEqual({ removedIds: [newer, older], shortened: [], requeuedIds: [] });
   });
 
   it('keeps a refused title that is newer than the accepted one', () => {
@@ -178,6 +180,6 @@ describe('refused saves after a newer save of the same item is accepted', () => 
 
     const result = toAcceptance([{ ...accepted, refusal: null }, refused], accepted);
 
-    expect(result).toEqual({ removedIds: [older], shortened: [] });
+    expect(result).toEqual({ removedIds: [older], shortened: [], requeuedIds: [newer] });
   });
 });

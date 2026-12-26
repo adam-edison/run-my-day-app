@@ -68,6 +68,11 @@ export function toReplayedActionContents(
   return { pendingAction: event.action, pendingCompletionId, isReplaying: true };
 }
 
+export function toRefusedUndoContents({ context }: TaskEditorPieceInput) {
+  const refused = context.redoEntries.filter(entry => entry.kind === 'progress').at(-1);
+  return { redoEntries: context.redoEntries.filter(entry => entry !== refused) };
+}
+
 export function isRedoMark({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'progressRedoRequested');
   return event.action.type === 'markStepDone';
@@ -124,7 +129,10 @@ export const progressRegion = {
     },
     undoing: {
       invoke: { src: 'undoCompletion', input: readUndoRequest },
-      on: restoreAnswers,
+      on: {
+        ...restoreAnswers,
+        restoreRefused: { target: 'idle', actions: ['recordRefusal', 'dropRefusedUndo'] },
+      },
     },
     completing: {
       invoke: { src: 'completeTask', input: readCompleteRequest },

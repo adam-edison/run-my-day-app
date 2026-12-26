@@ -35,6 +35,8 @@ import {
   createTaskCommentRequest,
 } from './task-comment-requests.helpers';
 
+const refreshRetryDelayMilliseconds = 5000;
+
 const isUnsent = or([
   stateIn('#taskComments.open.autosave.retrying'),
   stateIn('#taskComments.open.autosave.refused'),
@@ -59,6 +61,7 @@ export function setupTaskCommentList(commentApi: TaskCommentApiInterface) {
     delays: {
       typedChangeSaveDelay: typedChangeSaveDelayMilliseconds,
       retryDelay: toRetryDelay,
+      refreshRetryDelay: refreshRetryDelayMilliseconds,
     },
     guards: {
       isTypedText,

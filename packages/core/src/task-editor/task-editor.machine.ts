@@ -54,6 +54,7 @@ export function createTaskEditorMachine(
           priorityChanged: change,
           notesChanged: change,
           dueChanged: change,
+          draftRestored: { actions: 'raiseRestored' },
         },
         states: {
           steps: {

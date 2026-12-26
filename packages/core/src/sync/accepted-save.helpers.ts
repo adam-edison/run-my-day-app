@@ -8,7 +8,7 @@ import type { EntryChanges, UpdateRoutineRequest } from '../routine/routine.doma
 import type { StepChanges } from '../task/step-changes.domain';
 import { hasStepChanges } from '../task/step-changes.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
-import { toItemId } from './refused-entries.helpers';
+import { findRefusedEntryIds, toItemId } from './refused-entries.helpers';
 import type { Acceptance, OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain';
 
 const taskViewSaveTypes: OutboxChange['type'][] = [
@@ -33,9 +33,13 @@ export function toAcceptance(entries: StoredOutboxEntry[], accepted: OutboxEntry
     return { id, left, shortened: left.filter(kept => !isSameValue(kept, change)) };
   });
   const emptied = outcomes.filter(({ left }) => left.length === 0);
+  const removedIds = [accepted.id, ...emptied.map(({ id }) => id)];
+  const itemId = toItemId(accepted);
+  const refusedIds = findRefusedEntryIds(entries, itemId);
   return {
-    removedIds: [accepted.id, ...emptied.map(({ id }) => id)],
+    removedIds,
     shortened: outcomes.flatMap(({ id, shortened }) => shortened.map(change => ({ id, change }))),
+    requeuedIds: refusedIds.filter(id => !removedIds.includes(id)),
   };
 }
 

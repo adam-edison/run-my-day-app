@@ -110,6 +110,7 @@ export type TaskEditorEvent =
   | { type: 'notesChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }
+  | ({ type: 'draftRestored' } & KeptTaskDraft)
   | DraftChangedEvent
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }
@@ -162,6 +163,11 @@ interface DraftChangedEvent {
   previous: TaskDraft;
   timing: SaveTiming;
   origin: DraftChangeOrigin;
+}
+
+export interface KeptTaskDraft {
+  saved: TaskDraft;
+  draft: TaskDraft;
 }
 
 export interface TaskEditorApis {

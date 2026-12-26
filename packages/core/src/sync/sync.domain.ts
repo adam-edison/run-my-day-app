@@ -52,6 +52,7 @@ export interface StoredOutboxEntry extends OutboxEntry {
 export interface Acceptance {
   removedIds: string[];
   shortened: OutboxEntry[];
+  requeuedIds: string[];
 }
 
 export type SendResult =

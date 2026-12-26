@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toTaskEditorStatus } from '../../src/task-editor/task-editor';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 import { toTwoDeviceStep, toTwoDeviceTask } from '../_fixtures/sync/two-device-task';
 
@@ -49,6 +50,26 @@ describe('Undo and Redo after a change from another device', () => {
 
     expect(priorityFromOtherDevice).toBe('urgent');
     expect(actor.getSnapshot().context.draft.priority).toBe('none');
+  });
+
+  it('offers no Redo after the server refuses the undo of a completion', async () => {
+    const dishes = toTwoDeviceStep(dishesId, 'Dishes');
+    const task = toTwoDeviceTask('Clean kitchen', [dishes]);
+    const { actor } = await startReadyEditor({
+      task,
+      completeTask: async () => ({ type: 'completed', task: { ...task, completionCount: 1 } }),
+      undoCompletion: async () => ({ type: 'rejected', rejection: 'undoOutdated' }),
+    });
+
+    actor.send({ type: 'taskCompleteConfirmed' });
+    await vi.advanceTimersByTimeAsync(1000);
+    const canUndoBefore = toTaskEditorStatus(actor.getSnapshot()).canUndo;
+    actor.send({ type: 'undoRequested' });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(canUndoBefore).toBe(true);
+    expect(toTaskEditorStatus(actor.getSnapshot()).canRedo).toBe(false);
+    expect(actor.getSnapshot().context.rejection).toBe('undoOutdated');
   });
 
   it('removes only the own added step when the other device added one too', async () => {

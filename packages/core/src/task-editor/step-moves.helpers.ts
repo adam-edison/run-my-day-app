@@ -26,7 +26,10 @@ export function moveDraftItem(draft: TaskDraft, key: string, place: StepPlace): 
   const items = toStepItems(draft);
   const moving = findItems(items, key);
 
-  if (moving.length === 0) {
+  const isGroupGone =
+    place.groupKey !== null && !draft.groups.some(group => group.key === place.groupKey);
+
+  if (moving.length === 0 || isGroupGone) {
     return draft;
   }
 
@@ -76,7 +79,7 @@ export function toDropPlace(
   const ownKeys = [...ownSteps, ownEndKey];
   const before = rowKeys.slice(0, dropIndex).filter(rowKey => !ownKeys.includes(rowKey));
   const after = rowKeys.slice(dropIndex + 1);
-  const previousKey = before.at(-1);
+  const previousKey = before.filter(rowKey => hasRow(items, rowKey)).at(-1);
 
   if (previousKey === undefined) {
     return { groupKey: null, index: 0 };
@@ -121,6 +124,14 @@ function toPlacesFromGroup(items: StepItem[], place: StepPlace) {
       ? { groupKey: null, index: groupIndex + 1 }
       : { groupKey: place.groupKey, index: place.index + 1 };
   return { up, down };
+}
+
+function hasRow(items: StepItem[], rowKey: string): boolean {
+  return items.some(item => {
+    const key = toItemKey(item);
+    const stepKeys = toItemSteps(item).map(step => step.key);
+    return [key, toGroupEndKey(key), ...stepKeys].includes(rowKey);
+  });
 }
 
 function toIndexAfter(items: StepItem[], rowKey: string): number {

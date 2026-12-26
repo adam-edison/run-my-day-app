@@ -57,6 +57,25 @@ describe('refreshes after a change on another device', () => {
     expect(syncServer.refreshCount).toBe(2);
   });
 
+  it('tries again a second after a change that arrives during the 8 seconds before the next try', async () => {
+    const outbox = new OutboxFake([
+      toTitleEntry('a1b2c3d4-0000-4000-8000-000000000001', 'Call the bank'),
+    ]);
+    const syncServer = createSyncServer(async () => {
+      throw new Error('The server cannot be reached');
+    });
+    const actor = startSync(outbox, syncServer);
+    await vi.advanceTimersByTimeAsync(7000);
+    const triesBefore = syncServer.sentIds.length;
+
+    actor.send({ type: 'changeNoticed' });
+    await vi.advanceTimersByTimeAsync(999);
+    const triesDuringTheSecond = syncServer.sentIds.length;
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect([triesBefore, triesDuringTheSecond, syncServer.sentIds.length]).toEqual([4, 4, 5]);
+  });
+
   it('sends a waiting change of this device first, and refreshes after it', async () => {
     const outbox = new OutboxFake([]);
     const order: string[] = [];

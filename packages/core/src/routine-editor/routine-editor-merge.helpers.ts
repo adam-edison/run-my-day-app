@@ -1,4 +1,4 @@
-import { assertEvent, stateIn } from 'xstate';
+import { assertEvent, or, stateIn } from 'xstate';
 
 import { rebaseDrafts, settleSentDraft } from '../editor/draft-rebase.helpers';
 import type { Routine, UpdateRoutineRequest } from '../routine/routine.domain';
@@ -20,7 +20,10 @@ import type {
   RoutineEditorPieceInput,
 } from './routine-editor.domain';
 
-export const isHolding = stateIn('#routineEditor.open.entries.selecting');
+export const isHolding = or([
+  stateIn('#routineEditor.open.entries.dragging'),
+  stateIn('#routineEditor.open.entries.selecting'),
+]);
 
 export function isNothingUnsent({ context }: RoutineEditorPieceInput): boolean {
   const change = toRoutineDraftChange(context.savedDraft, context.draft);

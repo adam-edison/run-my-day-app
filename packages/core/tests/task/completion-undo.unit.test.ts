@@ -68,6 +68,29 @@ describe('undoing one completion of a task', () => {
     expect(undo).toMatchObject({ type: 'undone', task: { due, repeat, completionCount: 0 } });
   });
 
+  it('keeps a repeat that changed after the completion, and puts back only the due date', () => {
+    const due = { date: '2026-12-17', time: null, isOptional: false };
+    const base = { type: 'dueDates' as const, ifMissed: 'oweAll' as const };
+    const daily = {
+      ...base,
+      rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+      ends: { type: 'afterCount' as const, count: 5, completedCount: 0 },
+    };
+    const weekly = {
+      ...base,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['thursday' as const] },
+      ends: { type: 'afterCount' as const, count: 8, completedCount: 1 },
+    };
+    const completed = complete(toCleanKitchen({ due, repeat: daily }));
+
+    const undo = toCompletionUndo({ ...completed.task, repeat: weekly }, completed.completion);
+
+    expect(undo).toMatchObject({
+      type: 'undone',
+      task: { due, repeat: { ...weekly, ends: { ...weekly.ends, completedCount: 0 } } },
+    });
+  });
+
   it('is refused after the recurring task was completed again', () => {
     const due = { date: '2026-12-17', time: null, isOptional: false };
     const repeat = {

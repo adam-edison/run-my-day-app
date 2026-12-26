@@ -72,7 +72,11 @@ export function createSyncMachine(apis: SyncApis) {
       },
       waiting: {
         after: { retryDelay: { target: 'sending', actions: 'countRetry' } },
-        on: { wentOnline: retry, refreshRequested: retry },
+        on: {
+          wentOnline: retry,
+          refreshRequested: retry,
+          changeNoticed: { target: 'pausing', actions: 'recordNotice' },
+        },
       },
       signedOut: {
         on: { refreshRequested: retry },

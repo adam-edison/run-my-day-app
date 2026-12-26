@@ -9,8 +9,11 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useContext, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import type { DeviceDataEvent } from '../../device-data/device-data.domain';
 import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
+
+const historyEvents: DeviceDataEvent[] = ['copyReplaced', 'commentsChanged'];
 
 export function useHistoryScreen() {
   const { historyApi, taskApi, routineApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
@@ -20,7 +23,7 @@ export function useHistoryScreen() {
   );
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
-  useRefreshOnReturn(refresh);
+  useRefreshOnReturn(refresh, historyEvents);
 
   const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId, isEntryOpen } =
     snapshot.context;

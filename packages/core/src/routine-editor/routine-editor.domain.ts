@@ -154,6 +154,8 @@ export type RoutineEditorEvent =
   | { type: 'taskCreated'; task: Task }
   | { type: 'taskCreateRefused'; rejection: TaskRejection }
   | { type: 'taskCreateUnconfirmed'; request: CreateTaskInput }
+  | { type: 'dragStarted' }
+  | { type: 'dragEnded' }
   | { type: 'selectStarted' }
   | { type: 'entryToggled'; key: string }
   | { type: 'allSelected' }

@@ -1,5 +1,6 @@
 import { isSameValue } from '../change/item-changes.helpers';
 import type { Completion, CompletionUndoResult, StepsProgress } from './completion-undo.domain';
+import { keepCompletions } from './repeat-completions.helpers';
 import { toStepProgress } from './step-loops.helpers';
 import { applyStepProgress } from './task-progress.helpers';
 import type { Task } from './task.domain';
@@ -45,9 +46,11 @@ function toUndoneProgress(task: Task, { before, after }: Completion, isReopened:
     return { ...record, repeat: task.repeat ?? endedRepeat };
   }
 
-  const isDueMoved =
-    !isSameValue(before.due, after.due) || !isSameValue(before.repeat, after.repeat);
-  return isDueMoved ? { ...record, due: before.due, repeat: before.repeat } : record;
+  const due = isSameValue(task.due, after.due) ? before.due : task.due;
+  const repeat = isSameValue(task.repeat, after.repeat)
+    ? before.repeat
+    : keepCompletions(before.repeat, task.repeat);
+  return { ...record, due, repeat: due === null ? null : repeat };
 }
 
 function toChangedStepIds({ before, after }: Completion): string[] {

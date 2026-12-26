@@ -94,6 +94,11 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   };
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
+    startDrag: () => send({ type: 'dragStarted' }),
+    endDrag(key: string, toIndex: number): void {
+      send({ type: 'entryMoved', key, toIndex });
+      send({ type: 'dragEnded' });
+    },
     startSelecting: () => send({ type: 'selectStarted' }),
     stopSelecting: () => send({ type: 'selectEnded' }),
     toggleEntry: (key: string) => send({ type: 'entryToggled', key }),

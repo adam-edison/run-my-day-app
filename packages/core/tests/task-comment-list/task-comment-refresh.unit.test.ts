@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { waitFor } from 'xstate';
 
 import {
@@ -68,7 +68,7 @@ describe('open comments after a change on another device', () => {
     expect(toTaskCommentListState(actor.getSnapshot())).toMatchObject({
       rows: [],
       unsavedDrafts: [],
-      deleteProblem: 'notFound',
+      deleteProblem: 'deletedElsewhere',
     });
     expect(commentApi.editComment).not.toHaveBeenCalled();
   });
@@ -97,17 +97,22 @@ describe('open comments after a change on another device', () => {
     ]);
   });
 
-  it('keeps the comments on the screen when the server does not answer', async () => {
+  it('keeps the comments when the server does not answer, and reads them again after 5 seconds', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { actor, commentApi } = await startCommentList([worn]);
-    commentApi.listComments.mockRejectedValue(new Error('offline'));
+    commentApi.listComments.mockRejectedValueOnce(new Error('offline'));
+    commentApi.listComments.mockResolvedValueOnce({ type: 'loaded', comments: [bought, worn] });
 
     actor.send({ type: 'changeNoticed' });
-    await vi.waitFor(() => expect(commentApi.listComments).toHaveBeenCalledTimes(2));
-    await waitFor(actor, snapshot => snapshot.matches({ open: { refresh: 'current' } }));
+    await vi.advanceTimersByTimeAsync(4000);
+    const rowsBefore = toTaskCommentListState(actor.getSnapshot()).rows.map(row => row.text);
+    await vi.advanceTimersByTimeAsync(1000);
+    const rowsAfter = toTaskCommentListState(actor.getSnapshot()).rows.map(row => row.text);
 
-    expect(toTaskCommentListState(actor.getSnapshot())).toMatchObject({
-      phase: 'open',
-      rows: [{ text: 'The valve is worn' }],
-    });
+    expect(rowsBefore).toEqual(['The valve is worn']);
+    expect(rowsAfter).toEqual(['Bought a valve', 'The valve is worn']);
   });
 });

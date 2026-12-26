@@ -9,7 +9,11 @@ export const COMMENT_SAVE_ERRORS: Record<TaskCommentRejection | 'retrying', stri
   taskLocked: 'This task is now Done, Canceled, or Archived, so its comments cannot change.',
 };
 
-export const COMMENT_DELETE_PROBLEMS: Record<TaskCommentRejection | 'unconfirmed', string> = {
+export const COMMENT_DELETE_PROBLEMS: Record<
+  TaskCommentRejection | 'unconfirmed' | 'deletedElsewhere',
+  string
+> = {
+  deletedElsewhere: 'This comment was deleted elsewhere, so your change to it is not saved.',
   unconfirmed: 'The server did not confirm the deletion. Open the task again to check.',
   invalidText: 'The comment was not deleted.',
   notFound: 'This task or comment could not be found.',

@@ -65,7 +65,7 @@ export interface TaskCommentListContext extends TaskCommentListInput {
   deletingCommentId: string | null;
   deletingDraft: CommentDraft | null;
   rejection: TaskCommentRejection | null;
-  deleteProblem: TaskCommentRejection | 'unconfirmed' | null;
+  deleteProblem: TaskCommentRejection | 'unconfirmed' | 'deletedElsewhere' | null;
   retryCount: number;
 }
 

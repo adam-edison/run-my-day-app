@@ -60,11 +60,12 @@ export class OutboxFake implements OutboxInterface {
   }
 
   async removeEntry(entry: OutboxEntry): Promise<void> {
-    const { removedIds, shortened } = toAcceptance(this.entries, entry);
+    const { removedIds, shortened, requeuedIds } = toAcceptance(this.entries, entry);
     const left = this.entries.filter(stored => !removedIds.includes(stored.id));
     this.entries = left.map(stored => {
-      const requeued = shortened.find(({ id }) => id === stored.id);
-      return requeued === undefined ? stored : { ...requeued, refusal: null };
+      const kept = shortened.find(({ id }) => id === stored.id) ?? stored;
+      const refusal = requeuedIds.includes(stored.id) ? null : stored.refusal;
+      return { ...stored, ...kept, refusal };
     });
   }
 

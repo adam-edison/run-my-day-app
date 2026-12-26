@@ -6,7 +6,7 @@ A change that the server accepts shows on every other open device within 2 secon
 
 A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task, routine, or task view shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
-A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
+A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
 
 ```text
 Waiting: save "Vitamins" with 1 time, then rename "Pay rent" to "Pay March rent"
@@ -23,7 +23,8 @@ Refused: save "Vitamins" with 1 time
 you rename "Vitamins" to "Vitamin D"
 -> the save with 1 time is sent again and refused again
 -> the rename is sent and accepted
--> the save with 1 time stays refused, and "Vitamin D" still shows the refusal
+-> the save with 1 time is sent once more and stays refused
+-> "Vitamin D" still shows the refusal
 you change it to 5 times
 -> accepted, and the refusal goes away
 
@@ -31,7 +32,13 @@ Refused: step done "Floor" in the task "Cleaning"
 you rename "Cleaning" to "Clean kitchen"
 -> step done "Floor" is sent again and refused again
 -> the rename is sent and accepted
--> step done "Floor" stays refused
+-> step done "Floor" is sent once more and stays refused
+
+Refused: a daily repeat for "Water plants", because the laptop cleared its due date
+you set "Water plants" due Friday
+-> the repeat is sent again and refused again
+-> the due date is accepted
+-> the repeat is sent once more and accepted; "Water plants" shows no refusal
 
 Refused: save "Vitamins" with 1 time
 the device starts a new app version
@@ -82,7 +89,7 @@ the phone is online again  -> Dishes; Floor stays deleted
 
 ## Open editors
 
-An open task or routine updates each field that you are not changing. A field that you are changing stays as you typed it, and your save wins for that field. While you drag or select steps, a change from another device waits until you finish.
+An open task or routine updates each field that you are not changing. A field that you are changing stays as you typed it, and your save wins for that field. While you drag or select steps or routine entries, a change from another device waits until you finish.
 
 ```text
 "Pay rent" is open on the phone. You are typing in its notes.
@@ -99,13 +106,18 @@ laptop  you rename it to "Pay March rent"  -> the phone shows "Pay March rent"
 phone   you press Undo                     -> no priority; the title stays "Pay March rent"
 ```
 
-Undo of a step done or a completion reverses only that completion. A step that another device checked off stays done.
+Undo of a step done or a completion reverses only that completion. A step that another device checked off stays done. A due date or repeat that changed after the completion stays as it is.
 
 ```text
 "Clean kitchen" is open on both devices.
 phone   you check off Dishes
 laptop  you check off Floor  -> the phone shows Floor done
 phone   you press Undo       -> only Dishes is not done
+
+"Water plants" repeats daily and is due December 17.
+phone   you complete it                   -> due December 18
+laptop  you change the repeat to weekly
+phone   you press Undo                    -> due December 17, repeats weekly
 ```
 
 The open comments of a task update too. A comment that you are typing stays as you typed it.

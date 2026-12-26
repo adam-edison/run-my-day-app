@@ -121,7 +121,10 @@ describe('open screens while another device makes changes', () => {
     expect(screen.queryByText('Pay rent')).toBeNull();
   });
 
-  it('shows a change from another device in the open History', async () => {
+  it.each([
+    { name: 'a task', area: 'copy' as const },
+    { name: 'a comment', area: 'comments' as const },
+  ])('reads the open History again when another device changes $name', async ({ area }) => {
     const historyApi = new HistoryApiFake([]);
     const server = new DeviceServerFake({ tasks: [toOneStepTask(rentId, 'Pay rent', 'ready')] });
     const database = await openDeviceDatabase();
@@ -139,7 +142,7 @@ describe('open screens while another device makes changes', () => {
       },
     ]);
 
-    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area }));
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
     expect(screen.getByRole('button', { name: /Pay March rent, Edited, Task$/ })).toBeOnTheScreen();

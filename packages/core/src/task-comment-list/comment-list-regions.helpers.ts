@@ -100,8 +100,12 @@ export const refreshRegion = {
         changeNoticed: { target: 'reading', reenter: true },
         loaded: { target: 'current', actions: 'recordRefreshedComments' },
         loadRefused: 'current',
-        loadFailed: 'current',
+        loadFailed: 'waiting',
       },
+    },
+    waiting: {
+      after: { refreshRetryDelay: 'outdated' },
+      on: { changeNoticed: 'outdated' },
     },
   },
 } as const;

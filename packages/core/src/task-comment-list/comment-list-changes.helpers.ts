@@ -117,7 +117,7 @@ export function toRefreshedContents({ context, event }: TaskCommentListPieceInpu
   const isTypedCommentGone = findUnsavedDrafts(context).some(
     ({ commentId }) => commentId !== null && !comments.some(({ id }) => id === commentId)
   );
-  const deleteProblem = isTypedCommentGone ? 'notFound' : context.deleteProblem;
+  const deleteProblem = isTypedCommentGone ? 'deletedElsewhere' : context.deleteProblem;
   return { ...refreshComments(context, comments), deleteProblem } as const;
 }
 

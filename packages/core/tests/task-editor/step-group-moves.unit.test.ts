@@ -86,9 +86,26 @@ describe('dropping a dragged row', () => {
 
     expect(toDropPlace(draft, 'round', rowKeys)).toEqual({ groupKey: null, index: 1 });
   });
+
+  it('puts "Sweep" after "Dishes" when the row between them was deleted during the drag', () => {
+    const steps = [toGroupedStep('Sweep', null), toGroupedStep('Dishes', null)];
+    const draft = toTaskDraft(steps, []);
+    const rowKeys = ['Dishes', 'Floor', 'Sweep'];
+
+    expect(toDropPlace(draft, 'Sweep', rowKeys)).toEqual({ groupKey: null, index: 1 });
+  });
 });
 
 describe('dropping a step onto a group', () => {
+  it('leaves "Set break" in its place when "Round" was deleted during the drag', () => {
+    const steps = [toGroupedStep('Work', null), toGroupedStep('Set break', null)];
+    const draft = toTaskDraft(steps, []);
+
+    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: false });
+
+    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual(['Work', 'Set break']);
+  });
+
   it('puts "Set break" last in the collapsed group "Round"', () => {
     const steps = [
       toGroupedStep('Work', 'round'),

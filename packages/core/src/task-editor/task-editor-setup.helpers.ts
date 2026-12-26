@@ -13,6 +13,7 @@ import {
   toDraftChangedEvent,
   toDraftContents,
   toLoadedContents,
+  toRestoredChangeEvent,
   toRefusalContents,
 } from './task-editor-autosave.helpers';
 import {
@@ -55,6 +56,7 @@ import {
   isRedoMark,
   toPendingActionContents,
   toRecordedProgress,
+  toRefusedUndoContents,
   toReplayedActionContents,
   toStepFoundDoneContents,
   toStepMarkedDoneContents,
@@ -111,6 +113,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
     actions: {
       copySteps: input => copyEventSteps(effects, input),
       raiseChange: raise(toDraftChangedEvent),
+      raiseRestored: raise(toRestoredChangeEvent),
       raiseArchive: raise(toArchiveChangeEvent),
       clearErrors: assign(toClearedContents),
       recordDraft: assign(toDraftContents),
@@ -144,6 +147,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordUndo: assign(toUndoneContents),
       raiseRedo: raise(toRedoChangeEvent),
       recordRedo: assign(toRedoneContents),
+      dropRefusedUndo: assign(toRefusedUndoContents),
     },
   });
 }

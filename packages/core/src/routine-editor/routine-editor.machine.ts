@@ -68,11 +68,21 @@ export function createRoutineEditorMachine(
               editing: {
                 on: {
                   entryMoved: { guard: not('isArchived'), actions: 'raiseMove' },
+                  dragStarted: { guard: not('isArchived'), target: 'dragging' },
                   selectStarted: {
                     guard: not('isArchived'),
                     target: 'selecting',
                     actions: 'clearSelection',
                   },
+                },
+              },
+              dragging: {
+                on: {
+                  entryMoved: { actions: 'raiseMove' },
+                  dragEnded: [
+                    { guard: 'hasHeldRefresh', target: 'editing', actions: 'raiseHeldRefresh' },
+                    { target: 'editing' },
+                  ],
                 },
               },
               selecting: {
