@@ -12,13 +12,6 @@ export async function createTaskView(page: Page, name: string, filter: unknown):
   return id;
 }
 
-export async function listTaskViewNames(page: Page): Promise<string[]> {
-  const listed = await page.request.get('/api/task-views', { headers });
-  checkAnswer(listed, 'list');
-  const views = (await listed.json()) as { name: string }[];
-  return views.map(view => view.name);
-}
-
 function checkAnswer(answer: APIResponse, name: string): void {
   if (!answer.ok()) {
     throw new Error(`The server refused the task view "${name}" with ${answer.status()}`);
