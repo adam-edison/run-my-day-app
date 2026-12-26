@@ -192,6 +192,8 @@ export type OrderedTaskViewQuery = TaskViewQuery & Partial<Pick<TaskView, 'manua
 
 export type PlacedTask = Pick<Task, 'id' | 'createdAt'>;
 
+export type OpenedOrder = Pick<TaskView, 'sorts' | 'manualOrder'>;
+
 export interface TaskMove {
   shownTaskIds: string[];
   taskId: string;

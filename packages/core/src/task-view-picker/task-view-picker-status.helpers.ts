@@ -5,6 +5,7 @@ import {
   toBaseQuery,
   toDraftQuery,
   toManualOrder,
+  toOpenedOrder,
 } from './picked-tasks.helpers';
 import type {
   TaskViewPickerContext,
@@ -60,10 +61,10 @@ export function isViewChangedSinceOpened(context: TaskViewPickerContext): boolea
 }
 
 function isOrderChangedSinceOpened(context: TaskViewPickerContext): boolean {
-  const { openedOrder } = context;
+  const opened = toOpenedOrder(context);
   const manualOrder = toManualOrder(context);
-  const resetOrder = toResetOrder(openedOrder, manualOrder);
-  return openedOrder.length > 0 && resetOrder.join() !== manualOrder.join();
+  const resetOrder = toResetOrder(opened, manualOrder);
+  return opened.manualOrder.length > 0 && resetOrder.join() !== manualOrder.join();
 }
 
 function toAutosaveState({ value }: TaskViewPickerSnapshot): string {

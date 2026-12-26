@@ -15,6 +15,7 @@ import {
   isChosenViewSaved,
   toDraftQuery,
   toManualOrder,
+  toOpenedOrder,
   toViewTasks,
 } from './picked-tasks.helpers';
 import type {
@@ -119,7 +120,8 @@ export function toPlacedJoinedTasks({ context, event }: TaskViewPickerPieceInput
 
 export function toResetView({ context }: TaskViewPickerPieceInput) {
   const manualOrder = toManualOrder(context);
-  const resetOrder = toResetOrder(context.openedOrder, manualOrder);
+  const opened = toOpenedOrder(context);
+  const resetOrder = toResetOrder(opened, manualOrder);
   return { draft: context.openedQuery, ...withSavedOrder(context, resetOrder) };
 }
 

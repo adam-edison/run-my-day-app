@@ -2,6 +2,7 @@ import { Temporal } from 'temporal-polyfill';
 
 import {
   manualSortProperty,
+  type OpenedOrder,
   type PlacedTask,
   type TaskMove,
   type TaskViewSort,
@@ -53,8 +54,9 @@ export function toOrderAfterMove(
   return [...otherIds.slice(0, place), taskId, ...otherIds.slice(place)];
 }
 
-export function toResetOrder(openedOrder: string[], manualOrder: string[]): string[] {
-  return openedOrder.length === 0 ? [] : toOrderWithJoinedTasks(openedOrder, manualOrder);
+export function toResetOrder(opened: OpenedOrder, manualOrder: string[]): string[] {
+  const hadManualOrder = isManualSort(opened.sorts) || opened.manualOrder.length > 0;
+  return hadManualOrder ? toOrderWithJoinedTasks(opened.manualOrder, manualOrder) : [];
 }
 
 export function toLastOrder(manualOrder: string[], shownTasks: PlacedTask[]): string[] {

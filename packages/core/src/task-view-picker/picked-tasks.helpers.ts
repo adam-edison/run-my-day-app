@@ -4,6 +4,7 @@ import { toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
 import type { Task } from '../task/task.domain';
 import {
   emptyTaskViewFilter,
+  type OpenedOrder,
   type TaskView,
   type TaskViewQuery,
 } from '../task-view/task-view.domain';
@@ -61,6 +62,10 @@ export function toSavedOrder(taskViews: TaskView[], id: string | null): string[]
 export function toManualOrder(context: TaskViewPickerContext): string[] {
   const { taskViews, chosenViewId, keptOrder } = context;
   return isChosenViewSaved(context) ? toSavedOrder(taskViews, chosenViewId) : keptOrder;
+}
+
+export function toOpenedOrder({ openedQuery, openedOrder }: TaskViewPickerContext): OpenedOrder {
+  return { sorts: openedQuery?.sorts ?? [], manualOrder: openedOrder };
 }
 
 export function toBaseQuery({ taskViews, chosenViewId }: TaskViewPickerContext): TaskViewQuery {

@@ -140,9 +140,33 @@ describe('manual order of a task view', () => {
   });
 
   it('resets "Errands" to the order it was opened with, and keeps the joined "Fix sink" last', () => {
-    const order = toResetOrder(['Pay rent', 'Buy milk'], ['Buy milk', 'Pay rent', 'Fix sink']);
+    const sorts = [{ property: 'manual' as const, direction: 'ascending' as const }];
+    const opened = { sorts, manualOrder: ['Pay rent', 'Buy milk'] };
+    const order = toResetOrder(opened, ['Buy milk', 'Pay rent', 'Fix sink']);
 
     expect(order).toEqual(['Pay rent', 'Buy milk', 'Fix sink']);
+  });
+
+  it('keeps the places of joined tasks when a manual view was empty when it was opened', () => {
+    const sorts = [{ property: 'manual' as const, direction: 'ascending' as const }];
+
+    const order = toResetOrder({ sorts, manualOrder: [] }, ['Buy milk', 'Pay rent']);
+
+    expect(order).toEqual(['Buy milk', 'Pay rent']);
+  });
+
+  it('resets to no manual order when the view was opened without one', () => {
+    const sorts = [{ property: 'title' as const, direction: 'ascending' as const }];
+
+    const order = toResetOrder({ sorts, manualOrder: [] }, ['Buy milk', 'Pay rent']);
+
+    expect(order).toEqual([]);
+  });
+
+  it('adds "Fix sink" from the phone at the end of the order from the laptop', () => {
+    const order = toOrderWithJoinedTasks(['Buy milk', 'Pay rent'], ['Fix sink']);
+
+    expect(order).toEqual(['Buy milk', 'Pay rent', 'Fix sink']);
   });
 
   it('accepts Manual alone, and refuses it beside another sort', () => {
