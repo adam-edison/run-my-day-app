@@ -4,6 +4,7 @@ import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
+import { listLoadStates } from '../list-load/list-load.states';
 import type { Task } from '../task/task.domain';
 import {
   initialTaskScreenContents,
@@ -19,23 +20,12 @@ export function createTaskScreenMachine(
 ) {
   return setup({
     types: {} as TaskScreenMachineTypes,
-    actors: { loadTasks: createTaskLoadRequest(taskApi, dayAndTimeApi) },
-    actions: { recordLoadedTasks: assign(toLoadedContents) },
+    actors: { loadList: createTaskLoadRequest(taskApi, dayAndTimeApi) },
+    actions: { recordLoadedList: assign(toLoadedContents) },
   }).createMachine({
     context: initialTaskScreenContents,
     initial: 'loading',
-    states: {
-      loading: {
-        invoke: { src: 'loadTasks' },
-        on: {
-          loaded: { target: 'ready', actions: 'recordLoadedTasks' },
-          loadFailed: 'loadFailed',
-          refreshed: { target: 'loading', reenter: true },
-        },
-      },
-      loadFailed: { on: { refreshed: 'loading' } },
-      ready: { on: { refreshed: 'loading' } },
-    },
+    states: listLoadStates,
   });
 }
 
