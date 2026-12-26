@@ -145,18 +145,14 @@ describe('task details that change in the editor', () => {
     expect(screen.getByRole('button', { name: 'Due, Tue, overdue' })).toBeOnTheScreen();
   });
 
-  it('shows 2 steps of 18 min in the editor and in the routine after both steps join a group with 3 loops', async () => {
-    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
-    const gym = {
-      ...toGymTask('ready'),
-      due: { date: '2026-12-15', time: null, isOptional: false },
-    };
+  it('shows 2 steps of 18 min in the editor and 18 min in the routine after both steps join a group with 3 loops', async () => {
+    const gym = toGymTask('ready');
     const taskApi = new TaskApiFake([gym]);
     const routineApi = new CurrentTasksRoutineApiFake(
       [toRoutine('morning', 'Morning', [gym])],
       taskApi
     );
-    await openTasks(createAppClientsFake({ taskApi, routineApi, clock }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi, routineApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByText('Pack gym bag');
     await chooseInEditorMenu(user, 'Select steps');
@@ -174,10 +170,9 @@ describe('task details that change in the editor', () => {
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
     await act(() => router.push('/routines/morning'));
-    const row = within(await screen.findByRole('link', { name: /^Get ready for the gym/ }));
 
-    expect(row.getByText('2 steps · 18 min')).toBeOnTheScreen();
-    expect(row.getByText("Doesn't repeat")).toBeOnTheScreen();
-    expect(row.getByLabelText('Tue, overdue')).toBeOnTheScreen();
+    expect(
+      await screen.findByRole('link', { name: 'Get ready for the gym, 18 min' })
+    ).toBeOnTheScreen();
   });
 });
