@@ -25,7 +25,7 @@ export function EdgePanel({
   return (
     <Modal
       transparent
-      animationType="fade"
+      animationType="none"
       visible={isOpen}
       onDismiss={returnFocus}
       onRequestClose={onRequestClose}

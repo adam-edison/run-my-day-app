@@ -28,7 +28,7 @@ export function RunStepSheet({ state, now, isOpen, onClose }: RunStepSheetProps)
   const step = steps[currentIndex];
 
   return (
-    <Modal transparent animationType="fade" visible={isOpen} onRequestClose={onRequestClose}>
+    <Modal transparent animationType="none" visible={isOpen} onRequestClose={onRequestClose}>
       <View
         role="dialog"
         aria-label={`${routineName} steps`}

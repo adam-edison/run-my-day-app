@@ -51,7 +51,7 @@ export function Dialog({
   return (
     <Modal
       transparent
-      animationType="fade"
+      animationType="none"
       visible={isOpen}
       onShow={onShow}
       onDismiss={returnFocus}

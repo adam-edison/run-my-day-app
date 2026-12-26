@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { holdNextRequest } from './_fixtures/held-request';
 import { readMenuLayout } from './_fixtures/menu-layout';
 import { quickAddForm } from './_fixtures/quick-add';
+import { waitForSettledScreen } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 import { openAddWindow } from './_fixtures/tasks';
 import { openSorts } from './_fixtures/task-view-tools';
@@ -34,6 +35,8 @@ test.describe('menus by keyboard', () => {
     const quickStatus = form.getByRole('button', { name: 'Status, Inbox' });
     await quickStatus.focus();
     await page.keyboard.press('Enter');
+    await expect(statusMenu).toBeVisible();
+    await waitForSettledScreen(page);
     await expect(statusMenu.getByRole('menuitem', { name: 'Inbox', exact: true })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(laidOut);
 
