@@ -3,8 +3,6 @@ import { readBox } from './_fixtures/boxes';
 import { readCreateAccountLayout } from './_fixtures/create-account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('create an account', () => {
   test('rates sixteen repeated letters Very weak without an alert, and brings back the empty meter in the same place when the password is cleared', async ({
     page,
@@ -44,7 +42,6 @@ test.describe('create an account', () => {
       arePartsInOrder: true,
     };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await createAccount(page, account.email);
     await chooseFromAccountMenu(page, 'Sign out');
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();

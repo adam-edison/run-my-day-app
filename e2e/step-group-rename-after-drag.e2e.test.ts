@@ -10,7 +10,7 @@ import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('renaming a group after dragging its steps', () => {
-  test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
+  test.use({ hasTouch: true });
 
   test('keeps the steps on the screen after a quick touch on each drag handle, then drags a step and renames the group', async ({
     page,

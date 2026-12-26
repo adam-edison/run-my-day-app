@@ -2,8 +2,6 @@ import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('a task that fails to load from the server', () => {
   test('opens the task from the device while the server fails to send it', async ({ page }) => {
     await createAccount(page, 'task-load-failure@example.com');

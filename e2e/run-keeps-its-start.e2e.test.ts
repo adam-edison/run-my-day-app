@@ -11,8 +11,6 @@ import {
 import { completeAllSteps, setStepLoops } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('a run follows what was defined when it started', () => {
   for (const { change, loopCount } of [
     { change: 'lowered', loopCount: 3 },

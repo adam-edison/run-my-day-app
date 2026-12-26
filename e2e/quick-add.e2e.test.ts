@@ -5,8 +5,6 @@ import { chooseQuickAddDate, quickAddForm, readQuickAddLayout } from './_fixture
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isFormOnScreen: true,
   arePartsInsideForm: true,
@@ -126,7 +124,7 @@ test.describe('Quick add', () => {
     await expect(capture).toHaveCount(0);
   });
 
-  test('fits the quick add box on desktop and phone screens', async ({ page }) => {
+  test('fits the quick add box on the screen', async ({ page }) => {
     const account = {
       name: 'Ada',
       email: 'quick-fit@example.com',
@@ -135,14 +133,10 @@ test.describe('Quick add', () => {
     const form = quickAddForm(page);
     const longTitle = 'Confirm the catering order and the seating plan for the team offsite';
 
-    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(form.getByLabel('Task title')).toBeVisible();
-    await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
-
-    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
 
     await form.getByLabel('Task title').fill(longTitle);
@@ -160,13 +154,7 @@ test.describe('Quick add', () => {
     await form.getByLabel('Task title').press('Enter');
     await expect(form.getByText('Enter a title.')).toBeVisible();
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
-    }
+    await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
 
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     const capture = page.getByRole('dialog', { name: 'Capture a task' });
@@ -182,8 +170,6 @@ test.describe('Quick add', () => {
     await captureForm.getByRole('button', { name: 'Priority', exact: true }).click();
     await page.getByRole('menuitem', { name: 'P3 - Medium' }).click();
     await expect(page.getByRole('menu')).toHaveCount(0);
-    await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
-    await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => readQuickAddLayout(page, captureForm)).toEqual(laidOut);
   });
 });

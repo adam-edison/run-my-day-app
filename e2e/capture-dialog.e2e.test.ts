@@ -1,8 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('Capture dialog', () => {
   test('refuses a title of spaces, and closes with Escape without adding a task', async ({
     page,

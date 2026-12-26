@@ -2,8 +2,6 @@ import { addRoutineThroughApi, addTaskThroughApi, addThroughPicker } from './_fi
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('open an included routine', () => {
   test('opens the included routine by click and by keyboard, and Back returns to the outer routine with its change', async ({
     page,

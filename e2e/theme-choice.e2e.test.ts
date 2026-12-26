@@ -8,7 +8,7 @@ import {
   readThemeChoiceLayout,
 } from './_fixtures/theme';
 
-test.use({ viewport: { width: 393, height: 659 }, colorScheme: 'light' });
+test.use({ colorScheme: 'light' });
 
 const laidOut = {
   isGroupOnScreen: true,
@@ -74,7 +74,6 @@ test.describe('theme choice', () => {
 
     const otherContext = await browser.newContext({
       baseURL,
-      viewport: { width: 393, height: 659 },
       colorScheme: 'light',
     });
     const otherPage = await otherContext.newPage();

@@ -4,8 +4,6 @@ import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView, listTaskViewNames } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('renaming and deleting task views', () => {
   test('renames and deletes views from the picker on a phone, keeps the open view when another view changes, drops an unsaved sort with the open view, and fits a long name, the menu, and both dialogs', async ({
     page,

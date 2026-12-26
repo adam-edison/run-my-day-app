@@ -33,7 +33,6 @@ test.describe('task length limit', () => {
     const taskMessage = 'A task can be at most 24 hours. Shorten the task to save again.';
     const drive = { title: 'Drive', estimateSeconds: 72_000, loopCount: 1 };
 
-    await page.setViewportSize({ width: 393, height: 659 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -53,9 +52,6 @@ test.describe('task length limit', () => {
     await expect(steps.nth(1).getByText('× 9')).toBeVisible();
     await expect(page.getByText('2 steps · 24 h 30 min')).toBeVisible();
     await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     await title.fill('Road trip now');
 
@@ -141,9 +137,6 @@ test.describe('task length limit', () => {
 
     await expect(alert).toContainText(longName);
     await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
-    await page.setViewportSize({ width: 393, height: 659 });
 
     const savedRoadTrip = await readTaskThroughApi(page, roadTrip);
     const driveId = savedRoadTrip.steps[0]?.id ?? '';

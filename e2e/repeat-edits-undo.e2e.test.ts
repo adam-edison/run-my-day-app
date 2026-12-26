@@ -12,8 +12,6 @@ import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('undoing a removed repeat after other repeat edits in one visit', () => {
   test('brings back 0 done after the end changed to Endless and back, through removing the repeat, clearing the due date, redo, the keyboard, and reload, and fits the editor at phone size', async ({
     page,

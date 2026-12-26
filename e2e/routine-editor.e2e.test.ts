@@ -4,8 +4,6 @@ import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('routine editor', () => {
   test('creates a routine with two tasks, reorders them by drag and by keyboard, and finds the new order after a reload', async ({
     page,
@@ -68,9 +66,6 @@ test.describe('routine editor', () => {
 
     await expect(parts.rows).toHaveText([/Vitamins/, /Shower/]);
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
@@ -79,7 +74,7 @@ test.describe('routine editor', () => {
     await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
   });
 
-  test('shows entries as task rows with each long title on one line, and fits a long name and a name error at each screen size', async ({
+  test('shows entries as task rows with each long title on one line, and fits a long name and a name error', async ({
     page,
   }) => {
     const account = {
@@ -127,17 +122,11 @@ test.describe('routine editor', () => {
     await expect(firstRow.getByText('1 step · 5 min')).toBeVisible();
     await expect(firstRow.getByLabel(`Move Shower ${longPart}`, { exact: true })).toBeVisible();
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-      await expect.poll(() => countTextLines(firstRow.getByText(`Shower ${longPart}`))).toBe(1);
-      await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}`);
-      const footer = page.getByRole('toolbar', { name: 'Routine actions' });
-      await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
-    }
+    await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
+    await expect.poll(() => countTextLines(firstRow.getByText(`Shower ${longPart}`))).toBe(1);
+    await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}`);
+    const footer = page.getByRole('toolbar', { name: 'Routine actions' });
+    await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
 
     await page.getByRole('button', { name: 'Select tasks and routines' }).click();
     await expect

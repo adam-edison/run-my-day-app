@@ -3,8 +3,6 @@ import { readServerTasks } from './_fixtures/offline';
 import { quickAddForm } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('Quick add after an expired session', () => {
   test('saves the task on the device through an expired session, sends it after signing in, and adds two tasks with the same title', async ({
     page,

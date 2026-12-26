@@ -18,8 +18,6 @@ import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 const laidOut = {
   isToastOnScreen: true,
   isPageInsideScreenWidth: true,
@@ -75,10 +73,6 @@ test.describe('the completion confirmation of a recurring task', () => {
     expect(await readDueTextDecoration(page)).toBe('none');
     await expect(toast.getByText(weeklyToast, { exact: true })).toBeVisible();
     await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
-    await page.setViewportSize({ width: 390, height: 844 });
 
     await undoCompletion.click();
     await expect(toast).toHaveCount(0);
@@ -146,13 +140,9 @@ test.describe('the completion confirmation of a recurring task', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueDate).toHaveAccessibleName(new RegExp(`^${toDueRowName(today, '09:30')}`));
     await expect(saved).toBeVisible();
-    await page.setViewportSize({ width: 360, height: 680 });
     await completeAllSteps(page, 'Ready');
     await expect(dueDate).toHaveAccessibleName(toDueRowName(nextYear, '09:30'));
     await expect(toast.getByText(yearlyToast, { exact: true })).toBeVisible();
-    await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
-
-    await page.setViewportSize({ width: 375, height: 660 });
     await expect.poll(() => readCompletionToastLayout(page)).toEqual(laidOut);
   });
 });

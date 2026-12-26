@@ -11,8 +11,6 @@ import {
 } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('continuing loops after a stop', () => {
   test('continues at Rest of round 3 after a stop there, ends after a lowered round 3, and shows each finished loop in History', async ({
     page,

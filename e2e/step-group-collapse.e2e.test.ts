@@ -4,8 +4,6 @@ import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('collapsed step groups', () => {
   test('opens a task with its groups collapsed again after going back, after a reload, and after an outline press', async ({
     page,

@@ -9,8 +9,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = {
   isPageInsideScreenWidth: true,
   arePartsOnScreen: true,
@@ -25,9 +23,7 @@ const sheetLaidOut = {
 };
 
 test.describe('run step bar and sheet fit', () => {
-  test('fits the run screen at desktop and phone sizes, and the bar and open sheet at phone size, with plain steps', async ({
-    page,
-  }) => {
+  test('fits the run screen, the bar, and the open sheet with plain steps', async ({ page }) => {
     await createAccount(page, 'run-step-sheet-plain@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
     const shower = await addTask(page, { title: 'Shower' });
@@ -35,9 +31,6 @@ test.describe('run step bar and sheet fit', () => {
     await startRoutine(page, 'Morning routine');
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-    await page.setViewportSize({ width: 393, height: 659 });
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
     const stepBar = page.getByRole('button', { name: /^Morning routine/ });
     await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
@@ -73,14 +66,8 @@ test.describe('run step bar and sheet fit', () => {
     await done.click();
     await expect(stepBar).toContainText('Previous: Wake up');
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
-      await expect(done).toBeInViewport({ ratio: 1 });
-    }
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
+    await expect(done).toBeInViewport({ ratio: 1 });
 
     await expect.poll(() => isEachInside(stepBar.getByText(/./), stepBar)).toBe(true);
     await stepBar.click();

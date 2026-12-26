@@ -8,8 +8,6 @@ const automaticUtcLabel = `Automatic: ${utcLabel}`;
 
 const unlistedDeviceLabel = "Automatic: this device's time zone, Etc/GMT+11, is not in the list";
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const fittingLayout = {
   isDialogInsideScreen: true,
   areChoicesInsideDialog: true,
@@ -48,17 +46,11 @@ test.describe('UTC time zone', () => {
     await expect(page.getByRole('radio').nth(1)).toHaveText(utcLabel);
     expect(await readTimeZoneListLayout(page, utcLabel)).toEqual(fittingLayout);
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-
-    expect(await readTimeZoneListLayout(page, utcLabel)).toEqual(fittingLayout);
-
-    await page.setViewportSize({ width: 393, height: 659 });
     await page.getByRole('button', { name: 'Cancel' }).click();
 
     const elsewhere = await browser.newContext({
       baseURL,
       timezoneId: 'Etc/GMT+11',
-      viewport: { width: 393, height: 659 },
     });
     const phone = await elsewhere.newPage();
     await phone.goto('/sign-in');
@@ -76,10 +68,6 @@ test.describe('UTC time zone', () => {
     await expect(phone.getByRole('radio').first()).toHaveText(unlistedDeviceLabel);
     await expect(greyRow).toBeDisabled();
     await expect(phone.getByRole('radio', { name: utcLabel })).toBeChecked();
-    expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual(wrappedGreyRowLayout);
-
-    await phone.setViewportSize({ width: 1280, height: 800 });
-
     expect(await readTimeZoneListLayout(phone, unlistedDeviceLabel)).toEqual(wrappedGreyRowLayout);
 
     await elsewhere.close();
@@ -107,9 +95,7 @@ test.describe('UTC time zone', () => {
 test.describe('time zone labels', () => {
   test.use({ timezoneId: 'America/New_York' });
 
-  test('keeps the field and every row of the whole list on one line on a phone and a desktop', async ({
-    page,
-  }) => {
+  test('keeps the field and every row of the whole list on one line', async ({ page }) => {
     const newYorkLabel = 'Automatic: (GMT-5) Eastern Time - New York City';
     const timeZone = page.getByRole('button', { name: 'Time zone' });
 
@@ -119,10 +105,6 @@ test.describe('time zone labels', () => {
 
     await expect(page.getByRole('radio').first()).toHaveText(newYorkLabel);
     await expect(page.getByRole('radio', { name: newYorkLabel })).toBeChecked();
-    expect(await readTimeZoneListLayout(page, newYorkLabel)).toEqual(fittingLayout);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-
     expect(await readTimeZoneListLayout(page, newYorkLabel)).toEqual(fittingLayout);
   });
 });

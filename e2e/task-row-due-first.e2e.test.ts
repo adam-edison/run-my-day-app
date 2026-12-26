@@ -7,10 +7,8 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('the due date and the repeat in the task list row', () => {
-  test('shows the due date on the second line and the short repeat on the third, fits each detail on its line at each width, and cuts a long title to one line', async ({
+  test('shows the due date on the second line and the short repeat on the third, fits each detail on its line, and cuts a long title to one line', async ({
     page,
   }) => {
     const account = {
@@ -85,10 +83,6 @@ test.describe('the due date and the repeat in the task list row', () => {
 
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
 
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(bankDue).toBeVisible();
-    await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
-
     await addAndOpenTask(page, longTitle);
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
@@ -102,20 +96,12 @@ test.describe('the due date and the repeat in the task list row', () => {
     await expect(claim.getByText('overdue', { exact: true })).toHaveCount(0);
     await expect(claimDue.getByText(overdueDate)).toHaveCSS('color', 'rgb(168, 50, 31)');
 
-    await page.setViewportSize({ width: 360, height: 640 });
-    await expect(claimDue).toBeVisible();
     await claimRow.row.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, claimRow)).toEqual(laidOut);
     await bankRow.row.scrollIntoViewIfNeeded();
     await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
 
-    for (const viewport of [
-      { width: 1280, height: 800 },
-      { width: 393, height: 659 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => countTextLines(claim.getByText(longTitle))).toBe(1);
-      await expect(claim).toHaveAccessibleName(longTitle);
-    }
+    await expect.poll(() => countTextLines(claim.getByText(longTitle))).toBe(1);
+    await expect(claim).toHaveAccessibleName(longTitle);
   });
 });

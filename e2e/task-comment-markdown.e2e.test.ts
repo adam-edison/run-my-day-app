@@ -2,8 +2,6 @@ import { fillNewAccount } from './_fixtures/account';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task comments in Markdown', () => {
   test('adds a comment with a heading, a list, a link, and a code block, shows it formatted after a reload, and edits its Markdown', async ({
     page,

@@ -3,8 +3,6 @@ import { historyField, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task archive event', () => {
   test('archives a task with a status, priority, due date, and repeat, keeps each value, and records the archive as a status change', async ({
     page,

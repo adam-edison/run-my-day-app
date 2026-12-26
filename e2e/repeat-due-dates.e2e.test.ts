@@ -20,8 +20,6 @@ import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('due dates of a repeating task', () => {
   test('moves a daily task due 3 days ago to 2 days ago when completed, keeps it overdue, and records its due date and repeat in History', async ({
     page,

@@ -2,7 +2,7 @@ import { isInsideScreen } from './_fixtures/boxes';
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, hasTouch: true });
+test.use({ hasTouch: true });
 
 test.describe('routine with many tasks', () => {
   test('adds sixteen tasks at phone size, keeps the add field and bar reachable, and opens a task by touch', async ({

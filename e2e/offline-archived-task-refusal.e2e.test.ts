@@ -3,8 +3,6 @@ import { readServerTasks } from './_fixtures/offline';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
 test.describe('offline edit of a task archived on another device', () => {

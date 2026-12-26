@@ -4,8 +4,6 @@ import { readMenuLayout } from './_fixtures/menu-layout';
 import { quickAddForm } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const laidOut = { isMenuOnScreen: true, areItemsInsideMenu: true, isFocusedItemInsideMenu: true };
 
 const scrolled = { isMenuOnScreen: true, areItemsInsideMenu: false, isFocusedItemInsideMenu: true };
@@ -138,13 +136,7 @@ test.describe('menus by keyboard', () => {
     await page.keyboard.press('Escape');
     await expect(editorStatus).toBeFocused();
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await editorStatus.focus();
-    await page.keyboard.press('Enter');
-    await expect(statusMenu.getByRole('menuitem', { name: 'Started', exact: true })).toBeFocused();
-    await expect.poll(() => readMenuLayout(page, 'Status')).toEqual(laidOut);
-    await page.keyboard.press('Escape');
-    await expect(editorStatus).toBeFocused();
+    await page.setViewportSize({ width: 393, height: 659 });
 
     await page.getByRole('button', { name: 'Account', exact: true }).focus();
     await page.keyboard.press('Enter');

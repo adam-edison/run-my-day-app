@@ -9,8 +9,6 @@ import {
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('offline badge', () => {
   test('shows Connecting… for at least a second when the app opens, then nothing once the server answers', async ({
     page,

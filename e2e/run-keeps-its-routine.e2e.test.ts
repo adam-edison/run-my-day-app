@@ -3,10 +3,6 @@ import { addRoutine, addTask, readRunScreenLayout, startRoutine } from './_fixtu
 import { openAddPicker } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
-const phone = { width: 393, height: 659 };
-
-test.use({ viewport: phone });
-
 test.describe('a run keeps the routine it started with', () => {
   test('adds Stretch from another device during a run, finishes the run without Stretch, and plays Stretch in the next run', async ({
     page,
@@ -29,7 +25,7 @@ test.describe('a run keeps the routine it started with', () => {
     await startRoutine(page, 'Morning routine');
     await expect(current.getByText('Step 1 of 2')).toBeVisible();
 
-    const otherDevice = await browser.newContext({ baseURL, viewport: phone });
+    const otherDevice = await browser.newContext({ baseURL });
     const editor = await otherDevice.newPage();
     await editor.goto('/sign-in');
     await fillSignIn(editor, account);

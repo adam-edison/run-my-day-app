@@ -2,8 +2,6 @@ import { endAccountSessions, fillNewAccount, fillSignIn } from './_fixtures/acco
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('task comments after an expired session', () => {
   test('keeps an open comment edit and a typed new comment through signing in again', async ({
     page,

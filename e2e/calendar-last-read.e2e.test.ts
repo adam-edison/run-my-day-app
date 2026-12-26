@@ -9,10 +9,6 @@ import {
 } from './_fixtures/calendar-events';
 import { expect } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
-
-calendarTest.use({ viewport: PHONE });
-
 calendarTest.describe('Calendar last read with a fake Google service', () => {
   calendarTest(
     'reads events, refreshes on reload, keeps events on failure, and clears on disconnect',

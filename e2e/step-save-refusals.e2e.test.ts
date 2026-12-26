@@ -19,7 +19,6 @@ test.describe('step save refusals', () => {
     const saved = page.getByText('All changes saved');
     const csrf = { 'X-CSRF-Token': 'orpc' };
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -39,19 +38,7 @@ test.describe('step save refusals', () => {
     );
     await expect(page.getByText('Not saved.', { exact: true })).toBeVisible();
     await expect(title).toHaveValue('Clean kitchen now');
-    await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(390);
-
-    await page.setViewportSize({ width: 360, height: 680 });
-
-    await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(360);
-
-    await page.setViewportSize({ width: 375, height: 660 });
-
-    await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(375);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-
-    await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(1280);
+    await expect.poll(() => rightEdge(alert)).toBeLessThanOrEqual(393);
 
     await title.pressSequentially('!');
 

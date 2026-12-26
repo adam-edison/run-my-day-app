@@ -6,9 +6,8 @@ import {
   readCalendarCardLayout,
   readCallbackAddress,
 } from './_fixtures/calendar';
-import { expect, test } from './_fixtures/test-with-server';
+import { expect } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
 const ALL_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -18,7 +17,6 @@ const ALL_FITS = {
   isEachButtonOnOneLine: true,
 };
 
-test.use({ viewport: PHONE });
 calendarTest.describe('Google Calendar connections that do not finish', () => {
   calendarTest(
     'explains a refused permission, a missing permission, and a failed token exchange',
@@ -78,7 +76,7 @@ calendarTest.describe('Google Calendar connections that do not finish', () => {
       await expect(page).toHaveURL(/\/settings$/);
 
       const callbackAddress = await readCallbackAddress(page, google);
-      const otherContext = await browser.newContext({ baseURL, viewport: PHONE });
+      const otherContext = await browser.newContext({ baseURL });
       const otherPage = await otherContext.newPage();
       await openSettingsAsNewUser(otherPage, {
         name: 'Bo',

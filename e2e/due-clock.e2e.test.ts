@@ -3,8 +3,6 @@ import { dragClockHandTo, dueDateDialog, dueTimeDialog, typeDueDate } from './_f
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 1280, height: 600 } });
-
 test.describe('due time clock dial', () => {
   test('chooses hour 17 on the dial, drags the hand to minute 47, presses Set time and Set date, and finds 17:47 after a reload', async ({
     page,

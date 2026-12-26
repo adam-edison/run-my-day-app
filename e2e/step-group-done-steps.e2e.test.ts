@@ -6,8 +6,6 @@ import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { addTabata, openTask, readGroupedTask, readOutline } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('groups beside done steps, other groups, and closed tasks', () => {
   test('moves and ungroups a group with a done step, then moves and deletes the done step, and keeps its time in History', async ({
     page,

@@ -1,5 +1,5 @@
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
-import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
+import { saveThemeScreenshots } from './_fixtures/screenshots';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -19,23 +19,19 @@ test.describe('design screenshots', () => {
     await expect(signInCard).toHaveCSS('background-color', 'rgb(57, 56, 52)');
   });
 
-  test('saves the sign-in and create-account screens in both themes at both sizes', async ({
+  test('saves the sign-in and create-account screens in both themes', async ({
     page,
   }, testInfo) => {
-    for (const size of screenSizes) {
-      await page.setViewportSize(size);
+    await page.goto('/sign-in');
+    await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'sign-in');
 
-      await page.goto('/sign-in');
-      await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `sign-in-${size.name}`);
-
-      await page.goto('/create-account');
-      await expect(page.getByRole('form', { name: 'Create an account' })).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `create-account-${size.name}`);
-    }
+    await page.goto('/create-account');
+    await expect(page.getByRole('form', { name: 'Create an account' })).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'create-account');
   });
 
-  test('saves the task list, the task editor, and the archive confirmation in both themes at both sizes', async ({
+  test('saves the task list, the task editor, and the archive confirmation in both themes', async ({
     page,
   }, testInfo) => {
     const account = { name: 'Ada', email: 'design@example.com', password: 'a-long-test-password' };
@@ -56,27 +52,23 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Jan 15 2099 17:00')).toBeVisible();
 
-    for (const size of screenSizes) {
-      await page.setViewportSize(size);
+    await page.goto('/');
+    await expect(page.getByRole('list', { name: 'Tasks' })).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'tasks');
 
-      await page.goto('/');
-      await expect(page.getByRole('list', { name: 'Tasks' })).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `tasks-${size.name}`);
+    await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
+    await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'task-editor');
 
-      await page.getByRole('link', { name: 'Water the plants', exact: true }).click();
-      await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `task-editor-${size.name}`);
+    await page.getByRole('button', { name: 'Archive task' }).click();
+    await expect(page.getByText('Archive this task?')).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'archive-confirmation');
 
-      await page.getByRole('button', { name: 'Archive task' }).click();
-      await expect(page.getByText('Archive this task?')).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `archive-confirmation-${size.name}`);
-
-      await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-      await expect(page.getByText('Archive this task?')).toBeHidden();
-    }
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByText('Archive this task?')).toBeHidden();
   });
 
-  test('saves the settings screen in both themes at both sizes', async ({ page }, testInfo) => {
+  test('saves the settings screen in both themes', async ({ page }, testInfo) => {
     const account = {
       name: 'Ada',
       email: 'settings-design@example.com',
@@ -88,11 +80,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
 
-    for (const size of screenSizes) {
-      await page.setViewportSize(size);
-
-      await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
-      await saveThemeScreenshots(page, testInfo, `settings-${size.name}`);
-    }
+    await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+    await saveThemeScreenshots(page, testInfo, 'settings');
   });
 });

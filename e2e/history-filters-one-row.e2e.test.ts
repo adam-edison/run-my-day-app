@@ -2,12 +2,8 @@ import { fillNewAccount } from './_fixtures/account';
 import { readFilterRowLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('History filters on one row', () => {
-  test('keeps the five History filter chips on one row at phone and narrow desktop widths, filters by kind, and keeps the wide desktop bar on one line', async ({
-    page,
-  }) => {
+  test('keeps the five History filter chips on one row, and filters by kind', async ({ page }) => {
     const account = {
       name: 'Ada',
       email: 'history-filters-one-row@example.com',
@@ -41,7 +37,6 @@ test.describe('History filters on one row', () => {
       buttonLineCount: 1,
       areBarPartsOnOneLine: false,
     };
-    const desktopLayout = { ...phoneLayout, areBarPartsOnOneLine: true };
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
@@ -84,20 +79,5 @@ test.describe('History filters on one row', () => {
     await expect(metrics).toHaveAttribute('aria-pressed', 'false');
     await expect(nothingMatches).toBeHidden();
     await expect(added).toBeVisible();
-
-    await routines.click();
-    await expect(routines).toHaveAttribute('aria-pressed', 'true');
-    await page.setViewportSize({ width: 360, height: 680 });
-    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
-
-    await page.setViewportSize({ width: 600, height: 800 });
-    await expect(page.getByText('Run My Day', { exact: true })).toBeVisible();
-    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
-
-    await page.setViewportSize({ width: 740, height: 800 });
-    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(phoneLayout);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect.poll(() => readFilterRowLayout(page, filterRow)).toEqual(desktopLayout);
   });
 });

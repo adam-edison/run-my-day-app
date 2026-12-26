@@ -5,8 +5,6 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
-test.use({ viewport: { width: 390, height: 844 } });
-
 test.describe('due time clock header', () => {
   test('shows empty hour and minute before a time, switches between the hour and minute faces, shows the chosen hour when reopened, keeps the earlier time on Close, and fits a 393 by 659 screen', async ({
     page,
@@ -26,7 +24,6 @@ test.describe('due time clock header', () => {
 
     await createAccount(page, 'due-clock-header@example.com');
     await addAndOpenTask(page, 'Call the bank');
-    await page.setViewportSize({ width: 393, height: 659 });
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill('2099-01-15');
     await openClock.click();

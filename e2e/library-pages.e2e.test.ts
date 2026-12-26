@@ -5,8 +5,6 @@ import { useMusicFolders, writeNumberedSongs } from './_fixtures/music-folders';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('library pages', () => {
   test('pages through 5,000 tracks, returns to the first page after a search, and keeps 50 tracks per page after a reload', async ({
     page,

@@ -3,8 +3,6 @@ import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { addTabata, openTask, readGroupedTask, readOutline } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('copying, deleting, and undoing step groups', () => {
   test('pastes a group in another task, one of its steps as a plain step, and a plain step inside a group', async ({
     page,

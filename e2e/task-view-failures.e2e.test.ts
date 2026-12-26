@@ -1,9 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
-import { createTaskView } from './_fixtures/task-views';
+import { chooseTaskView, createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
-
-test.use({ viewport: { width: 1280, height: 800 } });
 
 test.describe('task views when something goes wrong', () => {
   test('recovers from views that fail to load, keeps the name when Save view fails, and does not save an unfinished filter', async ({
@@ -27,10 +25,12 @@ test.describe('task views when something goes wrong', () => {
 
     await page.route('**/rpc/taskViews/list', route => route.fulfill({ status: 503, body: '' }));
     await page.reload();
+    await page.getByRole('button', { name: 'View, All tasks' }).click();
     await expect(page.getByText('Could not load your views.')).toBeVisible();
     await page.unroute('**/rpc/taskViews/list');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await filters.getByRole('button', { name: 'Add filter' }).click();
@@ -50,7 +50,7 @@ test.describe('task views when something goes wrong', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
 
-    await views.getByRole('button', { name: 'Bills', exact: true }).click();
+    await chooseTaskView(page, 'Bills');
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await expect(page.getByText('Not saved. Choose a value for each filter.')).toBeVisible();
     await page.reload();

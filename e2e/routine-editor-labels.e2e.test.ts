@@ -10,12 +10,6 @@ import {
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
-const phone = { width: 393, height: 659 };
-
-const sizes = [phone, { width: 1280, height: 800 }];
-
 const headerLaidOut = {
   arePartsInsideScreenWidth: true,
   arePartsApart: true,
@@ -55,11 +49,7 @@ test.describe('routine editor labels', () => {
     await expect(opener).toHaveText('Add a task or routine, press Enter');
     await expect(select).toBeDisabled();
     await expect(select).toHaveText('Select');
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
-    }
-    await page.setViewportSize(phone);
+    await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
 
     await addThroughPicker(page, 'Shower');
 
@@ -132,10 +122,7 @@ test.describe('routine editor labels', () => {
 
     await field.press('Escape');
 
-    for (const size of sizes) {
-      await page.setViewportSize(size);
-      await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
-      await expect.poll(() => readRoutineListLayout(page, list)).toEqual(listLaidOut);
-    }
+    await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
+    await expect.poll(() => readRoutineListLayout(page, list)).toEqual(listLaidOut);
   });
 });

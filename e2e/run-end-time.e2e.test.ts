@@ -3,7 +3,7 @@ import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { readRunEndTimeLayout } from './_fixtures/run-end-time';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
+test.use({ timezoneId: 'America/New_York' });
 
 const laidOut = {
   isPageInsideScreenWidth: true,

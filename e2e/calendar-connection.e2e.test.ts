@@ -11,7 +11,6 @@ import {
 } from './_fixtures/calendar';
 import { expect, test } from './_fixtures/test-with-server';
 
-const PHONE = { width: 393, height: 659 };
 const ALL_FITS = {
   isPageInsideScreenWidth: true,
   isHeadingOnScreen: true,
@@ -21,7 +20,6 @@ const ALL_FITS = {
   isEachButtonOnOneLine: true,
 };
 
-test.use({ viewport: PHONE });
 test.describe('Google Calendar settings on a server without the Google settings', () => {
   test('names all three missing settings, offers no connect button, and fits the phone screen', async ({
     page,
@@ -92,7 +90,7 @@ calendarTest.describe('Google Calendar connection with a fake Google service', (
 
       await expect(card).toContainText('Google Calendar is connected.');
 
-      const otherContext = await browser.newContext({ baseURL, viewport: PHONE });
+      const otherContext = await browser.newContext({ baseURL });
       const otherPage = await otherContext.newPage();
       await openSettingsAsNewUser(otherPage, {
         name: 'Bo',
@@ -131,7 +129,7 @@ calendarTest.describe('Google Calendar connection with a fake Google service', (
 
       await expect(card).toContainText('Google Calendar is not connected.');
 
-      const touchContext = await browser.newContext({ baseURL, viewport: PHONE, hasTouch: true });
+      const touchContext = await browser.newContext({ baseURL, hasTouch: true });
       const touchPage = await touchContext.newPage();
       await openSettingsAsNewUser(touchPage, {
         name: 'Bo',

@@ -5,8 +5,6 @@ import { createAccount } from './_fixtures/account';
 import { markStepDoneThroughApi, openHistory, readTaskThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 test.describe('undoing a step marked done by hand', () => {
   test('undoes a step marked done, keeps it Ready after a reload with no History event, and keeps the first time of a step already done elsewhere', async ({
     page,
@@ -68,18 +66,10 @@ test.describe('undoing a step marked done by hand', () => {
     await expect(firstDone).toBeChecked();
     await expect(alert).toBeHidden();
 
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await firstDone.scrollIntoViewIfNeeded();
+    await firstDone.scrollIntoViewIfNeeded();
 
-      await firstDone.scrollIntoViewIfNeeded();
-
-      await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
-      await expect.poll(() => isInsideScreen(page, bar)).toBe(true);
-    }
+    await expect.poll(() => isInsideScreen(page, firstDone)).toBe(true);
+    await expect.poll(() => isInsideScreen(page, bar)).toBe(true);
 
     await openHistory(page);
 

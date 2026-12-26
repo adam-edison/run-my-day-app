@@ -8,7 +8,6 @@ test.describe('task editor bars', () => {
   }) => {
     const account = { name: 'Ada', email: 'edge@example.com', password: 'a-long-test-password' };
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -35,7 +34,6 @@ test.describe('task editor bars', () => {
   test('sit flush with the bottom of a phone window, below the last step', async ({ page }) => {
     const account = { name: 'Ada', email: 'flush@example.com', password: 'a-long-test-password' };
 
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
@@ -53,18 +51,17 @@ test.describe('task editor bars', () => {
     await expect(lastStep).toBeVisible();
     await page.mouse.move(195, 300);
 
-    await expect.poll(() => bottomEdge(lastStep)).toBeGreaterThan(844);
-    await expect.poll(() => bottomEdge(editorBar)).toBe(844);
+    await expect.poll(() => bottomEdge(lastStep)).toBeGreaterThan(659);
+    await expect.poll(() => bottomEdge(editorBar)).toBe(659);
     await expect.poll(() => scrollToEndAndMeasureGap(page, lastStep, editorBar)).toBeGreaterThan(0);
 
     await page.getByRole('button', { name: 'Select steps' }).click();
     const selectionBar = page.getByRole('toolbar', { name: 'Selected steps' });
 
-    await expect.poll(() => bottomEdge(selectionBar)).toBe(844);
+    await expect.poll(() => bottomEdge(selectionBar)).toBe(659);
   });
 
   test('sit in an app frame that clips its overflow', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/sign-in');
     const appFrame = page.locator('#root');
 

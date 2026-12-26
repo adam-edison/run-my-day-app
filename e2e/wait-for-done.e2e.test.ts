@@ -13,8 +13,6 @@ import { readStepRowsLayout } from './_fixtures/step-layout';
 import { openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
-test.use({ viewport: { width: 393, height: 659 } });
-
 const runLaidOut = {
   isPageInsideScreenWidth: true,
   arePartsOnScreen: true,

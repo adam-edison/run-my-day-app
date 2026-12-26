@@ -3,8 +3,6 @@ import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 
-test.use({ viewport: { width: 1280, height: 800 } });
-
 test.describe('task views by keyboard alone', () => {
   test('searches, chooses a view, filters, sorts, saves a new view, and resets a saved view with only the keyboard', async ({
     page,
@@ -15,6 +13,8 @@ test.describe('task views by keyboard alone', () => {
       password: 'a-long-test-password',
     };
     const views = page.getByLabel('Views', { exact: true });
+    const viewTitle = page.getByRole('button', { name: /^View, / });
+    const picker = page.getByRole('dialog', { name: 'Choose a view' });
     const filters = page.getByLabel('Filters', { exact: true });
     const sorts = page.getByLabel('Sorts', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
@@ -41,20 +41,30 @@ test.describe('task views by keyboard alone', () => {
     await page.keyboard.press('Backspace');
     await expect(taskLinks).toHaveCount(3);
 
-    await page.getByLabel('Find a view').focus();
+    await viewTitle.focus();
+    await page.keyboard.press('Enter');
+    await expect(picker).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Find a view')).toBeFocused();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'Bills' })).toBeVisible();
+    await expect(viewTitle).toHaveAccessibleName('View, Bills');
+    await expect(viewTitle).toBeFocused();
     await expect(taskLinks).toHaveText([/^Pay rent/]);
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Shift+Tab');
+
+    await page.keyboard.press('Enter');
+    await expect(picker).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(views.getByRole('button', { name: 'All tasks', exact: true })).toBeFocused();
     await page.keyboard.press(' ');
-    await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
 
     await page.getByRole('button', { name: 'Filter', exact: true }).focus();
     await page.keyboard.press('Enter');
@@ -100,22 +110,5 @@ test.describe('task views by keyboard alone', () => {
     await page.keyboard.press('Enter');
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Ann/]);
     await expect(page.getByRole('button', { name: 'Reset' })).toBeHidden();
-
-    await page.setViewportSize({ width: 393, height: 659 });
-    const viewTitle = page.getByRole('button', { name: /^View, / });
-    await viewTitle.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('dialog', { name: 'Choose a view' })).toBeFocused();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.getByLabel('Find a view')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'Bills', exact: true })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(viewTitle).toHaveAccessibleName('View, Bills');
-    await expect(viewTitle).toBeFocused();
   });
 });
