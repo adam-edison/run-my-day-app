@@ -23,7 +23,7 @@ import type {
   CalendarDialogLayout,
   ReadAheadDialogLayout,
 } from './calendar-layout.domain';
-import { expect, test } from './test-with-server';
+import { test } from './test-with-server';
 
 export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
   google: async ({ browser: _browser }, use) => {
@@ -36,20 +36,15 @@ export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
     }
   },
   serverEnv: async ({ google }, use) => {
-    const fakeGoogleEnv = toFakeGoogleEnv(google);
-    await use(fakeGoogleEnv);
+    await use({
+      GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: FAKE_GOOGLE_CLIENT_SECRET,
+      CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
+      FAKE_GOOGLE_ORIGIN: google.address,
+    });
   },
   serverScript: 'tests/_fixtures/fake-google-server.script.ts',
 });
-
-export function toFakeGoogleEnv(google: GoogleServiceFake): Record<string, string> {
-  return {
-    GOOGLE_CLIENT_ID: FAKE_GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET: FAKE_GOOGLE_CLIENT_SECRET,
-    CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
-    FAKE_GOOGLE_ORIGIN: google.address,
-  };
-}
 
 export function calendarCard(page: Page): Locator {
   return page.getByRole('region', { name: 'Calendar' });
@@ -60,20 +55,6 @@ export async function openSettingsAsNewUser(page: Page, account: Account): Promi
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
   await chooseFromAccountMenu(page, 'Settings');
-}
-
-export async function readCallbackAddress(page: Page, google: GoogleServiceFake): Promise<string> {
-  const consentPattern = `${google.address}/o/oauth2/v2/auth**`;
-  let consentAddress = '';
-  await page.route(consentPattern, route => {
-    consentAddress = route.request().url();
-    return route.abort();
-  });
-  await calendarCard(page).getByRole('button', { name: 'Connect Google Calendar' }).click();
-  await expect.poll(() => consentAddress).not.toBe('');
-  await page.unroute(consentPattern);
-  const consent = await fetch(consentAddress, { redirect: 'manual' });
-  return consent.headers.get('location') ?? '';
 }
 
 export async function readCalendarCardLayout(page: Page): Promise<CalendarCardLayout> {
