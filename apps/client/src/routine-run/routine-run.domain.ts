@@ -6,18 +6,47 @@ import type {
   SaveNote,
 } from '@run-my-day/core/routine-run';
 
-import type { PropsWithChildren } from 'react';
+import type { Href } from 'expo-router';
+import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
+import type { IconProps } from '../form/form.domain';
+import type { KeptScreenOn } from '../screen-wake-lock/screen-wake-lock.domain';
 
 export type StartedRunPhase = 'none' | 'running' | 'paused';
 
 export type RoutineRunProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
+export interface RunPage {
+  state: RoutineRunState;
+  now: number;
+  screenOn: KeptScreenOn;
+  isGoing: boolean;
+  send: (event: RoutineRunEvent) => void;
+}
+
 export interface RoutineRunScreenProps {
   id: string;
   onLeave: () => void;
   onMinimize: () => void;
+  onOpenSteps: () => void;
+}
+
+export interface RunStartProps {
+  phase: RoutineRunState['phase'];
+  onRetry: () => void;
+  onMinimize: () => void;
+}
+
+export interface CurrentRunProps {
+  run: RunPage;
+  onMinimize: () => void;
+  onOpenSteps: () => void;
+}
+
+export interface RunStepsScreenProps {
+  runPath: Href;
+  onLeave: () => void;
 }
 
 export interface RunBarProps {
@@ -27,59 +56,64 @@ export interface RunBarProps {
 export interface RunStepPanelProps {
   state: RoutineRunState;
   now: number;
-  onDone: () => void;
-  onPause: () => void;
-  onResume: () => void;
-  onStop: () => void;
+  send: RunPage['send'];
 }
 
-export interface RunProgressProps {
+export interface RunStepNameProps {
+  step: RunStep;
+}
+
+export interface RunNextStepProps {
+  nextStep: RunStep | undefined;
+  onPress: () => void;
+}
+
+export interface RunStepsProps {
   state: RoutineRunState;
   now: number;
 }
 
-export interface RunStepListProps {
-  routineName: string;
-  steps: RunStep[];
-  currentIndex: number;
+export interface RunStepRowsProps extends RunStepsProps {
+  onCurrentRowLayout: (top: number) => void;
 }
 
-export interface RunStepRowsProps extends RunStepListProps {
-  currentTimeText?: string;
-  onCurrentRowLayout?: (top: number) => void;
-}
-
-export interface RunOutlineRowProps {
+export interface RunOutlineRowContentsProps {
   line: RunOutlineLine;
-  index: number;
   timeText: string;
+}
+
+export interface RunOutlineRowProps extends RunOutlineRowContentsProps {
+  index: number;
+  onPress: () => void;
   onLayoutTop?: (top: number) => void;
 }
 
-export interface RunStepNamesProps {
-  step: RunStep;
+export interface RunOutlineIconProps {
+  line: Pick<RunOutlineLine, 'kind' | 'phase'>;
 }
 
-export interface RunLoopBarsProps {
-  number: number;
-  count: number;
+export interface FirstScroll {
+  rowTop: number | null;
+  viewHeight: number;
+  contentHeight: number;
+  isDone: boolean;
 }
 
-export type RunStepBarProps = RunProgressProps;
-
-export interface RunStepSheetProps extends RunProgressProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface RunCompleteProps {
-  routineName: string;
-  hasPlayed: boolean;
+export interface RunOverProps {
+  page: RunOverPage;
   onLeave: () => void;
 }
 
-export interface RunSaveNotesProps {
+export interface RunOverPage {
+  title: string;
+  message: string;
+  hint?: string;
+  icon?: ComponentType<IconProps>;
+}
+
+export interface RunNoticeProps {
   notes: SaveNote[];
+  onClose: () => void;
 }
 
 export interface CountdownProps {
@@ -95,11 +129,6 @@ export interface RunControlsProps {
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;
-}
-
-export interface RunStoppedProps {
-  routineName: string;
-  onLeave: () => void;
 }
 
 export interface RefusedStepRead {

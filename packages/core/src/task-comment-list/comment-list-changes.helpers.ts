@@ -11,11 +11,21 @@ import {
   findUnsavedDrafts,
   leaveComment,
   recordSavedComment,
+  restoreDrafts,
 } from './comment-drafts.helpers';
-import type { SaveCommentRequest, TaskCommentListPieceInput } from './task-comment-list.domain';
+import type {
+  CommentDraft,
+  SaveCommentRequest,
+  TaskCommentListContext,
+  TaskCommentListPieceInput,
+} from './task-comment-list.domain';
 
 export function hasUnsavedDraft({ context }: TaskCommentListPieceInput): boolean {
   return findUnsavedDrafts(context).length > 0;
+}
+
+export function hasSendableDraft({ context }: TaskCommentListPieceInput): boolean {
+  return findSendableDrafts(context).length > 0;
 }
 
 export function isTypedText({ event }: TaskCommentListPieceInput): boolean {
@@ -36,7 +46,10 @@ export function toStartedContents({ context, event }: TaskCommentListPieceInput)
 
 export function toChangedTextContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, 'textChanged');
-  return { drafts: changeCommentText(context, event) };
+  return {
+    drafts: changeCommentText(context, event),
+    refusals: context.refusals.filter(({ key }) => key !== event.key),
+  };
 }
 
 export function toLeftContents({ context, event }: TaskCommentListPieceInput) {
@@ -50,12 +63,11 @@ export function toClosedContents({ context }: TaskCommentListPieceInput) {
 
 export function toRestoredContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, 'draftsRestored');
-  const restored = event.drafts.map(draft => ({ ...draft, isOpen: false }));
-  return { drafts: [...restored, ...context.drafts] };
+  return restoreDrafts(context, event.drafts);
 }
 
 export function toSentContents({ context }: TaskCommentListPieceInput) {
-  return { sentDraft: findUnsavedDrafts(context)[0] ?? null };
+  return { sentDraft: findSendableDrafts(context)[0] ?? null };
 }
 
 export function readSaveRequest({ context }: TaskCommentListPieceInput): SaveCommentRequest {
@@ -73,18 +85,24 @@ export function toSavedContents({ context, event }: TaskCommentListPieceInput) {
   const { sentDraft } = context;
   const contents =
     sentDraft === null ? context : recordSavedComment(context, event.comment, sentDraft);
-  const { comments, drafts } = contents;
-  return { comments, drafts, sentDraft: null, rejection: null, retryCount: 0 };
+  const { comments, drafts, rowKeys } = contents;
+  return { comments, drafts, rowKeys, sentDraft: null, retryCount: 0 };
 }
 
 export function toDeleteStartedContents({ context }: TaskCommentListPieceInput) {
   const { drafts, deletingCommentId } = context;
-  return { drafts: drafts.filter(draft => draft.commentId !== deletingCommentId) };
+  return {
+    drafts: drafts.filter(draft => draft.commentId !== deletingCommentId),
+    deletingDraft: drafts.find(draft => draft.commentId === deletingCommentId) ?? null,
+  };
 }
 
 export function toDeletedContents({ context }: TaskCommentListPieceInput) {
   const { comments, deletingCommentId } = context;
-  return { comments: comments.filter(comment => comment.id !== deletingCommentId) };
+  return {
+    comments: comments.filter(comment => comment.id !== deletingCommentId),
+    deletingDraft: null,
+  };
 }
 
 export function toLoadedContents({ event }: TaskCommentListPieceInput) {
@@ -92,9 +110,27 @@ export function toLoadedContents({ event }: TaskCommentListPieceInput) {
   return { comments: event.comments };
 }
 
-export function toRefusalContents({ event }: TaskCommentListPieceInput) {
-  assertEvent(event, ['loadRefused', 'saveRefused']);
+export function toLoadRefusalContents({ event }: TaskCommentListPieceInput) {
+  assertEvent(event, 'loadRefused');
   return { rejection: event.rejection };
+}
+
+export function toSaveRefusalContents({ context, event }: TaskCommentListPieceInput) {
+  assertEvent(event, 'saveRefused');
+  const { drafts, refusals, sentDraft } = context;
+  const current = drafts.find(({ key }) => key === sentDraft?.key);
+  const isSameText = current !== undefined && current.text === sentDraft?.text;
+  return {
+    refusals: isSameText
+      ? [...refusals, { key: current.key, rejection: event.rejection }]
+      : refusals,
+  };
+}
+
+export function toShownRefusalContents({ context }: TaskCommentListPieceInput) {
+  const unsavedKeys = findUnsavedDrafts(context).map(({ key }) => key);
+  const shown = context.refusals.find(({ key }) => unsavedKeys.includes(key));
+  return { rejection: shown?.rejection ?? null };
 }
 
 export function toOpenDeleteContents({ event }: TaskCommentListPieceInput) {
@@ -102,10 +138,12 @@ export function toOpenDeleteContents({ event }: TaskCommentListPieceInput) {
   return { deletingCommentId: event.commentId, deleteProblem: null };
 }
 
-export function toDeleteProblemContents({ event }: TaskCommentListPieceInput) {
+export function toDeleteProblemContents({ context, event }: TaskCommentListPieceInput) {
   assertEvent(event, ['deleteRefused', 'deleteUnconfirmed']);
   const deleteProblem = event.type === 'deleteRefused' ? event.rejection : 'unconfirmed';
-  return { deleteProblem } as const;
+  const { deletingDraft } = context;
+  const contents = deletingDraft === null ? context : restoreDrafts(context, [deletingDraft]);
+  return { deleteProblem, drafts: contents.drafts, deletingDraft: null } as const;
 }
 
 export function readListRequest({ context }: TaskCommentListPieceInput): TaskCommentsRequest {
@@ -115,4 +153,9 @@ export function readListRequest({ context }: TaskCommentListPieceInput): TaskCom
 export function readDeleteRequest({ context }: TaskCommentListPieceInput): TaskCommentIdRequest {
   const { taskId, editEventId, deletingCommentId } = context;
   return { taskId, editEventId, id: deletingCommentId ?? '' };
+}
+
+function findSendableDrafts(context: TaskCommentListContext): CommentDraft[] {
+  const refusedKeys = context.refusals.map(({ key }) => key);
+  return findUnsavedDrafts(context).filter(({ key }) => !refusedKeys.includes(key));
 }

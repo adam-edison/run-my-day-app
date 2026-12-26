@@ -2,10 +2,12 @@ import { readRoutineListLayout } from './_fixtures/layout';
 import {
   addRoutine,
   addTask,
-  readTask,
-  toTimesSpent,
+  expectStepNumber,
+  findNextStep,
   readRunScreenLayout,
+  readTask,
   startRoutine,
+  toTimesSpent,
 } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -23,7 +25,7 @@ test.describe('run a routine by hand', () => {
   }) => {
     const timer = page.getByRole('timer', { name: 'Time left' });
     const current = page.getByRole('region', { name: 'Current step' });
-    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
+    const nextStep = findNextStep(page);
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await page.clock.install();
     await createAccount(page, 'run-routine@example.com');
@@ -42,27 +44,25 @@ test.describe('run a routine by hand', () => {
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
 
     await expect(page).toHaveURL(`/routines/${routineId}/run`);
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     await expect(timer).toHaveText('1:00');
-    await expect(stepBar).toContainText('Up next: Fold blanket');
+    await expect(nextStep).toHaveAccessibleName('Next Fold blanket');
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
 
     await page.clock.fastForward('01:01');
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
-    await expect(current.getByText('Make bed', { exact: true })).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Fold blanket' })).toBeVisible();
     await expect(timer).toHaveText(/^4:5\d$|^5:00$/);
-    await expect(stepBar).toContainText('Previous: Make bed');
-    await expect(stepBar).toContainText('Up next: Shower');
+    await expect(nextStep).toHaveAccessibleName('Next Shower');
 
     await page.clock.fastForward('00:20');
     await done.click();
 
-    await expect(current.getByText('Step 3 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 3 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(stepBar).toContainText('Last step');
+    await expect(nextStep).toHaveAccessibleName('All steps');
 
     await expect.poll(() => readRunScreenLayout(page)).toEqual(laidOut);
 

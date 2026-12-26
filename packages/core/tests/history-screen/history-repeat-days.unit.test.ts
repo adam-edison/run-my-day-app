@@ -170,9 +170,9 @@ describe('repeat changes on the History page', () => {
 
     expect(days[0]?.entries.map(({ change }) => change)).toEqual([
       'Edited',
-      'Status changed',
+      'Done',
       'Edited',
-      'Status changed',
+      'Done',
     ]);
     expect([days[0]?.entries[0]?.details.fields, days[0]?.entries[2]?.details.fields]).toEqual([
       [

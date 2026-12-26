@@ -2,11 +2,13 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import {
   addRoutine,
   addTask,
-  readTask,
-  toTimesSpent,
   archiveTask,
+  expectStepNumber,
+  findNextStep,
   markFirstStepDone,
+  readTask,
   startRoutine,
+  toTimesSpent,
 } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
@@ -40,7 +42,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await startRoutine(page, 'Evening routine');
 
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 1');
     await expect(current.getByRole('heading', { name: 'Water plants' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -63,7 +65,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const stepBar = page.getByRole('button', { name: /^Morning routine/ });
+    const nextStep = findNextStep(page);
     const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'run-routine-inside@example.com');
     const makeBed = await addTask(page, { title: 'Make bed' });
@@ -75,27 +77,27 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 4')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 4');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await expect(stepBar).toContainText('Up next: Dishes');
+    await expect(nextStep).toHaveAccessibleName('Next Dishes');
 
     await done.click();
 
-    await expect(current.getByText('Step 2 of 4')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 4');
     await expect(current.getByRole('heading', { name: 'Dishes' })).toBeVisible();
-    await expect(stepBar).toContainText('Up next: Wipe counter');
+    await expect(nextStep).toHaveAccessibleName('Next Wipe counter');
 
     await done.click();
 
-    await expect(current.getByText('Step 3 of 4')).toBeVisible();
+    await expectStepNumber(page, 'Step 3 of 4');
     await expect(current.getByRole('heading', { name: 'Wipe counter' })).toBeVisible();
-    await expect(stepBar).toContainText('Up next: Shower');
+    await expect(nextStep).toHaveAccessibleName('Next Shower');
 
     await done.click();
 
-    await expect(current.getByText('Step 4 of 4')).toBeVisible();
+    await expectStepNumber(page, 'Step 4 of 4');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(stepBar).toContainText('Last step');
+    await expect(nextStep).toHaveAccessibleName('All steps');
   });
 
   test('moves a task that the run marked Done back to Ready, and resets both of its steps to Ready with no time spent', async ({
@@ -112,9 +114,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await addRoutine(page, 'Evening routine', [cleanKitchen]);
     await startRoutine(page, 'Evening routine');
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(
-      page.getByRole('region', { name: 'Current step' }).getByText('Step 2 of 2')
-    ).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 2');
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Evening routine complete' })).toBeVisible();
     await expect.poll(async () => (await readTask(page, cleanKitchen)).status).toBe('done');
@@ -152,7 +152,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await startRoutine(page, 'Evening routine');
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Counters' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -165,7 +165,7 @@ test.describe('which entries a run plays, and changes during a run', () => {
 
     await page.reload();
 
-    await expect(current.getByText('Step 2 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 2');
     await expect(current.getByRole('heading', { name: 'Floor' })).toBeVisible();
     await expect(timer).toHaveText(/^7:5\d$|^8:00$/);
   });

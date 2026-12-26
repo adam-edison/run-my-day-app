@@ -2,7 +2,6 @@ import { join } from 'node:path';
 
 import { describeMerge, listPullRequests } from '../github/pull-requests';
 import { readTicketNumber } from '../github/ticket-branch.domain';
-import { planTestRuns } from './changed-tests.domain';
 import { listGitLines, listUncommittedFiles, runGit } from './git-folder';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
@@ -46,14 +45,14 @@ export async function prepareHandTest(
     path: harness.npm.path,
     programArgs: ['run', name],
   }));
-  const testChecks = await listTestChecks(harness, branch);
+  const tests = { name: 'tests', path: harness.check.path, programArgs: [TEST_SCRIPT] };
   await runChecks(branch, staticChecks);
-  await runChecks(branch, testChecks);
+  await runChecks(branch, [tests]);
   await requireNoUncommittedFiles(harness, branch);
   const pushArgs = ['push', '--quiet', '--set-upstream', 'origin', branch.name];
   await runGit(harness, branch.folder, pushArgs);
   const commit = await runGit(harness, branch.folder, ['rev-parse', '--short', 'HEAD']);
-  const passed = [...staticChecks, ...testChecks].map(check => check.name).join(', ');
+  const passed = [...staticChecks, tests].map(check => check.name).join(', ');
   return [
     `Pushed ${branch.name} at ${commit}, with the newest main.`,
     `Passed: ${passed}`,
@@ -100,20 +99,6 @@ async function mergeMain(harness: Harness, { folder }: Branch): Promise<void> {
     const nextStep = 'Resolve these files, commit, and run this script again';
     throw new HarnessError([`${problem}. ${nextStep}:`, ...files].join('\n'));
   }
-}
-
-async function listTestChecks(harness: Harness, { folder }: Branch): Promise<Check[]> {
-  const diffArgs = ['diff', '--name-only', '--diff-filter=d', `${NEWEST_MAIN}...HEAD`];
-  const runs = planTestRuns(await listGitLines(harness, folder, diffArgs));
-  return runs.map(({ script, files, isRunByHarness }) =>
-    isRunByHarness
-      ? {
-          name: script,
-          path: harness.check.path,
-          programArgs: [TEST_SCRIPT, script, ...files],
-        }
-      : { name: script, path: harness.npm.path, programArgs: ['run', script, '--', ...files] }
-  );
 }
 
 async function runChecks(

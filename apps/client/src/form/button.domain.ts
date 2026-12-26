@@ -8,6 +8,8 @@ type ButtonVariant = 'primary' | 'secondary' | 'destructive';
 export interface ButtonProps {
   title: string;
   variant?: ButtonVariant;
+  icon?: ComponentType<IconProps>;
+  isLarge?: boolean;
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;
@@ -34,7 +36,7 @@ export interface IconButtonProps {
   isPressed?: boolean;
   isInBar?: boolean;
   tone?: 'plain' | 'muted' | 'destructive' | 'focus';
-  onPressIn?: () => void;
+  onPressStart?: () => void;
   onPress: (event: GestureResponderEvent) => void;
 }
 

@@ -10,7 +10,12 @@ import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { ScreenHeaderActions, ScreenSaveStatus, ScreenToast } from '../layout/layout.domain';
+import type {
+  ScreenHeaderActions,
+  ScreenSaveStatus,
+  ScreenTitleNote,
+  ScreenToast,
+} from '../layout/screen.domain';
 
 interface NavigationPage {
   name: string;
@@ -60,34 +65,46 @@ export type ScreenLayoutProps = PropsWithChildren<{
   title: string;
   isWide?: boolean;
   breadcrumbs?: ReactNode;
-  parentName?: string;
   hasList?: boolean;
   hidesRunBar?: boolean;
+  isOnPageColor?: boolean;
 }>;
 
-export type PageBodyProps = PropsWithChildren<{
+export type ScreenPageProps = PropsWithChildren<{
   hasList: boolean;
-  columnStyle: StyleProp<ViewStyle>;
+  isWide: boolean;
+  isOnPageColor: boolean;
   toast: ScreenToast | null;
 }>;
 
+export interface PageListItemLayout {
+  length: number;
+  offset: number;
+  index: number;
+}
+
 export interface PageListProps<Item> {
   label: string;
-  itemHeight: number;
+  itemHeight: number | ((item: Item) => number);
   data: Item[];
+  isSticky?: (item: Item) => boolean;
   header?: ReactNode;
   footer?: ReactNode;
-  scrollResetKey?: number;
+  scrollResetKey?: number | string;
   keyExtractor: (item: Item) => string;
   renderItem: (item: Item, index: number) => ReactNode;
 }
 
-export interface ScreenHeaderProps {
+export interface ScreenTitlesProps {
   title: string;
+  titleNote: ScreenTitleNote | null;
   breadcrumbs: ReactNode;
-  parentName: string | undefined;
+}
+
+export interface ScreenHeaderProps extends ScreenTitlesProps {
   saveStatus: ScreenSaveStatus | null;
   actions: ScreenHeaderActions | null;
+  hasLine: boolean;
 }
 
 export type HeaderSaveStatusProps = ScreenSaveStatus;
@@ -127,6 +144,7 @@ export interface RowLinkProps extends PropsWithChildren {
 
 export interface BackButtonProps {
   fallback?: Href;
+  onBack?: () => void;
 }
 
 export interface CrumbRoot {

@@ -1,4 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
+import { historyRow, openHistorySearch } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
 import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -14,14 +15,9 @@ test.describe('History search', () => {
     };
     const search = page.getByLabel('Search history');
     const entries = page.getByRole('listitem');
-    const statusEntry = entries
-      .filter({ hasText: 'Status changed' })
-      .filter({ has: page.getByText('Task', { exact: true }) });
-    const stepEntry = entries
-      .filter({ hasText: 'Status changed' })
-      .filter({ has: page.getByText('Step', { exact: true }) });
-    const addedEntry = entries.filter({ hasText: 'Added' });
-    const taskEntries = entries.filter({ has: page.getByText('Task', { exact: true }) });
+    const statusEntry = historyRow(page, { title: 'Pay rent', change: 'Done', kind: 'Task' });
+    const stepEntry = historyRow(page, { title: 'Pay rent', change: 'Done', kind: 'Step' });
+    const addedEntry = historyRow(page, { title: 'Pay rent', change: 'Added', kind: 'Task' });
     const noMatch = page.getByText('Nothing matches the search and filters.');
     const filters = page
       .getByRole('group', { name: 'Show' })
@@ -53,11 +49,12 @@ test.describe('History search', () => {
     await expect(search).toBeVisible();
     await expect(entries).toHaveCount(3);
     await expect(entries.filter({ hasText: 'Pay rent' })).toHaveCount(3);
-    await expect(statusEntry.getByText('Task', { exact: true })).toBeVisible();
-    await expect(stepEntry.getByText('Step', { exact: true })).toBeVisible();
-    await expect(addedEntry.getByText('Task', { exact: true })).toBeVisible();
+    await expect(statusEntry).toBeVisible();
+    await expect(stepEntry).toBeVisible();
+    await expect(addedEntry).toBeVisible();
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(allLaidOut);
 
+    await openHistorySearch(page);
     await search.fill('status changed');
     await expect(entries).toHaveCount(2);
     await expect(statusEntry).toBeVisible();
@@ -69,12 +66,11 @@ test.describe('History search', () => {
 
     await search.fill('task');
     await expect(entries).toHaveCount(2);
-    await expect(taskEntries).toHaveCount(2);
     await expect(stepEntry).toHaveCount(0);
 
     await search.fill('step');
     await expect(entries).toHaveCount(1);
-    await expect(stepEntry.getByText('Step', { exact: true })).toBeVisible();
+    await expect(stepEntry).toBeVisible();
 
     await search.fill('pay');
     await expect(entries).toHaveCount(3);

@@ -4,49 +4,57 @@ import {
   toRoutineRunState,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
-import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
-import { RoutineRunContext } from '../routine-run.context';
+import { RoutineRunContext, RunPageContext } from '../routine-run.context';
+import type { RunPage } from '../routine-run.domain';
 import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 import { useRunTicker } from './use-run-ticker.hook';
 
-export function useRoutineRun(id: string) {
-  const { ids } = useAppClients();
+export function useRunPages(): RunPage {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
   const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
   const isRunning = state.phase === 'running';
-  const now = useRunTicker(isRunning || state.phase === 'paused');
+  const isGoing = isRunning || state.phase === 'paused';
+  const now = useRunTicker(isGoing);
   const screenOn = useKeptScreenOn(isRunning);
+  return { state, now, screenOn, isGoing, send };
+}
+
+export function useRunPage(): RunPage {
+  const page = useContext(RunPageContext);
+
+  if (page === null) {
+    throw new Error('RunPageContext provider is missing');
+  }
+
+  return page;
+}
+
+export function useRunStart(): (routineId: string) => void {
+  const actor = useRoutineRunActorRef();
+  const { ids } = useAppClients();
+  return useCallback(
+    (routineId: string) => actor.send({ type: 'runRequested', routineId, runId: ids.createId() }),
+    [actor, ids]
+  );
+}
+
+export function useRunRequest(id: string, { state, send }: RunPage): void {
+  const { ids } = useAppClients();
+  const isOver = state.phase === 'complete' || state.phase === 'stopped';
+  const [showsItsEnd] = useState(isOver && state.routineId === id);
 
   useEffect(() => {
-    send({ type: 'runRequested', routineId: id, runId: ids.createId() });
-  }, [send, id, ids]);
-
-  return {
-    state,
-    now,
-    screenOn,
-    confirmDone(): void {
-      send({ type: 'doneConfirmed' });
-    },
-    pause(): void {
-      send({ type: 'paused' });
-    },
-    resume(): void {
-      send({ type: 'resumed' });
-    },
-    stop(): void {
-      send({ type: 'stopConfirmed' });
-    },
-    retry(): void {
-      send({ type: 'retried' });
-    },
-  };
+    if (!showsItsEnd) {
+      send({ type: 'runRequested', routineId: id, runId: ids.createId() });
+    }
+  }, [send, id, ids, showsItsEnd]);
 }
 
 export function useRunningRoutine(isShown: boolean) {

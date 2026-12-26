@@ -1,3 +1,6 @@
+import Pause from 'lucide-react-native/icons/pause';
+import Play from 'lucide-react-native/icons/play';
+import Square from 'lucide-react-native/icons/square';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -18,30 +21,48 @@ export function RunControls({
   const [isStopOpen, setIsStopOpen] = useState(false);
 
   if (!isPaused) {
-    return <Button title="Pause" onPress={onPause} />;
+    return (
+      <View style={[styles.actions, styles.controls]}>
+        <View style={styles.action}>
+          <Button title="Pause" icon={Pause} onPress={onPause} />
+        </View>
+      </View>
+    );
   }
 
   return (
-    <View style={styles.actions}>
+    <View style={[styles.actions, styles.controls]}>
       <View style={styles.action}>
-        <Button title="Resume" onPress={onResume} />
+        <Button title="Resume" icon={Play} onPress={onResume} />
       </View>
       <View style={styles.action}>
-        <Button title="Stop" onPress={() => setIsStopOpen(true)} />
+        <Button
+          title="Stop"
+          variant="destructive"
+          icon={Square}
+          onPress={() => setIsStopOpen(true)}
+        />
       </View>
       <Dialog
         title={`Stop ${routineName}?`}
         isOpen={isStopOpen}
         onClose={() => setIsStopOpen(false)}
       >
-        <Button title="Keep running" variant="primary" onPress={() => setIsStopOpen(false)} />
-        <Button title="Stop" variant="destructive" onPress={onStop} />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <Button title="Stop" variant="destructive" onPress={onStop} />
+          </View>
+          <View style={styles.action}>
+            <Button title="Keep running" variant="primary" onPress={() => setIsStopOpen(false)} />
+          </View>
+        </View>
       </Dialog>
     </View>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  actions: { flexDirection: 'row', gap: spacing.md },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  controls: { marginTop: spacing.sm },
   action: { flex: 1 },
 }));

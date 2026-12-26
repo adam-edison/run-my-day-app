@@ -23,7 +23,7 @@ test.describe('task comments', () => {
     const wornRow = rows.filter({ hasText: 'Plumber says the valve is worn' });
     const orderedRow = rows.filter({ hasText: 'Valve ordered' });
     const deleteDialog = page.getByRole('dialog', { name: 'Delete this comment?' });
-    const entries = page.getByRole('listitem').filter({ hasText: 'Comment' });
+    const entries = page.getByRole('listitem');
 
     await createAccount(page, 'comments@example.com');
     await addAndOpenTask(page, 'Fix sink');
@@ -64,16 +64,19 @@ test.describe('task comments', () => {
     await leaveNotesPage(page);
     await expect(notesRow(page)).toHaveAccessibleName('Notes, None, 1 comment');
     await openHistory(page);
-    await expect(entries.filter({ hasText: 'Valve ordered' })).toHaveText([
+    const commentEntries = entries.filter({
+      has: page.getByRole('button', { name: /, Comment$/ }),
+    });
+    await expect(commentEntries.filter({ hasText: 'Valve ordered' })).toHaveText([
       /\d+:\d\dValve ordered, arrives FridayEdited/,
       /\d+:\d\dValve ordered.*Added/,
     ]);
-    await expect(entries.filter({ hasText: 'Plumber says the valve is worn' })).toHaveText([
+    await expect(commentEntries.filter({ hasText: 'Plumber says the valve is worn' })).toHaveText([
       /\d+:\d\d.*Deleted/,
       /\d+:\d\d.*Added/,
     ]);
     await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Tasks' }).click();
-    await expect(entries).toHaveCount(4);
+    await expect(commentEntries).toHaveCount(4);
 
     expect(await readCommentEvents(page)).toEqual([
       { taskId, eventType: 'added', old: null, new: 'Plumber says the valve is worn' },

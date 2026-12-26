@@ -9,7 +9,7 @@ test.describe('Capture', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await page.getByRole('tab', { name: 'Progress' }).click();
-    await expect(page.getByLabel('Search history')).toBeVisible();
+    await expect(page.getByText('Nothing has happened yet.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Add a task' });
@@ -17,7 +17,7 @@ test.describe('Capture', () => {
     await dialog.getByLabel('Task title').press('Enter');
 
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByLabel('Search history')).toBeVisible();
+    await expect(page).toHaveURL('/history');
 
     await page.getByRole('tab', { name: 'Plan' }).click();
 

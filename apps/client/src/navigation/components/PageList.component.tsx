@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { FlatList, StyleSheet, type ViewStyle } from 'react-native';
 
 import type { PageListProps } from '../navigation.domain';
+import { toItemLayouts, toStickyHeight, toStickyIndices } from '../page-list.helpers';
 
 export function PageList<Item>({
   label,
   itemHeight,
   data,
+  isSticky,
   header = null,
   footer = null,
   scrollResetKey,
@@ -15,6 +17,10 @@ export function PageList<Item>({
 }: PageListProps<Item>) {
   const list = useRef<FlatList<Item>>(null);
   const shownKey = useRef(scrollResetKey);
+  const layouts = useMemo(() => toItemLayouts(data, itemHeight), [data, itemHeight]);
+  const stickyIndices = useMemo(() => toStickyIndices(data, isSticky), [data, isSticky]);
+
+  const scrollPaddingTop = toStickyHeight(layouts, stickyIndices);
 
   useEffect(() => {
     if (shownKey.current !== scrollResetKey) {
@@ -28,10 +34,11 @@ export function PageList<Item>({
       ref={list}
       role="list"
       aria-label={label}
-      style={styles.list}
+      style={[styles.list, { scrollPaddingTop } as ViewStyle]}
       keyboardShouldPersistTaps="handled"
       data={data}
-      getItemLayout={(_, index) => ({ length: itemHeight, offset: itemHeight * index, index })}
+      getItemLayout={(_, index) => layouts[index] ?? { length: 0, offset: 0, index }}
+      stickyHeaderIndices={stickyIndices}
       keyExtractor={keyExtractor}
       initialNumToRender={12}
       maxToRenderPerBatch={10}

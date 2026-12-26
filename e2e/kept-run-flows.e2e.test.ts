@@ -1,3 +1,4 @@
+import { readHistoryFieldTexts } from './_fixtures/history';
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { isAbove } from './_fixtures/boxes';
 import {
@@ -7,7 +8,13 @@ import {
   readRunBarLayout,
   readTimerSeconds,
 } from './_fixtures/kept-run';
-import { addRoutine, addTask, saveTask, startRoutine } from './_fixtures/routine-run';
+import {
+  addRoutine,
+  addTask,
+  expectStepNumber,
+  saveTask,
+  startRoutine,
+} from './_fixtures/routine-run';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -56,7 +63,7 @@ test.describe('flows around a kept run', () => {
     await saveTask(page, morning.shower, { title: 'Rinse off' });
     await page.reload();
 
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
 
     await done.click();
@@ -67,7 +74,7 @@ test.describe('flows around a kept run', () => {
     await addRoutine(page, 'Morning routine', [read]);
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
 
     await minimize.click();
@@ -136,8 +143,10 @@ test.describe('flows around a kept run', () => {
 
     await page.goto('/history');
 
-    await expect(entries.filter({ hasText: 'Done · 3 steps' })).toHaveCount(1);
     await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done3 steps']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultComplete']);
   });
 
   test('keeps the run bar clear of the last row of a long list, and the empty search result, and names a long routine in full', async ({

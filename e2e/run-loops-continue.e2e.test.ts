@@ -1,9 +1,11 @@
+import { historyRow, readHistoryFieldTexts, stepRunRow } from './_fixtures/history';
 import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
-import { addRoutine, archiveTask, startRoutine } from './_fixtures/routine-run';
+import { addRoutine, archiveTask, expectStepNumber, startRoutine } from './_fixtures/routine-run';
 import {
   addTabata,
   checkOffStep,
+  finishRunSteps,
   openTask,
   readGroupedTask,
   setGroupLoops,
@@ -23,10 +25,7 @@ test.describe('continuing loops after a stop', () => {
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (let step = 1; step <= 5; step += 1) {
-      await expect(current.getByText(`Step ${step} of 17`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 5);
     await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();
     await expect(current.getByText('3 of 8', { exact: true })).toBeVisible();
     await stopRun(page, 'Morning routine');
@@ -49,12 +48,13 @@ test.describe('continuing loops after a stop', () => {
     await expect.poll(async () => (await readGroupedTask(page, task)).status).toBe('done');
 
     await page.goto('/history');
-    const entries = page.getByRole('listitem');
-    await expect(entries.filter({ hasText: 'Incomplete · ' })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Work.*real .*Done/ })).toHaveCount(3);
-    await expect(entries.filter({ hasText: /Rest.*real .*Done/ })).toHaveCount(3);
-    await expect(entries.filter({ hasText: /Rest.*Interrupted/ })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Round.*Edited/ })).toHaveCount(1);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(3);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(3);
+    await expect(historyRow(page, { title: 'Rest', change: 'Interrupted' })).toHaveCount(2);
+    await expect(historyRow(page, { title: 'Round', change: 'Edited' })).toHaveCount(1);
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    const results = await readHistoryFieldTexts(page, runEnd, 'Result');
+    expect(results).toEqual(['ResultComplete', 'ResultIncomplete', 'ResultIncomplete']);
   });
 
   test('keeps the task open when no loops are left, and completes it at the next start', async ({
@@ -80,7 +80,7 @@ test.describe('continuing loops after a stop', () => {
 
     await startRoutine(page, 'Morning routine');
     await expect(current.getByRole('heading', { name: 'Set break' })).toBeVisible();
-    await expect(current.getByText('Step 1 of 1')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 1');
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps.map(step => step.status))
       .toEqual(['done', 'done', 'ready']);
@@ -90,15 +90,11 @@ test.describe('continuing loops after a stop', () => {
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const done = page.getByRole('button', { name: 'Done', exact: true });
     await createAccount(page, 'loops-by-hand@example.com');
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    for (let step = 1; step <= 5; step += 1) {
-      await expect(current.getByText(`Step ${step} of 17`)).toBeVisible();
-      await done.click();
-    }
+    await finishRunSteps(page, 5);
     await stopRun(page, 'Morning routine');
     await openTask(page, task);
     await page.getByRole('button', { name: 'Expand Round' }).click();
@@ -149,7 +145,7 @@ test.describe('continuing loops after a stop', () => {
     const task = await addTabata(page, 3);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 7')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 7');
     await failNextRequest(page, '**/rpc/tasks/markStepDone');
     await done.click();
     await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();

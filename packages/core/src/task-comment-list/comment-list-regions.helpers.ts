@@ -11,6 +11,8 @@ export const autosaveRegion = {
     ],
     commentLeft: { actions: 'recordLeft' },
     commentsClosed: { actions: 'recordClosed' },
+    deleteRefused: '.settling',
+    deleteUnconfirmed: '.settling',
   },
   states: {
     saved: {},
@@ -23,7 +25,8 @@ export const autosaveRegion = {
     },
     settling: {
       always: [
-        { guard: 'hasUnsavedDraft', target: 'saving' },
+        { guard: 'hasSendableDraft', target: 'saving' },
+        { guard: 'hasUnsavedDraft', target: 'refused' },
         { target: 'saved', actions: 'clearRefusal' },
       ],
     },
@@ -35,8 +38,10 @@ export const autosaveRegion = {
         draftsRestored: { actions: 'recordRestored' },
         textChanged: { actions: 'recordText' },
         saved: { target: 'settling', actions: 'recordSaved' },
-        saveRefused: { target: 'refused', actions: 'recordRefusal' },
+        saveRefused: { target: 'settling', actions: 'recordSaveRefusal' },
         saveUnconfirmed: 'retrying',
+        deleteRefused: {},
+        deleteUnconfirmed: {},
       },
     },
     retrying: {
@@ -47,7 +52,10 @@ export const autosaveRegion = {
         textChanged: { actions: 'recordText' },
       },
     },
-    refused: { always: { guard: 'hasNoUnsavedDraft', target: 'settling' } },
+    refused: {
+      entry: 'showRefusal',
+      always: { guard: 'hasNoUnsavedDraft', target: 'settling' },
+    },
   },
 } as const;
 

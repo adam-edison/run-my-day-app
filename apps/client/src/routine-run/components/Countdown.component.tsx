@@ -23,14 +23,10 @@ export function Countdown({
     const overMilliseconds = -leftMilliseconds;
     return (
       <View style={[styles.box, styles.overtimeBox]}>
-        {pausedLabel}
-        <Text
-          role="timer"
-          aria-label={toOvertimeLabel(overMilliseconds)}
-          style={[styles.time, styles.overtimeTime, isPaused && styles.pausedTime]}
-        >
+        <Text role="timer" aria-label={toOvertimeLabel(overMilliseconds)} style={styles.time}>
           {toOvertimeText(overMilliseconds)}
         </Text>
+        {pausedLabel}
       </View>
     );
   }
@@ -41,25 +37,22 @@ export function Countdown({
   return (
     <View style={styles.box}>
       <View style={[styles.fill, { height: `${fillPercent}%` }]} />
-      {pausedLabel}
-      <Text
-        role="timer"
-        aria-label="Time left"
-        style={[styles.time, isPaused && styles.pausedTime]}
-      >
+      <Text role="timer" aria-label="Time left" style={styles.time}>
         {toCountdownText(left)}
       </Text>
+      {pausedLabel}
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
   box: {
-    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
     height: 178,
+    marginTop: 14,
+    marginBottom: 15,
     overflow: 'hidden',
     borderRadius: radius.base,
     backgroundColor: colors.timerEmpty,
@@ -74,17 +67,15 @@ const useStyles = themedStyles(colors => ({
   },
   time: {
     color: colors.foreground,
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.semibold,
     fontSize: 76,
+    lineHeight: 80,
     fontVariant: ['tabular-nums'],
   },
-  overtimeTime: { color: colors.foreground },
-  pausedTime: { color: colors.mutedForeground },
   pausedLabel: {
-    color: colors.mutedForeground,
+    color: colors.foreground,
     fontFamily: fontFamily.semibold,
-    fontSize: fontSize.caption,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    fontSize: fontSize.label,
+    lineHeight: 16,
   },
 }));

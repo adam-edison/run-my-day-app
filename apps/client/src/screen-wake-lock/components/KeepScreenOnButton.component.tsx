@@ -1,52 +1,56 @@
-import Info from 'lucide-react-native/icons/info';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
-import LightbulbOff from 'lucide-react-native/icons/lightbulb-off';
-import { View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
-import { Popover } from '../../layout/components/Popover.component';
+import { SwitchMark } from '../../form/components/SwitchMark.component';
+import { Menu } from '../../layout/components/Menu.component';
+import { MenuItem } from '../../layout/components/MenuItem.component';
 import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
+import { MutedIcon } from '../../theme/components/MutedIcon.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { spacing } from '../../theme/theme.domain';
+import { fontSize } from '../../theme/theme.domain';
 import type { KeepScreenOnButtonProps } from '../screen-wake-lock.domain';
 
 export function KeepScreenOnButton({ screenOn }: KeepScreenOnButtonProps) {
   const styles = useStyles();
-
-  return (
-    <View style={styles.row}>
-      {screenOn.isRefused && <RefusalInfo />}
-      <IconButton
-        label="Keep screen awake"
-        icon={screenOn.isOn ? Lightbulb : LightbulbOff}
-        isPressed={screenOn.isOn}
-        onPress={screenOn.toggle}
-      />
-    </View>
-  );
-}
-
-function RefusalInfo() {
-  const overlay = useMenuAnchor();
+  const menu = useMenuAnchor();
+  const hint = screenOn.isRefused
+    ? 'The app could not keep the screen on, so it may turn off during this run.'
+    : 'When this is off, the screen may turn off during the run.';
 
   return (
     <>
       <IconButton
-        label="Why the screen may turn off"
-        icon={Info}
-        tone="destructive"
-        onPress={overlay.open}
+        label="Keep screen awake"
+        icon={Lightbulb}
+        isInBar
+        tone={screenOn.isOn ? 'plain' : 'muted'}
+        menuState={menu.isOpen ? 'open' : 'closed'}
+        onPress={menu.open}
       />
-      <Popover isOpen={overlay.isOpen} anchor={overlay.anchor} onClose={overlay.close}>
-        <ThemedText>
-          The app could not keep the screen on, so it may turn off during this run.
-        </ThemedText>
-      </Popover>
+      <Menu
+        label="Keep screen awake"
+        isOpen={menu.isOpen}
+        anchor={menu.anchor}
+        footer={
+          <ThemedText variant="muted" style={styles.hint}>
+            {hint}
+          </ThemedText>
+        }
+        onClose={menu.close}
+      >
+        <MenuItem
+          label="Keep screen awake"
+          leading={<MutedIcon icon={Lightbulb} />}
+          trailing={<SwitchMark isOn={screenOn.isOn} />}
+          isSwitchedOn={screenOn.isOn}
+          onPress={screenOn.toggle}
+        />
+      </Menu>
     </>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  hint: { paddingHorizontal: 3, paddingBottom: 9, fontSize: fontSize.caption },
 }));

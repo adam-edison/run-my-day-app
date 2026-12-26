@@ -1,3 +1,4 @@
+import { readHistoryFieldTexts } from './_fixtures/history';
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
@@ -42,8 +43,12 @@ test.describe('finishing loops in the task editor', () => {
     await page.goto('/history');
     const rows = page.getByRole('listitem').filter({ hasText: /Loop \d of 3/ });
     await expect(rows).toHaveCount(3);
-    await expect(rows.filter({ hasText: '3 min' })).toHaveCount(1);
-    await expect(rows.filter({ hasText: '2 min' })).toHaveCount(2);
+    const loops = [];
+    for (const loop of [1, 2, 3]) {
+      const row = { title: '10 push-ups', change: `Loop ${loop} of 3 finished` };
+      loops.push(...(await readHistoryFieldTexts(page, row, 'Time spent')));
+    }
+    expect(loops).toEqual(['Time spent3 min', 'Time spent2 min', 'Time spent2 min']);
   });
 
   test('completes the task with its last check, and clears every loop and time when it goes back to Ready', async ({
@@ -149,8 +154,11 @@ test.describe('finishing loops in the task editor', () => {
     await expect.poll(async () => (await readGroupedTask(page, task)).status).toBe('done');
 
     await page.goto('/history');
-    const rows = page.getByRole('listitem').filter({ hasText: /Loop \d+ of 999/ });
-    await expect(rows).toHaveCount(999);
+    await expect(page.getByText('Loop 999 of 999 finished', { exact: true })).toBeVisible();
+    expect(await page.getByRole('listitem').count()).toBeLessThanOrEqual(40);
+    await page.getByRole('list', { name: 'History' }).hover();
+    await page.mouse.wheel(0, 100_000);
+    await expect(page.getByText('Loop 1 of 999 finished', { exact: true })).toBeInViewport();
     await page.getByRole('tab', { name: 'Plan' }).click();
     await expect(page).toHaveURL(/\/(tasks|routines)/);
   });

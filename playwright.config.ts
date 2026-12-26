@@ -7,7 +7,7 @@ export default defineConfig({
   testMatch: '**/*.e2e.test.ts',
   forbidOnly: isCi,
   retries: isCi ? 1 : 0,
-  workers: 1,
+  workers: isCi ? 1 : 3,
   reporter: isCi ? [['list'], ['github']] : 'list',
   projects: [
     {

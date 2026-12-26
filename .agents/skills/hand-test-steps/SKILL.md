@@ -8,7 +8,7 @@ description: Write the developer's hand test steps and the automated steps for a
 Write two sections in the ticket's working comment, as the `next-ticket` skill describes. When the steps change, edit them in place.
 
 - The hand test section holds only the developer's hand test.
-- The automated steps section holds the automated steps, which become a permanent end-to-end test in the verify-ticket skill.
+- The automated steps section holds the automated steps, which become tests in the `verify-ticket` skill.
 
 ## Content
 

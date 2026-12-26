@@ -1,8 +1,10 @@
+import { historyRow, readHistoryFieldTexts } from './_fixtures/history';
 import { createAccount } from './_fixtures/account';
 import { isInsideScreen } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
+  expectStepNumber,
   readRunScreenLayout,
   readTask,
   startRoutine,
@@ -32,9 +34,8 @@ test.describe('pausing and stopping a run', () => {
     const stop = page.getByRole('button', { name: 'Stop', exact: true });
     const dialog = page.getByRole('dialog', { name: 'Stop Morning routine?' });
     const entries = page.getByRole('listitem');
-    const interrupted = entries.filter({
-      hasText: /est 5 min · real 3 min( \d s)? · Interrupted/,
-    });
+    const interruptedRow = { title: 'Pack gym bag', change: 'Interrupted' };
+    const interrupted = historyRow(page, interruptedRow);
     const stopped = page.getByRole('heading', { name: 'Morning routine stopped' });
     await page.clock.install({ time: new Date('2026-12-16T12:00:00.000Z') });
     await createAccount(page, 'stop-and-resume-run@example.com');
@@ -43,7 +44,7 @@ test.describe('pausing and stopping a run', () => {
     const vitamins = await addTask(page, { title: 'Vitamins' });
     await addRoutine(page, 'Morning routine', [shower, packGymBag, vitamins]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(stop).toHaveCount(0);
     await done.click();
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
@@ -55,8 +56,8 @@ test.describe('pausing and stopping a run', () => {
     await pause.click();
 
     await expect(pause).toHaveCount(0);
-    await expect(current.getByText('Paused')).toHaveCount(2);
-    await expect(current.getByText(/^ends /)).toHaveCount(0);
+    await expect(current.getByText('Paused')).toHaveCount(1);
+    await expect(page.getByText('ends 07:10')).toBeVisible();
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
     expect(await isInsideScreen(page, resume)).toBe(true);
     expect(await isInsideScreen(page, stop)).toBe(true);
@@ -65,6 +66,7 @@ test.describe('pausing and stopping a run', () => {
 
     await page.clock.fastForward('10:00');
     await expect(timeLeft).toHaveText(firstTimeLeft);
+    await expect(page.getByText('ends 07:20')).toBeVisible();
 
     await stop.click();
     await expect(dialog).toBeVisible();
@@ -86,7 +88,7 @@ test.describe('pausing and stopping a run', () => {
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
     await savePullRequestScreenshot(page, testInfo, '05-started-again-with-the-full-time');
@@ -110,27 +112,33 @@ test.describe('pausing and stopping a run', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     await page.goto('/history');
-    await expect(entries.filter({ hasText: 'Done · 2 steps' })).toHaveCount(1);
+    await expect(entries.filter({ hasText: 'Run ended' })).toHaveCount(2);
     const texts = await entries.allInnerTexts();
     const runRows = texts
-      .filter(text => /Morning routine/.test(text) && !text.includes('Run started'))
-      .map(text => /(Done|Incomplete) · \d steps?|(Shower|Pack gym bag|Vitamins)|$/.exec(text)?.[0])
-      .filter(Boolean);
+      .filter(text => /Run ended|Interrupted|\d (min|s)$/.test(text))
+      .map(text => /Morning routine|Shower|Pack gym bag|Vitamins/.exec(text)?.[0]);
     expect(runRows).toEqual([
-      'Done · 2 steps',
+      'Morning routine',
       'Vitamins',
       'Pack gym bag',
-      'Incomplete · 1 step',
+      'Morning routine',
       'Pack gym bag',
       'Shower',
     ]);
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    const doneSteps = await readHistoryFieldTexts(page, runEnd, 'Done');
+    const results = await readHistoryFieldTexts(page, runEnd, 'Result');
+    const [timeSpent] = await readHistoryFieldTexts(page, interruptedRow, 'Time spent');
+    expect(doneSteps).toEqual(['Done2 steps', 'Done1 step']);
+    expect(results).toEqual(['ResultComplete', 'ResultIncomplete']);
+    expect(timeSpent).toMatch(/^Time spent3 min( \d s)?$/);
     await expect(interrupted).toHaveCount(1);
     await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
     await interrupted.evaluate(entry => entry.scrollIntoView({ block: 'center' }));
     await savePullRequestScreenshot(
       page,
       testInfo,
-      '06-history-shows-the-stopped-run-as-Incomplete'
+      '06-history-shows-the-stopped-step-as-Interrupted'
     );
   });
 });

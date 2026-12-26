@@ -64,8 +64,6 @@ export function toShortDayLabel(date: Date): string {
   return `${month} ${date.getDate()}${year}`;
 }
 
-export function toHistoryDayText(date: Date): string {
-  const year = date.getFullYear() === new Date().getFullYear() ? '' : ` ${date.getFullYear()}`;
-  const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
-  return `${date.getDate()} ${month}${year}`;
+export function toWeekdayAndDayLabel(date: Date): string {
+  return `${toShortWeekdayName(date)}, ${toShortDayLabel(date)}`;
 }

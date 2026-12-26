@@ -1,3 +1,4 @@
+import { readHistoryFieldTexts, stepRunRow } from './_fixtures/history';
 import { fillSignIn } from './_fixtures/account';
 import {
   addMorningRoutine,
@@ -9,6 +10,7 @@ import {
 import {
   addRoutine,
   addTask,
+  expectStepNumber,
   readRunScreenLayout,
   saveRoutine,
   saveTask,
@@ -35,11 +37,11 @@ test.describe('a run kept across downtime', () => {
     await addMorningRoutine(page, 'kept-run-reload@example.com');
 
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await page.clock.fastForward('01:00');
     await page.reload();
 
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^4:00$|^3:5\d$/);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
@@ -76,7 +78,7 @@ test.describe('a run kept across downtime', () => {
     await addRoutine(page, 'Evening routine', [read]);
     await startRoutine(page, 'Evening routine');
 
-    await expect(page.getByRole('button', { name: /^Morning routine Up next/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Morning routine' })).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
 
     await pause.click();
@@ -93,7 +95,7 @@ test.describe('a run kept across downtime', () => {
     await resume.click();
     await done.click();
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
   });
 
@@ -118,7 +120,7 @@ test.describe('a run kept across downtime', () => {
     await page.goto('/');
     await runBar.click();
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
 
@@ -131,7 +133,7 @@ test.describe('a run kept across downtime', () => {
     });
     await page.reload();
 
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
 
     const secondsBeforeSignIn = await readTimerSeconds(timeLeft);
@@ -145,7 +147,7 @@ test.describe('a run kept across downtime', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
     await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(current.getByText('Step 2 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 2 of 3');
     expect(secondsBeforeSignIn - (await readTimerSeconds(timeLeft))).toBeLessThan(10);
     await savePullRequestScreenshot(page, testInfo, '01-shower-resumed-after-signing-in-again');
 
@@ -162,23 +164,20 @@ test.describe('a run kept across downtime', () => {
     await context.setOffline(false);
     await page.goto('/history');
 
-    await expect(entries.filter({ hasText: 'Incomplete · 2 steps' })).toHaveCount(1);
     await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Make bed' }).filter({ hasText: /est 5 min · real .* · Done/ })
-    ).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Shower' }).filter({ hasText: /est 5 min · real .* · Done/ })
-    ).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Get dressed' }).filter({ hasText: /real 30 s · Interrupted/ })
-    ).toHaveCount(1);
+    await expect(stepRunRow(page, 'Make bed')).toHaveCount(1);
+    await expect(stepRunRow(page, 'Shower')).toHaveCount(1);
+    const stopped = { title: 'Get dressed', change: 'Interrupted' };
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    expect(await readHistoryFieldTexts(page, stopped, 'Time spent')).toEqual(['Time spent30 s']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done2 steps']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultIncomplete']);
     await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
     await savePullRequestScreenshot(page, testInfo, '02-history-shows-the-stopped-run-once');
 
     await startRoutine(page, 'Morning routine');
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Get dressed' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
   });
@@ -206,7 +205,7 @@ test.describe('a run kept across downtime', () => {
     await expect(overtime).toHaveText(/^\+1:0\d$/);
     await page.reload();
 
-    await expect(current.getByText('Step 3 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 3 of 3');
     await expect(current.getByRole('heading', { name: longTitle })).toBeVisible();
     await expect(overtime).toHaveText(/^\+1:0\d$/);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);

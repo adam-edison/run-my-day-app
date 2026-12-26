@@ -44,4 +44,12 @@ describe('repeat ends box text', () => {
 
     expect(toEndsBoxText(ends, '2026-12-15', 0)).toBe('End by a repeat count');
   });
+
+  it('shows the choice name while the count is not above the completions', () => {
+    const below = { choice: 'afterCount' as const, date: '', count: '1' };
+    const equal = { choice: 'afterCount' as const, date: '', count: '3' };
+
+    expect(toEndsBoxText(below, '2026-12-15', 3)).toBe('End by a repeat count');
+    expect(toEndsBoxText(equal, '2026-12-15', 3)).toBe('End by a repeat count');
+  });
 });
