@@ -1,3 +1,4 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, repeatCountDialog, setRepeatCount, removeRepeat } from './_fixtures/due';
 import { createAccountWithDailyTask, pressTabUntilFocused } from './_fixtures/repeat-count';
@@ -75,6 +76,7 @@ test.describe('repeat end count flows', () => {
       'Choose a higher number to save.';
     await createAccountWithDailyTask(page, 'repeat-count-stale-tab@example.com');
     const staleDevice = await openOtherDevice();
+    await blockChangeStream(staleDevice);
     await staleDevice.goto(page.url());
     await expect(endsRow(staleDevice)).toHaveAccessibleName('Ends, After 3 times, 3 left');
 

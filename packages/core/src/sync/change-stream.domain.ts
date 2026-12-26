@@ -10,7 +10,7 @@ export interface ChangeStreamEffects {
   noticeChange(area: ChangedArea): void;
 }
 
-export interface ChangeStreamContext {
+interface ChangeStreamContext {
   retryCount: number;
 }
 

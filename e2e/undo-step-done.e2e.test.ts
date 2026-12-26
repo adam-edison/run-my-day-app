@@ -1,3 +1,4 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { isInsideScreen } from './_fixtures/boxes';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import { addTaskWithStepsThroughApi } from './_fixtures/routines';
@@ -14,6 +15,7 @@ test.describe('undoing a step marked done by hand', () => {
     const markFirst = page.getByRole('checkbox', { name: 'Mark Clean kitchen 1 done' });
     const firstDone = page.getByRole('checkbox', { name: 'Clean kitchen 1 done' });
     const bar = page.getByRole('tablist', { name: 'Areas' });
+    await blockChangeStream(page);
     await createAccount(page, 'undo-step-done@example.com');
     const id = await addTaskWithStepsThroughApi(page, 'Clean kitchen', [600, 300]);
     const stepId = (await readTaskThroughApi(page, id)).steps[0]?.id ?? '';

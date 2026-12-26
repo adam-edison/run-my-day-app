@@ -57,6 +57,26 @@ describe('refreshes after a change on another device', () => {
     expect(syncServer.refreshCount).toBe(2);
   });
 
+  it('sends a waiting change of this device first, and refreshes after it', async () => {
+    const outbox = new OutboxFake([]);
+    const order: string[] = [];
+    const syncServer = createSyncServer(async () => {
+      order.push('sent');
+      return { type: 'sent' };
+    });
+    const actor = startSync(outbox, syncServer);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.spyOn(syncServer, 'refresh').mockImplementation(async () => {
+      order.push('refreshed');
+    });
+
+    outbox.queue(toTitleEntry('b1b2c3d4-0000-4000-8000-000000000001', 'Pay rent'));
+    actor.send({ type: 'changeNoticed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(order).toEqual(['sent', 'refreshed']);
+  });
+
   it('sends a change of this device at once during the second after a refresh', async () => {
     const outbox = new OutboxFake([]);
     const syncServer = createSyncServer(async () => ({ type: 'sent' }));

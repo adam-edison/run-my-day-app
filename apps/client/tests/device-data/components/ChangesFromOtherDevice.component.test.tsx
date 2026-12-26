@@ -3,6 +3,7 @@ import { act, screen, userEvent } from '@testing-library/react-native';
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { HistoryApiFake } from '../../_fakes/history/history-api.fake';
 import { TaskCommentApiFake } from '../../_fakes/task-comment/task-comment-api.fake';
+import { watchAppState } from '../../_fixtures/app-state';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
@@ -36,6 +37,20 @@ describe('open screens while another device makes changes', () => {
     expect(readTaskTitles()).toEqual(['Pay March rent']);
   });
 
+  it('connects to the changes again when the app is at the front again', async () => {
+    const changeAppState = watchAppState();
+    const server = new DeviceServerFake();
+    const watch = jest.spyOn(server.changeStream, 'watch');
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), '/tasks');
+    await screen.findByText('No tasks yet.');
+    expect(watch).toHaveBeenCalledTimes(1);
+
+    await changeAppState('active');
+
+    expect(watch).toHaveBeenCalledTimes(2);
+  });
+
   it('shows the new priority in the open task, and keeps the title being typed', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const server = new DeviceServerFake({ tasks: [toOneStepTask(rentId, 'Pay rent', 'ready')] });
@@ -52,6 +67,20 @@ describe('open screens while another device makes changes', () => {
     expect(title).toHaveDisplayValue('Pay rent today');
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
     expect(server.taskApi.tasks).toMatchObject([{ title: 'Pay rent today', priority: 'high' }]);
+  });
+
+  it('stops the edits of the open task when another device makes it Done', async () => {
+    const server = new DeviceServerFake({ tasks: [toOneStepTask(rentId, 'Pay rent', 'ready')] });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), `/tasks/${rentId}`);
+    await screen.findByRole('button', { name: 'Priority, No priority' });
+    await server.taskApi.completeTask({ id: rentId });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Priority, No priority' })).toBeNull();
   });
 
   it('shows a routine with its new name on the open Routines screen', async () => {

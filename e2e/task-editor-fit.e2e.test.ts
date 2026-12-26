@@ -8,15 +8,26 @@ import { commentRows, openNotesPage } from './_fixtures/notes-page';
 import { expectFit } from './_fixtures/parts-fit';
 import { openTask } from './_fixtures/step-groups';
 import { closeStep, openAdd } from './_fixtures/step-list';
+import { changeTaskThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const cases = [
-  { size: 'one step and nothing else set', email: 'fit-plain', addTask: addPlainTask },
-  { size: 'every field at its longest', email: 'fit-full', addTask: addFullTask },
+  {
+    size: 'one step and nothing else set',
+    email: 'fit-plain',
+    addTask: addPlainTask,
+    titleFromOtherDevice: 'Paid',
+  },
+  {
+    size: 'every field at its longest',
+    email: 'fit-full',
+    addTask: addFullTask,
+    titleFromOtherDevice: `Tidy ${'every corner of the whole house '.repeat(8)}`.slice(0, 199),
+  },
 ];
 
 test.describe('the task editor at phone size', () => {
-  for (const { size, email, addTask } of cases) {
+  for (const { size, email, addTask, titleFromOtherDevice } of cases) {
     test(`keeps the task page, the page of a step, the add window, the tools, and the dialogs whole and apart with ${size}`, async ({
       page,
     }) => {
@@ -67,9 +78,16 @@ test.describe('the task editor at phone size', () => {
       await expectFit(page, outline);
     });
 
-    test(`keeps the due page and the Notes page whole and apart with ${size}`, async ({ page }) => {
+    test(`keeps the task page with a title from another device, the due page, and the Notes page whole and apart with ${size}`, async ({
+      page,
+    }) => {
+      const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
       await createAccount(page, `${email}-pages@example.com`);
-      await openTask(page, await addTask(page));
+      const task = await addTask(page);
+      await openTask(page, task);
+      await changeTaskThroughApi(page, task.id, { title: titleFromOtherDevice });
+      await expect(title).toHaveValue(titleFromOtherDevice.trim());
+      await expectFit(page, page.locator('body'));
 
       await dueRow(page).click();
       await expect(dueDateDialog(page)).toBeVisible();
@@ -83,14 +101,26 @@ test.describe('the task editor at phone size', () => {
     });
   }
 
-  test('keeps the page whole and apart with an error under an empty title', async ({ page }) => {
+  test('keeps the page whole and apart with an error under an empty title, also when 30 steps arrive from another device', async ({
+    page,
+  }) => {
     await createAccount(page, 'fit-error@example.com');
-    await openTask(page, await addFullTask(page));
+    const task = await addFullTask(page);
+    await openTask(page, task);
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     const saveLine = page.getByText('Not saved. Fix the errors below.');
     await expect(saveLine).toBeVisible();
     await expect(page.getByText('Connecting…')).toHaveCount(0);
     expect(await saveLine.evaluate(line => line.scrollWidth - line.clientWidth)).toBe(0);
+    await expect(page.getByRole('alert').first()).toBeVisible();
+    await expectFit(page, page.locator('body'));
+
+    const steps = Array.from({ length: 30 }, (_, index) => ({
+      title: `${index + 1} ${'x'.repeat(190)}`,
+      estimateSeconds: 60,
+    }));
+    await changeTaskThroughApi(page, task.id, { steps, groups: [] });
+    await expect(page.getByText(/^30 steps/)).toBeVisible();
     await expect(page.getByRole('alert').first()).toBeVisible();
     await expectFit(page, page.locator('body'));
   });

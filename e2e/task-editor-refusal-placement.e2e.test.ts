@@ -1,5 +1,6 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { createAccount } from './_fixtures/account';
-import { changeNextRequest } from './_fixtures/changed-request';
+import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
 import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
@@ -39,6 +40,7 @@ test.describe('task editor refusal placement', () => {
     page,
   }) => {
     const due = { date: toIsoDate(dayFromToday(0)), time: null, isOptional: false };
+    await blockChangeStream(page);
     await createAccount(page, 'refusal-placement@example.com');
     const shortTask = await addTask(page, { title: 'Vitamins', due, repeat: dailyThreeTimes });
     const longTask = await addTask(page, {
@@ -72,10 +74,7 @@ test.describe('task editor refusal placement', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     const title = page.getByLabel('Title', { exact: true });
 
-    await changeNextRequest(page, '**/rpc/tasks/update', body => ({
-      ...body,
-      json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
-    }));
+    await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
     await focusAtEnd(title);
     await title.pressSequentially(' today');
 

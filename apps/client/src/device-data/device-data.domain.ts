@@ -103,7 +103,7 @@ export interface DeviceUserInterface {
   remember(userId: string): void;
 }
 
-export interface TaskServerInterface
+interface TaskServerInterface
   extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
   undoCompletion(
     request: UndoCompletionRequest,

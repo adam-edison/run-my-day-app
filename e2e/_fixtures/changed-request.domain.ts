@@ -4,6 +4,10 @@ interface RpcStep {
   estimateSeconds: number;
 }
 
+interface RpcStepChanges {
+  steps: { changed: Partial<RpcStep>[] };
+}
+
 export interface RpcBody {
-  json: { steps: RpcStep[]; timeSpentSeconds: number | null };
+  json: { steps?: RpcStep[]; stepChanges?: RpcStepChanges; timeSpentSeconds: number | null };
 }

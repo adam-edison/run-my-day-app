@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { Locator, Page } from '@playwright/test';
 
 import { expect } from './test-with-server';
@@ -38,6 +40,15 @@ export async function expectSavedNotes(page: Page, text: string): Promise<void> 
       return tasks.map(task => task.notes);
     })
     .toContainEqual(expect.stringContaining(text));
+}
+
+export async function addCommentThroughApi(page: Page, text: string): Promise<void> {
+  const [, taskId] = /\/tasks\/([^/]+)\/notes$/.exec(page.url()) ?? [];
+  await page.request.post(`/api/tasks/${taskId}/comments`, {
+    headers: { 'x-csrf-token': 'orpc' },
+    data: { operationId: randomUUID(), text },
+    failOnStatusCode: true,
+  });
 }
 
 export async function writeComment(page: Page, text: string): Promise<void> {

@@ -1,3 +1,4 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { createAccount } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
 import { historyRow } from './_fixtures/history';
@@ -64,7 +65,7 @@ test.describe('History by keyboard', () => {
     for (let number = 1; number <= 24; number += 1) {
       await addTask(page, { title: `Task ${number}` });
     }
-    await page.route('**/rpc/deviceSync/watchChanges', route => route.abort());
+    await blockChangeStream(page);
     await page.reload();
     await expect(page.getByRole('link', { name: 'Task 1', exact: true })).toBeVisible();
     await page.waitForLoadState('networkidle');

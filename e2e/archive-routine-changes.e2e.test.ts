@@ -1,3 +1,4 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { archiveOpenRoutine, readVisibleName } from './_fixtures/routine-archive';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
@@ -30,6 +31,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
   });
 
   test('shows Restore routine when another tab already archived the routine', async ({ page }) => {
+    await blockChangeStream(page);
     await createAccount(page, 'archive-routine-elsewhere@example.com');
     const done = await addRoutineThroughApi(page, 'Done routine', []);
     await page.goto('/routines/' + done);
@@ -44,6 +46,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
   });
 
   test('refuses a name change after another tab archived the routine', async ({ page }) => {
+    await blockChangeStream(page);
     await createAccount(page, 'archive-routine-locked@example.com');
     const evening = await addRoutineThroughApi(page, 'Evening routine', []);
     await page.goto('/routines/' + evening);

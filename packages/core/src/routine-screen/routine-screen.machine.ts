@@ -50,6 +50,7 @@ export function createRoutineScreenMachine(
         on: {
           loaded: { target: 'ready', actions: 'recordLoadedRoutines' },
           loadFailed: 'loadFailed',
+          refreshed: { target: 'loading', reenter: true },
         },
       },
       loadFailed: { on: { refreshed: 'loading' } },

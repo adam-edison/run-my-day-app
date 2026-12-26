@@ -108,6 +108,53 @@ describe('the stream of changes from other devices', () => {
     );
   });
 
+  it.each([
+    ['routines/create', { name: 'Morning routine' }],
+    ['taskViews/create', { name: 'Errands' }],
+    [
+      'dayAndTime/save',
+      {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'Europe/Paris',
+        firstDayOfWeek: 'monday',
+      },
+    ],
+    [
+      'activityLog/recordRunStart',
+      {
+        runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+        routineId: '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d',
+        routineName: 'Morning routine',
+        startedAt: '2026-12-10T07:00:00.000Z',
+      },
+    ],
+  ])('sends one signal to the phone after %s on the laptop', async (procedure, change) => {
+    const origin = await startListeningServer();
+    const laptop = openDevice(origin, { userId, clientId: 'laptop' });
+    const phone = openDevice(origin, { userId, clientId: 'phone' });
+    const signals = await phone.watchChanges();
+
+    const response = await laptop.send(procedure, change);
+
+    expect(response.status).toBe(200);
+    await vi.waitFor(() =>
+      expect(signals).toEqual([{ type: 'alive' }, { type: 'changed', area: 'copy' }])
+    );
+  });
+
+  it('opens a stream without a database transaction', async () => {
+    const databaseClient = new HeldDatabaseClientFake();
+    const origin = await startListeningServer({ databaseClient });
+    const phone = openDevice(origin, { userId, clientId: 'phone' });
+    databaseClient.holdCommits();
+
+    const signals = await phone.watchChanges();
+
+    expect(signals).toEqual([{ type: 'alive' }]);
+    expect(databaseClient.heldCommitCount).toBe(0);
+  });
+
   it('sends a sign of life every 15 seconds', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     const origin = await startListeningServer();

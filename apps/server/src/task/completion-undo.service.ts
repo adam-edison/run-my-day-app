@@ -25,12 +25,12 @@ import type {
 import { CompletionUndoOutdatedError, TaskLockedError } from './task.error';
 
 export class CompletionUndoService implements CompletionUndoServiceInterface {
+  private readonly userId: string;
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly appliedChangeRepository: AppliedChangeRepositoryInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
-  private readonly userId: string;
 
   constructor(input: TaskProgressServiceInput) {
     this.userId = input.signedInUser.id;

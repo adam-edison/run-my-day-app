@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { changeNextRequest } from './_fixtures/changed-request';
+import { changeNextRequest, withTooLongSteps } from './_fixtures/changed-request';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -75,13 +75,7 @@ test.describe('collapsed step groups', () => {
       .toEqual(['Set break', 'Round x 8: Work, Rest']);
 
     await page.getByRole('button', { name: 'Expand Round' }).click();
-    await changeNextRequest(page, '**/rpc/tasks/update', body => ({
-      ...body,
-      json: {
-        ...body.json,
-        steps: body.json.steps.map(step => ({ ...step, estimateSeconds: 2_147_483_648 })),
-      },
-    }));
+    await changeNextRequest(page, '**/rpc/tasks/update', withTooLongSteps);
     await renameItem(page, 'Work', 'Sprint');
     await page.getByRole('button', { name: 'Collapse Round' }).click();
     await expect(alert).toHaveText(

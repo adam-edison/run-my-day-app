@@ -81,25 +81,31 @@ describe('changes from another device in the open task editor', () => {
     expect(taskApi.saveTask).not.toHaveBeenCalled();
   });
 
-  it('waits with changes from another device while steps are selected, and then shows them', async () => {
-    const dishes = toTwoDeviceStep(dishesId, 'Dishes');
-    const task = toTwoDeviceTask('Clean kitchen', [dishes]);
-    const { actor } = await startReadyEditor({ task });
+  it.each([
+    { name: 'steps are selected', started: 'selectStarted', ended: 'selectEnded' },
+    { name: 'a step is dragged', started: 'dragStarted', ended: 'dragEnded' },
+  ] as const)(
+    'waits with changes from another device while $name, and then shows them',
+    async ({ started, ended }) => {
+      const dishes = toTwoDeviceStep(dishesId, 'Dishes');
+      const task = toTwoDeviceTask('Clean kitchen', [dishes]);
+      const { actor } = await startReadyEditor({ task });
 
-    actor.send({ type: 'selectStarted' });
-    actor.send({
-      type: 'itemRefreshed',
-      task: { ...task, steps: [dishes, toTwoDeviceStep(floorId, 'Floor')] },
-    });
-    const whileSelecting = actor.getSnapshot().context.draft.steps.map(step => step.title);
-    actor.send({ type: 'selectEnded' });
+      actor.send({ type: started });
+      actor.send({
+        type: 'itemRefreshed',
+        task: { ...task, steps: [dishes, toTwoDeviceStep(floorId, 'Floor')] },
+      });
+      const whileBusy = actor.getSnapshot().context.draft.steps.map(step => step.title);
+      actor.send({ type: ended });
 
-    expect(whileSelecting).toEqual(['Dishes']);
-    expect(actor.getSnapshot().context.draft.steps.map(step => step.title)).toEqual([
-      'Dishes',
-      'Floor',
-    ]);
-  });
+      expect(whileBusy).toEqual(['Dishes']);
+      expect(actor.getSnapshot().context.draft.steps.map(step => step.title)).toEqual([
+        'Dishes',
+        'Floor',
+      ]);
+    }
+  );
 
   it('keeps a step added by another device when the own title change is undone', async () => {
     const dishes = toTwoDeviceStep(dishesId, 'Dishes');

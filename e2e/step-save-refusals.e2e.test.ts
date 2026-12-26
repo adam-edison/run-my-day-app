@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { changeNextRequest } from './_fixtures/changed-request';
+import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { rightEdge } from './_fixtures/layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -9,10 +9,7 @@ test.describe('step save refusals', () => {
     const alert = page.getByRole('alert');
     await createAccount(page, 'step-refusals@example.com');
     await addAndOpenTask(page, 'Clean kitchen');
-    await changeNextRequest(page, '**/rpc/tasks/update', body => ({
-      ...body,
-      json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
-    }));
+    await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
 
     await page.getByLabel('Title', { exact: true }).fill('Clean kitchen now');
 

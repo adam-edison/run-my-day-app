@@ -1,12 +1,18 @@
 import { readCommentsLayout } from './_fixtures/comment-layout';
 import { createAccount } from './_fixtures/account';
-import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
+import {
+  addCommentThroughApi,
+  commentField,
+  commentRows,
+  openNotesPage,
+  writeComment,
+} from './_fixtures/notes-page';
 import { readConfirmationDialogLayout } from './_fixtures/routine-archive';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comment layout', () => {
-  test('keeps a short, a 2,000-character, and an open comment apart and inside the page at phone size', async ({
+  test('keeps a short, a 2,000-character, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device', async ({
     page,
   }) => {
     const rows = commentRows(page);
@@ -37,6 +43,14 @@ test.describe('task comment layout', () => {
     await rows.getByText('Valve ordered').click();
     await expect(commentField(page)).toHaveValue('Valve ordered');
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+
+    await page.getByRole('button', { name: 'Add comment', exact: true }).click();
+    await commentField(page).fill('Ask Sam');
+    await addCommentThroughApi(page, 'y'.repeat(2000));
+    await expect(rows.getByText('y'.repeat(2000))).toBeVisible();
+    await expect(commentField(page)).toHaveValue('Ask Sam');
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+    await commentField(page).press('Escape');
 
     await rows.first().getByRole('button', { name: 'Delete comment' }).click();
     await expect

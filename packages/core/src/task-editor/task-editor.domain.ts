@@ -76,7 +76,7 @@ export type ProgressAction =
   | { type: 'markStepDone'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'completeTask' };
 
-export interface NamedCompletion extends Completion {
+interface NamedCompletion extends Completion {
   id: string;
 }
 

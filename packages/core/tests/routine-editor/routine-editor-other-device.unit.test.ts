@@ -69,6 +69,47 @@ describe('changes from another device in the open routine editor', () => {
     expect(entries.map(entry => entry.key)).not.toContain(stretchEntry!.id);
   });
 
+  it('puts back the own removed entry, and keeps the entry that another device added', async () => {
+    const shower = toTask('Shower', 600);
+    const vitamins = toTask('Vitamins', 60);
+    const stretch = toTask('Stretch', 300);
+    const routine = toRoutine('Morning routine', [shower, vitamins]);
+    const [showerEntry, vitaminsEntry] = routine.entries;
+    const added = { id: crypto.randomUUID(), task: stretch };
+    const saveRoutine = vi.fn().mockResolvedValue({
+      type: 'saved',
+      routine: { ...routine, entries: [showerEntry!] },
+    });
+    const { actor, routineApi } = await startReadyRoutineEditor({
+      routine,
+      tasks: [shower, vitamins, stretch],
+      saveRoutine,
+    });
+    routineApi.listRoutines.mockResolvedValue([{ ...routine, entries: [showerEntry!, added] }]);
+
+    actor.send({ type: 'selectStarted' });
+    actor.send({ type: 'entryToggled', key: vitaminsEntry!.id });
+    actor.send({ type: 'selectedRemoved' });
+    actor.send({ type: 'selectEnded' });
+    await vi.waitFor(() =>
+      expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
+    );
+    actor.send({ type: 'refreshed' });
+    await vi.waitFor(() =>
+      expect(toEntryNames(toRoutineEditorState(actor.getSnapshot()).entries)).toEqual([
+        'Shower',
+        'Stretch',
+      ])
+    );
+    actor.send({ type: 'undoRequested' });
+
+    expect(toEntryNames(toRoutineEditorState(actor.getSnapshot()).entries)).toEqual([
+      'Shower',
+      'Vitamins',
+      'Stretch',
+    ]);
+  });
+
   it('shows that another device archived the routine', async () => {
     const routine = toRoutine('Morning routine', []);
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
