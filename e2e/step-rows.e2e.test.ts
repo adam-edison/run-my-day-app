@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isInsideScreen } from './_fixtures/boxes';
+import { isInsideScreen, readBox } from './_fixtures/boxes';
 import {
   addCleaningTask,
   addCleaningTaskWithGroupAtTheEnd,
@@ -77,6 +77,29 @@ test.describe('the step rows of the task page', () => {
       target: 'Shake the rug',
     });
     await expect.poll(() => readOutline(page, task)).toEqual(cleaningSteps);
+  });
+
+  test('keeps the handle and the length of a step on the screen while it is dragged', async ({
+    page,
+  }) => {
+    const handle = page.getByLabel('Move Scrub the stove', { exact: true });
+    const length = page.getByRole('button', { name: /^Change the length of Scrub the stove, / });
+    await createAccount(page, 'step-rows-on-screen@example.com');
+    await openTask(page, await addCleaningTask(page));
+    const start = await readBox(handle);
+    const middle = { x: start.x + start.width / 2, y: start.y + start.height / 2 };
+
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.move(middle.x, middle.y + 30, { steps: 10 });
+    await page.waitForTimeout(400);
+
+    const [handleBox, lengthBox] = [await readBox(handle), await readBox(length)];
+    expect(handleBox.y).toBeGreaterThan(start.y + 15);
+    expect(handleBox.x).toBeGreaterThanOrEqual(0);
+    expect(lengthBox.x + lengthBox.width).toBeLessThanOrEqual(393);
+    await page.mouse.up();
   });
 
   test('drags the last step of a group and then the whole group above ten other steps', async ({

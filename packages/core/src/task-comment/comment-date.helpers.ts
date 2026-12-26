@@ -1,6 +1,6 @@
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { toCalendarDate } from '../day-and-time/user-date.helpers';
-import { toDayText } from '../task/due-text.helpers';
+import { toMonthDayText } from '../task/due-text.helpers';
 
 export function toCommentDateText(
   history: DayAndTimeHistory,
@@ -8,5 +8,5 @@ export function toCommentDateText(
   today: string
 ): string {
   const date = toCalendarDate(history, createdAt);
-  return toDayText(date, today);
+  return toMonthDayText(date, today);
 }

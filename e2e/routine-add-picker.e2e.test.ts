@@ -151,7 +151,7 @@ test.describe('routine add picker', () => {
     await expect(picker.getByRole('alert')).toHaveText('A routine cannot contain itself');
     await expect(picker).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(1);
-    await expect(page.getByText('Not saved. Fix the errors below to save.')).toBeAttached();
+    await expect(page.getByText('Not saved. Fix the errors below.')).toBeAttached();
   });
 
   test('leaves archived tasks and routines out of the picker', async ({ page }) => {

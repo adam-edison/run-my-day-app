@@ -109,6 +109,8 @@ test.describe('insert a step', () => {
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('menuitem', { name: 'Insert between steps' })).toBeFocused();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu', { name: 'More' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'More', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Insert a step before Neck rolls' }).focus();
     await page.keyboard.press('Enter');
     await expect

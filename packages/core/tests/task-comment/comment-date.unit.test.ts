@@ -15,7 +15,7 @@ describe('comment date', () => {
       },
     ];
 
-    expect(toCommentDateText(history, '2026-12-15T03:00:00.000Z', '2026-12-15')).toBe('14 Dec');
+    expect(toCommentDateText(history, '2026-12-15T03:00:00.000Z', '2026-12-15')).toBe('Dec 14');
   });
 
   it('adds the year to a comment from an earlier year', () => {
@@ -29,6 +29,6 @@ describe('comment date', () => {
       },
     ];
 
-    expect(toCommentDateText(history, '2025-11-03T15:00:00.000Z', '2026-12-15')).toBe('3 Nov 2025');
+    expect(toCommentDateText(history, '2025-11-03T15:00:00.000Z', '2026-12-15')).toBe('Nov 3 2025');
   });
 });

@@ -124,7 +124,7 @@ describe('task editor screen', () => {
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a title.');
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Title')).toHaveDisplayValue('   ');
     expect(taskApi.savedRequests).toEqual([]);
   });

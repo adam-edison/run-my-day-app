@@ -14,7 +14,7 @@ describe('routine editor name and missing routine', () => {
     await user.press(screen.getByRole('button', { name: 'Back to routines' }));
 
     expect(screen.getByText('Enter a name.')).toBeOnTheScreen();
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(await screen.findByText('Leave without your unsaved changes?')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
   });

@@ -11,7 +11,7 @@ const laidOut = {
   arePartsApart: true,
 };
 const fieldErrorReason = 'A field has an error, so your changes are not saved.';
-const notSaved = 'Not saved. Fix the errors below to save.';
+const notSaved = 'Not saved. Fix the errors below.';
 
 test.describe('the dialog for leaving an editor with unsaved changes', () => {
   test('keeps the task editor open on Keep editing, and keeps the last saved title on Leave without them', async ({
