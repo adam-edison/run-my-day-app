@@ -6,7 +6,6 @@ export const outlineMessages = {
   failed: 'The outline could not be loaded.',
   close: 'Close outline',
   open: 'Outline',
-  openShort: 'Outline',
 };
 
 export const outlineKindLabels: Record<OutlineLine['kind'], string> = {
@@ -15,3 +14,8 @@ export const outlineKindLabels: Record<OutlineLine['kind'], string> = {
   group: 'Step group',
   step: 'Step',
 };
+
+export function toOutlineKindText({ kind, loopCount }: OutlineLine): string {
+  const label = outlineKindLabels[kind];
+  return loopCount === null || loopCount === 1 ? label : `${label}, ${loopCount} loops`;
+}

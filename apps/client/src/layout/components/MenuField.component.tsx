@@ -6,7 +6,6 @@ export function MenuField({
   valueLabel,
   leading,
   isEmpty,
-  isFirst,
   canChoose,
   isSlidingIn = false,
   isOpen,
@@ -21,7 +20,6 @@ export function MenuField({
         icon={leading}
         arrow="menu"
         isEmpty={isEmpty}
-        isFirst={isFirst}
         isSlidingIn={isSlidingIn}
         isMenuOpen={isOpen}
         canPress={canChoose}

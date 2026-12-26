@@ -34,7 +34,16 @@ export interface IconButtonProps {
   isPressed?: boolean;
   isInBar?: boolean;
   tone?: 'muted' | 'destructive';
+  onPressIn?: () => void;
   onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface WordButtonProps {
+  text: string;
+  icon?: ComponentType<IconProps>;
+  isStrong?: boolean;
+  isBusy?: boolean;
+  onPress: () => void;
 }
 
 export interface FieldClearButtonProps {

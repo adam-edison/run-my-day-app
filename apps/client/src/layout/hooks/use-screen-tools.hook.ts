@@ -2,12 +2,12 @@ import { type ReactNode, useContext, useEffect } from 'react';
 
 import { ScreenSlotsContext } from '../screen-slots.context';
 
-export function useScreenFooter(footer: ReactNode): void {
+export function useScreenTools(tools: ReactNode): void {
   const slots = useContext(ScreenSlotsContext);
 
   useEffect(() => {
-    slots?.setFooter(footer);
+    slots?.setTools(tools);
   });
 
-  useEffect(() => () => slots?.setFooter(null), [slots]);
+  useEffect(() => () => slots?.setTools(null), [slots]);
 }

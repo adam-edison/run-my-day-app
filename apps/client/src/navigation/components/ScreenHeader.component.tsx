@@ -5,6 +5,7 @@ import { ConnectionBadge } from '../../connection/components/ConnectionBadge.com
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily } from '../../theme/theme.domain';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { ScreenHeaderProps } from '../navigation.domain';
 import { AccountMenu } from './AccountMenu.component';
@@ -12,7 +13,13 @@ import { AreaTabs } from './AreaTabs.component';
 import { CaptureButton } from './CaptureButton.component';
 import { HeaderSaveStatus } from './HeaderSaveStatus.component';
 
-export function ScreenHeader({ title, breadcrumbs, saveStatus, actions }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  breadcrumbs,
+  parentName,
+  saveStatus,
+  actions,
+}: ScreenHeaderProps) {
   const styles = useStyles();
   const { top } = useSafeAreaInsets();
   const { area, page } = useCurrentPlace();
@@ -38,6 +45,11 @@ export function ScreenHeader({ title, breadcrumbs, saveStatus, actions }: Screen
       {actions?.start}
       <View style={styles.titles}>
         {breadcrumbs}
+        {parentName !== undefined && (
+          <ThemedText variant="muted" numberOfLines={1} style={styles.parentName}>
+            {parentName}
+          </ThemedText>
+        )}
         <ThemedText
           role="heading"
           aria-level={1}
@@ -47,7 +59,7 @@ export function ScreenHeader({ title, breadcrumbs, saveStatus, actions }: Screen
         >
           {title}
         </ThemedText>
-        {saveStatus !== null && <HeaderSaveStatus status={saveStatus} />}
+        {saveStatus !== null && <HeaderSaveStatus {...saveStatus} />}
       </View>
       <ConnectionBadge />
       {actions?.end}
@@ -60,6 +72,7 @@ const useStyles = themedStyles(colors => ({
   areaBar: { gap: 6, paddingLeft: 5, paddingRight: 9 },
   nestedBar: { paddingRight: 3, borderBottomWidth: 1, borderColor: colors.border },
   titles: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  parentName: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 14 },
   hiddenHeading: {
     position: 'absolute',
     width: 1,
