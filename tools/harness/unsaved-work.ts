@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 
+import { readTicketNumber } from '../github/ticket-branch.domain';
 import {
   listGitLines,
   listUnsavedFiles,
@@ -9,7 +10,6 @@ import {
 } from './git-folder';
 import type { Harness, HeldTicket } from './harness.domain';
 import { toCloneFolder } from './stream-clones';
-import { readTicketNumber } from './ticket-branch.domain';
 
 export async function listUnsavedWork(
   harness: Harness,

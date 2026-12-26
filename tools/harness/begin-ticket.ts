@@ -2,12 +2,12 @@ import { join } from 'node:path';
 
 import { requireProjectTicket, setTicketStatus } from '../github/build-order';
 import { IN_PROGRESS } from '../github/github.domain';
+import { nameTicketBranch } from '../github/ticket-branch.domain';
 import { readTicket } from '../github/tickets';
 import { findMainFolder, listGitLines, listWorktrees, runGit } from './git-folder';
 import { describeTicket, type Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
-import { nameTicketBranch } from './ticket-branch.domain';
 
 const WORKTREES_FOLDER = '.claude/worktrees';
 const LOCAL_PREFIX = 'refs/heads/';

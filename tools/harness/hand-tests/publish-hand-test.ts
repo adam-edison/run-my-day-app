@@ -1,9 +1,9 @@
+import { readTicketNumber } from '../../github/ticket-branch.domain';
 import { readWorkingComment } from '../../github/working-comment';
 import { runGit } from '../git-folder';
 import type { Harness } from '../harness.domain';
 import { HarnessError } from '../harness.error';
 import { inTransaction, listHeldTickets, withProgressStore } from '../progress-store';
-import { readTicketNumber } from '../ticket-branch.domain';
 import { readHandTestText } from './hand-test-format.domain';
 import { readHandTest } from './hand-test-store';
 import { readPageAddress } from './page-program';
