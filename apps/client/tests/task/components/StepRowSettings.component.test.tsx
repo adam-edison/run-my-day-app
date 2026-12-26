@@ -25,7 +25,7 @@ describe('the page of a step', () => {
     const waitSwitch = await screen.findByRole('switch', { name: 'Wait for done' });
     expect(waitSwitch).not.toBeChecked();
     await user.press(waitSwitch);
-    await jest.runOnlyPendingTimersAsync();
+    await act(() => jest.runOnlyPendingTimersAsync());
 
     expect(waitSwitch).toBeChecked();
     await closeStep(user);

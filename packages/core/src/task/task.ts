@@ -16,6 +16,7 @@ export {
   toDayOfMonth,
   toMonthTitle,
   toWeekdayHeaders,
+  toShortcutDate,
 } from './due-picker.helpers';
 export {
   formatEstimate,
@@ -63,5 +64,10 @@ export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.help
 export { toCurrentTask } from './optional-due.helpers';
 export { toPresetChoices } from './repeat-preset.helpers';
 export { toRepeatText } from './repeat-text.helpers';
-export { toDueChipText, toNextDueText, toRepeatChipText } from './due-text.helpers';
+export {
+  toDueChipText,
+  toNextDueText,
+  toRepeatChipText,
+  toWeekdayAndDayText,
+} from './due-text.helpers';
 export * from './task-request.domain';

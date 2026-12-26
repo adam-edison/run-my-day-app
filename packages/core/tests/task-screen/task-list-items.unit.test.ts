@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toTaskListItems } from '../../src/task-screen/task-list-items.helpers';
 
 describe('task list items', () => {
-  it('keeps a task due yesterday due today until 4:00, and labels it by its calendar date', () => {
+  it('keeps a task due yesterday due today until 4:00, and labels it Today', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -40,7 +40,7 @@ describe('task list items', () => {
     });
 
     expect(items).toEqual([
-      { ...task, dueStatus: 'dueToday', dueText: 'Thu', repeatText: null, repeatEndText: '' },
+      { ...task, dueStatus: 'dueToday', dueText: 'Today', repeatText: null, repeatEndText: '' },
     ]);
   });
 

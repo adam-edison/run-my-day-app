@@ -110,7 +110,7 @@ export function toLabelDayList(days: DayOfTheWeek[]): string {
 
 export function toMonthlyText(on: MonthlyOn, names = dayNames): string {
   if (on.type === 'day') {
-    return `${on.day}${ordinalSuffixes[ordinalRules.select(on.day)]}`;
+    return toOrdinalText(on.day);
   }
 
   if (on.type === 'lastDay') {
@@ -118,6 +118,10 @@ export function toMonthlyText(on: MonthlyOn, names = dayNames): string {
   }
 
   return `${positionNames[on.position]} ${names[on.day]}`;
+}
+
+export function toOrdinalText(number: number): string {
+  return `${number}${ordinalSuffixes[ordinalRules.select(number)]}`;
 }
 
 export function toSentence(text: string): string {
