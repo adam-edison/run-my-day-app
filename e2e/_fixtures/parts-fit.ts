@@ -42,6 +42,7 @@ function isShown(part: ShownPart): boolean {
 
 function isOverlapping(first: ShownPart, second: ShownPart): boolean {
   return (
+    first.isSticky === second.isSticky &&
     Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 &&
     Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1
   );
@@ -73,6 +74,9 @@ function collectParts(root: Element): ShownPart[] {
       isRow: element.matches('[role="button"], [role="switch"], [role="menuitem"]'),
       isCut:
         !isShortened && !element.matches('input') && element.scrollWidth > element.clientWidth + 1,
+      isSticky: all.some(
+        other => other.contains(element) && getComputedStyle(other).position === 'sticky'
+      ),
       fullHeight: box.height,
       left: box.left,
       right: box.right,
