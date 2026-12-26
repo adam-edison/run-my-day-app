@@ -58,16 +58,6 @@ export async function readTaskTitlesThroughApi(page: Page): Promise<string[]> {
   return tasks.map(task => task.title);
 }
 
-export function recordOperationIds(page: Page, url: string): string[] {
-  const operationIds: string[] = [];
-  page.on('request', request => {
-    if (request.url().endsWith(url)) {
-      operationIds.push(request.postDataJSON().json.operationId);
-    }
-  });
-  return operationIds;
-}
-
 export async function readTaskThroughApi(page: Page, id: string): Promise<TaskProgress> {
   const response = await page.request.get('/api/tasks/' + id, { headers: csrf });
   return response.json();
