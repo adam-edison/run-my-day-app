@@ -44,6 +44,7 @@ describe('routine run events in the activity log with PostgreSQL', () => {
           occurredAt: '2026-12-10T18:02:00.000Z',
         },
       ],
+      extensions: [],
     };
 
     const eventTypes = await recordRunWithEndSentTwice(userId, runStart, runEnd);

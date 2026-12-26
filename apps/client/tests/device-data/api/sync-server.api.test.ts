@@ -51,6 +51,7 @@ const runEndEntry: OutboxEntry = {
       outcome: 'complete',
       stepRuns: [],
       pauseChanges: [],
+      extensions: [],
     },
   },
 };

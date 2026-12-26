@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
+import { addLongestTime, checkAddTimeLayout, readRunButtonsLayout } from './_fixtures/add-time';
 import { isInsideScreen, readBox } from './_fixtures/boxes';
 import { keptRunControls } from './_fixtures/kept-run';
+import { laidOut } from './_fixtures/parts-layout';
 import {
   addRoutine,
   addTask,
@@ -35,6 +37,7 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     await addRoutine(page, 'Gym routine', [pack, shoes]);
     await startRoutine(page, 'Gym routine');
     await expect(page.getByText('ends 07:10')).toBeVisible();
+    await expect.poll(() => readRunButtonsLayout(page)).toEqual(laidOut);
 
     await page.clock.fastForward('07:00');
     await expect(overtime).toHaveText(/^\+2:0\d$/);
@@ -153,7 +156,7 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     const longText = `Squats ${'with a slow count and a long hold '.repeat(8)}`
       .slice(0, 200)
       .trim();
-    const { current, overtime, done, pause, resume } = keptRunControls(page);
+    const { current, overtime, done, pause } = keptRunControls(page);
     const stop = page.getByRole('button', { name: 'Stop', exact: true });
     const question = page.getByRole('dialog', { name: `Stop ${longName}?` });
     const groupId = randomUUID();
@@ -184,11 +187,15 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     await expect(overtime).toHaveText(/^\+1:00:0\d$/);
 
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
-    expect(await isInsideScreen(page, resume)).toBe(true);
-    expect(await isInsideScreen(page, stop)).toBe(true);
+    await expect.poll(() => readRunButtonsLayout(page)).toEqual(laidOut);
     const badge = await readBox(page.getByRole('button', { name: /^Offline/ }));
     const title = await readBox(page.getByRole('heading', { level: 1 }));
     expect(title.x + title.width).toBeLessThanOrEqual(badge.x);
+
+    await checkAddTimeLayout(page);
+    await addLongestTime(page);
+    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText('100:40:39');
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
 
     await openRunSteps(page);
     await expect.poll(() => readRunStepsLayout(page)).toEqual(runStepsLaidOut);

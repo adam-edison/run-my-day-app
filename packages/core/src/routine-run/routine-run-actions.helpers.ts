@@ -13,6 +13,7 @@ import {
 import { writeRun } from './routine-run-requests.helpers';
 import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
+import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { toRestoredContents, toSavedRun } from './saved-run.helpers';
 
@@ -35,6 +36,19 @@ export const endedAtTimeUp = {
   guard: 'isTimeUp',
   target: 'advancing',
   actions: ['endStepAtTimeUp', 'saveRun'],
+} as const;
+
+export const extendedStep = [
+  endedAtTimeUp,
+  { target: 'advancing', actions: ['extendStep', 'saveRun'] },
+] as const;
+
+export const overtimeState = {
+  on: {
+    doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+    paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
+    extended: extendedStep,
+  },
 } as const;
 
 export const pauseStates = {
@@ -61,9 +75,11 @@ export const emptyRunContents = {
   pausedAt: null,
   pauseSeconds: null,
   pausedMilliseconds: 0,
+  extendedMilliseconds: 0,
   runStartedAt: '',
   stepRuns: [],
   pauseChanges: [],
+  extensions: [],
   saves: [],
   notes: [],
   isRunRequested: false,
@@ -139,6 +155,12 @@ export function createRunContents(clock: RoutineRunClock) {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       return toResumedContents(played, now);
+    },
+    extended: ({ context, event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'extended');
+      const now = readNow(clock);
+      const played = toContextAfterPause(context, now);
+      return toExtendedContents(played, now, event.addedSeconds);
     },
     stopped: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);

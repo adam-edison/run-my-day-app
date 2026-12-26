@@ -8,8 +8,10 @@ import {
   createRunWrites,
   emptyRunContents,
   endedAtTimeUp,
+  extendedStep,
   isRunEnded,
   isRunGoing,
+  overtimeState,
   pauseStates,
   requestedRun,
 } from './routine-run-actions.helpers';
@@ -36,6 +38,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       endStepByDone: assign(contents.endedByDone),
       pauseStep: assign(contents.paused),
       resumeStep: assign(contents.resumed),
+      extendStep: assign(contents.extended),
       stopStep: assign(contents.stopped),
       closeNote: assign(contents.noteClosed),
       dropSentSave: assign(contents.saveSent),
@@ -102,14 +105,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 on: {
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
+                  extended: extendedStep,
                 },
               },
-              overtime: {
-                on: {
-                  doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-                  paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
-                },
-              },
+              overtime: overtimeState,
               paused: {
                 initial: 'starting',
                 states: pauseStates,
@@ -120,6 +119,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                   ],
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
+                  extended: extendedStep,
                 },
               },
               stopped: {},

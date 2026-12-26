@@ -44,7 +44,7 @@ export function toRunEndedSearchText(stepCount: number, outcome: RunEndRecord['o
 }
 
 export function isStepOfRunEvent(event: ActivityEvent): event is HistoryStepOfRunEvent {
-  return ['run', 'paused', 'resumed'].includes(event.eventType);
+  return ['run', 'paused', 'resumed', 'extended'].includes(event.eventType);
 }
 
 export function toStepRunText({ changes }: StepRunEvent): string {
@@ -109,6 +109,11 @@ export function toRunFields(event: RunEvent, moment: HistoryDetailsMoment): Hist
     const { lengthSeconds } = event.changes;
     const lengthText = lengthSeconds === null ? '' : formatEstimate(lengthSeconds);
     return [...task, routine, ...toKnownField('Length', lengthText)];
+  }
+
+  if (event.eventType === 'extended') {
+    const addedText = formatEstimate(event.changes.addedSeconds);
+    return [...task, routine, toTextField('Time added', addedText)];
   }
 
   const { estimateSeconds, realSeconds, outcome } = event.changes;

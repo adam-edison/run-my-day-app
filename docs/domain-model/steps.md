@@ -227,6 +227,17 @@ Pack gym bag, estimate 5 min, wait for done
                   |--- 5 ---| countdown ends at 12 min
 ```
 
+You can extend a step during a pause. The run stays paused, and a pause with a length still ends when it was set to end. No length is suggested when you enter your own, so the length is empty until you enter one.
+
+```text
+Dishes, estimate 10 min
+07:04  you pause for 10 minutes, with 6 min left  -> resumes at 07:14
+07:06  you extend by 5 min                        -> 11 min left, still paused
+07:14  the pause runs out                         -> Dishes resumes with 11 min left
+```
+
+An extension never carries over to the next step. When a step's time runs out just before you extend it, the step has ended, and the next step keeps its own estimate.
+
 ## How a task ends
 
 A step has one of six fixed statuses:
