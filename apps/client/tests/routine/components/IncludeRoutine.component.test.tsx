@@ -87,7 +87,7 @@ describe('routines inside routines in the routine editor', () => {
     const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
     expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
   });
 
