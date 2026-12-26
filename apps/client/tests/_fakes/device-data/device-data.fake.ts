@@ -16,7 +16,7 @@ export class DeviceDataFake implements DeviceDataInterface {
     return createUnendingPromise();
   }
 
-  openFor(): Promise<DeviceStores> {
+  openFor(_userId: string): Promise<DeviceStores> {
     return createUnendingPromise();
   }
 

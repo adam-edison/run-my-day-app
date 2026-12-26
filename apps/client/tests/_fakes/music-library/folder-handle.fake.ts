@@ -36,6 +36,17 @@ export function createFolderHandleFake(
   return handle as unknown as FolderHandle;
 }
 
+export function createComparedFolderFake(path: string): FolderHandle {
+  const handle = {
+    ...createFolderHandleFake(path.split('/').at(-1) ?? '', {}),
+    path,
+    isSameEntry: async (other: { path: string }) => other.path === path,
+    resolve: async (other: { path: string }) =>
+      other.path.startsWith(`${path}/`) ? other.path.slice(path.length + 1).split('/') : null,
+  };
+  return handle as unknown as FolderHandle;
+}
+
 function createFileHandle(name: string, { size, lastModified }: FakeFileContent) {
   return { kind: 'file', name, getFile: async () => ({ name, size, lastModified }) };
 }

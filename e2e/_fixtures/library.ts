@@ -15,13 +15,6 @@ export async function openMusicLibrary(page: Page): Promise<void> {
   await expect(page).toHaveURL('/settings/music-library');
 }
 
-export async function leaveMusicLibrary(page: Page): Promise<void> {
-  const back = page.getByRole('button', { name: 'Back' });
-  await back.click();
-  await expect(page).toHaveURL('/settings');
-  await back.click();
-}
-
 export async function openTrackSearch(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'Search tracks' }).click();
   return page.getByRole('textbox', { name: 'Search tracks' });
@@ -55,4 +48,11 @@ export async function scanAgain(page: Page): Promise<void> {
 export async function chooseInMenu(button: Locator, item: string): Promise<void> {
   await button.click();
   await button.page().getByRole('menuitem', { name: item, exact: true }).click();
+}
+
+async function leaveMusicLibrary(page: Page): Promise<void> {
+  const back = page.getByRole('button', { name: 'Back' });
+  await back.click();
+  await expect(page).toHaveURL('/settings');
+  await back.click();
 }
