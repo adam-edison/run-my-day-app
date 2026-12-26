@@ -4,6 +4,7 @@ import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView } from './_fixtures/task-view-tools';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task view after tasks change', () => {
   test('keeps "Replies" chosen while its tasks are renamed, archived, and marked done, and after going back from a task', async ({
@@ -41,9 +42,9 @@ test.describe('task view after tasks change', () => {
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to Ann/]);
 
     await page.getByRole('link', { name: 'Reply to Sam', exact: true }).click();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByRole('button', { name: 'View, Replies, 1 task' })).toBeVisible();
@@ -51,7 +52,7 @@ test.describe('task view after tasks change', () => {
 
     await page.getByRole('link', { name: 'Reply to Ann', exact: true }).click();
     await completeAllSteps(page, 'Ready');
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Done, read-only')).toBeVisible();
     await page.goBack();
 
     await expect(page.getByRole('button', { name: 'View, Replies, 1 task' })).toBeVisible();

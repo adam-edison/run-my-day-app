@@ -1,5 +1,5 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -9,29 +9,13 @@ import type { DialogScrollView, ScrollingDialogContentsProps } from '../layout.d
 
 const hiddenEdge = 1;
 
-export function ScrollingDialogContents({
-  footer,
-  scrollRequest,
-  children,
-}: ScrollingDialogContentsProps) {
+export function ScrollingDialogContents({ footer, children }: ScrollingDialogContentsProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [view, setView] = useState<DialogScrollView>({ offset: 0, height: 0, contentHeight: 0 });
   const isHiddenAbove = view.offset > hiddenEdge;
   const isHiddenBelow = view.offset + view.height < view.contentHeight - hiddenEdge;
-  const edge = scrollRequest?.edge ?? null;
-  const requestCount = scrollRequest?.count ?? 0;
-
-  useEffect(() => {
-    if (edge === 'end') {
-      scrollRef.current?.scrollToEnd();
-    }
-
-    if (edge === 'start') {
-      scrollRef.current?.scrollTo({ y: 0 });
-    }
-  }, [edge, requestCount]);
 
   return (
     <>

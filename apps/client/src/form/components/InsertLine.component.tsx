@@ -3,46 +3,57 @@ import { Pressable, View } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import { INSERT_LINE_HEIGHT, type InsertLineProps } from '../row-controls.domain';
+import { radius } from '../../theme/theme.domain';
+import type { InsertLineProps } from '../row-controls.domain';
+
+const targetHeight = 42;
 
 export function InsertLine({ label, onPress }: InsertLineProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   return (
-    <Pressable role="button" aria-label={label} style={styles.target} onPress={onPress}>
-      {({ pressed }) => {
-        const isActive = pressed;
-        const line = [styles.line, isActive && styles.activeLine];
-        return (
+    <View style={styles.place}>
+      <Pressable role="button" aria-label={label} style={styles.target} onPress={onPress}>
+        {({ pressed }) => (
           <>
-            <View style={line} />
-            <View style={[styles.plus, isActive && styles.activePlus]}>
+            <View style={[styles.line, pressed && styles.pressedLine]} />
+            <View style={[styles.plus, pressed && styles.pressedPlus]}>
               <Plus
-                size={16}
-                color={isActive ? colors.primaryForeground : colors.foreground}
-                strokeWidth={iconStrokeWidth}
+                size={14}
+                color={pressed ? colors.primaryForeground : colors.foreground}
+                strokeWidth={2.5}
                 aria-hidden
               />
             </View>
-            <View style={line} />
           </>
-        );
-      }}
-    </Pressable>
+        )}
+      </Pressable>
+    </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
+  place: { height: 0, zIndex: 1 },
   target: {
-    flexDirection: 'row',
+    position: 'absolute',
+    top: -targetHeight / 2,
+    left: 0,
+    right: 0,
     alignItems: 'center',
-    gap: spacing.sm,
-    height: INSERT_LINE_HEIGHT,
+    justifyContent: 'center',
+    height: targetHeight,
   },
-  line: { flex: 1, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary },
-  activeLine: { borderTopWidth: 3, borderStyle: 'solid' },
+  line: {
+    position: 'absolute',
+    top: targetHeight / 2 - 1,
+    left: 0,
+    right: 0,
+    borderTopWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.primary,
+  },
+  pressedLine: { borderStyle: 'solid' },
   plus: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,5 +64,5 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.base,
     backgroundColor: colors.card,
   },
-  activePlus: { backgroundColor: colors.primary },
+  pressedPlus: { backgroundColor: colors.primary },
 }));

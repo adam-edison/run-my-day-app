@@ -16,7 +16,7 @@ describe('a custom repeat after the due date moves', () => {
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'position' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     actor.send({ type: 'draftChanged', draft: '2027-01-29' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
@@ -48,7 +48,7 @@ describe('a custom repeat after the due date moves', () => {
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn: 'lastPosition' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     actor.send({ type: 'draftChanged', draft: '2027-01-11' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 

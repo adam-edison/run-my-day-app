@@ -59,7 +59,7 @@ describe('the completion confirmation of a recurring task in the task editor', (
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
 
     expect(await screen.findByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
-    expect(screen.getByText('Mon, Dec 14')).toHaveStyle({
+    expect(screen.getByText('Tomorrow')).toHaveStyle({
       textDecorationLine: 'line-through',
     });
     expect(screen.getByText('Completed. Next due Mon, Dec 21.')).toBeOnTheScreen();
@@ -67,14 +67,14 @@ describe('the completion confirmation of a recurring task in the task editor', (
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
-    expect(screen.getByText('Mon, Dec 21')).not.toHaveStyle({
+    expect(screen.getByText('Dec 21')).not.toHaveStyle({
       textDecorationLine: 'line-through',
     });
     expect(screen.getByText('Completed. Next due Mon, Dec 21.')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Undo the completion' }));
 
-    expect(await screen.findByRole('button', { name: 'Due, Mon, Dec 14' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
     expect(screen.queryByText('Completed. Next due Mon, Dec 21.')).not.toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({ status: 'ready', due: { date: '2026-12-14' } });
   });
@@ -128,14 +128,12 @@ describe('the completion confirmation of a recurring task in the task editor', (
     await user.press(screen.getByRole('button', { name: 'Close' }));
 
     expect(screen.queryByText('Completed. Next due Tomorrow, Dec 14 09:30.')).not.toBeOnTheScreen();
-    expect(
-      await screen.findByRole('button', { name: 'Due, Mon, Dec 14, 09:30' })
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Tomorrow 09:30' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({ status: 'ready', due: { date: '2026-12-14' } });
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
     expect(
-      await screen.findByRole('button', { name: 'Due, Sun, Dec 13, 09:30, overdue' })
+      await screen.findByRole('button', { name: 'Due, Today 09:30, overdue' })
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));

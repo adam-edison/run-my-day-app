@@ -7,4 +7,5 @@ export {
   toDayAndTimeHistory,
   toTimeZoneAt,
   toUserDate,
+  toVersionAt,
 } from './user-date.helpers';

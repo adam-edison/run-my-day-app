@@ -37,7 +37,7 @@ test.describe('the task title edited in place', () => {
     await expect(page.getByRole('heading', { name: 'Water the plants' })).toHaveCount(1);
 
     await title.fill('');
-    const saveLine = page.getByText('Not saved. Fix the errors below to save.');
+    const saveLine = page.getByText('Not saved. Fix the errors below.');
     const titleError = page.getByText('Enter a title.', { exact: true });
     await expect(titleError).toBeVisible();
     await expect(title).toHaveAccessibleDescription('Enter a title.');
@@ -46,10 +46,8 @@ test.describe('the task title edited in place', () => {
     await expect(saved).toBeVisible();
 
     await dragRow(page, { name: 'Water each pot', to: 'Fill the can', offset: -20 });
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
-      'Water each pot'
-    );
-    await expect(page.getByText('2 steps · 35 min', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Water each pot');
+    await expect(page.getByText('2 steps, 35 min', { exact: true })).toBeVisible();
     await expect(saved).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();

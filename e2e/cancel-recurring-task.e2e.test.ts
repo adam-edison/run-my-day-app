@@ -4,7 +4,7 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog, chooseDueDateWithRepeat } from './_fixtures/due';
 import { addAndOpenTask, chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { dueRow, toDueRowName } from './_fixtures/detail-rows';
+import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
 
 test.describe('canceling a recurring task', () => {
@@ -45,8 +45,8 @@ test.describe('canceling a recurring task', () => {
     await dialog.getByRole('button', { name: 'Cancel task' }).click();
     await expect(page.getByRole('button', { name: 'Status, Canceled' })).toBeVisible();
     await expect(due).toHaveAccessibleName(toDueRowName(dayFromToday(0)));
-    await expect(repeat).toBeVisible();
-    await expect(saved).toBeVisible();
+    await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
+    await expect(page.getByText('Canceled, read-only')).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
@@ -54,7 +54,7 @@ test.describe('canceling a recurring task', () => {
 
     await chooseStatus(page, 'Ready', 'Canceled');
     await dialog.getByRole('button', { name: 'Cancel task' }).click();
-    await expect(saved).toBeVisible();
+    await expect(page.getByText('Canceled, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await expect(row).toHaveCount(0);

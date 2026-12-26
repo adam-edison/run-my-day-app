@@ -15,9 +15,7 @@ describe('the custom repeat page in the due date dialog', () => {
   it('opens from Custom with a back arrow and every 1 day by due dates', async () => {
     const { dialog } = await openCustomRepeatPage('2027-01-14');
 
-    expect(
-      within(dialog).getByRole('button', { name: 'Back to the date dialog' })
-    ).toBeOnTheScreen();
+    expect(within(dialog).getByRole('button', { name: 'Back' })).toBeOnTheScreen();
     expect(within(dialog).getByText('Custom repeat')).toBeOnTheScreen();
     expect(
       within(dialog).getByRole('button', { name: 'Repeat by, By due dates' })
@@ -27,6 +25,7 @@ describe('the custom repeat page in the due date dialog', () => {
     ).not.toBeOnTheScreen();
     expect(within(dialog).getByLabelText('Every')).toHaveDisplayValue('1');
     expect(within(dialog).getByRole('button', { name: 'Unit, Day' })).toBeOnTheScreen();
+    expect(within(dialog).getByText('Daily')).toBeOnTheScreen();
     expect(within(dialog).queryByRole('button', { name: 'Set date' })).not.toBeOnTheScreen();
   });
 
@@ -36,18 +35,18 @@ describe('the custom repeat page in the due date dialog', () => {
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '3');
     await user.press(within(dialog).getByRole('button', { name: 'Unit, Days' }));
-    await user.press(screen.getByRole('radio', { name: 'Days' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Days' }));
 
     expect(within(dialog).getByLabelText('Every')).toHaveDisplayValue('3');
   });
 
-  it('checks Skip weekends with its box, unchecks it with its label, and shows its explanation', async () => {
+  it('turns Skip weekends on and off, and shows its explanation', async () => {
     const { user, dialog } = await openCustomRepeatPage('2027-01-14');
-    const skipWeekends = within(dialog).getByRole('checkbox', { name: 'Skip weekends' });
+    const skipWeekends = within(dialog).getByRole('switch', { name: 'Skip weekends' });
 
     await user.press(skipWeekends);
     expect(skipWeekends).toBeChecked();
-    await user.press(within(skipWeekends).getByText('Skip weekends'));
+    await user.press(skipWeekends);
 
     expect(skipWeekends).not.toBeChecked();
     expect(
@@ -60,7 +59,7 @@ describe('the custom repeat page in the due date dialog', () => {
 
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '0');
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
 
     expect(
       within(dialog).getByText('Enter how often it repeats as a number from 1 to 999.')
@@ -74,12 +73,12 @@ describe('the custom repeat page in the due date dialog', () => {
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '2');
     await user.press(within(dialog).getByRole('button', { name: 'Unit, Days' }));
-    await user.press(screen.getByRole('radio', { name: 'Weeks' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Weeks' }));
     expect(within(dialog).getByRole('checkbox', { name: 'Thursday' })).toBeChecked();
     await user.press(within(dialog).getByRole('checkbox', { name: 'Tuesday' }));
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
     expect(
-      within(dialog).getByRole('button', { name: 'Repeat, Every 2 weeks on Tuesday and Thursday' })
+      within(dialog).getByRole('button', { name: 'Repeat, Every 2 weeks on Tue, Thu' })
     ).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
@@ -98,14 +97,13 @@ describe('the custom repeat page in the due date dialog', () => {
     const { taskApi, user, dialog } = await openCustomRepeatPage('2027-01-14');
 
     await user.press(within(dialog).getByRole('button', { name: 'Repeat by, By due dates' }));
-    await user.press(screen.getByRole('radio', { name: 'By completion date' }));
-    expect(within(dialog).queryByRole('checkbox', { name: 'Skip weekends' })).not.toBeOnTheScreen();
-    expect(within(dialog).getByText('after completion')).toBeOnTheScreen();
-    expect(within(dialog).queryByText('Every')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('menuitem', { name: 'By completion date' }));
+    expect(within(dialog).queryByRole('switch', { name: 'Skip weekends' })).not.toBeOnTheScreen();
     await user.clear(within(dialog).getByLabelText('Every'));
     await user.type(within(dialog).getByLabelText('Every'), '3');
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
-    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Never' })).toBeOnTheScreen();
+    expect(within(dialog).getByText('3 days after completion')).toBeOnTheScreen();
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
+    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' })).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
@@ -118,14 +116,14 @@ describe('the custom repeat page in the due date dialog', () => {
     const { taskApi, user, dialog } = await openCustomRepeatPage('2027-01-14');
 
     await user.press(within(dialog).getByRole('button', { name: 'Repeat by, By due dates' }));
-    await user.press(screen.getByRole('radio', { name: 'By specific dates' }));
+    await user.press(screen.getByRole('menuitem', { name: 'By specific dates' }));
     expect(within(dialog).getByText('Press each date the task is due on.')).toBeOnTheScreen();
     expect(within(dialog).getByRole('button', { name: /^January 14, 2027/ })).toBeDisabled();
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
     expect(within(dialog).getByText('Choose at least one date.')).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: /^January 28, 2027/ }));
     await user.press(within(dialog).getByRole('button', { name: /^January 20, 2027/ }));
-    await user.press(within(dialog).getByRole('button', { name: 'Back to the date dialog' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Set repeat' }));
     expect(
       within(dialog).getByRole('button', { name: 'Repeat, On 2 specific dates' })
     ).toBeOnTheScreen();

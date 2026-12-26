@@ -2,6 +2,8 @@ import { createAccount } from './_fixtures/account';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { focusAtEnd } from './_fixtures/caret';
+import { addToSteps, renameItem } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('undo and redo in the task editor', () => {
   test('undoes one burst of typing at once, undoes a burst after a pause on its own, clears Redo on a new change, and clears both after leaving', async ({
@@ -50,22 +52,21 @@ test.describe('undo and redo in the task editor', () => {
   test('undoes the deletion of a selected step in its place and redoes it', async ({ page }) => {
     await createAccount(page, 'editor-undo-delete@example.com');
     await addAndOpenTask(page, 'Clean kitchen');
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
+    await renameItem(page, 'Clean kitchen', 'Dishes');
+    await addToSteps(page, 'Step', 'Counters');
+    await addToSteps(page, 'Step', 'Floor');
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Counters' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Dishes', 'Floor']);
 
-    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    const bar = page.getByRole('toolbar', { name: 'Selected steps' });
+    await bar.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Dishes', 'Counters', 'Floor']);
 
-    await page.getByRole('button', { name: 'Redo', exact: true }).click();
+    await bar.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Dishes', 'Floor']);
   });
 });

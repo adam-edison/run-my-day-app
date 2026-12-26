@@ -81,20 +81,20 @@ export function toClockText(instant: Temporal.Instant, timeZone: string): string
   return `${hourText}:${minuteText}`;
 }
 
+export function toVersionAt(history: DayAndTimeHistory, moment: string): DayAndTimeVersion {
+  const instant = Temporal.Instant.from(moment);
+  const applyingVersions = history.filter(version =>
+    hasTakenEffect(version.effectiveFrom, instant)
+  );
+  return applyingVersions.at(-1) ?? history[0];
+}
+
 export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string {
   return toVersionAt(history, moment).timeZone;
 }
 
 export function toFirstDayOfWeekAt(history: DayAndTimeHistory, moment: string): DayOfTheWeek {
   return toVersionAt(history, moment).firstDayOfWeek;
-}
-
-function toVersionAt(history: DayAndTimeHistory, moment: string): DayAndTimeVersion {
-  const instant = Temporal.Instant.from(moment);
-  const applyingVersions = history.filter(version =>
-    hasTakenEffect(version.effectiveFrom, instant)
-  );
-  return applyingVersions.at(-1) ?? history[0];
 }
 
 function hasTakenEffect(effectiveFrom: string, instant: Temporal.Instant): boolean {

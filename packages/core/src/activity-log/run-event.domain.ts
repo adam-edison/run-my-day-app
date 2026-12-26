@@ -5,6 +5,8 @@ import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-
 
 export const pauseLengthSecondsSchema = z.int().positive();
 
+export const addedSecondsSchema = z.int().positive();
+
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
   itemId: z.uuid(),
@@ -45,6 +47,11 @@ export const stepResumedEventSchema = stepEventFieldsSchema.extend({
   changes: stepRunChangesSchema,
 });
 
+export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
+  eventType: z.literal('extended'),
+  changes: stepRunChangesSchema.extend({ addedSeconds: addedSecondsSchema }),
+});
+
 export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
   changes: stepRunChangesSchema.extend({
@@ -59,6 +66,7 @@ export type RunEvent =
   | z.infer<typeof routineRunEndedEventSchema>
   | z.infer<typeof stepPausedEventSchema>
   | z.infer<typeof stepResumedEventSchema>
+  | z.infer<typeof stepExtendedEventSchema>
   | z.infer<typeof stepRunEventSchema>;
 
 export type StepRunEvent = z.infer<typeof stepRunEventSchema>;

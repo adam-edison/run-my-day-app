@@ -1,4 +1,5 @@
 import type { RoutineRunPhase, RoutineRunSnapshot, RoutineRunState } from './routine-run.domain';
+import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 
 export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState {
@@ -12,6 +13,7 @@ export function toRoutineRunState(snapshot: RoutineRunSnapshot): RoutineRunState
     routineName,
     steps,
     currentIndex,
+    currentCountsFrom: toCurrentCountsFrom(snapshot.context),
     currentEndsAt,
     pausedAt,
     pauseSeconds,

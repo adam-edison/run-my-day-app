@@ -46,7 +46,7 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
   }
 
   if (block.type === 'paragraph') {
-    return <NoteText spans={block.spans} />;
+    return <NoteText spans={block.spans} style={styles.text} />;
   }
 
   if (block.type === 'list') {
@@ -54,7 +54,7 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
       <View role="list" style={layout.blocks}>
         {block.items.map((item, index) => (
           <View key={index} role="listitem" style={layout.item}>
-            <ThemedText variant="muted" aria-hidden>
+            <ThemedText variant="muted" aria-hidden style={styles.text}>
               {block.isOrdered ? `${block.start + index}.` : '•'}
             </ThemedText>
             <View style={layout.itemBlocks}>
@@ -104,6 +104,7 @@ const layout = StyleSheet.create({
 });
 
 const useStyles = themedStyles(colors => ({
+  text: { fontSize: 14, lineHeight: 19 },
   heading: { fontFamily: fontFamily.semibold },
   quote: { borderLeftWidth: 3, borderLeftColor: colors.border, paddingLeft: spacing.md },
   code: {

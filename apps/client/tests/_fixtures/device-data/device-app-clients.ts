@@ -4,6 +4,7 @@ import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.c
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
 import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
+import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
 import { SyncOutboxClient } from '../../../src/device-data/api/sync-outbox.client';
 import { SyncServerClient } from '../../../src/device-data/api/sync-server.client';
@@ -19,8 +20,8 @@ export function createDeviceAppClients(
   deviceClock?: ClockClientInterface
 ): AppClients {
   const clients = createAppClientsFake({ ids, session, connectionEvents, clock: deviceClock });
-  const { clock } = clients;
-  const deviceData = createOpenDeviceData(database);
+  const { clock, deviceTimeZone } = clients;
+  const deviceData = createOpenDeviceData(database, { clock, deviceTimeZone });
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
@@ -29,6 +30,7 @@ export function createDeviceAppClients(
     deviceData,
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
+    taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     runLogApi: deviceRun,

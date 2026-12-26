@@ -1,0 +1,59 @@
+import { formatEstimate } from '@run-my-day/core/task';
+import { useState } from 'react';
+import { Pressable } from 'react-native';
+
+import { SwitchMark } from '../../form/components/SwitchMark.component';
+import { SettingRow } from '../../layout/components/SettingRow.component';
+import type { StepDigitEntry } from '../step-dialog.domain';
+import type { StepSettingsProps } from '../task.domain';
+import { StepDigitDialogs } from './StepDigitDialogs.component';
+import { StepNameField } from './StepNameField.component';
+import { StepValueRow } from './StepValueRow.component';
+
+export function StepSettings({ step, stepActions, nameError, canEdit }: StepSettingsProps) {
+  const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
+  const { key, title, estimateSeconds, loopCount, waitForDone } = step;
+
+  return (
+    <>
+      <StepNameField
+        label="Step name"
+        name={title}
+        error={nameError}
+        canEdit={canEdit}
+        onChangeName={name => stepActions.renameStep(key, name)}
+      />
+      <StepValueRow
+        label="Length"
+        value={formatEstimate(estimateSeconds)}
+        canEdit={canEdit}
+        onPress={() => setOpenEntry('length')}
+      />
+      <StepValueRow
+        label="Loops"
+        value={String(loopCount)}
+        canEdit={canEdit}
+        onPress={() => setOpenEntry('loops')}
+      />
+      <Pressable
+        role="switch"
+        aria-label="Wait for done"
+        aria-checked={waitForDone}
+        disabled={!canEdit}
+        onPress={() => stepActions.changeStepWaitForDone(key, !waitForDone)}
+      >
+        <SettingRow label="Wait for done" note="The timer goes on until you press Done.">
+          <SwitchMark isOn={waitForDone} />
+        </SettingRow>
+      </Pressable>
+      <StepDigitDialogs
+        openEntry={openEntry}
+        name={title}
+        isGroup={false}
+        onChooseLength={value => stepActions.changeStepEstimate(key, value)}
+        onChooseLoops={value => stepActions.changeStepLoopCount(key, value)}
+        onClose={() => setOpenEntry(null)}
+      />
+    </>
+  );
+}

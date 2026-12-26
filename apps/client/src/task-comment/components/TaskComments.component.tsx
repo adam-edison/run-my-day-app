@@ -1,107 +1,110 @@
-import type {
-  TaskCommentListState,
-  TaskCommentRejection,
-} from '@run-my-day/core/task-comment-list';
-import { insertImageMarkdown } from '@run-my-day/core/task-image';
+import Image from 'lucide-react-native/icons/image';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
 import { DeleteConfirmation } from '../../form/components/DeleteConfirmation.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { ReadOnlyFields } from '../../form/components/ReadOnlyFields.component';
-import { useImageUpload } from '../../task-image/hooks/use-image-upload.hook';
-import { Card } from '../../layout/components/Card.component';
+import { IconButton } from '../../form/components/IconButton.component';
+import { WordButton } from '../../form/components/WordButton.component';
+import { SectionHeader } from '../../layout/components/SectionHeader.component';
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useTaskComments } from '../hooks/use-task-comments.hook';
-import {
-  COMMENT_LOAD_ERRORS,
-  COMMENT_SAVE_ERRORS,
-  UNCONFIRMED_COMMENT_CHANGES,
-} from '../task-comment.messages';
 import type { TaskCommentsProps } from '../task-comment.domain';
-import { TaskCommentAddForm } from './TaskCommentAddForm.component';
-import { TaskCommentList } from './TaskCommentList.component';
+import { COMMENT_DELETE_PROBLEMS, COMMENT_LOAD_ERRORS } from '../task-comment.messages';
+import { TaskCommentRow } from './TaskCommentRow.component';
 
 export function TaskComments({
-  taskId,
+  comments,
+  image,
   dayAndTimeHistory,
   today,
-  isReadOnly,
   canEdit,
 }: TaskCommentsProps) {
-  const comments = useTaskComments(taskId);
-  const { state } = comments;
-  const { phase } = state;
-  const imageUpload = useImageUpload(taskId, markdown => {
-    const newText = insertImageMarkdown(state.newText, markdown, null);
-    comments.changeNewText(newText);
-  });
+  const { phase, rows, rejection, deleteProblem, deleteDialog } = comments.state;
 
   if (phase === 'loading') {
     return (
-      <Card>
-        <ThemedText aria-live="polite">Loading comments…</ThemedText>
-      </Card>
+      <View>
+        <SectionHeader title="Comments" />
+        <ThemedText aria-live="polite" variant="muted" style={styles.message}>
+          Loading comments…
+        </ThemedText>
+      </View>
     );
   }
 
   if (phase === 'loadFailed') {
     return (
-      <Card>
-        <FormErrorMessage message={toLoadErrorMessage(state.rejection)} />
-        {state.rejection === null && <Button title="Try again" onPress={comments.retryLoad} />}
-      </Card>
+      <View>
+        <SectionHeader title="Comments" />
+        <View style={styles.message}>
+          <FormErrorMessage message={COMMENT_LOAD_ERRORS[rejection ?? 'failed']} />
+          {rejection === null && <Button title="Try again" onPress={comments.retryLoad} />}
+        </View>
+      </View>
     );
   }
 
-  const isEditing = phase === 'editing' || phase === 'savingEdit';
-  const isDeleting = phase === 'deleting';
-  const saveError = toSaveError(state);
+  const errorMessage =
+    deleteProblem === null ? image.errorMessage : COMMENT_DELETE_PROBLEMS[deleteProblem];
 
   return (
-    <Card role="group" aria-label="Comments">
-      <ThemedText variant="label">Comments</ThemedText>
-      <ReadOnlyFields isReadOnly={isReadOnly}>
-        <TaskCommentAddForm
-          text={state.newText}
-          textError={state.textError}
-          saveError={isEditing ? null : saveError}
-          canAdd={canEdit && (phase === 'ready' || phase === 'adding')}
-          isSaving={phase === 'adding'}
-          isUnconfirmed={state.unconfirmedChange === 'add'}
-          canAddImage={canEdit}
-          imageUpload={imageUpload}
-          onChangeText={comments.changeNewText}
-          onAdd={comments.addComment}
-        />
-        <TaskCommentList
-          state={state}
-          actions={comments}
-          saveError={saveError}
-          dayAndTimeHistory={dayAndTimeHistory}
-          today={today}
-          canEdit={canEdit}
-        />
-      </ReadOnlyFields>
+    <View role="group" aria-label="Comments">
+      <SectionHeader title="Comments" detail={rows.length === 0 ? '' : String(rows.length)}>
+        {canEdit && (
+          <>
+            <IconButton
+              label="Add image to the comment"
+              icon={Image}
+              isInBar
+              disabled={image.isUploading}
+              onPressStart={image.holdPlace}
+              onPress={image.chooseImage}
+            />
+            <WordButton text="Add comment" isStrong onPress={() => comments.startComment('')} />
+          </>
+        )}
+      </SectionHeader>
+      {errorMessage !== null && (
+        <View style={styles.message}>
+          <FormErrorMessage message={errorMessage} />
+        </View>
+      )}
+      {rows.length === 0 ? (
+        <ThemedText variant="muted" style={styles.message}>
+          No comments yet.
+        </ThemedText>
+      ) : (
+        <View role="list" aria-label="Comments">
+          {rows.map(row => (
+            <TaskCommentRow
+              key={row.key}
+              row={row}
+              dayAndTimeHistory={dayAndTimeHistory}
+              today={today}
+              canEdit={canEdit}
+              onChange={text => comments.changeText(row.key, text, 'typed')}
+              onMoveCursor={cursor => image.moveCursor({ key: row.key, cursor })}
+              onLeave={() => {
+                image.moveCursor(null);
+                comments.leaveComment(row.key);
+              }}
+              onDelete={comments.requestDelete}
+            />
+          ))}
+        </View>
+      )}
       <DeleteConfirmation
         title="Delete this comment?"
-        isOpen={phase === 'confirmingDelete' || isDeleting}
-        isDeleting={isDeleting}
+        isOpen={deleteDialog !== 'closed'}
+        isDeleting={deleteDialog === 'deleting'}
         onConfirm={comments.confirmDelete}
         onCancel={comments.cancelDelete}
       />
-    </Card>
+    </View>
   );
 }
 
-function toLoadErrorMessage(rejection: TaskCommentRejection | null): string {
-  return rejection === null ? COMMENT_LOAD_ERRORS.failed : COMMENT_LOAD_ERRORS[rejection];
-}
-
-function toSaveError({ rejection, unconfirmedChange }: TaskCommentListState): string | null {
-  if (rejection !== null) {
-    return COMMENT_SAVE_ERRORS[rejection];
-  }
-
-  const isOtherChange = unconfirmedChange !== null && unconfirmedChange !== 'add';
-  return isOtherChange ? UNCONFIRMED_COMMENT_CHANGES[unconfirmedChange] : null;
-}
+const styles = StyleSheet.create({
+  message: { gap: 9, paddingHorizontal: cardPadding, paddingVertical: 9 },
+});

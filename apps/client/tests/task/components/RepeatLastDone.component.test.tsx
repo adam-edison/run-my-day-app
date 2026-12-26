@@ -56,7 +56,7 @@ describe('the last done date of a repeating task in the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
 
-    expect(await screen.findByLabelText('Last done, Mon, Dec 7')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Last done, Dec 7')).toBeOnTheScreen();
   });
 
   it.each([
@@ -83,9 +83,9 @@ describe('the last done date of a repeating task in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
-    await screen.findByRole('button', { name: 'Due, Mon, Dec 21' });
+    await screen.findByRole('button', { name: 'Due, Mon' });
 
-    expect(screen.getByLabelText('Last done, Sun, Dec 13')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Last done, Sun')).toBeOnTheScreen();
   });
 
   it('shows the earlier date again after the completion is undone in the task editor', async () => {
@@ -96,11 +96,11 @@ describe('the last done date of a repeating task in the task editor', () => {
     await user.press(await screen.findByRole('button', { name: 'Status, Ready' }));
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
-    await screen.findByRole('button', { name: 'Due, Mon, Dec 21' });
+    await screen.findByRole('button', { name: 'Due, Mon' });
     await user.press(screen.getByRole('button', { name: 'Undo' }));
-    await screen.findByRole('button', { name: 'Due, Mon, Dec 14, overdue' });
+    await screen.findByRole('button', { name: 'Due, Mon, overdue' });
 
     expect(taskApi.tasks[0]?.lastCompletedAt).toBe('2026-12-07T15:00:00.000Z');
-    expect(screen.getByLabelText('Last done, Mon, Dec 7')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Last done, Dec 7')).toBeOnTheScreen();
   });
 });

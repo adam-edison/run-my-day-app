@@ -7,7 +7,7 @@ import {
   renameStepDraft,
   toStepDrafts,
 } from '../../src/task-editor/step-draft.helpers';
-import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
 import { toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('step drafts in the task editor', () => {
@@ -60,7 +60,13 @@ describe('step drafts in the task editor', () => {
       },
     ];
 
-    expect(insertStepAt(toTaskDraft(steps), 'new-1', { groupKey: null, index: 1 }).steps).toEqual([
+    expect(
+      addStepItem(
+        toTaskDraft(steps),
+        { type: 'step', key: 'new-1', title: 'Step 2', estimateSeconds: 300, loopCount: 1 },
+        null
+      ).steps
+    ).toEqual([
       {
         key: 'dishes',
         title: 'Dishes',

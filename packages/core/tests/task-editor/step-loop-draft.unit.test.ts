@@ -2,20 +2,24 @@ import { describe, expect, it } from 'vitest';
 
 import { appendLoopCountDigit, toLoopCount } from '../../src/task-editor/loop-count-entry.helpers';
 import { changeStepLoopCountDraft, toStepRequests } from '../../src/task-editor/step-draft.helpers';
-import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
 import { pasteItems } from '../../src/task-editor/step-paste.helpers';
 import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
 describe('step loops in the task editor', () => {
-  it('gives an added step 1 loop', () => {
-    const added = insertStepAt(toTaskDraft([]), 'plank', { groupKey: null, index: 0 }).steps;
+  it('adds the step Plank with its 3 loops', () => {
+    const added = addStepItem(
+      toTaskDraft([]),
+      { type: 'step', key: 'plank', title: 'Plank', estimateSeconds: 60, loopCount: 3 },
+      null
+    ).steps;
 
     expect(added).toEqual([
       {
         key: 'plank',
-        title: 'Step 1',
-        estimateSeconds: 300,
-        loopCount: 1,
+        title: 'Plank',
+        estimateSeconds: 60,
+        loopCount: 3,
         waitForDone: false,
         groupId: null,
         status: 'ready',

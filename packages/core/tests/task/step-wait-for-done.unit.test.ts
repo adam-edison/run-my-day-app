@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import { toStepEditAction } from '../../src/activity-log/step-events.helpers';
 import { toStepRequests } from '../../src/task-editor/step-draft.helpers';
-import { insertStepAt } from '../../src/task-editor/step-group-draft.helpers';
+import { addStepItem } from '../../src/task-editor/step-group-draft.helpers';
 import { pasteItems } from '../../src/task-editor/step-paste.helpers';
 import { toKeyMaker, toPlainItems, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 import { isDoneStepChanged, keepStepSettings } from '../../src/task/task-progress.helpers';
 
 describe('wait for done on a step', () => {
   it('gives a new step in the task editor wait for done off', () => {
-    const steps = insertStepAt(toTaskDraft([]), 'new-step', { groupKey: null, index: 0 }).steps;
+    const steps = addStepItem(
+      toTaskDraft([]),
+      { type: 'step', key: 'new-step', title: 'Step 1', estimateSeconds: 300, loopCount: 1 },
+      null
+    ).steps;
 
     expect(toStepRequests(steps)).toEqual([
       {

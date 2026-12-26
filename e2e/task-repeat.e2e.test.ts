@@ -19,7 +19,7 @@ test.describe('repeating tasks', () => {
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
+    await page.getByRole('menuitem', { name: 'Weekly on Monday' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
@@ -71,7 +71,7 @@ test.describe('repeating tasks', () => {
     const dialog = dueDateDialog(page);
     await dialog.getByLabel('Date', { exact: true }).fill('2026-12-14');
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Weekly on Monday' }).click();
+    await page.getByRole('menuitem', { name: 'Weekly on Monday' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
     const repeatText = page.getByRole('button', { name: 'Repeat, Weekly on Monday' });

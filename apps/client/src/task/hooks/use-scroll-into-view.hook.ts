@@ -2,33 +2,54 @@ import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
 import type { View } from 'react-native';
 
-export function useScrollIntoView(isActive: boolean) {
+const settleMilliseconds = 700;
+
+export function useScrollIntoView(isActive: boolean, place: 'center' | 'start' = 'center') {
   const ref = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(() => {
-    if (!isActive) {
+    const element = ref.current as unknown as HTMLElement | null;
+    const scroller = isActive ? findScroller(element) : null;
+
+    if (element === null || scroller === null) {
       return;
     }
 
-    const element = ref.current as unknown as HTMLElement | null;
-    const frame = requestAnimationFrame(() => centerInScroller(element));
-    return () => cancelAnimationFrame(frame);
-  }, [isActive]);
+    return scrollWhileSettling(element, scroller, place);
+  }, [isActive, place]);
 
   return ref;
 }
 
-function centerInScroller(element: HTMLElement | null): void {
-  const scroller = findScroller(element);
+function scrollWhileSettling(
+  element: HTMLElement,
+  scroller: HTMLElement,
+  place: 'center' | 'start'
+): () => void {
+  const observer = new ResizeObserver(() => scrollToPlace(element, scroller, place));
+  const frame = requestAnimationFrame(() => {
+    for (const content of scroller.children) {
+      observer.observe(content);
+    }
+  });
+  const timer = setTimeout(() => observer.disconnect(), settleMilliseconds);
 
-  if (element === null || scroller === null) {
-    return;
-  }
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    observer.disconnect();
+  };
+}
 
+function scrollToPlace(
+  element: HTMLElement,
+  scroller: HTMLElement,
+  place: 'center' | 'start'
+): void {
   const row = element.getBoundingClientRect();
   const area = scroller.getBoundingClientRect();
-  const offset = row.top - area.top - (area.height - row.height) / 2;
-  scroller.scrollTo({ top: scroller.scrollTop + offset });
+  const roomAbove = place === 'center' ? (area.height - row.height) / 2 : 0;
+  scroller.scrollTop += row.top - area.top - roomAbove;
 }
 
 function findScroller(element: HTMLElement | null): HTMLElement | null {

@@ -1,10 +1,15 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { SavedRoutine } from '@run-my-day/core/routine';
-import type { Task } from '@run-my-day/core/task';
+import {
+  optionalDueSchema,
+  optionalRepeatSchema,
+  type Task,
+  toCurrentTask,
+} from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { asc, gt, max } from 'drizzle-orm';
+import { asc, gt, inArray, max } from 'drizzle-orm';
 
-import type { DeviceDatabase, DeviceTransaction } from './device-data.domain';
+import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
   deviceDayAndTimeVersion,
   deviceRoutine,
@@ -13,7 +18,7 @@ import {
 } from './device-data.schema';
 
 const READ_PAGE_SIZE = 100;
-const WRITE_PAGE_SIZE = 100;
+export const WRITE_PAGE_SIZE = 100;
 
 export function toNextPosition(
   transaction: DeviceTransaction,
@@ -83,9 +88,54 @@ export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {
   }
 }
 
+export function readTasksById(database: DeviceDatabase | DeviceTransaction, ids: string[]): Task[] {
+  const tasksById = new Map<string, Task>();
+
+  for (let start = 0; start < ids.length; start += READ_PAGE_SIZE) {
+    const pageIds = ids.slice(start, start + READ_PAGE_SIZE);
+    const isOnPage = inArray(deviceTask.id, pageIds);
+    const rows = database.select().from(deviceTask).where(isOnPage).all();
+    const tasks = rows.map(row => toTaskFields(row.task));
+    tasks.forEach(task => tasksById.set(task.id, task));
+  }
+
+  return ids.flatMap(id => tasksById.get(id) ?? []);
+}
+
+export function toTaskFields(task: Task): Task {
+  const steps = task.steps.map(step => ({
+    ...step,
+    groupId: step.groupId ?? null,
+    finishedRounds: step.finishedRounds ?? 0,
+    finishedLoops: step.finishedLoops ?? 0,
+  }));
+  const groups = (task.groups ?? []).map(group => ({ ...group, position: group.position ?? 0 }));
+  return {
+    ...task,
+    completionCount: task.completionCount ?? 0,
+    groups,
+    steps,
+    due: optionalDueSchema.parse(task.due),
+    repeat: optionalRepeatSchema.parse(task.repeat),
+  };
+}
+
+export function toCurrentDeviceTask(
+  task: Task,
+  { versions, now }: Pick<TaskValuesMoment, 'versions' | 'now'>
+): Task {
+  const [first, ...later] = versions;
+  return first === undefined ? task : toCurrentTask(task, { history: [first, ...later], now });
+}
+
 export function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceRoutine.position);
   return database.select().from(deviceRoutine).orderBy(byPosition).all();
+}
+
+export function readRoutineTaskIds(database: DeviceDatabase): string[] {
+  const entries = readRoutineRows(database).flatMap(row => row.routine.entries);
+  return entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
 }
 
 export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {

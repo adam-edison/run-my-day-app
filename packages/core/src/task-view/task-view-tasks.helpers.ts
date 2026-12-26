@@ -15,7 +15,7 @@ import {
   type TaskViewSort,
 } from './task-view.domain';
 
-const hiddenStatuses = new Set<TaskStatus>(['archived']);
+const hiddenStatuses: TaskStatus[] = ['archived'];
 
 export function toTaskViewTasks<ViewTask extends Task>(
   { filter, sorts, manualOrder = [] }: OrderedTaskViewQuery,
@@ -24,7 +24,8 @@ export function toTaskViewTasks<ViewTask extends Task>(
 ): ViewTask[] {
   const today = toUserDate(context.history, context.now);
   const moment: TaskViewMoment = { ...context, today };
-  const shownTasks = tasks.filter(task => isShownByHiddenStatusRule(filter, task));
+  const hidden = toHiddenStatuses(filter);
+  const shownTasks = tasks.filter(task => !hidden.includes(task.status));
   const fieldSorts = sorts.filter(isFieldSort);
   const viewTasks = toQueriedItems({ filter, sorts: fieldSorts }, shownTasks, {
     fields: taskViewProperties,
@@ -34,16 +35,16 @@ export function toTaskViewTasks<ViewTask extends Task>(
   return isManualSort(sorts) ? toManuallyOrderedTasks(viewTasks, manualOrder) : viewTasks;
 }
 
+export function toHiddenStatuses(filter: TaskViewGroup): TaskStatus[] {
+  return hiddenStatuses.filter(status => !isStatusNamed(filter, status));
+}
+
 export function toUnarchivedTasks<ViewTask extends Task>(tasks: ViewTask[]): ViewTask[] {
   return tasks.filter(task => task.status !== 'archived');
 }
 
 function isFieldSort(sort: TaskViewSort): sort is ListSort<SortableProperty> {
   return sort.property !== manualSortProperty;
-}
-
-function isShownByHiddenStatusRule(filter: TaskViewGroup, task: Task): boolean {
-  return !hiddenStatuses.has(task.status) || isStatusNamed(filter, task.status);
 }
 
 function isStatusNamed(group: TaskViewGroup, status: TaskStatus): boolean {

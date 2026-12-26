@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
 
 import { AuthenticationFake } from '../../_fakes/authentication/authentication.fake';
 import { LongerPasswordAuthenticationFake } from '../../_fakes/authentication/longer-password-authentication.fake';
@@ -112,6 +112,19 @@ describe('CreateAccountScreen password', () => {
       await openAuthenticationForm(clients, '/create-account');
 
       expect(screen.getByText('Strength:')).toBeOnTheScreen();
+    });
+
+    it('shows the meter with no strength again after the password is cleared', async () => {
+      const passwordStrength = new PasswordStrengthFake({ password: 0 });
+      const clients = createAppClientsFake({ passwordStrength });
+
+      await openAuthenticationForm(clients, '/create-account');
+      await typePassword('password');
+      expect(await screen.findByText('Strength: Very weak')).toBeOnTheScreen();
+      await userEvent.setup().clear(screen.getByLabelText('Password'));
+
+      expect(await screen.findByText('Strength:')).toBeOnTheScreen();
+      expect(screen.queryByText('Strength: Very weak')).toBeNull();
     });
   });
 

@@ -7,19 +7,18 @@ test.describe('a Done task moves back to another status', () => {
   test('moves a Done task back to Ready after a reload, resets its steps with no Undo left, and completes it again', async ({
     page,
   }) => {
-    const title = page.getByRole('textbox', { name: 'Title', exact: true });
+    const title = page.getByLabel('Title', { exact: true });
     const saved = page.getByText('All changes saved');
     const undo = page.getByRole('button', { name: 'Undo', exact: true });
     await createAccount(page, 'move-back@example.com');
     const id = await addTaskWithStepsThroughApi(page, 'Clean kitchen', [600, 300]);
     await page.goto(`/tasks/${id}`);
     await completeAllSteps(page, 'Ready');
-    await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(saved).toBeVisible();
+    await expect(page.getByText('Done, read-only')).toBeVisible();
     await page.reload();
 
     await expect(page.getByRole('checkbox', { name: 'Clean kitchen 1 done' })).toBeDisabled();
-    await expect(title).not.toBeEditable();
+    await expect(title).toHaveText('Clean kitchen');
 
     await page.getByRole('button', { name: 'Status, Done' }).click();
     await page.getByRole('menuitem', { name: 'Ready' }).click();

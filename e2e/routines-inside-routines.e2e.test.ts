@@ -7,6 +7,7 @@ import {
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const laidOut = {
   isPageInsideScreenWidth: true,
@@ -108,7 +109,7 @@ test.describe('routines inside routines', () => {
 
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: 'Sweep floor', exact: true }).click();
-    await otherDevice.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await archived;
@@ -183,7 +184,7 @@ test.describe('routines inside routines by touch', () => {
     ).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await page.getByRole('checkbox', { name: 'Select Cleaning routine' }).last().tap();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
     await page.getByRole('button', { name: 'Done' }).tap();

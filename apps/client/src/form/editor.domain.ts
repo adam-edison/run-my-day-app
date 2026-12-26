@@ -1,4 +1,7 @@
 import type { EditorPhase } from '@run-my-day/core/editor';
+import type { ComponentType } from 'react';
+
+import type { IconProps } from './form.domain';
 
 export interface DeleteConfirmationProps {
   title: string;
@@ -12,15 +15,24 @@ export interface DeleteConfirmationProps {
   onDismiss?: () => void;
 }
 
+export interface EditorMenuItem {
+  label: string;
+  icon: ComponentType<IconProps>;
+  isDisabled?: boolean;
+  onPress: () => void;
+}
+
+export interface EditorMenuProps {
+  items: EditorMenuItem[];
+}
+
 export interface EditorHeaderActionsProps {
   phase: EditorPhase;
   backLabel: string;
-  archiveLabel: string;
-  isArchived: boolean;
-  canArchive: boolean;
+  undoControls: UndoControls;
+  menuItems: EditorMenuItem[];
   onLeave: () => void;
   onClose: () => void;
-  onArchive: () => void;
 }
 
 export interface EditorConfirmationsProps {
@@ -37,11 +49,4 @@ export interface UndoControls {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-}
-
-export interface SelectAndUndoButtonsProps {
-  selectLabel: string;
-  canSelect: boolean;
-  onSelect: () => void;
-  undoControls: UndoControls;
 }

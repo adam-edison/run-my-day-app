@@ -1,8 +1,9 @@
-import { act, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -14,7 +15,7 @@ afterEach(() => {
 });
 
 describe('a Done or Canceled task in the task editor', () => {
-  it('greys out every field but the status of an Archived task', async () => {
+  it('shows an Archived task as text, with only its status open to change', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -45,14 +46,14 @@ describe('a Done or Canceled task in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
 
     expect(await screen.findByRole('button', { name: 'Status, Archived' })).toBeEnabled();
-    expect(screen.getByLabelText('Title')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Archive task' })).toBeDisabled();
+    expect(screen.getByText('Archived, read-only')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Title')).toHaveTextContent('Old report');
+    expect(screen.queryByRole('button', { name: /^Priority, / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Due, / })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
   });
 
-  it('greys out every field of a Done task, and Undo of its completion makes them work again', async () => {
+  it('shows a Done task as text, and Undo of its completion makes it editable again', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -89,26 +90,27 @@ describe('a Done or Canceled task in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
     await screen.findByRole('button', { name: 'Status, Done' });
 
-    expect(screen.getByLabelText('Title')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /^Due, / })).toBeDisabled();
+    expect(screen.getByText('Done, read-only')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Title')).toHaveTextContent('Pay rent');
+    expect(screen.queryByRole('button', { name: /^Priority, / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Due, / })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Pay rent done' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add step' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Select steps' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Archive task' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    await openEditorMenu(user);
+    expect(screen.queryByRole('menuitem', { name: 'Select steps' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Insert between steps' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Archive task' })).toBeEnabled();
+    await fireEvent(screen.getByRole('menuitem', { name: 'Archive task' }), 'requestClose');
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeEnabled();
-    expect(screen.getByLabelText('Title')).toBeEnabled();
-    expect(screen.getByLabelText('Title')).toHaveProp('editable', true);
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Pay rent');
     expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Add step' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled();
   });
 
-  it('greys out a Canceled task until its Status menu sets Ready, then saves a new title', async () => {
+  it('shows a Canceled task as text until its Status menu sets Ready, then saves a new title', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -141,21 +143,19 @@ describe('a Done or Canceled task in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByRole('button', { name: 'Status, Canceled' });
 
-    expect(screen.getByLabelText('Title')).toBeDisabled();
-    expect(screen.getByLabelText('Title')).toHaveProp('editable', false);
-    expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeDisabled();
+    expect(screen.getByLabelText('Title')).toHaveTextContent('Call the bank');
+    expect(screen.getByLabelText('Priority, P2 - High')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Priority, P2 - High' })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Mark Call the bank done' })).toBeDisabled();
-    expect(screen.getByLabelText('Step 1')).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'Change the length of Call the bank, 10 min' })
-    ).toBeDisabled();
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Call the bank');
+    expect(screen.queryByRole('button', { name: /^Settings of/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Status, Canceled' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Status, Canceled' }));
     await user.press(screen.getByRole('menuitem', { name: 'Ready' }));
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Title')).toBeEnabled();
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Call the bank');
 
     await user.type(screen.getByLabelText('Title'), ' today');
     await act(() => jest.advanceTimersByTimeAsync(1000));
@@ -205,7 +205,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeEnabled();
     expect(screen.getByRole('checkbox', { name: 'Mark Shower done' })).toBeEnabled();
-    expect(screen.getByLabelText('Title')).toBeEnabled();
+    expect(screen.getByLabelText('Title')).toHaveDisplayValue('Shower');
     expect(taskApi.savedRequests.map(request => request.status)).toEqual(['ready']);
   });
 });

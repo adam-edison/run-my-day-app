@@ -1,5 +1,6 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../form/editor-menu';
 import { createRoutineClients, toRoutine, toTask } from '../routine/routine-editor';
 
 export function toTabata() {
@@ -55,11 +56,11 @@ export async function toMarkedStepTitles() {
   const titles = await screen.findAllByLabelText(/^Step \d$/);
   return titles
     .filter(title => toStepRow(title)?.props['aria-current'] === 'step')
-    .map(title => title.props.value);
+    .map(title => title.props.children);
 }
 
 export async function openOutline(user: ReturnType<typeof userEvent.setup>) {
-  await user.press(await screen.findByRole('button', { name: 'Outline' }));
+  await chooseInEditorMenu(user, 'Outline');
   await screen.findByRole('button', { name: 'Close outline' });
   return getDialog();
 }

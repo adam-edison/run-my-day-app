@@ -3,6 +3,8 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { moveRow } from '../../_fixtures/form/move-row';
+import { addToSteps, closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -14,7 +16,7 @@ afterEach(() => {
 });
 
 describe('step list in the task editor', () => {
-  it('adds two steps titled with their numbers, renames them, shows the estimate, and saves them in order', async () => {
+  it('adds two steps with their names, shows the estimate, and saves them in order', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -45,19 +47,15 @@ describe('step list in the task editor', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Add step' }));
+    await addToSteps(user, 'Step', 'Counters');
+    await addToSteps(user, 'Step', 'Floor');
 
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Step 2');
+    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
+    expect(screen.getByLabelText('Step 3')).toHaveTextContent('Floor');
 
-    await user.clear(screen.getByLabelText('Step 2'));
-    await user.type(screen.getByLabelText('Step 2'), 'Counters');
-    await user.press(screen.getByRole('button', { name: 'Add step' }));
-    await user.clear(screen.getByLabelText('Step 3'));
-    await user.type(screen.getByLabelText('Step 3'), 'Floor');
-
-    expect(screen.getByText('3 steps · 20 min')).toBeOnTheScreen();
+    expect(screen.getByText('3 steps, 20 min')).toBeOnTheScreen();
     expect(screen.getByText('3', { includeHiddenElements: true })).toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
@@ -149,18 +147,15 @@ describe('step list in the task editor', () => {
     };
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Move Floor up' }));
-    await user.press(screen.getByRole('button', { name: 'Move Floor up' }));
-    await user.press(screen.getByRole('button', { name: 'Move Dishes down' }));
+    await moveRow('Floor', 'moveUp');
+    await moveRow('Floor', 'moveUp');
+    await moveRow('Dishes', 'moveDown');
 
-    expect(screen.getByLabelText('Step 1')).toHaveDisplayValue('Floor');
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Counters');
-    expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
-    expect(screen.getByRole('button', { name: 'Move Floor up' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeDisabled();
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Floor');
+    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
+    expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
 
     expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
       'Floor',
@@ -200,14 +195,18 @@ describe('step list in the task editor', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Add step' }));
-    await user.clear(screen.getByLabelText('Step 2'));
+    await openStep(user, 'Dishes');
+    const name = await screen.findByLabelText('Step name');
+    await user.clear(name);
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Step 2: Enter a title.');
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('');
-    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual(['Dishes', 'Step 2']);
+    expect(screen.getByRole('alert')).toHaveTextContent('Step 1: Enter a title.');
+    await closeStep(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Step 1: Enter a title.');
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Step title');
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual(['Dishes']);
   });
 });

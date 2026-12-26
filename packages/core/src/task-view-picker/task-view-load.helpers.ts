@@ -12,7 +12,6 @@ import type {
 
 export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'loaded');
-  const { routineTaskIds } = event;
   const taskViews = toViewsWithUnsavedOrders(event.taskViews, context.unsavedOrders);
   const missing = isKnownView(taskViews, context.chosenViewId)
     ? {}
@@ -21,7 +20,7 @@ export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   const isRenamedViewMissing =
     context.isRenamedViewMissing || (renamingViewId !== null && !isKept(taskViews, renamingViewId));
   const deletingViewId = isKept(taskViews, context.deletingViewId) ? context.deletingViewId : null;
-  return { ...missing, taskViews, routineTaskIds, isRenamedViewMissing, deletingViewId };
+  return { ...missing, taskViews, isRenamedViewMissing, deletingViewId };
 }
 
 export function createTaskViewLoadRequest(taskViewApi: TaskViewApiInterface) {
@@ -39,10 +38,8 @@ async function attemptTaskViewLoad(
   signal: AbortSignal
 ): Promise<TaskViewPickerEvent> {
   try {
-    const viewList = taskViewApi.listTaskViews(signal);
-    const routineTaskIdList = taskViewApi.listRoutineTaskIds(signal);
-    const [taskViews, routineTaskIds] = await Promise.all([viewList, routineTaskIdList]);
-    return { type: 'loaded', taskViews, routineTaskIds };
+    const taskViews = await taskViewApi.listTaskViews(signal);
+    return { type: 'loaded', taskViews };
   } catch {
     return { type: 'loadFailed' };
   }

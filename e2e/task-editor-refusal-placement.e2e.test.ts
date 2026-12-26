@@ -54,7 +54,7 @@ test.describe('task editor refusal placement', () => {
       await completeTaskThroughApi(page, id);
 
       await dueRow(page).click();
-      await setRepeatCount(page, 'Ends after 3 times', '1');
+      await setRepeatCount(page, 'After 3 times', '1');
       await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 
       await expect(page.getByRole('alert')).toHaveText(endCountRefusal);
@@ -81,7 +81,7 @@ test.describe('task editor refusal placement', () => {
 
     await expect(page.getByRole('alert')).toHaveText(repeatedStepRefusal);
     await expect(title).toHaveValue('Morning vitamins today');
-    await expect(page.getByRole('textbox', { name: 'Step 10' })).not.toBeInViewport();
+    await expect(page.getByLabel('Step 10')).not.toBeInViewport();
     await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderTitle);
   });
 });

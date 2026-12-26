@@ -7,6 +7,32 @@ export interface KeptDigits {
   onLeave: (digits: string | null) => void;
 }
 
+export type StepDigitEntry = 'length' | 'loops';
+
+export interface StepNameFieldProps {
+  label: string;
+  name: string;
+  error: string | null;
+  canEdit: boolean;
+  onChangeName: (name: string) => void;
+}
+
+export interface StepValueRowProps {
+  label: string;
+  value: string;
+  canEdit: boolean;
+  onPress: () => void;
+}
+
+export interface StepDigitDialogsProps {
+  openEntry: StepDigitEntry | null;
+  name: string;
+  isGroup: boolean;
+  onChooseLength: (estimateSeconds: number) => void;
+  onChooseLoops: (loopCount: number) => void;
+  onClose: () => void;
+}
+
 export interface StepTimeSpentDialogProps extends KeptDigits {
   stepTitle: string;
   estimateSeconds: number;
@@ -26,11 +52,13 @@ export interface DigitKeypadProps {
 }
 
 export interface StepEstimateDialogProps extends KeptDigits {
+  stepTitle: string;
   onChoose: (estimateSeconds: number) => void;
 }
 
 export interface StepLoopCountDialogProps extends KeptDigits {
   title?: string;
+  detail: string;
   onChoose: (loopCount: number) => void;
 }
 
@@ -56,17 +84,19 @@ type DigitEntryParse =
 
 export interface DigitEntryDialogProps {
   title: string;
+  detail?: string;
   label: string;
   placeholder?: string;
+  okTitle?: string;
   entry: DigitEntry;
   onClose: () => void;
   onLeave: (digits: string) => void;
 }
 
-export interface StepSettingsDialogProps {
-  name: string;
-  waitForDone: boolean;
-  onChangeWaitForDone: (waitForDone: boolean) => void;
+export interface DigitDialogButtonsProps {
+  okTitle: string;
+  inputRef: RefObject<TextInputInstance | null>;
+  onChoose: () => void;
   onClose: () => void;
 }
 

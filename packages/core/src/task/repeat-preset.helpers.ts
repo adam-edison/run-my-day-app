@@ -29,6 +29,8 @@ const presetLabels: Record<RulePreset, string> = {
 
 const neverEnds: RepeatEnds = { type: 'never' };
 
+const noRepeatLabel = "Doesn't repeat";
+
 export const customLabel = 'Custom';
 
 export function toRepeatPreset(repeat: Repeat | null, dueDate: string): RepeatPreset {
@@ -69,7 +71,11 @@ export function toPresetChoices(dueDate: string): RepeatPresetChoice[] {
     value,
     label: hasDate ? toPresetLabel(value, dueDate) : presetLabels[value],
   }));
-  return [...choices, { value: 'custom', label: customLabel }];
+  return [
+    { value: 'none', label: noRepeatLabel },
+    ...choices,
+    { value: 'custom', label: customLabel },
+  ];
 }
 
 function toPresetRule(preset: RulePreset, dueDate: string): CalendarRule {

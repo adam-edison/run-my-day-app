@@ -1,14 +1,23 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { CapturedTask } from '@run-my-day/core/task-capture';
+import type {
+  StepDraft,
+  StepGroupDraft,
+  TaskEditorActor,
+  TaskEditorState,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
+import type { PropsWithChildren } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { TaskCommentControls } from '../task-comment/task-comment.domain';
 import type { TaskMoveHandler } from '../task-view/task-view.domain';
 import type { DueFieldsProps } from './due.domain';
-import type { TaskNotesProps } from './notes.domain';
+import type { NotesRowProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 import type { StepListProps } from './step.domain';
+import type { StepAdder } from './step-adder.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -21,9 +30,58 @@ export interface KeptNewTaskDraft {
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
-export interface TaskEditorScreenProps {
-  id: string;
+export type TaskEditorProviderProps = PropsWithChildren<{ id: string; onDone: () => void }>;
+
+export interface TaskLeaveInput {
+  actor: TaskEditorActor;
+  comments: TaskCommentControls;
+  isLeaveBlocked: boolean;
+  isDone: boolean;
   onDone: () => void;
+}
+
+export interface TaskEditorScreenProps {
+  onDone: () => void;
+  onOpenItem: (key: string) => void;
+  onOpenNotes: () => void;
+}
+
+export interface TaskLoadMessageProps {
+  state: TaskEditorState;
+  onRetry: () => void;
+}
+
+export interface StepEditorScreenProps {
+  itemKey: string;
+  onBack: () => void;
+}
+
+export interface StepEditorProps {
+  step: StepDraft | undefined;
+  group: StepGroupDraft | undefined;
+  stepActions: StepListProps['stepActions'];
+  nameError: string | null;
+  isTaskOpen: boolean;
+  onBack: () => void;
+}
+
+interface ItemSettingsProps {
+  stepActions: StepListProps['stepActions'];
+  nameError: string | null;
+  canEdit: boolean;
+}
+
+export interface StepSettingsProps extends ItemSettingsProps {
+  step: StepDraft;
+}
+
+export interface StepGroupSettingsProps extends ItemSettingsProps {
+  group: StepGroupDraft;
+  onUngroup: () => void;
+}
+
+export interface TaskNotesScreenProps {
+  onBack: () => void;
 }
 
 export interface TaskEditorFormProps
@@ -31,17 +89,18 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
-    Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
+    Omit<NotesRowProps, 'onPress'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
-  isReadOnly: boolean;
   title: string;
   titleError: string | null;
   errorMessage: string | null;
   onChangeTitle: (title: string) => void;
+  onOpenNotes: () => void;
 }
 
 export interface TaskTitleFieldProps {
+  label?: string;
   title: string;
   errorId: string | null;
   canEdit: boolean;
@@ -85,6 +144,7 @@ export interface CompleteTaskConfirmationProps {
 export interface TaskCaptureDialogProps {
   isOpen: boolean;
   viewValues: NewTaskValues | null;
+  stepAdder: StepAdder | null;
   onClose: () => void;
   onCaptured: (task: CapturedTask) => void;
   onUnconfirmed: () => void;
@@ -98,6 +158,7 @@ export interface TaskListMessageProps {
 export interface TaskListProps {
   tasks: TaskListItem[];
   moveTask: TaskMoveHandler | null;
+  onEndReached: () => void;
 }
 
 export interface TaskListRowProps {

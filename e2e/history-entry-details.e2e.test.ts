@@ -3,8 +3,17 @@ import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { dayFromToday, toShortDayLabel, toIsoDate } from './_fixtures/dates';
 import { typeDueDateAndTime } from './_fixtures/due';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
+import {
+  commentField,
+  commentRows,
+  leaveNotesPage,
+  notesField,
+  openNotesPage,
+  writeComment,
+} from './_fixtures/notes-page';
 import { addAndOpenTask, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps, moveRow, renameItem, setLoops } from './_fixtures/step-list';
 
 test.describe('History entry details', () => {
   test('opens a task edit, a step order, a step edit, and an add to their Before and After values, and closes with Escape, the X, and a press outside', async ({
@@ -13,29 +22,22 @@ test.describe('History entry details', () => {
     const today = dayFromToday(0);
     const form = page.getByRole('form', { name: 'Edit task' });
     const saved = page.getByText('All changes saved');
-    const notesField = page.getByPlaceholder('Write notes in Markdown');
-    const loopDialog = page.getByRole('dialog', { name: 'Step loops' });
 
     await createAccount(page, 'history-entry-details@example.com');
     await addAndOpenTask(page, 'Pay rent');
     await form.getByLabel('Title', { exact: true }).fill('Pay December rent');
     await typeDueDateAndTime(page, toIsoDate(today), '09:30');
-    await notesField.click();
-    await notesField.fill('Transfer from checking.');
-    await form.getByLabel('Title', { exact: true }).click();
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Log in to the bank');
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Check the amount');
+    await openNotesPage(page);
+    await notesField(page).fill('Transfer from checking.');
+    await leaveNotesPage(page);
+    await renameItem(page, 'Pay rent', 'Log in to the bank');
+    await addToSteps(page, 'Step', 'Check the amount');
     await expect(saved).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await page.getByRole('link', { name: /^Pay December rent/ }).click();
-    await page.getByRole('button', { name: 'Move Check the amount up' }).click();
-    await page
-      .getByRole('button', { name: 'Change the loop count of Check the amount, 1 loop' })
-      .click();
-    await loopDialog.getByRole('button', { name: '3', exact: true }).click();
-    await loopDialog.getByRole('button', { name: 'OK' }).click();
+    await moveRow(page, 'Check the amount', 'up');
+    await setLoops(page, { name: 'Check the amount', to: 3 });
     await expect(saved).toBeVisible();
     await openHistory(page);
 
@@ -96,20 +98,20 @@ test.describe('History entry details', () => {
     page,
   }) => {
     const longText = 'Ask about the fees. '.repeat(99) + 'final words end text';
-    const comments = page.getByRole('group', { name: 'Comments' });
-    const editField = comments.getByRole('textbox', { name: 'Comment text' });
 
     await createAccount(page, 'history-entry-long-comment@example.com');
     await addAndOpenTask(page, 'Call the bank');
-    await comments.getByLabel('New comment').fill('Ask about fees');
-    await comments.getByRole('button', { name: 'Add comment' }).click();
-    await expect(comments.getByRole('listitem')).toHaveCount(1);
+    await openNotesPage(page);
+    await writeComment(page, 'Ask about fees');
+    await leaveNotesPage(page);
     await page.getByRole('button', { name: 'Back' }).click();
     await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
-    await comments.getByRole('button', { name: 'Edit comment' }).click();
-    await editField.fill(longText);
-    await comments.getByRole('button', { name: 'Save' }).click();
-    await expect(comments.getByRole('listitem')).toContainText('end text');
+    await openNotesPage(page);
+    await commentRows(page).getByText('Ask about fees').click();
+    await commentField(page).fill(longText);
+    await commentField(page).press('Escape');
+    await expect(commentRows(page)).toContainText('end text');
+    await leaveNotesPage(page);
     await openHistory(page);
 
     const entry = await openHistoryEntry(page, { title: longText, change: 'Edited' });

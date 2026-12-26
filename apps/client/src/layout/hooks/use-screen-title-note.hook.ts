@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react';
 
-import type { ScreenTitleNote } from '../layout.domain';
+import type { ScreenTitleNote } from '../screen.domain';
 import { ScreenSlotsContext } from '../screen-slots.context';
 
 export function useScreenTitleNote({ text, place }: ScreenTitleNote): void {

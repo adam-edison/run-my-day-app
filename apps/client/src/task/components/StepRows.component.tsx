@@ -1,31 +1,39 @@
 import { type StepListRow, toStepListRows } from '@run-my-day/core/task-editor';
+import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
+import { PageScrollContext } from '../../layout/page-scroll.context';
 import { useRowDrag } from '../hooks/use-row-drag.hook';
 import type { StepRowsProps } from '../step-list-row.domain';
 import { StepListRowView } from './StepListRowView.component';
 
 export function StepRows({ list }: StepRowsProps) {
-  const { groups, steps, openGroupKeys, canEditSteps, stepActions } = list;
-  const { draggedKey, heldHeight, measureList, startRowDrag, endRowDrag } = useRowDrag(stepActions);
+  const { groups, steps, openGroupKeys, mode } = list;
+  const pageScroll = useContext(PageScrollContext);
   const rows = toStepListRows({ groups, steps }, openGroupKeys);
+  const { strategy, draggedKey, dropGroupKey, heldHeight, measureList, startRowDrag, endRowDrag } =
+    useRowDrag(rows, list);
+  const shownList = { ...list, dropGroupKey };
 
   return (
     <View style={{ minHeight: heldHeight }} onLayout={measureList}>
       <Sortable.Grid
+        activeItemScale={1}
         columns={1}
         rowGap={0}
         data={rows}
         keyExtractor={(row: StepListRow) => row.key}
+        strategy={strategy}
         customHandle
         dragActivationDelay={0}
-        sortEnabled={canEditSteps}
+        scrollableRef={pageScroll}
+        sortEnabled={mode === 'editing'}
         renderItem={({ item }) =>
           isInDraggedGroup(item, draggedKey) ? (
             <View style={styles.hiddenRow} />
           ) : (
-            <StepListRowView row={item} list={list} />
+            <StepListRowView row={item} list={shownList} isDragging={draggedKey !== null} />
           )
         }
         onDragStart={startRowDrag}

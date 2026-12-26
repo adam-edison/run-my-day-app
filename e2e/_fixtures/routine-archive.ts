@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { hasNoOverlaps, isBoxWithin, isInsideScreen } from './boxes';
 import type { ConfirmationDialogLayout } from './routine-archive.domain';
+import { chooseInEditorMenu } from './editor-menu';
 
 export function readVisibleName(page: Page): Locator {
   return page.getByLabel('Name', { exact: true }).filter({ visible: true });
@@ -12,7 +13,7 @@ export function readRoutineLinks(page: Page): Locator {
 }
 
 export async function archiveOpenRoutine(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Archive routine' }).click();
+  await chooseInEditorMenu(page, 'Archive routine');
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
 }
 

@@ -1,5 +1,6 @@
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine after task changes', () => {
   test('keeps a task archived from the task editor opened from the routine, shows it as Archived, and keeps it after a reload', async ({
@@ -11,7 +12,7 @@ test.describe('routine after task changes', () => {
     const routineUrl = page.url();
 
     await vitamins.getByRole('link').click();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
@@ -42,7 +43,7 @@ test.describe('routine after task changes', () => {
 
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
-    await otherDevice.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await archived;
@@ -63,7 +64,7 @@ test.describe('routine after task changes', () => {
     const otherDevice = await openOtherDevice();
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
-    await otherDevice.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(otherDevice.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
     await otherDevice.close();
@@ -89,7 +90,7 @@ test.describe('routine after task changes', () => {
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByText('All changes saved').locator('visible=true')).toBeVisible();
+    await expect(page.getByText('Done, read-only').locator('visible=true')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(vitamins.getByRole('img', { name: 'Done' })).toBeVisible();

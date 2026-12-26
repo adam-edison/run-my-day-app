@@ -1,10 +1,10 @@
 import { toRunEndText } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
-import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
+import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { CurrentRunProps } from '../routine-run.domain';
@@ -28,7 +28,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
       </>
     ),
   });
-  useScreenFooter(
+  useScreenTools(
     <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />
   );
 

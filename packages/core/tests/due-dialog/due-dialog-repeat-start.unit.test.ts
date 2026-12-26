@@ -93,7 +93,7 @@ describe('choosing a repeat for a task with no due date', () => {
       today: '2026-12-17',
     });
     actor.send({ type: 'customChosen' });
-    actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.getSnapshot().children.customRepeat?.send({ type: 'repeatSet' });
 
     expect(actor.getSnapshot().context.draft).toBe('2026-12-17');
   });

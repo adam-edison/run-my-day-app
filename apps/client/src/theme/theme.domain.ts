@@ -36,6 +36,10 @@ export interface ThemeColors {
   priorityHighOutline: string;
   priorityMedium: string;
   priorityLow: string;
+  toast: string;
+  onToast: string;
+  toastEdge: string;
+  toastAction: string;
 }
 
 export type ThemeColorsName = ColorSchemeName | 'darkRaised';
@@ -92,6 +96,10 @@ const lightColors: ThemeColors = {
   priorityHighOutline: '#806000',
   priorityMedium: '#246FE0',
   priorityLow: '#757575',
+  toast: '#2A2116',
+  onToast: '#FFFDF8',
+  toastEdge: '#EADFC9',
+  toastAction: '#F5C46A',
 };
 
 const darkColors: ThemeColors = {
@@ -123,6 +131,10 @@ const darkColors: ThemeColors = {
   priorityHighOutline: '#E3C456',
   priorityMedium: '#8FB0E0',
   priorityLow: '#A8A8A8',
+  toast: '#4F4F4F',
+  onToast: '#D8D8D6',
+  toastEdge: '#6E6E6E',
+  toastAction: '#DCC591',
 };
 
 export const themeColors: Record<ThemeColorsName, ThemeColors> = {

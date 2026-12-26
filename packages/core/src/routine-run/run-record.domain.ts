@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { pauseLengthSecondsSchema } from '../activity-log/run-event.domain';
+import { addedSecondsSchema, pauseLengthSecondsSchema } from '../activity-log/run-event.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
 
@@ -13,19 +13,21 @@ const stepRunRecordSchema = z.strictObject({
   outcome: z.enum(['done', 'interrupted']),
 });
 
-const pauseChangeFieldsSchema = z.strictObject({
+const stepChangeFieldsSchema = z.strictObject({
   taskId: z.uuid(),
   stepId: z.uuid(),
   occurredAt: z.iso.datetime(),
 });
 
 const pauseChangeSchema = z.discriminatedUnion('type', [
-  pauseChangeFieldsSchema.extend({
+  stepChangeFieldsSchema.extend({
     type: z.literal('paused'),
     lengthSeconds: pauseLengthSecondsSchema.nullable(),
   }),
-  pauseChangeFieldsSchema.extend({ type: z.literal('resumed') }),
+  stepChangeFieldsSchema.extend({ type: z.literal('resumed') }),
 ]);
+
+const stepExtensionSchema = stepChangeFieldsSchema.extend({ addedSeconds: addedSecondsSchema });
 
 export const runStartRecordSchema = z.strictObject({
   runId: z.uuid(),
@@ -42,11 +44,14 @@ export const runEndRecordSchema = z.strictObject({
   outcome: z.enum(['complete', 'incomplete']),
   stepRuns: z.array(stepRunRecordSchema),
   pauseChanges: z.array(pauseChangeSchema).default([]),
+  extensions: z.array(stepExtensionSchema).default([]),
 });
 
 export type StepRunRecord = z.infer<typeof stepRunRecordSchema>;
 
 export type PauseChange = z.infer<typeof pauseChangeSchema>;
+
+export type StepExtension = z.infer<typeof stepExtensionSchema>;
 
 export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 

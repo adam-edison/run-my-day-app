@@ -32,13 +32,12 @@ export function Countdown({
   }
 
   const fillPercent = toFillPercent(leftMilliseconds, totalMilliseconds);
-  const left = Math.min(leftMilliseconds, totalMilliseconds);
 
   return (
     <View style={styles.box}>
       <View style={[styles.fill, { height: `${fillPercent}%` }]} />
       <Text role="timer" aria-label="Time left" style={styles.time}>
-        {toCountdownText(left)}
+        {toCountdownText(leftMilliseconds)}
       </Text>
       {pausedLabel}
     </View>

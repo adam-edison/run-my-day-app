@@ -31,17 +31,17 @@ test.describe('due time clock dial', () => {
     await dragClockHandTo(page, -80, -17);
 
     await expect(timeField).toHaveValue('17:47');
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099');
     await dueTimeDialog(page).getByRole('button', { name: 'Set time' }).click();
 
     await expect(dueTimeDialog(page)).toBeHidden();
     await expect(timeField).toHaveValue('17:47');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:47');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 17:47');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:47');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 17:47');
   });
 
   test('chooses hour 08 on the dial, presses Escape, and keeps the time empty in the date dialog', async ({

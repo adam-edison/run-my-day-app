@@ -1,5 +1,5 @@
 import {
-  backToDateDialog,
+  setRepeatButton,
   chooseCustom,
   chooseInField,
   everyField,
@@ -20,11 +20,12 @@ test.describe('custom repeat page', () => {
     page,
   }) => {
     const dialog = dueDateDialog(page);
-    const skipWeekends = dialog.getByRole('checkbox', { name: 'Skip weekends' });
+    const skipWeekends = dialog.getByRole('switch', { name: 'Skip weekends' });
 
     await openDateDialogOnNewTask(page, 'custom-repeat@example.com', '2027-01-14');
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await expect(page.getByRole('radio')).toHaveText([
+    await expect(page.getByRole('menuitem')).toHaveText([
+      "Doesn't repeat",
       'Daily',
       'Weekly on Thursday',
       'Every weekday',
@@ -32,8 +33,8 @@ test.describe('custom repeat page', () => {
       'Yearly on January 14',
       'Custom',
     ]);
-    await page.getByRole('radio', { name: 'Custom', exact: true }).click();
-    await expect(backToDateDialog(page)).toBeFocused();
+    await page.getByRole('menuitem', { name: 'Custom', exact: true }).click();
+    await expect(dialog.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
 
     await expect(dialog.getByRole('button', { name: 'Repeat by, By due dates' })).toBeVisible();
     await expect(
@@ -54,11 +55,11 @@ test.describe('custom repeat page', () => {
 
     await everyField(page).fill('7');
     await skipWeekends.click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(dialog.getByText(sameWeekday)).toBeVisible();
 
     await everyField(page).fill('0');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByText('Enter how often it repeats as a number from 1 to 999.')
     ).toBeVisible();
@@ -74,14 +75,14 @@ test.describe('custom repeat page', () => {
     await dialog.getByRole('checkbox', { name: 'Tuesday' }).click();
     await dialog.getByRole('checkbox', { name: 'Thursday' }).click();
     await dialog.getByRole('checkbox', { name: 'Tuesday' }).click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(dialog.getByText('Choose at least one day.')).toBeVisible();
     await dialog.getByRole('checkbox', { name: 'Friday' }).click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, Every 2 weeks on Friday' })
     ).toBeFocused();
-    await expect(dialog.getByRole('button', { name: 'Repeat ends, Never' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Repeat ends, Endless' })).toBeVisible();
 
     await chooseCustom(page, 'Every 2 weeks on Friday');
     await chooseInField(page, unitBox(page, 'Weeks'), 'Months');
@@ -90,27 +91,27 @@ test.describe('custom repeat page', () => {
       dialog.getByText('A month without this day, such as the 31st in April, is skipped.')
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'On, On the 14th' }).click();
-    await expect(page.getByRole('radio')).toHaveText([
+    await expect(page.getByRole('menuitem')).toHaveText([
       'On the 14th',
       'On the 2nd Thursday',
       'On the last day',
     ]);
-    await page.getByRole('radio', { name: 'On the 2nd Thursday' }).click();
-    await backToDateDialog(page).click();
+    await page.getByRole('menuitem', { name: 'On the 2nd Thursday' }).click();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, Every 2 months on the 2nd Thursday' })
     ).toBeVisible();
 
     await chooseCustom(page, 'Every 2 months on the 2nd Thursday');
     await chooseInField(page, unitBox(page, 'Months'), 'Years');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, Every 2 years on January 14' })
     ).toBeVisible();
 
     await chooseCustom(page, 'Every 2 years on January 14');
     await chooseInField(page, unitBox(page, 'Years'), 'Weeks');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     const repeatText = page.getByRole('button', { name: 'Repeat, Every 2 weeks on Friday' });
     await expect(repeatText).toBeVisible();
@@ -142,28 +143,27 @@ test.describe('custom repeat page', () => {
     await expect(everyField(page)).toHaveValue('2');
     await expect(dialog.getByRole('button', { name: 'Unit, Years' })).toBeVisible();
     await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Years' }), 'Days');
-    await expect(dialog.getByRole('checkbox', { name: 'Skip weekends' })).toHaveCount(0);
-    await expect(dialog.getByText('after completion', { exact: true })).toBeVisible();
-    await expect(dialog.getByText('Every', { exact: true })).toHaveCount(0);
-    await backToDateDialog(page).click();
+    await expect(dialog.getByRole('switch', { name: 'Skip weekends' })).toHaveCount(0);
+    await expect(dialog.getByText('2 days after completion', { exact: true })).toBeVisible();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, 2 days after completion' })
     ).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Repeat ends, Never' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Repeat ends, Endless' })).toBeVisible();
 
     await chooseCustom(page, '2 days after completion');
     await chooseInField(page, repeatByBox(page, 'By completion date'), 'By specific dates');
     await expect(dialog.getByText('Press each date the task is due on.')).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^January 14, 2027/ })).toBeDisabled();
     await expect(dialog.getByRole('button', { name: /^January 13, 2027/ })).toBeDisabled();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(dialog.getByText('Choose at least one date.')).toBeVisible();
     await dialog.getByRole('button', { name: /^January 20, 2027/ }).click();
     await dialog.getByRole('button', { name: /^January 28, 2027/ }).click();
     await dialog.getByRole('button', { name: /^January 20, 2027/ }).click();
     await dialog.getByRole('button', { name: 'Show the next month' }).click();
     await dialog.getByRole('button', { name: /^February 3, 2027/ }).click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, On 2 specific dates' })).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Set date' }).click();
@@ -172,7 +172,7 @@ test.describe('custom repeat page', () => {
     await dueRow(page).click();
     await chooseCustom(page, 'On 2 specific dates');
     await chooseInField(page, repeatByBox(page, 'By specific dates'), 'By due dates');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(page.getByRole('button', { name: 'Repeat, On 2 specific dates' })).toBeVisible();
 

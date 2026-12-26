@@ -105,26 +105,25 @@ test.describe('due time inside the date dialog', () => {
 
     await setDate.click();
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 08:00');
 
     await expect(saved).toBeVisible();
     await page.reload();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 08:00');
 
     await openDialog.click();
     await timeField.fill('');
     await expect(timeField).toHaveValue('');
     await setDate.click();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099');
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 08:00');
 
     await openDialog.click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Scroll to the bottom' }).click();
     await expect.poll(() => readDueDialogLayout(page)).toEqual(dialogLaidOut);
     await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
     await openClock.click();
@@ -133,7 +132,7 @@ test.describe('due time inside the date dialog', () => {
     await expect(clock).toBeHidden();
 
     await setDate.click();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 08:00');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099 08:00');
     await expect(repeat).toBeVisible();
 
     await page.getByRole('button', { name: 'Clear the due date' }).click();
@@ -176,7 +175,7 @@ test.describe('due time inside the date dialog', () => {
 
     await dialog.getByRole('button', { name: 'Tomorrow' }).click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
     await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
 
     await dialog.getByRole('button', { name: 'Open the clock' }).click();
@@ -198,7 +197,7 @@ test.describe('due time inside the date dialog', () => {
     await dateField.fill('2099-01-15');
     await dateField.press('Enter');
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(due).toHaveAccessibleName('Due, Jan 15 2099');
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByRole('button', { name: 'Repeat, Daily' })
     ).toBeVisible();

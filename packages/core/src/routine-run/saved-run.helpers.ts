@@ -13,9 +13,11 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     pausedAt,
     pauseSeconds,
     pausedMilliseconds,
+    extendedMilliseconds,
     runStartedAt,
     stepRuns,
     pauseChanges,
+    extensions,
     saves,
   } = context;
   return {
@@ -29,19 +31,28 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     pausedAt,
     pauseSeconds,
     pausedMilliseconds,
+    extendedMilliseconds,
     runStartedAt,
     stepRuns,
     pauseChanges,
+    extensions,
     saves,
     savedAt,
   };
 }
 
 export function toRestoredContents(
-  { savedAt, pauseSeconds = null, pauseChanges = [], ...savedRun }: SavedRun,
+  {
+    savedAt,
+    pauseSeconds = null,
+    pauseChanges = [],
+    extendedMilliseconds = 0,
+    extensions = [],
+    ...savedRun
+  }: SavedRun,
   now: number
 ) {
-  const kept = { ...savedRun, pauseSeconds, pauseChanges };
+  const kept = { ...savedRun, pauseSeconds, pauseChanges, extendedMilliseconds, extensions };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

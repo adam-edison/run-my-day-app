@@ -1,12 +1,11 @@
-import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Calendar from 'lucide-react-native/icons/calendar';
 import X from 'lucide-react-native/icons/x';
 import { useId } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { IconButton } from '../../form/components/IconButton.component';
 import { DetailRow } from '../../layout/components/DetailRow.component';
-import { spacing } from '../../theme/theme.domain';
+import { cardPadding } from '../../layout/layout.domain';
 import { type DueRowProps, overduePillPadding } from '../due.domain';
 import { DetailIcon } from './DetailIcon.component';
 import { OverduePill } from './OverduePill.component';
@@ -14,6 +13,7 @@ import { OverduePill } from './OverduePill.component';
 export function DueRow({
   openProps,
   dueText,
+  isOptional,
   isOverdue,
   isCompleted,
   isSlidingIn,
@@ -28,12 +28,9 @@ export function DueRow({
     </View>
   );
   const clearButton = (
-    <IconButton
-      label="Clear the due date"
-      icon={X}
-      disabled={!openProps.canPress}
-      onPress={onClear}
-    />
+    <Pressable role="button" aria-label="Clear the due date" style={styles.clear} onPress={onClear}>
+      <DetailIcon icon={X} />
+    </Pressable>
   );
 
   return (
@@ -44,9 +41,10 @@ export function DueRow({
         errorId={errorMessage === null ? undefined : errorId}
         value={isEmpty ? 'No due date' : dueText}
         spokenValue={isOverdue ? `${dueText}, overdue` : undefined}
-        icon={<DetailIcon icon={CalendarDays} />}
+        note={isOptional && !isEmpty ? 'optional' : undefined}
+        icon={<DetailIcon icon={Calendar} />}
         badge={isOverdue ? pill : undefined}
-        trailing={isEmpty ? undefined : clearButton}
+        trailing={isEmpty || !openProps.canPress ? undefined : clearButton}
         isEmpty={isEmpty}
         isCrossedOut={isCompleted}
         isSlidingIn={isSlidingIn}
@@ -61,6 +59,7 @@ export function DueRow({
 }
 
 const styles = StyleSheet.create({
-  pill: { marginLeft: -overduePillPadding },
-  error: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  pill: { flexShrink: 1, marginLeft: -overduePillPadding },
+  clear: { alignItems: 'center', justifyContent: 'center', width: 40, height: 40 },
+  error: { paddingHorizontal: cardPadding, paddingVertical: 9 },
 });

@@ -4,6 +4,8 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
+import { addToSteps, renameItem, setLength } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task list', () => {
   test('adds a task after signing back in and sees it after reloading', async ({ page }) => {
@@ -74,7 +76,7 @@ test.describe('task list', () => {
 
     await page.reload();
 
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueRow(page)).toHaveAccessibleName('Due, Jan 15 2099 17:00');
 
     await page.getByRole('button', { name: 'Back' }).click();
 
@@ -121,12 +123,12 @@ test.describe('task list', () => {
 
     await renamed.click();
 
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
 
     await expect(page.getByText('Archive this task?')).toBeVisible();
 
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
@@ -147,28 +149,20 @@ test.describe('task list', () => {
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).press('Enter');
+    await addToSteps(page, 'Step', 'Counters');
+    await addToSteps(page, 'Step', 'Floor');
 
-    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Floor');
+    await expect(page.getByLabel('Step 3', { exact: true })).toHaveText('Floor');
 
-    const firstStep = page.getByRole('textbox', { name: 'Step 1', exact: true });
+    const firstStep = page.getByRole('button', { name: 'Settings of Clean kitchen', exact: true });
     await page.getByLabel('Move Floor', { exact: true }).dragTo(firstStep, { steps: 20 });
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Floor');
 
-    await page.getByRole('button', { name: 'Change the length of Floor, 5 min' }).click();
-    await page.keyboard.type('130');
-
-    await expect(page.getByLabel('Length', { exact: true })).toHaveValue('00h 01m 30s');
-
-    await page.keyboard.press('Enter');
+    await setLength(page, { name: 'Floor', digits: '130' });
 
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps, 11 min 30 s')
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -180,15 +174,11 @@ test.describe('task list', () => {
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Floor');
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveValue(
-      'Clean kitchen'
-    );
-    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue(
-      'Counters'
-    );
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Floor');
+    await expect(page.getByLabel('Step 2', { exact: true })).toHaveText('Clean kitchen');
+    await expect(page.getByLabel('Step 3', { exact: true })).toHaveText('Counters');
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps, 11 min 30 s')
     ).toBeVisible();
   });
 
@@ -206,11 +196,10 @@ test.describe('task list', () => {
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
+    await renameItem(page, 'Clean kitchen', 'Dishes');
+    await addToSteps(page, 'Step', 'Counters');
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
     await page.getByRole('checkbox', { name: 'Select Counters' }).click();
 
@@ -218,15 +207,13 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Copy', exact: true }).click();
 
-    await expect(page.getByText('2 selected · 2 steps copied')).toBeVisible();
+    await expect(page.getByText('2 selected, 2 steps copied')).toBeVisible();
 
     await page.getByRole('button', { name: 'Paste', exact: true }).click();
     await page.getByRole('button', { name: 'Paste at the end' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
-    await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
-      'Counters'
-    );
+    await expect(page.getByLabel('Step 4', { exact: true })).toHaveText('Counters');
 
     await page.getByRole('button', { name: 'Back' }).click();
 
@@ -237,16 +224,12 @@ test.describe('task list', () => {
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Dishes');
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveValue(
-      'Counters'
-    );
-    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveValue('Dishes');
-    await expect(page.getByRole('textbox', { name: 'Step 4', exact: true })).toHaveValue(
-      'Counters'
-    );
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Dishes');
+    await expect(page.getByLabel('Step 2', { exact: true })).toHaveText('Counters');
+    await expect(page.getByLabel('Step 3', { exact: true })).toHaveText('Dishes');
+    await expect(page.getByLabel('Step 4', { exact: true })).toHaveText('Counters');
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('4 steps · 20 min')
+      page.getByRole('form', { name: 'Edit task' }).getByText('4 steps, 20 min')
     ).toBeVisible();
   });
 

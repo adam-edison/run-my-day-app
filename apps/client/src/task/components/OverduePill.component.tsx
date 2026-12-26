@@ -4,7 +4,7 @@ import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import { overduePillPadding, type OverduePillProps } from '../due.domain';
 
 const pillHeight = 18;
-const largePillLineHeight = 22;
+const largePillLineHeight = 21;
 
 export function OverduePill({ text, isLarge = false }: OverduePillProps) {
   const styles = useStyles();
@@ -30,5 +30,5 @@ const useStyles = themedStyles(colors => ({
     fontSize: 13.5,
     overflow: 'hidden',
   },
-  largePill: { height: 'auto', lineHeight: largePillLineHeight, fontSize: fontSize.body },
+  largePill: { height: 'auto', lineHeight: largePillLineHeight, fontSize: fontSize.button },
 }));
