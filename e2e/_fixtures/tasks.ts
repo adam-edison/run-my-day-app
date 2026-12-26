@@ -1,12 +1,14 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { TaskProgress } from './saved-task.domain';
+import { openStep } from './step-list';
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
   await addReadyTask(page, title);
   await page.getByRole('link', { name: title, exact: true }).click();
+  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]{36}$/);
 }
 
 export async function openAddWindow(page: Page): Promise<Locator> {
@@ -113,6 +115,7 @@ export async function setStepLoops(
 ): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Step loops' });
   const name = `Change the loop count of ${stepTitle}, ${from} loops`;
+  await openStep(page, stepTitle);
   await page.getByRole('button', { name }).click();
   await expect(dialog).toBeVisible();
   await page.keyboard.type(String(to));
@@ -123,8 +126,10 @@ export async function setStepLoops(
 export function readStepTitles(page: Page): Promise<string[]> {
   return page
     .getByRole('list', { name: 'Steps' })
-    .getByRole('textbox')
-    .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
+    .getByLabel(/^(Step \d+|Group name)$/)
+    .evaluateAll(names =>
+      names.map(name => ('value' in name ? String(name.value) : (name.textContent ?? '')))
+    );
 }
 
 export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {

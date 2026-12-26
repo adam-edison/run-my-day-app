@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { addReadyTask, chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('Archived view', () => {
   test('archives a task, undoes and archives it again, finds it only in the Archived view, and brings it back by choosing Ready', async ({
@@ -28,20 +29,20 @@ test.describe('Archived view', () => {
     await expect(taskLinks).toHaveText([/^Return library books/]);
 
     await taskLinks.first().click();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(editor.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
-    await expect(saved).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(editor.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(saved).toBeVisible();
 
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(editor.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
-    await expect(saved).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await back.click();
 
     await expect(viewTitle).toHaveAccessibleName('View, All tasks, 0 tasks');

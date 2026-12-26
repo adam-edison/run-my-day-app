@@ -4,7 +4,8 @@ import { dueDateDialog, setRepeatCount, typeDueTime } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
 import { addAndOpenTask, addTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
+import { dueRow, endsRow, repeatRow, toDueRowName, toRowDayText } from './_fixtures/detail-rows';
+import { addToSteps } from './_fixtures/step-list';
 
 test.describe('the same task details in the task list and the task editor', () => {
   test('shows the overdue date, the repeat, the status, the step count, and the times left in the editor, shows the same date and status in the row, and fits at phone width', async ({
@@ -26,7 +27,7 @@ test.describe('the same task details in the task list and the task editor', () =
     const backToTasks = page.getByRole('button', { name: 'Back' });
     const card = page.getByRole('form', { name: 'Edit task' });
     const dueField = dueRow(page);
-    const overduePill = dueField.getByText(`${toFullDayText(threeDaysAgo)}, 08:00`, {
+    const overduePill = dueField.getByText(`${toRowDayText(threeDaysAgo)} 08:00`, {
       exact: true,
     });
     const editorRepeat = repeatRow(page);
@@ -55,14 +56,14 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(stamps).toHaveAccessibleName('Buy stamps');
 
     await addAndOpenTask(page, longTitle);
-    await expect(card.getByText('1 step · 5 min', { exact: true })).toBeVisible();
+    await expect(card.getByText('1 step, 5 min', { exact: true })).toBeVisible();
     await expect(dueField).toHaveAccessibleName('Due, No due date');
 
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(threeDaysAgo));
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Every weekday' }).click();
-    await setRepeatCount(page, 'Never', '3');
+    await page.getByRole('menuitem', { name: 'Every weekday' }).click();
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await typeDueTime(page, '08:00');
     await expect(dueField).toHaveAccessibleName(`${toDueRowName(threeDaysAgo, '08:00')}, overdue`);
@@ -73,9 +74,9 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await expect(card.getByText('overdue', { exact: true })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Send the photos');
-    await expect(card.getByText('2 steps · 10 min', { exact: true })).toBeVisible();
+    await expect(card.getByText('2 steps, 10 min', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Priority, No priority' }).click();
     await page.getByRole('menuitem', { name: 'P1 - Urgent' }).click();

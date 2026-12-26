@@ -27,7 +27,7 @@ test.describe('step length limit', () => {
     await addAndOpenTask(page, 'Write the report');
 
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 5 min')
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 5 min')
     ).toBeVisible();
 
     await fiveMinuteStep.click();
@@ -82,7 +82,7 @@ test.describe('step length limit', () => {
 
     await expect(dialog).toBeHidden();
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 24 h')
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 24 h')
     ).toBeVisible();
     await expect.poll(() => rightEdge(oneDayStep)).toBeLessThanOrEqual(393);
 

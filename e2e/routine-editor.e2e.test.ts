@@ -3,6 +3,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine editor', () => {
   test('creates a routine with two tasks, reorders them by drag and by keyboard, and finds the new order after a reload', async ({
@@ -125,10 +126,10 @@ test.describe('routine editor', () => {
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
     await expect.poll(() => countTextLines(firstRow.getByText(`Shower ${longPart}`))).toBe(1);
     await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}`);
-    const footer = page.getByRole('toolbar', { name: 'Routine actions' });
+    const footer = page.getByRole('tablist', { name: 'Areas' });
     await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await expect
       .poll(() =>
         isInsideScreen(page, page.getByRole('toolbar', { name: 'Selected tasks and routines' }))

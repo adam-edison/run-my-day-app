@@ -28,11 +28,11 @@ test.describe('the if-missed setting and the optional due date', () => {
     await expect(ifMissed).toHaveCount(0);
 
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
     await expect(ifMissed).toHaveText(/Owe all/);
 
     await ifMissed.click();
-    await page.getByRole('radio', { name: 'Stay overdue' }).click();
+    await page.getByRole('menuitem', { name: 'Stay overdue' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
 

@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isEachInside, isInsideScreen } from './_fixtures/boxes';
+import { isEachInside } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
@@ -10,6 +10,7 @@ import {
 } from './_fixtures/routine-run';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readStepRowsLayout } from './_fixtures/step-layout';
+import { openStep } from './_fixtures/step-list';
 import { openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -22,8 +23,7 @@ const runLaidOut = {
 
 const rowsLaidOut = {
   areRowsInsideScreenWidth: true,
-  areLoopButtonsBesideMoveButtons: true,
-  areLengthButtonsAboveLoopButtons: true,
+  isEachRowOnOneLine: true,
   arePartsApart: true,
   summaryLineCount: 1,
 };
@@ -32,10 +32,8 @@ test.describe('wait for done', () => {
   test('turns on wait for done for a step, keeps it after a reload, and shows the change in History', async ({
     page,
   }) => {
-    const packSettings = page.getByRole('button', { name: /^Step settings of Pack gym bag/ });
-    const shoesSettings = page.getByRole('button', { name: /^Step settings of Put on shoes/ });
-    const dialog = page.getByRole('dialog', { name: 'Pack gym bag' });
-    const waitForDone = dialog.getByRole('switch', { name: 'Wait for done' });
+    const rows = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
+    const waitForDone = page.getByRole('button', { name: 'Wait for done' });
     await createAccount(page, 'wait-for-done-setting@example.com');
     const task = await addTask(page, {
       title: 'Get ready for the gym',
@@ -46,36 +44,24 @@ test.describe('wait for done', () => {
     });
     await page.goto(`/tasks/${task.id}`);
 
-    await expect(packSettings).toHaveAccessibleName('Step settings of Pack gym bag');
+    await expect(rows).toHaveCount(2);
+    await expect(page.getByRole('img', { name: 'Waits for done' })).toHaveCount(0);
     await expect.poll(() => readStepRowsLayout(page)).toEqual(rowsLaidOut);
 
-    await packSettings.click();
-
-    await expect(waitForDone).not.toBeChecked();
-    expect(await isInsideScreen(page, dialog)).toBe(true);
-    expect(
-      await isEachInside(dialog.getByRole('switch').or(dialog.getByRole('button')), dialog)
-    ).toBe(true);
-
+    await openStep(page, 'Pack gym bag');
+    await expect(waitForDone).toHaveAttribute('aria-pressed', 'false');
+    expect(await isEachInside(rows.nth(0).getByRole('button'), rows.nth(0))).toBe(true);
     await waitForDone.click();
 
-    await expect(waitForDone).toBeChecked();
-
-    await dialog.getByRole('button', { name: 'Close' }).click();
-
-    await expect(dialog).toBeHidden();
-    await expect(packSettings).toHaveAccessibleName(
-      'Step settings of Pack gym bag, waits for done'
-    );
-    await expect(shoesSettings).toHaveAccessibleName('Step settings of Put on shoes');
+    await expect(waitForDone).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows.nth(0).getByRole('img', { name: 'Waits for done' })).toBeVisible();
+    await expect(rows.nth(1).getByRole('img', { name: 'Waits for done' })).toHaveCount(0);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(rowsLaidOut);
 
     await page.reload();
 
-    await expect(packSettings).toHaveAccessibleName(
-      'Step settings of Pack gym bag, waits for done'
-    );
+    await expect(rows.nth(0).getByRole('img', { name: 'Waits for done' })).toBeVisible();
 
     await openHistory(page);
 
@@ -100,9 +86,8 @@ test.describe('wait for done', () => {
       ],
     });
     await page.goto(`/tasks/${task.id}`);
-    await page.getByRole('button', { name: 'Step settings of Pack gym bag' }).click();
-    await page.getByRole('switch', { name: 'Wait for done' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await openStep(page, 'Pack gym bag');
+    await page.getByRole('button', { name: 'Wait for done' }).click();
     await expect
       .poll(async () => (await readTask(page, task)).steps.map(step => step.waitForDone))
       .toEqual([true, false]);

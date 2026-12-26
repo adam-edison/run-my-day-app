@@ -1,6 +1,7 @@
 import { addRoutineThroughApi, addTaskThroughApi, addThroughPicker } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('open an included routine', () => {
   test('opens the included routine by click and by keyboard, and Back returns to the outer routine with its change', async ({
@@ -49,7 +50,7 @@ test.describe('open an included routine', () => {
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto(`/routines/${morning}`);
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
 
     await page.getByText('Cleaning routine', { exact: true }).click();
 

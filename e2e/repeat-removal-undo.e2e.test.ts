@@ -1,4 +1,4 @@
-import { dueDateDialog } from './_fixtures/due';
+import { dueDateDialog, removeRepeat } from './_fixtures/due';
 import { createAccountWithDailyTask } from './_fixtures/repeat-count';
 import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -17,7 +17,7 @@ test.describe('undoing a removed repeat', () => {
     await expect(endsRow(page)).toHaveAccessibleName(counted);
 
     await dueRow(page).click();
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await expect(endsRow(page)).toHaveCount(0);

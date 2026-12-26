@@ -6,6 +6,8 @@ import { readHistoryLayout } from './_fixtures/layout';
 import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
+import { addToSteps, moveRow } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('History entries', () => {
   test('shows one Task row with the rename and due date of one visit, one Added row for a step renamed in the same visit, nothing for a step added and deleted, and an Edited row for a move that opens to the step order', async ({
@@ -28,15 +30,15 @@ test.describe('History entries', () => {
       .fill(toIsoDate(dayFromToday(1)));
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Sweep');
     await expect(saved).toBeVisible();
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Sweep floor');
     await expect(saved).toBeVisible();
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Mop');
     await expect(saved).toBeVisible();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Mop' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -45,7 +47,7 @@ test.describe('History entries', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     await page.getByRole('link', { name: /^Pay December rent/ }).click();
-    await page.getByRole('button', { name: 'Move Sweep floor up' }).click();
+    await moveRow(page, 'Sweep floor', 'up');
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
       'Sweep floor'
     );
