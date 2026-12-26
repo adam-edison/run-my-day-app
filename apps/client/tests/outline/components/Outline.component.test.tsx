@@ -13,7 +13,8 @@ import {
   toMarkedStepTitles,
   toTabata,
 } from '../../_fixtures/outline/outline-screen';
-import { toRoutine } from '../../_fixtures/routine/routine-editor';
+import { createRoutineClients, toRoutine } from '../../_fixtures/routine/routine-editor';
+import { toTabataTask } from '../../_fixtures/task/tabata-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('outline', () => {
@@ -130,5 +131,23 @@ describe('outline', () => {
     expect(
       await screen.findByRole('button', { name: 'Morning routine, Routine' })
     ).toBeOnTheScreen();
+  });
+
+  it('shows the group Round once, with its 8 loops and 8 min, in the outline of its task and of its routine', async () => {
+    const tabata = toTabataTask(true);
+    const morning = toRoutine('morning', 'Morning routine', [tabata]);
+    const user = userEvent.setup();
+
+    for (const address of ['/tasks/a', '/routines/morning']) {
+      await openTasks(createRoutineClients([morning], [tabata]).clients, address);
+      const dialog = await openOutline(user);
+      const round = await within(dialog).findAllByRole('button', {
+        name: 'Round, Step group, 8 loops',
+      });
+
+      expect(round.map(line => within(line).queryAllByText('8 min').length)).toEqual([1]);
+      expect(within(dialog).getAllByRole('button', { name: 'Work, Step' })).toHaveLength(1);
+      await screen.unmount();
+    }
   });
 });
