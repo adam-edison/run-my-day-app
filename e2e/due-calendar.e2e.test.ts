@@ -39,6 +39,7 @@ test.describe('due date calendar', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
     await page.reload();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Renew passport, Tomorrow', exact: true }).click();

@@ -63,6 +63,7 @@ test.describe('task priority', () => {
 
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(bank).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
     await page.reload();
 
     await bank.click();

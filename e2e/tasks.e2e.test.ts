@@ -175,6 +175,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
     await expect(task).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
@@ -231,6 +232,7 @@ test.describe('task list', () => {
 
     const task = page.getByRole('listitem').filter({ hasText: 'Clean kitchen' });
     await expect(task).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
     await task.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
@@ -282,6 +284,7 @@ test.describe('task list', () => {
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByText('Every task is Done, Canceled, or Archived.')).toBeVisible();
+    await expect(page).toHaveURL('/tasks');
 
     await page.reload();
     await showDoneAndCanceled(page);
