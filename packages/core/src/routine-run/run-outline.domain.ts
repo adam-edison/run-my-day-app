@@ -1,7 +1,7 @@
 import type { OutlineKind } from '../routine/routine-outline.domain';
 import type { RoutineRunState, RunStep } from './routine-run.domain';
 
-export type RunProgress = Pick<RoutineRunState, 'routineName' | 'steps' | 'currentIndex'>;
+export type RunProgress = Pick<RoutineRunState, 'steps' | 'currentIndex'>;
 
 export type RunLinePhase = 'done' | 'current' | 'left';
 
@@ -15,7 +15,32 @@ export interface RunOutlineLine {
   depth: number;
   kind: OutlineKind;
   name: string;
-  position: string | null;
+  detail: string;
   estimateSeconds: number;
   phase: RunLinePhase;
+  fold: 'none' | 'keptOpen' | 'open' | 'closed';
+}
+
+export interface RunOutlineNode {
+  line: Omit<RunOutlineLine, 'fold'>;
+  isAroundCurrentStep: boolean;
+  children: RunOutlineNode[];
+}
+
+export interface LoopDetail {
+  number: number;
+  count: number;
+  phase: RunLinePhase;
+}
+
+export interface RunStepParts {
+  parts: RunPart[];
+  currentIndex: number;
+  depth: number;
+  knownPhase?: RunLinePhase;
+}
+
+export interface RunPlace {
+  groupName: string;
+  positionText: string;
 }

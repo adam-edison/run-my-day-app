@@ -1,3 +1,4 @@
+import type { RunOutlineLine } from '../../../src/routine-run/run-outline.domain';
 import type { RunStep } from '../../../src/routine-run/routine-run.domain';
 import { toTask } from '../routine-editor/ready-routine-editor';
 
@@ -25,4 +26,8 @@ export function toTexts(steps: RunStep[]): string[] {
   return steps.map(({ stepTitle, group }) =>
     group === null ? stepTitle : `${stepTitle} ${group.roundNumber}/${group.roundCount}`
   );
+}
+
+export function toRows(lines: RunOutlineLine[]) {
+  return lines.map(line => [line.name, line.detail, line.fold]);
 }

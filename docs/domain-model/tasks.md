@@ -360,7 +360,7 @@ Tue  still Ready            -> overdue
 
 Every new task starts with the Ready status and can run right away. This includes a task created by quick add, by quick capture, by an import, or by an AI tool. A task created on the Tasks page with a view chosen follows the view's filter, as the task view section describes. You can quick capture a task from any screen. When you quick add or quick capture a task, you can choose another status before you add it.
 
-Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine pauses while you capture and resumes when you add the task, as steps.md describes.
+Example: during the Morning routine you add the task "Call the dentist" by quick capture. "Call the dentist" gets the Ready status. The routine keeps going while you capture.
 
 Nothing about a task is ever deleted. Archiving a task gives it the Archived status, and its title, steps, notes, comments, and history stay. Choosing another status restores it. An archive can be undone right away. An archived task cannot be edited, except its status, the same as a Done task. Archiving a task that another task's unlock condition points at is refused, as in conditions.md. Archived tasks are hidden from All tasks and from task views unless a status condition anywhere in the filter names the Archived status. A status condition names Archived only when it asks for Archived, as "is Archived" or "is any of" a list with Archived. A condition that matches an archived task by its ID does not show it. An archived task stays in every routine that holds it, and a run passes it over, as in routines.md.
 

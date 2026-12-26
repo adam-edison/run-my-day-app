@@ -5,9 +5,10 @@ import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-act
 import { goBackOr } from '../go-back';
 import type { BackButtonProps } from '../navigation.domain';
 
-export function BackButton({ fallback = '/' }: BackButtonProps) {
+export function BackButton({ fallback = '/', onBack }: BackButtonProps) {
+  const goBack = onBack ?? (() => goBackOr(fallback));
   useScreenHeaderActions({
-    start: <IconButton label="Back" icon={ArrowLeft} isInBar onPress={() => goBackOr(fallback)} />,
+    start: <IconButton label="Back" icon={ArrowLeft} isInBar onPress={goBack} />,
     end: null,
   });
 
