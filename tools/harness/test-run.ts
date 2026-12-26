@@ -1,6 +1,4 @@
-import { spawn, type StdioOptions } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 
 import { runOnComputer, showOnComputer } from './computer-shell';
@@ -17,9 +15,11 @@ import {
   writePartsScript,
 } from './shared-parts';
 import { quoteForShell, quoteWords } from './shell-text.domain';
+import { showProgram, type ProgramResult } from './shown-program';
 import { writeFilePacking } from './source-files';
 import { COMPUTER_NAMES, type Computer } from './stream-place.domain';
 import { planTestCommands, type TestCommand } from './test-command.domain';
+import type { TestRun } from './test-kinds.domain';
 import { markComputerUsed } from './used-computers';
 
 const RESULTS_FOLDER = 'test-results';
@@ -44,45 +44,51 @@ const DOCKER_OPTIONS = [
   'TESTS_RUN_IN_DOCKER=true',
 ];
 
-export async function runStreamTests(
+export async function runTestFiles(
   harness: Harness,
-  { folder, testArgs }: { folder: string; testArgs: string[] }
-): Promise<number> {
+  folder: string,
+  run: TestRun
+): Promise<ProgramResult> {
   const computer = findOwnPlace(harness)?.computer ?? 'macBookPro';
-  const commands = planTestCommands(computer, folder, testArgs);
-  const exitCodes: number[] = [];
+  const results: ProgramResult[] = [];
 
-  for (const command of commands) {
-    const run = command.computer === 'macBookPro' ? runHere : runInContainer;
-    const exitCode = await withHeavyTurn(harness, command.computer, () =>
-      run(harness, command, folder)
-    );
-    exitCodes.push(exitCode);
+  for (const command of planTestCommands(computer, run)) {
+    const result = command.needsTurn
+      ? await withHeavyTurn(harness, command.computer, () => runCommand(harness, command, folder))
+      : await runCommand(harness, command, folder);
+    results.push(result);
   }
 
-  return exitCodes.find(exitCode => exitCode !== 0) ?? 0;
+  return {
+    exitCode: results.find(({ exitCode }) => exitCode !== 0)?.exitCode ?? 0,
+    output: results.map(({ output }) => output).join('\n'),
+  };
+}
+
+function runCommand(
+  harness: Harness,
+  command: TestCommand,
+  folder: string
+): Promise<ProgramResult> {
+  const run = command.computer === 'macBookPro' ? runHere : runInContainer;
+  return run(harness, command, folder);
 }
 
 async function runHere(
   harness: Harness,
   { npmArgs }: TestCommand,
   folder: string
-): Promise<number> {
-  const options = {
-    cwd: folder,
-    env: { ...process.env, VITEST_MAX_WORKERS: String(Math.ceil(availableParallelism() / 2)) },
-    stdio: ['ignore', 'inherit', 'inherit'] satisfies StdioOptions,
-  };
-  const program = spawn(harness.npm.path, npmArgs, options);
-  const [exitCode] = (await once(program, 'close')) as [number | null];
-  return exitCode ?? FAILED_EXIT_CODE;
+): Promise<ProgramResult> {
+  const maxWorkers = String(Math.ceil(availableParallelism() / 2));
+  const env = { ...process.env, VITEST_MAX_WORKERS: maxWorkers };
+  return showProgram(harness.npm.path, npmArgs, { cwd: folder, env });
 }
 
 async function runInContainer(
   harness: Harness,
   { computer, npmArgs, hasTestResults }: TestCommand,
   folder: string
-): Promise<number> {
+): Promise<ProgramResult> {
   markComputerUsed(harness, computer);
   const container = `run-my-day-harness-test-${randomUUID()}`;
   const stopWhenCutOff = removeAndExit.bind(undefined, harness, computer, container);
@@ -90,7 +96,8 @@ async function runInContainer(
 
   try {
     await createContainer(harness, { computer, container, folder, npmArgs });
-    await showOnComputer(harness, computer, `docker start --attach ${container}`);
+    const attach = `docker start --attach ${container}`;
+    const { output } = await showOnComputer(harness, computer, attach);
     const exitCode = await readExitCode(harness, computer, container);
 
     if (hasTestResults) {
@@ -98,7 +105,7 @@ async function runInContainer(
     }
 
     await removeContainer(harness, computer, container);
-    return exitCode;
+    return { exitCode, output };
   } catch (error) {
     const reason = describeHarnessError(error);
     throw new HarnessError(

@@ -18,7 +18,34 @@
       "Bash(git -C * config core.hooksPath *)",
       "Bash(git -C * config * core.hooksPath *)",
       "Bash(git -C * config *unset* core.hooksPath)",
-      "Bash(git * core.hooksPath=*)"
+      "Bash(git * core.hooksPath=*)",
+      "Bash(npm run test:unit*)",
+      "Bash(npm run test:api*)",
+      "Bash(npm run test:component*)",
+      "Bash(npm run test:boundary*)",
+      "Bash(npm run test:self-hosting*)",
+      "Bash(npm run test:e2e)",
+      "Bash(npm run test:e2e *)",
+      "Bash(npm test*)",
+      "Bash(npx vitest*)",
+      "Bash(npx jest*)",
+      "Bash(npx playwright test*)",
+      "Bash(node_modules/.bin/vitest*)",
+      "Bash(node_modules/.bin/jest*)",
+      "Bash(node_modules/.bin/playwright test*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/agent-rules/run-test-ban.script.ts\""
+          }
+        ]
+      }
     ]
   }
 }

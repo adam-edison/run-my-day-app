@@ -88,4 +88,6 @@ npm run test:e2e:install
 npm run test:e2e
 ```
 
+Claude Code and its subagents cannot start these commands. The rules in `.claude/settings.json` send them to `tools/harness/run-harness-test.script.ts`, which runs only the test files that the branch added or changed, and the ones that failed.
+
 Run the Docker Compose install, upgrade, and restore tests with `npm run test:self-hosting`.

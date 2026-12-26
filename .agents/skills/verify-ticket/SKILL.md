@@ -1,6 +1,6 @@
 ---
 name: verify-ticket
-description: Check a built ticket with the static checks, its tests, a permanent end-to-end test, and an audit of every flow. Use as the fourth piece of the next-ticket skill, and for the affected parts after a fix from a hand test.
+description: Check a built ticket with the static checks, the tests of its branch, and an audit of every flow. Use as the fourth piece of the next-ticket skill, and for the affected parts after a fix from a hand test.
 ---
 
 # Verify a ticket
@@ -11,35 +11,43 @@ Read the automated steps in the working comment. When it holds none, write them 
 
 ## 1. Run the checks
 
-Run the static checks and the tests that the change touches until each one passes. The pull request workflow later runs every check except the unchanged boundary tests, which run nightly on `main`.
+Run the static checks until each one passes: `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
 
-- Run `npm run format:check`, `npm run lint:check`, `npm run typecheck`, `npm run unused:check`, and `npm run duplicates:check`.
-- Run each test file that the change adds or changes, by passing its path to its package script, such as `npm run test:component -- tests/task/components/TasksScreen.component.test.tsx`.
-- Run boundary and browser tests with the harness's test command, which uses the computer of this stream. Name `test:boundary` or `test:e2e`, and then the files:
+Then run the tests with this script, from the root of the branch's worktree. It is the only way to run a test. A hook blocks every other way, for every agent.
 
-  ```bash
-  node_modules/.bin/tsx tools/harness/run-harness-test.script.ts test:e2e e2e/tasks.e2e.test.ts
-  ```
+```bash
+node_modules/.bin/tsx tools/harness/run-harness-test.script.ts
+```
 
-  Run it from the root of the branch's worktree. It includes uncommitted changes, shows the output, and ends with the exit code of the tests. When it says that the tests did not finish, no test failed, so run it again. At most two such runs go at a time on each computer, so a run can wait for its turn.
+The script finds the test files itself: each one that the branch added or changed, and each one that failed on this computer or in the newest checks of the branch on GitHub. It includes uncommitted changes, shows the output, and ends with the exit code of the tests. It refuses every other test file, because GitHub runs those.
 
-## 2. Turn the automated steps into a permanent end-to-end test
+- While you build or fix, give it the path of the one test file that you work on.
+- Before the pull request, run it once without a path. That is the only full run.
+- After a fix, run it with `--failed`, or with the paths of the test files that the fix affects.
+- When it says that the tests did not finish, no test failed, so run it again. One run goes at a time on the Mac mini and two on the MacBook Pro, so a run can wait for its turn.
 
-- Write the automated steps as one Playwright test in `e2e/<behavior>.e2e.test.ts`, named for the behavior, such as `e2e/repeat-ends.e2e.test.ts`. Use the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels, plus the easiest and hardest display cases from the `hand-test-steps` skill. Check each step's expected result.
-- At each screen the hand test checks, call `savePullRequestScreenshot` from `e2e/_fixtures/screenshots.ts`, as `e2e/pause-and-stop-run.e2e.test.ts` does. The `pr-screenshots` skill shows these screenshots in the pull request.
-- Run it with `node_modules/.bin/tsx tools/harness/run-harness-test.script.ts test:e2e e2e/<behavior>.e2e.test.ts`. The fixture starts its own database and server, so the app copy for the hand test and its data stay untouched.
-- Fix each step that fails, and repeat sections 1 and 2.
-- Commit the test with the branch. The Browser tests workflow runs it on main.
+## 2. Turn the automated steps into tests
+
+Write a test for each automated step at the first level of this list that can check it:
+
+1. A unit test, for a rule or a calculation.
+2. A component test, for what a screen shows and what it does with each answer of the server. A component test can open a whole screen with a fake server.
+3. A boundary test, for the database, the API, or an outside service.
+4. An end-to-end test, only for what none of the others can check, such as the layout, the keyboard focus, dragging, or a change that must survive a reload with the real server.
+
+- Before you write an end-to-end test, add the check to an existing end-to-end journey when one already opens that screen.
+- An end-to-end test uses the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels. The fixture starts its own database and server, so the app copy for the hand test and its data stay untouched.
+- Never keep an end-to-end test only for its screenshots. The `pr-screenshots` skill takes them with a temporary test.
+- Commit the tests with the branch.
 
 ## 3. Audit every flow
 
-Audit every flow of each screen the change touches, in a real browser through Playwright, and write the audit to `working-files/<number>/flow-audit.md`. Save its screenshots in the same folder.
+Audit every flow of each screen the change touches, and write the audit to `working-files/<number>/flow-audit.md`.
 
 - List each control by mouse, by touch, and by keyboard alone.
 - List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text.
 - Skip cases of the app open in more than one tab of the same browser, because the app allows one active tab. An edit from another device still counts.
-- Give each case its expected result, try it, and take screenshots at 393 by 659 for an iPhone 16 in Safari. Until Alpha 2, skip desktop sizes, as DR-0105 states. Look at each screenshot.
-- Add an end-to-end test for each case that changes data.
+- Give each case its expected result, and name the test that checks it. When no test does, add one at the first level of section 2 that can.
 - Fix each case that fails. When a case needs work outside the feature, file it as its own ticket by following the `file-issue` skill.
 - Follow the `ask` skill for each behavior that `docs/domain-model` does not settle.
 

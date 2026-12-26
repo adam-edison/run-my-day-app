@@ -1,10 +1,8 @@
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-
 import type { Harness } from './harness.domain';
 import { HarnessError, ProgramError, ProgramTimeoutError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
 import { quoteForShell, quoteWords } from './shell-text.domain';
+import { showProgram, type ProgramResult } from './shown-program';
 import { COMPUTER_NAMES, type Computer } from './stream-place.domain';
 
 const SSH_CONNECTION_EXIT_CODE = 255;
@@ -44,10 +42,9 @@ export async function showOnComputer(
   harness: Harness,
   computer: Computer,
   script: string
-): Promise<void> {
+): Promise<ProgramResult> {
   const [path = '', ...commandArgs] = buildCommand(harness, computer, script);
-  const program = spawn(path, commandArgs, { stdio: ['ignore', 'inherit', 'inherit'] });
-  await once(program, 'close');
+  return showProgram(path, commandArgs);
 }
 
 function buildCommand(harness: Harness, computer: Computer, script: string): string[] {
