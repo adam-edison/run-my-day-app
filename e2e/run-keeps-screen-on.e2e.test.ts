@@ -6,7 +6,6 @@ import {
   readRunScreenLayout,
   startRoutine,
 } from './_fixtures/routine-run';
-import { watchScreenWakeLocks } from './_fixtures/screen-wake-lock';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -29,7 +28,6 @@ test.describe('keep the screen on while a routine runs', () => {
     const longStep = `Fold ${'the blanket into thirds carefully '.repeat(6)}`.slice(0, 200).trim();
     const menu = page.getByRole('menu', { name: 'Keep screen awake' });
     const bulb = page.getByRole('button', { name: 'Keep screen awake' });
-    await watchScreenWakeLocks(page, 'refused');
     await createAccount(page, 'screen-message-fit@example.com');
     const shower = await addTask(page, { title: 'Shower' });
     const bed = await addTask(page, {

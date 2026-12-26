@@ -10,14 +10,24 @@ export function createAppClientsWrapper(clients: AppClients) {
   return FakeAppLayout.bind(undefined, clients);
 }
 
+export function createProtectedAppWrapper(clients: AppClients) {
+  return FakeRootLayout.bind(undefined, clients);
+}
+
 function FakeAppLayout(clients: AppClients, { children }: PropsWithChildren): ReactElement {
+  return FakeRootLayout(clients, {
+    children: (
+      <MusicLibraryProvider isShown>
+        <RoutineRunProvider isShown>{children}</RoutineRunProvider>
+      </MusicLibraryProvider>
+    ),
+  });
+}
+
+function FakeRootLayout(clients: AppClients, { children }: PropsWithChildren): ReactElement {
   return (
     <AppClientsContext value={clients}>
-      <ThemeChoiceProvider>
-        <MusicLibraryProvider isShown>
-          <RoutineRunProvider isShown>{children}</RoutineRunProvider>
-        </MusicLibraryProvider>
-      </ThemeChoiceProvider>
+      <ThemeChoiceProvider>{children}</ThemeChoiceProvider>
     </AppClientsContext>
   );
 }

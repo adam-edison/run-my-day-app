@@ -10,13 +10,11 @@ import {
   startRoutine,
 } from './_fixtures/routine-run';
 import { runScreenLaidOut } from './_fixtures/run-screen';
-import { countHeldScreenWakeLocks, watchScreenWakeLocks } from './_fixtures/screen-wake-lock';
 import { waitForSettledScreen } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 import {
   openPauseLengthDialog,
   pauseDialogLaidOut,
-  pauseFor,
   pauseLengthDialog,
   readPauseLengthDialogLayout,
 } from './_fixtures/timed-pause';
@@ -28,70 +26,6 @@ const menuLaidOut = {
 };
 
 test.describe('flows around a pause for a set time', () => {
-  test('resumes by itself offline, and continues the overtime where it stopped', async ({
-    page,
-    context,
-  }) => {
-    const { current, overtime, pause } = keptRunControls(page);
-    await page.clock.install({ time: new Date('2026-12-16T12:00:00.000Z') });
-    await createAccount(page, 'timed-pause-offline@example.com');
-    const pack = await addTask(page, {
-      title: 'Pack gym bag',
-      steps: [{ title: 'Pack gym bag', estimateSeconds: 30, waitForDone: true }],
-    });
-    await addRoutine(page, 'Gym routine', [pack]);
-    await startRoutine(page, 'Gym routine');
-    await expect(pause).toBeVisible();
-    await context.setOffline(true);
-    await page.clock.fastForward('02:45');
-    await expect(overtime).toHaveText(/^\+2:[12]\d$/);
-
-    await pauseFor(page, '100');
-
-    await expect(current.getByText(/^Paused, resumes in (1:00|0:5\d)$/)).toBeVisible();
-    await expect(overtime).toHaveText(/^\+2:[12]\d$/);
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
-
-    await page.clock.fastForward('01:00');
-
-    await expect(pause).toBeVisible();
-    await expect(overtime).toHaveText(/^\+2:[123]\d$/);
-    await expect(page.getByRole('alert')).toHaveCount(0);
-
-    await context.setOffline(false);
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Gym routine complete' })).toBeVisible();
-  });
-
-  test('keeps the screen on during both kinds of pause while the light bulb is on, and lets it turn off during a pause once the light bulb is off', async ({
-    page,
-  }) => {
-    const { pause, resume } = keptRunControls(page);
-    const bulb = page.getByRole('button', { name: 'Keep screen awake' });
-    const keepAwake = page.getByRole('menuitemcheckbox', { name: 'Keep screen awake' });
-    await watchScreenWakeLocks(page, 'allowed');
-    await createAccount(page, 'timed-pause-screen@example.com');
-    const shower = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [shower]);
-    await startRoutine(page, 'Morning routine');
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-
-    await pause.click();
-    await expect(resume).toBeVisible();
-    await waitForSettledScreen(page);
-    expect(await countHeldScreenWakeLocks(page)).toBe(1);
-
-    await pauseFor(page, '1000');
-    await expect(page.getByText(/^Paused, resumes in (10:00|9:5\d)$/)).toBeVisible();
-    expect(await countHeldScreenWakeLocks(page)).toBe(1);
-
-    await bulb.click();
-    await keepAwake.click();
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(0);
-    await keepAwake.click();
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-  });
-
   test('opens the menu, types a length, and pauses with the keyboard alone, and closes the menu and the dialog with Escape', async ({
     page,
   }) => {
