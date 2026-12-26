@@ -17,7 +17,11 @@ import {
   openHardestDueDialog,
   repeatCountDialog,
 } from './_fixtures/due';
-import { isShownInDialogMiddle, readDueDialogScroll } from './_fixtures/due-layout';
+import {
+  hasDateButtonsInOneRow,
+  isShownInDialogMiddle,
+  readDueDialogScroll,
+} from './_fixtures/due-layout';
 import {
   commentField,
   commentRows,
@@ -72,6 +76,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await dialog.getByRole('button', { name: /^Repeat, / }).click();
     await page.getByRole('menuitem', { name: "Doesn't repeat" }).click();
     await expect.poll(() => readDueDialogScroll(page)).toEqual(noScroll);
+    expect(await hasDateButtonsInOneRow(page)).toBe(true);
   });
 
   await checkScreen(page, 'a custom repeat of 7 days that skips weekends', async () => {
@@ -99,6 +104,12 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect(dialog.getByText(/^Enter how often it repeats/)).toBeVisible();
     expect(await readDueDialogScroll(page, repeatByBox(page, 'By due dates'))).toEqual(noScroll);
   });
+
+  await checkScreen(page, 'a custom repeat of years', async () => {
+    await chooseInField(page, unitBox(page, 'Month'), 'Year');
+    await expect(unitBox(page, 'Year')).toBeVisible();
+  });
+  await chooseInField(page, unitBox(page, 'Year'), 'Month');
 
   await checkScreen(page, 'a custom repeat by specific dates', async () => {
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By specific dates');
@@ -128,6 +139,15 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     expect(await isAbove(repeatRow(page), lastDone)).toBe(true);
     expect(await isAbove(dueRow(page), repeatRow(page))).toBe(true);
   });
+
+  await checkScreen(page, 'the due dialog with a repeat but no date', async () => {
+    const error = dialog.getByText(/^A repeating task needs a due date\./);
+    await dueRow(page).click();
+    await dialog.getByLabel('Date', { exact: true }).fill('');
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await expect.poll(() => isShownInDialogMiddle(error)).toBe(true);
+  });
+  await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the question before a recurring task is canceled', async () => {
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();

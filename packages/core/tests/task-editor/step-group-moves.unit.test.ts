@@ -70,6 +70,16 @@ describe('dropping a dragged row', () => {
     expect(toDropPlace(draft, 'Set break', rowKeys)).toEqual({ groupKey: 'round', index: 1 });
   });
 
+  it('puts "Warm up" inside the empty group "Round" when it is dropped between the group and its end', () => {
+    const steps = [toGroupedStep('Squats', null), toGroupedStep('Warm up', null)];
+    const draft = toTaskDraft(steps, [{ ...round, position: 2 }]);
+    const rowKeys = ['Squats', 'round', 'Warm up', 'round:end'];
+
+    const place = toDropPlace(draft, 'Warm up', rowKeys);
+
+    expect(toOutline(moveDraftItem(draft, 'Warm up', place))).toEqual(['Squats', 'Round: Warm up']);
+  });
+
   it('puts "Work" outside "Round" when it is dropped below the end of the group', () => {
     const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Set break', null)];
     const draft = toTaskDraft(steps, [round]);

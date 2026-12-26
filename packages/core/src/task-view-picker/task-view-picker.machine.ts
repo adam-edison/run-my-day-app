@@ -31,7 +31,11 @@ import {
   toRenameName,
   toRenameProblem,
 } from './task-view-manage.helpers';
-import { createTaskViewLoadRequest, toLoadedViews } from './task-view-load.helpers';
+import {
+  createTaskViewLoadRequest,
+  taskViewReloadState,
+  toLoadedViews,
+} from './task-view-load.helpers';
 import {
   createTaskViewOrderRequest,
   hasUnsavedOrder,
@@ -181,6 +185,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
           refreshed: { target: 'loading', reenter: true },
         },
       },
+      reloading: taskViewReloadState,
       loadFailed: { on: { refreshed: 'loading' } },
       ready: {
         type: 'parallel',

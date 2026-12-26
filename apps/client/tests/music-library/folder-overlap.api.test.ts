@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { findFolderOverlap } from '../../src/music-library/folder-overlap';
-import { createFolderHandleFake } from '../_fakes/music-library/folder-handle.fake';
+import {
+  createComparedFolderFake,
+  createFolderHandleFake,
+} from '../_fakes/music-library/folder-handle.fake';
 
 describe('overlapping folders when the browser cannot compare them', () => {
   it('finds "Rock" two levels inside the listed folder "Music"', async () => {
@@ -54,4 +57,21 @@ describe('overlapping folders when the browser cannot compare them', () => {
 
     expect(await findFolderOverlap(picked, listed)).toBe('none');
   });
+});
+
+describe('overlapping folders when the browser can compare them', () => {
+  it.each([
+    { pickedPath: 'Music', listedPath: 'Music', overlap: 'same' },
+    { pickedPath: 'Music/Rock', listedPath: 'Music', overlap: 'inside' },
+    { pickedPath: 'Music', listedPath: 'Music/Rock', overlap: 'contains' },
+    { pickedPath: 'Podcasts', listedPath: 'Music', overlap: 'none' },
+  ])(
+    'answers "$overlap" for the picked folder "$pickedPath" and the listed folder "$listedPath"',
+    async ({ pickedPath, listedPath, overlap }) => {
+      const picked = createComparedFolderFake(pickedPath);
+      const listed = createComparedFolderFake(listedPath);
+
+      expect(await findFolderOverlap(picked, listed)).toBe(overlap);
+    }
+  );
 });

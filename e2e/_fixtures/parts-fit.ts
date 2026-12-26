@@ -7,7 +7,7 @@ import type { PartsFit, ShownPart } from './parts-fit.domain';
 
 const minPressHeight = 39;
 
-export const fitting: PartsFit = { overlaps: [], outside: [], cut: [], shortRows: [] };
+const fitting: PartsFit = { overlaps: [], outside: [], cut: [], shortRows: [] };
 
 export async function readPartsFit(container: Locator): Promise<PartsFit> {
   const width = container.page().viewportSize()?.width ?? 0;
