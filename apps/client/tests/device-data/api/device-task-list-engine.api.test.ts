@@ -1,3 +1,4 @@
+import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import { toCurrentTask } from '@run-my-day/core/task';
 import { toJoinRequests, toPickedTasks } from '@run-my-day/core/task-view-picker';
 import fc from 'fast-check';
@@ -36,6 +37,7 @@ describe('task list from SQL and from the task view engine', () => {
           routines: [{ ...routine, entries }],
           taskViews: [],
           history: [newYorkVersion],
+          mediaButtons: firstMediaButtons,
           loadedAt: now,
         });
         const { signal } = new AbortController();

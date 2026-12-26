@@ -43,4 +43,4 @@ After a reload, the browser allows no sound until you press something in the app
 
 ## The notification
 
-The notification and the lock screen show the current step, and below it the time and the routine. The time is the time left, the time over, or "Paused". A bar fills as the time of the step passes. The notification goes away when the run ends.
+The notification and the lock screen show the current step, and below it the time and the routine. The time is the time left, the time over, or "Paused". A bar fills as the time of the step passes. A button that does nothing is left out of the notification, except play/pause, which the browser always shows. The notification goes away when the run ends.

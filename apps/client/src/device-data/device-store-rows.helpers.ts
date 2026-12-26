@@ -1,4 +1,5 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import { firstMediaButtons, type MediaButtons } from '@run-my-day/core/media-buttons';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import {
   optionalDueSchema,
@@ -12,6 +13,7 @@ import { asc, gt, inArray, max } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
   deviceDayAndTimeVersion,
+  deviceMediaButtons,
   deviceRoutine,
   deviceTask,
   deviceTaskView,
@@ -61,6 +63,16 @@ export function writeHistory(transaction: DeviceTransaction, history: DayAndTime
   history.forEach((version, position) =>
     transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
   );
+}
+
+export function writeMediaButtons(transaction: DeviceTransaction, buttons: MediaButtons): void {
+  transaction.delete(deviceMediaButtons).run();
+  transaction.insert(deviceMediaButtons).values({ id: 1, buttons }).run();
+}
+
+export function readMediaButtons(database: DeviceDatabase): MediaButtons {
+  const row = database.select().from(deviceMediaButtons).get();
+  return row?.buttons ?? firstMediaButtons;
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {

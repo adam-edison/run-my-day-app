@@ -1,3 +1,4 @@
+import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import type { SyncServerInterface } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 
@@ -16,7 +17,14 @@ export async function openHeldServer({
   const database = await openDeviceDatabase();
   const deviceData = createOpenDeviceData(database);
   const { store } = await deviceData.whenOpen();
-  const emptyCopy = { tasks: [], routines: [], taskViews: [], history: [], loadedAt };
+  const emptyCopy = {
+    tasks: [],
+    routines: [],
+    taskViews: [],
+    history: [],
+    mediaButtons: firstMediaButtons,
+    loadedAt,
+  };
 
   if (onDevice !== null) {
     store.replaceWithServerCopy({ ...emptyCopy, tasks: onDevice });

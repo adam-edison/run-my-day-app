@@ -36,6 +36,8 @@ import { HealthApiFake } from '../_fakes/health/health-api.fake';
 import { HistoryApiFake } from '../_fakes/history/history-api.fake';
 import { createRunClientsFake } from '../_fakes/routine-run/run-clients.fake';
 import { IdClientFake } from '../_fakes/id/id-client.fake';
+import { MediaButtonsApiFake } from '../_fakes/media-buttons/media-buttons-api.fake';
+import { MediaSessionFake } from '../_fakes/media-buttons/media-session.fake';
 import { MusicCatalogFake } from '../_fakes/music-library/music-catalog.fake';
 import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-access.fake';
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
@@ -72,6 +74,7 @@ interface AppClientFakes {
   runLogApi?: RunLogApiInterface;
   runStore?: RunStoreInterface;
   dayAndTimeApi?: DayAndTimeApiInterface;
+  mediaButtonsApi?: AppClients['mediaButtonsApi'];
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
   calendarApi?: CalendarApiInterface;
@@ -80,6 +83,7 @@ interface AppClientFakes {
   clock?: ClockClientInterface;
   clipboard?: AppClients['clipboard'];
   screenWakeLock?: AppClients['screenWakeLock'];
+  mediaSession?: AppClients['mediaSession'];
   ids?: IdClientInterface;
   authentication?: AuthenticationInterface;
   session?: SessionStateInterface;
@@ -162,8 +166,9 @@ function createItemClientsFake({
 function createSettingClientsFake({
   healthApi = new HealthApiFake(),
   dayAndTimeApi = new DayAndTimeApiFake(),
+  mediaButtonsApi = new MediaButtonsApiFake(),
 }: AppClientFakes) {
-  return { healthApi, dayAndTimeApi };
+  return { healthApi, dayAndTimeApi, mediaButtonsApi };
 }
 
 function createDeviceClientsFake({
@@ -171,6 +176,7 @@ function createDeviceClientsFake({
   clock = new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
   clipboard = new ClipboardFake(),
   screenWakeLock = new ScreenWakeLockFake(),
+  mediaSession = new MediaSessionFake(),
   ids = new IdClientFake(),
   themeChoice = new ThemeChoiceFake(),
   changeStream = new ChangeStreamFake(),
@@ -184,6 +190,7 @@ function createDeviceClientsFake({
     clock,
     clipboard,
     screenWakeLock,
+    mediaSession,
     ids,
     themeChoice,
   };

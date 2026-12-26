@@ -1,4 +1,5 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { MediaButtons } from '@run-my-day/core/media-buttons';
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
@@ -28,12 +29,14 @@ import {
   outboxEntry,
 } from '../device-data.schema';
 import {
+  readMediaButtons,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
   toNextPosition,
   toTaskFields,
   writeHistory,
+  writeMediaButtons,
   writeRoutines,
   writeTasks,
   writeTaskViews,
@@ -99,6 +102,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return rows.map(row => row.version);
   }
 
+  readMediaButtons(): MediaButtons {
+    return readMediaButtons(this.database);
+  }
+
   saveTask(task: Task, change: DeviceChange): void {
     const history = this.readHistory();
     const moment = toTaskValuesMoment(history, this.momentSource);
@@ -148,6 +155,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => writeHistory(transaction, history));
   }
 
+  saveMediaButtons(buttons: MediaButtons): void {
+    this.database.transaction(transaction => writeMediaButtons(transaction, buttons));
+  }
+
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
@@ -173,6 +184,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       writeRoutines(transaction, kept.routines);
       writeTaskViews(transaction, kept.taskViews);
       writeHistory(transaction, copy.history);
+      writeMediaButtons(transaction, copy.mediaButtons);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };
       replaceTaskValues(transaction, replacement, moment);

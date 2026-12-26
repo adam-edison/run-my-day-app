@@ -7,22 +7,33 @@ import { useSelector } from '@xstate/react';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
-import { RoutineRunContext, RunPageContext } from '../routine-run.context';
-import type { RunPage } from '../routine-run.domain';
+import { RoutineRunContext, RunPageContext, RunScreenOnContext } from '../routine-run.context';
+import type { RunPage, RunScreenOn } from '../routine-run.domain';
 import { useRefusedRunSteps } from './use-refused-run-steps.hook';
 import { useRunTicker } from './use-run-ticker.hook';
 
 export function useRunPages(): RunPage {
-  const actor = useRoutineRunActorRef();
-  const state = useRunningRoutineState(actor);
-  const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
+  const { state, now, isGoing, send } = useRunningRoutine(true);
+  const { screenOn, setIsRunPageShown } = useRunScreenOn();
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
-  const isGoing = state.phase === 'running' || state.phase === 'paused';
-  const now = useRunTicker(isGoing);
-  const screenOn = useKeptScreenOn(isGoing);
+
+  useEffect(() => {
+    setIsRunPageShown(true);
+    return () => setIsRunPageShown(false);
+  }, [setIsRunPageShown]);
+
   return { state, now, screenOn, isGoing, send };
+}
+
+export function useRunScreenOn(): RunScreenOn {
+  const screenOn = useContext(RunScreenOnContext);
+
+  if (screenOn === null) {
+    throw new Error('RunScreenOnContext provider is missing');
+  }
+
+  return screenOn;
 }
 
 export function useRunPage(): RunPage {
@@ -56,9 +67,10 @@ export function useRunRequest(id: string, { state, send }: RunPage): void {
 export function useRunningRoutine(isShown: boolean) {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
+  const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
-  return { state, now, isGoing };
+  return { state, now, isGoing, send };
 }
 
 function useRunningRoutineState(actor: RoutineRunActor) {

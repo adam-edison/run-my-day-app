@@ -1,3 +1,4 @@
+import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import { describe, expect, it } from 'vitest';
 
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
@@ -91,6 +92,7 @@ describe('first read of the device copy', () => {
       routines: [],
       taskViews: [view],
       history: [],
+      mediaButtons: firstMediaButtons,
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
     const taskViews = new DeviceTaskViewClient({

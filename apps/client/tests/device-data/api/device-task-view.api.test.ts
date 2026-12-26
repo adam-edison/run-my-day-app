@@ -1,3 +1,4 @@
+import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import { describe, expect, it } from 'vitest';
 
 import { deviceLoad } from '../../../src/device-data/device-data.schema';
@@ -112,6 +113,7 @@ describe('device task views on SQLite', () => {
       routines: [],
       taskViews: [created, other],
       history: [],
+      mediaButtons: firstMediaButtons,
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
 

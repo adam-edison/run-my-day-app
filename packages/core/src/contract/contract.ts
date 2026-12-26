@@ -3,6 +3,7 @@ import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
 import { deviceSyncContract } from './device-sync.contract';
 import { healthContract } from './health.contract';
+import { mediaButtonsContract } from './media-buttons.contract';
 import { routineContract } from './routine.contract';
 import { taskContract } from './task.contract';
 import { taskCommentContract } from './task-comment.contract';
@@ -24,6 +25,7 @@ export const contract = {
   taskViews: taskViewContract,
   activityLog: activityLogContract,
   dayAndTime: dayAndTimeContract,
+  mediaButtons: mediaButtonsContract,
   deviceSync: deviceSyncContract,
   calendar: calendarContract,
 };

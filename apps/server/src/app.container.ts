@@ -1,15 +1,9 @@
 import { type AwilixContainer, asClass, asValue, createContainer, InjectionMode } from 'awilix';
 
-import { ActivityLogController } from './activity-log/activity-log.controller';
-import type {
-  ActivityLogRepositoryInterface,
-  ActivityLogServiceInterface,
-  DerivedIdClientInterface,
-  ItemEditLogServiceInterface,
-  GroupEditLogServiceInterface,
-  StepEditLogServiceInterface,
-  TaskEditLogServiceInterface,
-} from './activity-log/activity-log.domain';
+import {
+  addActivityLogServices,
+  type ActivityLogServices,
+} from './activity-log/activity-log.container';
 import { ApiMiddleware } from './api/api.middleware';
 import { ApiRouter } from './api/api.router';
 import type { OrpcClient } from './api/orpc.client';
@@ -36,6 +30,10 @@ import type {
   DayAndTimeRepositoryInterface,
   DayAndTimeServiceInterface,
 } from './day-and-time/day-and-time.domain';
+import {
+  addMediaButtonsServices,
+  type MediaButtonsServices,
+} from './media-buttons/media-buttons.container';
 import {
   addDeviceSyncServices,
   type DeviceSyncServices,
@@ -87,7 +85,13 @@ import type {
   AppliedChangeServiceInterface,
 } from './applied-change/applied-change.domain';
 
-interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncServices {
+interface AppServices
+  extends
+    ActivityLogServices,
+    CalendarServices,
+    TaskCommentServices,
+    DeviceSyncServices,
+    MediaButtonsServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -128,11 +132,6 @@ interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncS
   taskProgressService: TaskProgressServiceInterface;
   completionUndoService: CompletionUndoServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
-  stepEditLogService: StepEditLogServiceInterface;
-  groupEditLogService: GroupEditLogServiceInterface;
-  taskEditLogService: TaskEditLogServiceInterface;
-  itemEditLogService: ItemEditLogServiceInterface;
-  derivedIdClient: DerivedIdClientInterface;
   taskRepository: TaskRepositoryInterface;
   taskImageController: TaskImageController;
   taskImageService: TaskImageServiceInterface;
@@ -144,9 +143,6 @@ interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncS
   taskViewController: TaskViewController;
   taskViewService: TaskViewServiceInterface;
   taskViewRepository: TaskViewRepositoryInterface;
-  activityLogController: ActivityLogController;
-  activityLogService: ActivityLogServiceInterface;
-  activityLogRepository: ActivityLogRepositoryInterface;
   dayAndTimeController: DayAndTimeController;
   dayAndTimeService: DayAndTimeServiceInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
@@ -169,9 +165,11 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addAppClients(container);
   addServices(container);
   addRequestServices(container);
+  addActivityLogServices(container);
   addCalendarServices(container);
   addTaskCommentServices(container);
   addDeviceSyncServices(container);
+  addMediaButtonsServices(container);
   addMiddlewares(container);
 
   return container;
@@ -187,7 +185,6 @@ function addServices(container: AppContainer): void {
     taskImageController: asClass(TaskImageController).singleton(),
     routineController: asClass(RoutineController).singleton(),
     taskViewController: asClass(TaskViewController).singleton(),
-    activityLogController: asClass(ActivityLogController).singleton(),
     dayAndTimeController: asClass(DayAndTimeController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),
     appRouter: asClass(AppRouter).singleton(),

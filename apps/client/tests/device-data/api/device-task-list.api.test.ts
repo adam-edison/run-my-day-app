@@ -1,3 +1,4 @@
+import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import { describe, expect, it } from 'vitest';
 
 import { toDeviceTask, toSaveEntry } from '../../_fixtures/device-data/device-entries';
@@ -136,6 +137,7 @@ describe('task list on the device database', () => {
       routines: [],
       taskViews: [],
       history: [newYorkVersion],
+      mediaButtons: firstMediaButtons,
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);
@@ -165,6 +167,7 @@ describe('task list on the device database', () => {
       routines: [],
       taskViews: [],
       history: [newYorkVersion],
+      mediaButtons: firstMediaButtons,
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
     const page = await taskList.readTaskList({ ...everyTaskQuery, view }, firstPage, signal);

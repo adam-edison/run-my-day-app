@@ -23,6 +23,11 @@ export interface RunPage {
   send: (event: RoutineRunEvent) => void;
 }
 
+export interface RunScreenOn {
+  screenOn: KeptScreenOn;
+  setIsRunPageShown: (isShown: boolean) => void;
+}
+
 export interface RoutineRunScreenProps {
   id: string;
   onLeave: () => void;

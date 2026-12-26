@@ -1,6 +1,8 @@
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { MediaButtons } from '@run-my-day/core/media-buttons';
+import type { MediaButtonsApiInterface } from '@run-my-day/core/media-buttons-screen';
 import type { SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
@@ -63,12 +65,14 @@ export interface DeviceStoreInterface {
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
   readHistory(): DayAndTimeVersion[];
+  readMediaButtons(): MediaButtons;
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
+  saveMediaButtons(buttons: MediaButtons): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
 }
 
@@ -97,7 +101,12 @@ export interface DeviceDataInterface {
 }
 
 export type DeviceDataEvent =
-  'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded' | 'commentsChanged';
+  | 'changeQueued'
+  | 'changeSent'
+  | 'copyReplaced'
+  | 'refusalRecorded'
+  | 'commentsChanged'
+  | 'mediaButtonsSaved';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -116,12 +125,21 @@ export interface DeviceCopyApiInterface {
   readCopy(signal: AbortSignal): Promise<DeviceCopy>;
 }
 
+export type MediaButtonsServerInterface = Pick<MediaButtonsApiInterface, 'saveMediaButton'>;
+
+export interface DeviceMediaButtonsInput {
+  deviceData: DeviceDataInterface;
+  deviceLoader: DeviceLoaderInterface;
+  serverApi: MediaButtonsServerInterface;
+}
+
 export interface DeviceServerApis {
   deviceCopyApi: DeviceCopyApiInterface;
   taskApi: TaskServerInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
+  mediaButtonsApi: MediaButtonsServerInterface;
   runLogApi: RunLogServerInterface;
 }
 
