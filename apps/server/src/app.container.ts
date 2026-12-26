@@ -66,6 +66,7 @@ import type {
   TaskViewServiceInterface,
 } from './task-view/task-view.domain';
 import type {
+  CompletionUndoServiceInterface,
   OpenTaskLockServiceInterface,
   TaskEditRefusalServiceInterface,
   TaskProgressServiceInterface,
@@ -121,6 +122,7 @@ interface AppServices extends CalendarServices, TaskCommentServices {
   openTaskLockService: OpenTaskLockServiceInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  completionUndoService: CompletionUndoServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   groupEditLogService: GroupEditLogServiceInterface;

@@ -74,6 +74,13 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
     'This task was made Done, Canceled, or Archived elsewhere, so it cannot be edited. ' +
     'Your changes are not saved.',
   alreadyDone: 'This step is already done, so it was not marked done again.',
+  lastStepDeleted:
+    'The other steps were deleted elsewhere, and a task needs at least one step. ' +
+    'Your changes are not saved.',
+  repeatDoesNotFit:
+    'The due date or the repeat changed elsewhere, and they no longer fit together. ' +
+    'Change one of them to save.',
+  undoOutdated: 'This task changed elsewhere after you checked it off, so it cannot be undone.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',

@@ -9,6 +9,7 @@ import {
   defaultStepLoopCount,
   defaultStepWaitForDone,
   freshProgress,
+  parseWholeTaskRequest,
   type SavedTask,
   type Task,
   type TaskEditRefusal,
@@ -32,7 +33,12 @@ import type {
   TaskServiceInput,
   TaskServiceInterface,
 } from './task.domain';
-import { DoneStepChangedError, EndCountBelowCompletionsError, TaskLockedError } from './task.error';
+import {
+  DoneStepChangedError,
+  EndCountBelowCompletionsError,
+  InvalidTaskSaveError,
+  TaskLockedError,
+} from './task.error';
 
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -109,12 +115,18 @@ export class TaskService implements TaskServiceInterface {
   async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
     const saved = await this.taskRepository.lockTask({ id: request.id }, this.userId);
     const before = await this.taskRecurrenceService.toCurrentTask(saved);
+    const parsed = parseWholeTaskRequest(before, request);
+
+    if (!parsed.success) {
+      throw new InvalidTaskSaveError(parsed.error.issues);
+    }
+
     const removedRepeats = request.undoRepeatRemoval
       ? await this.taskRepository.findRemovedRepeats({ id: request.id }, this.userId)
       : [];
     const previousRepeat = toRepeatBeforeEdit(before.repeat, removedRepeats);
     const occurredAt = this.readTime();
-    const result = toTaskUpdate(before, request, { previousRepeat, now: occurredAt });
+    const result = toTaskUpdate(before, parsed.data, { previousRepeat, now: occurredAt });
 
     if (result.type === 'refused') {
       throw toEditRefusalError(result.refusal);

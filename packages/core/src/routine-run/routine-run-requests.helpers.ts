@@ -1,6 +1,6 @@
 import { assertEvent, fromCallback, fromPromise } from 'xstate';
 
-import type { TaskEditorRejection } from '../task-editor/task-editor.domain';
+import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
 import type {
   RoutineRunApis,
   RoutineRunEvent,

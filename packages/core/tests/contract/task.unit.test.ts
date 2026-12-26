@@ -53,7 +53,6 @@ describe('task definition', () => {
       id,
       title: 'Call the dentist',
       steps,
-      groups: [],
       due: null,
       repeat: null,
       editEventId: null,

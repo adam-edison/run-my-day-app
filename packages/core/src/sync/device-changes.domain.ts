@@ -1,7 +1,7 @@
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Routine, SavedRoutine } from '../routine/routine.domain';
 import type { RoutineEditorRejection } from '../routine-editor/routine-editor.domain';
-import type { TaskEditorRejection } from '../task-editor/task-editor.domain';
+import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { Task } from '../task/task.domain';
 import type { TaskView } from '../task-view/task-view.domain';

@@ -4,6 +4,7 @@ export type * from './device-changes.domain';
 export { createSyncMachine } from './sync.machine';
 export { toSyncState } from './sync-state.helpers';
 export {
+  applyCompletionUndo,
   applyProgressRestore,
   applyStepDone,
   applyTaskCompletion,

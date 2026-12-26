@@ -9,11 +9,8 @@ import type {
   RoutineRejection,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
-import type {
-  SaveStatus,
-  SaveTiming,
-  TaskEditorApiInterface,
-} from '../task-editor/task-editor.domain';
+import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
+import type { TaskEditorApiInterface } from '../task-editor/task-editor-api.domain';
 import type { Task, TaskRejection } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import type { CreatedTaskInput, CreatedTaskProblem } from './created-task.domain';

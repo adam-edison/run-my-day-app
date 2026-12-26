@@ -7,14 +7,13 @@ import type {
   TaskIdRequest,
   UpdateTaskRequest,
 } from '../task/task-request.domain';
+import type { TaskEditorApis, TaskEditorEvent } from './task-editor.domain';
 import type {
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
   TaskEditorApiInterface,
-  TaskEditorApis,
-  TaskEditorEvent,
-} from './task-editor.domain';
+} from './task-editor-api.domain';
 import type { AttemptTaskEditorRequest } from './task-editor-actor.domain';
 
 export function createTaskEditorRequest<Request extends TaskIdRequest>(

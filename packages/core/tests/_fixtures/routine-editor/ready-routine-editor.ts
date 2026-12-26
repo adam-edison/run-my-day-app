@@ -5,7 +5,7 @@ import {
   createRoutineEditorMachine,
   type RoutineEditorApiInterface,
 } from '../../../src/routine-editor/routine-editor';
-import type { TaskEditorApiInterface } from '../../../src/task-editor/task-editor.domain';
+import type { TaskEditorApiInterface } from '../../../src/task-editor/task-editor-api.domain';
 import type { TaskApiInterface } from '../../../src/task-screen/task-screen.domain';
 import type { Task } from '../../../src/task/task';
 import { startOpenActor } from '../open-actor';
@@ -115,7 +115,7 @@ export function toSavedTaskTitles(
 ): string[][] {
   const calls = vi.mocked(saveRoutine).mock.calls;
   return calls.map(([request]) =>
-    request.entries.map(entry =>
+    (request.entries ?? []).map(entry =>
       'taskId' in entry ? (tasks.find(task => task.id === entry.taskId)?.title ?? '') : ''
     )
   );

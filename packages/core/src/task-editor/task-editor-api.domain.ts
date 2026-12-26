@@ -1,0 +1,45 @@
+import type { TaskLimitRefusal } from '../task/step-limits.domain';
+import type {
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
+  TaskIdRequest,
+  UpdateTaskRequest,
+} from '../task/task-request.domain';
+import type { SavedTask, Task, TaskRejection } from '../task/task.domain';
+
+type TaskConflict =
+  | 'doneStepLocked'
+  | 'endCountBelowCompletions'
+  | 'taskLocked'
+  | 'alreadyDone'
+  | 'lastStepDeleted'
+  | 'repeatDoesNotFit'
+  | 'undoOutdated';
+
+export type TaskEditorRejection = TaskRejection | 'notFound' | TaskConflict | TaskLimitRefusal;
+
+export type TaskEditorRefusal = { type: 'rejected'; rejection: TaskEditorRejection };
+
+export type LoadTaskResult = { type: 'loaded'; task: Task } | TaskEditorRefusal;
+
+export type SaveTaskResult =
+  | { type: 'saved'; savedTask: SavedTask }
+  | TaskEditorRefusal
+  | { type: 'routinesTooLong'; routineNames: string[] };
+
+export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
+
+export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
+
+export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
+
+export interface TaskEditorApiInterface {
+  getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
+  saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
+  markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
+  completeTask(request: TaskIdRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
+  restoreProgress(
+    request: RestoreProgressRequest,
+    signal: AbortSignal
+  ): Promise<RestoreProgressResult>;
+}

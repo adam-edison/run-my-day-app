@@ -80,4 +80,32 @@ describe('repeated outbox entries with PostgreSQL', () => {
     expect(repeat.body.isArchived).toBe(true);
     expect(logAfterRepeat.body).toEqual(logAfterFirst.body);
   });
+
+  it('undoes a completion of a recurring task by the ID of its change', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.225');
+    await client.put('/api/settings/day-and-time').send({
+      dayStartsAt: '04:00',
+      timeZoneMode: 'fixed',
+      timeZone: 'America/New_York',
+      firstDayOfWeek: 'monday',
+    });
+    const due = { date: '2026-12-18', time: null, isOptional: false };
+    const repeat = {
+      type: 'dueDates',
+      ifMissed: 'oweAll',
+      rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+      ends: { type: 'never' },
+    };
+    const created = await client.post('/api/tasks').send({ title: 'Vitamins', due, repeat });
+    const path = `/api/tasks/${created.body.id}`;
+    const changeId = '4e5f6a7b-8c9d-4e0f-9a1b-3c4d5e6f7a8b';
+    const completed = await client.post(`${path}/complete`).send({ changeId });
+
+    const undone = await client.post(`${path}/completions/${changeId}/undo`).send({});
+
+    expect(completed.body.due.date).not.toBe('2026-12-18');
+    expect(undone.status).toBe(200);
+    expect(undone.body).toEqual(created.body);
+  });
 });

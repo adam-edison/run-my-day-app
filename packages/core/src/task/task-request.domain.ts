@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { changeIdShape } from '../change/change-id.domain';
 
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
-import { createRequiredTextSchemas } from './required-text.domain';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
 import {
   hasContiguousStepGroups,
@@ -14,55 +13,28 @@ import {
   unknownStepGroupMessage,
 } from './step-group-rules.helpers';
 import {
-  finishedLoopsSchema,
   groupTooLongMessage,
   maxTaskEstimateSeconds,
   repeatedStepMessage,
-  stepEstimateSecondsSchema,
+  stepNeededMessage,
   stepLoopCountSchema,
   timeSpentSecondsSchema,
 } from './step-limits.domain';
+import { stepChangesSchema } from './step-changes.domain';
+import { progressShape, stepGroupRequestSchema, stepRequestSchema } from './step-request.domain';
 import { hasUniqueStepIds } from './step-request.helpers';
 import { toGroupEstimateSeconds } from './task-estimate.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 import {
   completionCountSchema,
   dueDraftSchema,
-  groupPositionSchema,
   optionalDueSchema,
-  stepStatusSchema,
   taskNotesSchema,
   taskStatusSchema,
   taskTitleSchema,
 } from './task.domain';
 
 export const taskIdRequestSchema = z.strictObject({ id: z.uuid() });
-
-const stepGroupNameSchema = createRequiredTextSchemas('group name').request;
-
-export const stepGroupRequestSchema = z.strictObject({
-  id: z.uuid(),
-  name: stepGroupNameSchema,
-  loopCount: stepLoopCountSchema,
-  position: groupPositionSchema,
-});
-
-const progressShape = {
-  status: stepStatusSchema,
-  timeSpentSeconds: timeSpentSecondsSchema,
-  finishedRounds: finishedLoopsSchema,
-  finishedLoops: finishedLoopsSchema,
-};
-
-export const stepRequestSchema = z.strictObject({
-  id: z.uuid().optional(),
-  title: taskTitleSchema,
-  estimateSeconds: stepEstimateSecondsSchema,
-  loopCount: stepLoopCountSchema.optional(),
-  waitForDone: z.boolean().optional(),
-  groupId: z.uuid().nullable().optional(),
-  progress: z.strictObject(progressShape).optional(),
-});
 
 const repeatNeedsDue = { error: 'Enter a due date for this repeat.', path: ['due', 'date'] };
 export const neverDueAgainMessage = 'This task would never come due again.';
@@ -71,34 +43,54 @@ export const endBeforeDueMessage = 'Choose an end date after the due date.';
 const repeatEndsBeforeDue = { error: endBeforeDueMessage, path: ['due', 'date'] };
 const groupTooLong = { error: groupTooLongMessage, path: ['groups'] };
 
-const taskChangesShape = {
+const groupsSchema = z
+  .array(stepGroupRequestSchema)
+  .refine(hasUniqueStepGroupIds, repeatedStepGroupMessage);
+
+const stepsSchema = z
+  .array(stepRequestSchema)
+  .min(1, stepNeededMessage)
+  .refine(hasUniqueStepIds, repeatedStepMessage);
+
+const wholeTaskShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
   notes: taskNotesSchema.optional(),
-  groups: z
-    .array(stepGroupRequestSchema)
-    .default([])
-    .refine(hasUniqueStepGroupIds, repeatedStepGroupMessage),
-  steps: z.array(stepRequestSchema).min(1).refine(hasUniqueStepIds, repeatedStepMessage),
+  groups: groupsSchema.default([]),
+  steps: stepsSchema,
   due: optionalDueSchema,
   repeat: optionalRepeatSchema,
 };
 
-const taskDraftShape = z.strictObject({ ...taskChangesShape, due: dueDraftSchema });
+const taskDraftShape = z.strictObject({ ...wholeTaskShape, due: dueDraftSchema });
 const taskDraftWithGroups = withTaskGroupRules(taskDraftShape);
 export const taskDraftSchema = withRepeatRules(taskDraftWithGroups);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
-const updateTaskShape = taskIdRequestSchema.extend(taskChangesShape).extend({
+const saveShape = {
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
   ...changeIdShape,
+};
+
+const wholeTaskRequestShape = taskIdRequestSchema.extend(wholeTaskShape).extend(saveShape);
+const wholeTaskWithGroups = withTaskGroupRules(wholeTaskRequestShape);
+export const wholeTaskRequestSchema = withRepeatRules(wholeTaskWithGroups);
+
+export const updateTaskRequestSchema = taskIdRequestSchema.extend({
+  title: taskTitleSchema.optional(),
+  priority: taskPrioritySchema.optional(),
+  notes: taskNotesSchema.optional(),
+  groups: groupsSchema.optional(),
+  steps: stepsSchema.optional(),
+  stepChanges: stepChangesSchema.optional(),
+  due: optionalDueSchema.optional(),
+  repeat: optionalRepeatSchema.optional(),
+  ...saveShape,
 });
-const updateWithGroups = withTaskGroupRules(updateTaskShape);
-export const updateTaskRequestSchema = withRepeatRules(updateWithGroups);
 
 const stepProgressSchema = z.strictObject({ id: z.uuid(), ...progressShape });
 
@@ -120,6 +112,11 @@ export const restoreProgressRequestSchema = taskIdRequestSchema
   .extend(changeIdShape)
   .refine(hasDueForRepeat, repeatNeedsDue);
 
+export const undoCompletionRequestSchema = taskIdRequestSchema.extend({
+  completionId: z.uuid(),
+  ...changeIdShape,
+});
+
 const runLoopSchema = z.strictObject({
   completionCount: completionCountSchema,
   roundCount: stepLoopCountSchema,
@@ -136,14 +133,14 @@ export const markStepDoneRequestSchema = taskIdRequestSchema.extend({
 });
 
 export type TaskIdRequest = z.infer<typeof taskIdRequestSchema>;
-export type StepRequest = z.infer<typeof stepRequestSchema>;
-export type StepGroupRequest = z.infer<typeof stepGroupRequestSchema>;
 export type ChosenTaskStatus = z.infer<typeof chosenTaskStatusSchema>;
 export type RunLoop = z.infer<typeof runLoopSchema>;
 export type MarkStepDoneRequest = z.infer<typeof markStepDoneRequestSchema>;
 export type TaskProgress = z.infer<typeof taskProgressSchema>;
 export type RestoreProgressRequest = z.infer<typeof restoreProgressRequestSchema>;
 export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
+export type WholeTaskRequest = z.infer<typeof wholeTaskRequestSchema>;
+export type UndoCompletionRequest = z.infer<typeof undoCompletionRequestSchema>;
 
 export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T): T {
   const withDue = schema.refine(hasDueForRepeat, repeatNeedsDue);

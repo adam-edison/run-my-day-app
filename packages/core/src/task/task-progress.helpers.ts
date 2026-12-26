@@ -24,7 +24,8 @@ import type {
   TaskOutcome,
   TaskStatus,
 } from './task.domain';
-import type { MarkStepDoneRequest, StepRequest, TaskProgress } from './task-request.domain';
+import type { StepRequest } from './step-request.domain';
+import type { MarkStepDoneRequest, TaskProgress } from './task-request.domain';
 
 export function markStepDone(
   steps: Step[],

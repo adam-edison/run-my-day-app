@@ -1,21 +1,23 @@
 export type {
   CompletionPhase,
+  SaveStatus,
+  SaveTiming,
+  StepMode,
+  TaskDraft,
+  TaskEditorEffects,
+  TaskEditorState,
+  UnconfirmedTaskChange,
+} from './task-editor.domain';
+export type {
   CompleteTaskResult,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
-  SaveStatus,
   SaveTaskResult,
-  SaveTiming,
-  StepMode,
-  TaskDraft,
   TaskEditorApiInterface,
-  TaskEditorEffects,
   TaskEditorRefusal,
   TaskEditorRejection,
-  TaskEditorState,
-  UnconfirmedTaskChange,
-} from './task-editor.domain';
+} from './task-editor-api.domain';
 export type {
   DurationParts,
   NewStepItem,

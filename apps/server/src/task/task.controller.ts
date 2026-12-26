@@ -5,8 +5,10 @@ import { resolveApiResult } from '../api/api.domain';
 import { RoutinesWithTaskTooLongError } from '../routine/routine.error';
 import type { TaskChangeServices, TaskControllerInput, TaskServiceInterface } from './task.domain';
 import {
+  CompletionUndoOutdatedError,
   DoneStepChangedError,
   EndCountBelowCompletionsError,
+  InvalidTaskSaveError,
   StepAlreadyDoneError,
   StepNotFoundError,
   TaskLockedError,
@@ -51,6 +53,11 @@ export class TaskController {
           context.scope.cradle.taskProgressService.restoreProgress(input)
         )
       ),
+      undoCompletion: tasks.undoCompletion.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.completionUndoService.undoCompletion(input)
+        )
+      ),
       complete: tasks.complete.handler(({ context, input }) =>
         applyTaskChangeOnce(context.scope.cradle, input, () =>
           context.scope.cradle.taskProgressService.completeTask(input)
@@ -86,7 +93,11 @@ function toTaskApiError(error: unknown): unknown {
     return new ORPCError('NOT_FOUND');
   }
 
-  if (error instanceof DoneStepChangedError || error instanceof StepAlreadyDoneError) {
+  if (error instanceof InvalidTaskSaveError) {
+    return new ORPCError('BAD_REQUEST', { message: error.message, data: { issues: error.issues } });
+  }
+
+  if (isTaskConflict(error)) {
     return new ORPCError('CONFLICT', { message: error.message });
   }
 
@@ -108,4 +119,12 @@ function toTaskApiError(error: unknown): unknown {
   }
 
   return error;
+}
+
+function isTaskConflict(error: unknown): error is Error {
+  return (
+    error instanceof DoneStepChangedError ||
+    error instanceof StepAlreadyDoneError ||
+    error instanceof CompletionUndoOutdatedError
+  );
 }

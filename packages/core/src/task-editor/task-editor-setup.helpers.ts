@@ -1,6 +1,7 @@
 import { and, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
+import { stepNeededMessage } from '../task/step-limits.domain';
 import {
   copyEventSteps,
   isDraftInvalid,
@@ -118,7 +119,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordRestoreUnconfirmed: assign({ unconfirmedChange: 'restore' }),
-      recordLastStepKept: assign({ stepsError: 'A task needs at least one step.' }),
+      recordLastStepKept: assign({ stepsError: stepNeededMessage }),
       clearSelection: assign({ selectedKeys: [] }),
       toggleSelection: assign(toToggledSelection),
       selectAll: assign(toAllSelected),

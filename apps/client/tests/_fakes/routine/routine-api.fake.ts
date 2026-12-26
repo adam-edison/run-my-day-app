@@ -1,9 +1,10 @@
 import {
   type CreateRoutineRequest,
   type CreateRoutineResult,
-  findSaveProblems,
   type Routine,
   type RoutineIdRequest,
+  toRoutine,
+  toRoutineUpdate,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import type {
@@ -15,11 +16,10 @@ import type {
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
+import { toSavedEntries } from '../../_fixtures/routine/saved-entries';
 import { TaskApiFake } from '../task/task-api.fake';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
-
-const entryMissing = { type: 'rejected', rejection: 'entryMissing' } as const;
 
 export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInterface {
   readonly savedRequests: UpdateRoutineRequest[] = [];
@@ -67,31 +67,19 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const tasks = await this.taskApi.listTasks(signal);
-    const contents = request.entries.map(entry => {
-      if ('taskId' in entry) {
-        const task = tasks.find(candidate => candidate.id === entry.taskId);
-        return task === undefined ? null : { task };
-      }
+    const saved = toSavedEntries(tasks, this.routines);
+    const result = toRoutineUpdate(request, saved);
 
-      const routine = this.routines.find(candidate => candidate.id === entry.routineId);
-      return routine === undefined ? null : { routine };
-    });
-
-    if (contents.includes(null)) {
-      return entryMissing;
+    if (result.type === 'refused') {
+      return { type: 'rejected', rejection: result.refusal.rejection };
     }
 
-    const entries = contents.flatMap((content, index) =>
-      content === null ? [] : [{ id: `${request.id}-entry-${index}`, ...content }]
-    );
-    const routine = { ...stored, name: request.name, entries };
-
-    const [problem] = findSaveProblems(routine, this.routines);
-
-    if (problem !== undefined) {
-      return { type: 'rejected', rejection: problem.rejection };
-    }
-
+    const { name, entries } = result.update;
+    const savedEntries = entries.map((entry, index) => ({
+      ...entry,
+      id: entry.id ?? `${request.id}-entry-${index}`,
+    }));
+    const routine = toRoutine({ ...stored, name, entries: savedEntries }, saved);
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate
     );

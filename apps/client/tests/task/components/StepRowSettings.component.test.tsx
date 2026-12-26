@@ -63,10 +63,7 @@ describe('the page of a step', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.getByLabelText('Step 1')).toHaveTextContent('Pack towel');
-    expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
-      'Pack towel',
-      'Put on shoes',
-    ]);
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual(['Pack towel', 'Put on shoes']);
   });
 
   it('shows the settings of a done step as text', async () => {

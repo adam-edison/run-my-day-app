@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { RoutineEditorApiInterface } from '../../src/routine-editor/routine-editor';
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
-import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor.domain';
+import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor-api.domain';
 import type { TaskApiInterface } from '../../src/task-screen/task-screen.domain';
 import {
   startReadyRoutineEditor,
@@ -52,9 +52,9 @@ describe('undo and redo of a new task added in the routine editor', () => {
     await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(3));
 
     const state = toRoutineEditorState(actor.getSnapshot());
-    expect(saveTask.mock.calls.map(([request]) => [request.title, request.status])).toEqual([
-      ['Stretch', 'archived'],
-      ['Stretch', 'ready'],
+    expect(saveTask.mock.calls.map(([request]) => [request.id, request.status])).toEqual([
+      [stretch.id, 'archived'],
+      [stretch.id, 'ready'],
     ]);
     expect(toSavedTaskTitles(saveRoutine, [shower, stretch])).toEqual([
       ['Shower', 'Stretch'],

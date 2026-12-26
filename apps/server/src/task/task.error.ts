@@ -1,5 +1,24 @@
 import { taskTooLongMessage } from '@run-my-day/core/task';
 
+import type { TaskSaveIssue } from './task.domain';
+
+export class InvalidTaskSaveError extends Error {
+  readonly issues: TaskSaveIssue[];
+
+  constructor(issues: TaskSaveIssue[]) {
+    super('The saved task does not fit this change.');
+    this.name = 'InvalidTaskSaveError';
+    this.issues = issues;
+  }
+}
+
+export class CompletionUndoOutdatedError extends Error {
+  constructor() {
+    super('The task changed after this completion, so it cannot be undone.');
+    this.name = 'CompletionUndoOutdatedError';
+  }
+}
+
 export class TaskNotFoundError extends Error {
   constructor() {
     super('Task not found');

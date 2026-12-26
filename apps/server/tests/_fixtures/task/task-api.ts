@@ -2,6 +2,7 @@ import { asValue } from 'awilix';
 import request from 'supertest';
 
 import { ActivityLogRepositoryFake } from '../../_fakes/activity-log/activity-log-repository.fake';
+import { AppliedChangeRepositoryFake } from '../../_fakes/applied-change/applied-change-repository.fake';
 import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/authentication-client.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
@@ -30,6 +31,7 @@ export function createTaskApiContainer(userId: string, clockClient: ClockClientF
     routineRepository: asValue(new RoutineRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
+    appliedChangeRepository: asValue(new AppliedChangeRepositoryFake()),
     dayAndTimeRepository: asValue(new DayAndTimeRepositoryFake()),
     clockClient: asValue(clockClient),
   });

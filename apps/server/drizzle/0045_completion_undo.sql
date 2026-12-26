@@ -1,0 +1,1 @@
+ALTER TABLE "applied_change" ADD COLUMN "completion" jsonb;

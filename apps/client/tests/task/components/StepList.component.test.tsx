@@ -157,7 +157,7 @@ describe('step list in the task editor', () => {
     expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
     expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
 
-    expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual([
       'Floor',
       'Counters',
       'Dishes',

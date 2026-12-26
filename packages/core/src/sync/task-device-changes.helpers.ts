@@ -13,13 +13,15 @@ import {
   toStatusAfterSteps,
 } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
+import type { Completion } from '../task/completion-undo.domain';
+import { toCompletionUndo } from '../task/completion-undo.helpers';
 import { defaultStepEstimateSeconds, type Step, type Task } from '../task/task.domain';
-import {
-  type MarkStepDoneRequest,
-  type RestoreProgressRequest,
-  type UpdateTaskRequest,
-  updateTaskRequestSchema,
+import type {
+  MarkStepDoneRequest,
+  RestoreProgressRequest,
+  UpdateTaskRequest,
 } from '../task/task-request.domain';
+import { parseWholeTaskRequest } from '../task/whole-task-request.helpers';
 import { findTaskLengthRefusals } from './task-length.helpers';
 import type {
   DeviceMoment,
@@ -49,7 +51,7 @@ export function applyTaskSave(
   request: UpdateTaskRequest,
   moment: DeviceMoment
 ): DeviceTaskSave {
-  const parsed = updateTaskRequestSchema.safeParse(request);
+  const parsed = parseWholeTaskRequest(before, request);
 
   if (!parsed.success) {
     const [stepRefusal = 'invalidTitle'] = toStepRefusals({ issues: parsed.error.issues });
@@ -116,9 +118,16 @@ export function applyProgressRestore(
   return { type: 'changed', task: { ...before, ...restored } };
 }
 
-export function withStepIds(request: UpdateTaskRequest, createId: () => string) {
-  const steps = request.steps.map(step => ({ ...step, id: step.id ?? createId() }));
-  return { ...request, steps };
+export function applyCompletionUndo(before: Task, completion: Completion): DeviceTaskChange {
+  const result = toCompletionUndo(before, completion);
+  return result.type === 'refused'
+    ? { type: 'rejected', rejection: result.refusal }
+    : { type: 'changed', task: result.task };
+}
+
+export function withStepIds(request: UpdateTaskRequest, createId: () => string): UpdateTaskRequest {
+  const steps = request.steps?.map(step => ({ ...step, id: step.id ?? createId() }));
+  return steps === undefined ? request : { ...request, steps };
 }
 
 export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => string) {

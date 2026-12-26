@@ -142,7 +142,7 @@ describe('queued and retried saves in the task editor machine', () => {
     const editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f';
     const storedSteps: { id?: string; title: string }[][] = [];
     const saveTask = vi.fn(async (request: UpdateTaskRequest) => {
-      const steps = request.steps.map(({ id, title }) => ({ id, title }));
+      const steps = (request.steps ?? []).map(({ id, title }) => ({ id, title }));
       storedSteps.push(steps);
 
       if (storedSteps.length === 1) {

@@ -1,6 +1,6 @@
 import { hasProgress, toStepProgress } from '../task/step-loops.helpers';
-import type { StepEdit } from '../task/task-edit.domain';
-import type { StepGroupRequest } from '../task/task-request.domain';
+import type { IdentifiedStepRequest } from '../task/step-changes.domain';
+import type { StepGroupRequest } from '../task/step-request.domain';
 import type { Step, StepGroup } from '../task/task.domain';
 import type { StepDraft, StepGroupDraft } from './step-draft.domain';
 
@@ -37,7 +37,7 @@ export function changeStepWaitForDoneDraft(
   return steps.map(step => (step.key === key ? { ...step, waitForDone } : step));
 }
 
-export function toStepRequests(steps: StepDraft[]): StepEdit[] {
+export function toStepRequests(steps: StepDraft[]): IdentifiedStepRequest[] {
   return steps.map(step => {
     const { key, title, estimateSeconds, loopCount, waitForDone, groupId } = step;
     const progress = hasProgress(step) ? { progress: toStepProgress(step) } : {};

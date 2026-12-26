@@ -21,6 +21,7 @@ import {
   toCompletionRecord,
   toPlacedGroups,
   toStatusAfterSteps,
+  toWholeTaskRequest,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import type {
@@ -139,13 +140,14 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     }
 
     const requestedStatus = request.status ?? task.status;
-    const stepEdits = keepStepSettings(task.steps, request.steps);
+    const save = toWholeTaskRequest(task, request);
+    const stepEdits = keepStepSettings(task.steps, save.steps);
     const steps = keepStepProgress(task, stepEdits, requestedStatus);
-    task.title = request.title;
-    task.priority = request.priority ?? task.priority;
-    task.notes = request.notes ?? task.notes;
-    task.due = request.due;
-    task.groups = toPlacedGroups(request.groups, request.steps);
+    task.title = save.title;
+    task.priority = save.priority ?? task.priority;
+    task.notes = save.notes ?? task.notes;
+    task.due = save.due;
+    task.groups = toPlacedGroups(save.groups, save.steps);
     task.steps = steps.map(({ id, groupId = null, ...step }) => ({
       id: id ?? randomUUID(),
       groupId,
@@ -154,7 +156,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
     Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
-    task.repeat = request.due === null ? null : request.repeat;
+    task.repeat = save.due === null ? null : save.repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
     return { type: 'saved', savedTask: { task: { ...task }, editEventId } };

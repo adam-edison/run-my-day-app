@@ -1,9 +1,10 @@
 import type {
   RoutineEntryRequest,
+  RoutineEntryUpdate,
   RoutineIdRequest,
+  RoutineUpdate,
   SavedRoutine,
   SavedRoutineEntry,
-  UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
 
@@ -14,7 +15,7 @@ import type {
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
 } from './routine.domain';
-import { RoutineEntryMissingError, RoutineNotFoundError } from './routine.error';
+import { RoutineNotFoundError, toMissingEntryError } from './routine.error';
 import { routineEntry } from './routine-entry.schema';
 import { routine } from './routine.schema';
 
@@ -32,8 +33,6 @@ const entryColumns = {
   taskId: routineEntry.taskId,
   innerRoutineId: routineEntry.innerRoutineId,
 };
-
-const FOREIGN_KEY_VIOLATION = '23503';
 
 type RoutineRow = Pick<typeof routine.$inferSelect, keyof typeof routineColumns>;
 
@@ -85,10 +84,7 @@ export class RoutineRepository implements RoutineRepositoryInterface {
       .for('update');
   }
 
-  async updateRoutine(
-    { id, name, entries }: UpdateRoutineRequest,
-    userId: string
-  ): Promise<SavedRoutine> {
+  async updateRoutine({ id, name, entries }: RoutineUpdate, userId: string): Promise<SavedRoutine> {
     const matchesRoutine = ownedRoutine(id, userId);
     const [row] = await this.transaction
       .update(routine)
@@ -141,7 +137,7 @@ export class RoutineRepository implements RoutineRepositoryInterface {
 
   private async insertEntries(
     routineId: string,
-    entries: RoutineEntryRequest[],
+    entries: RoutineEntryUpdate[],
     userId: string
   ): Promise<SavedRoutineEntry[]> {
     if (entries.length === 0) {
@@ -149,18 +145,28 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     }
 
     const rows = entries.map((entry, position) => ({
+      id: entry.id,
       ...toEntryColumns(entry),
       routineId,
       position,
       userId,
     }));
-    const savedRows = await this.transaction
-      .insert(routineEntry)
-      .values(rows)
-      .returning(entryColumns)
-      .catch(toMissingEntryError);
+    const keptRows = await this.insertFreeEntries(rows);
+    const keptPositions = keptRows.map(row => row.position);
+    const takenRows = rows.filter(row => !keptPositions.includes(row.position));
+    const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
+    const newRows = takenRows.length === 0 ? [] : await this.insertFreeEntries(rowsWithNewIds);
+    const savedRows = [...keptRows, ...newRows];
     const orderedRows = savedRows.sort((first, second) => first.position - second.position);
     return orderedRows.map(toSavedEntry);
+  }
+
+  private insertFreeEntries(rows: (typeof routineEntry.$inferInsert)[]): Promise<EntryRow[]> {
+    const insert = this.transaction.insert(routineEntry).values(rows);
+    return insert
+      .onConflictDoNothing({ target: routineEntry.id })
+      .returning(entryColumns)
+      .catch(toMissingEntryError);
   }
 
   private async findEntriesByRoutine(
@@ -224,15 +230,4 @@ function ownedEntries(routineIds: string[], userId: string) {
   const belongsToRoutines = inArray(routineEntry.routineId, routineIds);
   const ownedByUser = eq(routineEntry.userId, userId);
   return and(belongsToRoutines, ownedByUser);
-}
-
-function toMissingEntryError(error: unknown): never {
-  const isForeignKeyViolation =
-    error instanceof Error &&
-    typeof error.cause === 'object' &&
-    error.cause !== null &&
-    'code' in error.cause &&
-    error.cause.code === FOREIGN_KEY_VIOLATION;
-
-  throw isForeignKeyViolation ? new RoutineEntryMissingError() : error;
 }

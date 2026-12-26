@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor.domain';
+import type { TaskEditorApiInterface } from '../../src/task-editor/task-editor-api.domain';
 import { startReadyEditor } from '../_fixtures/task-editor/ready-task-editor';
 
 const task = {

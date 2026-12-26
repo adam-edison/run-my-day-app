@@ -9,9 +9,11 @@ import type {
   StepUpdate,
   Task,
   TaskEdit,
+  TaskChangeRequest,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
+  UndoCompletionRequest,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 
@@ -27,7 +29,10 @@ import type { DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
-import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
+import type {
+  AppliedChangeRepositoryInterface,
+  AppliedChangeServiceInterface,
+} from '../applied-change/applied-change.domain';
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
@@ -48,6 +53,11 @@ export interface StepGroupsInput {
 export interface SavedStepGroup {
   requestedId: string;
   group: StepGroup;
+}
+
+export interface TaskSaveIssue {
+  message: string;
+  path: PropertyKey[];
 }
 
 export interface TaskCreation {
@@ -102,8 +112,21 @@ export interface TaskRecurrenceServiceInput {
 
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
-  completeTask(request: TaskIdRequest): Promise<Task>;
+  completeTask(request: TaskChangeRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
+}
+
+export interface CompletionUndoServiceInterface {
+  undoCompletion(request: UndoCompletionRequest): Promise<Task>;
+}
+
+export interface TaskProgressServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  appliedChangeRepository: AppliedChangeRepositoryInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
+  clockClient: ClockClientInterface;
 }
 
 export interface StepGroupRepositoryInput {

@@ -92,7 +92,7 @@ describe('adding with the + button on the page of a task', () => {
 
     await fillNewStep(user, 'Step', 'Shake');
 
-    expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
+    expect(taskApi.tasks[0]?.steps.map(step => step.title)).toEqual([
       'Work',
       'Shake',
       'Rest',

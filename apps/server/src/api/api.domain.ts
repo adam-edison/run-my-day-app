@@ -17,6 +17,7 @@ import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.do
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
+  CompletionUndoServiceInterface,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskServiceInterface,
@@ -33,6 +34,7 @@ interface ApiServices {
   healthService: HealthReaderInterface;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  completionUndoService: CompletionUndoServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   taskCommentService: TaskCommentServiceInterface;
   taskImageService: TaskImageServiceInterface;
