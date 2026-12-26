@@ -2,7 +2,6 @@ import { readHistoryFieldTexts } from './_fixtures/history';
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
-import { readBox } from './_fixtures/boxes';
 import { addTask } from './_fixtures/routine-run';
 import {
   addTabata,
@@ -164,23 +163,19 @@ test.describe('finishing loops in the task editor', () => {
     await expect(page).toHaveURL(/\/(tasks|routines)/);
   });
 
-  test('shows a group on a Done task with none of its controls working', async ({ page }) => {
+  test('opens a group on a Done task, with none of its editing controls', async ({ page }) => {
     await createAccount(page, 'group-locked@example.com');
     const task = await addTabata(page, 2);
     await openTask(page, task);
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
 
-    await expect(page.getByRole('textbox', { name: 'Group name' })).not.toBeEditable();
-    await expect(page.getByRole('button', { name: 'Move Round down' })).toBeDisabled();
-    await expect(
-      page.getByRole('button', { name: 'Change the loop count of Round, 2 loops' })
-    ).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Add group' })).toBeDisabled();
-    const button = page.getByRole('button', { name: 'Expand Round' });
-    await button.scrollIntoViewIfNeeded();
-    const expand = await readBox(button);
-    await page.mouse.click(expand.x + expand.width / 2, expand.y + expand.height / 2);
+    await expect(page.getByLabel('Group name', { exact: true })).toHaveText('Round');
+    await expect(page.getByRole('img', { name: 'Loops: 2' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Settings of Round' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add a step' })).toHaveCount(0);
+    await expect(page.getByLabel('Move Round')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Expand Round' }).click();
     await expect(page.getByText('Work', { exact: true })).toBeVisible();
   });
 });

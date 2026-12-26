@@ -1,5 +1,5 @@
 import { dayFromToday } from './_fixtures/dates';
-import { dueDateDialog } from './_fixtures/due';
+import { dueDateDialog, removeRepeat } from './_fixtures/due';
 import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { openAddPicker, openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
@@ -58,7 +58,7 @@ test.describe('new task added from the routine editor', () => {
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueField).toHaveAccessibleName(tomorrow);
     await dueRow(page).click();
-    await dueDateDialog(page).getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueField).toHaveAccessibleName(tomorrow);
     await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");
@@ -110,10 +110,6 @@ test.describe('new task added from the routine editor', () => {
     test('makes the new task due today in the fixed time zone, not in the device time zone', async ({
       page,
     }) => {
-      const kiritimatiDate = new Date().toLocaleDateString('en-CA', {
-        timeZone: 'Pacific/Kiritimati',
-      });
-      const kiritimatiToday = new Date(`${kiritimatiDate}T00:00:00`);
       const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
       const taskField = page.getByRole('combobox', { name: 'Task or routine' });
       await openRoutineWithTasks(page, 'routine-new-task-time-zone@example.com', ['Shower']);
@@ -140,7 +136,7 @@ test.describe('new task added from the routine editor', () => {
       await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
       await stretch.getByRole('link').click();
 
-      await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(kiritimatiToday));
+      await expect(dueRow(page)).toHaveAccessibleName('Due, Today');
       await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
     });
   });

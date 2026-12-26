@@ -6,7 +6,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius } from '../../theme/theme.domain';
 import type { InsertLineProps } from '../row-controls.domain';
 
-const targetHeight = 28;
+const targetHeight = 42;
 
 export function InsertLine({ label, onPress }: InsertLineProps) {
   const styles = useStyles();

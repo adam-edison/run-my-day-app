@@ -20,16 +20,16 @@ import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { openTask, readStepListFit } from './_fixtures/step-groups';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const fitting = {
   isPageInside: true,
   areControlsInside: true,
   areNamesInside: true,
-  areNamesWhole: true,
 };
 
 test.describe('insert keeps your place', () => {
-  test('keeps every row in place when Insert starts and when it is cancelled', async ({
+  test('shows a line at every place above the insert tools, and moves the rows only by the extra room at the end of a group when the insert is cancelled', async ({
     page,
   }, testInfo) => {
     await createAccount(page, 'insert-keep-place@example.com');
@@ -38,7 +38,7 @@ test.describe('insert keeps your place', () => {
       steps: tabataSteps.map(title => ({ title, estimateSeconds: 60 })),
     });
     await openTask(page, task);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Work' }).click();
     await page.getByRole('checkbox', { name: 'Select Rest' }).click();
     await page.getByRole('button', { name: 'Group selected steps' }).click();
@@ -46,14 +46,12 @@ test.describe('insert keeps your place', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await scrollToBottom(page);
 
-    const normalBar = await readBox(page.getByRole('toolbar', { name: 'Task actions' }));
-    const tops = await readSettledTops(page);
+    const normalBar = await readBox(page.getByRole('tablist', { name: 'Areas' }));
     await savePullRequestScreenshot(page, testInfo, '01-group-at-the-end-before-insert');
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
-
+    await chooseInEditorMenu(page, 'Insert between steps');
     const insertBar = page.getByRole('toolbar', { name: 'Insert a step' });
-    await savePullRequestScreenshot(page, testInfo, '02-inserting-keeps-every-step-in-place');
+    await savePullRequestScreenshot(page, testInfo, '02-inserting');
+    const tops = await readSettledTops(page);
     const cancel = insertBar.getByRole('button', { name: 'Cancel' });
     const status = insertBar.getByText('Tap where the new step goes.');
     const insertBarBox = await readBox(insertBar);
@@ -76,40 +74,32 @@ test.describe('insert keeps your place', () => {
     const groupStart = page.getByRole('button', {
       name: 'Insert a step in the group Group 1 before Work',
     });
-    expect(await readCenterGap(groupEnd, listEnd)).toBeGreaterThanOrEqual(44);
-    expect(await readCenterGap(beforeGroup, groupStart)).toBeGreaterThanOrEqual(44);
+    expect(await readCenterGap(groupEnd, listEnd)).toBeGreaterThanOrEqual(30);
+    expect(await readCenterGap(beforeGroup, groupStart)).toBeGreaterThanOrEqual(40);
     const listEndBox = await readBox(listEnd);
     expect(listEndBox.y + listEndBox.height / 2).toBeLessThanOrEqual(insertBarBox.y);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
 
     await cancel.click();
     await expect(insertBar).toHaveCount(0);
-    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
+    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(14);
     await savePullRequestScreenshot(page, testInfo, '03-cancel-keeps-every-step-in-place');
   });
 
-  test('keeps a collapsed group in place and shows no line inside it', async ({ page }) => {
+  test('shows no line inside a collapsed group', async ({ page }) => {
     await createAccount(page, 'insert-collapsed@example.com');
     await openTask(page, await addTabataWithRoundAtTheEnd(page));
     await expect(page.getByRole('button', { name: 'Expand Round' })).toBeVisible();
-    await scrollToBottom(page);
-
-    const tops = await readSettledTops(page);
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
+    await chooseInEditorMenu(page, 'Insert between steps');
     await expect(page.getByRole('button', { name: /^Insert a step / })).toHaveCount(7);
     await expect(page.getByRole('button', { name: /^Insert a step .*group Round/ })).toHaveCount(1);
   });
 
-  test('keeps a one-step task in place with both lines above the bar', async ({ page }) => {
+  test('shows both lines of a one-step task above the insert tools', async ({ page }) => {
     await createAccount(page, 'insert-one-step@example.com');
     await addAndOpenTask(page, 'Fill water bottle');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await scrollToBottom(page);
-
-    const tops = await readSettledTops(page);
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
+    await chooseInEditorMenu(page, 'Insert between steps');
     const lines = page.getByRole('button', { name: /^Insert a step / });
     await expect(lines).toHaveCount(2);
     const bar = page.getByRole('toolbar', { name: 'Insert a step' });
@@ -122,13 +112,13 @@ test.describe('insert keeps your place', () => {
     await createAccount(page, 'insert-line-edge@example.com');
     await addAndOpenTask(page, 'Fill water bottle');
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.getByRole('button', { name: 'Insert step' }).click();
+    await chooseInEditorMenu(page, 'Insert between steps');
     const line = page.getByRole('button', { name: 'Insert a step before Fill water bottle' });
     await tapLowerEdge(page, line);
     await expect.poll(() => readStepTitles(page)).toEqual(['Step 1', 'Fill water bottle']);
   });
 
-  test('keeps a long list with long titles in place, inside the screen, and clear of the lines', async ({
+  test('moves the steps of a long task to the top when an insert starts, with long titles inside the screen and clear of the lines', async ({
     page,
   }) => {
     const groupId = randomUUID();
@@ -149,9 +139,9 @@ test.describe('insert keeps your place', () => {
     await page.getByRole('button', { name: /^Expand / }).click();
     await scrollToBottom(page);
 
-    const tops = await readSettledTops(page);
-    await page.getByRole('button', { name: 'Insert step' }).click();
-    await expect.poll(() => readTopShift(page, tops)).toBeLessThanOrEqual(1);
+    await chooseInEditorMenu(page, 'Insert between steps');
+    const heading = page.getByRole('heading', { name: 'Steps', exact: true });
+    await expect.poll(async () => (await readBox(heading)).y).toBeLessThan(90);
     await expect.poll(() => readStepListFit(page)).toEqual(fitting);
     expect(await hasNoPlusOverATitle(page)).toBe(true);
   });

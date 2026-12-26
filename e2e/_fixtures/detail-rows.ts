@@ -4,26 +4,31 @@ import { readBox } from './boxes';
 import { toShortDayLabel, toShortWeekdayName } from './dates';
 
 export function dueRow(page: Page): Locator {
-  return page.getByRole('button', { name: /^Due, / });
+  return readRow(page, /^Due, /);
 }
 
 export function repeatRow(page: Page): Locator {
-  return page.getByRole('button', { name: /^Repeat, / });
+  return readRow(page, /^Repeat, /);
 }
 
 export function endsRow(page: Page): Locator {
-  return page.getByRole('button', { name: /^Ends, / });
+  return readRow(page, /^Ends, /);
 }
 
-export function toFullDayText(date: Date): string {
-  const [month, day, year] = toShortDayLabel(date).split(' ');
-  const yearText = year === undefined ? '' : `, ${year}`;
-  return `${toShortWeekdayName(date)}, ${month} ${day}${yearText}`;
+export function toRowDayText(date: Date): string {
+  const daysAway = Math.round((toMidnight(date) - toMidnight(new Date())) / 86_400_000);
+  const nearbyWord = daysAway === 0 ? 'Today' : 'Tomorrow';
+
+  if (daysAway === 0 || daysAway === 1) {
+    return nearbyWord;
+  }
+
+  return Math.abs(daysAway) <= 6 ? toShortWeekdayName(date) : toShortDayLabel(date);
 }
 
 export function toDueRowName(date: Date, time?: string): string {
-  const day = `Due, ${toFullDayText(date)}`;
-  return time === undefined ? day : `${day}, ${time}`;
+  const day = `Due, ${toRowDayText(date)}`;
+  return time === undefined ? day : `${day} ${time}`;
 }
 
 export async function readRowPlaces(
@@ -46,4 +51,12 @@ export async function readRowPlaces(
     repeatLeft: repeatBox.x - rowBox.x,
     repeatTop: repeatBox.y - rowBox.y,
   };
+}
+
+function readRow(page: Page, name: RegExp): Locator {
+  return page.getByRole('button', { name }).or(page.getByRole('group', { name }));
+}
+
+function toMidnight(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 }

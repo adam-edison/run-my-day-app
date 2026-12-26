@@ -5,7 +5,7 @@ import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import type { MoreMenuProps } from '../form.domain';
 import { IconButton } from './IconButton.component';
 
-export function MoreMenu({ buttonRef, renderItems }: MoreMenuProps) {
+export function MoreMenu({ buttonRef, children }: MoreMenuProps) {
   const menu = useMenuAnchor();
 
   return (
@@ -25,7 +25,7 @@ export function MoreMenu({ buttonRef, renderItems }: MoreMenuProps) {
         footer={null}
         onClose={menu.close}
       >
-        {renderItems(menu.close)}
+        {children(menu.close)}
       </Menu>
     </>
   );

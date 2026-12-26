@@ -13,7 +13,7 @@ test.describe('undoing a step marked done by hand', () => {
     const undo = page.getByRole('button', { name: 'Undo', exact: true });
     const markFirst = page.getByRole('checkbox', { name: 'Mark Clean kitchen 1 done' });
     const firstDone = page.getByRole('checkbox', { name: 'Clean kitchen 1 done' });
-    const bar = page.getByRole('toolbar', { name: 'Task actions' });
+    const bar = page.getByRole('tablist', { name: 'Areas' });
     await createAccount(page, 'undo-step-done@example.com');
     const id = await addTaskWithStepsThroughApi(page, 'Clean kitchen', [600, 300]);
     const stepId = (await readTaskThroughApi(page, id)).steps[0]?.id ?? '';

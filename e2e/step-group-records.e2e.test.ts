@@ -4,6 +4,7 @@ import { addRoutine, addTask } from './_fixtures/routine-run';
 import { addTabata, dragRow, openTask, readOutline, setGroupLoops } from './_fixtures/step-groups';
 import { openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('step groups in History, the outline, and saves', () => {
   test('records a rename and a loop change as one edit of the group, and a step moved into it as an edit of the task only', async ({
@@ -28,7 +29,7 @@ test.describe('step groups in History, the outline, and saves', () => {
     await expect(historyRow(page, { title: 'Set', change: 'Edited' })).toHaveCount(1);
 
     await openTask(page, task);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Set' }).click();
     await page.getByRole('button', { name: 'Ungroup' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(['Work', 'Set break', 'Rest']);
@@ -45,10 +46,9 @@ test.describe('step groups in History, the outline, and saves', () => {
 
     for (const address of [`/tasks/${task.id}`, `/routines/${routineId}`]) {
       await page.goto(address);
-      await page.getByRole('button', { name: 'Outline', exact: true }).click();
-      const line = dialog.getByRole('button', { name: 'Round, Step group' });
+      await chooseInEditorMenu(page, 'Outline');
+      const line = dialog.getByRole('button', { name: 'Round, Step group, 8 loops' });
       await expect(line).toHaveCount(1);
-      await expect(line).toContainText('× 8');
       await expect(line).toContainText('4 min');
       await expect(dialog.getByRole('button', { name: 'Work, Step', exact: true })).toHaveCount(1);
       await dialog.getByRole('button', { name: 'Close outline' }).click();
@@ -67,7 +67,7 @@ test.describe('step groups in History, the outline, and saves', () => {
 
     await context.setOffline(true);
     await setGroupLoops(page, { name: 'Round', from: 8, to: 5 });
-    await expect(page.getByText('× 5')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Loops: 5' })).toBeVisible();
     await context.setOffline(false);
     await expect
       .poll(() => readOutline(page, task), { timeout: 20_000 })

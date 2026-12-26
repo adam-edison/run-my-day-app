@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -19,9 +19,22 @@ export function DigitEntryDialog({
   onLeave,
 }: DigitEntryDialogProps) {
   const inputRef = useRef<TextInputInstance>(null);
+  const [isShown, setIsShown] = useState(false);
+
+  useEffect(() => {
+    if (isShown) {
+      inputRef.current?.focus();
+    }
+  }, [isShown]);
 
   return (
-    <Dialog title={title} isOpen onClose={onClose} onPressOutside={() => onLeave(entry.digits)}>
+    <Dialog
+      title={title}
+      isOpen
+      onShow={() => setIsShown(true)}
+      onClose={onClose}
+      onPressOutside={() => onLeave(entry.digits)}
+    >
       {detail !== '' && <ThemedText variant="muted">{detail}</ThemedText>}
       <DigitKeypad
         label={label}

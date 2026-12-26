@@ -5,6 +5,11 @@ import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
 import type { UnconfirmedSave } from './save-status.domain';
 
+export interface MoreMenuProps {
+  buttonRef?: Ref<ViewElement>;
+  children: (close: () => void) => ReactNode;
+}
+
 export interface FormErrorMessageProps {
   message: string | null;
   nativeID?: string;
@@ -187,9 +192,4 @@ export interface LeaveConfirmationProps {
 export interface ElementKeyDownInput {
   elementRef: RefObject<ViewElement | null>;
   onKeyDown: ((event: KeyboardEvent) => void) | undefined;
-}
-
-export interface MoreMenuProps {
-  buttonRef?: Ref<ViewElement>;
-  renderItems: (closeMenu: () => void) => ReactNode;
 }

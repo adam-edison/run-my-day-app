@@ -2,6 +2,7 @@ import { isApartThroughout } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.use({ hasTouch: true });
 
@@ -24,7 +25,7 @@ test.describe('routine entries', () => {
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-touch@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
     await expect(page.getByText('1 selected')).toBeVisible();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
@@ -55,7 +56,7 @@ test.describe('routine entries', () => {
     const remaining = parts.rows.filter({ hasText: 'Vitamins' });
     await openRoutineWithTasks(page, 'routine-remove-mouse@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await expect(page.getByText('1 selected')).toBeVisible();
     const routineUrl = page.url();

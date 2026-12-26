@@ -5,8 +5,8 @@ import { MoreMenu } from './MoreMenu.component';
 
 export function EditorMenu({ items }: EditorMenuProps) {
   return (
-    <MoreMenu
-      renderItems={closeMenu =>
+    <MoreMenu>
+      {close =>
         items.map(({ label, icon, isDisabled, onPress }) => (
           <MenuItem
             key={label}
@@ -14,12 +14,12 @@ export function EditorMenu({ items }: EditorMenuProps) {
             leading={<MenuIcon icon={icon} />}
             isDisabled={isDisabled}
             onPress={() => {
-              closeMenu();
+              close();
               onPress();
             }}
           />
         ))
       }
-    />
+    </MoreMenu>
   );
 }

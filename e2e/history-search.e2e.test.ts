@@ -43,7 +43,7 @@ test.describe('History search', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Done, read-only')).toBeVisible();
 
     await openHistory(page);
     await expect(search).toBeVisible();

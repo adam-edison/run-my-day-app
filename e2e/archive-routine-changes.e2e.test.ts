@@ -1,6 +1,7 @@
 import { archiveOpenRoutine, readVisibleName } from './_fixtures/routine-archive';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
+import { expectInEditorMenu } from './_fixtures/editor-menu';
 import { expect, test } from './_fixtures/test-with-server';
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
@@ -15,7 +16,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await readVisibleName(page).fill('Evening wind down');
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expectInEditorMenu(page, 'Restore routine');
     await expect(readVisibleName(page)).not.toBeEditable();
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
     await expect
@@ -37,7 +38,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
 
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expectInEditorMenu(page, 'Restore routine');
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByRole('dialog', { name: 'Archive this routine?' })).toBeHidden();
   });
@@ -70,7 +71,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
 
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expectInEditorMenu(page, 'Restore routine');
     await expect(page.getByRole('alert')).toHaveCount(0);
     const waiting = await page.request.get('/api/routines/' + flaky, { headers: csrf });
     expect((await waiting.json()).isArchived).toBe(false);
@@ -105,7 +106,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await otherTab.goto('/routines/' + kitchen);
     await expect(readVisibleName(otherTab)).toHaveValue('Kitchen routine');
     await archiveOpenRoutine(otherTab);
-    await expect(otherTab.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expectInEditorMenu(otherTab, 'Restore routine');
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 

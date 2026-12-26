@@ -16,9 +16,8 @@ export function QueryMenu({
   onOpenSheet,
 }: QueryMenuProps) {
   return (
-    <MoreMenu
-      buttonRef={buttonRef}
-      renderItems={closeMenu => (
+    <MoreMenu buttonRef={buttonRef}>
+      {close => (
         <>
           <MenuItem
             label="Filter"
@@ -26,7 +25,7 @@ export function QueryMenu({
             leading={<MenuIcon icon={ListFilter} />}
             trailing={<QueryCount count={conditionCount} />}
             onPress={() => {
-              closeMenu();
+              close();
               onOpenSheet('filter');
             }}
           />
@@ -36,13 +35,13 @@ export function QueryMenu({
             leading={<MenuIcon icon={ArrowUpDown} />}
             trailing={<QueryCount count={sortCount} />}
             onPress={() => {
-              closeMenu();
+              close();
               onOpenSheet('sort');
             }}
           />
-          {renderOtherItems(closeMenu)}
+          {renderOtherItems(close)}
         </>
       )}
-    />
+    </MoreMenu>
   );
 }

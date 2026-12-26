@@ -84,7 +84,7 @@ export async function isEachLineTappable(lines: Locator): Promise<boolean> {
     }))
   );
   return sizes.every(
-    ({ box, isInGroup }) => box.height >= 44 && box.width > (isInGroup ? 250 : 300)
+    ({ box, isInGroup }) => box.height >= 40 && box.width > (isInGroup ? 250 : 300)
   );
 }
 

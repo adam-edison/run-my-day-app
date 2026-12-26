@@ -11,6 +11,7 @@ import {
 } from './_fixtures/step-groups';
 import { completeAllSteps, setStepLoops } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps } from './_fixtures/step-list';
 
 test.describe('a run follows what was defined when it started', () => {
   for (const { change, loopCount } of [
@@ -100,7 +101,7 @@ test.describe('a run follows what was defined when it started', () => {
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
-    await otherDevice.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(otherDevice, 'Step');
     await otherDevice
       .getByRole('list', { name: 'Steps' })
       .getByRole('textbox')

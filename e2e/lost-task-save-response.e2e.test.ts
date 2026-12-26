@@ -5,6 +5,7 @@ import { createAccountWithDailyTask } from './_fixtures/repeat-count';
 import { addAndOpenTask, addTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { endsRow } from './_fixtures/detail-rows';
+import { addToSteps } from './_fixtures/step-list';
 
 test.describe('a new task whose server response is lost', () => {
   test('sends the task again and keeps one copy of it on the server', async ({ page }) => {
@@ -37,7 +38,7 @@ test.describe('a new task whose server response is lost', () => {
     const lostSave = page.waitForEvent('requestfailed', request =>
       request.url().includes('/rpc/tasks/update')
     );
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await lostSave;
     await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 });

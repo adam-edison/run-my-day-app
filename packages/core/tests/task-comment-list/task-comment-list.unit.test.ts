@@ -67,6 +67,26 @@ describe('task comment list', () => {
     expect(commentApi.editComment).not.toHaveBeenCalled();
   });
 
+  it('saves a typed change when the user leaves the comment, and gives it back when the comment is emptied right after', async () => {
+    const editComment = vi.fn().mockResolvedValue({
+      type: 'edited',
+      comment: { id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is old' },
+    });
+    const { actor } = await startCommentList(
+      [{ id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is worn' }],
+      { editComment }
+    );
+
+    actor.send({ type: 'textChanged', key: 'worn', text: 'The valve is old', timing: 'typed' });
+    actor.send({ type: 'commentLeft', key: 'worn' });
+    actor.send({ type: 'textChanged', key: 'worn', text: '', timing: 'typed' });
+    actor.send({ type: 'commentLeft', key: 'worn' });
+    await waitFor(actor, snapshot => snapshot.context.comments[0]?.text === 'The valve is old');
+
+    expect(editComment).toHaveBeenCalledOnce();
+    expect(toTaskCommentListState(actor.getSnapshot()).rows[0]?.text).toBe('The valve is old');
+  });
+
   it('saves the changed text of a saved comment as an edit', async () => {
     const editComment = vi.fn().mockResolvedValue({
       type: 'edited',

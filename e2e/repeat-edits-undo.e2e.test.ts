@@ -5,6 +5,7 @@ import {
   dueDateDialog,
   repeatEndsBox,
   setRepeatCount,
+  removeRepeat,
 } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
 import { createAccountWithDailyTask } from './_fixtures/repeat-count';
@@ -42,18 +43,18 @@ test.describe('undoing a removed repeat after other repeat edits in one visit', 
     await expect(endsRow(page)).toHaveAccessibleName(oneDone);
 
     await openDueDialog.click();
-    await chooseRepeatEnds(page, 'Ends after 3 times', 'Endless');
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await chooseRepeatEnds(page, 'After 3 times', 'Endless');
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(endsRow(page)).toHaveAccessibleName('Ends, Never');
+    await expect(endsRow(page)).toHaveCount(0);
     await expect(saved).toBeVisible();
     await openDueDialog.click();
-    await setRepeatCount(page, 'Never', '3');
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveAccessibleName(startedOver);
     await expect(saved).toBeVisible();
     await openDueDialog.click();
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveCount(0);
     await expect(saved).toBeVisible();
@@ -69,26 +70,26 @@ test.describe('undoing a removed repeat after other repeat edits in one visit', 
     await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Antibiotics');
     await chooseTodayAndDaily(page, dayFromToday(0));
-    await setRepeatCount(page, 'Never', '3');
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await completeAllSteps(page, 'Ready');
     await expect(endsRow(page)).toHaveAccessibleName(oneDone);
     await openDueDialog.click();
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveCount(0);
     await undo.click();
     await expect(endsRow(page)).toHaveAccessibleName(oneDone);
     await expect(saved).toBeVisible();
     await openDueDialog.click();
-    await chooseRepeatEnds(page, 'Ends after 3 times', 'Endless');
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await chooseRepeatEnds(page, 'After 3 times', 'Endless');
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
-    await expect(endsRow(page)).toHaveAccessibleName('Ends, Never');
+    await expect(endsRow(page)).toHaveCount(0);
     await expect(saved).toBeVisible();
     await openDueDialog.click();
-    await setRepeatCount(page, 'Never', '3');
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveAccessibleName(startedOver);
     await expect(saved).toBeVisible();
@@ -110,8 +111,8 @@ test.describe('undoing a removed repeat after other repeat edits in one visit', 
 
     await openDueDialog.click();
     await dialog.getByRole('button', { name: 'Repeat, Daily' }).click();
-    await page.getByRole('radio', { name: 'Every weekday' }).click();
-    await setRepeatCount(page, 'Ends after 3 times', '999');
+    await page.getByRole('menuitem', { name: 'Every weekday' }).click();
+    await setRepeatCount(page, 'After 3 times', '999');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 999 times, 999 left');
     await expect.poll(() => readEditorRepeatLayout(page, editorParts)).toMatchObject(fittedLayout);

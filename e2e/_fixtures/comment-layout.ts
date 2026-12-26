@@ -4,49 +4,32 @@ import { hasLevelCenters, hasNoOverlaps, isBoxWithin, isPageInsideScreenWidth } 
 import type { CommentsLayout } from './layout.domain';
 
 export async function readCommentsLayout(page: Page): Promise<CommentsLayout> {
-  const editor = page.getByRole('form', { name: 'Edit task' });
   const section = page.getByRole('group', { name: 'Comments' });
   const rows = await section.getByRole('listitem').all();
-  const addForm = section.getByRole('form', { name: 'Add a comment' });
-  const parts = [addForm, ...rows];
-  const editorBox = await editor.boundingBox();
-  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const boxes = await Promise.all(rows.map(row => row.boundingBox()));
+  const sectionBox = await section.boundingBox();
   const rowLayouts = await Promise.all(rows.map(readRowLayout));
-  const editButtons = [
-    section.getByRole('button', { name: 'Save', exact: true }),
-    section.getByRole('button', { name: 'Cancel' }),
-  ];
-  const editButtonBoxes = await Promise.all(
-    editButtons.map(async button => ((await button.count()) === 0 ? null : button.boundingBox()))
-  );
-  const isEditing = editButtonBoxes.every(box => box !== null);
 
   return {
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    arePartsInsideEditor: boxes.every(box => isBoxWithin(box, editorBox)),
-    arePartsApart: hasNoOverlaps(boxes),
-    areActionsOnDateLine: rowLayouts.every(layout => layout.areActionsOnDateLine),
+    areRowsInsideSection: boxes.every(box => isBoxWithin(box, sectionBox)),
+    areRowsApart: hasNoOverlaps(boxes),
+    isDeleteOnDateLine: rowLayouts.every(layout => layout.isDeleteOnDateLine),
     isEachTextInsideItsRow: rowLayouts.every(layout => layout.isTextInsideRow),
-    areEditButtonsSideBySide: !isEditing || hasLevelCenters(editButtonBoxes),
   };
 }
 
 async function readRowLayout(row: Locator) {
-  const edit = row.getByRole('button', { name: 'Edit comment' });
-
-  if ((await edit.count()) === 0) {
-    return { areActionsOnDateLine: true, isTextInsideRow: true };
-  }
-
-  const texts = await row.getByText(/./).all();
-  const [date, text] = texts;
+  const date = row.getByText(/^\d{1,2} [A-Z][a-z]{2}|^New comment$/).first();
+  const text = row.getByRole('region').or(row.getByRole('textbox'));
   const rowBox = await row.boundingBox();
-  const lineParts = [date, edit, row.getByRole('button', { name: 'Delete comment' })];
-  const lineBoxes = await Promise.all(lineParts.map(part => part?.boundingBox() ?? null));
-  const textBox = (await text?.boundingBox()) ?? null;
+  const dateBox = await date.boundingBox();
+  const deleteBox = await row.getByRole('button', { name: 'Delete comment' }).boundingBox();
+  const textBox = await text.boundingBox();
 
   return {
-    areActionsOnDateLine: hasLevelCenters(lineBoxes) && hasNoOverlaps(lineBoxes),
-    isTextInsideRow: isBoxWithin(textBox, rowBox) && hasNoOverlaps([...lineBoxes, textBox]),
+    isDeleteOnDateLine:
+      hasLevelCenters([dateBox, deleteBox]) && hasNoOverlaps([dateBox, deleteBox]),
+    isTextInsideRow: isBoxWithin(textBox, rowBox),
   };
 }

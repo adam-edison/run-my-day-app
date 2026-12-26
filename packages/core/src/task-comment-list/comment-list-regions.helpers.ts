@@ -16,7 +16,10 @@ export const autosaveRegion = {
     saved: {},
     waiting: {
       after: { typedChangeSaveDelay: 'settling' },
-      on: { leaveRequested: 'settling' },
+      on: {
+        leaveRequested: 'settling',
+        commentLeft: { target: 'settling', actions: 'recordLeft' },
+      },
     },
     settling: {
       always: [

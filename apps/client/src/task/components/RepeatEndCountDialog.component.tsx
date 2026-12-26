@@ -1,4 +1,5 @@
 import { appendLoopCountDigit, deleteLastDigit } from '@run-my-day/core/task-editor';
+import { useState } from 'react';
 
 import type { RepeatEndCountDialogProps } from '../repeat.domain';
 import { DigitEntryDialog } from './DigitEntryDialog.component';
@@ -11,17 +12,20 @@ export function RepeatEndCountDialog({
   onClose,
   onPressOutside,
 }: RepeatEndCountDialogProps) {
+  const [isUntouched, setIsUntouched] = useState(true);
   const entry = {
     digits: draft,
     display: draft,
     hasDigits: draft !== '',
     error,
     typeDigit(digit: string): void {
-      const typed = appendLoopCountDigit(draft, digit);
+      const typed = appendLoopCountDigit(isUntouched ? '' : draft, digit);
+      setIsUntouched(false);
       onChange(typed);
     },
     deleteDigit(): void {
       const remaining = deleteLastDigit(draft);
+      setIsUntouched(false);
       onChange(remaining);
     },
     choose: onSet,

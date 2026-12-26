@@ -1,7 +1,6 @@
 import { formatGroupEstimate, toGroupEstimateSeconds } from '@run-my-day/core/task';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import IterationCw from 'lucide-react-native/icons/iteration-cw';
 import Layers from 'lucide-react-native/icons/layers';
 import { Pressable, Text } from 'react-native';
 
@@ -10,6 +9,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import { stepRowHeight, type StepGroupRowProps } from '../step-list-row.domain';
 import { RowTitleField } from './RowTitleField.component';
+import { StepLoopsButton } from './StepLoopsButton.component';
 import { StepRowButton } from './StepRowButton.component';
 import { StepRowFrame } from './StepRowFrame.component';
 import { StepRowMarks } from './StepRowMarks.component';
@@ -22,7 +22,6 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
   const { steps, stepActions } = list;
   const name = group.name.trim() === '' ? 'group' : group.name.trim();
   const rowName = list.mode === 'selecting' ? `group ${name}` : name;
-  const loops = loopCount === 1 ? '1 loop' : `${loopCount} loops`;
   const estimateSeconds = toGroupEstimateSeconds(steps, { id: key, loopCount });
   const Arrow = isOpen ? ChevronDown : ChevronRight;
 
@@ -35,10 +34,9 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
       isInGroup={false}
       actions={
         <>
-          <StepRowButton
-            label={`Change the loop count of ${name}, ${loops}`}
-            text={`Loops ${loopCount}`}
-            icon={IterationCw}
+          <StepLoopsButton
+            name={name}
+            loopCount={loopCount}
             onPress={() => list.onOpenLoops(key)}
           />
           <StepRowButton
@@ -74,7 +72,7 @@ export function StepGroupRow({ row, list }: StepGroupRowProps) {
         loopsText={loopCount > 1 ? String(loopCount) : ''}
         isWaiting={false}
       />
-      <Text pointerEvents="none" style={styles.length}>
+      <Text numberOfLines={1} pointerEvents="none" style={styles.length}>
         {formatGroupEstimate(estimateSeconds)}
       </Text>
     </StepRowFrame>
@@ -90,6 +88,7 @@ const useStyles = themedStyles(colors => ({
     marginHorizontal: -4,
   },
   length: {
+    flexShrink: 0,
     minWidth: 46,
     color: colors.foreground,
     fontFamily: fontFamily.regular,

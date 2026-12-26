@@ -4,6 +4,8 @@ import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { addTask } from './_fixtures/tasks';
 import { showDoneAndCanceled } from './_fixtures/task-view-tools';
+import { addToSteps } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task list', () => {
   test('adds a task after signing back in and sees it after reloading', async ({ page }) => {
@@ -74,7 +76,7 @@ test.describe('task list', () => {
 
     await page.reload();
 
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueRow(page)).toHaveAccessibleName('Due, Jan 15 2099 17:00');
 
     await page.getByRole('button', { name: 'Back' }).click();
 
@@ -121,12 +123,12 @@ test.describe('task list', () => {
 
     await renamed.click();
 
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
 
     await expect(page.getByText('Archive this task?')).toBeVisible();
 
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
@@ -147,9 +149,9 @@ test.describe('task list', () => {
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
     await page.getByRole('textbox', { name: 'Step 3', exact: true }).press('Enter');
 
@@ -168,7 +170,7 @@ test.describe('task list', () => {
     await page.keyboard.press('Enter');
 
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps, 11 min 30 s')
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -188,7 +190,7 @@ test.describe('task list', () => {
       'Counters'
     );
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps · 11 min 30 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('3 steps, 11 min 30 s')
     ).toBeVisible();
   });
 
@@ -207,10 +209,10 @@ test.describe('task list', () => {
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
     await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
     await page.getByRole('checkbox', { name: 'Select Counters' }).click();
 
@@ -218,7 +220,7 @@ test.describe('task list', () => {
 
     await page.getByRole('button', { name: 'Copy', exact: true }).click();
 
-    await expect(page.getByText('2 selected · 2 steps copied')).toBeVisible();
+    await expect(page.getByText('2 selected, 2 steps copied')).toBeVisible();
 
     await page.getByRole('button', { name: 'Paste', exact: true }).click();
     await page.getByRole('button', { name: 'Paste at the end' }).click();
@@ -246,7 +248,7 @@ test.describe('task list', () => {
       'Counters'
     );
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('4 steps · 20 min')
+      page.getByRole('form', { name: 'Edit task' }).getByText('4 steps, 20 min')
     ).toBeVisible();
   });
 
