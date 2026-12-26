@@ -150,6 +150,22 @@ Day starts at 4:00. It is 1:00 on calendar Friday, and you are still up from Thu
 "due Fri 02:00"   (time)     -> due in 1 hour, by the clock
 ```
 
+The words "Today" and "Tomorrow" for a due date follow your day too, so they change when your day starts, not at midnight. Where you add or edit a task, they name their date. A task in a list or in a routine shows only the word. There, a due time before "day starts at" shows its weekday instead of the word, because "Tomorrow 02:00" could be only an hour away.
+
+```text
+Day starts at 4:00. It is 1:00 on calendar Friday, December 25, so your day is still Thursday.
+
+due date                    in a list        when you add or edit the task
+Thu, December 24            Today            Today (Thu 24th)
+Thu, December 24 at 01:00   Thu 01:00        Today (Thu 24th) 01:00
+Fri, December 25            Tomorrow         Tomorrow (Fri 25th)
+Fri, December 25 at 02:00   Fri 02:00        Tomorrow (Fri 25th) 02:00
+Fri, December 25 at 04:00   Tomorrow 04:00   Tomorrow (Fri 25th) 04:00
+
+At 4:00 your Friday starts.
+Fri, December 25            Today            Today (Fri 25th)
+```
+
 A "first day of the week" setting, Monday by default, sets where each week starts for every weekly rule, such as a weekly window or a week-over-week report.
 
 A change to "day starts at" takes effect at once: today ends at the new time. Past days keep the boundaries they had.

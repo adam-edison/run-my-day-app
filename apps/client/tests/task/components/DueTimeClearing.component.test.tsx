@@ -46,14 +46,14 @@ describe('due time clearing in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    expect(await screen.findByRole('button', { name: 'Due, Tomorrow 17:00' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Sat 17:00' })).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.clear(within(dialog).getByLabelText('Time'));
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Sat' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2026-12-19', time: null, isOptional: false },
     ]);

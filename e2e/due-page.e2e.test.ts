@@ -8,7 +8,7 @@ import {
   unitBox,
 } from './_fixtures/custom-repeat';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
-import { dueRow } from './_fixtures/detail-rows';
+import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 import { dueDateDialog, dueTimeDialog } from './_fixtures/due';
 import { bottomEdge } from './_fixtures/layout';
 import { fitting, readPartsFit } from './_fixtures/parts-fit';
@@ -84,6 +84,6 @@ test.describe('the due page', () => {
     await clock.getByRole('button', { name: 'Set time' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Tomorrow 17:15');
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(dayFromToday(1), '17:15'));
   });
 });

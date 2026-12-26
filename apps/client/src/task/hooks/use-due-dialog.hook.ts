@@ -147,6 +147,10 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
   };
 
   useEffect(() => {
+    send({ type: 'dayStarted', today });
+  }, [send, today]);
+
+  useEffect(() => {
     if (focusRequests > 0) {
       fieldRef.current?.focus();
     }

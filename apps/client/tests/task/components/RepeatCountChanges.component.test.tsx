@@ -41,13 +41,13 @@ describe('a repeat that ends after 3 times', () => {
     await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${vitamins.id}`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await completeRepeatingTask(user, 'Due, Tomorrow');
+    await completeRepeatingTask(user, 'Due, Tomorrow (Sat 19th)');
     expect(screen.getByRole('button', { name: 'Ends, After 3 times, 2 left' })).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Undo the completion' }));
-    await screen.findByRole('button', { name: 'Due, Today' });
+    await screen.findByRole('button', { name: 'Due, Today (Fri 18th)' });
     expect(screen.getByRole('button', { name: 'Ends, After 3 times, 3 left' })).toBeOnTheScreen();
 
-    await completeRepeatingTask(user, 'Due, Tomorrow');
+    await completeRepeatingTask(user, 'Due, Tomorrow (Sat 19th)');
     expect(screen.getByRole('button', { name: 'Ends, After 3 times, 2 left' })).toBeOnTheScreen();
 
     await openDueDialog(user);
