@@ -84,7 +84,7 @@ describe('quick add', () => {
     await user.type(screen.getByLabelText('Task title'), 'Plan the trip');
     await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
 
-    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Add a task')).toBeNull();
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Plan the trip']);
   });
