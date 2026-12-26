@@ -71,6 +71,7 @@ test.describe('the task page', () => {
 
     await startRoutine(page, 'Evening routine');
     await minimize.click();
+    await expect(page).toHaveURL('/routines');
     await openTask(page, task);
     await expect(runBar).toBeVisible();
     await expect(lastStep).toBeAttached();
