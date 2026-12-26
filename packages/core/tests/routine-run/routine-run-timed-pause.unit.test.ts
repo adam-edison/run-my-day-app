@@ -146,4 +146,22 @@ describe('pausing a run for a set length', () => {
     expect(markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(9 * 60);
     actor.stop();
   });
+
+  it('ends Dishes at 10:16 when Pause comes at 10:20, before the late timer of a pause that ended at 10:10', async () => {
+    const tasks = [toTask('Dishes', 10 * 60), toTask('Counters', 30 * 60)];
+    const { actor, markStepDone } = startStoppableRun(tasks);
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+    actor.send({ type: 'paused', lengthSeconds: 600 });
+    vi.setSystemTime(new Date('2026-12-16T10:20:00.000Z'));
+
+    actor.send({ type: 'paused' });
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(markStepDone.mock.calls[0]?.[0].timeSpentSeconds).toBe(10 * 60);
+    expect(state.steps[state.currentIndex]?.taskTitle).toBe('Counters');
+    expect(state.phase).toBe('running');
+    expect(new Date(state.currentEndsAt).toISOString()).toBe('2026-12-16T10:46:00.000Z');
+    actor.stop();
+  });
 });

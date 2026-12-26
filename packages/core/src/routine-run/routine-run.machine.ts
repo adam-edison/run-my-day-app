@@ -7,6 +7,7 @@ import {
   createRunGuards,
   createRunWrites,
   emptyRunContents,
+  endedAtTimeUp,
   isRunEnded,
   isRunGoing,
   pauseStates,
@@ -97,14 +98,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
-                  paused: [
-                    {
-                      guard: 'isTimeUp',
-                      target: 'advancing',
-                      actions: ['endStepAtTimeUp', 'saveRun'],
-                    },
-                    { target: 'paused', actions: ['pauseStep', 'saveRun'] },
-                  ],
+                  paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
                 },
               },
               overtime: {
@@ -117,7 +111,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 initial: 'starting',
                 states: pauseStates,
                 on: {
-                  paused: { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
+                  paused: [
+                    endedAtTimeUp,
+                    { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
+                  ],
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
                   stopConfirmed: { target: 'stopped', actions: 'stopStep' },

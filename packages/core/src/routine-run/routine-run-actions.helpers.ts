@@ -31,6 +31,12 @@ const RUN_SAVE_MILLISECONDS = 30_000;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
+export const endedAtTimeUp = {
+  guard: 'isTimeUp',
+  target: 'advancing',
+  actions: ['endStepAtTimeUp', 'saveRun'],
+} as const;
+
 export const pauseStates = {
   starting: { always: [{ guard: 'isPauseTimed', target: 'timed' }, { target: 'untimed' }] },
   timed: {
@@ -82,9 +88,15 @@ export function createRunGuards(clock: RoutineRunClock) {
     hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
     isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
       context.steps[context.currentIndex]?.waitForDone === true,
-    isTimeUp: ({ context }: RoutineRunPieceInput) =>
-      context.steps[context.currentIndex]?.waitForDone === false &&
-      toTimeLeft(context, clock) === 0,
+    isTimeUp: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const played = toContextAfterPause(context, now);
+      return (
+        played.pausedAt === null &&
+        played.steps[played.currentIndex]?.waitForDone === false &&
+        toTimeLeft(played, clock) === 0
+      );
+    },
   };
 }
 
@@ -104,9 +116,11 @@ export function createRunContents(clock: RoutineRunClock) {
       return toStartedContents(input, now);
     },
     endedAtTimeUp: ({ context }: RoutineRunPieceInput) => {
-      const endedAt = toCurrentEndsAt(context);
-      const realSeconds = toCurrentRealSeconds(context, endedAt);
-      return toEndedStepContents(context, realSeconds, endedAt);
+      const now = readNow(clock);
+      const played = toContextAfterPause(context, now);
+      const endedAt = toCurrentEndsAt(played);
+      const realSeconds = toCurrentRealSeconds(played, endedAt);
+      return toEndedStepContents(played, realSeconds, endedAt);
     },
     endedByDone: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
