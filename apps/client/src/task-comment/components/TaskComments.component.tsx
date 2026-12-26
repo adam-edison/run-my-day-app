@@ -1,4 +1,4 @@
-import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Image from 'lucide-react-native/icons/image';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -55,7 +55,7 @@ export function TaskComments({
           <>
             <IconButton
               label="Add image to the comment"
-              icon={ImagePlus}
+              icon={Image}
               isInBar
               disabled={image.isUploading}
               onPressIn={image.holdPlace}

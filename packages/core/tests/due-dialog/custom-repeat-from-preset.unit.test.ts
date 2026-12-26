@@ -87,7 +87,7 @@ describe('the custom repeat page opened after a preset', () => {
     });
     actor.send({ type: 'customChosen' });
     actor.getSnapshot().children.customRepeat?.send({ type: 'intervalChanged', interval: '2' });
-    actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.getSnapshot().children.customRepeat?.send({ type: 'repeatSet' });
     actor.send({ type: 'presetChosen', preset: 'weekly' });
     actor.send({ type: 'customChosen' });
 

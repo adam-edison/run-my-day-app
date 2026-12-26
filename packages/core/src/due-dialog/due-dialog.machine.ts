@@ -111,7 +111,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
             on: {
               shortcutChosen: { actions: 'recordShortcutDate' },
               presetChosen: { actions: ['recordPreset', 'forgetRepeatDateError'] },
-              customChosen: { target: 'custom' },
+              customChosen: 'custom',
               monthShifted: { actions: 'shiftMonth' },
               thisMonthPressed: { actions: 'showThisMonth' },
               endsChosen: [
@@ -137,6 +137,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
               input: toCustomInput,
               onDone: { target: 'date', actions: assign(toCustomDoneContents) },
             },
+            on: { customLeft: 'date' },
           },
           endCalendar: {
             on: {

@@ -10,7 +10,7 @@ import { LabeledIconButton } from '../../form/components/LabeledIconButton.compo
 import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component';
 import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { fontSize, spacing } from '../../theme/theme.domain';
 import type { StepSelectionBarProps } from '../step-list-bar.domain';
 import { StepGroupButton } from './StepGroupButton.component';
 import { PasteMenu } from './PasteMenu.component';
@@ -33,7 +33,7 @@ export function StepSelectionBar({
   const { steps, groupCount, isAllSelected, isGroupingAllowed } = selection;
   const isNothingSelected = steps.length + groupCount === 0;
   const canPaste = canEdit && copiedItems.length > 0;
-  const copiedText = copiedItems.length > 0 ? ` · ${toCopiedText(copiedItems)} copied` : '';
+  const copiedText = copiedItems.length > 0 ? `, ${toCopiedText(copiedItems)} copied` : '';
 
   return (
     <View role="toolbar" aria-label="Selected steps" style={styles.bar}>
@@ -120,7 +120,7 @@ function toStepCount(count: number): string {
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingTop: spacing.md },
-  status: { paddingHorizontal: spacing.md },
+  bar: { height: 70, justifyContent: 'space-between' },
+  status: { paddingTop: spacing.xs, paddingHorizontal: spacing.md, fontSize: fontSize.caption },
   actions: { flexDirection: 'row' },
 });

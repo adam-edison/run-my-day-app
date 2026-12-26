@@ -1,36 +1,34 @@
-import { StyleSheet, View } from 'react-native';
-
-import { ChoiceField } from '../../form/components/ChoiceField.component';
+import { ChoiceRow } from '../../form/components/ChoiceRow.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { spacing } from '../../theme/theme.domain';
-import { type CustomRepeatPageProps, repeatTypeChoices } from '../repeat.domain';
-import { RepeatIntervalFields } from './RepeatIntervalFields.component';
+import { OptionRow } from '../../layout/components/OptionRow.component';
+import { RowNote } from '../../layout/components/RowNote.component';
+import { type CustomRepeatPageProps, repeatTypeChoices, toChoiceLabel } from '../repeat.domain';
+import { RepeatEveryRow } from './RepeatEveryRow.component';
 import { RepeatSpecificDates } from './RepeatSpecificDates.component';
+import { RepeatUnitRows } from './RepeatUnitRows.component';
 
 export function RepeatCustomPage(props: CustomRepeatPageProps) {
-  const { draft, error, canEdit, onChooseType } = props;
+  const { draft, error, summary, canEdit, onChooseType } = props;
+  const isSpecificDates = draft.type === 'specificDates';
 
   return (
-    <View style={styles.page}>
-      <ChoiceField
+    <>
+      <ChoiceRow
         label="Repeat by"
+        valueText={toChoiceLabel(repeatTypeChoices, draft.type)}
         choices={repeatTypeChoices}
         selectedValue={draft.type}
-        emptyLabel="By due dates"
-        disabled={!canEdit}
-        isStacked
+        isDisabled={!canEdit}
         onChoose={onChooseType}
       />
-      {draft.type === 'specificDates' ? (
-        <RepeatSpecificDates {...props} />
-      ) : (
-        <RepeatIntervalFields {...props} />
+      {isSpecificDates ? <RepeatSpecificDates {...props} /> : <RepeatEveryRow {...props} />}
+      {draft.type === 'dueDates' && <RepeatUnitRows {...props} />}
+      {summary !== '' && <OptionRow label="" info={summary} />}
+      {error !== null && (
+        <RowNote>
+          <FormErrorMessage message={error} />
+        </RowNote>
       )}
-      <FormErrorMessage message={error} />
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { gap: spacing.md },
-});

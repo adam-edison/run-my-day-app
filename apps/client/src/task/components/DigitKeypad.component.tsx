@@ -7,7 +7,12 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { DigitKeypadProps } from '../step-dialog.domain';
 
-const KEY_ROWS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['0']];
+const KEY_ROWS = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['', '0', ' '],
+];
 
 export function DigitKeypad({
   label,
@@ -56,6 +61,7 @@ export function DigitKeypad({
         <IconButton
           label={deleteLabel}
           icon={Delete}
+          isInBar
           disabled={!hasDigits}
           onPress={() => {
             onDeleteDigit();
@@ -66,20 +72,24 @@ export function DigitKeypad({
       <View style={styles.keypad}>
         {KEY_ROWS.map(row => (
           <View key={row.join('')} style={styles.keyRow}>
-            {row.map(digit => (
-              <Pressable
-                key={digit}
-                role="button"
-                aria-label={digit}
-                style={styles.key}
-                onPress={() => {
-                  onTypeDigit(digit);
-                  inputRef.current?.focus();
-                }}
-              >
-                <Text style={styles.keyText}>{digit}</Text>
-              </Pressable>
-            ))}
+            {row.map(digit =>
+              digit.trim() === '' ? (
+                <View key={digit} style={styles.gap} />
+              ) : (
+                <Pressable
+                  key={digit}
+                  role="button"
+                  aria-label={digit}
+                  style={styles.key}
+                  onPress={() => {
+                    onTypeDigit(digit);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <Text style={styles.keyText}>{digit}</Text>
+                </Pressable>
+              )
+            )}
           </View>
         ))}
       </View>
@@ -97,6 +107,7 @@ const useStyles = themedStyles(colors => ({
   time: {
     flex: 1,
     minWidth: 0,
+    paddingLeft: 42,
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.typedTime,
@@ -109,11 +120,11 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     flexGrow: 1,
     flexBasis: 0,
-    maxWidth: 126,
     height: 46,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.base,
   },
+  gap: { flex: 1 },
   keyText: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: 20 },
 }));

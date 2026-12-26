@@ -1,4 +1,4 @@
-import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Image from 'lucide-react-native/icons/image';
 import { View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -19,7 +19,7 @@ export function TaskNotes({ notes, notesError, canEdit, image, onChangeNotes }: 
         {canEdit && (
           <WordButton
             text={image.isUploading ? ADD_IMAGE_TEXTS.busyTitle : ADD_IMAGE_TEXTS.title}
-            icon={ImagePlus}
+            icon={Image}
             isBusy={image.isUploading}
             onPress={image.chooseImage}
           />

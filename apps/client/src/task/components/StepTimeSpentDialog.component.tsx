@@ -2,11 +2,11 @@ import { formatEstimate } from '@run-my-day/core/task';
 import { useRef } from 'react';
 import type { TextInputInstance } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useTimeSpentEntry } from '../hooks/use-time-spent-entry.hook';
 import type { StepTimeSpentDialogProps } from '../step-dialog.domain';
+import { DigitDialogButtons } from './DigitDialogButtons.component';
 import { DigitKeypad } from './DigitKeypad.component';
 
 export function StepTimeSpentDialog({
@@ -42,15 +42,12 @@ export function StepTimeSpentDialog({
         onChoose={choose}
         inputRef={inputRef}
       />
-      <Button
-        title="Mark done"
-        variant="primary"
-        onPress={() => {
-          inputRef.current?.focus();
-          choose();
-        }}
+      <DigitDialogButtons
+        okTitle="Mark done"
+        inputRef={inputRef}
+        onChoose={choose}
+        onClose={onClose}
       />
-      <Button title="Cancel" onPress={onClose} />
     </Dialog>
   );
 }

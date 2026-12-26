@@ -9,9 +9,9 @@ import { toMenuPosition } from '../menu-position';
 import { AnchoredModal } from './AnchoredModal.component';
 import { RaisedSurface } from './RaisedSurface.component';
 
-export function Menu({ isOpen, onClose, ...popup }: MenuProps) {
+export function Menu({ isOpen, onDismiss, onClose, ...popup }: MenuProps) {
   return (
-    <AnchoredModal isOpen={isOpen} onClose={onClose}>
+    <AnchoredModal isOpen={isOpen} onDismiss={onDismiss} onClose={onClose}>
       <MenuPopup {...popup} />
     </AnchoredModal>
   );
@@ -39,7 +39,7 @@ function MenuPopup({ label, anchor, footer, children }: MenuPopupProps) {
 }
 
 const styles = StyleSheet.create({
-  popup: { position: 'absolute', minWidth: 230, maxWidth: 340 },
+  popup: { position: 'absolute', maxWidth: 340 },
   unmeasured: { top: 0, left: 0, opacity: 0 },
   menu: { flexShrink: 1, paddingVertical: 5 },
   footer: { paddingHorizontal: spacing.md },

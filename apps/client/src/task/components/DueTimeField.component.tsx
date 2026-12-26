@@ -1,8 +1,8 @@
-import Clock from 'lucide-react-native/icons/clock';
+import Timer from 'lucide-react-native/icons/timer';
 
 import { Button } from '../../form/components/Button.component';
+import { FieldIconButton } from '../../form/components/FieldIconButton.component';
 import { FormField } from '../../form/components/FormField.component';
-import { IconButton } from '../../form/components/IconButton.component';
 import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import type { DueTimeFieldProps } from '../due.domain';
@@ -39,10 +39,10 @@ export function DueTimeField({
         onChangeText={onChange}
         {...enterProps}
         trailing={
-          <IconButton
+          <FieldIconButton
             label="Open the clock"
-            icon={Clock}
-            disabled={!canEdit}
+            icon={Timer}
+            isDisabled={!canEdit}
             isSkippedByTab
             onPress={onOpenClock}
           />
