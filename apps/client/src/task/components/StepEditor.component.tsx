@@ -12,6 +12,7 @@ export function StepEditor({
   stepActions,
   nameError,
   isTaskOpen,
+  statusAccess,
   onBack,
 }: StepEditorProps) {
   const [isUngrouped, setIsUngrouped] = useState(false);
@@ -28,6 +29,7 @@ export function StepEditor({
           stepActions={stepActions}
           nameError={nameError}
           canEdit={isTaskOpen && step.status !== 'done'}
+          statusAccess={statusAccess}
         />
       </View>
     );

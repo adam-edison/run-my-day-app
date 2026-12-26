@@ -2,15 +2,17 @@ import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import { freshProgress } from '../task/step-loops.helpers';
+import type { StepDoneResult } from '../task/step-done.domain';
 import { toStepDone } from '../task/step-done.helpers';
+import { toStepReady } from '../task/step-ready.helpers';
+import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import {
   applyStepProgress,
-  completeAllSteps,
   restartRecurringTask,
+  toCompletedProgress,
   toCompletionRecord,
-  toStatusAfterSteps,
 } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
@@ -85,25 +87,30 @@ export function applyStepDone(
   moment: DeviceMoment
 ): DeviceTaskChange {
   const result = toStepDone(before, request);
-
-  if (result.type === 'refused') {
-    return { type: 'rejected', rejection: result.refusal };
-  }
-
-  return result.type === 'unchanged'
-    ? { type: 'changed', task: before }
-    : applyProgress(before, result, moment);
+  return applyStepResult(before, result, moment);
 }
 
-export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceTaskChange {
-  const steps = completeAllSteps(before.steps, before.groups);
-  const status = toStatusAfterSteps(steps, before.status);
-  return applyProgress(before, { steps, status }, moment);
+export function applyStepReady(
+  before: Task,
+  request: SetStepReadyRequest,
+  moment: DeviceMoment
+): DeviceTaskChange {
+  const result = toStepReady(before, request);
+  return applyStepResult(before, result, moment);
+}
+
+export function applyTaskCompletion(
+  before: Task,
+  request: CompleteTaskRequest,
+  moment: DeviceMoment
+): DeviceTaskChange {
+  const completed = toCompletedProgress(before, request);
+  return applyProgress(before, completed, moment);
 }
 
 export function applyProgressRestore(
   before: Task,
-  { status, steps, due, repeat, lastCompletedAt, completionCount }: RestoreProgressRequest
+  { status, steps, due, repeat, lastCompletedAt, ...record }: RestoreProgressRequest
 ): DeviceTaskChange {
   if (isLockedStatus(before.status) && status === before.status) {
     return { type: 'rejected', rejection: 'taskLocked' };
@@ -112,7 +119,8 @@ export function applyProgressRestore(
   const restoredSteps = applyStepProgress(before.steps, steps);
   const completion = {
     lastCompletedAt,
-    completionCount: completionCount ?? before.completionCount,
+    completionCount: record.completionCount ?? before.completionCount,
+    statusBeforeDone: record.statusBeforeDone ?? before.statusBeforeDone,
   };
   const restored = { status, steps: restoredSteps, due, repeat, ...completion };
   return { type: 'changed', task: { ...before, ...restored } };
@@ -136,6 +144,20 @@ export function toCreateTaskRequest(request: CreateTaskRequest, createId: () => 
     operationId: request.operationId ?? createId(),
     stepId: request.stepId ?? createId(),
   };
+}
+
+function applyStepResult(
+  before: Task,
+  result: StepDoneResult,
+  moment: DeviceMoment
+): DeviceTaskChange {
+  if (result.type === 'refused') {
+    return { type: 'rejected', rejection: result.refusal };
+  }
+
+  return result.type === 'unchanged'
+    ? { type: 'changed', task: before }
+    : applyProgress(before, result, moment);
 }
 
 function applyProgress(

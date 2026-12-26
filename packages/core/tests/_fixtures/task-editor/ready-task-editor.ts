@@ -13,6 +13,7 @@ export async function startReadyEditor({
   task,
   saveTask = createSavingTask(task),
   markStepDone = vi.fn<TaskEditorApiInterface['markStepDone']>(),
+  setStepReady = vi.fn<TaskEditorApiInterface['setStepReady']>(),
   completeTask = vi.fn<TaskEditorApiInterface['completeTask']>(),
   restoreProgress = vi.fn<TaskEditorApiInterface['restoreProgress']>(),
   undoCompletion = vi.fn<TaskEditorApiInterface['undoCompletion']>(),
@@ -24,6 +25,7 @@ export async function startReadyEditor({
   editEventId?: string;
   saveTask?: TaskEditorApiInterface['saveTask'];
   markStepDone?: TaskEditorApiInterface['markStepDone'];
+  setStepReady?: TaskEditorApiInterface['setStepReady'];
   completeTask?: TaskEditorApiInterface['completeTask'];
   restoreProgress?: TaskEditorApiInterface['restoreProgress'];
   undoCompletion?: TaskEditorApiInterface['undoCompletion'];
@@ -34,6 +36,7 @@ export async function startReadyEditor({
     getTask: vi.fn().mockResolvedValue({ type: 'loaded', task }),
     saveTask,
     markStepDone,
+    setStepReady,
     completeTask,
     restoreProgress,
     undoCompletion,

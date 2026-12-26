@@ -1,6 +1,6 @@
 import type { Completion } from '../task/completion-undo.domain';
 import type { TaskLimitRefusal } from '../task/step-limits.domain';
-import type { TaskChangeRequest } from '../task/task-change.domain';
+import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -32,6 +32,8 @@ export type SaveTaskResult =
 
 export type MarkStepDoneResult = { type: 'markedDone'; task: Task } | TaskEditorRefusal;
 
+export type SetStepReadyResult = { type: 'setReady'; task: Task } | TaskEditorRefusal;
+
 export type CompleteTaskResult = { type: 'completed'; task: Task } | TaskEditorRefusal;
 
 export type RestoreProgressResult = { type: 'restored'; task: Task } | TaskEditorRefusal;
@@ -44,7 +46,8 @@ export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;
   markStepDone(request: MarkStepDoneRequest, signal: AbortSignal): Promise<MarkStepDoneResult>;
-  completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
+  setStepReady(request: SetStepReadyRequest, signal: AbortSignal): Promise<SetStepReadyResult>;
+  completeTask(request: CompleteTaskRequest, signal: AbortSignal): Promise<CompleteTaskResult>;
   undoCompletion(request: CompletionUndoInput, signal: AbortSignal): Promise<RestoreProgressResult>;
   restoreProgress(
     request: RestoreProgressRequest,

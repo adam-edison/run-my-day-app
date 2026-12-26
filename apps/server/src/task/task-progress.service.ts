@@ -6,16 +6,18 @@ import {
 } from '@run-my-day/core/activity-log';
 import {
   applyStepProgress,
-  completeAllSteps,
+  type CompleteTaskRequest,
   isLockedStatus,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
+  type SetStepReadyRequest,
   type Task,
   type TaskChangeRequest,
+  toCompletedProgress,
   toCompletionRecord,
   type StepDoneRefusal,
-  toStatusAfterSteps,
   toStepDone,
+  toStepReady,
   toTaskProgress,
 } from '@run-my-day/core/task';
 
@@ -63,16 +65,31 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, { ...result, changeId: request.changeId }, toEvents);
   }
 
-  async completeTask({ id, changeId }: TaskChangeRequest): Promise<Task> {
-    const before = await this.lockCurrentTask(id);
-    const steps = completeAllSteps(before.steps, before.groups);
-    const status = toStatusAfterSteps(steps, before.status);
-    return this.saveProgress(before, { steps, status, changeId }, toStepsFinishedEvents);
+  async setStepReady(request: SetStepReadyRequest): Promise<Task> {
+    const before = await this.lockCurrentTask(request.id);
+    const result = toStepReady(before, request);
+
+    if (result.type === 'refused') {
+      throw toStepDoneError(result.refusal);
+    }
+
+    if (result.type === 'unchanged') {
+      return before;
+    }
+
+    const change = { ...result, changeId: request.changeId };
+    return this.saveProgress(before, change, toStatusChangedEvents);
+  }
+
+  async completeTask(request: CompleteTaskRequest): Promise<Task> {
+    const before = await this.lockCurrentTask(request.id);
+    const change = { ...toCompletedProgress(before, request), changeId: request.changeId };
+    return this.saveProgress(before, change, toStepsFinishedEvents);
   }
 
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
     const { id, status, steps, due, repeat, lastCompletedAt } = request;
-    const { completionCount: requestedCount } = request;
+    const { completionCount: requestedCount, statusBeforeDone } = request;
     const before = await this.lockCurrentTask(id);
 
     if (isLockedStatus(before.status) && status === before.status) {
@@ -93,6 +110,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       repeat,
       lastCompletedAt,
       completionCount: requestedCount ?? before.completionCount,
+      statusBeforeDone: statusBeforeDone ?? before.statusBeforeDone,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];

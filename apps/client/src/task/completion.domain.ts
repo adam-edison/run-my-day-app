@@ -7,6 +7,8 @@ export interface CompletionView {
   nextDueText: string | null;
 }
 
+export type OpenStepsChoice = 'kept' | 'finished';
+
 export interface CompletionToastProps {
   nextDueText: string | null;
   canUndo: boolean;
