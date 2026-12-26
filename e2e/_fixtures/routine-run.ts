@@ -73,14 +73,6 @@ export async function addRoutine(
   return routine.id;
 }
 
-export async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Promise<void> {
-  await page.request.patch(`/api/routines/${id}`, {
-    data: { name, entries: contents.map(toEntryRequest) },
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-}
-
 export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<void> {
   const [step] = task.steps;
   await page.request.post(`/api/tasks/${task.id}/steps/${step?.id ?? ''}/done`, {
@@ -176,6 +168,14 @@ export async function archiveTask(page: Page, task: CreatedTask): Promise<void> 
       repeat: saved.repeat,
       status: 'archived',
     },
+    headers: CSRF_HEADERS,
+    failOnStatusCode: true,
+  });
+}
+
+async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Promise<void> {
+  await page.request.patch(`/api/routines/${id}`, {
+    data: { name, entries: contents.map(toEntryRequest) },
     headers: CSRF_HEADERS,
     failOnStatusCode: true,
   });

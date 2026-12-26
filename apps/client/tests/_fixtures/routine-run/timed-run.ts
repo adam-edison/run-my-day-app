@@ -110,6 +110,11 @@ export function getRunRows() {
   return list.queryAll(element => element.props.role === 'listitem');
 }
 
+export function readRow(row: ReturnType<typeof getRunRows>[number]): string {
+  const texts = within(row).getAllByText(/\S/);
+  return texts.map(text => String(text.props.children)).join('');
+}
+
 function sendAppState(state: AppStateStatus): void {
   const { calls } = jest.mocked(AppState.addEventListener).mock;
   const listeners = calls.filter(([type]) => type === 'change').map(([, listener]) => listener);
