@@ -59,8 +59,9 @@ describe('the routine editor after an expired session', () => {
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
     await act(async () => session.publish('signed-in'));
 
-    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
-    expect(screen).toHavePathname('/tasks');
+    expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/');
+    await user.press(await screen.findByRole('tab', { name: 'Plan' }));
     await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
     await user.press(await screen.findByLabelText('Morning'));
     expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
