@@ -44,9 +44,7 @@ test.describe('undoing a step marked done by hand', () => {
     await openHistory(page);
 
     await expect(page.getByRole('listitem').filter({ hasText: 'Added' }).first()).toBeVisible();
-    await expect(
-      historyRow(page, { title: 'Clean kitchen 1', change: 'Status changed' })
-    ).toHaveCount(0);
+    await expect(historyRow(page, { title: 'Clean kitchen 1', change: 'Done' })).toHaveCount(0);
 
     await page.goto(`/tasks/${id}`);
     await expect(markFirst).toBeEnabled();
@@ -73,7 +71,7 @@ test.describe('undoing a step marked done by hand', () => {
 
     await openHistory(page);
 
-    const doneRow = { title: 'Clean kitchen 1', change: 'Status changed' };
+    const doneRow = { title: 'Clean kitchen 1', change: 'Done' };
     await expect(historyRow(page, doneRow)).toHaveCount(1);
     const done = await openHistoryEntry(page, doneRow);
     await expect(historyField(done, 'Time spent')).toHaveText('Time spentBeforeNoneAfter20 min');

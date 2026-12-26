@@ -10,7 +10,7 @@ import {
 } from '../_fixtures/history-screen/run-history';
 
 describe('History days with a stopped routine run', () => {
-  it('shows a stopped run as Incomplete with its one done step, and its Pack gym bag stretch as Interrupted', () => {
+  it('shows Interrupted for the step that a stop cut short, and opens the run end to Incomplete with its start and its one done step', () => {
     const runId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
     const showerId = '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a';
     const packId = '7f8a9b0c-1d2e-4f3a-8b4c-5d6e7f8a9b0c';
@@ -44,16 +44,18 @@ describe('History days with a stopped routine run', () => {
     const [stoppedDetails] = toRunHistoryDetails({ events, tasks, kind: 'all', search: '' });
 
     expect(rows).toEqual([
-      ['07:33', 'Morning routine', 'routine', null, 'Incomplete · 1 step'],
-      ['07:30', 'Pack gym bag', 'step', 'Morning routine', 'est 5 min · real 3 min · Interrupted'],
-      ['07:20', 'Shower', 'step', 'Morning routine', 'est 10 min · real 10 min · Done'],
-      ['07:20', 'Morning routine', 'routine', null, 'Run started'],
+      ['07:33', 'Morning routine', 'routine', 'Run ended'],
+      ['07:30', 'Pack gym bag', 'step', 'Interrupted'],
+      ['07:20', 'Shower', 'step', '10 min'],
+      ['07:20', 'Morning routine', 'routine', 'Run started'],
     ]);
     expect(stoppedDetails).toEqual([
-      'Routine · Run ended · Today · Tue 3 Mar · 07:33',
+      'Routine, Today, Tue, Mar 3, 07:33',
       [
         { label: 'Routine', type: 'value', value: { type: 'text', text: 'Morning routine' } },
-        { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Incomplete' } },
+        { label: 'Started', type: 'value', value: { type: 'text', text: '07:20' } },
+        { label: 'Done', type: 'value', value: { type: 'text', text: '1 step' } },
+        { label: 'Result', type: 'value', value: { type: 'text', text: 'Incomplete' } },
       ],
     ]);
   });

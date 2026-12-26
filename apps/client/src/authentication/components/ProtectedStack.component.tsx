@@ -8,6 +8,7 @@ import { ConnectionContext } from '../../connection/connection.context';
 import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
 import { useDeviceSync } from '../../device-data/hooks/use-device-sync.hook';
+import { LastHistoryProvider } from '../../history/components/LastHistoryProvider.component';
 import { MusicLibraryProvider } from '../../music-library/components/MusicLibraryProvider.component';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
 import { RoutineRunProvider } from '../../routine-run/components/RoutineRunProvider.component';
@@ -32,34 +33,36 @@ export function ProtectedStack() {
       <CalendarReadContext value={calendarRead}>
         <MusicLibraryProvider isShown={isAppShown}>
           <RoutineRunProvider isShown={isAppShown}>
-            <AppNavigation isShown={isAppShown} isExpired={isExpired}>
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: colors.background },
-                }}
-              >
-                <Stack.Protected guard={isAppShown}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="routines/index" />
-                  <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
-                  <Stack.Screen name="routines/[id]/run" />
-                  <Stack.Screen name="tasks/index" />
-                  <Stack.Screen name="tasks/[id]" />
-                  <Stack.Screen name="history/index" />
-                  <Stack.Screen name="library" />
-                  <Stack.Screen name="settings/index" />
-                  <Stack.Screen name="settings/files-not-added" />
-                </Stack.Protected>
-                <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
-                  <Stack.Screen name="sign-in" />
-                  <Stack.Screen name="create-account" />
-                </Stack.Protected>
-                <Stack.Protected guard={!isSupportedBuild}>
-                  <Stack.Screen name="unsupported-build" />
-                </Stack.Protected>
-              </Stack>
-            </AppNavigation>
+            <LastHistoryProvider isShown={isAppShown}>
+              <AppNavigation isShown={isAppShown} isExpired={isExpired}>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: colors.background },
+                  }}
+                >
+                  <Stack.Protected guard={isAppShown}>
+                    <Stack.Screen name="index" />
+                    <Stack.Screen name="routines/index" />
+                    <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
+                    <Stack.Screen name="routines/[id]/run" />
+                    <Stack.Screen name="tasks/index" />
+                    <Stack.Screen name="tasks/[id]" />
+                    <Stack.Screen name="history/index" />
+                    <Stack.Screen name="library" />
+                    <Stack.Screen name="settings/index" />
+                    <Stack.Screen name="settings/files-not-added" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
+                    <Stack.Screen name="sign-in" />
+                    <Stack.Screen name="create-account" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={!isSupportedBuild}>
+                    <Stack.Screen name="unsupported-build" />
+                  </Stack.Protected>
+                </Stack>
+              </AppNavigation>
+            </LastHistoryProvider>
           </RoutineRunProvider>
         </MusicLibraryProvider>
       </CalendarReadContext>

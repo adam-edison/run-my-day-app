@@ -24,7 +24,7 @@ test.describe('step groups in History, the outline, and saves', () => {
     await dragRow(page, { name: 'Set break', to: 'Rest', offset: 0 });
     await expect.poll(() => readOutline(page, task)).toEqual(['Set x 4: Work, Set break, Rest']);
     await openHistory(page);
-    await expect(historyRow(page, { title: 'Tabata', change: 'Edited' })).toHaveCount(2);
+    await expect(historyRow(page, { title: 'Tabata', change: 'Steps changed' })).toHaveCount(2);
     await expect(historyRow(page, { title: 'Set', change: 'Edited' })).toHaveCount(1);
 
     await openTask(page, task);

@@ -63,24 +63,23 @@ describe('History days and the day start', () => {
     expect(days).toEqual([
       {
         date: '2026-12-11',
-        label: 'Yesterday · Fri 11 Dec',
+        label: 'Yesterday, Fri, Dec 11',
         entries: [
           {
             id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
             time: '02:00',
             title: 'Pay rent',
             kind: 'task',
-            routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay rent',
-              heading: 'Task · Edited · Yesterday · Fri 11 Dec · 02:00',
+              heading: 'Task, Yesterday, Fri, Dec 11, 02:00',
               fields: [
                 {
                   label: 'Due',
                   type: 'change',
                   before: { type: 'text', text: 'No due date' },
-                  after: { type: 'text', text: '18 Dec 17:00' },
+                  after: { type: 'text', text: 'Dec 18 17:00' },
                 },
               ],
             },

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   toRunEndedEvent,
-  toRunHistoryDetails,
   toRunHistoryRows,
   toRunStartedEvent,
   toStepRunEvent,
@@ -10,7 +9,7 @@ import {
 } from '../_fixtures/history-screen/run-history';
 
 describe('History days with a routine run', () => {
-  it('shows the run end with its step count, each step run at its start time with its routine, and the run start, newest first', () => {
+  it('shows the run end, each finished step at its start time with its real time, and the run start, newest first', () => {
     const runId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
     const stretchId = '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a';
     const showerId = '7f8a9b0c-1d2e-4f3a-8b4c-5d6e7f8a9b0c';
@@ -42,10 +41,10 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'all', search: '' });
 
     expect(rows).toEqual([
-      ['07:24', 'Morning routine', 'routine', null, 'Done · 2 steps'],
-      ['07:12', 'Shower', 'step', 'Morning routine', 'est 10 min · real 45 s · Done'],
-      ['07:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
-      ['07:00', 'Morning routine', 'routine', null, 'Run started'],
+      ['07:24', 'Morning routine', 'routine', 'Run ended'],
+      ['07:12', 'Shower', 'step', '45 s'],
+      ['07:00', 'Stretch', 'step', '12 min'],
+      ['07:00', 'Morning routine', 'routine', 'Run started'],
     ]);
   });
 
@@ -68,8 +67,8 @@ describe('History days with a routine run', () => {
     const rows = toRunHistoryRows({ events, tasks, kind: 'routine', search: '' });
 
     expect(rows).toEqual([
-      ['08:02', 'Evening', 'routine', null, 'Done · 1 step'],
-      ['08:00', 'Evening', 'routine', null, 'Run started'],
+      ['08:02', 'Evening', 'routine', 'Run ended'],
+      ['08:00', 'Evening', 'routine', 'Run started'],
     ]);
   });
 
@@ -102,9 +101,7 @@ describe('History days with a routine run', () => {
 
     const rows = toRunHistoryRows({ events, tasks, kind: 'step', search: 'stretch' });
 
-    expect(rows).toEqual([
-      ['07:00', 'Stretch', 'step', 'Morning routine', 'est 10 min · real 12 min · Done'],
-    ]);
+    expect(rows).toEqual([['07:00', 'Stretch', 'step', '12 min']]);
   });
 
   it('finds the step run of Evening by searching its routine name under the steps filter', () => {
@@ -137,16 +134,13 @@ describe('History days with a routine run', () => {
 
     const rows = toRunHistoryRows({ events, tasks, kind: 'step', search: 'evening' });
 
-    expect(rows).toEqual([
-      ['09:00', 'Brush teeth', 'step', 'Evening', 'est 2 min · real 1 min 30 s · Done'],
-    ]);
+    expect(rows).toEqual([['09:00', 'Brush teeth', 'step', '1 min 30 s']]);
   });
 
-  it('shows the run details of the run start, the step run, and the run end', () => {
-    const runId = '3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f';
-    const stepId = '4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a';
+  it('finds a step run by its estimate and its result, which its row does not show', () => {
+    const runId = '6f7a8b9c-0d1e-4f2a-8b3c-5e6f7a8b9c0d';
+    const stepId = '7a8b9c0d-1e2f-4a3b-9c4d-6f7a8b9c0d1e';
     const events = [
-      toRunStartedEvent(runId, 'Evening', '2026-03-03T08:00:00.000Z'),
       toStepRunEvent(runId, {
         stepId,
         routineName: 'Evening',
@@ -154,33 +148,13 @@ describe('History days with a routine run', () => {
         estimateSeconds: 120,
         realSeconds: 90,
       }),
-      toRunEndedEvent(runId, 'Evening', '2026-03-03T08:02:00.000Z'),
     ];
     const tasks = [toTaskWithSteps([{ id: stepId, title: 'Brush teeth' }])];
 
-    const details = toRunHistoryDetails({ events, tasks, kind: 'all', search: '' });
+    const byEstimate = toRunHistoryRows({ events, tasks, kind: 'all', search: 'est 2 min' });
+    const byResult = toRunHistoryRows({ events, tasks, kind: 'all', search: 'done' });
 
-    expect(details).toEqual([
-      [
-        'Routine · Run ended · Today · Tue 3 Mar · 08:02',
-        [
-          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-          { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Complete' } },
-        ],
-      ],
-      [
-        'Step · Run · Today · Tue 3 Mar · 08:00',
-        [
-          { label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } },
-          { label: 'Estimate', type: 'value', value: { type: 'text', text: '2 min' } },
-          { label: 'Real time', type: 'value', value: { type: 'text', text: '1 min 30 s' } },
-          { label: 'Outcome', type: 'value', value: { type: 'text', text: 'Done' } },
-        ],
-      ],
-      [
-        'Routine · Run started · Today · Tue 3 Mar · 08:00',
-        [{ label: 'Routine', type: 'value', value: { type: 'text', text: 'Evening' } }],
-      ],
-    ]);
+    expect(byEstimate).toEqual([['08:00', 'Brush teeth', 'step', '1 min 30 s']]);
+    expect(byResult).toEqual([['08:00', 'Brush teeth', 'step', '1 min 30 s']]);
   });
 });

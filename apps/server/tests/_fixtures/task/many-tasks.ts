@@ -1,21 +1,14 @@
 import { sql } from 'drizzle-orm';
 
 import type { DatabaseTestSettings } from '../database/database.domain';
-import { toOwnerTestConfig } from '../server-config';
-import { DatabaseClient } from '../../../src/database/database.client';
-import { DatabasePoolClient } from '../../../src/database/database-pool.client';
-import { LoggerClientFake } from '../../_fakes/logging/logger-client.fake';
+import { changeAsOwner } from '../database/owner-database';
 
 export async function copyTaskAsNumberedTasks(
   settings: DatabaseTestSettings,
   { sourceTitle, count }: { sourceTitle: string; count: number }
 ): Promise<void> {
-  const config = toOwnerTestConfig(settings);
-  const databasePoolClient = new DatabasePoolClient({ loggerClient: new LoggerClientFake() });
-  const databaseClient = new DatabaseClient({ config, databasePoolClient });
-
-  try {
-    await databaseClient.database.transaction(async transaction => {
+  await changeAsOwner(settings, async database => {
+    await database.transaction(async transaction => {
       await transaction.execute(sql`
         create temporary table numbered_task on commit drop as
         select gen_random_uuid() as id, source.id as source_id, number
@@ -46,7 +39,5 @@ export async function copyTaskAsNumberedTasks(
       `);
       await transaction.execute(sql`delete from task where title = ${sourceTitle}`);
     });
-  } finally {
-    await databaseClient.close();
-  }
+  });
 }

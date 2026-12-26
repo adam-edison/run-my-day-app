@@ -57,19 +57,24 @@ describe('History screen', () => {
 
     await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
 
-    const today = await screen.findByLabelText('Today · Fri 18 Dec');
-    const days = screen.getAllByLabelText(/Dec$/);
-    const earlier = screen.getByLabelText('Wed 16 Dec');
-    const todayTimes = within(today).getAllByText(/^\d+:\d\d$/);
+    const list = await screen.findByLabelText('History');
+    const texts = within(list)
+      .getAllByText(/./)
+      .map(text => text.props.children);
 
-    expect(todayTimes.map(time => time.props.children)).toEqual(['09:30', '09:00']);
-    expect(within(today).getAllByText('Pay December rent')).toHaveLength(2);
-    expect(within(today).getByText('Deleted')).toBeOnTheScreen();
-    expect(within(today).getByText('Edited')).toBeOnTheScreen();
-    expect(days.map(day => day.props['aria-label'])).toEqual(['Today · Fri 18 Dec', 'Wed 16 Dec']);
-    expect(within(earlier).getByText('10:00')).toBeOnTheScreen();
-    expect(within(earlier).getByText('Pay rent')).toBeOnTheScreen();
-    expect(within(earlier).getByText('Added')).toBeOnTheScreen();
+    expect(texts).toEqual([
+      'Today, Fri, Dec 18',
+      '09:30',
+      'Pay December rent',
+      'Deleted',
+      '09:00',
+      'Pay December rent',
+      'Edited',
+      'Wed, Dec 16',
+      '10:00',
+      'Pay rent',
+      'Added',
+    ]);
   });
 
   it('lists a routine archived and restored by its name, under the Routine kind', async () => {
@@ -105,22 +110,11 @@ describe('History screen', () => {
 
     await openTasks(createAppClientsFake({ historyApi, routineApi, clock }), '/history');
 
-    const today = await screen.findByLabelText('Today · Fri 18 Dec');
-    const texts = within(today)
-      .getAllByText(/./)
-      .map(text => text.props.children);
+    const rows = await screen.findAllByRole('button', { name: /Cleaning routine/ });
 
-    expect(texts).toEqual([
-      'Today · Fri 18 Dec',
-      '09:30',
-      'Cleaning routine',
-      'Restored',
-      'Routine',
-      '09:00',
-      'Cleaning routine',
-      'Archived',
-      'Routine',
-    ]);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveAccessibleName('09:30, Cleaning routine, Restored, Routine');
+    expect(rows[1]).toHaveAccessibleName('09:00, Cleaning routine, Archived, Routine');
   });
 
   it('says nothing has happened yet when the activity log is empty', async () => {
