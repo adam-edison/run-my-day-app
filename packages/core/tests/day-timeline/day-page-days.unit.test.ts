@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readDayPage } from '../_fixtures/day-timeline/utc-day';
+import { readDayPage, readDayRows, readHomeDay, timed } from '../_fixtures/day-timeline/utc-day';
 
 describe('the days of the whole day', () => {
   it.each([
@@ -14,34 +14,70 @@ describe('the days of the whole day', () => {
     expect([page.title, page.emptyText]).toEqual([title, emptyText]);
   });
 
-  it('stops at the first and the last day that the calendar read covers', () => {
-    const day = {
-      now: '2026-12-23T12:00',
-      lastReadAt: '2026-12-23T11:00:00.000Z',
-      daysAhead: 3,
-      events: [],
+  it('waits for the read of Friday when the last read ends on Friday at 8:00', () => {
+    const wednesday = {
+      now: '2026-12-23T08:00',
+      lastReadAt: '2026-12-23T08:00:00.000Z',
+      events: [timed('Morning', '2026-12-25T07:00', '2026-12-25T07:30')],
+    };
+    const dentist = timed('Dentist', '2026-12-25T14:00', '2026-12-25T14:45');
+    const dayRead = {
+      date: '2026-12-25',
+      events: [...wednesday.events, dentist],
+      hasFailed: false,
     };
 
-    const arrows = [-2, -1, 2, 3].map(daysFromToday => {
-      const { hasPreviousDay, hasNextDay } = readDayPage(day, daysFromToday);
-      return [daysFromToday, hasPreviousDay, hasNextDay];
-    });
-
-    expect(arrows).toEqual([
-      [-2, false, true],
-      [-1, true, true],
-      [2, true, true],
-      [3, true, false],
+    expect(readDayPage(wednesday, 2).readState).toBe('loading');
+    expect(readDayPage({ ...wednesday, dayRead }, 2).readState).toBe('ready');
+    expect(readDayRows({ ...wednesday, dayRead }, 2)).toEqual([
+      '7:00 | Morning | 30 min',
+      '14:00 | Dentist | 45 min',
     ]);
   });
 
-  it('goes back from today to the days of a read that is a week old, and not forward', () => {
-    const { hasPreviousDay, hasNextDay } = readDayPage({
-      now: '2026-12-23T12:00',
-      lastReadAt: '2026-12-16T11:00:00.000Z',
-      events: [],
-    });
+  it('shows the saved events of a covered day until its read answers, and after its read fails', () => {
+    const day = {
+      now: '2026-12-23T08:00',
+      lastReadAt: '2026-12-23T08:00:00.000Z',
+      events: [timed('Work', '2026-12-24T09:00', '2026-12-24T17:00')],
+    };
+    const failedRead = { date: '2026-12-24', events: null, hasFailed: true };
 
-    expect([hasPreviousDay, hasNextDay]).toEqual([true, false]);
+    expect(readDayPage(day, 1).readState).toBe('ready');
+    expect(readDayRows(day, 1)).toEqual(['9:00 | Work | 8 h']);
+    expect(readDayPage({ ...day, dayRead: failedRead }, 1).readState).toBe('ready');
+    expect(readDayRows({ ...day, dayRead: failedRead }, 1)).toEqual(['9:00 | Work | 8 h']);
+  });
+
+  it('says that a day outside the last read failed, and ignores the read of another day', () => {
+    const day = { now: '2026-12-23T08:00', lastReadAt: '2026-12-23T08:00:00.000Z', events: [] };
+    const failedRead = { date: '2027-01-22', events: null, hasFailed: true };
+
+    expect(readDayPage({ ...day, dayRead: failedRead }, 30).readState).toBe('failed');
+    expect(readDayPage({ ...day, dayRead: failedRead }, 31).readState).toBe('loading');
+  });
+
+  it('does not call today empty when the last read is five days old', () => {
+    const day = { now: '2026-12-23T08:00', lastReadAt: '2026-12-18T08:00:00.000Z', events: [] };
+    const failedRead = { date: '2026-12-23', events: null, hasFailed: true };
+    const goodRead = { date: '2026-12-23', events: [], hasFailed: false };
+
+    expect(readDayPage(day).readState).toBe('loading');
+    expect(readDayPage({ ...day, dayRead: failedRead }).readState).toBe('failed');
+    expect(readDayPage({ ...day, dayRead: goodRead }).readState).toBe('ready');
+    expect(readHomeDay({ ...day, dayRead: failedRead }).readState).toBe('failed');
+  });
+
+  it('keeps the saved events of today when today is only partly read', () => {
+    const day = {
+      now: '2026-12-25T07:10',
+      lastReadAt: '2026-12-23T08:00:00.000Z',
+      events: [timed('Morning', '2026-12-25T07:00', '2026-12-25T07:30')],
+      dayRead: { date: '2026-12-25', events: null, hasFailed: true },
+    };
+
+    expect(readDayPage(day).readState).toBe('ready');
+    expect(readDayRows(day)).toEqual(['7:00 | Morning | 30 min | now']);
+    expect(readHomeDay(day).now.title).toBe('Morning');
   });
 });

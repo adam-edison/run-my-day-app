@@ -1,5 +1,6 @@
 import { toShortDayName } from '../day-and-time/user-date.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
+import { toDayEvents, toShownDay } from './day-read.helpers';
 import type { DayTimelineInput, HomeDay, TimelineMoment } from './day-timeline.domain';
 import {
   freeTimeTitle,
@@ -9,12 +10,17 @@ import {
 } from './timeline-moment.helpers';
 
 export function toHomeDay(input: DayTimelineInput): HomeDay {
-  const moment = toTimelineMoment(input);
+  const shownDay = toShownDay({ ...input, daysFromToday: 0 });
+  const read = toDayEvents({ ...input, daysFromToday: 0 }, shownDay);
+  const calendarRead = { ...input.calendarRead, events: read.events };
+  const moment = toTimelineMoment({ ...input, calendarRead });
   const { today, timeZone, events, eventOnNow, nextEvent } = moment;
   const hasEvent = eventOnNow !== null || events.some(event => event.date === today);
+  const isEmpty = !hasEvent && !input.isRunGoing;
   return {
     dateText: `${toShortDayName(today)}, ${toMonthDayText(today, today)}`,
-    isEmpty: !hasEvent && !input.isRunGoing,
+    isEmpty,
+    readState: isEmpty ? read.readState : 'ready',
     now: toHomeNow(moment),
     next: nextEvent && {
       title: nextEvent.title,

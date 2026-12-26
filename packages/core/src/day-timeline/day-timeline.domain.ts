@@ -1,6 +1,11 @@
 import type { Temporal } from 'temporal-polyfill';
 
-import type { CalendarEventsRead } from '../calendar/calendar.domain';
+import type {
+  CalendarDay,
+  CalendarDayRead,
+  CalendarEvent,
+  CalendarEventsRead,
+} from '../calendar/calendar.domain';
 import type {
   DayAndTimeHistory,
   DayAndTimeHistoryApiInterface,
@@ -9,7 +14,16 @@ import type {
 
 export interface CalendarEventsApiInterface {
   findEvents(): Promise<CalendarEventsRead>;
+  readDay(day: CalendarDay, signal: AbortSignal): Promise<CalendarDayRead>;
 }
+
+export interface DayRead {
+  date: string;
+  events: CalendarEvent[] | null;
+  hasFailed: boolean;
+}
+
+export type DayReadState = 'ready' | 'loading' | 'failed';
 
 export interface DayTimelineApis {
   calendarApi: CalendarEventsApiInterface;
@@ -25,10 +39,18 @@ export interface DayTimelineInput extends DayTimelineLists {
   deviceTimeZone: string;
   now: string;
   isRunGoing: boolean;
+  dayRead: DayRead | null;
 }
 
 export interface DayPageInput extends DayTimelineInput {
   daysFromToday: number;
+}
+
+export interface ShownDay {
+  date: string;
+  isToday: boolean;
+  isCovered: boolean;
+  needsRead: boolean;
 }
 
 export interface TimelineEvent {
@@ -61,13 +83,13 @@ export interface DayPage {
   title: string;
   emptyText: string;
   rows: DayRow[];
-  hasPreviousDay: boolean;
-  hasNextDay: boolean;
+  readState: DayReadState;
 }
 
 export interface HomeDay {
   dateText: string;
   isEmpty: boolean;
+  readState: DayReadState;
   now: { title: string; detail: string };
   next: { title: string; time: string } | null;
 }
@@ -82,4 +104,19 @@ export type DayTimelineEvent =
 export interface DayTimelineMachineTypes {
   context: DayTimelineContext;
   events: DayTimelineEvent;
+}
+
+interface DayReadContext {
+  read: DayRead | null;
+}
+
+export type DayReadEvent =
+  | { type: 'dayShown'; date: string | null }
+  | { type: 'readAgain' }
+  | { type: 'dayRead'; events: CalendarEvent[] }
+  | { type: 'readFailed' };
+
+export interface DayReadMachineTypes {
+  context: DayReadContext;
+  events: DayReadEvent;
 }

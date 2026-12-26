@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '../../../src/calendar/calendar.domain';
+import type { DayRead } from '../../../src/day-timeline/day-timeline.domain';
 import { toDayPage, toHomeDay } from '../../../src/day-timeline/day-timeline';
 
 interface UtcDay {
@@ -7,6 +8,7 @@ interface UtcDay {
   isRunGoing?: boolean;
   lastReadAt?: string | null;
   daysAhead?: number;
+  dayRead?: DayRead | null;
 }
 
 export function timed(title: string, startsAt: string, endsAt: string): CalendarEvent {
@@ -34,12 +36,20 @@ export function readHomeDay(day: UtcDay) {
   return toHomeDay(toInput(day));
 }
 
-function toInput({ now, events, isRunGoing = false, lastReadAt = null, daysAhead = 2 }: UtcDay) {
+function toInput({
+  now,
+  events,
+  isRunGoing = false,
+  lastReadAt = `${now}:00.000Z`,
+  daysAhead = 2,
+  dayRead = null,
+}: UtcDay) {
   return {
     calendarRead: { events, lastReadAt, daysAhead },
     dayAndTimeHistory: [],
     deviceTimeZone: 'UTC',
     now: `${now}:00.000Z`,
     isRunGoing,
+    dayRead,
   };
 }

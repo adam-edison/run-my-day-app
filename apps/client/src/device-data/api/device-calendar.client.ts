@@ -1,5 +1,7 @@
 import type {
   CalendarConnectionStart,
+  CalendarDay,
+  CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
@@ -64,6 +66,10 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
   async readEvents(): Promise<CalendarEventsRead> {
     const { database } = await this.deviceData.whenOpen();
     return this.shareRead(database);
+  }
+
+  readDay(day: CalendarDay, signal: AbortSignal): Promise<CalendarDayRead> {
+    return this.serverApi.readDay(day, signal);
   }
 
   async findEvents(): Promise<CalendarEventsRead> {

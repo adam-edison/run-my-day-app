@@ -39,30 +39,44 @@ describe('the whole day', () => {
     });
   });
 
-  it('moves between the days that are read, and stops at the first and the last one', async () => {
+  it('reads each day that you move to, with no first or last day', async () => {
     const user = userEvent.setup();
-    await openDayPage('/day', '2026-12-23T12:00', [
-      timed('Morning', '2026-12-22T07:00', '2026-12-22T08:00'),
-    ]);
+    const { calendarApi } = await openDayPage('/day', '2026-12-23T08:00', []);
     expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+    calendarApi.dayEvents = [timed('Dentist', '2026-12-26T14:00', '2026-12-26T14:45')];
 
-    await user.press(screen.getByRole('button', { name: 'Previous day' }));
+    await user.press(screen.getByRole('button', { name: 'Next day' }));
+    await user.press(screen.getByRole('button', { name: 'Next day' }));
+    await user.press(screen.getByRole('button', { name: 'Next day' }));
 
-    expect(screen.getByRole('heading', { name: 'Yesterday, Dec 22' })).toBeOnTheScreen();
-    expect(getDayRows('Yesterday, Dec 22')[0]).toHaveTextContent('7:00Morningdone');
+    await screen.findByLabelText('Saturday, Dec 26');
+    expect(getDayRows('Saturday, Dec 26')[0]).toHaveTextContent('14:00Dentist45 min');
+    expect(calendarApi.readDates).toEqual(['2026-12-24', '2026-12-25', '2026-12-26']);
+    expect(screen.getByRole('button', { name: 'Next day' })).toBeEnabled();
 
-    await user.press(screen.getByRole('button', { name: 'Previous day' }));
-
-    expect(screen.getByRole('heading', { name: 'Monday, Dec 21' })).toBeOnTheScreen();
-    expect(screen.getByText('Nothing is planned on this day.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Previous day' })).toBeDisabled();
-
-    for (let day = 0; day < 4; day += 1) {
-      await user.press(screen.getByRole('button', { name: 'Next day' }));
+    for (let day = 0; day < 6; day += 1) {
+      await user.press(screen.getByRole('button', { name: 'Previous day' }));
     }
 
-    expect(screen.getByRole('heading', { name: 'Friday, Dec 25' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Next day' })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: 'Sunday, Dec 20' })).toBeOnTheScreen();
+    expect(await screen.findByText('Nothing is planned on this day.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Previous day' })).toBeEnabled();
+  });
+
+  it('says that a day could not be loaded, and shows it after Try again', async () => {
+    const user = userEvent.setup();
+    const { calendarApi } = await openDayPage('/day', '2026-12-23T08:00', []);
+    await screen.findByText('Nothing is planned today.');
+    calendarApi.failsRead = true;
+    await user.press(screen.getByRole('button', { name: 'Next day' }));
+    expect(await screen.findByText('Your day could not be loaded.')).toBeOnTheScreen();
+    calendarApi.failsRead = false;
+    calendarApi.dayEvents = [timed('Work', '2026-12-24T09:00', '2026-12-24T17:00')];
+
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    await screen.findByLabelText('Tomorrow, Dec 24');
+    expect(getDayRows('Tomorrow, Dec 24')[0]).toHaveTextContent('9:00Work8 h');
   });
 
   it('keeps the run bar during a run', async () => {

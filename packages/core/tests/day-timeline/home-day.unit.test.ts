@@ -16,6 +16,7 @@ describe('what Home shows', () => {
     expect(home).toEqual({
       dateText: 'Wed, Dec 23',
       isEmpty: false,
+      readState: 'ready',
       now: { title: 'Free time', detail: '1 h 12 min left' },
       next: { title: 'Housework', time: '10:00' },
     });

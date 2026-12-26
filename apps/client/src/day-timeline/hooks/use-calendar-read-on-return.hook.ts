@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import { useAppClients } from '../../app.context';
 import type { AppClients } from '../../app.domain';
 
-export function useCalendarReadOnReturn(onRead: () => void): void {
+export function useCalendarReadOnReturn(onRead: () => void, isTodayShown: boolean): void {
   const { calendarApi, deviceData } = useAppClients();
 
   useEffect(
@@ -19,6 +19,10 @@ export function useCalendarReadOnReturn(onRead: () => void): void {
   );
 
   const readOnReturn = useCallback(() => {
+    if (!isTodayShown) {
+      return;
+    }
+
     startRead(calendarApi);
     const subscription = AppState.addEventListener('change', appState => {
       if (appState === 'active') {
@@ -26,7 +30,7 @@ export function useCalendarReadOnReturn(onRead: () => void): void {
       }
     });
     return () => subscription.remove();
-  }, [calendarApi]);
+  }, [calendarApi, isTodayShown]);
   useFocusEffect(readOnReturn);
 }
 

@@ -6,7 +6,7 @@ import { HomeCards } from './HomeCards.component';
 import { RunNowCard } from './RunNowCard.component';
 
 export function HomeScreen() {
-  const { input, isRunGoing, hasFailed, retry } = useDayTimeline();
+  const { input, isRunGoing, hasFailed, retry } = useDayTimeline(0);
 
   if (input === null) {
     return (
@@ -17,5 +17,11 @@ export function HomeScreen() {
     );
   }
 
-  return <HomeCards day={toHomeDay(input)} isRunGoing={isRunGoing} />;
+  const day = toHomeDay(input);
+
+  if (day.readState !== 'ready') {
+    return <DayLoadMessage hasFailed={day.readState === 'failed'} onRetry={retry} />;
+  }
+
+  return <HomeCards day={day} isRunGoing={isRunGoing} />;
 }

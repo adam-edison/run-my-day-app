@@ -180,6 +180,7 @@ describe('the rows of the whole day', () => {
       deviceTimeZone: 'UTC',
       now: '2026-12-23T12:00:00.000Z',
       isRunGoing: false,
+      dayRead: null,
       daysFromToday: 0,
     });
 

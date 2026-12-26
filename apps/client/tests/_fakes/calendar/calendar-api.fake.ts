@@ -1,5 +1,7 @@
 import type {
   CalendarConnectionStart,
+  CalendarDay,
+  CalendarDayRead,
   CalendarEvent,
   CalendarEventsRead,
   CalendarStatus,
@@ -25,6 +27,8 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
   readCount = 0;
   failsRead = false;
   events: CalendarEvent[] = [];
+  dayEvents: CalendarEvent[] | null = null;
+  readonly readDates: string[] = [];
   private heldRead: Promise<CalendarEventsRead> | null = null;
   private readonly heldReadAnswers: ((read: CalendarEventsRead) => void)[] = [];
   readonly chosenCalendarIds: string[] = [];
@@ -116,6 +120,16 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
     }
 
     return this.findEvents();
+  }
+
+  async readDay({ date }: CalendarDay): Promise<CalendarDayRead> {
+    this.readDates.push(date);
+
+    if (this.failsRead) {
+      throw new Error('The server did not answer');
+    }
+
+    return { events: this.dayEvents ?? this.events };
   }
 
   async findEvents(): Promise<CalendarEventsRead> {

@@ -20,3 +20,10 @@ export function toCalendarReadWindow({
   const timeMax = zoned.add({ days: daysAhead }).toInstant().toString();
   return { timeMin, timeMax };
 }
+
+export function toCalendarDayWindow(date: string): CalendarReadWindow {
+  const dayInUtc = Temporal.PlainDate.from(date).toZonedDateTime('UTC');
+  const timeMin = dayInUtc.subtract({ days: 1 }).toInstant().toString();
+  const timeMax = dayInUtc.add({ days: 3 }).toInstant().toString();
+  return { timeMin, timeMax };
+}

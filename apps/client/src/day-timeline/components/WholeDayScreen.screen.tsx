@@ -7,8 +7,8 @@ import { DayLoadMessage } from './DayLoadMessage.component';
 import { WholeDay } from './WholeDay.component';
 
 export function WholeDayScreen() {
-  const { input, hasFailed, retry } = useDayTimeline();
   const [daysFromToday, setDaysFromToday] = useState(0);
+  const { input, hasFailed, retry } = useDayTimeline(daysFromToday);
 
   if (input === null) {
     return (
@@ -21,7 +21,8 @@ export function WholeDayScreen() {
 
   return (
     <WholeDay
-      page={toDayPage({ ...input, daysFromToday })}
+      page={toDayPage(input)}
+      onRetry={retry}
       onMove={days => setDaysFromToday(shown => shown + days)}
     />
   );

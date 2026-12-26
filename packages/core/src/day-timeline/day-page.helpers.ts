@@ -1,9 +1,7 @@
-import { Temporal } from 'temporal-polyfill';
-
-import { toCalendarReadWindow } from '../calendar/calendar-read-window.helpers';
 import { dayNames } from '../day-and-time/day-and-time.domain';
-import { toDayOfTheWeek, toUserDate } from '../day-and-time/user-date.helpers';
+import { toDayOfTheWeek } from '../day-and-time/user-date.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
+import { toDayEvents, toShownDay } from './day-read.helpers';
 import type {
   DayPage,
   DayPageInput,
@@ -23,37 +21,19 @@ import {
 const nearbyDayNames: Record<number, string> = { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' };
 
 export function toDayPage(input: DayPageInput): DayPage {
-  const { daysFromToday, isRunGoing } = input;
-  const moment = toTimelineMoment(input);
-  const { today } = moment;
-  const date = Temporal.PlainDate.from(today).add({ days: daysFromToday }).toString();
+  const { daysFromToday, isRunGoing, calendarRead } = input;
+  const shownDay = toShownDay(input);
+  const { date, isToday } = shownDay;
+  const { events, readState } = toDayEvents(input, shownDay);
+  const moment = toTimelineMoment({ ...input, calendarRead: { ...calendarRead, events } });
   const dayOfTheWeek = toDayOfTheWeek(date);
   const dayName = nearbyDayNames[daysFromToday] ?? dayNames[dayOfTheWeek];
-  const isToday = daysFromToday === 0;
-  const { firstDate, lastDate } = toReadDates(input, moment);
+  const rows = toRows(moment, date, isToday && !isRunGoing);
   return {
-    title: `${dayName}, ${toMonthDayText(date, today)}`,
+    title: `${dayName}, ${toMonthDayText(date, moment.today)}`,
     emptyText: isToday ? 'Nothing is planned today.' : 'Nothing is planned on this day.',
-    rows: toRows(moment, date, isToday && !isRunGoing),
-    hasPreviousDay: date > firstDate,
-    hasNextDay: date < lastDate,
-  };
-}
-
-function toReadDates(
-  { calendarRead }: DayPageInput,
-  { history, timeZone, now, today }: TimelineMoment
-): { firstDate: string; lastDate: string } {
-  const { timeMin, timeMax } = toCalendarReadWindow({
-    now: calendarRead.lastReadAt ?? now.toString(),
-    timeZone,
-    daysAhead: calendarRead.daysAhead,
-  });
-  const firstRead = toUserDate(history, timeMin);
-  const lastRead = toUserDate(history, timeMax);
-  return {
-    firstDate: firstRead < today ? firstRead : today,
-    lastDate: lastRead > today ? lastRead : today,
+    rows,
+    readState: isToday && rows.length > 0 ? 'ready' : readState,
   };
 }
 

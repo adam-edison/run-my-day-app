@@ -22,6 +22,7 @@ export interface NextCardProps {
 
 export interface WholeDayProps {
   page: DayPage;
+  onRetry: () => void;
   onMove: (days: number) => void;
 }
 
@@ -31,7 +32,5 @@ export interface WholeDayRowProps {
 }
 
 export interface DayArrowsProps {
-  hasPreviousDay: boolean;
-  hasNextDay: boolean;
   onMove: (days: number) => void;
 }
