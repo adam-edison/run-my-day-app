@@ -9,6 +9,8 @@ import {
   setStepLoops,
 } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const fittingRefusal = {
   isPageInsideScreenWidth: true,
@@ -43,14 +45,14 @@ test.describe('task length limit', () => {
     ]);
     await page.goto('/tasks/' + roadTrip);
 
-    await expect(page.getByText('2 steps · 24 h', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
 
     await setStepLoops(page, { stepTitle: 'Rest', from: 8, to: 9 });
 
     await expect(alert).toHaveText(taskMessage);
     await expect(notSaved).toBeVisible();
-    await expect(steps.nth(1).getByText('× 9')).toBeVisible();
-    await expect(page.getByText('2 steps · 24 h 30 min')).toBeVisible();
+    await expect(steps.nth(1).getByRole('img', { name: 'Loops: 9' })).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h 30 min')).toBeVisible();
     await expect.poll(() => readTaskRefusalLayout(page)).toEqual(fittingRefusal);
 
     await title.fill('Road trip now');
@@ -61,8 +63,8 @@ test.describe('task length limit', () => {
 
     await page.reload();
 
-    await expect(steps.nth(1).getByText('× 8')).toBeVisible();
-    await expect(page.getByText('2 steps · 24 h', { exact: true })).toBeVisible();
+    await expect(steps.nth(1).getByRole('img', { name: 'Loops: 8' })).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
     await expect(title).toHaveValue('Road trip');
 
     await setStepLoops(page, { stepTitle: 'Rest', from: 8, to: 9 });
@@ -71,11 +73,11 @@ test.describe('task length limit', () => {
 
     await page.getByRole('button', { name: 'Undo' }).click();
 
-    await expect(steps.nth(1).getByText('× 8')).toBeVisible();
+    await expect(steps.nth(1).getByRole('img', { name: 'Loops: 8' })).toBeVisible();
     await expect(alert).toHaveCount(0);
     await expect(saved).toBeVisible();
 
-    await page.getByRole('button', { name: 'Add step' }).click();
+    await addToSteps(page, 'Step');
     await steps.nth(2).getByRole('textbox').fill('Stretch');
     await steps
       .nth(2)
@@ -84,15 +86,15 @@ test.describe('task length limit', () => {
     await page.keyboard.type('1');
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('3 steps · 24 h 1 s')).toBeVisible();
+    await expect(page.getByText('3 steps, 24 h 1 s')).toBeVisible();
     await expect(alert).toHaveText(taskMessage);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Stretch' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
 
-    await expect(page.getByText('2 steps · 24 h', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
     await expect(alert).toHaveCount(0);
     await expect(saved).toBeVisible();
 
@@ -115,7 +117,7 @@ test.describe('task length limit', () => {
       'Evening routine would be longer than 24 hours. Shorten the task to save again.'
     );
     await expect(notSaved).toBeVisible();
-    await expect(page.getByText('2 steps · 24 h', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h', { exact: true })).toBeVisible();
 
     const weekend = await addRoutineThroughApi(page, 'Weekend routine', [{ routineId: evening }]);
     await page.reload();
@@ -145,6 +147,6 @@ test.describe('task length limit', () => {
     await setStepLoops(page, { stepTitle: 'Rest', from: 6, to: 9 });
 
     await expect(alert).toHaveText(taskMessage);
-    await expect(page.getByText('2 steps · 24 h 30 min')).toBeVisible();
+    await expect(page.getByText('2 steps, 24 h 30 min')).toBeVisible();
   });
 });

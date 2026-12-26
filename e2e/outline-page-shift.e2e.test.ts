@@ -1,6 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { createOutlineFixture, expectPageNotShifted } from './_fixtures/outline-flow';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test('keeps the page in place after the outline opens a step', async ({ page }) => {
   test.setTimeout(90_000);
@@ -10,7 +11,7 @@ test('keeps the page in place after the outline opens a step', async ({ page }) 
   await page.getByText('Tabata', { exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Tabata');
 
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   await page
     .getByRole('dialog', { name: 'Outline' })
     .getByRole('button', { name: 'Work, Step' })
@@ -18,7 +19,7 @@ test('keeps the page in place after the outline opens a step', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
   await expectPageNotShifted(page, false);
 
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   await page
     .getByRole('dialog', { name: 'Outline' })
     .getByRole('button', { name: 'Morning routine, Routine' })

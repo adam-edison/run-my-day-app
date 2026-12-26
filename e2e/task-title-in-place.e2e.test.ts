@@ -49,7 +49,7 @@ test.describe('the task title edited in place', () => {
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
       'Water each pot'
     );
-    await expect(page.getByText('2 steps · 35 min', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 steps, 35 min', { exact: true })).toBeVisible();
     await expect(saved).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();

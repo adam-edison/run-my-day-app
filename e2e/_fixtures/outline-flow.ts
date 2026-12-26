@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 import { addRoutineThroughApi, addThroughPicker } from './routines';
 import { readOutlineLayout, readPageShift } from './outline-layout';
+import { addToSteps, openStep } from './step-list';
 
 export async function createOutlineFixture(page: Page): Promise<void> {
   await addRoutineThroughApi(page, 'Circuit', []);
@@ -16,17 +17,18 @@ export async function createOutlineFixture(page: Page): Promise<void> {
 
   await page.getByText('Tabata', { exact: true }).click();
   await page.getByRole('textbox', { name: 'Step 1' }).fill('Work');
-  await page.getByRole('button', { name: 'Add step' }).click();
+  await addToSteps(page, 'Step');
   await page.getByRole('textbox', { name: 'Step 2' }).fill('Rest');
   await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Step 2' })).toHaveValue('Rest');
 
-  await page.locator('[aria-label="Change the loop count of Work, 1 loop"]').click();
+  await openStep(page, 'Work');
+  await page.getByRole('button', { name: 'Change the loop count of Work, 1 loop' }).click();
   const loopDialog = page.getByRole('dialog', { name: 'Step loops' });
   await expect(loopDialog).toBeVisible();
   await loopDialog.getByRole('button', { name: '3', exact: true }).click();
   await loopDialog.getByRole('button', { name: 'OK' }).click();
-  await expect(page.getByText('× 3')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Loops: 3' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Routines' }).click();
   await page.getByRole('link', { name: 'Morning routine' }).click();

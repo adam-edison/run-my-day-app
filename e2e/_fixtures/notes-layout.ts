@@ -1,20 +1,16 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { isAbove, isBoxWithin, isPageInsideScreenWidth } from './boxes';
+import { isAbove, isEachInsideWidth, isPageInsideScreenWidth } from './boxes';
 import type { NotesLayout } from './layout.domain';
-import { dueRow } from './detail-rows';
 
 export async function readNotesLayout(page: Page, notes: Locator): Promise<NotesLayout> {
-  const form = page.getByRole('form', { name: 'Edit task' });
-  const due = dueRow(page);
-  const steps = page.getByRole('list', { name: 'Steps' });
-  const notesBox = await notes.boundingBox();
-  const formBox = await form.boundingBox();
+  const heading = page.getByRole('heading', { name: 'Notes', exact: true });
+  const comments = page.getByRole('group', { name: 'Comments' });
 
   return {
-    isDueAboveNotes: await isAbove(due, notes),
-    isNotesAboveSteps: await isAbove(notes, steps),
-    areNotesInsideForm: isBoxWithin(notesBox, formBox),
+    isHeadingAboveNotes: await isAbove(heading, notes),
+    areNotesAboveComments: await isAbove(notes, comments),
+    areNotesInsidePage: await isEachInsideWidth(notes, page.locator('body')),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
   };
 }

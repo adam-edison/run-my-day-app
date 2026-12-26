@@ -1,6 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import {
-  backToDateDialog,
+  setRepeatButton,
   chooseCustom,
   chooseInField,
   everyField,
@@ -82,7 +82,8 @@ test.describe('due dates of a repeating task', () => {
     await expect(due).toHaveAccessibleName(toDueRowName(new Date(2027, 3, 30)));
     await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Repeat, Monthly on the 31st' }).click();
-    await expect(page.getByRole('radio')).toHaveText([
+    await expect(page.getByRole('menuitem')).toHaveText([
+      "Doesn't repeat",
       'Daily',
       'Weekly on Friday',
       'Every weekday',
@@ -90,7 +91,7 @@ test.describe('due dates of a repeating task', () => {
       'Yearly on April 30',
       'Custom',
     ]);
-    await page.getByRole('radio', { name: 'Monthly on the 30th', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Monthly on the 30th', exact: true }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await completeAllSteps(page, 'Ready');
@@ -112,7 +113,7 @@ test.describe('due dates of a repeating task', () => {
     await everyField(page).fill('7');
     await chooseInField(page, unitBox(page, 'Days'), 'Days');
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By completion date');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(
       dialog.getByRole('button', { name: 'Repeat, 7 days after completion' })
     ).toBeVisible();

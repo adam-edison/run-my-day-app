@@ -2,6 +2,8 @@ import { createAccount } from './_fixtures/account';
 import { addTask, markFirstStepDone } from './_fixtures/routine-run';
 import { addTabata, openTask, readGroupedTask, readOutline } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
+import { moveRow, openStep } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('copying, deleting, and undoing step groups', () => {
   test('pastes a group in another task, one of its steps as a plain step, and a plain step inside a group', async ({
@@ -14,13 +16,13 @@ test.describe('copying, deleting, and undoing step groups', () => {
     const workout = await addTask(page, { title: 'Workout' });
     await openTask(page, tabata);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await bar.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Back' }).click();
     await page.getByRole('link', { name: 'Workout', exact: true }).click();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await bar.getByRole('button', { name: 'Paste' }).click();
     await paste.getByRole('button', { name: 'Paste at the end' }).click();
     await expect
@@ -30,7 +32,7 @@ test.describe('copying, deleting, and undoing step groups', () => {
     expect(pasted.steps).toMatchObject([{}, { estimateSeconds: 20 }, { estimateSeconds: 10 }]);
 
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Rest' }).click();
     await bar.getByRole('button', { name: 'Paste' }).click();
     await expect(paste.getByRole('button', { name: 'Paste after Rest' })).toBeDisabled();
@@ -45,7 +47,7 @@ test.describe('copying, deleting, and undoing step groups', () => {
       .toEqual(['Workout', 'Round x 8: Work, Rest', 'Rest']);
 
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Workout' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await page.getByRole('checkbox', { name: 'Select Workout' }).click();
@@ -63,8 +65,8 @@ test.describe('copying, deleting, and undoing step groups', () => {
     const bar = page.getByRole('toolbar', { name: 'Selected steps' });
     const paste = page.getByRole('dialog', { name: 'Paste copied steps' });
     const loops = page.getByRole('dialog', { name: 'Group loops' });
-    const undo = page.getByRole('button', { name: 'Undo' });
-    const redo = page.getByRole('button', { name: 'Redo' });
+    const undo = bar.getByRole('button', { name: 'Undo' });
+    const redo = bar.getByRole('button', { name: 'Redo' });
     await createAccount(page, 'group-undo@example.com');
     const task = await addTabata(page, 8);
     const start = ['Round x 8: Work, Rest', 'Set break'];
@@ -77,20 +79,21 @@ test.describe('copying, deleting, and undoing step groups', () => {
 
     await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
     await expect.poll(() => readOutline(page, task)).toEqual(renamed);
+    await openStep(page, 'Set');
     await page.getByRole('button', { name: 'Change the loop count of Set, 8 loops' }).click();
     await loops.getByRole('button', { name: '4', exact: true }).click();
     await loops.getByRole('button', { name: 'OK' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(looped);
-    await page.getByRole('button', { name: 'Move Set down' }).click();
+    await moveRow(page, 'Set', 'down');
     await expect.poll(() => readOutline(page, task)).toEqual(moved);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Set' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await bar.getByRole('button', { name: 'Paste' }).click();
     await paste.getByRole('button', { name: 'Paste at the end' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(pasted);
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Set' }).first().click();
     await bar.getByRole('button', { name: 'Ungroup' }).click();
     await expect.poll(() => readOutline(page, task)).toEqual(ungrouped);
@@ -115,6 +118,7 @@ test.describe('copying, deleting, and undoing step groups', () => {
     await openTask(page, task);
 
     await page.getByRole('textbox', { name: 'Group name' }).fill('Set');
+    await openStep(page, 'Set');
     await page.getByRole('button', { name: 'Change the loop count of Set, 1 loop' }).click();
     await dialog.getByRole('button', { name: '4', exact: true }).click();
     await dialog.getByRole('button', { name: 'OK' }).click();
@@ -123,7 +127,7 @@ test.describe('copying, deleting, and undoing step groups', () => {
       .poll(async () => (await readGroupedTask(page, task)).steps[0])
       .toMatchObject({ status: 'done', timeSpentSeconds: 60 });
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Set' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await expect(page.getByText('Delete the group "Set" and its 2 steps?')).toBeVisible();
@@ -133,7 +137,10 @@ test.describe('copying, deleting, and undoing step groups', () => {
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await expect(page.getByText('A task needs at least one step.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Undo' }).click();
+    await page
+      .getByRole('toolbar', { name: 'Selected steps' })
+      .getByRole('button', { name: 'Undo' })
+      .click();
     await expect.poll(() => readOutline(page, task)).toEqual(['Set x 4: Work, Rest', 'Set break']);
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps[0])

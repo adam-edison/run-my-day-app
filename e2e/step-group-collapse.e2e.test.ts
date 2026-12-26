@@ -3,6 +3,8 @@ import { changeNextRequest } from './_fixtures/changed-request';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps, moveRow, openStep } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('collapsed step groups', () => {
   test('opens a task with its groups collapsed again after going back, after a reload, and after an outline press', async ({
@@ -13,7 +15,7 @@ test.describe('collapsed step groups', () => {
     await openTask(page, task);
 
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Set break']);
-    await expect(page.getByText('× 8')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Loops: 8' })).toBeVisible();
     await expect(page.getByText('4 min', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Expand Round' }).click();
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Work', 'Rest', 'Set break']);
@@ -26,20 +28,20 @@ test.describe('collapsed step groups', () => {
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Set break']);
   });
 
-  test('keeps groups made with Group, Add group, and Paste open', async ({ page }) => {
+  test('keeps groups made with Group, Step group, and Paste open', async ({ page }) => {
     const bar = page.getByRole('toolbar', { name: 'Selected steps' });
     await createAccount(page, 'collapse-new@example.com');
     const task = await addTabata(page, 8);
     await openTask(page, task);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Set break' }).click();
     await page.getByRole('button', { name: 'Group selected steps' }).click();
     await expect(page.getByRole('button', { name: 'Collapse Group 1' })).toBeVisible();
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Add group' }).click();
+    await addToSteps(page, 'Step group');
     await expect(page.getByRole('button', { name: 'Collapse Group 2' })).toBeVisible();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await bar.getByRole('button', { name: 'Paste' }).click();
@@ -56,7 +58,7 @@ test.describe('collapsed step groups', () => {
     await createAccount(page, 'collapse-hidden@example.com');
     const task = await addTabata(page, 8);
     await openTask(page, task);
-    await page.getByRole('button', { name: 'Move Round down' }).click();
+    await moveRow(page, 'Round', 'down');
     await expect
       .poll(() => readOutline(page, task))
       .toEqual(['Set break', 'Round x 8: Work, Rest']);
@@ -75,7 +77,7 @@ test.describe('collapsed step groups', () => {
       'A step can be at most 24 hours. Shorten the step to save again.'
     );
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
@@ -91,17 +93,20 @@ test.describe('collapsed step groups', () => {
     const task = await addTabata(page, 8);
     await openTask(page, task);
 
+    await openStep(page, 'Round');
     await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
     await page.keyboard.type('0');
     await save.click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
+    await openStep(page, 'Round');
     await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
     await page.keyboard.type('1000');
     await expect(dialog.getByRole('textbox')).not.toHaveValue(/1000/);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
+    await openStep(page, 'Round');
     await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
     await page.keyboard.type('999');
     await save.click();

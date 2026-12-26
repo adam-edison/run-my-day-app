@@ -1,10 +1,10 @@
 import { createAccount } from './_fixtures/account';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { isInsideScreen, readBox } from './_fixtures/boxes';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
   addThroughPicker,
-  chooseFromMenu,
   openAddPicker,
 } from './_fixtures/routines';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
@@ -73,7 +73,7 @@ test.describe('the ways out of the routine editor', () => {
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto(`/routines/${morning}`);
 
-    await chooseFromMenu(page, 'Outline');
+    await chooseInEditorMenu(page, 'Outline');
     const lefts = [];
     for (const text of ['Morning routine', 'Cleaning routine', 'Wipe counter', 'Wipe counter 1']) {
       const line = outline.getByText(text, { exact: true });

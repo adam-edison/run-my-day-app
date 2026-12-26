@@ -8,27 +8,30 @@ import { dueRow } from './detail-rows';
 export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEditorLayout> {
   const form = page.getByRole('form', { name: 'Edit task' });
   const status = page.getByRole('button', { name: /^Status, / });
+  const steps = page.getByRole('list', { name: 'Steps' });
   const fields = [
     form.getByLabel('Title', { exact: true }),
-    page.getByRole('button', { name: /^Priority, / }),
+    page.getByRole('group', { name: /^Priority, / }),
     dueRow(page),
-    page.getByRole('list', { name: 'Steps' }),
+    steps,
   ];
-  const opacities = await Promise.all(fields.map(readShownOpacity));
-  const boxes = await Promise.all([status, ...fields].map(part => part.boundingBox()));
-  const bar = page.getByRole('toolbar', { name: 'Task actions' });
+  const parts = [status, ...fields];
+  const opacities = await Promise.all(parts.map(readShownOpacity));
+  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+  const editingControls = form
+    .getByRole('textbox')
+    .or(form.getByRole('button', { name: /^(Clear the due date|Add a step|Change |Settings of )/ }))
+    .or(form.getByLabel(/^Move /));
 
   return {
-    areFieldsGreyed: opacities.every(opacity => opacity === 0.5),
-    isStatusClear: (await readShownOpacity(status)) === 1,
+    areFieldsClear: opacities.every(opacity => opacity === 1),
+    isEachFieldClosed: (await editingControls.count()) === 0,
     areFieldsApart: hasNoOverlaps(boxes),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    isBarAtBottom: (await bottomEdge(bar)) === page.viewportSize()?.height,
+    isBarAtBottom:
+      (await bottomEdge(page.getByRole('tablist', { name: 'Areas' }))) ===
+      page.viewportSize()?.height,
   };
-}
-
-export async function isFocusInReadOnlyFields(page: Page): Promise<boolean> {
-  return page.evaluate(() => document.activeElement?.closest('[aria-disabled="true"]') != null);
 }
 
 async function readShownOpacity(part: Locator): Promise<number> {

@@ -20,7 +20,7 @@ export async function readPriorityMenuLayout(page: Page): Promise<PriorityMenuLa
   const lineCounts = await Promise.all(itemList.map(countTextLines));
   const flagRows = await Promise.all(
     itemList.map(async item => {
-      const flag = await item.locator('svg').boundingBox();
+      const flag = await item.locator('svg').first().boundingBox();
       const text = await item.getByText(/./).boundingBox();
       return isBoxLeftOf(flag, text) && hasLevelCenters([flag, text]);
     })

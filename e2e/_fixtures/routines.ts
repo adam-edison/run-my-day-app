@@ -4,6 +4,7 @@ import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
 import type { RoutineSave } from './routines.domain';
 import { addTask } from './tasks';
+import { chooseInEditorMenu } from './editor-menu';
 
 export async function openRoutineAddWindow(page: Page): Promise<Locator> {
   const dialog = page.getByRole('dialog', { name: 'Add a routine' });
@@ -111,13 +112,8 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
   return page.request.patch('/api/routines/' + id, { headers: csrf, data });
 }
 
-export async function chooseFromMenu(page: Page, item: string): Promise<void> {
-  await page.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('menuitem', { name: item, exact: true }).click();
-}
-
 export async function startSelecting(page: Page): Promise<void> {
-  await chooseFromMenu(page, 'Select');
+  await chooseInEditorMenu(page, 'Select');
   await expect(page.getByRole('toolbar', { name: 'Selected tasks and routines' })).toBeVisible();
 }
 

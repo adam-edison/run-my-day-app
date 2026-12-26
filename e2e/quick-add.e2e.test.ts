@@ -60,7 +60,7 @@ test.describe('the add window', () => {
     await waitForSettledScreen(page);
     await expect(repeatField).toBeFocused();
     await repeatField.click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(form.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
 
@@ -144,7 +144,7 @@ test.describe('the add window', () => {
     await page.getByRole('menuitem', { name: 'Started' }).click();
     await chooseQuickAddDate(form, page, `${new Date().getFullYear() + 1}-12-18`);
     await dueDateDialog(page).getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Every weekday' }).click();
+    await page.getByRole('menuitem', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Priority', exact: true }).click();
     await page.getByRole('menuitem', { name: 'P3 - Medium' }).click();

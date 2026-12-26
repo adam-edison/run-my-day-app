@@ -1,8 +1,8 @@
 import { createAccount } from './_fixtures/account';
 import { isAbove, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toWeekdayName } from './_fixtures/dates';
-import { dueRow, endsRow, toFullDayText } from './_fixtures/detail-rows';
-import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
+import { dueRow, endsRow, repeatRow, toRowDayText } from './_fixtures/detail-rows';
+import { chooseDueDateWithRepeat, dueDateDialog, removeRepeat } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -22,12 +22,12 @@ test.describe('the last done date of a repeating task', () => {
     await chooseDueDateWithRepeat(page, toIsoDate(today), `Weekly on ${toWeekdayName(today)}`);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
-    await expect(endsRow(page)).toHaveAccessibleName('Ends, Never');
+    await expect(endsRow(page)).toHaveCount(0);
     await expect(lastDone).toHaveCount(0);
 
     await completeAllSteps(page, 'Ready');
     await expect(completedToast).toBeVisible();
-    await expect(lastDone).toHaveAccessibleName(`Last done, ${toFullDayText(today)}`);
+    await expect(lastDone).toHaveAccessibleName(`Last done, ${toRowDayText(today)}`);
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(saved).toBeVisible();
     await expect(lastDone).toHaveCount(0);
@@ -36,8 +36,8 @@ test.describe('the last done date of a repeating task', () => {
     await expect(completedToast).toBeVisible();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await page.reload();
-    await expect(lastDone).toHaveAccessibleName(`Last done, ${toFullDayText(today)}`);
-    expect(await isAbove(endsRow(page), lastDone)).toBe(true);
+    await expect(lastDone).toHaveAccessibleName(`Last done, ${toRowDayText(today)}`);
+    expect(await isAbove(repeatRow(page), lastDone)).toBe(true);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -46,7 +46,7 @@ test.describe('the last done date of a repeating task', () => {
 
     await plants.click();
     await dueRow(page).click();
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await expect(endsRow(page)).toHaveCount(0);

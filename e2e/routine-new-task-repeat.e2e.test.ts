@@ -1,5 +1,5 @@
 import { dayFromToday } from './_fixtures/dates';
-import { dueDateDialog } from './_fixtures/due';
+import { dueDateDialog, removeRepeat } from './_fixtures/due';
 import { openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
@@ -40,10 +40,7 @@ test.describe('new task added from the routine editor', () => {
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueField).toHaveAccessibleName('Due, Tomorrow');
     await dueRow(page).click();
-    await dueDateDialog(page)
-      .getByRole('button', { name: /^Repeat, / })
-      .click();
-    await page.getByRole('menuitem', { name: "Doesn't repeat", exact: true }).click();
+    await removeRepeat(page);
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueField).toHaveAccessibleName('Due, Tomorrow');
     await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");

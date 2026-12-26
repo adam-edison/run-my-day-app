@@ -4,11 +4,11 @@ import {
   addTaskThroughApi,
   openAddPicker,
   saveRoutineThroughApi,
-  chooseFromMenu,
   startSelecting,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const laidOut = {
   isPageInsideScreenWidth: true,
@@ -104,7 +104,7 @@ test.describe('routines inside routines', () => {
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: 'Sweep floor', exact: true }).click();
     await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Sweep floor');
-    await chooseFromMenu(otherDevice, 'Archive task');
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await archived;

@@ -11,6 +11,7 @@ import {
   stopRun,
 } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('changing a group between two runs', () => {
   test('plays a step added to the group from round 2 on, and ends after a raised round 3', async ({
@@ -32,7 +33,7 @@ test.describe('changing a group between two runs', () => {
     await openTask(page, task);
     await setGroupLoops(page, { name: 'Round', from: 2, to: 3 });
     await page.getByRole('button', { name: 'Expand Round' }).click();
-    await page.getByRole('button', { name: 'Insert step' }).click();
+    await chooseInEditorMenu(page, 'Insert between steps');
     await page.getByRole('button', { name: 'Insert a step at the end of the group Round' }).click();
     await expect
       .poll(() => readOutline(page, task))
@@ -68,7 +69,7 @@ test.describe('changing a group between two runs', () => {
     await stopRun(page, 'Morning routine');
 
     await openTask(page, task);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await page.getByRole('button', { name: 'Delete selected steps' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();

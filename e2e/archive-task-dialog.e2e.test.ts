@@ -3,6 +3,7 @@ import { readBox } from './_fixtures/boxes';
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const laidOut = {
   isOnScreen: true,
@@ -21,7 +22,7 @@ test.describe('the dialog for archiving a task', () => {
     await createAccount(page, 'archive-task-dialog@example.com');
     await addAndOpenTask(page, 'Call the bank');
 
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await expect(dialog).toBeVisible();
     await expect(archive).toHaveCSS('border-top-width', '1px');
     await expect(archive).toHaveCSS('border-top-style', 'solid');
@@ -39,7 +40,7 @@ test.describe('the dialog for archiving a task', () => {
 
     await page.mouse.click(5, 5);
     await expect(dialog).toBeHidden();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await cancel.click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('form', { name: 'Edit task' }).getByLabel('Title')).toHaveValue(
@@ -51,7 +52,7 @@ test.describe('the dialog for archiving a task', () => {
     const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
     await createAccount(page, 'archive-task-fit@example.com');
     await addAndOpenTask(page, 'Call the bank');
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
   });
 });

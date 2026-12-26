@@ -80,7 +80,7 @@ test.describe('step length focus', () => {
 
     await expect(dialog).toBeHidden();
     await expect(
-      page.getByRole('form', { name: 'Edit task' }).getByText('1 step · 34 min 56 s')
+      page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 34 min 56 s')
     ).toBeVisible();
   });
 });

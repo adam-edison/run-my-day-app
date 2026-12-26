@@ -7,6 +7,7 @@ import { addTask, readTask } from './routine-run';
 import type { Box } from './layout.domain';
 import type { CreatedTask, TaskSetup } from './routine-run.domain';
 import type { GroupedTask } from './step-groups.domain';
+import { openStep } from './step-list';
 
 export function addTabata(page: Page, loopCount: number): Promise<CreatedTask> {
   const setup = toTabataSetup(loopCount);
@@ -110,15 +111,7 @@ export async function readStepListFit(page: Page) {
       list.locator('[role="button"]:not([aria-label^="Insert a step"])'),
       list
     ),
-    areNamesInside: await isEachInside(list.getByRole('textbox'), list),
-    areNamesWhole: await list
-      .getByRole('textbox')
-      .evaluateAll(fields =>
-        fields.every(
-          field =>
-            field.scrollWidth <= field.clientWidth && field.scrollHeight <= field.clientHeight
-        )
-      ),
+    areNamesInside: await isEachInside(list.getByLabel(/^(Step \d+|Group name)$/), list),
   };
 }
 
@@ -136,6 +129,7 @@ export async function setGroupLoops(
 ): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Group loops' });
   const loops = from === 1 ? '1 loop' : `${from} loops`;
+  await openStep(page, name);
   await page.getByRole('button', { name: `Change the loop count of ${name}, ${loops}` }).click();
   await expect(dialog).toBeVisible();
   await page.keyboard.type(String(to));

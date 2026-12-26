@@ -1,0 +1,78 @@
+import { createAccount } from './_fixtures/account';
+import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
+import { dueRow } from './_fixtures/detail-rows';
+import { dueDateDialog } from './_fixtures/due';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
+import { addFullTask, addPlainTask } from './_fixtures/full-task';
+import { commentRows, openNotesPage } from './_fixtures/notes-page';
+import { expectFit } from './_fixtures/parts-fit';
+import { openTask } from './_fixtures/step-groups';
+import { expect, test } from './_fixtures/test-with-server';
+
+const cases = [
+  { size: 'one step and nothing else set', email: 'fit-plain', addTask: addPlainTask },
+  { size: 'every field at its longest', email: 'fit-full', addTask: addFullTask },
+];
+
+test.describe('the task editor at phone size', () => {
+  for (const { size, email, addTask } of cases) {
+    test(`keeps the task page, its open rows, its tools, and its dialogs whole and apart with ${size}`, async ({
+      page,
+    }) => {
+      const whole = page.locator('body');
+      const settings = page.getByRole('button', { name: /^Settings of / });
+      await createAccount(page, `${email}@example.com`);
+      await openTask(page, await addTask(page));
+      await expectFit(page, whole);
+
+      await settings.last().press('Enter');
+      await expectFit(page, whole);
+      await page.getByRole('button', { name: /^Change the loop count of / }).click();
+      const loops = page.getByRole('dialog', { name: 'Step loops' });
+      await expect.poll(() => isInsideScreen(page, loops)).toBe(true);
+      await expectFit(page, loops);
+      await loops.getByRole('button', { name: 'Cancel' }).click();
+      await expect(loops).toBeHidden();
+      await settings.first().press('Enter');
+      await expectFit(page, whole);
+
+      await chooseInEditorMenu(page, 'Select steps');
+      await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeVisible();
+      await expectFit(page, whole);
+      await page.getByRole('button', { name: 'Done', exact: true }).click();
+      await chooseInEditorMenu(page, 'Insert between steps');
+      await expect(page.getByRole('toolbar', { name: 'Insert a step' })).toBeVisible();
+      expect(await isPageInsideScreenWidth(page)).toBe(true);
+      await page.getByRole('button', { name: 'Cancel' }).click();
+
+      await chooseInEditorMenu(page, 'Outline');
+      const outline = page.getByRole('dialog', { name: 'Outline' });
+      await expect.poll(() => isInsideScreen(page, outline)).toBe(true);
+      await expectFit(page, outline);
+    });
+
+    test(`keeps the due page and the Notes page whole and apart with ${size}`, async ({ page }) => {
+      await createAccount(page, `${email}-pages@example.com`);
+      await openTask(page, await addTask(page));
+
+      await dueRow(page).click();
+      await expect(dueDateDialog(page)).toBeVisible();
+      await expectFit(page, dueDateDialog(page));
+      await page.keyboard.press('Escape');
+      await expect(dueDateDialog(page)).toBeHidden();
+
+      await openNotesPage(page);
+      await expect(commentRows(page).first().or(page.getByText('No comments yet.'))).toBeVisible();
+      await expectFit(page, page.locator('body'));
+    });
+  }
+
+  test('keeps the page whole and apart with an error under an empty title', async ({ page }) => {
+    await createAccount(page, 'fit-error@example.com');
+    await openTask(page, await addFullTask(page));
+    await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
+    await expect(page.getByText('Not saved. Fix the errors below to save.')).toBeVisible();
+    await expect(page.getByRole('alert').first()).toBeVisible();
+    await expectFit(page, page.locator('body'));
+  });
+});

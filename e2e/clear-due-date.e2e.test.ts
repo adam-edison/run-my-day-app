@@ -6,6 +6,7 @@ import {
   endDateDialog,
   pressCalendarDay,
   repeatEndsBox,
+  removeRepeat,
 } from './_fixtures/due';
 import {
   isShownInDialogMiddle,
@@ -55,8 +56,8 @@ test.describe('clear button of the date field in the date dialog', () => {
 
     await dialog.getByRole('button', { name: toDayLabel(today) }).click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
-    await chooseRepeatEnds(page, 'Never', 'End by a date');
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
+    await chooseRepeatEnds(page, 'Endless', 'End by a date');
     await pressCalendarDay(endDateDialog(page), dayFromToday(10));
     await expect(endDateDialog(page)).toBeHidden();
     await setDate.click();
@@ -72,7 +73,7 @@ test.describe('clear button of the date field in the date dialog', () => {
     await expect(dialog).toBeVisible();
     await expect(message).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(dialog.getByRole('button', { name: /^Repeat ends, Ends / })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Repeat ends, On / })).toBeVisible();
     expect(await isInsideScreen(page, message)).toBe(true);
     expect(await readDueDialogLayout(page)).toMatchObject({
       isDialogOnScreen: true,
@@ -87,7 +88,7 @@ test.describe('clear button of the date field in the date dialog', () => {
       isFillingScreen: true,
       areRowGapsClosed: true,
     });
-    await dialog.getByRole('button', { name: /^Repeat ends, Ends / }).scrollIntoViewIfNeeded();
+    await dialog.getByRole('button', { name: /^Repeat ends, On / }).scrollIntoViewIfNeeded();
     await expect
       .poll(() => isShownInDialogMiddle(dialog.getByRole('button', { name: /^Repeat ends, / })))
       .toBe(true);
@@ -104,11 +105,11 @@ test.describe('clear button of the date field in the date dialog', () => {
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
     await expect(dateField).toHaveValue(toIsoDate(today));
 
-    await dialog.getByRole('button', { name: 'Remove the repeat' }).click();
+    await removeRepeat(page);
     await clearDate.click();
     await setDate.click();
     await expect(dialog).toBeHidden();

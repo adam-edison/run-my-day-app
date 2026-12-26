@@ -1,6 +1,6 @@
 import { hasNoOverlaps, isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
 import {
-  backToDateDialog,
+  setRepeatButton,
   chooseCustom,
   chooseInField,
   everyField,
@@ -8,7 +8,7 @@ import {
   repeatByBox,
 } from './_fixtures/custom-repeat';
 import { dueDateDialog } from './_fixtures/due';
-import { readCheckboxLayout, readDueDialogScroll } from './_fixtures/due-layout';
+import { readDueDialogScroll } from './_fixtures/due-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
 const sameWeekday =
@@ -27,11 +27,11 @@ test.describe('custom repeat page fit', () => {
     const dialog = dueDateDialog(page);
     const repeatBy = dialog.getByRole('button', { name: 'Repeat by, By due dates' });
     const parts = [
-      backToDateDialog(page),
+      setRepeatButton(page),
       repeatBy,
       everyField(page),
       dialog.getByRole('button', { name: 'Unit, Day' }),
-      dialog.getByRole('checkbox', { name: 'Skip weekends' }),
+      dialog.getByRole('switch', { name: 'Skip weekends' }),
     ];
 
     await openDateDialogOnNewTask(page, 'custom-fit-plain@example.com', '2027-01-14');
@@ -56,34 +56,34 @@ test.describe('custom repeat page fit', () => {
     await chooseCustom(page, "Doesn't repeat");
     await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Day' }), 'Month');
     await everyField(page).fill('0');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(intervalError).toBeVisible();
 
     expect(await readDueDialogScroll(page, repeatByBox(page, 'By due dates'))).toEqual(noScroll);
-    expect(await isInsideScreen(page, backToDateDialog(page))).toBe(true);
+    expect(await isInsideScreen(page, setRepeatButton(page))).toBe(true);
     expect(await isInsideScreen(page, intervalError)).toBe(true);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
 
     await chooseInField(page, repeatByBox(page, 'By due dates'), 'By specific dates');
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(datesError).toBeVisible();
 
     await expect(dialog.getByRole('button', { name: /^June 6, 2027/ })).toBeVisible();
     expect(await readDueDialogScroll(page, repeatByBox(page, 'By specific dates'))).toEqual(
       noScroll
     );
-    expect(await isInsideScreen(page, backToDateDialog(page))).toBe(true);
+    expect(await isInsideScreen(page, setRepeatButton(page))).toBe(true);
     expect(await isInsideScreen(page, datesError)).toBe(true);
     expect(await isInsideScreen(page, dialog.getByRole('button', { name: /^June 6, 2027/ }))).toBe(
       true
     );
   });
 
-  test('shows the Skip weekends checkbox with its label beside the box, its hint, and the same-weekday error with no scrolling', async ({
+  test('shows the Skip weekends switch with its hint and the same-weekday error with no scrolling', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
-    const skipWeekends = dialog.getByRole('checkbox', { name: 'Skip weekends' });
+    const skipWeekends = dialog.getByRole('switch', { name: 'Skip weekends' });
     const hint = dialog.getByText('Saturday and Sunday dates are dropped, and counting goes on.');
     const error = dialog.getByText(sameWeekday);
 
@@ -91,15 +91,11 @@ test.describe('custom repeat page fit', () => {
     await chooseCustom(page, "Doesn't repeat");
     await everyField(page).fill('7');
     await skipWeekends.click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(error).toBeVisible();
 
     await expect(skipWeekends).toHaveAttribute('aria-checked', 'true');
     expect(await readDueDialogScroll(page, repeatByBox(page, 'By due dates'))).toEqual(noScroll);
-    expect(await readCheckboxLayout(skipWeekends)).toEqual({
-      isBoxSquare: true,
-      isLabelBesideBox: true,
-    });
     for (const part of [skipWeekends, hint, error]) {
       expect(await isInsideScreen(page, part)).toBe(true);
     }
@@ -111,7 +107,7 @@ test.describe('custom repeat page fit', () => {
     const parts = [
       everyField(page),
       dialog.getByRole('button', { name: 'Unit, Months' }),
-      dialog.getByText('after completion', { exact: true }),
+      dialog.getByText('12 months after completion', { exact: true }),
     ];
 
     await openDateDialogOnNewTask(page, 'custom-gap@example.com', '2027-05-10');
@@ -139,7 +135,7 @@ test.describe('custom repeat page fit', () => {
     await chooseCustom(page, "Doesn't repeat");
     await chooseInField(page, dialog.getByRole('button', { name: 'Unit, Day' }), 'Week');
     await dialog.getByRole('checkbox', { name: 'Monday' }).click();
-    await backToDateDialog(page).click();
+    await setRepeatButton(page).click();
     await expect(error).toBeVisible();
 
     expect(

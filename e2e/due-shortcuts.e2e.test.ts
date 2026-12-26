@@ -71,7 +71,7 @@ test.describe('due date shortcuts and calendar months', () => {
     await dateField.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveAccessibleName('Due, Sun, Jan 31');
+    await expect(due).toHaveAccessibleName('Due, Today');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 });

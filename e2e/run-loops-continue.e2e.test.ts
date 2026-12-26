@@ -10,6 +10,7 @@ import {
   stopRun,
 } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('continuing loops after a stop', () => {
   test('continues at Rest of round 3 after a stop there, ends after a lowered round 3, and shows each finished loop in History', async ({
@@ -120,7 +121,7 @@ test.describe('continuing loops after a stop', () => {
     await page.getByRole('button', { name: 'Expand Round' }).click();
     await checkOffStep(page, 'Work', '20');
     await expect(page.getByText('1 of 8', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
     await bar.getByRole('button', { name: 'Paste' }).click();
@@ -130,7 +131,7 @@ test.describe('continuing loops after a stop', () => {
       .toEqual([1, 0, 0, 0, 0]);
 
     await bar.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).first().click();
     await bar.getByRole('button', { name: 'Ungroup' }).click();
     await expect

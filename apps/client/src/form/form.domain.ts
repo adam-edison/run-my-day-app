@@ -3,6 +3,10 @@ import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } 
 
 import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
+export interface MoreMenuProps {
+  children: (close: () => void) => ReactNode;
+}
+
 export interface FormErrorMessageProps {
   message: string | null;
   nativeID?: string;

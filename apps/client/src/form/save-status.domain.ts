@@ -1,4 +1,4 @@
-export interface UnconfirmedSave {
+interface UnconfirmedSave {
   message: string;
   actionTitle: string;
   onAction: () => void;

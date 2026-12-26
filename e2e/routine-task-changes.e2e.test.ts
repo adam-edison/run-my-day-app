@@ -1,5 +1,6 @@
-import { openRoutineWithTasks, chooseFromMenu } from './_fixtures/routines';
+import { openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine after task changes', () => {
   test('keeps a task archived from the task editor opened from the routine, shows it as Archived, and keeps it after a reload', async ({
@@ -12,7 +13,7 @@ test.describe('routine after task changes', () => {
 
     await vitamins.getByRole('link').click();
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
-    await chooseFromMenu(page, 'Archive task');
+    await chooseInEditorMenu(page, 'Archive task');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(page.getByText('Archived, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back to Morning routine' }).click();
@@ -44,7 +45,7 @@ test.describe('routine after task changes', () => {
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
     await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
-    await chooseFromMenu(otherDevice, 'Archive task');
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await archived;
@@ -66,7 +67,7 @@ test.describe('routine after task changes', () => {
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
     await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
-    await chooseFromMenu(otherDevice, 'Archive task');
+    await chooseInEditorMenu(otherDevice, 'Archive task');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(otherDevice.getByText('Archived, read-only')).toBeVisible();
     await otherDevice.close();
@@ -92,7 +93,7 @@ test.describe('routine after task changes', () => {
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByText('Done, read-only')).toBeVisible();
+    await expect(page.getByText('Done, read-only').locator('visible=true')).toBeVisible();
     await page.getByRole('button', { name: 'Back to Morning routine' }).click();
 
     await expect(vitamins.getByRole('link', { name: 'Vitamins, Done, 5 min' })).toBeVisible();

@@ -1,8 +1,9 @@
 import { createAccount, fillSignIn } from './_fixtures/account';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
 import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { readPageLook } from './_fixtures/look';
-import { addRoutineThroughApi, addTaskThroughApi, chooseFromMenu } from './_fixtures/routines';
+import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -126,7 +127,7 @@ test.describe('the look of the Routines page', () => {
     await addRoutineThroughApi(page, 'Morning', [{ taskId: shower }]);
     await page.goto(`/routines/${evening}`);
 
-    await chooseFromMenu(page, 'Archive routine');
+    await chooseInEditorMenu(page, 'Archive routine');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(restore).toBeVisible();
     await page.goto('/routines');

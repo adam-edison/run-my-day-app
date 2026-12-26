@@ -68,9 +68,9 @@ test.describe('repeat in the task editor', () => {
     ).toHaveAttribute('aria-pressed', 'true');
 
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await expect(page.getByRole('radio', { name: `Weekly on ${weekday}` })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: `Weekly on ${weekday}` })).toBeVisible();
 
-    await page.getByRole('radio', { name: `Weekly on ${weekday}` }).click();
+    await page.getByRole('menuitem', { name: `Weekly on ${weekday}` }).click();
     await expect(
       dialog.getByRole('button', { name: `Repeat, Weekly on ${weekday}` })
     ).toBeVisible();

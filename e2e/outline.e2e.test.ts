@@ -5,6 +5,7 @@ import {
   expectPageNotShifted,
 } from './_fixtures/outline-flow';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.setTimeout(90_000);
 test('opens the outline from task and routine editors and follows each hand-test case', async ({
@@ -17,7 +18,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   await page.getByText('Tabata', { exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Tabata');
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
 
   const dialog = page.getByRole('dialog', { name: 'Outline' });
   await expect(dialog).toBeVisible();
@@ -25,7 +26,7 @@ test('opens the outline from task and routine editors and follows each hand-test
     'Morning routine, Routine',
     'Circuit, Routine',
     'Tabata, Task',
-    'Work, Step',
+    'Work, Step, 3 loops',
     'Rest, Step',
     'Stretch, Task',
     'Stretch, Step',
@@ -36,7 +37,9 @@ test('opens the outline from task and routine editors and follows each hand-test
       .getByRole('button')
       .evaluateAll(elements => elements.map(element => element.ariaLabel))
   ).toEqual(['Close outline', ...lines]);
-  await expect(dialog.getByRole('button', { name: 'Work, Step' })).toContainText('× 3');
+  await expect(dialog.getByRole('button', { name: 'Work, Step' })).toHaveAccessibleName(
+    'Work, Step, 3 loops'
+  );
   await expect(dialog.getByRole('button', { name: 'Work, Step' })).toContainText('15 min');
   await expect(dialog.getByRole('button', { name: 'Tabata, Task' })).toContainText('20 min');
   await expect(dialog.getByRole('button', { name: 'Morning routine, Routine' })).toContainText(
@@ -54,7 +57,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   await expectPageNotShifted(page, false);
 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   await page
     .getByRole('dialog', { name: 'Outline' })
     .getByRole('button', { name: 'Morning routine, Routine' })
@@ -65,7 +68,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   await expectPageNotShifted(page, true);
 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   await page
     .getByRole('dialog', { name: 'Outline' })
     .getByRole('button', { name: 'Stretch, Task' })
@@ -76,7 +79,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   );
 
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   await page.getByRole('button', { name: 'Close outline' }).click();
   await expect(page.getByRole('dialog', { name: 'Outline' })).not.toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Stretch');
@@ -85,7 +88,7 @@ test('opens the outline from task and routine editors and follows each hand-test
   await page.getByRole('tab', { name: 'Tasks' }).click();
   await page.getByRole('link', { name: 'Tabata' }).click();
   await expect(page.getByRole('button', { name: 'Close outline' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Outline', exact: true }).click();
+  await chooseInEditorMenu(page, 'Outline');
   const dialog2 = page.getByRole('dialog', { name: 'Outline' });
   await expect(dialog2.getByRole('button', { name: 'Tabata, Task' })).toBeVisible();
   await expect(dialog2.getByRole('button', { name: 'Work, Step' })).toBeVisible();

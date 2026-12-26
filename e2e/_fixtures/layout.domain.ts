@@ -65,8 +65,7 @@ export interface DigitDialogLayout {
 
 export interface StepRowsLayout {
   areRowsInsideScreenWidth: boolean;
-  areLoopButtonsBesideMoveButtons: boolean;
-  areLengthButtonsAboveLoopButtons: boolean;
+  isEachRowOnOneLine: boolean;
   arePartsApart: boolean;
   summaryLineCount: number;
 }
@@ -130,8 +129,8 @@ export interface TaskViewsParts {
 }
 
 export interface ReadOnlyEditorLayout {
-  areFieldsGreyed: boolean;
-  isStatusClear: boolean;
+  areFieldsClear: boolean;
+  isEachFieldClosed: boolean;
   areFieldsApart: boolean;
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
@@ -153,17 +152,16 @@ export interface TaskRefusalLayout {
 
 export interface CommentsLayout {
   isPageInsideScreenWidth: boolean;
-  arePartsInsideEditor: boolean;
-  arePartsApart: boolean;
-  areActionsOnDateLine: boolean;
+  areRowsInsideSection: boolean;
+  areRowsApart: boolean;
+  isDeleteOnDateLine: boolean;
   isEachTextInsideItsRow: boolean;
-  areEditButtonsSideBySide: boolean;
 }
 
 export interface NotesLayout {
-  isDueAboveNotes: boolean;
-  isNotesAboveSteps: boolean;
-  areNotesInsideForm: boolean;
+  isHeadingAboveNotes: boolean;
+  areNotesAboveComments: boolean;
+  areNotesInsidePage: boolean;
   isPageInsideScreenWidth: boolean;
 }
 

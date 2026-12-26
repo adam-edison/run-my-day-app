@@ -3,6 +3,7 @@ import { historyField, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task archive event', () => {
   test('archives a task with a status, priority, due date, and repeat, keeps each value, and records the archive as a status change', async ({
@@ -55,10 +56,10 @@ test.describe('task archive event', () => {
 
     await page.reload();
     await passport.click();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await chooseInEditorMenu(page, 'Archive task');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();

@@ -4,9 +4,10 @@ import {
   readRoutineLinks,
   readVisibleName,
 } from './_fixtures/routine-archive';
-import { addRoutineThroughApi, addTaskThroughApi, chooseFromMenu } from './_fixtures/routines';
+import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const dialogLaidOut = {
   isDialogInsideScreen: true,
@@ -37,7 +38,7 @@ test.describe('archive a routine', () => {
 
     await page.getByRole('link', { name: 'Cleaning routine' }).click();
     await expect(readVisibleName(page)).toHaveValue('Cleaning routine');
-    await chooseFromMenu(page, 'Archive routine');
+    await chooseInEditorMenu(page, 'Archive routine');
 
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Archive', exact: true })).toBeVisible();

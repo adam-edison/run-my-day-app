@@ -31,7 +31,7 @@ test.describe('update bar fit', () => {
       .poll(() => readUpdateBarLayout(page, page.getByRole('button', { name: 'Back' })))
       .toEqual(laidOut);
     await expect
-      .poll(() => readUpdateBarLayout(page, page.getByRole('toolbar', { name: 'Task actions' })))
+      .poll(() => readUpdateBarLayout(page, page.getByRole('tablist', { name: 'Areas' })))
       .toEqual(laidOut);
   });
 });
