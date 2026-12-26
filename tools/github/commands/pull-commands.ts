@@ -11,6 +11,7 @@ import {
   readPullRequest,
   type PullRequest,
 } from '../pull-requests';
+import { namePullRequest } from '../ticket-branch.domain';
 import {
   BODY_OPTION,
   FLAG_OPTION,
@@ -50,7 +51,7 @@ export const pullCommands: Command[] = [
   {
     name: 'pulls open',
     usage: '--branch <branch> --title <title> --body-file <file> [--draft]',
-    summary: 'Open a pull request into the default branch',
+    summary: 'Open a pull request into the default branch, with any ticket number in its title',
     options: { ...BODY_OPTION, branch: TEXT_OPTION, title: TEXT_OPTION, draft: FLAG_OPTION },
     run: openPull,
   },
@@ -118,9 +119,10 @@ async function showPull(github: GitHub, input: CommandInput): Promise<CommandRes
 }
 
 async function openPull(github: GitHub, input: CommandInput): Promise<CommandResult> {
+  const branch = requireOption(input, 'branch');
   const pull = await openPullRequest(github, {
-    title: requireOption(input, 'title'),
-    branch: requireOption(input, 'branch'),
+    title: namePullRequest(branch, requireOption(input, 'title')),
+    branch,
     body: await requireBody(input),
     isDraft: hasFlag(input, 'draft'),
   });

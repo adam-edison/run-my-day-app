@@ -16,4 +16,6 @@ Read the "Verify finished" section of the ticket's working comment, and check th
    node_modules/.bin/tsx tools/github/run-github.script.ts pulls open --branch <branch> --title "<ticket title>" --body-file working-files/<number>/pull-request.md
    ```
 
+   The command starts the title with the ticket number of the branch, such as `#817: `, so give the ticket title without the number.
+
    The body states the point first, lists what the branch adds and each review finding with its fix, and ends with `Closes #<number>` for each ticket it finishes.

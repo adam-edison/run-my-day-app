@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs';
 
 import { listPullRequests } from '../github/pull-requests';
+import { readTicketNumber } from '../github/ticket-branch.domain';
 import { chooseGitHubBranchStep, findReasonToKeep } from './clean-up.domain';
 import { freeFinishedStreams } from './finished-streams';
 import {
@@ -15,7 +16,6 @@ import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 import { runOutsideProgram } from './outside-program';
 import { listHeldTickets, withProgressStore } from './progress-store';
-import { readTicketNumber } from './ticket-branch.domain';
 import { readBranchTicketState, readTicketStates, type TicketStates } from './ticket-states';
 
 const MAIN = 'main';

@@ -27,7 +27,7 @@ describe('the pull request commands', () => {
     expect(fake.requests[0]?.query).toMatchObject({ state: 'all', head: 'o:38-scan-folders' });
   });
 
-  it('opens a pull request into the default branch', async () => {
+  it('opens a pull request into the default branch, with its ticket number in the title', async () => {
     const { github, fake } = await connectWithAnswers({ 'POST pulls': makePull(801) });
     const path = await writeBodyFile('Closes #38');
     const text = ['--title', 'Scan folders', '--body-file', path];
@@ -40,7 +40,7 @@ describe('the pull request commands', () => {
         method: 'POST',
         path: 'pulls',
         body: {
-          title: 'Scan folders',
+          title: '#38: Scan folders',
           body: 'Closes #38',
           head: '38-scan',
           base: 'main',
