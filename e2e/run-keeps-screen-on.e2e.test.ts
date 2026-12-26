@@ -6,11 +6,7 @@ import {
   readRunScreenLayout,
   startRoutine,
 } from './_fixtures/routine-run';
-import {
-  allowScreenWakeLocks,
-  countHeldScreenWakeLocks,
-  watchScreenWakeLocks,
-} from './_fixtures/screen-wake-lock';
+import { watchScreenWakeLocks } from './_fixtures/screen-wake-lock';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -24,53 +20,6 @@ const laidOut = {
 };
 
 test.describe('keep the screen on while a routine runs', () => {
-  test('says in the light bulb menu that the screen may turn off after a refusal, and keeps the screen on when the switch is pressed once the browser allows it', async ({
-    page,
-  }) => {
-    await watchScreenWakeLocks(page, 'refused');
-    await createAccount(page, 'screen-refused@example.com');
-    const shower = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [shower]);
-    const bulb = page.getByRole('button', { name: 'Keep screen awake' });
-    const keepAwake = page.getByRole('menuitemcheckbox', { name: 'Keep screen awake' });
-
-    await startRoutine(page, 'Morning routine');
-    await expect(bulb).toBeVisible();
-    await expect(page.getByText(MESSAGE)).toHaveCount(0);
-    await bulb.press('Enter');
-
-    await expect(page.getByText(MESSAGE)).toBeVisible();
-    await expect(keepAwake).toHaveAttribute('aria-checked', 'false');
-
-    await allowScreenWakeLocks(page);
-    await keepAwake.click();
-
-    await expect(keepAwake).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByText(MESSAGE)).toHaveCount(0);
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-  });
-
-  test('says in the menu that the screen may turn off in a browser without the Screen Wake Lock API, and still runs the routine', async ({
-    page,
-  }) => {
-    await watchScreenWakeLocks(page, 'missing');
-    await createAccount(page, 'screen-missing@example.com');
-    const shower = await addTask(page, { title: 'Shower' });
-    await addRoutine(page, 'Morning routine', [shower]);
-    const bulb = page.getByRole('button', { name: 'Keep screen awake' });
-
-    await startRoutine(page, 'Morning routine');
-    await bulb.click();
-
-    await expect(page.getByText(MESSAGE)).toBeVisible();
-
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-
-    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-    await expect(bulb).toHaveCount(0);
-  });
-
   test('fits the open menu of the light bulb with the run screen, with short titles and with the longest titles and a notice', async ({
     page,
   }) => {

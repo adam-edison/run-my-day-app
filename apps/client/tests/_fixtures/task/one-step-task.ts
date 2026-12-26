@@ -15,7 +15,7 @@ export function toOneStepTask(id: string, title: string, status: TaskStatus): Ta
     groups: [],
     steps: [
       {
-        id: `${id}-step`,
+        id,
         title,
         estimateSeconds: 300,
         loopCount: 1,

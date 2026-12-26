@@ -26,6 +26,19 @@ describe('SignInScreen', () => {
       });
     });
 
+    it('signs in with Enter in the password field', async () => {
+      const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
+      const authentication = new AuthenticationFake([credentials]);
+      const user = userEvent.setup();
+      await openAuthenticationForm(createAppClientsFake({ authentication }), '/sign-in');
+      await user.type(screen.getByLabelText('Email'), credentials.email);
+
+      const password = screen.getByLabelText('Password');
+      await user.type(password, credentials.password, { submitEditing: true });
+
+      expect(await screen.findByText('Home screen')).toBeOnTheScreen();
+    });
+
     it('opens the home screen', async () => {
       const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
       const authentication = new AuthenticationFake([credentials]);

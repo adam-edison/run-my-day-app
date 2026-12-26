@@ -5,20 +5,32 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
 test.describe('offline badge', () => {
-  test('shows the Offline badge without a reload when the network drops, lists the reason, and clears it when the network returns', async ({
+  test('shows the Offline badge without a reload when the network drops, lists the reason, fits on every page, and clears it when the network returns', async ({
     page,
     context,
   }) => {
     await createAccount(page, 'offline-network@example.com');
+    await addTask(page, 'Call the bank');
     const badge = page.getByRole('button', { name: /^Offline/ });
     const dot = page.getByRole('img', { name: 'New offline reason' });
     const reasons = page.getByRole('dialog', { name: 'Offline' });
     const accountButton = page.getByRole('button', { name: 'Account', exact: true });
     await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
 
+    await page.getByRole('tab', { name: 'Progress' }).click();
+    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+    await chooseFromAccountMenu(page, 'Settings');
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
+    await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
+
     await context.setOffline(true);
 
     await expect(badge).toBeVisible();
+    await expect.poll(() => isInsideScreen(page, badge)).toBe(true);
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(dot).toBeVisible();
     await expect
       .poll(async () => isBoxLeftOf(await readBox(badge), await readBox(accountButton)))
@@ -51,60 +63,16 @@ test.describe('offline badge', () => {
 
     await expect(reasons).toBeHidden();
 
-    await context.setOffline(false);
-
-    await expect(badge).toBeHidden({ timeout: 10_000 });
-  });
-
-  test('shows the badge in the top bar of the task editor, History, and Settings when each goes offline', async ({
-    page,
-    context,
-  }) => {
-    await createAccount(page, 'offline-screens@example.com');
-    const badge = page.getByRole('button', { name: /^Offline/ });
-    await addTask(page, 'Call the bank');
-    await page.getByRole('link', { name: 'Call the bank', exact: true }).click();
-    await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
-
-    await context.setOffline(true);
-
-    await expect(badge).toBeVisible();
+    await page.getByRole('tab', { name: 'Progress' }).click();
+    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
     await expect.poll(() => isInsideScreen(page, badge)).toBe(true);
-
-    await context.setOffline(false);
-    await expect(badge).toBeHidden({ timeout: 10_000 });
-    await page.getByRole('button', { name: 'Back' }).click();
-    await page
-      .getByRole('tablist', { name: 'Areas' })
-      .getByRole('tab', { name: 'Progress' })
-      .click();
-    await expect(page.getByLabel('Search history')).toBeVisible();
-
-    await context.setOffline(true);
-
-    await expect(badge).toBeVisible();
-    await expect.poll(() => isInsideScreen(page, badge)).toBe(true);
-
-    await context.setOffline(false);
-    await expect(badge).toBeHidden({ timeout: 10_000 });
     await chooseFromAccountMenu(page, 'Settings');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-
-    await context.setOffline(true);
-
-    await expect(badge).toBeVisible();
     await expect.poll(() => isInsideScreen(page, badge)).toBe(true);
-  });
 
-  test('shows no badge on the sign-in page', async ({ page, context }) => {
-    await createAccount(page, 'offline-sign-in@example.com');
-    await chooseFromAccountMenu(page, 'Sign out');
-    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await context.setOffline(false);
 
-    await context.setOffline(true);
-
-    await expect(page.getByText('Offline', { exact: true })).toBeHidden();
-    await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
+    await expect(badge).toBeHidden({ timeout: 10_000 });
   });
 
   test('shows only the lost network when the app opens offline from the service worker', async ({

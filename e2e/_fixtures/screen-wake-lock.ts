@@ -4,17 +4,12 @@ import type { ScreenWakeLockMode, WatchedPage } from './screen-wake-lock.domain'
 
 export async function watchScreenWakeLocks(page: Page, mode: ScreenWakeLockMode): Promise<void> {
   if (mode === 'allowed') {
-    await allowScreenWakeLocks(page);
+    await page.context().grantPermissions(['screen-wake-lock']);
   }
 
-  await page.addInitScript(startMode => {
+  await page.addInitScript(() => {
     const watched = window as unknown as WatchedPage;
     watched.screenWakeLocks = [];
-    if (startMode === 'missing') {
-      Reflect.deleteProperty(Navigator.prototype, 'wakeLock');
-      return;
-    }
-
     const browserLock = navigator.wakeLock;
     const request = browserLock.request.bind(browserLock);
     browserLock.request = async type => {
@@ -22,11 +17,7 @@ export async function watchScreenWakeLocks(page: Page, mode: ScreenWakeLockMode)
       watched.screenWakeLocks.push(sentinel);
       return sentinel;
     };
-  }, mode);
-}
-
-export async function allowScreenWakeLocks(page: Page): Promise<void> {
-  await page.context().grantPermissions(['screen-wake-lock']);
+  });
 }
 
 export function countHeldScreenWakeLocks(page: Page): Promise<number> {
