@@ -51,7 +51,7 @@ export const pullCommands: Command[] = [
   {
     name: 'pulls open',
     usage: '--branch <branch> --title <title> --body-file <file> [--draft]',
-    summary: 'Open a pull request, with the ticket number in its title',
+    summary: 'Open a pull request into the default branch, with any ticket number in its title',
     options: { ...BODY_OPTION, branch: TEXT_OPTION, title: TEXT_OPTION, draft: FLAG_OPTION },
     run: openPull,
   },
