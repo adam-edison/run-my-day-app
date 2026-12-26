@@ -46,7 +46,7 @@ export function RunControls({
           </View>
         )}
         <View style={styles.addTime}>
-          <AddTimeButton key={currentIndex} onExtend={onExtend} />
+          <AddTimeButton currentIndex={currentIndex} onExtend={onExtend} />
         </View>
       </View>
       <StopRunDialog

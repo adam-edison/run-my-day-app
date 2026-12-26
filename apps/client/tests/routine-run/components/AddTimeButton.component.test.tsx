@@ -88,6 +88,21 @@ describe('adding time to the current step', () => {
     expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent(/^5:00$|^4:5\d$/);
   });
 
+  it('closes the menu when the next step starts, and opens it again for that step', async () => {
+    const user = userEvent.setup();
+    await openMorningRun(toTask('breakfast', 'Breakfast', [5, 20]));
+    await user.press(screen.getByRole('button', { name: 'Add more time' }));
+    await screen.findByRole('menuitem', { name: '15 min' });
+
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+    const itemAfterDone = screen.queryByRole('menuitem', { name: '15 min' });
+    await user.press(screen.getByRole('button', { name: 'Add more time' }));
+    await user.press(await screen.findByRole('menuitem', { name: '15 min' }));
+
+    expect(itemAfterDone).toBeNull();
+    expect(screen.getByRole('timer', { name: 'Time left' })).toHaveTextContent(/^35:00$|^34:5\d$/);
+  });
+
   it('closes another time when the next step starts, so that step keeps its 20 min', async () => {
     const user = userEvent.setup();
     await openMorningRun(toTask('breakfast', 'Breakfast', [5, 20]));

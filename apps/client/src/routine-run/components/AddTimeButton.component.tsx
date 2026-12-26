@@ -17,11 +17,13 @@ import { RunLengthDialog } from './RunLengthDialog.component';
 const SECONDS_PER_MINUTE = 60;
 const MENU_MINUTES = [2, 5, 10, 15];
 
-export function AddTimeButton({ onExtend }: AddTimeButtonProps) {
+export function AddTimeButton({ currentIndex, onExtend }: AddTimeButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const menu = useMenuAnchor();
-  const [isLengthOpen, setIsLengthOpen] = useState(false);
+  const [menuIndex, setMenuIndex] = useState<number | null>(null);
+  const [lengthIndex, setLengthIndex] = useState<number | null>(null);
+  const isMenuOpen = menu.isOpen && menuIndex === currentIndex;
 
   return (
     <>
@@ -39,9 +41,12 @@ export function AddTimeButton({ onExtend }: AddTimeButtonProps) {
           role="button"
           aria-label="Add more time"
           aria-haspopup="menu"
-          aria-expanded={menu.isOpen}
+          aria-expanded={isMenuOpen}
           style={styles.more}
-          onPress={menu.open}
+          onPress={event => {
+            setMenuIndex(currentIndex);
+            menu.open(event);
+          }}
         >
           <ChevronDown
             size={17}
@@ -53,7 +58,7 @@ export function AddTimeButton({ onExtend }: AddTimeButtonProps) {
       </View>
       <Menu
         label="Add more time"
-        isOpen={menu.isOpen}
+        isOpen={isMenuOpen}
         anchor={menu.anchor}
         footer={null}
         onClose={menu.close}
@@ -74,19 +79,19 @@ export function AddTimeButton({ onExtend }: AddTimeButtonProps) {
           leading={<MenuIcon icon={Timer} />}
           onPress={() => {
             menu.close();
-            setIsLengthOpen(true);
+            setLengthIndex(currentIndex);
           }}
         />
       </Menu>
       <RunLengthDialog
         title="Add more time"
         chooseLabel="Add"
-        isOpen={isLengthOpen}
+        isOpen={lengthIndex === currentIndex}
         onChoose={addedSeconds => {
-          setIsLengthOpen(false);
+          setLengthIndex(null);
           onExtend(addedSeconds);
         }}
-        onClose={() => setIsLengthOpen(false)}
+        onClose={() => setLengthIndex(null)}
       />
     </>
   );

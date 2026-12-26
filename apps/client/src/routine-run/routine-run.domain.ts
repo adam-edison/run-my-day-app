@@ -69,6 +69,7 @@ export interface StopRunDialogProps {
 }
 
 export interface AddTimeButtonProps {
+  currentIndex: number;
   onExtend: (addedSeconds: number) => void;
 }
 
