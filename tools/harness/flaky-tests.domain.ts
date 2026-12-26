@@ -29,6 +29,10 @@ export function findFlakyTests(annotations: JobAnnotation[]): FlakyTest[] {
   });
 }
 
+export function describeTest({ file, name }: FlakyTest): string {
+  return `${file} › ${name}`;
+}
+
 export function writeTicketTitle({ name }: FlakyTest): string {
   const longestName = LONGEST_TITLE - TITLE_START.length - TITLE_END.length;
   return `${TITLE_START}${shorten(name, longestName)}${TITLE_END}`;
@@ -101,8 +105,8 @@ function linkRun(runUrl: string): string {
   return `[a run on \`main\`](${runUrl})`;
 }
 
-function markTest({ file, name }: FlakyTest): string {
-  return `<!-- run-my-day-flaky-test: ${encodeURIComponent(`${file} › ${name}`)} -->`;
+function markTest(test: FlakyTest): string {
+  return `<!-- run-my-day-flaky-test: ${encodeURIComponent(describeTest(test))} -->`;
 }
 
 function tidyHeader(line: string): string {

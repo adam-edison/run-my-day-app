@@ -1,16 +1,23 @@
 import { listOpenProjectTickets, setTicketStatus } from '../github/build-order';
 import { compareMilestones } from '../github/build-order.domain';
 import { addComment, listComments } from '../github/comments';
-import { fileTicket, placeTicket } from '../github/file-ticket';
+import { placeTicket } from '../github/file-ticket';
 import type { GitHub } from '../github/github-client';
 import { TODO, type ProjectTicket, type Ticket } from '../github/github.domain';
+import { GitHubError } from '../github/github.error';
 import { listMilestones } from '../github/repository';
-import { listDeveloperTickets } from '../github/tickets';
+import { createTicket, listDeveloperTickets, readTicket } from '../github/tickets';
 import {
   listFinishedScheduledRuns,
   listJobAnnotations,
   type FinishedRun,
 } from '../github/workflow-runs';
+import {
+  chooseUnreadRuns,
+  listFiledNumbers,
+  saveFiledNumber,
+  saveRunRead,
+} from './flaky-test-store';
 import {
   findFlakyTests,
   hasRunLink,
@@ -22,11 +29,11 @@ import {
 } from './flaky-tests.domain';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
-import { chooseUnreadRuns, saveRunRead } from './read-test-runs';
 
 const WORKFLOW_FILE = 'browser-tests.yaml';
 const MAIN_JOB = 'Browser tests on main';
 const TESTS_LABEL = 'area: tests';
+const REMOVED_STATUSES = [404, 410];
 
 interface TicketPlace {
   milestone: string;
@@ -34,16 +41,14 @@ interface TicketPlace {
 }
 
 export async function fileFlakyTests(harness: Harness): Promise<string[]> {
-  const { github } = harness;
   const lines: string[] = [];
-  const filedTickets: Ticket[] = [];
 
   try {
-    const finishedRuns = await listFinishedScheduledRuns(github, WORKFLOW_FILE);
+    const finishedRuns = await listFinishedScheduledRuns(harness.github, WORKFLOW_FILE);
     const oldestFirst = chooseUnreadRuns(harness, finishedRuns).reverse();
 
     for (const run of oldestFirst) {
-      const runLines = await reportRun(github, run, filedTickets);
+      const runLines = await reportRun(harness, run);
       lines.push(...runLines);
       saveRunRead(harness, run);
     }
@@ -54,60 +59,83 @@ export async function fileFlakyTests(harness: Harness): Promise<string[]> {
   return lines;
 }
 
-async function reportRun(
-  github: GitHub,
-  run: FinishedRun,
-  filedTickets: Ticket[]
-): Promise<string[]> {
-  const annotations = await listJobAnnotations(github, run.id, MAIN_JOB);
+async function reportRun(harness: Harness, run: FinishedRun): Promise<string[]> {
+  const annotations = await listJobAnnotations(harness.github, run.id, MAIN_JOB);
   const tests = findFlakyTests(annotations);
 
   if (tests.length === 0) {
     return [];
   }
 
-  const listedTickets = await listDeveloperTickets(github);
+  const listedTickets = await listDeveloperTickets(harness.github);
   const lines: string[] = [];
 
   for (const test of tests) {
-    const tickets = [...filedTickets, ...listedTickets];
-    const ticketsOfTest = tickets.filter(({ body }) => isTicketOfTest(body, test));
-    const reported = await reportTest(github, test, { runUrl: run.url, ticketsOfTest });
-    filedTickets.push(...reported.filed);
-    lines.push(reported.line);
+    const ticketsOfTest = await findTicketsOfTest(harness, test, listedTickets);
+    const line = await reportTest(harness, test, { runUrl: run.url, ticketsOfTest });
+    lines.push(line);
   }
 
   return lines;
 }
 
 async function reportTest(
-  github: GitHub,
+  harness: Harness,
   test: FlakyTest,
   { runUrl, ticketsOfTest }: { runUrl: string; ticketsOfTest: Ticket[] }
-): Promise<{ filed: Ticket[]; line: string }> {
+): Promise<string> {
+  const { github } = harness;
   const reported = await findTicketWithRun(github, ticketsOfTest, runUrl);
 
   if (reported !== undefined) {
     await finishFiling(github, reported);
-    return { filed: [], line: `#${reported.number} already names the flaky run ${runUrl}` };
+    return `#${reported.number} already names the flaky run ${runUrl}`;
   }
 
   const openTicket = ticketsOfTest.find(ticket => ticket.isOpen);
 
   if (openTicket !== undefined) {
     await addComment(github, openTicket.number, writeRunComment(test, runUrl));
-    return { filed: [], line: `#${openTicket.number} got a comment about the flaky run ${runUrl}` };
+    return `#${openTicket.number} got a comment about the flaky run ${runUrl}`;
   }
 
   const { milestone, lastTicket } = await findPlace(github);
-  const newTicket = {
+  const created = await createTicket(github, {
     title: writeTicketTitle(test),
     body: writeTicketBody(test, runUrl),
     milestone,
     labels: [TESTS_LABEL],
-  };
-  const filed = await fileTicket(github, newTicket, lastTicket.number);
-  return { filed: [filed], line: `#${filed.number} is filed for the flaky run ${runUrl}` };
+  });
+  saveFiledNumber(harness, test, created.number);
+  await placeTicket(github, created, lastTicket);
+  return `#${created.number} is filed for the flaky run ${runUrl}`;
+}
+
+async function findTicketsOfTest(
+  harness: Harness,
+  test: FlakyTest,
+  listedTickets: Ticket[]
+): Promise<Ticket[]> {
+  const filedNumbers = listFiledNumbers(harness, test);
+  const filed = await Promise.all(
+    filedNumbers.map(number => readExistingTicket(harness.github, number))
+  );
+  const listed = listedTickets.filter(
+    ({ number, body }) => !filedNumbers.includes(number) && isTicketOfTest(body, test)
+  );
+  return [...filed.flat(), ...listed];
+}
+
+async function readExistingTicket(github: GitHub, number: number): Promise<Ticket[]> {
+  try {
+    return [await readTicket(github, number)];
+  } catch (error) {
+    if (error instanceof GitHubError && REMOVED_STATUSES.includes(error.status ?? 0)) {
+      return [];
+    }
+
+    throw error;
+  }
 }
 
 async function findTicketWithRun(
