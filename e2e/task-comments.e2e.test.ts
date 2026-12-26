@@ -36,7 +36,7 @@ test.describe('task comments', () => {
     ).toHaveCount(0);
 
     await writeComment(page, 'Plumber says the valve is worn');
-    await expect(wornRow).toHaveText(/^\d{1,2} [A-Z][a-z]{2}.*Plumber says the valve is worn$/);
+    await expect(wornRow).toHaveText(/^[A-Z][a-z]{2} \d{1,2}.*Plumber says the valve is worn$/);
     await writeComment(page, 'Valve ordered');
     await page.reload();
     await expect(rows).toHaveText([/Valve ordered/, /Plumber says the valve is worn/]);
@@ -45,7 +45,7 @@ test.describe('task comments', () => {
     await expect(field).toHaveValue('Valve ordered');
     await field.fill('Valve ordered, arrives Friday');
     await field.press('Escape');
-    await expect(orderedRow).toHaveText(/^\d{1,2} [A-Z][a-z]{2}.*Valve ordered, arrives Friday$/);
+    await expect(orderedRow).toHaveText(/^[A-Z][a-z]{2} \d{1,2}.*Valve ordered, arrives Friday$/);
 
     await orderedRow.getByText('Valve ordered').click();
     await field.fill('');
@@ -104,7 +104,7 @@ test.describe('task comments', () => {
       timeout: 15_000,
     });
     await commentField(page).press('Escape');
-    await expect(rows).toHaveText([/^\d{1,2} [A-Z][a-z]{2}.*Called the plumber$/]);
+    await expect(rows).toHaveText([/^[A-Z][a-z]{2} \d{1,2}.*Called the plumber$/]);
 
     await page.getByRole('button', { name: 'Add comment', exact: true }).click();
     await expect(rows).toHaveCount(2);

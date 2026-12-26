@@ -68,8 +68,8 @@ describe('task comments in Markdown', () => {
     expect(screen.getByText('WX-12')).toBeOnTheScreen();
     expect(screen.queryByText(/##|```/)).toBeNull();
 
-    await user.press(screen.getByRole('region', { name: 'Comment of 3 Dec' }));
+    await user.press(screen.getByRole('region', { name: 'Comment of Dec 3' }));
 
-    expect(screen.getByLabelText('Comment of 3 Dec')).toHaveProp('value', markdown);
+    expect(screen.getByLabelText('Comment of Dec 3')).toHaveProp('value', markdown);
   });
 });

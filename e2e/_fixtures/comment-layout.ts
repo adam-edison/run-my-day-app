@@ -20,7 +20,7 @@ export async function readCommentsLayout(page: Page): Promise<CommentsLayout> {
 }
 
 async function readRowLayout(row: Locator) {
-  const date = row.getByText(/^\d{1,2} [A-Z][a-z]{2}|^New comment$/).first();
+  const date = row.getByText(/^[A-Z][a-z]{2} \d{1,2}|^New comment$/).first();
   const text = row.getByRole('region').or(row.getByRole('textbox'));
   const rowBox = await row.boundingBox();
   const dateBox = await date.boundingBox();

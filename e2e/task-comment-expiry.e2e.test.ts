@@ -55,7 +55,7 @@ test.describe('task comments after an expired session', () => {
     await expect(signInForm).toBeVisible();
     await fillSignIn(page, account);
     await signInForm.getByRole('button', { name: 'Sign in' }).click();
-    await expect(rows).toHaveText([/^\d{1,2} [A-Z][a-z]{2}.*Bought a new valve/]);
+    await expect(rows).toHaveText([/^[A-Z][a-z]{2} \d{1,2}.*Bought a new valve/]);
 
     await page.reload();
     await expect(rows).toHaveText([/Bought a new valve/]);

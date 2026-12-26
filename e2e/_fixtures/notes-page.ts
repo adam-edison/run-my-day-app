@@ -45,5 +45,5 @@ export async function writeComment(page: Page, text: string): Promise<void> {
   await expect(commentField(page)).toBeFocused();
   await commentField(page).fill(text);
   await commentField(page).press('Escape');
-  await expect(commentRows(page).first()).toHaveText(/^\d{1,2} [A-Z][a-z]{2}/);
+  await expect(commentRows(page).first()).toHaveText(/^[A-Z][a-z]{2} \d{1,2}/);
 }

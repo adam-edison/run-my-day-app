@@ -17,6 +17,7 @@ export function StepRows({ list }: StepRowsProps) {
   return (
     <View style={{ minHeight: heldHeight }} onLayout={measureList}>
       <Sortable.Grid
+        activeItemScale={1}
         columns={1}
         rowGap={0}
         data={rows}

@@ -65,7 +65,7 @@ describe('task comments on the notes page', () => {
     const comments = screen.getAllByLabelText('Comments')[0]!;
     expect(within(comments).getAllByText(/valve/)).toHaveLength(2);
     expect(within(comments).getAllByText(/valve/)[0]).toHaveTextContent('Bought a new valve');
-    expect(within(comments).getByText('18 Dec')).toBeOnTheScreen();
+    expect(within(comments).getByText('Dec 18')).toBeOnTheScreen();
     expect(await taskCommentApi.listComments()).toMatchObject({
       comments: [{ text: 'Bought a new valve' }, { text: 'Plumber says the valve is worn' }],
     });
@@ -83,12 +83,12 @@ describe('task comments on the notes page', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('region', { name: 'Comment of 3 Dec' }));
-    await user.type(screen.getByLabelText('Comment of 3 Dec'), ', call back');
+    await user.press(await screen.findByRole('region', { name: 'Comment of Dec 3' }));
+    await user.type(screen.getByLabelText('Comment of Dec 3'), ', call back');
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
     expect(screen.getByText('Plumber says the valve is worn, call back')).toBeOnTheScreen();
-    expect(screen.getByText('3 Dec')).toBeOnTheScreen();
+    expect(screen.getByText('Dec 3')).toBeOnTheScreen();
     expect(await taskCommentApi.listComments()).toMatchObject({
       comments: [{ text: 'Plumber says the valve is worn, call back' }],
     });
@@ -106,8 +106,8 @@ describe('task comments on the notes page', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('region', { name: 'Comment of 3 Dec' }));
-    await user.clear(screen.getByLabelText('Comment of 3 Dec'));
+    await user.press(await screen.findByRole('region', { name: 'Comment of Dec 3' }));
+    await user.clear(screen.getByLabelText('Comment of Dec 3'));
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
     expect(screen.getByText('Plumber says the valve is worn')).toBeOnTheScreen();
@@ -128,13 +128,13 @@ describe('task comments on the notes page', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('region', { name: 'Comment of 3 Dec' }));
+    await user.press(await screen.findByRole('region', { name: 'Comment of Dec 3' }));
     await taskCommentApi.deleteComment({
       taskId: 'a',
       editEventId: null,
       id: '11111111-1111-4111-8111-111111111111',
     });
-    await user.type(screen.getByLabelText('Comment of 3 Dec'), ', call back');
+    await user.type(screen.getByLabelText('Comment of Dec 3'), ', call back');
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
     expect(
