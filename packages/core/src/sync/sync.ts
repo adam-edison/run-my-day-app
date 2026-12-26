@@ -19,9 +19,9 @@ export {
   findItemRefusals,
   findRefusedEntryIds,
   findRefusedItemIds,
-  findRemovedOnAcceptance,
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,
 } from './refused-entries.helpers';
+export { toAcceptance } from './accepted-save.helpers';
 export { toKeptCopy } from './kept-copy.helpers';

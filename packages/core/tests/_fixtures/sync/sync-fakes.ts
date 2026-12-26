@@ -1,11 +1,11 @@
 import { onTestFinished, vi } from 'vitest';
 import { createActor } from 'xstate';
 
+import { toAcceptance } from '../../../src/sync/accepted-save.helpers';
 import {
   findAllRefusedEntryIds,
   findItemRefusals,
   findRefusedEntryIds,
-  findRemovedOnAcceptance,
   toItemId,
   toSendableEntries,
 } from '../../../src/sync/refused-entries.helpers';
@@ -17,6 +17,7 @@ import type {
   SyncServerInterface,
 } from '../../../src/sync/sync.domain';
 import { createSyncMachine } from '../../../src/sync/sync.machine';
+import type { StepChanges } from '../../../src/task/step-changes.domain';
 
 export class OutboxFake implements OutboxInterface {
   private entries: StoredOutboxEntry[];
@@ -59,8 +60,12 @@ export class OutboxFake implements OutboxInterface {
   }
 
   async removeEntry(entry: OutboxEntry): Promise<void> {
-    const removed = findRemovedOnAcceptance(this.entries, entry);
-    this.entries = this.entries.filter(stored => !removed.includes(stored.id));
+    const { removedIds, shortened } = toAcceptance(this.entries, entry);
+    const left = this.entries.filter(stored => !removedIds.includes(stored.id));
+    this.entries = left.map(stored => {
+      const requeued = shortened.find(({ id }) => id === stored.id);
+      return requeued === undefined ? stored : { ...requeued, refusal: null };
+    });
   }
 
   async refuseEntry({ id }: OutboxEntry, rejection: string): Promise<void> {
@@ -124,4 +129,14 @@ export function toTaskSaveEntry(id: string, taskId: string, title: string): Outb
 export function toStepDoneEntry(id: string, taskId: string, stepId: string): OutboxEntry {
   const request = { id: taskId, stepId, timeSpentSeconds: 300 };
   return { id, change: { type: 'markStepDone', request } };
+}
+
+export function toStepsSave(
+  taskId: string,
+  changes: Partial<StepChanges['steps']>,
+  order?: StepChanges['order']
+): OutboxEntry['change'] {
+  const noChanges = { added: [], changed: [], deletedIds: [] };
+  const stepChanges = { groups: noChanges, steps: { ...noChanges, ...changes }, order };
+  return { type: 'updateTask', request: { id: taskId, stepChanges, editEventId: null } };
 }

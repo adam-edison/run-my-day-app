@@ -49,6 +49,11 @@ export interface StoredOutboxEntry extends OutboxEntry {
   refusal: string | null;
 }
 
+export interface Acceptance {
+  removedIds: string[];
+  shortened: OutboxEntry[];
+}
+
 export type SendResult =
   { type: 'sent' } | { type: 'refused'; rejection: string } | { type: 'sessionRejected' };
 
