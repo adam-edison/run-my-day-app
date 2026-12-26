@@ -60,6 +60,7 @@ export interface DeviceChange {
 export interface DeviceStoreInterface {
   hasLoaded(): boolean;
   hasLoadedTaskViews(): boolean;
+  hasTasks(): boolean;
   readTasks(): Task[];
   readTask(id: string): Task | null;
   readSavedEntries(): SavedEntries;

@@ -72,7 +72,7 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
   }
 
   async deleteTaskView(request: DeleteTaskViewRequest, signal: AbortSignal): Promise<void> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const { store } = await this.device.deviceLoader.whenCopied(signal);
     const change = { type: 'deleteTaskView' as const, request };
     const entry = { id: this.device.ids.createId(), change };
     store.deleteTaskView({ entry, itemId: request.id });
@@ -84,7 +84,7 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
     toChangedView: (view: TaskView) => TaskView,
     signal: AbortSignal
   ): Promise<TaskViewSaveResult> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const { store } = await this.device.deviceLoader.whenCopied(signal);
     const { id } = change.request;
     const before = store.readTaskViews().find(view => view.id === id);
 

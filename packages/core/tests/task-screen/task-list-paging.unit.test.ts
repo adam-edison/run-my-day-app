@@ -76,6 +76,24 @@ describe('loading the task list a page at a time', () => {
     ]);
   });
 
+  it('shows a task that is added after the end of a list of exactly 100 tasks was reached', async () => {
+    const { taskListApi, saved } = createTaskListApi(
+      Array.from({ length: 100 }, (_, index) => `Task ${index + 1}`)
+    );
+    const actor = createActor(createTaskScreenMachine(taskListApi)).start();
+    actor.send({ type: 'queried', query: allTasks });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    actor.send({ type: 'moreRequested' });
+    saved.titles = [...saved.titles, 'Pay rent'];
+    actor.send({ type: 'refreshed' });
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+
+    const titles = toTitles(actor.getSnapshot().context.page?.tasks ?? []);
+    expect(titles).toHaveLength(101);
+    expect(titles.at(-1)).toBe('Pay rent');
+  });
+
   it('still reads the next tasks when a change arrives while they load', async () => {
     const { taskListApi } = createTaskListApi(
       Array.from({ length: 250 }, (_, index) => `Task ${index + 1}`)

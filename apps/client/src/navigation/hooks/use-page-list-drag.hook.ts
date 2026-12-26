@@ -49,6 +49,10 @@ export function usePageListDrag<Item>({
   const shownItems = toItemsDuringDrag(dragged?.items ?? null, data, keyExtractor);
   const rows = { itemHeight, itemCount: shownItems.length };
 
+  if (dragged !== null && dragged.items !== shownItems) {
+    setDragged({ ...dragged, items: shownItems });
+  }
+
   useLayoutEffect(() => {
     fromIndex.set(noDraggedIndex);
     toIndex.set(noDraggedIndex);

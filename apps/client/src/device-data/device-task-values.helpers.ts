@@ -6,7 +6,7 @@ import {
 } from '@run-my-day/core/day-and-time';
 import type { Task } from '@run-my-day/core/task';
 import { toTaskViewValues } from '@run-my-day/core/task-view';
-import { eq, lt, notInArray } from 'drizzle-orm';
+import { eq, inArray, lt, notInArray, or } from 'drizzle-orm';
 
 import type {
   DeviceDatabase,
@@ -54,8 +54,11 @@ export function replaceTaskValues(
   }
 
   const savedIds = transaction.select({ id: deviceTask.id }).from(deviceTask);
+  const changedIds = changed.map(task => task.id);
   const isRemoved = notInArray(deviceTaskValues.id, savedIds);
-  transaction.delete(deviceTaskValues).where(isRemoved).run();
+  const isChanged = inArray(deviceTaskValues.id, changedIds);
+  const isOutdated = or(isRemoved, isChanged);
+  transaction.delete(deviceTaskValues).where(isOutdated).run();
   changed.forEach(task => {
     const fields = toTaskFields(task);
     writeTaskValues(transaction, fields, moment);

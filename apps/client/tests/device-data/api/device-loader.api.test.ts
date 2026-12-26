@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
+import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
+import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
 import { openHeldServer } from '../../_fixtures/device-data/held-server';
 
@@ -54,6 +56,54 @@ describe('first read of the device copy', () => {
 
     await expect(firstRead).rejects.toThrow('Server error');
     expect(hadSettledBeforeAnswer).toBe(false);
+  });
+
+  it('waits for the server when the copy on the device has no tasks', async () => {
+    const { deviceData, syncServer, answer } = await openHeldServer({
+      onDevice: [],
+      onServer: [toDeviceTask('a', 'Pay rent')],
+    });
+    const loader = new DeviceLoaderClient(deviceData, syncServer);
+
+    const firstRead = loader.whenCopied();
+    answer.resolve();
+    const { store } = await firstRead;
+
+    expect(store.readTasks().map(task => task.title)).toEqual(['Pay rent']);
+  });
+
+  it('saves a new sort of a view while the server has not answered', async () => {
+    const { deviceData, syncServer } = await openHeldServer({
+      onDevice: [toDeviceTask('a', 'Pay rent')],
+      onServer: [],
+    });
+    const { store } = await deviceData.whenOpen();
+    const view = {
+      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+      manualOrder: [],
+    };
+    store.replaceWithServerCopy({
+      tasks: [toDeviceTask('a', 'Pay rent')],
+      routines: [],
+      taskViews: [view],
+      history: [],
+      loadedAt: '2026-12-17T08:00:00.000Z',
+    });
+    const taskViews = new DeviceTaskViewClient({
+      deviceLoader: new DeviceLoaderClient(deviceData, syncServer),
+      ids: new IdClientFake(),
+      clock: { now: () => new Date('2026-12-17T08:00:00.000Z') },
+    });
+    const { signal } = new AbortController();
+    const sorts = [{ property: 'title' as const, direction: 'ascending' as const }];
+
+    await taskViews.updateTaskView({ id: view.id, filter: view.filter, sorts }, signal);
+
+    expect(store.readTaskViews().map(saved => saved.sorts)).toEqual([sorts]);
   });
 
   it('asks the server once for reads that start together', async () => {

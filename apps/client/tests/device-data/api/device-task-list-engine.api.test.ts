@@ -20,19 +20,23 @@ const routine = {
 };
 
 describe('task list from SQL and from the task view engine', () => {
-  it('gives the same tasks, order, counts, and joined tasks for any tasks, filter, sort, and search', async () => {
+  it('gives the same tasks, order, counts, and joined tasks for any tasks, filter, sort, and search, also after a newer server copy', async () => {
     const queryLists = fc.array(listQueries, { minLength: 5, maxLength: 5 });
+    const copies = fc.record({ tasks: taskLists, earlierTasks: fc.option(taskLists) });
     const property = fc.asyncProperty(
-      taskLists,
+      copies,
       queryLists,
       manualViews,
-      async (tasks, queries, view) => {
+      async ({ tasks, earlierTasks }, queries, view) => {
         const routineTasks = tasks.slice(0, 4);
         const entries = routineTasks.map(task => ({ id: task.id, task }));
-        const { taskList } = await openDeviceTaskList({
+        const { taskList, store } = await openDeviceTaskList({ tasks: earlierTasks ?? tasks, now });
+        store.replaceWithServerCopy({
           tasks,
           routines: [{ ...routine, entries }],
-          now,
+          taskViews: [],
+          history: [newYorkVersion],
+          loadedAt: now,
         });
         const { signal } = new AbortController();
         const moment = { history: [newYorkVersion] as [typeof newYorkVersion], now };

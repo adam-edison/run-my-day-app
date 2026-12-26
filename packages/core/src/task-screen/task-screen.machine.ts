@@ -37,12 +37,15 @@ export function createTaskScreenMachine(taskListApi: TaskListApiInterface) {
           loaded: { target: 'ready', actions: 'recordLoadedTasks' },
           loadFailed: 'loadFailed',
           refreshed: { target: 'loading', reenter: true },
-          moreRequested: {
-            guard: 'hasMoreTasks',
-            target: 'loading',
-            reenter: true,
-            actions: 'recordLongerRowCount',
-          },
+          moreRequested: [
+            {
+              guard: 'hasMoreTasks',
+              target: 'loading',
+              reenter: true,
+              actions: 'recordLongerRowCount',
+            },
+            { actions: 'recordLongerRowCount' },
+          ],
         },
       },
       loadingMore: {
@@ -57,11 +60,14 @@ export function createTaskScreenMachine(taskListApi: TaskListApiInterface) {
       ready: {
         on: {
           refreshed: 'loading',
-          moreRequested: {
-            guard: 'hasMoreTasks',
-            target: 'loadingMore',
-            actions: 'recordLongerRowCount',
-          },
+          moreRequested: [
+            {
+              guard: 'hasMoreTasks',
+              target: 'loadingMore',
+              actions: 'recordLongerRowCount',
+            },
+            { actions: 'recordLongerRowCount' },
+          ],
         },
       },
     },

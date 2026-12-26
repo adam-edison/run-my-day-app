@@ -23,7 +23,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
   async whenCopied(): Promise<DeviceStores> {
     const stores = await this.deviceData.whenOpen();
 
-    if (!stores.store.hasLoaded()) {
+    if (!stores.store.hasLoaded() || !stores.store.hasTasks()) {
       return this.whenLoaded();
     }
 

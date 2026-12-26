@@ -20,7 +20,8 @@ import {
   toViewCondition,
 } from './device-task-query.helpers';
 
-const SHORT_ROW_PAGE_SIZE = 1000;
+const PLACE_PAGE_SIZE = 1000;
+const TITLE_PAGE_SIZE = 100;
 
 const isSameTask = eq(deviceTask.id, deviceTaskValues.id);
 
@@ -29,7 +30,9 @@ export function readPlacedTasks(
   query: TaskListQuery,
   moment: TaskQueryMoment
 ): PlacedTask[] {
-  return readShortRows(range => readPlacedTaskRange(database, { query, moment, range }));
+  return readAllRows(PLACE_PAGE_SIZE, range =>
+    readPlacedTaskRange(database, { query, moment, range })
+  );
 }
 
 export function readPlacedTaskRange(
@@ -85,7 +88,7 @@ export function readJoinRequest(
   const isNotPlaced = not(isPlaced);
   const isJoined = and(isInView, isNotPlaced);
   const order = toTaskOrder({ filter, sorts: [] }, moment);
-  const rows = readShortRows(({ start, end }) =>
+  const rows = readAllRows(PLACE_PAGE_SIZE, ({ start, end }) =>
     database
       .select({ id: deviceTaskValues.id })
       .from(deviceTaskValues)
@@ -102,7 +105,7 @@ export function readJoinRequest(
 export function readTaskTitles(database: DeviceDatabase): TaskTitle[] {
   const title = sql<string>`json_extract(${deviceTask.task}, '$.title')`;
   const byPosition = asc(deviceTask.position);
-  return readShortRows(({ start, end }) =>
+  return readAllRows(TITLE_PAGE_SIZE, ({ start, end }) =>
     database
       .select({ id: deviceTask.id, title })
       .from(deviceTask)
@@ -132,14 +135,14 @@ function countTasks(database: DeviceDatabase, condition: SQL | undefined): numbe
   return row?.tasks ?? 0;
 }
 
-function readShortRows<Row>(readRange: (range: TaskListRange) => Row[]): Row[] {
+function readAllRows<Row>(pageSize: number, readRange: (range: TaskListRange) => Row[]): Row[] {
   const rows: Row[] = [];
 
   for (;;) {
-    const page = readRange({ start: rows.length, end: rows.length + SHORT_ROW_PAGE_SIZE });
+    const page = readRange({ start: rows.length, end: rows.length + pageSize });
     rows.push(...page);
 
-    if (page.length < SHORT_ROW_PAGE_SIZE) {
+    if (page.length < pageSize) {
       return rows;
     }
   }

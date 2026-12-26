@@ -80,10 +80,10 @@ export function toTaskOrder(view: OrderedTaskViewQuery | null, moment: TaskQuery
 }
 
 export function toManualPlaces(view: OrderedTaskViewQuery | null): SQL {
-  const places = JSON.stringify(view?.manualOrder ?? []);
+  const isManual = view !== null && isManualSort(view.sorts);
+  const places = JSON.stringify(isManual ? view.manualOrder : []);
   return sql`(
-    with places as materialized (select key, value from json_each(${places}))
-    select key, value from places
+    select min(key) as key, value from json_each(${places}) group by value
   ) as manual_place`;
 }
 

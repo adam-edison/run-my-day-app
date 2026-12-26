@@ -64,6 +64,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return loads.some(load => load.hasTaskViews);
   }
 
+  hasTasks(): boolean {
+    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
+    return row !== undefined;
+  }
+
   readTasks(): Task[] {
     const rows = readTaskRows(this.database);
     return rows.map(row => toTaskFields(row.task));
