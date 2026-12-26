@@ -14,7 +14,8 @@ import { TrackPager } from './TrackPager.component';
 import { TrackRow } from './TrackRow.component';
 
 export function LibraryScreen() {
-  const { view, page, foundCount, trackCount, query, retry, choosePage } = useLibraryScreen();
+  const library = useLibraryScreen();
+  const { view, page, scrollResetKey, foundCount, trackCount, query, retry, choosePage } = library;
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   const menuButtonRef = useRef<ViewElement>(null);
 
@@ -52,7 +53,7 @@ export function LibraryScreen() {
           label="Tracks"
           itemHeight={rowMinHeight}
           data={page.tracks}
-          scrollResetKey={page.pageNumber}
+          scrollResetKey={scrollResetKey}
           keyExtractor={track => `${track.folderId}/${track.path}`}
           renderItem={(track, index) => <TrackRow track={track} index={index} />}
           footer={<TrackPager page={page} foundCount={foundCount} onChoosePage={choosePage} />}

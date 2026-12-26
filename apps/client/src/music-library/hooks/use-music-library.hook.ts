@@ -16,8 +16,11 @@ export function useMusicLibrary() {
   const snapshot = useSelector(actor, current => current);
   const state: MusicLibraryScreenState = { phase: snapshot.value, ...snapshot.context };
 
+  const { phase } = state;
+
   return {
     state,
+    isLoaded: phase !== 'closed' && phase !== 'loading' && phase !== 'loadFailed',
     support: musicFolderAccess.readSupport(),
     retryLoad(): void {
       actor.send({ type: 'retried' });

@@ -14,8 +14,7 @@ import { toTrackCountText } from '../music-library.messages';
 export function MusicLibraryLink() {
   const styles = useStyles();
   const { mutedForeground } = useThemeColors();
-  const { phase, summary } = useMusicLibrary().state;
-  const isLoaded = phase !== 'closed' && phase !== 'loading' && phase !== 'loadFailed';
+  const { state, isLoaded } = useMusicLibrary();
   const iconProps = { size: 16, color: mutedForeground, strokeWidth: iconStrokeWidth };
 
   return (
@@ -25,7 +24,7 @@ export function MusicLibraryLink() {
           <Music {...iconProps} aria-hidden />
           <ThemedText style={styles.name}>Music library</ThemedText>
           <ThemedText variant="muted" style={styles.count}>
-            {isLoaded ? toTrackCountText(summary.trackCount) : ''}
+            {isLoaded ? toTrackCountText(state.summary.trackCount) : ''}
           </ThemedText>
           <ChevronRight {...iconProps} aria-hidden />
         </View>

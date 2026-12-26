@@ -59,9 +59,12 @@ export function useLibraryScreen() {
     onClear: () => send({ type: 'queryCleared' }),
   };
 
+  const page = toTrackPage(foundTracks, pageNumber, tracksPerPage);
+
   return {
     view: toLibraryView(snapshot.value, tracks.length, foundTracks.length),
-    page: toTrackPage(foundTracks, pageNumber, tracksPerPage),
+    page,
+    scrollResetKey: JSON.stringify([page.pageNumber, search, filter, sorts]),
     foundCount: foundTracks.length,
     trackCount: tracks.length,
     query,
@@ -73,12 +76,12 @@ export function useLibraryScreen() {
 }
 
 function useRefreshOnCatalogChange(refresh: () => void): void {
-  const { phase, summary } = useMusicLibrary().state;
-  const hasSummary = phase !== 'closed' && phase !== 'loading' && phase !== 'loadFailed';
+  const { state, isLoaded } = useMusicLibrary();
+  const { summary } = state;
   const shownSummary = useRef<MusicLibrarySummary | null>(null);
 
   useEffect(() => {
-    if (!hasSummary) {
+    if (!isLoaded) {
       return;
     }
 
@@ -86,7 +89,7 @@ function useRefreshOnCatalogChange(refresh: () => void): void {
       refresh();
     }
     shownSummary.current = summary;
-  }, [hasSummary, summary, refresh]);
+  }, [isLoaded, summary, refresh]);
 }
 
 function toLibraryView(
