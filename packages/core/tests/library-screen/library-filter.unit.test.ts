@@ -60,9 +60,7 @@ describe('library search and filters', () => {
   it.each([
     ['first cof', 'First Coffee'],
     ['SURVIVOR', 'Burning Heart'],
-    ['morning', 'Slow Kettle'],
-    ['jazz', 'Green Hour'],
-    [' energizing ', 'Night Drive'],
+    [' morning ', 'Slow Kettle'],
     ['\u00e9lan', '\u00c9lan Vital'],
     ['e\u0301lan', '\u00c9lan Vital'],
   ])('finds for the search "%s" only "%s"', (search, title) => {
@@ -79,6 +77,20 @@ describe('library search and filters', () => {
 
     expect(found.map(track => track.shownTitle)).toEqual([title]);
   });
+
+  it.each(['jazz', 'energizing'])(
+    'lists no track for the search "%s" that is only in its genre or mood',
+    search => {
+      const tracks = [
+        toCatalogTrack('d.mp3', { title: 'Green Hour', genre: 'Jazz' }),
+        toCatalogTrack('e.mp3', { title: 'Night Drive', mood: 'energizing' }),
+      ];
+
+      const found = toFoundTracks(toFoundTracksInput(tracks, { search }));
+
+      expect(found).toEqual([]);
+    }
+  );
 
   it('finds the track added at 10 PM in New York on 2026-12-21 for that date', () => {
     const tracks = [

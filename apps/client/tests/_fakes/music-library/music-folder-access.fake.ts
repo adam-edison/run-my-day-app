@@ -1,4 +1,5 @@
 import type {
+  FolderAccessAnswer,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
@@ -29,6 +30,10 @@ export class MusicFolderAccessFake implements MusicFolderAccessInterface {
   }
 
   async forgetFolder(): Promise<void> {}
+
+  async requestAccess(folderId: string): Promise<FolderAccessAnswer> {
+    return this.filesByFolder[folderId] === 'refused' ? 'refused' : 'allowed';
+  }
 
   async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
     return folderIds.map(folderId => toOpenedFolder(this.filesByFolder[folderId]));

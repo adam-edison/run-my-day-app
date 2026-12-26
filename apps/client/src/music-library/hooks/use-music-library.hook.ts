@@ -25,6 +25,9 @@ export function useMusicLibrary() {
     addFolder(): void {
       actor.send({ type: 'addRequested' });
     },
+    requestAccess(folderId: string): void {
+      actor.send({ type: 'accessRequested', folderId });
+    },
     removeFolder(folderId: string): void {
       actor.send({ type: 'removeRequested', folderId });
     },
