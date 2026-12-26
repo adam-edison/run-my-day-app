@@ -13,23 +13,6 @@ export function addTabata(page: Page, loopCount: number): Promise<CreatedTask> {
   return addTask(page, setup);
 }
 
-export function addDailyTabata(
-  page: Page,
-  loopCount: number,
-  dueDate: string
-): Promise<CreatedTask> {
-  return addTask(page, {
-    ...toTabataSetup(loopCount),
-    due: { date: dueDate, time: null, isOptional: false },
-    repeat: {
-      type: 'dueDates',
-      ifMissed: 'oweAll',
-      rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-      ends: { type: 'never' },
-    },
-  });
-}
-
 export async function finishRunSteps(page: Page, count: number): Promise<void> {
   for (let finished = 0; finished < count; finished += 1) {
     await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -123,14 +106,6 @@ export async function readStepListFit(page: Page) {
     ),
     areNamesInside: await isEachInside(list.getByLabel(/^(Step \d+|Group name)$/), list),
   };
-}
-
-export async function stopRun(page: Page, routineName: string): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: `Stop ${routineName}?` });
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
-  await page.getByRole('button', { name: 'Stop', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByRole('heading', { name: `${routineName} stopped` })).toBeVisible();
 }
 
 export async function checkOffStep(page: Page, name: string, digits: string): Promise<void> {

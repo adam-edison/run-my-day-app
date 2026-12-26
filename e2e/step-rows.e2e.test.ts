@@ -9,45 +9,19 @@ import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { readSettledTops } from './_fixtures/insert-place';
 import { addTask } from './_fixtures/routine-run';
 import { dragRowThroughEdge } from './_fixtures/step-drag';
-import { addTabata, checkOffStep, openTask, readOutline } from './_fixtures/step-groups';
-import {
-  addToSteps,
-  closeStep,
-  fillNewStep,
-  moveRow,
-  openStep,
-  setLoops,
-} from './_fixtures/step-list';
-import { readStepTitles } from './_fixtures/tasks';
+import { openTask, readOutline } from './_fixtures/step-groups';
+import { addToSteps } from './_fixtures/step-list';
+import { readStepRowsLayout } from './_fixtures/step-layout';
 import { expect, test } from './_fixtures/test-with-server';
 
+const rowsLaidOut = {
+  areRowsInsideScreenWidth: true,
+  isEachRowOnOneLine: true,
+  arePartsApart: true,
+  summaryLineCount: 1,
+};
+
 test.describe('the step rows of the task page', () => {
-  test('shows the loops and the wait mark of a step in its row after its page changes them, and shows no move buttons', async ({
-    page,
-  }) => {
-    const rows = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
-    await createAccount(page, 'step-rows-open@example.com');
-    await openTask(page, await addCleaningTask(page));
-    await expect(rows).toHaveCount(12);
-    await expect(page.getByRole('button', { name: /^Move .*(up|down)$/ })).toHaveCount(0);
-
-    await openStep(page, 'Scrub the stove');
-    await page.getByRole('switch', { name: 'Wait for done' }).click();
-    await closeStep(page);
-    await setLoops(page, { name: 'Scrub the stove', to: 3 });
-    await expect(rows.nth(2).getByRole('img', { name: 'Loops: 3' })).toBeVisible();
-    await expect(rows.nth(2).getByRole('img', { name: 'Waits for done' })).toBeVisible();
-
-    await checkOffStep(page, 'Scrub the stove', '200');
-    await expect(rows.nth(2).getByText('1 of 3', { exact: true })).toBeVisible();
-    await checkOffStep(page, 'Clear the counters', '200');
-    await expect(rows.nth(0).getByRole('button', { name: /^Settings of / })).toHaveCount(0);
-    await moveRow(page, 'Clear the counters', 'down');
-    await expect
-      .poll(() => readStepTitles(page))
-      .toEqual(['Load the dishwasher', 'Clear the counters', ...cleaningSteps.slice(2)]);
-  });
-
   test('drags the last step to the top and the first step to the end in one drag each, while the page scrolls', async ({
     page,
   }) => {
@@ -133,40 +107,26 @@ test.describe('the step rows of the task page', () => {
       ]);
   });
 
-  test('adds a step and a step group with the + button, and ungroups a group from its page', async ({
-    page,
-  }) => {
-    await createAccount(page, 'step-rows-add@example.com');
-    const task = await addTabata(page, 8);
-    await openTask(page, task);
-
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Step name' })).toBeFocused();
-    await fillNewStep(page, { name: 'Walk' });
-    await addToSteps(page, 'Step group', 'Cool down');
-    await expect.poll(() => isInsideScreen(page, page.getByText('Cool down'))).toBe(true);
-
-    await openStep(page, 'Round');
-    await page.getByRole('button', { name: 'Ungroup' }).click();
-    await expect(page.getByRole('heading', { name: 'Steps', exact: true })).toBeVisible();
-    await expect
-      .poll(() => readOutline(page, task))
-      .toEqual(['Work', 'Rest', 'Set break', 'Walk', 'Cool down x 1: ']);
-  });
-
-  test('shows a new last step and a new last group whole above the bottom bar of a long task', async ({
+  test('fits a row with loops and a wait mark, shows a new last step and a new last group whole above the bottom bar, and scrolls to a step from the outline', async ({
     page,
   }) => {
     const bottomBar = page.getByRole('tablist', { name: 'Areas' });
+    const outline = page.getByRole('dialog', { name: 'Outline' });
+    const towels = page.getByLabel('Step 12', { exact: true });
     await createAccount(page, 'step-rows-last@example.com');
     const task = await addTask(page, {
       title: 'Clean the house',
-      steps: ['Hall', 'Kitchen', 'Bath', 'Office', 'Stairs', 'Porch', 'Attic'].map(title => ({
-        title,
-        estimateSeconds: 60,
-      })),
+      steps: [
+        { title: 'Clear the counters', estimateSeconds: 60, loopCount: 3, waitForDone: true },
+        ...cleaningSteps.slice(1).map(title => ({
+          title,
+          estimateSeconds: 60,
+        })),
+      ],
     });
     await openTask(page, task);
+    await expect(page.getByRole('img', { name: 'Waits for done' })).toBeVisible();
+    await expect.poll(() => readStepRowsLayout(page)).toEqual(rowsLaidOut);
 
     await addToSteps(page, 'Step', 'Garage');
     await readSettledTops(page);
@@ -177,27 +137,12 @@ test.describe('the step rows of the task page', () => {
     await readSettledTops(page);
     const newGroup = page.getByRole('button', { name: 'Settings of Garden', exact: true });
     expect(await isAbove(newGroup, bottomBar)).toBe(true);
-  });
 
-  test('refuses to delete every step, and shows the step that is pressed in the outline', async ({
-    page,
-  }) => {
-    const bar = page.getByRole('toolbar', { name: 'Selected steps' });
-    const outline = page.getByRole('dialog', { name: 'Outline' });
-    const lastStep = page.getByLabel('Step 12', { exact: true });
-    await createAccount(page, 'step-rows-outline@example.com');
-    await openTask(page, await addCleaningTask(page));
-
-    await chooseInEditorMenu(page, 'Select steps');
-    await bar.getByRole('button', { name: 'Select all' }).click();
-    await bar.getByRole('button', { name: 'Delete selected steps' }).click();
-    await expect(page.getByText('A task needs at least one step.')).toBeVisible();
-    await bar.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.getByRole('tablist', { name: 'Areas' })).toBeVisible();
-
+    await page.getByLabel('Title', { exact: true }).scrollIntoViewIfNeeded();
+    await expect.poll(() => isInsideScreen(page, towels)).toBe(false);
     await chooseInEditorMenu(page, 'Outline');
     await outline.getByRole('button', { name: 'Put out fresh towels, Step' }).click();
     await expect(outline).toBeHidden();
-    await expect.poll(() => isInsideScreen(page, lastStep)).toBe(true);
+    await expect.poll(() => isInsideScreen(page, towels)).toBe(true);
   });
 });

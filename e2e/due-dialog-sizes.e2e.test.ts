@@ -6,7 +6,7 @@ import {
   readDueDialogLayout,
 } from './_fixtures/due-layout';
 import { expectFit, fitting, readPartsFit } from './_fixtures/parts-fit';
-import { isInsideScreen } from './_fixtures/boxes';
+import { isEachInside, isInsideScreen } from './_fixtures/boxes';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
@@ -45,10 +45,14 @@ test.describe('due date dialog at phone size', () => {
     await expectFit(page, page.getByRole('form', { name: 'Edit task' }));
   });
 
-  test('fits the date dialog with a repeat, an end date, and the end date error at 393 by 659', async ({
+  test('fits the date dialog with a repeat, an end date, the clear button of the date, the end date error, and the empty date error at 393 by 659', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
+    const dateField = dialog.getByLabel('Date', { exact: true });
+    const emptyDate = dialog.getByText(
+      'A repeating task needs a due date. Enter a date, or remove the repeat.'
+    );
     const laidOut = {
       isDialogOnScreen: true,
       isCalendarOnScreen: true,
@@ -64,5 +68,25 @@ test.describe('due date dialog at phone size', () => {
     expect(await isInsideScreen(page, dialog.getByText(endBeforeDue))).toBe(true);
     expect(await readPartsFit(dialog)).toEqual(fitting);
     expect(await hasDateButtonsInOneRow(page)).toBe(true);
+    await expect
+      .poll(() => isEachInside(dialog.getByRole('button', { name: 'Clear the date' }), dateField))
+      .toBe(true);
+
+    await dateField.fill('2027-05-10');
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await dueRow(page).click();
+    await dateField.fill('');
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await expect(emptyDate).toBeVisible();
+    await expect.poll(() => isInsideScreen(page, emptyDate)).toBe(true);
+    await expect
+      .poll(() => readDueDialogLayout(page))
+      .toMatchObject({
+        isDialogOnScreen: true,
+        isCalendarOnScreen: true,
+        isTimeBesideDate: true,
+        areDateAndTimeTextsUncut: true,
+      });
+    await expect.poll(() => readDueDialogFrame(page)).toEqual(phoneFrame);
   });
 });

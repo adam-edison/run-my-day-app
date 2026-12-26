@@ -30,3 +30,32 @@ export async function openStep(user: User, name: string): Promise<void> {
 export async function closeStep(user: User): Promise<void> {
   await user.press(await screen.findByRole('button', { name: 'Back to the task' }));
 }
+
+export async function renameItem(user: User, from: string, to: string): Promise<void> {
+  await openStep(user, from);
+  const name = await screen.findByDisplayValue(from);
+  await user.clear(name);
+  await user.type(name, to);
+  await closeStep(user);
+}
+
+export async function setLoops(user: User, name: string, digits: string): Promise<void> {
+  await openStep(user, name);
+  await user.press(await screen.findByRole('button', { name: /^Loops, / }));
+  for (const digit of digits) {
+    await user.press(screen.getByRole('button', { name: digit }));
+  }
+  await user.press(screen.getByRole('button', { name: 'OK' }));
+  await closeStep(user);
+}
+
+export async function selectRows(user: User, names: string[]): Promise<void> {
+  for (const name of names) {
+    await user.press(screen.getByRole('checkbox', { name: `Select ${name}` }));
+  }
+}
+
+export function readRowTitles(): string[] {
+  const titles = screen.getAllByLabelText(/^(Step \d+|Group name)$/);
+  return titles.map(title => String(title.props.children));
+}
