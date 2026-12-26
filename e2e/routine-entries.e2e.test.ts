@@ -1,3 +1,4 @@
+import { readBox } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { openRoutineWithTasks, startSelecting } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
@@ -96,5 +97,31 @@ test.describe('routine entries', () => {
     await expect(page).toHaveURL(routineUrl);
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
+  test('keeps the handle and the length of an entry on the screen while it is dragged', async ({
+    page,
+  }) => {
+    const row = page
+      .getByRole('list', { name: 'Tasks and routines in this routine' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Shower' });
+    const handle = page.getByLabel('Move Shower', { exact: true });
+    await openRoutineWithTasks(page, 'routine-drag-fit@example.com', ['Shower', 'Vitamins']);
+    await expect(row).toBeVisible();
+    const start = await readBox(handle);
+    const middle = { x: start.x + start.width / 2, y: start.y + start.height / 2 };
+
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.waitForTimeout(400);
+    await page.mouse.move(middle.x, middle.y + 30, { steps: 10 });
+    await page.waitForTimeout(400);
+
+    const [handleBox, rowBox] = [await readBox(handle), await readBox(row)];
+    expect(handleBox.y).toBeGreaterThan(start.y + 15);
+    expect(rowBox.x).toBeGreaterThanOrEqual(0);
+    expect(rowBox.x + rowBox.width).toBeLessThanOrEqual(393);
+    await page.mouse.up();
   });
 });

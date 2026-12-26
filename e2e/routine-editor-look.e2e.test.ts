@@ -36,7 +36,7 @@ test.describe('the look of the routine editor', () => {
     ).toHaveCount(0);
     await name.fill('');
     await expect(page.getByText('Enter a name.')).toBeVisible();
-    await expect(page.getByText('Not saved. Fix the errors below to save.')).toHaveCSS(
+    await expect(page.getByText('Not saved. Fix the errors below.')).toHaveCSS(
       'color',
       await page.getByText('Enter a name.').evaluate(element => getComputedStyle(element).color)
     );

@@ -50,6 +50,7 @@ export function EntryList({
       ) : (
         <View role="list" aria-label="Tasks and routines in this routine">
           <Sortable.Grid
+            activeItemScale={1}
             columns={1}
             data={entries}
             keyExtractor={(item: EntryItem) => item.entry.key}
