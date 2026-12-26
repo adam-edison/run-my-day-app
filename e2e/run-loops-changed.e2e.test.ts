@@ -1,3 +1,4 @@
+import { stepRunRow } from './_fixtures/history';
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
@@ -76,9 +77,8 @@ test.describe('changing a group between two runs', () => {
     await expect.poll(() => readOutline(page, task)).toEqual(['Set break']);
 
     await page.goto('/history');
-    const entries = page.getByRole('listitem');
-    await expect(entries.filter({ hasText: /Work.*real .*Done/ })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Rest.*real .*Done/ })).toHaveCount(1);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(2);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(1);
   });
 
   test('starts a repeating task at round 1 again after a run completes it', async ({ page }) => {
@@ -140,9 +140,8 @@ test.describe('changing a group between two runs', () => {
       .toEqual([2, 1, 0]);
     await stopRun(page, 'Morning routine');
     await page.goto('/history');
-    const entries = page.getByRole('listitem');
-    await expect(entries.filter({ hasText: /Work.*real .*Done/ })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Rest.*real .*Done/ })).toHaveCount(1);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(2);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(1);
   });
 
   test('shows the round in the step list in the first, middle, and last round, and checks off only finished lines', async ({

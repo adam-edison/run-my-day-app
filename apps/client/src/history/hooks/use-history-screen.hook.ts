@@ -3,17 +3,20 @@ import {
   type HistoryKindFilter,
   type HistoryRange,
   toHistoryDays,
+  toHistoryListItems,
 } from '@run-my-day/core/history-screen';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { LastHistoryContext } from '../last-history.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 
 export function useHistoryScreen() {
   const { historyApi, taskApi, routineApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
+  const { lists, keep } = useContext(LastHistoryContext);
   const [machine] = useState(() =>
-    createHistoryScreenMachine({ historyApi, taskApi, routineApi, dayAndTimeApi })
+    createHistoryScreenMachine({ historyApi, taskApi, routineApi, dayAndTimeApi }, lists)
   );
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
@@ -21,6 +24,13 @@ export function useHistoryScreen() {
 
   const { events, tasks, routines, dayAndTimeHistory, filter, openEntryId, isEntryOpen } =
     snapshot.context;
+  const isLoaded = snapshot.value === 'ready';
+  useEffect(() => {
+    if (isLoaded) {
+      keep({ events, tasks, routines, dayAndTimeHistory });
+    }
+  }, [isLoaded, events, tasks, routines, dayAndTimeHistory, keep]);
+
   const days = toHistoryDays({
     events,
     tasks,
@@ -36,7 +46,7 @@ export function useHistoryScreen() {
 
   return {
     phase: snapshot.value,
-    days,
+    items: toHistoryListItems(days),
     openedEntry,
     isEntryOpen: isEntryOpen && openedEntry !== null,
     filter,

@@ -88,7 +88,7 @@ describe('History edit days', () => {
       {
         label: 'Due',
         type: 'change',
-        before: { type: 'text', text: '18 Dec' },
+        before: { type: 'text', text: 'Dec 18' },
         after: { type: 'text', text: 'No due date' },
       },
       {

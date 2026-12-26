@@ -1,4 +1,4 @@
-import { toDayText } from '../task/due-text.helpers';
+import { toMonthDayText } from '../task/due-text.helpers';
 import { toRepeatText } from '../task/repeat-text.helpers';
 import type { Repeat } from '../task/repeat.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
@@ -103,5 +103,5 @@ function toDueText(due: Due | null, today: string): string {
     return 'No due date';
   }
   const time = due.time === null ? '' : ` ${due.time}`;
-  return `${toDayText(due.date, today)}${time}`;
+  return `${toMonthDayText(due.date, today)}${time}`;
 }

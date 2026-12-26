@@ -40,7 +40,7 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
     await expect.poll(() => readOutline(page, task)).toEqual(['Set break', 'Rest']);
 
     await page.goto('/history');
-    const details = await openHistoryEntry(page, { title: 'Work', change: 'Status changed' });
+    const details = await openHistoryEntry(page, { title: 'Work', change: 'Done' });
     await expect(historyField(details, 'Time spent')).toContainText('1 min');
   });
 

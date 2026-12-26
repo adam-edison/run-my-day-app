@@ -20,6 +20,7 @@ export interface TaskSetup {
   due?: { date: string; time: string | null; isOptional: boolean } | null;
   repeat?: unknown;
   status?: string;
+  priority?: string;
   notes?: string;
 }
 
