@@ -78,6 +78,7 @@ export interface DeviceOutboxInterface {
   refuseEntry(entry: OutboxEntry, rejection: string): void;
   readRefusals(itemId: string): string[];
   readRefusedEntries(): StoredOutboxEntry[];
+  forgetDroppedUndos(itemId: string): void;
   startVersion(version: string): void;
 }
 

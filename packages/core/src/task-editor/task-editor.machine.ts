@@ -55,6 +55,7 @@ export function createTaskEditorMachine(
           notesChanged: change,
           dueChanged: change,
           draftRestored: { actions: 'raiseRestored' },
+          undoDropped: { actions: ['recordUndoDropped', 'dropRefusedUndo'] },
         },
         states: {
           steps: {

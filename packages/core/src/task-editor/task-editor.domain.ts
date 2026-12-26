@@ -155,7 +155,8 @@ export type TaskEditorEvent =
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }
-  | { type: 'restoreUnconfirmed' };
+  | { type: 'restoreUnconfirmed' }
+  | { type: 'undoDropped' };
 
 interface DraftChangedEvent {
   type: 'draftChanged';

@@ -19,6 +19,7 @@ export {
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,
+  findDroppedUndoIds,
   findItemRefusals,
   findRefusedEntryIds,
   findRefusedItemIds,

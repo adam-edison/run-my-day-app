@@ -147,6 +147,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordUndo: assign(toUndoneContents),
       raiseRedo: raise(toRedoChangeEvent),
       recordRedo: assign(toRedoneContents),
+      recordUndoDropped: assign({ rejection: 'undoOutdated' }),
       dropRefusedUndo: assign(toRefusedUndoContents),
     },
   });

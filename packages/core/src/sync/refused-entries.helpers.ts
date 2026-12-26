@@ -20,13 +20,18 @@ export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {
 }
 
 export function findAllRefusedEntryIds(entries: StoredOutboxEntry[]): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null);
+  const refused = entries.filter(isKeptRefusal);
   return refused.map(entry => entry.id);
 }
 
 export function findRefusedEntryIds(entries: StoredOutboxEntry[], itemId: string): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null && toItemId(entry) === itemId);
+  const refused = entries.filter(entry => isKeptRefusal(entry) && toItemId(entry) === itemId);
   return refused.map(entry => entry.id);
+}
+
+export function findDroppedUndoIds(entries: StoredOutboxEntry[], itemId: string): string[] {
+  const dropped = entries.filter(entry => isDroppedUndo(entry) && toItemId(entry) === itemId);
+  return dropped.map(entry => entry.id);
 }
 
 export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): string[] {
@@ -37,7 +42,7 @@ export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): 
 }
 
 export function findRefusedItemIds(entries: StoredOutboxEntry[]): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null);
+  const refused = entries.filter(isKeptRefusal);
   const itemIds = refused.map(toItemId);
   return [...new Set(itemIds)];
 }
@@ -59,6 +64,14 @@ export function withRefusedItemsKept<Item extends { id: string }>(
     item => refusedItemIds.includes(item.id) && !serverIds.has(item.id)
   );
   return [...kept, ...addedOnDevice];
+}
+
+function isKeptRefusal(entry: StoredOutboxEntry): boolean {
+  return entry.refusal !== null && !isDroppedUndo(entry);
+}
+
+function isDroppedUndo({ change, refusal }: StoredOutboxEntry): boolean {
+  return change.type === 'undoCompletion' && refusal === 'undoOutdated';
 }
 
 function isCreation(

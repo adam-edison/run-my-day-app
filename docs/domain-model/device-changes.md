@@ -8,6 +8,8 @@ A change that the server refuses stays on the device, marked refused, through re
 
 A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
 
+An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the completion cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first.
+
 ```text
 Waiting: save "Vitamins" with 1 time, then rename "Pay rent" to "Pay March rent"
 the server refuses the "Vitamins" save: 1 completion is already done
@@ -39,6 +41,13 @@ you set "Water plants" due Friday
 -> the repeat is sent again and refused again
 -> the due date is accepted
 -> the repeat is sent once more and accepted; "Water plants" shows no refusal
+
+The phone is offline. "Clean kitchen" has the step Dishes.
+phone   you check off Dishes, and then press Undo
+laptop  you check off Dishes
+the phone is online again
+-> the undo is dropped, because the completion that counts is the laptop's
+-> Dishes is done on both, and the phone says that it cannot be undone
 
 Refused: save "Vitamins" with 1 time
 the device starts a new app version

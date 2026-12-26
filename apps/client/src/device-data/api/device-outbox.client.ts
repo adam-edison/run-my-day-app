@@ -1,5 +1,6 @@
 import {
   findAllRefusedEntryIds,
+  findDroppedUndoIds,
   findItemRefusals,
   type OutboxEntry,
   type StoredOutboxEntry,
@@ -57,6 +58,13 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
   readRefusedEntries(): StoredOutboxEntry[] {
     const entries = readStoredEntries(this.database);
     return entries.filter(entry => entry.refusal !== null);
+  }
+
+  forgetDroppedUndos(itemId: string): void {
+    const entries = readStoredEntries(this.database);
+    const droppedIds = findDroppedUndoIds(entries, itemId);
+    const isDropped = inArray(outboxEntry.id, droppedIds);
+    this.database.delete(outboxEntry).where(isDropped).run();
   }
 
   startVersion(version: string): void {

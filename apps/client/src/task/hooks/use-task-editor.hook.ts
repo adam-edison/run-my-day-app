@@ -63,6 +63,11 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const isOpen = snapshot.matches('open');
   const showRefusal = useCallback(
     (refusal: string) => {
+      if (refusal === 'undoOutdated') {
+        send({ type: 'undoDropped' });
+        return;
+      }
+
       if (isTaskEditorRejection(refusal)) {
         send({ type: 'saveRefused', rejection: refusal, tooLongRoutineNames: [] });
       }
