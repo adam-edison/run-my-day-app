@@ -3,18 +3,17 @@ import { globSync } from 'node:fs';
 
 import { screenshotAddresses, screenshotSection, withSection } from './body-section.mts';
 
-const SCREENSHOTS = 'test-results/*/pr-screenshots/*.png';
-
-const [pullRequest = ''] = process.argv.slice(2);
-if (!/^\d+$/.test(pullRequest)) {
+const [pullRequest = '', folder = ''] = process.argv.slice(2);
+if (!/^\d+$/.test(pullRequest) || folder === '') {
   throw new Error(
-    'Usage: node_modules/.bin/tsx .agents/skills/pr-screenshots/publish.mts <pull request number>'
+    'Usage: node_modules/.bin/tsx .agents/skills/pr-screenshots/publish.mts ' +
+      '<pull request number> <folder of the screenshots>'
   );
 }
 
-const paths = globSync(SCREENSHOTS).sort();
+const paths = globSync(`${folder}/*.png`).sort();
 if (!paths.length) {
-  throw new Error(`No screenshots match ${SCREENSHOTS}. Run the branch's end-to-end tests first.`);
+  throw new Error(`${folder} has no screenshots. Take them first.`);
 }
 
 const newBody = withSection(readBody(), screenshotSection(paths));
