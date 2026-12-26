@@ -1,6 +1,6 @@
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { MenuIconProps } from '../task-view.domain';
+import type { MenuIconProps } from '../layout.domain';
 
 export function MenuIcon({ icon: Icon }: MenuIconProps) {
   const colors = useThemeColors();

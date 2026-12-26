@@ -11,7 +11,7 @@ import {
   type HistoryTaskEvent,
 } from './history-screen.domain';
 import { toKnownField, toText, toTextOr, toYesNo } from './history-value.helpers';
-import { toLoopFields, toRunFields } from './history-run-text.helpers';
+import { isStepOfRunEvent, toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
   toLength,
@@ -39,7 +39,7 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
   if (
     event.eventType === 'runStarted' ||
     event.eventType === 'runEnded' ||
-    event.eventType === 'run'
+    isStepOfRunEvent(event)
   ) {
     return toRunFields(event, moment);
   }

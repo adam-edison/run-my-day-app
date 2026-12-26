@@ -113,7 +113,12 @@ test.describe('pausing and stopping a run', () => {
 
     await page.goto('/history');
     await expect(entries.filter({ hasText: 'Run ended' })).toHaveCount(2);
+    await page.setViewportSize({ width: 393, height: 1600 });
+    await expect(
+      entries.filter({ hasText: 'Shower' }).filter({ hasText: / (min|s)$/ })
+    ).toHaveCount(1);
     const texts = await entries.allInnerTexts();
+    await page.setViewportSize({ width: 393, height: 659 });
     const runRows = texts
       .filter(text => /Run ended|Interrupted|\d (min|s)$/.test(text))
       .map(text => /Morning routine|Shower|Pack gym bag|Vitamins/.exec(text)?.[0]);
