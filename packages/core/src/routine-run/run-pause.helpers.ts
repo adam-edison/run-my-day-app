@@ -5,12 +5,16 @@ import { toCountdownText } from './run-time.helpers';
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function toPauseText(
-  state: Pick<RoutineRunState, 'pausedAt' | 'pauseSeconds'>,
+  { pausedAt, pauseSeconds }: Pick<RoutineRunState, 'pausedAt' | 'pauseSeconds'>,
   now: number
 ): string {
-  return state.pauseSeconds === null
-    ? 'Paused'
-    : `Paused, resumes in ${toCountdownText(toPauseEndsAt(state) - now)}`;
+  if (pauseSeconds === null) {
+    return 'Paused';
+  }
+
+  const leftMilliseconds = toPauseEndsAt({ pausedAt, pauseSeconds }) - now;
+  const shownMilliseconds = Math.min(leftMilliseconds, pauseSeconds * MILLISECONDS_PER_SECOND);
+  return `Paused, resumes in ${toCountdownText(shownMilliseconds)}`;
 }
 
 export function toPauseEndsAt({

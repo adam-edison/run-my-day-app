@@ -69,6 +69,17 @@ describe('pausing a run for a set length', () => {
     actor.stop();
   });
 
+  it('shows 0:20 for a 20-second pause when the clock of the screen is a quarter of a second behind', async () => {
+    const { actor } = startStoppableRun([toTask('Dishes', 10 * 60)]);
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+
+    actor.send({ type: 'paused', lengthSeconds: 20 });
+    const state = toRoutineRunState(actor.getSnapshot());
+
+    expect(toPauseText(state, Date.now() - 250)).toBe('Paused, resumes in 0:20');
+    actor.stop();
+  });
+
   it('moves the end time 5 min later during the first 5 min of a 10-minute pause', async () => {
     const { actor } = startStoppableRun([toTask('Dishes', 10 * 60)]);
     await vi.advanceTimersByTimeAsync(4 * MINUTE);
