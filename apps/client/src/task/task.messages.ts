@@ -15,7 +15,7 @@ export function toTaskSaveError(rejection: TaskRejection | null): string | null 
   return rejection === null ? null : TASK_SAVE_ERRORS[rejection];
 }
 
-export const TASK_UNCONFIRMED_MESSAGE = 'The server did not confirm this. Add the task again.';
+export const TASK_UNCONFIRMED_MESSAGE = 'The task was not added. Try again.';
 
 export const TASK_LIST_MESSAGES: Record<TaskListMessageProps['view'], string> = {
   loading: 'Loading your tasks…',

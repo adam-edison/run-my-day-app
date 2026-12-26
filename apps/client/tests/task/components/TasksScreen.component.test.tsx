@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { FailingTaskListApiFake } from '../../_fakes/task/failing-task-list-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
@@ -158,6 +158,25 @@ describe('task screen', () => {
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
+  });
+
+  it('shows the search text again when a reload during a search fails and the user retries', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([
+      toOneStepTask('a', 'Buy milk', 'ready'),
+      toOneStepTask('b', 'Pay rent', 'ready'),
+    ]);
+    const clients = createAppClientsFake({ taskApi });
+    await openTasks(clients);
+    await user.press(await screen.findByRole('button', { name: 'Search tasks' }));
+    await user.type(screen.getByLabelText('Search tasks'), 'milk');
+    jest.spyOn(taskApi, 'listTasks').mockRejectedValueOnce(new Error('Read failed'));
+
+    await act(async () => clients.deviceData.notify('copyReplaced'));
+    await user.press(await screen.findByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByLabelText('Search tasks')).toHaveDisplayValue('milk');
+    expect(within(screen.getByLabelText('Tasks')).getAllByRole('link')).toHaveLength(1);
   });
 
   it('cancels loading the list when the user leaves the screen', async () => {

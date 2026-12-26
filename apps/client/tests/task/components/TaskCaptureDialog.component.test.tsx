@@ -104,14 +104,12 @@ describe('task capture dialog', () => {
     const title = await openAddWindow(user);
     await user.type(title, 'Pay rent', { submitEditing: true });
 
-    expect(
-      await screen.findByText('The server did not confirm this. Add the task again.')
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('The task was not added. Try again.')).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent');
 
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    await screen.findByText('The server did not confirm this. Add the task again.');
+    await screen.findByText('The task was not added. Try again.');
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
   });
 

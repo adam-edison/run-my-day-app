@@ -36,11 +36,13 @@ export function toCreateTaskRequest(draft: NewTaskDraft, operationId?: string): 
   return { ...newTaskDraftSchema.parse(draft), operationId };
 }
 
-export function toRetryRequest<Request extends { title: string }>(
+export function toRetryRequest<Request extends { operationId?: string }>(
   unconfirmedRequest: Request | null,
   request: Request
 ): Request {
-  return unconfirmedRequest?.title === request.title ? unconfirmedRequest : request;
+  const isSameTask =
+    unconfirmedRequest !== null && toTaskText(unconfirmedRequest) === toTaskText(request);
+  return isSameTask ? unconfirmedRequest : request;
 }
 
 export function createTaskSaveRequest(taskApi: TaskCreateApiInterface) {
@@ -61,6 +63,10 @@ export function mergeTask(tasks: Task[], savedTask: Task): Task[] {
   }
 
   return [...tasks, savedTask];
+}
+
+function toTaskText(request: { operationId?: string }): string {
+  return JSON.stringify({ ...request, operationId: undefined });
 }
 
 async function attemptTaskSave(

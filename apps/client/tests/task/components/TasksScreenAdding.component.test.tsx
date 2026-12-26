@@ -104,7 +104,7 @@ describe('adding a task on the task screen', () => {
     const title = await openAddWindow(user);
     await user.type(title, 'Pay rent', { submitEditing: true });
 
-    const message = 'The server did not confirm this. Add the task again.';
+    const message = 'The task was not added. Try again.';
     expect(await screen.findByText(message)).toBeOnTheScreen();
     expect(title).toHaveDisplayValue('Pay rent');
     expect(title).toBeEnabled();
@@ -119,10 +119,10 @@ describe('adding a task on the task screen', () => {
     const title = await openAddWindow(user);
 
     await user.type(title, 'Pay rent', { submitEditing: true });
-    await screen.findByText('The server did not confirm this. Add the task again.');
+    await screen.findByText('The task was not added. Try again.');
     await screen.findByRole('link', { name: 'Pay rent' });
     await user.type(title, '', { submitEditing: true });
-    await screen.findByText('The server did not confirm this. Add the task again.');
+    await screen.findByText('The task was not added. Try again.');
 
     expect(await screen.findAllByRole('link', { name: 'Pay rent' })).toHaveLength(1);
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Pay rent']);
@@ -136,10 +136,10 @@ describe('adding a task on the task screen', () => {
     const title = await openAddWindow(user);
 
     await user.type(title, 'Call the bank', { submitEditing: true });
-    await screen.findByText('The server did not confirm this. Add the task again.');
+    await screen.findByText('The task was not added. Try again.');
     await screen.findByRole('link', { name: 'Call the bank' });
     await user.type(title, ' today', { submitEditing: true });
-    await screen.findByText('The server did not confirm this. Add the task again.');
+    await screen.findByText('The task was not added. Try again.');
 
     expect(await screen.findByRole('link', { name: 'Call the bank today' })).toBeOnTheScreen();
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Call the bank', 'Call the bank today']);

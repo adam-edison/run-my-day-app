@@ -22,7 +22,7 @@ export function TaskViewLine({
 }: TaskViewLineProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const [isSearching, setIsSearching] = useState(false);
+  const [isSearching, setIsSearching] = useState(search !== '');
   const isFocusWanted = useRef(false);
 
   if (isSearching) {
