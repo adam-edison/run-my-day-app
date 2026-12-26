@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { HistoryApiFake } from '../../_fakes/history/history-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toTaskAdded } from '../../_fixtures/history/task-events';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -141,5 +142,38 @@ describe('History search and filters', () => {
 
     expect(screen.getByText('Edited')).toBeOnTheScreen();
     expect(screen.queryByText('Added')).not.toBeOnTheScreen();
+  });
+
+  it('replaces the date range with the search field until the search closes', async () => {
+    const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Search history' }));
+
+    expect(screen.getByLabelText('Search history')).toHaveProp('autoFocus', true);
+    expect(screen.queryByRole('button', { name: /^Date range/ })).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close search' }));
+
+    expect(screen.getByRole('button', { name: 'Date range, Last 7 days' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Search history' })).toBeOnTheScreen();
+  });
+
+  it('keeps the chosen kind after a visit to Settings', async () => {
+    const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ historyApi, clock }), '/history');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Tasks' }));
+
+    await user.press(screen.getByRole('button', { name: 'Account' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+    await screen.findByRole('heading', { name: 'Settings' });
+    await user.press(screen.getByRole('button', { name: 'Back' }));
+
+    expect(await screen.findByRole('button', { name: /Pay rent, Added/ })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tasks' })).toHaveProp('aria-pressed', true);
   });
 });
