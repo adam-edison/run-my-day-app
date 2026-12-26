@@ -48,6 +48,45 @@ describe('music folders', () => {
     expect(catalog.folders.map(folder => folder.name)).toEqual(['Music']);
   });
 
+  it.each([
+    ['allowed', null],
+    ['refused', { type: 'listedNotAllowed', folderId: 'music', folderName: 'Music' }],
+  ] as const)(
+    'asks for access to the listed folder "Music" again, and after the answer "%s" shows the message %j',
+    async (answer, notice) => {
+      const folderAccess = new FakeMusicFolderAccess();
+      folderAccess.nextPick = {
+        type: 'listedNotAllowed',
+        folderId: 'music',
+        folderName: 'Music',
+      };
+      folderAccess.accessAnswer = answer;
+      const actor = await startScreen(new MemoryMusicCatalog(['Music']), folderAccess);
+      actor.send({ type: 'addRequested' });
+      await waitUntilReady(actor);
+
+      actor.send({ type: 'accessRequested', folderId: 'music' });
+      const context = await waitUntilReady(actor);
+
+      expect(folderAccess.askedIds).toEqual(['music']);
+      expect(context.notice).toEqual(notice);
+    }
+  );
+
+  it('keeps the message when the browser cannot ask for access to "Music" again', async () => {
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.nextPick = { type: 'listedNotAllowed', folderId: 'music', folderName: 'Music' };
+    vi.spyOn(folderAccess, 'requestAccess').mockRejectedValue(new Error('The storage is blocked'));
+    const actor = await startScreen(new MemoryMusicCatalog(['Music']), folderAccess);
+    actor.send({ type: 'addRequested' });
+    await waitUntilReady(actor);
+
+    actor.send({ type: 'accessRequested', folderId: 'music' });
+    const context = await waitUntilReady(actor);
+
+    expect(context.notice).toMatchObject({ type: 'listedNotAllowed', folderName: 'Music' });
+  });
+
   it('forgets the picked folder and says the change failed when the catalog cannot save it', async () => {
     const catalog = new MemoryMusicCatalog();
     vi.spyOn(catalog, 'addFolder').mockRejectedValue(new Error('The disk is full'));

@@ -75,7 +75,7 @@ describe('task details that change in the editor', () => {
         ends: { type: 'afterCount' as const, count: 3, completedCount: 0 },
       },
     };
-    const taskApi = new TaskApiFake([daily]);
+    const taskApi = new TaskApiFake([daily], '2026-12-18T15:00:00.000Z');
     await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${daily.id}`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await completeOpenTask(user);
@@ -83,7 +83,7 @@ describe('task details that change in the editor', () => {
     expect(
       await screen.findByRole('button', { name: 'Due, Wed 08:00, overdue' })
     ).toBeOnTheScreen();
-    expect(screen.getByLabelText('Last done, Today')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Last done, Today (Fri 18th)')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Ends, After 3 times, 2 left' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Status, Ready' }));

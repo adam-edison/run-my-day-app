@@ -97,7 +97,7 @@ test.describe('new task added from the routine editor', () => {
       const stretch = entries.getByRole('listitem', { name: 'Stretch', exact: true });
       await stretch.getByRole('link').click();
 
-      await expect(dueRow(page)).toHaveAccessibleName('Due, Today');
+      await expect(dueRow(page)).toHaveAccessibleName(/^Due, Today \(/);
       await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
     });
   });

@@ -1,7 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { isInsideScreen, readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import { dueRow, repeatRow } from './_fixtures/detail-rows';
+import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 import { typeDueDate } from './_fixtures/due';
 import { addCleaningTask } from './_fixtures/editor-tasks';
 import { keptRunControls } from './_fixtures/kept-run';
@@ -71,6 +71,7 @@ test.describe('the task page', () => {
 
     await startRoutine(page, 'Evening routine');
     await minimize.click();
+    await expect(page).toHaveURL('/routines');
     await openTask(page, task);
     await expect(runBar).toBeVisible();
     await expect(lastStep).toBeAttached();
@@ -111,7 +112,7 @@ test.describe('the task page', () => {
       repeat: dailyRepeat,
     });
     await openTask(page, task);
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Today');
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(dayFromToday(0)));
     await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
 
     await page.getByRole('button', { name: 'Clear the due date' }).click();
@@ -119,7 +120,7 @@ test.describe('the task page', () => {
     await expect(repeatRow(page)).toHaveAccessibleName("Repeat, Doesn't repeat");
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Today');
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(dayFromToday(0)));
     await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
   });
 });

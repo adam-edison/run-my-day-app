@@ -21,6 +21,30 @@ describe('library screen', () => {
     expect([chosenPage, actor.getSnapshot().context.pageNumber]).toEqual([3, 1]);
   });
 
+  it('opens with no sort, and has no filter, no sort, and page 1 after both are cleared', async () => {
+    const machine = createLibraryScreenMachine({
+      catalog: { listTracks: async () => [toCatalogTrack('song.mp3')] },
+      dayAndTimeApi: { listDayAndTimeHistory: async () => [] },
+    });
+    const actor = createActor(machine).start();
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+    const openingSorts = actor.getSnapshot().context.sorts;
+
+    actor.send({ type: 'searched', search: 'song' });
+    actor.send({ type: 'filterEdited', edit: { type: 'conditionAdded', groupPath: [] } });
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'artist' } });
+    actor.send({ type: 'pageChosen', pageNumber: 2 });
+    actor.send({ type: 'queryCleared' });
+
+    expect(openingSorts).toEqual([]);
+    expect(actor.getSnapshot().context).toMatchObject({
+      search: 'song',
+      filter: { type: 'group', match: 'all', conditions: [] },
+      sorts: [],
+      pageNumber: 1,
+    });
+  });
+
   it('keeps the listed track while it loads the tracks again', async () => {
     const pendingLoads: ((tracks: CatalogTrack[]) => void)[] = [];
     const listTracks = vi

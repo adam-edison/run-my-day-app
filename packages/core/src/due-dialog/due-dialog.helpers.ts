@@ -1,9 +1,9 @@
 import { assertEvent } from 'xstate';
 
 import {
-  toCalendarDate,
   toDayAndTimeHistory,
   toFirstDayOfWeekAt,
+  toUserDate,
 } from '../day-and-time/user-date.helpers';
 import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { IfMissed, Repeat, RepeatChange, RepeatPreset } from '../task/repeat.domain';
@@ -38,7 +38,7 @@ export function toDueCalendarSettings({
   now,
 }: DueCalendarSettingsInput): DueCalendarSettings {
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const today = toCalendarDate(history, now);
+  const today = toUserDate(history, now);
   const firstDayOfWeek = toFirstDayOfWeekAt(history, now);
   return { today, firstDayOfWeek };
 }

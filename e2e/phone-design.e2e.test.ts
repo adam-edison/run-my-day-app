@@ -123,7 +123,7 @@ test.describe('the phone design from the Tasks page to every other page', () => 
       ['/tasks', '11-tasks-dark', 'Water plants'],
       ['/routines', '12-routines-dark', 'Morning routine'],
       ['/history', '13-history-dark', 'Water plants'],
-      ['/library', '14-library-dark', 'No tracks yet'],
+      ['/library', '14-library-dark', 'No tracks yet. Add a music folder and scan it.'],
     ] as const) {
       await page.goto(path);
       await expect(areas).toBeVisible();

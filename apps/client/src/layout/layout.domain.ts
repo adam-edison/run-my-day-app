@@ -32,8 +32,6 @@ export const hiddenHeading = {
   opacity: 0,
 } as const;
 
-export type RowListProps = PropsWithChildren<{ label: string }>;
-
 export type RowListItemProps = PropsWithChildren<{ index: number; style?: StyleProp<ViewStyle> }>;
 
 export type ViewElement = ComponentRef<typeof View>;
@@ -108,6 +106,10 @@ export type FullPageProps = PropsWithChildren<
     onShow?: () => void;
   }
 >;
+
+export type OptionLineProps = PropsWithChildren<{
+  isTall?: boolean;
+}>;
 
 export type OptionRowProps = PropsWithChildren<{
   label: string;

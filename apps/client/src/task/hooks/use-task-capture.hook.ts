@@ -4,6 +4,7 @@ import { useMachine } from '@xstate/react';
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import type { TaskCaptureInput } from '../task.domain';
 import { TASK_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 import { useNewTaskDraft } from './use-new-task-draft.hook';
@@ -17,6 +18,7 @@ export function useTaskCapture({
   onUnconfirmed,
 }: TaskCaptureInput) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
+  useMinuteRender(clock);
   const [machine] = useState(() =>
     createTaskCaptureMachine(taskApi, dayAndTimeApi, {
       finishCapture: task => {

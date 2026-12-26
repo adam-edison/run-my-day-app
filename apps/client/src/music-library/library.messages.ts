@@ -1,5 +1,4 @@
 import {
-  type LibraryTrack,
   type MissingTag,
   type TrackPage,
   type TrackProperty,
@@ -9,8 +8,6 @@ import {
 
 import type { FilterFields, SortFields } from '../list-query/list-query.domain';
 import { toTrackCountText } from './music-library.messages';
-
-const SECONDS_PER_MINUTE = 60;
 
 const numberFormat = new Intl.NumberFormat('en-US');
 
@@ -74,14 +71,12 @@ export function toPageRangeText(
   return `${first}–${last} of ${numberFormat.format(foundCount)}`;
 }
 
-export function toTrackDetailText({ artist, mood, lengthInSeconds }: LibraryTrack): string {
-  const details = [artist, mood, toLengthText(lengthInSeconds)];
-  return details.filter(detail => detail !== null).join(' · ');
+export function toMatchCountText(foundCount: number, trackCount: number): string {
+  const total = toTrackCountText(trackCount);
+  const verb = trackCount === 1 ? 'matches' : 'match';
+  return `${numberFormat.format(foundCount)} of ${total} ${verb}`;
 }
 
-function toLengthText(lengthInSeconds: number): string {
-  const wholeSeconds = Math.round(lengthInSeconds);
-  const minutes = Math.floor(wholeSeconds / SECONDS_PER_MINUTE);
-  const seconds = String(wholeSeconds % SECONDS_PER_MINUTE).padStart(2, '0');
-  return `${minutes}:${seconds}`;
+export function toTotalText(trackCount: number): string {
+  return numberFormat.format(trackCount);
 }

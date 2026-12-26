@@ -31,12 +31,29 @@ import { createFakeProgram } from '../_fixtures/secret-values/secret-value-check
 const TIMEOUT_MILLISECONDS = 15_000;
 
 describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS }, () => {
-  it('merges main, checks it, and opens the app again with its data', async () => {
+  it('keeps the branch and its open app as they are when main has no conflict with it', async () => {
+    const started = await startWithTicketBranch();
+    const harness = await runWithLoggedChecks(started.harness);
+    await publishText(harness, TWO_CASES);
+    await updateHandTest(harness, 38);
+    const openApp = readApp(harness);
+    await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
+
+    await updateHandTest(harness, 38);
+
+    expect(runGit(started.folder, ['rev-list', '--count', 'HEAD..origin/main']).trim()).toBe('1');
+    expect(openApp.state).toBe('ready');
+    expect(readApp(harness)).toEqual(openApp);
+    expect(await listLoggedChecks(harness)).toEqual([]);
+  });
+
+  it('merges main, checks a branch with a new commit, and opens the app again with its data', async () => {
     const started = await startWithTicketBranch();
     const harness = await runWithLoggedChecks(started.harness);
     await publishText(harness, TWO_CASES);
     await updateHandTest(harness, 38);
     const firstCommit = readApp(harness).commit;
+    await commitFile(started.folder, 'fix.txt', 'from the branch');
     await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
 
     await updateHandTest(harness, 38);
@@ -93,6 +110,7 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
   it('gives a conflict to the stream once for each commit of main', async () => {
     const { harness, folder } = await startWithTicketBranch();
     await commitFile(folder, 'scan.ts', 'branch');
+    runGit(folder, ['push', '--quiet']);
     await publishText(harness, TWO_CASES, { needsApp: false });
     await commitFile(harness.repositoryFolder, 'scan.ts', 'main');
 
@@ -116,7 +134,7 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     const started = await startWithTicketBranch();
     const failing = await runWithLoggedChecks(started.harness, 'lint:check');
     await publishText(failing, TWO_CASES);
-    await commitFile(failing.repositoryFolder, 'newest.txt', 'from main');
+    await commitFile(started.folder, 'fix.txt', 'from the branch');
 
     await updateHandTest(failing, 38);
     await updateHandTest(failing, 38);
@@ -136,12 +154,12 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
   });
 
   it('keeps the open app when the developer starts the test during the checks', async () => {
-    const { harness } = await startWithTicketBranch();
+    const { harness, folder } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES);
     await updateHandTest(harness, 38);
     const openCommit = readApp(harness).commit;
     const address = await openPage(harness);
-    await commitFile(harness.repositoryFolder, 'newest.txt', 'from main');
+    await commitFile(folder, 'fix.txt', 'from the branch');
     const goPath = `${harness.databasePath}-go`;
     const waitForGo = `while [ ! -f '${goPath}' ]; do sleep 0.05; done`;
     const path = await createFakeProgram('npm', waitForGo);

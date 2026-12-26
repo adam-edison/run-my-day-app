@@ -5,8 +5,6 @@ import type {
   ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
-  TaskViewProperty,
-  TaskViewSort,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
 import type {
@@ -18,7 +16,7 @@ import type {
   TaskViewPickerSnapshot,
 } from '@run-my-day/core/task-view-picker';
 
-import type { FilterBuilderProps, SortListProps } from '../list-query/list-query.domain';
+import type { QueryCounts } from '../list-query/list-query.domain';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -165,14 +163,9 @@ export interface DeleteViewProps {
   onDismiss: () => void;
 }
 
-export type TaskQuerySheet = 'filter' | 'sort';
-
-export interface TaskListMenuProps {
-  conditionCount: number;
-  sortCount: number;
+export interface TaskListMenuProps extends QueryCounts {
   areDoneAndCanceledShown: boolean | null;
   onShowDoneAndCanceled: (areShown: boolean) => void;
-  onOpenSheet: (sheet: TaskQuerySheet) => void;
 }
 
 export interface TaskViewLineProps extends TaskListMenuProps {
@@ -183,25 +176,10 @@ export interface TaskViewLineProps extends TaskListMenuProps {
   onSearch: (text: string) => void;
 }
 
-export interface MenuCountProps {
-  count: number;
-}
-
-export interface TaskViewQueryLineProps {
-  conditionCount: number;
-  sortCount: number;
+export interface TaskViewQueryLineProps extends QueryCounts {
   isManual: boolean;
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
-  onOpenSheet: (sheet: TaskQuerySheet) => void;
-}
-
-export interface TaskQuerySheetsProps {
-  openSheet: TaskQuerySheet | null;
-  filterBuilderProps: FilterBuilderProps<TaskViewProperty>;
-  sortListProps: SortListProps<TaskViewSort['property']>;
-  orderQuestionProps: OrderQuestionProps;
-  onClose: () => void;
 }
 
 export interface TaskViewDialogsProps {

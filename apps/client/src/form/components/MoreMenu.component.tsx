@@ -5,12 +5,13 @@ import { useMenuAnchor } from '../../layout/hooks/use-menu-anchor.hook';
 import type { MoreMenuProps } from '../form.domain';
 import { IconButton } from './IconButton.component';
 
-export function MoreMenu({ children }: MoreMenuProps) {
+export function MoreMenu({ buttonRef, children }: MoreMenuProps) {
   const menu = useMenuAnchor();
 
   return (
     <>
       <IconButton
+        ref={buttonRef}
         label="More"
         icon={EllipsisVertical}
         isInBar

@@ -4,6 +4,7 @@ import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } 
 import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
 export interface MoreMenuProps {
+  buttonRef?: Ref<ViewElement>;
   children: (close: () => void) => ReactNode;
 }
 
