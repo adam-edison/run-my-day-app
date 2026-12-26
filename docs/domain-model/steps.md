@@ -240,7 +240,7 @@ An extension belongs only to the step that is current when you add it, and it ne
 
 ## How a task ends
 
-A step has one of six fixed statuses:
+A step has one of five fixed statuses:
 
 | Step status | Meaning                                                             |
 | ----------- | ------------------------------------------------------------------- |
@@ -249,7 +249,6 @@ A step has one of six fixed statuses:
 | Background  | The step is a background step, and its time is counting down.       |
 | Interrupted | The step stopped partway and resumes later with its elapsed time.   |
 | Done        | The step ended when you confirmed it done or when its time ran out. |
-| Skipped     | The step ended when you skipped it or skipped its task.             |
 
 ```text
 Laundry, partway through
@@ -260,7 +259,9 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as Done. An interrupted step is not ended: it resumes later. A task completes once every step is done. A completed task gets the Done status. A task completes only through its steps, so every completion keeps its step statistics.
+
+Skip exists only during a run, and it goes to the next thing. Skipping a step starts the next step, and skipping a task starts the next task. A skip changes nothing on the task: what you skipped stays not done, and the next run plays it. A skip records no real time and does not feed learned estimates. During the run, the page of steps marks what you skipped.
 
 You can start a step by hand, outside a run. It is an on-demand run, with no end time, as blocks.md describes. When you confirm it done, its real time is recorded, the same as in any run.
 
@@ -302,13 +303,10 @@ Group "Round", x 8 loops, with the step "Work"
 Clean kitchen
   [x] Dishes     done
   [x] Counters   done
-  [ ] Floor      <- you skip the task: Floor is skipped
-                    2 done + 1 skipped -> task complete
+  [ ] Floor      <- you skip it: Clean kitchen stays open, and only Floor is left
 
-Clean kitchen
-  [-] Dishes     skipped
-  [-] Counters   skipped
-  [-] Floor      skipped  -> no step done -> task skipped
+next run         -> plays only Floor
+  [x] Floor      done -> Clean kitchen is Done
 ```
 
 When you did a whole task without checking off its steps, you can complete the task by hand instead. Run My Day asks you to confirm first. Each step that has not ended becomes Done, with its current estimate as its time spent, the same as accepting the suggested answer for each step. A step that is already done keeps its time spent. The task then completes through its steps.
@@ -380,7 +378,7 @@ Clean kitchen (estimate 25 min)
 
 ## Pause
 
-You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
+You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. The sound that keeps the media buttons working is too quiet to hear, and it goes on during a pause, as media-buttons.md describes. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
 
 ```text
 Dishes, estimate 10 min
@@ -459,7 +457,7 @@ Workout block ends 10:00
 
 ## Undo
 
-Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the undone step gets the Interrupted status.
+Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undo after the block ended starts nothing: the undone step gets the Interrupted status.
 
 ```text
 09:00  Dishes starts
@@ -575,7 +573,7 @@ A reminder is an announcement that you set for a length of time from now or for 
 15:00  "Call the pharmacy" plays and interrupts the current step
 ```
 
-You can also send the current task to the background for any length you choose. Run My Day inserts a temporary background step of that length before the current step, and the task goes to the background. When the background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip: the skip count does not change.
+You can also send the current task to the background for any length you choose. Run My Day inserts a temporary background step of that length before the current step, and the task goes to the background. When the background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip.
 
 ```text
 "Call dentist" task:  Call
@@ -676,7 +674,7 @@ Road trip task
 Step "Rest" changed to x 9 loops     -> estimate 24 h 30 min, refused
 ```
 
-Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a group at once: you skip each remaining step of it.
+Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Only Done finishes the loop. A skipped loop stays unfinished, so the step stays open with that many loops left. Extend adds time to that loop only. No action ends a whole loop of a group at once: you skip each remaining step of it.
 
 ```text
 Push-up workout task
@@ -686,7 +684,7 @@ Push-up workout task
       Step "Up"    2 s
     Step "Rest"  60 s
 
-set 2, rep 4, "Down":  Skip -> "Up" of rep 4 starts
+set 2, rep 4, "Down":  Skip -> "Up" of rep 4 starts; one loop of "Down" is left for the next run
 set 2, rep 10, "Up":   Done -> "Rest" of set 2 starts
 
 Plank task

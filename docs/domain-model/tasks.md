@@ -332,17 +332,17 @@ Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
 
-A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the skip count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
+A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
 
 ```text
 "Meditate", repeats daily, ends after 30 times, due Dec 18, extra completions on
 Morning routine: Meditate      Evening routine: Meditate, Stretch
 
 Dec 18 07:00  Morning routine: Meditate plays; you complete it
-              -> due Dec 19, 30 times · 1 done, 29 left, skip count 0
+              -> due Dec 19, 30 times · 1 done, 29 left
 Dec 18 19:00  you start the Evening routine yourself; Meditate plays, though it is not due
 Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
-              -> still due Dec 19, 30 times · 1 done, 29 left, skip count 0
+              -> still due Dec 19, 30 times · 1 done, 29 left
 
 "Stretch", repeats daily, due Dec 19, extra completions off
 Dec 18 19:00  Evening routine -> Stretch does not play
@@ -423,19 +423,19 @@ another user opens the image's address     -> not found
 you add a 25 MB photo                      -> refused, larger than 20 MB
 ```
 
-A task's skip count is the number of times you skipped it since you last completed it. The skip count is a field on the task. Only skips you choose count. A block that ends before reaching a task does not raise its skip count: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
+A block that ends before reaching a task changes nothing on the task: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
-Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. The skip raises the task's skip count. To pass an occurrence of a recurring task, you move its due date yourself.
+Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. To pass an occurrence of a recurring task, you move its due date yourself.
 
 ```text
 "Fix sink" (one-time, no due date), in the morning routine
 
-Mon  you skip it  -> skip count 1, still no due date
+Mon  you skip it  -> still no due date
 Tue  it plays again
 
 "Water plants", repeats Mon, Wed, Fri, due Mon
 
-Mon  you skip it  -> still due Mon, skip count 1
+Mon  you skip it  -> still due Mon
 Tue  overdue; it plays again
 ```
 
