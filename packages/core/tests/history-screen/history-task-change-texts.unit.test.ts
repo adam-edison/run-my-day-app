@@ -59,4 +59,28 @@ describe('What a History row says about a task change', () => {
       'Steps changed',
     ]);
   });
+
+  it('shows Steps changed for a step moved into a group', () => {
+    const roundId = '9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
+    const setBreakId = '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7';
+    const events = [
+      {
+        id: '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        occurredAt: '2026-12-12T10:00:00.000Z',
+        itemType: 'task' as const,
+        itemId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
+        eventType: 'edited' as const,
+        changes: {
+          stepGroups: {
+            old: [{ stepId: setBreakId, groupId: null }],
+            new: [{ stepId: setBreakId, groupId: roundId }],
+          },
+        },
+      },
+    ];
+
+    expect(toHistoryEntryRows(events, 'task').map(([, , change]) => change)).toEqual([
+      'Steps changed',
+    ]);
+  });
 });
