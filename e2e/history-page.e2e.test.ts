@@ -95,6 +95,7 @@ test.describe('History page', () => {
     await menu.getByRole('menuitem', { name: 'Today' }).click();
     await expect(range).toHaveAccessibleName('Date range, Today');
     await expect(rows).toHaveCount(12);
+    await savePullRequestScreenshot(page, testInfo, '04-history-of-today');
     await scrollList(list, 100_000);
     await range.click();
     await menu.getByRole('menuitem', { name: 'All time' }).click();
@@ -109,7 +110,7 @@ test.describe('History page', () => {
       .poll(async () => (await readHistoryRows(list)).colors.slice(0, 2))
       .toEqual([card.dark, stripe.dark]);
     expect((await readHistoryRows(list)).textColors).toEqual(inks.dark);
-    await savePullRequestScreenshot(page, testInfo, '04-history-dark');
+    await savePullRequestScreenshot(page, testInfo, '05-history-dark');
   });
 
   test('gives each filter, the date range, and the search button at least 44 pixels to press, with none overlapping', async ({

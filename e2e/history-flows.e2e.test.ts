@@ -134,7 +134,7 @@ test.describe('History with changes from elsewhere and long texts', () => {
       areTextsApart: true,
       areTextsInsideRows: true,
     });
-    await savePullRequestScreenshot(page, testInfo, '09-history-long-title');
+    await savePullRequestScreenshot(page, testInfo, '01-history-long-title');
 
     const details = await openHistoryEntry(page, {
       title: longTitle,
@@ -150,9 +150,9 @@ test.describe('History with changes from elsewhere and long texts', () => {
     const close = await readBox(details.getByRole('button', { name: 'Close' }));
     expect(isBoxLeftOf(heading, close)).toBe(true);
     expect(await isPageInsideScreenWidth(page)).toBe(true);
-    await savePullRequestScreenshot(page, testInfo, '10-history-every-field');
+    await savePullRequestScreenshot(page, testInfo, '02-history-details-of-an-edit');
     await details.getByRole('group').last().scrollIntoViewIfNeeded();
     await expect(details.getByRole('group').last()).toBeInViewport();
-    await savePullRequestScreenshot(page, testInfo, '11-history-every-field-end');
+    await savePullRequestScreenshot(page, testInfo, '03-history-details-of-an-edit-end');
   });
 });

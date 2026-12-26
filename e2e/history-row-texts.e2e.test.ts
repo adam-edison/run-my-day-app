@@ -45,7 +45,7 @@ test.describe('texts of History rows', () => {
     await openHistory(page);
     const done = await openHistoryEntry(page, { title: 'Pay rent', change: 'Done', kind: 'Task' });
     await expect(historyField(done, 'Status')).toHaveText('StatusBeforeReadyAfterDone');
-    await savePullRequestScreenshot(page, testInfo, '06-history-details');
+    await savePullRequestScreenshot(page, testInfo, '01-history-details-of-a-status');
     await page.keyboard.press('Escape');
     await expect(done).toBeHidden();
     await expect(
@@ -77,12 +77,12 @@ test.describe('texts of History rows', () => {
       historyRow(page, { title: `Tomorrow: ${longText}`, change: 'Edited' })
     ).toBeVisible();
     expect(await readHistoryRows(list)).toMatchObject(oneLineRows);
-    await savePullRequestScreenshot(page, testInfo, '07-history-long-comment');
+    await savePullRequestScreenshot(page, testInfo, '01-history-long-comment');
 
     const added = await openHistoryEntry(page, { title: longText, change: 'Added' });
     await expect(historyField(added, 'Task')).toHaveText('TaskCall the bank');
     expect(await countShownLines(added.getByRole('heading'))).toBe(2);
     expect(await isInsideScreen(page, added)).toBe(true);
-    await savePullRequestScreenshot(page, testInfo, '08-history-long-comment-details');
+    await savePullRequestScreenshot(page, testInfo, '02-history-long-comment-details');
   });
 });
