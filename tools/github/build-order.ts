@@ -134,6 +134,7 @@ function toTicket(item: ProjectItem, statusFieldId: number): ProjectTicket {
     status: readStatus(item, statusFieldId),
     milestone: typeof milestoneTitle === 'string' && milestoneTitle !== '' ? milestoneTitle : null,
     labels: labelNames.filter(name => typeof name === 'string'),
+    openBlockers: Number(toRecord(content.issue_dependencies_summary).blocked_by ?? 0),
   };
 }
 
