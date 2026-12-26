@@ -1,15 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
 import type { DayAndTimeHistory } from '@run-my-day/core/day-and-time';
+import { applyStepDone } from '@run-my-day/core/sync';
 import {
   completeAllSteps,
   freshProgress,
   type CreateTaskInput,
   type CreateTaskResult,
-  isStepDone,
   keepStepSettings,
   keepStepProgress,
-  markStepDone,
   type MarkStepDoneRequest,
   applyStepProgress,
   restartRecurringTask,
@@ -162,15 +161,18 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
 
   async markStepDone(request: MarkStepDoneRequest): Promise<MarkStepDoneResult> {
     this.stepDoneRequests.push(request);
-    const saved = this.savedTasks.find(savedTask => savedTask.id === request.id);
-    if (saved !== undefined && isStepDone(saved.steps, request.stepId)) {
-      return { type: 'rejected', rejection: 'alreadyDone' };
+    const task = this.savedTasks.find(savedTask => savedTask.id === request.id);
+    if (task === undefined) {
+      return notFound;
     }
 
-    const task = this.changeProgress(request.id, (steps, groups) =>
-      markStepDone(steps, groups, request)
-    );
-    return task === null ? notFound : { type: 'markedDone', task };
+    const result = applyStepDone(task, request, { history, now: this.now, routines: [] });
+    if (result.type === 'rejected') {
+      return result;
+    }
+
+    Object.assign(task, result.task);
+    return { type: 'markedDone', task: { ...task } };
   }
 
   async completeTask(request: TaskIdRequest): Promise<CompleteTaskResult> {

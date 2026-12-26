@@ -149,3 +149,26 @@ describe('inserting a step group', () => {
     expect(toOutline(addStepItem(draft, added, null))).toEqual(['Warm up', 'Round: empty']);
   });
 });
+
+describe('inserting a step into a started group', () => {
+  it('starts Shake at the end of Round with the 1 round that Rest has finished', () => {
+    const work = { ...toGroupedStep('Work', 'round'), finishedRounds: 1 };
+    const rest = { ...toGroupedStep('Rest', 'round'), finishedRounds: 1 };
+    const round = { key: 'round', name: 'Round', loopCount: 3, position: 0 };
+    const draft = toTaskDraft([work, rest, toGroupedStep('Set break', null)], [round]);
+
+    const inserted = addStepItem(
+      draft,
+      { type: 'step', key: 'new-1', title: 'Shake', estimateSeconds: 300, loopCount: 1 },
+      { groupKey: 'round', index: 2 }
+    );
+
+    expect(toOutline(inserted)).toEqual([
+      'Round: Work',
+      'Round: Rest',
+      'Round: Shake',
+      'Set break',
+    ]);
+    expect(inserted.steps.map(step => step.finishedRounds)).toEqual([1, 1, 1, 0]);
+  });
+});

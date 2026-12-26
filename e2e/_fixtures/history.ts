@@ -14,11 +14,6 @@ export async function openHistoryEntry(page: Page, row: HistoryRowName): Promise
   return historyDialog(page);
 }
 
-export function stepRunRow(page: Page, title: string): Locator {
-  const pattern = new RegExp(`^\\d+:\\d\\d, ${toPattern(title)}, (\\d+ (h|min|s) ?)+, Step$`);
-  return page.getByRole('button', { name: pattern });
-}
-
 export async function openHistorySearch(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'Search history' }).click();
   return page.getByRole('textbox', { name: 'Search history' });

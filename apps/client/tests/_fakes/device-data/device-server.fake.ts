@@ -29,6 +29,7 @@ export class DeviceServerFake {
   readonly connectionEvents = new ConnectionEventsFake();
   readonly ids = new IdClientFake();
   readonly taskApi: TaskApiFake;
+  readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
@@ -39,11 +40,12 @@ export class DeviceServerFake {
 
   constructor({ tasks = [], taskViews = [], routines = [] }: DeviceServerContents = {}) {
     this.taskApi = new TaskApiFake(tasks);
+    this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.apis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
-      routineApi: this.toAnswering(new CurrentTasksRoutineApiFake(routines, this.taskApi)),
+      routineApi: this.toAnswering(this.routineApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
       runLogApi: this.toAnswering(this.runLogApi),
     };
