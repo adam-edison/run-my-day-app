@@ -1,5 +1,5 @@
 {
-  "id": "1698662a-6513-4943-be62-5e5d97de13b9",
+  "id": "427b86bf-8a9f-4063-8be2-42af8f5ce262",
   "prevId": "ca6d2753-6d09-47af-a0f1-bf8bcde63fa8",
   "version": "7",
   "dialect": "postgresql",
@@ -116,34 +116,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "activity_log_run_started_index": {
-          "name": "activity_log_run_started_index",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "item_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "occurred_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"activity_log\".\"event_type\" = 'runStarted'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -214,6 +186,12 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "completion": {
+          "name": "completion",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},

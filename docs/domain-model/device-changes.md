@@ -2,9 +2,13 @@
 
 Each device saves a change at once and sends it to the server later, in the order the changes were made. This includes every change to a task view: a new view, its name, its filter, its sort, its manual order, and its deletion. A change that cannot reach the server waits and is sent again. The other changes wait behind it.
 
+A change that the server accepts shows on every other open device within 2 seconds, without a reload. A device that lost its connection catches up when it connects again.
+
 A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task, routine, or task view shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
-A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. When a newer save of a task or a routine is accepted, it replaces that item's earlier refused saves. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
+A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
+
+An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the completion cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first.
 
 ```text
 Waiting: save "Vitamins" with 1 time, then rename "Pay rent" to "Pay March rent"
@@ -17,11 +21,33 @@ you change "Vitamins" to 5 times
 -> the save with 5 times is sent and accepted
 -> the refused save is replaced; "Vitamins" shows no refusal
 
+Refused: save "Vitamins" with 1 time
+you rename "Vitamins" to "Vitamin D"
+-> the save with 1 time is sent again and refused again
+-> the rename is sent and accepted
+-> the save with 1 time is sent once more and stays refused
+-> "Vitamin D" still shows the refusal
+you change it to 5 times
+-> accepted, and the refusal goes away
+
 Refused: step done "Floor" in the task "Cleaning"
 you rename "Cleaning" to "Clean kitchen"
 -> step done "Floor" is sent again and refused again
 -> the rename is sent and accepted
--> step done "Floor" stays refused
+-> step done "Floor" is sent once more and stays refused
+
+Refused: a daily repeat for "Water plants", because the laptop cleared its due date
+you set "Water plants" due Friday
+-> the repeat is sent again and refused again
+-> the due date is accepted
+-> the repeat is sent once more and accepted; "Water plants" shows no refusal
+
+The phone is offline. "Clean kitchen" has the step Dishes.
+phone   you check off Dishes, and then press Undo
+laptop  you check off Dishes
+the phone is online again
+-> the undo is dropped, because the completion that counts is the laptop's
+-> Dishes is done on both, and the phone says that it cannot be undone
 
 Refused: save "Vitamins" with 1 time
 the device starts a new app version
@@ -39,6 +65,76 @@ When two devices change the manual order of the same view, the order that the se
 phone   you add Fix sink, which joins "Errands"  -> Pay rent, Buy milk, Fix sink
 laptop  you drag Buy milk to the top             -> Buy milk, Pay rent
 the phone is online again                        -> Buy milk, Pay rent, Fix sink on both
+```
+
+## Two devices change the same item
+
+Each save of a task or a routine sends only what you changed. When two devices change different fields, both changes are kept, also when one device was offline. When they change the same field, the change that the server receives last wins. The due date, its time, and whether it is optional are one field. The repeat is another field.
+
+```text
+The phone is offline.
+laptop  you rename "Pay rent" to "Pay March rent"
+phone   you set "Pay rent" due Friday
+the phone is online again  -> "Pay March rent", due Friday on both
+```
+
+Each step, each step group, and each routine entry is an item of its own. Every added, changed, or deleted one is kept. When both devices change the order, the order that the server receives last wins. When only one device changes the order, an item that the other device added keeps its place after the item above it.
+
+```text
+"Clean kitchen" has the steps Dishes, Floor. The phone is offline.
+laptop  you add the step Counters
+phone   you rename Floor to "Mop floor"
+the phone is online again  -> Dishes, Mop floor, Counters on both
+```
+
+When one device deletes a step, a step group, or a routine entry that another device changes, the deletion wins.
+
+```text
+"Clean kitchen" has the steps Dishes, Floor. The phone is offline.
+laptop  you delete Floor
+phone   you rename Floor to "Mop floor"
+the phone is online again  -> Dishes; Floor stays deleted
+```
+
+## Open editors
+
+An open task or routine updates each field that you are not changing. A field that you are changing stays as you typed it, and your save wins for that field. While you drag or select steps or routine entries, a change from another device waits until you finish.
+
+```text
+"Pay rent" is open on the phone. You are typing in its notes.
+laptop  you rename it to "Pay March rent"
+-> the phone shows "Pay March rent", and your notes stay as you typed them
+```
+
+Undo and Redo reverse only the changes that you made in the open editor. When another device changed the same field after you, Undo puts back the value from before your change.
+
+```text
+"Pay rent" is open on the phone.
+phone   you set the priority to High
+laptop  you rename it to "Pay March rent"  -> the phone shows "Pay March rent"
+phone   you press Undo                     -> no priority; the title stays "Pay March rent"
+```
+
+Undo of a step done or a completion reverses only that completion. A step that another device checked off stays done. A due date or repeat that changed after the completion stays as it is.
+
+```text
+"Clean kitchen" is open on both devices.
+phone   you check off Dishes
+laptop  you check off Floor  -> the phone shows Floor done
+phone   you press Undo       -> only Dishes is not done
+
+"Water plants" repeats daily and is due December 17.
+phone   you complete it                   -> due December 18
+laptop  you change the repeat to weekly
+phone   you press Undo                    -> due December 17, repeats weekly
+```
+
+The open comments of a task update too. A comment that you are typing stays as you typed it.
+
+```text
+The comments of "Fix sink" are open on the phone. You are typing a new comment.
+laptop  you add the comment "Bought the tube"
+-> the phone shows "Bought the tube", and your typed text stays
 ```
 
 ## Tasks page

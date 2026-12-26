@@ -62,10 +62,10 @@ describe('undoing progress in the task editor machine', () => {
     const markStepDone = vi
       .fn<TaskEditorApiInterface['markStepDone']>()
       .mockResolvedValue({ type: 'markedDone', task: doneTask });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
+    const undoCompletion = vi
+      .fn<TaskEditorApiInterface['undoCompletion']>()
       .mockResolvedValue({ type: 'restored', task: { ...task, title: 'Buy stamps today' } });
-    const { actor } = await startReadyEditor({ task, markStepDone, restoreProgress });
+    const { actor } = await startReadyEditor({ task, markStepDone, undoCompletion });
     const { draft } = actor.getSnapshot().context;
 
     actor.send({ type: 'titleChanged', draft: { ...draft, title: 'Buy stamps today' } });
@@ -75,23 +75,14 @@ describe('undoing progress in the task editor machine', () => {
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
+    expect(undoCompletion).toHaveBeenCalledExactlyOnceWith(
       {
         id: task.id,
-        status: 'ready',
-        steps: [
-          {
-            id: stepId,
-            status: 'ready',
-            timeSpentSeconds: null,
-            finishedRounds: 0,
-            finishedLoops: 0,
-          },
-        ],
-        due: null,
-        repeat: null,
-        lastCompletedAt: null,
-        completionCount: 0,
+        completionId: 'c0a80121-7ac0-4b1c-8d2e-3f4a5b6c7d8e',
+        completion: {
+          before: expect.objectContaining({ status: 'ready' }),
+          after: expect.objectContaining({ status: 'done' }),
+        },
       },
       expect.any(AbortSignal)
     );

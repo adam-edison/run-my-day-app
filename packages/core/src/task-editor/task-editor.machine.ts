@@ -1,4 +1,5 @@
-import { readTaskIdRequest, toSaveRequest } from './task-editor-autosave.helpers';
+import { readTaskIdRequest } from './task-editor-autosave.helpers';
+import { toSaveRequest } from './task-editor-merge.helpers';
 import {
   toArchiveDialogStates,
   toAutosaveRegion,
@@ -13,20 +14,12 @@ import type { TaskEditorApis, TaskEditorEffects, TaskEditorInput } from './task-
 
 const change = { actions: 'raiseChange' } as const;
 
-const savingRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
+const autosaveRegion = toAutosaveRegion('#taskEditor.done', 'saveTask', toSaveRequest);
 
-const autosaveRegion = {
-  ...savingRegion,
-  states: {
-    ...savingRegion.states,
-    saved: {
-      ...savingRegion.states.saved,
-      on: {
-        ...savingRegion.states.saved.on,
-        progressRefreshed: { actions: 'recordRefreshedProgress' },
-      },
-    },
-  },
+const heldRefresh = {
+  guard: 'hasHeldRefresh',
+  target: 'editing',
+  actions: ['clearSelection', 'raiseHeldRefresh'],
 } as const;
 
 const dialogRegion = {
@@ -61,6 +54,8 @@ export function createTaskEditorMachine(
           priorityChanged: change,
           notesChanged: change,
           dueChanged: change,
+          draftRestored: { actions: 'raiseRestored' },
+          undoDropped: { actions: ['recordUndoDropped', 'dropRefusedUndo'] },
         },
         states: {
           steps: {
@@ -75,7 +70,7 @@ export function createTaskEditorMachine(
                 },
               },
               inserting: { on: { insertEnded: 'editing' } },
-              dragging: { on: { dragEnded: 'editing' } },
+              dragging: { on: { dragEnded: [heldRefresh, { target: 'editing' }] } },
               selecting: {
                 on: {
                   stepToggled: { actions: 'toggleSelection' },
@@ -85,7 +80,7 @@ export function createTaskEditorMachine(
                   draftReplaced: { actions: 'raiseChange' },
                   stepsDeleted: { actions: ['clearSelection', 'raiseChange'] },
                   stepDeleteRefused: { actions: 'recordLastStepKept' },
-                  selectEnded: { target: 'editing', actions: 'clearSelection' },
+                  selectEnded: [heldRefresh, { target: 'editing', actions: 'clearSelection' }],
                 },
               },
             },

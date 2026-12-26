@@ -3,6 +3,7 @@ import type {
   EstimatedTask,
   Routine,
   RoutineIdRequest,
+  RoutineUpdate,
   SavedRoutine,
   UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
@@ -28,7 +29,7 @@ export interface RoutineRepositoryInterface {
   createRoutine(routine: NewRoutine): Promise<StoredRoutine>;
   findRoutines(userId: string): Promise<StoredRoutine[]>;
   lockRoutines(userId: string): Promise<void>;
-  updateRoutine(update: UpdateRoutineRequest, userId: string): Promise<StoredRoutine>;
+  updateRoutine(update: RoutineUpdate, userId: string): Promise<StoredRoutine>;
   setArchived(
     request: RoutineIdRequest,
     isArchived: boolean,

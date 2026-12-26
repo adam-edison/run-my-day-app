@@ -1,5 +1,7 @@
 import { routineTooLongMessage } from '@run-my-day/core/routine';
 
+const FOREIGN_KEY_VIOLATION = '23503';
+
 export class RoutineNotFoundError extends Error {
   constructor() {
     super('Routine not found');
@@ -50,4 +52,15 @@ export class RoutinesWithTaskTooLongError extends Error {
     this.name = 'RoutinesWithTaskTooLongError';
     this.routineNames = routineNames;
   }
+}
+
+export function toMissingEntryError(error: unknown): never {
+  const isForeignKeyViolation =
+    error instanceof Error &&
+    typeof error.cause === 'object' &&
+    error.cause !== null &&
+    'code' in error.cause &&
+    error.cause.code === FOREIGN_KEY_VIOLATION;
+
+  throw isForeignKeyViolation ? new RoutineEntryMissingError() : error;
 }

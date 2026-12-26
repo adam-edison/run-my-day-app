@@ -1,5 +1,6 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
+import { toScreenLoadingStates } from '../screen/screen-loading.helpers';
 import type {
   RoutineApiInterface,
   RoutineScreenEvent,
@@ -15,18 +16,7 @@ export function createRoutineScreenMachine(routineApi: RoutineApiInterface) {
   }).createMachine({
     context: { routines: [] },
     initial: 'loading',
-    states: {
-      loading: {
-        invoke: { src: 'loadRoutines' },
-        on: {
-          loaded: { target: 'ready', actions: 'recordLoadedRoutines' },
-          loadFailed: 'loadFailed',
-          refreshed: { target: 'loading', reenter: true },
-        },
-      },
-      loadFailed: { on: { refreshed: 'loading' } },
-      ready: { on: { refreshed: 'loading' } },
-    },
+    states: toScreenLoadingStates('loadRoutines', 'recordLoadedRoutines'),
   });
 }
 

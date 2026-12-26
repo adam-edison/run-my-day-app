@@ -1,0 +1,141 @@
+import { createAccount } from './_fixtures/account';
+import { isAbove } from './_fixtures/boxes';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
+import { addFullTask } from './_fixtures/full-task';
+import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
+import { expectPageNotShifted } from './_fixtures/outline-flow';
+import { checkScreen } from './_fixtures/screen-fit';
+import { openTask } from './_fixtures/step-groups';
+import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { chooseStatus } from './_fixtures/tasks';
+import { expect, test } from './_fixtures/test-with-server';
+
+test('nothing in the task editor, on the page of a step, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const appBar = page.getByRole('tablist', { name: 'Areas' });
+  const selectionBar = page.getByRole('toolbar', { name: 'Selected steps' });
+  const insertBar = page.getByRole('toolbar', { name: 'Insert between steps' });
+  const settings = page.getByRole('button', { name: /^Settings of / });
+  const outline = page.getByRole('dialog', { name: 'Outline' });
+
+  await checkScreen(page, 'a task with every field at its longest', async () => {
+    await createAccount(page, 'editor-layout@example.com');
+    await openTask(page, await addFullTask(page));
+    await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
+  });
+
+  await checkScreen(page, 'its groups when they are open', async () => {
+    await page.getByRole('button', { name: /^Expand First / }).click();
+    await page.getByRole('button', { name: /^Expand Second / }).click();
+    await expect(settings).toHaveCount(14);
+  });
+
+  for (const kind of ['Step', 'Step group', 'Task'] as const) {
+    await checkScreen(page, `the ${kind} tab of the add window`, () => openAdd(page, kind));
+    await page.keyboard.press('Escape');
+  }
+
+  await checkScreen(page, 'the last step right after it is added', async () => {
+    await addToSteps(page, 'Step', 'Garage');
+    await readSettledTops(page);
+    expect(await isAbove(settings.last(), appBar)).toBe(true);
+  });
+
+  await checkScreen(page, 'the lines to insert a step', async () => {
+    await chooseInEditorMenu(page, 'Insert between steps');
+    await expect(insertBar).toBeVisible();
+    await readSettledTops(page);
+    expect(await hasNoPlusOverATitle(page)).toBe(true);
+    await page.getByRole('button', { name: 'Insert at the end', exact: true }).hover();
+    const listEnd = page.getByRole('button', { name: 'Insert at the end', exact: true });
+    expect(await isEachLineAbove(listEnd, insertBar)).toBe(true);
+  });
+  await insertBar.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'the tools for selected steps', async () => {
+    await chooseInEditorMenu(page, 'Select steps');
+    await page.getByRole('checkbox', { name: /^Select group First / }).click();
+    await selectionBar.getByRole('button', { name: 'Copy', exact: true }).click();
+  });
+
+  await checkScreen(page, 'the places to paste copied steps', async () => {
+    await selectionBar.getByRole('button', { name: 'Paste', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Paste copied steps' })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the question before a group is deleted', async () => {
+    await page.getByRole('button', { name: 'Delete selected steps' }).click();
+    await expect(page.getByRole('dialog', { name: /^Delete the group / })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'the task after the tools close', async () => {
+    await selectionBar.getByRole('button', { name: 'Done', exact: true }).click();
+    await expect(appBar).toBeVisible();
+  });
+
+  await checkScreen(page, 'the page of a step', async () => {
+    await settings.nth(1).click();
+    await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the window for the loops of a step', async () => {
+    await page.getByRole('button', { name: /^Loops, / }).click();
+    await expect(page.getByRole('dialog', { name: 'Step loops' })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the window for the length of a step, with an error', async () => {
+    const dialog = page.getByRole('dialog', { name: 'Step length' });
+    await page.getByRole('button', { name: /^Length, / }).click();
+    await expect(dialog.getByLabel('Length', { exact: true })).toBeFocused();
+    await page.keyboard.type('0');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('alert')).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await closeStep(page);
+
+  await checkScreen(page, 'the page of a group', async () => {
+    await settings.first().click();
+    await expect(page.getByRole('textbox', { name: 'Group name' })).toBeVisible();
+  });
+  await closeStep(page);
+
+  await checkScreen(page, 'the outline', async () => {
+    await chooseInEditorMenu(page, 'Outline');
+    await expect(outline).toBeVisible();
+  });
+
+  await checkScreen(page, 'the task after a step is opened from the outline', async () => {
+    await outline.getByRole('button', { name: 'Garage, Step' }).click();
+    await expect(outline).toBeHidden();
+    await expectPageNotShifted(page, false);
+  });
+
+  await checkScreen(page, 'the task with an error under an empty title', async () => {
+    await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
+    await expect(page.getByText('Enter a title.', { exact: true })).toBeVisible();
+  });
+  await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean the house');
+  await expect(page.getByText('All changes saved')).toBeVisible();
+
+  await checkScreen(page, 'the menu of the task', async () => {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(page.getByRole('menuitem', { name: 'Archive task' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the question before the task is archived', async () => {
+    await page.getByRole('menuitem', { name: 'Archive task' }).click();
+    await expect(page.getByRole('dialog', { name: 'Archive this task?' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'the question before the task is completed', async () => {
+    await chooseStatus(page, 'Ready', 'Done');
+    await expect(page.getByRole('button', { name: 'Complete all steps' })).toBeVisible();
+  });
+});

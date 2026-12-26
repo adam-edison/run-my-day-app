@@ -2,7 +2,7 @@ import { toLastRunText } from '@run-my-day/core/routine';
 import {
   createRoutineEditorMachine,
   type EntryContent,
-  type RoutineDraft,
+  type KeptRoutineDraft,
   toMatchingEntries,
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
@@ -27,7 +27,7 @@ import { isRoutineEditorRejection } from '../routine.messages';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
   const { routineApi, taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
-  const draftKey = useAddressKey('routine-draft');
+  const draftKey = useAddressKey('routine-changes');
   const taskTitleKey = useAddressKey('routine-task-title');
   const titleField = useAddFieldText(useKeptInput<string>(taskTitleKey) ?? '');
   const taskTitle = titleField.text;
@@ -59,11 +59,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     [send]
   );
   useRecordedRefusal(id, isOpen, showRefusal);
-  const { draft } = snapshot.context;
-  useKeepOnExpiry(draftKey, isOpen && state.saveStatus !== 'saved' ? draft : null);
+  const { draft, savedDraft } = snapshot.context;
+  const unsaved = { saved: savedDraft, draft };
+  useKeepOnExpiry(draftKey, isOpen && state.saveStatus !== 'saved' ? unsaved : null);
   useKeepOnExpiry(taskTitleKey, taskTitle || null);
-  useRestoreKeptInput<RoutineDraft>(draftKey, isOpen, kept =>
-    send({ type: 'draftRestored', draft: kept })
+  useRestoreKeptInput<KeptRoutineDraft>(draftKey, isOpen, kept =>
+    send({ type: 'draftRestored', ...kept })
   );
   const leaveActions = useBlockedLeave({
     isLeaveBlocked: state.isLeaveBlocked,
@@ -87,6 +88,11 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   };
   const entryActions: EntryActions = {
     moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
+    startDrag: () => send({ type: 'dragStarted' }),
+    endDrag(key: string, toIndex: number): void {
+      send({ type: 'entryMoved', key, toIndex });
+      send({ type: 'dragEnded' });
+    },
     startSelecting: () => send({ type: 'selectStarted' }),
     stopSelecting: () => send({ type: 'selectEnded' }),
     toggleEntry: (key: string) => send({ type: 'entryToggled', key }),

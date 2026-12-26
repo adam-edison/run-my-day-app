@@ -2,14 +2,14 @@ import { findSaveProblems } from './routine-nesting.helpers';
 import type {
   Routine,
   RoutineEntryRequest,
+  RoutineUpdate,
   RoutineUpdateRefusal,
   SavedEntries,
   SavedRoutine,
-  UpdateRoutineRequest,
 } from './routine.domain';
 
 export function findRoutineUpdateRefusals(
-  request: UpdateRoutineRequest,
+  request: RoutineUpdate,
   saved: SavedEntries
 ): RoutineUpdateRefusal[] {
   const routine = saved.routinesById.get(request.id);

@@ -11,6 +11,7 @@ export interface ShownPart {
   isText: boolean;
   isRow: boolean;
   isCut: boolean;
+  isSticky: boolean;
   fullHeight: number;
   left: number;
   right: number;

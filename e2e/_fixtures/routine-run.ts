@@ -1,19 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import {
-  hasNoOverlaps,
-  isEachInside,
-  isEachInsideWidth,
-  isInsideScreen,
-  isPageInsideScreenWidth,
-} from './boxes';
+import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
 import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
   RoutineSetup,
   RunScreenLayout,
-  RunStepsLayout,
   SavedTask,
   TaskSetup,
 } from './routine-run.domain';
@@ -135,22 +128,6 @@ export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> 
     arePartsOnScreen: onScreen.every(Boolean),
     arePartsApart: hasNoOverlaps(boxes),
     areTextsInsideTheirCards: await isEachInside(card.getByText(/./), card),
-  };
-}
-
-export async function readRunStepsLayout(page: Page): Promise<RunStepsLayout> {
-  const steps = page.getByRole('list', { name: 'Steps in this run' });
-  const rows = steps.getByRole('listitem');
-  const title = page.getByRole('heading', { level: 1, name: /^Step \d+ of \d+$/ });
-  const back = page.getByRole('button', { name: 'Back', exact: true });
-  const rowBoxes = await Promise.all((await rows.all()).map(row => row.boundingBox()));
-
-  return {
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    isTopBarOnScreen: (await isInsideScreen(page, title)) && (await isInsideScreen(page, back)),
-    areRowTextsInsideTheList: await isEachInsideWidth(rows.getByText(/./), steps),
-    areRowsApart: hasNoOverlaps(rowBoxes),
-    areRowsTallEnough: rowBoxes.every(box => box !== null && box.height >= 33),
   };
 }
 

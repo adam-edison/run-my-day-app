@@ -11,6 +11,7 @@ import {
   findUnsavedDrafts,
   leaveComment,
   recordSavedComment,
+  refreshComments,
   restoreDrafts,
 } from './comment-drafts.helpers';
 import type {
@@ -108,6 +109,16 @@ export function toDeletedContents({ context }: TaskCommentListPieceInput) {
 export function toLoadedContents({ event }: TaskCommentListPieceInput) {
   assertEvent(event, 'loaded');
   return { comments: event.comments };
+}
+
+export function toRefreshedContents({ context, event }: TaskCommentListPieceInput) {
+  assertEvent(event, 'loaded');
+  const { comments } = event;
+  const isTypedCommentGone = findUnsavedDrafts(context).some(
+    ({ commentId }) => commentId !== null && !comments.some(({ id }) => id === commentId)
+  );
+  const deleteProblem = isTypedCommentGone ? 'deletedElsewhere' : context.deleteProblem;
+  return { ...refreshComments(context, comments), deleteProblem } as const;
 }
 
 export function toLoadRefusalContents({ event }: TaskCommentListPieceInput) {

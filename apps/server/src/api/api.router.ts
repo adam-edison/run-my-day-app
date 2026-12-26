@@ -13,6 +13,7 @@ export class ApiRouter {
     taskViewController,
     activityLogController,
     dayAndTimeController,
+    deviceSyncController,
     calendarController,
   }: ApiRouterInput) {
     this.router = api.router({
@@ -24,6 +25,7 @@ export class ApiRouter {
       taskViews: taskViewController.routes,
       activityLog: activityLogController.routes,
       dayAndTime: dayAndTimeController.routes,
+      deviceSync: deviceSyncController.routes,
       calendar: calendarController.routes,
     });
   }

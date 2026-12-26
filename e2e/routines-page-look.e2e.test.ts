@@ -1,9 +1,9 @@
 import { createAccount, fillSignIn } from './_fixtures/account';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
-import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { readPageLook } from './_fixtures/look';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
+import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
 
 const twoLineName = 'Morning routine before the early train to the office';
@@ -107,7 +107,7 @@ test.describe('the look of the Routines page', () => {
     expect(look.textsOutside).toEqual([]);
 
     const top = await readBox(plan);
-    await expectBarUsableUnderLastRow(page, rows.last());
+    await checkScreen(page, 'the end of the list', () => rows.last().scrollIntoViewIfNeeded());
     expect(await readBox(plan)).toEqual(top);
   });
 

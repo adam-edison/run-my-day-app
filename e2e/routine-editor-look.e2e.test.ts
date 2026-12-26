@@ -1,6 +1,5 @@
 import { createAccount } from './_fixtures/account';
 import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
-import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { readPageLook } from './_fixtures/look';
 import { addTask, archiveTask, markFirstStepDone } from './_fixtures/routine-run';
 import {
@@ -9,6 +8,7 @@ import {
   openAddPicker,
   startSelecting,
 } from './_fixtures/routines';
+import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('the look of the routine editor', () => {
@@ -166,7 +166,8 @@ test.describe('the look of the routine editor', () => {
     expect(look.textsOutside).toEqual([]);
 
     const addRow = page.getByRole('button', { name: 'Add a task or routine' });
-    await expectBarUsableUnderLastRow(page, addRow);
+    await checkScreen(page, 'the end of the entries', () => addRow.scrollIntoViewIfNeeded());
+    await addRow.scrollIntoViewIfNeeded();
     expect(await isInsideScreen(page, rows.last().getByText('30', { exact: true }))).toBe(true);
   });
 });

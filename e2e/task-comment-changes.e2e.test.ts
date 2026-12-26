@@ -1,3 +1,4 @@
+import { blockChangeStream } from './_fixtures/change-stream';
 import { fillNewAccount } from './_fixtures/account';
 import { commentField, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addAndOpenTask } from './_fixtures/tasks';
@@ -15,6 +16,7 @@ test.describe('task comments changed on another device', () => {
     const rows = comments.getByRole('listitem');
     const deleteDialog = page.getByRole('dialog', { name: 'Delete this comment?' });
 
+    await blockChangeStream(page);
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();

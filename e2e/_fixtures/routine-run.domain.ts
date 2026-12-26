@@ -58,14 +58,6 @@ export interface RunScreenLayout {
   areTextsInsideTheirCards: boolean;
 }
 
-export interface RunStepsLayout {
-  isPageInsideScreenWidth: boolean;
-  isTopBarOnScreen: boolean;
-  areRowTextsInsideTheList: boolean;
-  areRowsApart: boolean;
-  areRowsTallEnough: boolean;
-}
-
 export interface SavedTask {
   status: string;
   due: { date: string } | null;

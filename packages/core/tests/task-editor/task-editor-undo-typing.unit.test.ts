@@ -85,6 +85,7 @@ describe('undoing typed changes in the task editor machine', () => {
         repeat: null,
       },
     });
+    await vi.advanceTimersByTimeAsync(1000);
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
 

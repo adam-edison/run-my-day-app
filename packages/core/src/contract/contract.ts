@@ -1,6 +1,7 @@
 import { activityLogContract } from './activity-log.contract';
 import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
+import { deviceSyncContract } from './device-sync.contract';
 import { healthContract } from './health.contract';
 import { routineContract } from './routine.contract';
 import { taskContract } from './task.contract';
@@ -9,6 +10,8 @@ import { taskImageContract } from './task-image.contract';
 import { taskViewContract } from './task-view.contract';
 
 export type { HealthReport } from './health.domain';
+export type { ChangedArea, ChangeSignal, DeviceCopy } from './device-sync.domain';
+export { ALIVE_SIGNAL_MILLISECONDS, CLIENT_ID_HEADER } from './device-sync.domain';
 
 export const RPC_PATH = '/rpc';
 
@@ -21,5 +24,6 @@ export const contract = {
   taskViews: taskViewContract,
   activityLog: activityLogContract,
   dayAndTime: dayAndTimeContract,
+  deviceSync: deviceSyncContract,
   calendar: calendarContract,
 };

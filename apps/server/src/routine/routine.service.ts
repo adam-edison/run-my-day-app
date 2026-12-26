@@ -2,7 +2,6 @@ import { toRoutineArchiveEvent } from '@run-my-day/core/activity-log';
 import {
   type CreateRoutineRequest,
   findRoutinesTooLongWithTask,
-  findRoutineUpdateRefusals,
   type EstimatedTask,
   type Routine,
   toContainerTooLongMessage,
@@ -13,6 +12,7 @@ import {
   type SavedRoutine,
   toRoutine,
   toRoutines,
+  toRoutineUpdate,
   type UpdateRoutineRequest,
 } from '@run-my-day/core/routine';
 
@@ -74,14 +74,15 @@ export class RoutineService implements RoutineServiceInterface {
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
     await this.routineRepository.lockRoutines(this.userId);
-    const saved = await this.findSavedRoutines(request.entries);
-    const [refusal] = findRoutineUpdateRefusals(request, saved);
+    const requested = request.entries ?? request.entryChanges?.added ?? [];
+    const saved = await this.findSavedRoutines(requested);
+    const result = toRoutineUpdate(request, saved);
 
-    if (refusal !== undefined) {
-      throw toRefusalError(refusal);
+    if (result.type === 'refused') {
+      throw toRefusalError(result.refusal);
     }
 
-    const updated = await this.routineRepository.updateRoutine(request, this.userId);
+    const updated = await this.routineRepository.updateRoutine(result.update, this.userId);
     const lastRunAt = saved.routinesById.get(updated.id)?.lastRunAt ?? null;
     return toRoutine({ ...updated, lastRunAt }, saved);
   }

@@ -9,4 +9,5 @@ export {
   toContainerTooLongMessage,
 } from './routine-nesting.helpers';
 export { toRoutineSummaryText } from './routine-summary.helpers';
-export { findRoutineUpdateRefusals, toRoutine, toRoutines } from './routine-entries.helpers';
+export { toRoutine, toRoutines } from './routine-entries.helpers';
+export { toEntryContentRequest, toRoutineUpdate } from './routine-update.helpers';

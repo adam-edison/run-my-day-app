@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe('a repeat in the task editor machine', () => {
-  it('keeps the repeat when the title changes, and saves it with the task', async () => {
+  it('keeps the repeat when a changed title is saved', async () => {
     const stepId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const repeat = {
       type: 'dueDates' as const,
@@ -52,14 +52,13 @@ describe('a repeat in the task editor machine', () => {
     actor.send({ type: 'titleChanged', draft: { ...draft, title: 'Take out the recycling' } });
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(taskApi.saveTask).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        title: 'Take out the recycling',
-        due: { date: '2026-12-14', time: null, isOptional: false },
-        repeat,
-      }),
-      expect.any(AbortSignal)
-    );
+    expect(vi.mocked(taskApi.saveTask).mock.calls.map(([request]) => request.title)).toEqual([
+      'Take out the recycling',
+    ]);
+    expect(actor.getSnapshot().context.draft).toMatchObject({
+      due: { date: '2026-12-14', time: '', isOptional: false },
+      repeat,
+    });
   });
 
   it('removes the repeat when the due date is cleared, and brings it back on undo', async () => {
@@ -163,13 +162,12 @@ describe('a repeat in the task editor machine', () => {
     actor.send({ type: 'statusChanged', draft: { ...draft, status: 'canceled' } });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        status: 'canceled',
-        due: { date: '2026-12-11', time: null, isOptional: false },
-        repeat,
-      }),
-      expect.any(AbortSignal)
-    );
+    expect(vi.mocked(taskApi.saveTask).mock.calls.map(([request]) => request.status)).toEqual([
+      'canceled',
+    ]);
+    expect(actor.getSnapshot().context.draft).toMatchObject({
+      due: { date: '2026-12-11', time: '', isOptional: false },
+      repeat,
+    });
   });
 });
