@@ -2,6 +2,7 @@ import { assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../list-query/sort-edits.helpers';
+import { toAutosaveMissing, toOrderMissing } from './missing-task-view.helpers';
 import { isChosenViewSaved, toChosenView, toDraftQuery } from './picked-tasks.helpers';
 import {
   createTaskViewAutosaveRequest,
@@ -21,7 +22,6 @@ import {
   isUnsavedViewDeleting,
   taskViewDeleteRegion,
   taskViewRenameRegion,
-  toAutosaveMissing,
   toDeletedViews,
   toOpenedDelete,
   toKeptRename,
@@ -33,18 +33,31 @@ import {
 } from './task-view-manage.helpers';
 import { createTaskViewLoadRequest, toLoadedViews } from './task-view-load.helpers';
 import {
+  createTaskViewOrderRequest,
+  hasUnsavedOrder,
+  isManualChoosable,
+  isOrderQuestionNeeded,
+  taskViewOrderEvents,
+  taskViewOrderRegion,
+  toAnsweredOrder,
+  toFirstManualOrder,
+  toMovedTask,
+  toOrderQuestion,
+  toOrdersAfterSave,
+  toPlacedJoinedTasks,
+  toResetView,
+} from './task-view-order.helpers';
+import {
   createTaskViewSaveRequest,
   isNewViewReady,
+  taskViewCreateRegion,
   toCreatedView,
-  toNewViewInput,
   toNewViewProblems,
-  toSavedNewView,
 } from './task-view-save.helpers';
 import {
   initialTaskViewPickerContext,
   type TaskViewApiInterface,
   type TaskViewPickerMachineTypes,
-  taskViewRetryDelayMilliseconds,
   taskViewSaveDelayMilliseconds,
 } from './task-view-picker.domain';
 
@@ -65,16 +78,17 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       autosaveTaskView: createTaskViewAutosaveRequest(taskViewApi),
       renameTaskView: createTaskViewRenameRequest(taskViewApi),
       deleteTaskView: createTaskViewDeleteRequest(taskViewApi),
+      saveTaskViewOrder: createTaskViewOrderRequest(taskViewApi),
     },
-    delays: {
-      taskViewSaveDelay: taskViewSaveDelayMilliseconds,
-      taskViewRetryDelay: taskViewRetryDelayMilliseconds,
-    },
+    delays: { taskViewSaveDelay: taskViewSaveDelayMilliseconds },
     guards: {
       isNewViewReady,
       isOnAllTasks: ({ context }) => !isChosenViewSaved(context),
       isOnSavedView: ({ context }) => isChosenViewSaved(context),
       isNotBusy: not(isBusy),
+      hasUnsavedOrder,
+      isManualChoosable,
+      isOrderQuestionNeeded,
       isRenameReady,
       isDeleteOpen,
       isUnsavedViewDeleting,
@@ -101,7 +115,15 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         const sorts = toEditedSorts(query.sorts, event.edit);
         return { draft: { ...query, sorts } };
       }),
-      resetDraft: assign(({ context }) => ({ draft: context.openedQuery })),
+      resetView: assign(toResetView),
+      askForOrder: assign(toOrderQuestion),
+      closeOrderQuestion: assign({ orderQuestion: null }),
+      recordFirstOrder: assign(toFirstManualOrder),
+      recordAnsweredOrder: assign(toAnsweredOrder),
+      recordMovedTask: assign(toMovedTask),
+      recordJoinedTasks: assign(toPlacedJoinedTasks),
+      recordSavedOrder: assign(toOrdersAfterSave),
+      recordOrderMissing: assign(toOrderMissing),
       announceDraftChange: raise({ type: 'draftChanged' }),
       clearDraft: assign({ draft: null, unsavedView: null }),
       recordUnsavedView: assign(toUnsavedView),
@@ -114,7 +136,6 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         return { saveName: event.name };
       }),
       recordCreatedView: assign(toCreatedView),
-      recordSavedView: assign(toSavedNewView),
       openSave: assign({ isSaveOpen: true, saveProblems: [], hasSaveFailed: false }),
       closeSave: assign({ isSaveOpen: false }),
       recordSaveFailure: assign({ hasSaveFailed: true }),
@@ -147,8 +168,9 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       viewsFound: { actions: 'recordFind' },
       filterEdited: { actions: ['recordFilterEdit', 'announceDraftChange'] },
       sortsEdited: { actions: ['recordSortsEdit', 'announceDraftChange'] },
-      viewReset: { actions: ['resetDraft', 'announceDraftChange'] },
+      viewReset: { actions: ['resetView', 'announceDraftChange'] },
       editRestored: { actions: ['recordRestoredEdit', 'announceDraftChange'] },
+      ...taskViewOrderEvents,
     },
     states: {
       loading: {
@@ -162,42 +184,11 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
       ready: {
         type: 'parallel',
         states: {
-          create: {
-            initial: 'idle',
-            on: {
-              saveOpened: { actions: 'openSave' },
-              saveClosed: { actions: 'closeSave' },
-              saveNameChanged: { actions: 'recordSaveName' },
-            },
-            states: {
-              idle: {
-                on: {
-                  saveRequested: [
-                    { guard: 'isNewViewReady', target: 'creating', actions: 'clearSaveProblems' },
-                    { actions: 'recordNewViewProblems' },
-                  ],
-                },
-              },
-              creating: {
-                invoke: { src: 'saveTaskView', input: toNewViewInput },
-                on: {
-                  viewCreated: { actions: 'recordCreatedView' },
-                  viewSaved: { target: 'idle', actions: 'recordSavedView' },
-                  saveFailed: [
-                    {
-                      guard: 'isOnSavedView',
-                      target: 'idle',
-                      actions: ['closeSave', 'announceDraftChange'],
-                    },
-                    { target: 'idle', actions: 'recordSaveFailure' },
-                  ],
-                },
-              },
-            },
-          },
+          create: taskViewCreateRegion,
           autosave: taskViewAutosaveRegion,
           rename: taskViewRenameRegion,
           delete: taskViewDeleteRegion,
+          order: taskViewOrderRegion,
         },
       },
     },

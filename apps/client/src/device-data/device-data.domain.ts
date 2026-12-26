@@ -7,17 +7,20 @@ import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/c
 import type { Task } from '@run-my-day/core/task';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { TaskView } from '@run-my-day/core/task-view';
 import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { IdClientInterface } from '../id/id.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
+import type { TaskViewServerInterface } from '../task-view/task-view.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
 export interface ServerCopy {
   tasks: Task[];
   routines: Routine[];
+  taskViews: TaskView[];
   history: DayAndTimeVersion[];
   loadedAt: string;
 }
@@ -32,9 +35,12 @@ export interface DeviceStoreInterface {
   readTasks(): Task[];
   readTask(id: string): Task | null;
   readSavedEntries(): SavedEntries;
+  readTaskViews(): TaskView[];
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
+  saveTaskView(taskView: TaskView, change: DeviceChange): void;
+  deleteTaskView(change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
@@ -73,6 +79,7 @@ export interface DeviceUserInterface {
 export interface DeviceServerApis {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  taskViewApi: TaskViewServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
 }

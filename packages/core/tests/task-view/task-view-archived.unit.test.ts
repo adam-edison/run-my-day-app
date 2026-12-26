@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toTaskViewTasks } from '../../src/task-view/task-view-tasks.helpers';
 import { toPickedTasks, toTaskViewChoices } from '../../src/task-view-picker/picked-tasks.helpers';
-import { archivedTaskView } from '../../src/task-view-picker/task-view-picker.domain';
+import { archivedTaskView } from '../../src/task-view-picker/built-in-task-views.domain';
 import {
   toNewYorkContext,
   toNewYorkPickedInput,

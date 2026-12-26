@@ -2,6 +2,13 @@ import type { PageListItemLayout, PageListProps } from './navigation.domain';
 
 const pageHeaderCount = 1;
 
+export const pageListWindow = {
+  initialNumToRender: 12,
+  maxToRenderPerBatch: 10,
+  updateCellsBatchingPeriod: 20,
+  windowSize: 3,
+};
+
 export function toItemLayouts<Item>(
   data: Item[],
   itemHeight: PageListProps<Item>['itemHeight']

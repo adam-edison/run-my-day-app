@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { changeIdShape } from '../change/change-id.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import type { Task } from '../task/task.domain';
@@ -79,30 +80,63 @@ export const taskViewFilterSchema = toGroupSchema(firstLevelItemSchema);
 
 export const sortablePropertySchema = taskViewPropertySchema.exclude(['id']);
 
+export const manualSortProperty = 'manual';
+
+export const taskViewSortPropertySchema = z.enum([
+  ...sortablePropertySchema.options,
+  manualSortProperty,
+]);
+
 export const taskViewSortSchema = z.strictObject({
-  property: sortablePropertySchema,
+  property: taskViewSortPropertySchema,
   direction: z.enum(['ascending', 'descending']),
 });
 
 export const taskViewSortsSchema = z
   .array(taskViewSortSchema)
-  .refine(hasEachPropertyOnce, 'Sort by each property once.');
+  .refine(hasEachPropertyOnce, 'Sort by each property once.')
+  .refine(hasNothingBesideManual, 'Manual is the only sort of a view.');
+
+export const manualSorts: TaskViewSort[] = [
+  { property: manualSortProperty, direction: 'ascending' },
+];
+
+const taskIdSchema = z.uuid();
+
+export const manualOrderSchema = z
+  .array(taskIdSchema)
+  .refine(hasEachTaskOnce, 'Give each task one place.');
 
 export const emptyTaskViewFilter: TaskViewGroup = { type: 'group', match: 'all', conditions: [] };
 
 export const taskViewNameSchema = nameSchemas.request;
 
-export const createTaskViewRequestSchema = z.strictObject({ name: taskViewNameSchema });
+export const createTaskViewRequestSchema = z.strictObject({
+  name: taskViewNameSchema,
+  filter: taskViewFilterSchema.default({ type: 'group', match: 'all', conditions: [] }),
+  sorts: taskViewSortsSchema.default([]),
+  manualOrder: manualOrderSchema.default([]),
+  operationId: z.uuid().optional(),
+});
 
 export const taskViewIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const updateTaskViewRequestSchema = taskViewIdRequestSchema.extend({
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
+  ...changeIdShape,
 });
 
 export const renameTaskViewRequestSchema = taskViewIdRequestSchema.extend({
   name: taskViewNameSchema,
+  ...changeIdShape,
+});
+
+export const deleteTaskViewRequestSchema = taskViewIdRequestSchema.extend(changeIdShape);
+
+export const manualOrderRequestSchema = taskViewIdRequestSchema.extend({
+  taskIds: manualOrderSchema,
+  ...changeIdShape,
 });
 
 export const taskViewSchema = z.strictObject({
@@ -111,6 +145,7 @@ export const taskViewSchema = z.strictObject({
   name: nameSchemas.stored,
   filter: taskViewFilterSchema,
   sorts: taskViewSortsSchema,
+  manualOrder: manualOrderSchema,
 });
 
 export const taskViewListSchema = z.array(taskViewSchema);
@@ -133,6 +168,8 @@ export type TaskViewGroup = ListGroup<TaskViewProperty>;
 
 export type TaskViewFilter = z.infer<typeof taskViewFilterSchema>;
 
+export type SortableProperty = z.infer<typeof sortablePropertySchema>;
+
 export type TaskViewSort = z.infer<typeof taskViewSortSchema>;
 
 export type CreateTaskViewRequest = z.infer<typeof createTaskViewRequestSchema>;
@@ -143,9 +180,23 @@ export type UpdateTaskViewRequest = z.infer<typeof updateTaskViewRequestSchema>;
 
 export type RenameTaskViewRequest = z.infer<typeof renameTaskViewRequestSchema>;
 
+export type DeleteTaskViewRequest = z.infer<typeof deleteTaskViewRequestSchema>;
+
+export type ManualOrderRequest = z.infer<typeof manualOrderRequestSchema>;
+
 export type TaskView = z.infer<typeof taskViewSchema>;
 
 export type TaskViewQuery = Pick<TaskView, 'filter' | 'sorts'>;
+
+export type OrderedTaskViewQuery = TaskViewQuery & Partial<Pick<TaskView, 'manualOrder'>>;
+
+export type PlacedTask = Pick<Task, 'id' | 'createdAt'>;
+
+export interface TaskMove {
+  shownTaskIds: string[];
+  taskId: string;
+  toIndex: number;
+}
 
 export type TaskViewValue = ListSingleValue;
 
@@ -179,4 +230,13 @@ function hasEachPropertyOnce(sorts: TaskViewSort[]): boolean {
   const properties = sorts.map(sort => sort.property);
   const uniqueProperties = new Set(properties);
   return uniqueProperties.size === sorts.length;
+}
+
+function hasNothingBesideManual(sorts: TaskViewSort[]): boolean {
+  return sorts.length <= 1 || sorts.every(sort => sort.property !== manualSortProperty);
+}
+
+function hasEachTaskOnce(taskIds: string[]): boolean {
+  const uniqueIds = new Set(taskIds);
+  return uniqueIds.size === taskIds.length;
 }

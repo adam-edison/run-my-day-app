@@ -1,11 +1,11 @@
 import { fillNewAccount } from './_fixtures/account';
-import { createTaskView } from './_fixtures/task-views';
+import { createTaskView, listTaskViewNames } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, closeSheet, openFilters, openViews } from './_fixtures/task-view-tools';
 
 test.describe('task views when something goes wrong', () => {
-  test('recovers from views that fail to load, keeps the name when Save view fails, and does not save an unfinished filter', async ({
+  test('shows the views of the device when the server cannot list them, sends a new view once the server answers again, and does not save an unfinished filter', async ({
     page,
   }) => {
     const account = {
@@ -24,33 +24,31 @@ test.describe('task views when something goes wrong', () => {
     await expect(page.getByRole('link', { name: 'Reply to boss', exact: true })).toBeVisible();
     await createTaskView(page, 'Bills', { type: 'group', match: 'all', conditions: [] });
 
+    await page.reload();
+    await chooseView(page, 'Bills');
     await page.route('**/rpc/taskViews/list', route => route.fulfill({ status: 503, body: '' }));
     await page.reload();
     const drawer = await openViews(page);
-    await expect(drawer.getByText('Could not load your views.')).toBeVisible();
-    await page.unroute('**/rpc/taskViews/list');
-    await page.getByRole('button', { name: 'Try again' }).click();
     await expect(views.getByRole('button', { name: 'Bills', exact: true })).toBeVisible();
+    await page.unroute('**/rpc/taskViews/list');
     await drawer.getByRole('button', { name: 'Close' }).click();
 
     await openFilters(page);
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await filters.getByLabel('Value').fill('reply');
     await closeSheet(page);
-    await page.route('**/rpc/taskViews/update', route => route.fulfill({ status: 503, body: '' }));
     await page.route('**/rpc/taskViews/create', route => route.fulfill({ status: 503, body: '' }));
     await page.getByRole('button', { name: 'Save view' }).click();
     await page.keyboard.type('Replies');
     await dialog.getByRole('button', { name: 'Save' }).click();
 
-    await expect(dialog.getByText('Your view could not be saved. Try again.')).toBeVisible();
-    await expect(dialog.getByLabel('Name')).toHaveValue('Replies');
-
-    await page.unroute('**/rpc/taskViews/update');
-    await page.unroute('**/rpc/taskViews/create');
-    await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: 'View, Replies, 1 task' })).toBeVisible();
+    expect(await listTaskViewNames(page)).toEqual(['Bills']);
+    await page.unroute('**/rpc/taskViews/create');
+    await expect
+      .poll(() => listTaskViewNames(page), { timeout: 15_000 })
+      .toEqual(['Bills', 'Replies']);
 
     await chooseView(page, 'Bills');
     await openFilters(page);

@@ -3,6 +3,7 @@ import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
+import type { TaskView } from '@run-my-day/core/task-view';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const deviceTask = sqliteTable('task', {
@@ -15,6 +16,12 @@ export const deviceRoutine = sqliteTable('routine', {
   id: text('id').primaryKey(),
   position: integer('position').notNull(),
   routine: text('routine', { mode: 'json' }).$type<SavedRoutine>().notNull(),
+});
+
+export const deviceTaskView = sqliteTable('task_view', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  taskView: text('task_view', { mode: 'json' }).$type<TaskView>().notNull(),
 });
 
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {

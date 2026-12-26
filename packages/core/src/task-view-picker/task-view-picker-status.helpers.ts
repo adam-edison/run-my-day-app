@@ -1,4 +1,11 @@
-import { isChosenViewSaved, isSameQuery, toBaseQuery, toDraftQuery } from './picked-tasks.helpers';
+import { toResetOrder } from '../task-view/manual-order.helpers';
+import {
+  isChosenViewSaved,
+  isSameQuery,
+  toBaseQuery,
+  toDraftQuery,
+  toManualOrder,
+} from './picked-tasks.helpers';
 import type {
   TaskViewPickerContext,
   TaskViewPickerPhase,
@@ -11,11 +18,10 @@ const saveStatusByState: Record<string, TaskViewSaveStatus> = {
   autosaving: 'saving',
   checking: 'saving',
   invalid: 'invalid',
-  retrying: 'retrying',
   refused: 'refused',
 };
 
-const pendingStates = new Set(['waiting', 'autosaving', 'checking', 'retrying']);
+const pendingStates = new Set(['waiting', 'autosaving', 'checking']);
 
 export function toTaskViewPickerPhase(snapshot: TaskViewPickerSnapshot): TaskViewPickerPhase {
   if (snapshot.matches('loading')) {
@@ -26,7 +32,9 @@ export function toTaskViewPickerPhase(snapshot: TaskViewPickerSnapshot): TaskVie
 }
 
 export function toTaskViewSaveStatus(snapshot: TaskViewPickerSnapshot): TaskViewSaveStatus {
-  return saveStatusByState[toAutosaveState(snapshot)] ?? 'saved';
+  const { unsavedOrders } = snapshot.context;
+  const isOrderUnsaved = unsavedOrders.some(change => change.type === 'saveManualOrder');
+  return saveStatusByState[toAutosaveState(snapshot)] ?? (isOrderUnsaved ? 'saving' : 'saved');
 }
 
 export function isTaskViewSavePending(snapshot: TaskViewPickerSnapshot): boolean {
@@ -47,7 +55,15 @@ export function isNewViewEdited(context: TaskViewPickerContext): boolean {
 export function isViewChangedSinceOpened(context: TaskViewPickerContext): boolean {
   const { openedQuery } = context;
   const query = toDraftQuery(context);
-  return isChosenViewSaved(context) && openedQuery !== null && !isSameQuery(query, openedQuery);
+  const isQueryChanged = openedQuery !== null && !isSameQuery(query, openedQuery);
+  return isChosenViewSaved(context) && (isQueryChanged || isOrderChangedSinceOpened(context));
+}
+
+function isOrderChangedSinceOpened(context: TaskViewPickerContext): boolean {
+  const { openedOrder } = context;
+  const manualOrder = toManualOrder(context);
+  const resetOrder = toResetOrder(openedOrder, manualOrder);
+  return openedOrder.length > 0 && resetOrder.join() !== manualOrder.join();
 }
 
 function toAutosaveState({ value }: TaskViewPickerSnapshot): string {

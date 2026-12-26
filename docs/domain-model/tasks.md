@@ -6,7 +6,7 @@ A task view is a saved filter and sort over tasks. It is the only way a task out
 
 A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
-A view can be deleted on another device while it is open here. Its unsaved filter and sort changes are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
+A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
 ```text
 Views: "Errands", "Reading". "Errands" is open.

@@ -10,7 +10,7 @@ import { addReadyTask } from './_fixtures/tasks';
 import { closeSheet, openFilters } from './_fixtures/task-view-tools';
 
 test.describe('renaming and deleting task views at the edges', () => {
-  test('renames by keyboard, keeps the typed name and the dialogs open when the server fails, and keeps the typed name through an expired session', async ({
+  test('renames by keyboard, sends a rename and a deletion once the server answers again, and sends a rename after an expired session', async ({
     page,
     context,
   }) => {
@@ -56,29 +56,25 @@ test.describe('renaming and deleting task views at the edges', () => {
     await page.getByRole('menuitem', { name: 'Rename' }).click();
     await nameField.fill('Books');
     await renameDialog.getByRole('button', { name: 'Save' }).click();
-    await expect(
-      renameDialog.getByText('Your view could not be renamed. Try again.')
-    ).toBeVisible();
-    await expect(nameField).toHaveValue('Books');
-    await page.unroute('**/rpc/taskViews/rename');
-    await renameDialog.getByRole('button', { name: 'Save' }).click();
     await expect(renameDialog).toBeHidden();
     await viewTitle.click();
     await expect(views.getByRole('button', { name: 'Books', exact: true })).toBeVisible();
+    expect(await listTaskViewNames(page)).toEqual(['Errands', 'Reading']);
+    await page.unroute('**/rpc/taskViews/rename');
+    await expect
+      .poll(() => listTaskViewNames(page), { timeout: 15_000 })
+      .toEqual(['Errands', 'Books']);
 
     await page.route('**/rpc/taskViews/delete', route => route.fulfill({ status: 503, body: '' }));
     await views.getByRole('button', { name: 'More for Books' }).click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
-    await expect(
-      deleteDialog.getByText('Your view could not be deleted. Try again.')
-    ).toBeVisible();
-    await page.unroute('**/rpc/taskViews/delete');
-    await deleteDialog.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(deleteDialog).toBeHidden();
     await expect(viewTitle).toBeFocused();
     await viewTitle.click();
     await expect(views.getByRole('button', { name: 'Books', exact: true })).toBeHidden();
+    await page.unroute('**/rpc/taskViews/delete');
+    await expect.poll(() => listTaskViewNames(page), { timeout: 15_000 }).toEqual(['Errands']);
 
     await views.getByRole('button', { name: 'More for Errands' }).click();
     await page.getByRole('menuitem', { name: 'Rename' }).click();
@@ -88,10 +84,9 @@ test.describe('renaming and deleting task views at the edges', () => {
     await expect(page).toHaveURL('/sign-in');
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(nameField).toHaveValue('Shopping');
-    await renameDialog.getByRole('button', { name: 'Save' }).click();
-    await expect(renameDialog).toBeHidden();
-    expect(await listTaskViewNames(page)).toEqual(['Shopping']);
+    await viewTitle.click();
+    await expect(views.getByRole('button', { name: 'Shopping', exact: true })).toBeVisible();
+    await expect.poll(() => listTaskViewNames(page)).toEqual(['Shopping']);
   });
 
   test('follows a rename and a deletion from another device, and keeps an unsaved filter of the deleted open view', async ({

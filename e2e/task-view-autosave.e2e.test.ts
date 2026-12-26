@@ -1,11 +1,11 @@
 import { fillNewAccount, fillSignIn } from './_fixtures/account';
-import { createTaskView } from './_fixtures/task-views';
+import { createTaskView, readTaskViewSorts } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
 import { chooseView, closeSheet, openSorts } from './_fixtures/task-view-tools';
 
 test.describe('saving a task view on its own', () => {
-  test('keeps a sort made just before a reload, retries after a server error, and stops on a refusal', async ({
+  test('keeps a sort made just before a reload, sends a sort again after a server error, and shows a refusal', async ({
     page,
   }) => {
     const account = {
@@ -30,12 +30,9 @@ test.describe('saving a task view on its own', () => {
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await page.reload();
 
-    await expect(page.getByRole('button', { name: 'View, Replies, 2 tasks' })).toBeVisible();
-    await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
-    await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.reload();
     await chooseView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
+    await expect.poll(() => readTaskViewSorts(page, 'Replies')).toEqual(['title ascending']);
 
     await page.route('**/rpc/taskViews/update', route =>
       route.fulfill({ status: 503, body: 'Service Unavailable' })
@@ -45,13 +42,15 @@ test.describe('saving a task view on its own', () => {
     await page.getByRole('menuitem', { name: 'Descending' }).click();
     await closeSheet(page);
 
-    await expect(
-      page.getByText('Not saved yet. The app keeps trying to reach the server.')
-    ).toBeVisible();
+    await expect(page.getByText(/^(All changes saved|Saved on this device\.)$/)).toBeVisible();
+    await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Ann/]);
+    expect(await readTaskViewSorts(page, 'Replies')).toEqual(['title ascending']);
 
     await page.unroute('**/rpc/taskViews/update');
 
-    await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 10_000 });
+    await expect
+      .poll(() => readTaskViewSorts(page, 'Replies'), { timeout: 15_000 })
+      .toEqual(['title descending']);
 
     await page.route('**/rpc/taskViews/update', route =>
       route.fulfill({
@@ -100,10 +99,8 @@ test.describe('saving a task view on its own', () => {
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(page.getByRole('button', { name: 'View, Replies, 2 tasks' })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.reload();
     await chooseView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
+    await expect.poll(() => readTaskViewSorts(page, 'Replies')).toEqual(['title ascending']);
   });
 });

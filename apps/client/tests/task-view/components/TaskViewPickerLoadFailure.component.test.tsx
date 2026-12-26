@@ -17,6 +17,7 @@ describe('task view picker when the views fail to load', () => {
         id: 'v1',
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Email',
+        manualOrder: [],
         filter: emptyFilter,
         sorts: [],
       },
