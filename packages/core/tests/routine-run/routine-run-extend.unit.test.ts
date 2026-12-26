@@ -112,6 +112,26 @@ describe('extending the current step', () => {
     actor.stop();
   });
 
+  it('ends Dishes, 10 min, only after its full time when six extensions of 99h 99m 99s add more than 25 days', async () => {
+    const tasks = [toTask('Dishes', 10 * 60), toTask('Counters', 5 * 60)];
+    const { actor, markStepDone } = startStoppableRun(tasks);
+    await vi.advanceTimersByTimeAsync(0);
+
+    for (let count = 0; count < 6; count += 1) {
+      actor.send({ type: 'extended', addedSeconds: 362_439 });
+    }
+    vi.advanceTimersByTime(2_175_233 * SECOND);
+    const before = toRoutineRunState(actor.getSnapshot());
+    vi.advanceTimersByTime(SECOND);
+    const after = toRoutineRunState(actor.getSnapshot());
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(before.steps[before.currentIndex]?.taskTitle).toBe('Dishes');
+    expect(after.steps[after.currentIndex]?.taskTitle).toBe('Counters');
+    expect(toSentTimes(markStepDone)).toEqual([2_175_234]);
+    actor.stop();
+  });
+
   it('shows 1:00 at +2:00 overtime extended by 1 min when the clock of the screen is a quarter of a second behind', async () => {
     const packGymBag = waitingForDone(toTask('Pack gym bag', 5 * 60));
     const { actor } = startStoppableRun([packGymBag]);

@@ -29,6 +29,7 @@ export const isRunEnded = or([
 ]);
 
 const RUN_SAVE_MILLISECONDS = 30_000;
+const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
@@ -37,6 +38,12 @@ export const endedAtTimeUp = {
   target: 'advancing',
   actions: ['endStepAtTimeUp', 'saveRun'],
 } as const;
+
+export const endedCountdown = [
+  { guard: 'hasTimeLeft', target: 'running', reenter: true },
+  { guard: 'isWaitingForDone', target: 'overtime' },
+  { target: 'advancing', actions: ['endStepAtTimeUp', 'saveRun'] },
+] as const;
 
 export const extendedStep = [
   endedAtTimeUp,
@@ -88,7 +95,10 @@ export const emptyRunContents = {
 
 export function createRunDelays(clock: RoutineRunClock) {
   return {
-    stepTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock),
+    stepTimeLeft: ({ context }: RoutineRunPieceInput) => {
+      const timeLeft = toTimeLeft(context, clock);
+      return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
+    },
     pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
     runSaveInterval: RUN_SAVE_MILLISECONDS,
   };
@@ -102,6 +112,7 @@ export function createRunGuards(clock: RoutineRunClock) {
     isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
     isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,
     hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
+    hasTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock) > 0,
     isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
       context.steps[context.currentIndex]?.waitForDone === true,
     isTimeUp: ({ context }: RoutineRunPieceInput) => {

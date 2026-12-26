@@ -8,6 +8,7 @@ import {
   createRunWrites,
   emptyRunContents,
   endedAtTimeUp,
+  endedCountdown,
   extendedStep,
   isRunEnded,
   isRunGoing,
@@ -96,12 +97,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 ],
               },
               running: {
-                after: {
-                  stepTimeLeft: [
-                    { guard: 'isWaitingForDone', target: 'overtime' },
-                    { target: 'advancing', actions: ['endStepAtTimeUp', 'saveRun'] },
-                  ],
-                },
+                after: { stepTimeLeft: endedCountdown },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
                   paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
