@@ -57,12 +57,12 @@ export class RoutineService implements RoutineServiceInterface {
   }
 
   async findRoutines(): Promise<Routine[]> {
-    const saved = await this.findSavedEntries([]);
+    const saved = await this.findSavedRoutines([]);
     return toRoutines(saved);
   }
 
   async getRoutine({ id }: RoutineIdRequest): Promise<Routine> {
-    const saved = await this.findSavedEntries([]);
+    const saved = await this.findSavedRoutines([]);
     const routine = saved.routinesById.get(id);
 
     if (routine === undefined) {
@@ -74,7 +74,7 @@ export class RoutineService implements RoutineServiceInterface {
 
   async updateRoutine(request: UpdateRoutineRequest): Promise<Routine> {
     await this.routineRepository.lockRoutines(this.userId);
-    const saved = await this.findSavedEntries(request.entries);
+    const saved = await this.findSavedRoutines(request.entries);
     const [refusal] = findRoutineUpdateRefusals(request, saved);
 
     if (refusal !== undefined) {
@@ -104,7 +104,10 @@ export class RoutineService implements RoutineServiceInterface {
 
   async refuseTooLongRoutinesWithTask(task: EstimatedTask): Promise<void> {
     await this.routineRepository.lockRoutines(this.userId);
-    const routines = await this.findRoutines();
+    const stored = await this.routineRepository.findRoutines(this.userId);
+    const unread = stored.map(routine => ({ ...routine, lastRunAt: null }));
+    const saved = await this.toSavedEntries(unread, []);
+    const routines = toRoutines(saved);
     const routineNames = findRoutinesTooLongWithTask(routines, task);
 
     if (routineNames.length > 0) {
@@ -123,9 +126,16 @@ export class RoutineService implements RoutineServiceInterface {
     }));
   }
 
-  private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
+  private async findSavedRoutines(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
     const stored = await this.routineRepository.findRoutines(this.userId);
     const routines = await this.withLastRuns(stored);
+    return this.toSavedEntries(routines, requested);
+  }
+
+  private async toSavedEntries(
+    routines: SavedRoutine[],
+    requested: RoutineEntryRequest[]
+  ): Promise<SavedEntries> {
     const entries = [...routines.flatMap(routine => routine.entries), ...requested];
     const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];
