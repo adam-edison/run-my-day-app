@@ -46,7 +46,7 @@ Ask the developer to test only after this section has run for that branch, every
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again. End the report with a question card, as the `ask` skill describes, so that the developer sees that the hand test waits.
+Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again.
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
@@ -71,6 +71,6 @@ When the developer has no more findings, check that the pull request can merge b
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge with a question card. The rules of `main` ask for an approving review, and only the developer decides about that.
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request. After the merge, follow the "Finish the ticket" section of the `next-ticket` skill.
