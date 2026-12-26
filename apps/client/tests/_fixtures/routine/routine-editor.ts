@@ -5,6 +5,7 @@ import type { Task } from '@run-my-day/core/task';
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../app-clients.fake';
+import { chooseInEditorMenu } from '../form/editor-menu';
 
 export function toTask(id: string, title: string, stepMinutes: number[]): Task {
   const steps = stepMinutes.map((minutes, index) => ({
@@ -82,7 +83,7 @@ export function readEntryNames(): string[] {
 }
 
 export async function removeEntry(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
+  await chooseInEditorMenu(user, 'Select');
   await user.press(screen.getByRole('checkbox', { name: `Select ${name}` }));
   await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
   await user.press(screen.getByRole('button', { name: 'Done' }));
