@@ -26,14 +26,3 @@ export function readTaskListRows(list: Locator): Promise<TaskListRowsLayout> {
     };
   });
 }
-
-export async function countWholeRows(list: Locator, bar: Locator): Promise<number> {
-  const listBox = await list.boundingBox();
-  const barBox = await bar.boundingBox();
-  const boxes = await list
-    .getByRole('listitem')
-    .evaluateAll(rows => rows.map(row => row.getBoundingClientRect().toJSON()));
-  const top = listBox?.y ?? 0;
-  const bottom = barBox?.y ?? 0;
-  return boxes.filter(box => box.top >= top && box.bottom <= bottom).length;
-}

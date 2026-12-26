@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { isInsideScreen, isPageInsideScreenWidth } from './boxes';
+import { readPageLook } from './look';
 import { readPartsFit } from './parts-fit';
 import type { PressPart, ScreenEnd, ScreenFit } from './screen-fit.domain';
 import { waitForSettledScreen } from './screenshots';
@@ -17,6 +18,8 @@ const CONTENT = [
   'input',
   'textarea',
 ].join(', ');
+
+const LARGEST_CORNER = 8;
 
 const WHOLE_SCREEN: ScreenFit = {
   overlapping: [],
@@ -49,7 +52,12 @@ async function expectWholeScreen(page: Page): Promise<void> {
 
   if ((await findOpenLayers(page).count()) > 0) {
     await expect.poll(() => isInsideScreen(page, layer)).toBe(true);
+    return;
   }
+
+  const { glowCount, largestCorner } = await readPageLook(page);
+  expect(glowCount).toBe(0);
+  expect(largestCorner).toBeLessThanOrEqual(LARGEST_CORNER);
 }
 
 async function readScreenFit(page: Page, layer: Locator, end: ScreenEnd): Promise<ScreenFit> {

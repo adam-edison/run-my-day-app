@@ -5,12 +5,14 @@ import { dueRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
+import { readFocusRingColor } from './_fixtures/look';
 import { notesRow, openNotesPage } from './_fixtures/notes-page';
 import { addRoutine, addTask, openRunSteps, startRoutine } from './_fixtures/routine-run';
 import { readShownStyle } from './_fixtures/run-screen';
 import { checkScreen } from './_fixtures/screen-fit';
 import { pageBackgrounds, readPageBackground } from './_fixtures/screenshots';
 import { openTask } from './_fixtures/step-groups';
+import { readTaskListRows } from './_fixtures/task-list-rows';
 import { expect, test } from './_fixtures/test-with-server';
 import { readBackground } from './_fixtures/theme';
 
@@ -25,6 +27,7 @@ const themes = [
     late: 'rgb(168, 50, 31)',
     accent: 'rgb(226, 163, 59)',
     onAccent: 'rgb(42, 33, 22)',
+    stripe: 'rgb(249, 244, 233)',
     currentRow: 'rgb(251, 238, 219)',
     focus: 'rgb(135, 81, 0)',
   },
@@ -38,6 +41,7 @@ const themes = [
     late: 'rgb(237, 185, 174)',
     accent: 'rgb(205, 175, 110)',
     onAccent: 'rgb(38, 36, 32)',
+    stripe: 'rgb(67, 67, 67)',
     currentRow: 'rgb(72, 68, 59)',
     focus: 'rgb(220, 197, 145)',
   },
@@ -71,7 +75,23 @@ test('the open app follows the theme of the device, and shows a task and a run i
     await expect(calendarCard(page)).toContainText('CALENDAR_TOKEN_ENCRYPTION_KEY');
   });
 
+  await addTask(page, { title: 'Water plants', status: 'ready' });
+
   for (const { colorScheme, ...colors } of themes) {
+    await test.step(`the Tasks page in the ${colorScheme} colors`, async () => {
+      const list = page.getByRole('list', { name: 'Tasks', exact: true });
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/tasks');
+      await expect(list.getByRole('link')).toHaveCount(2);
+      const bar = page.getByRole('tablist', { name: 'Areas' });
+      await expect(bar).toHaveCSS('background-color', colors.page);
+      expect((await readTaskListRows(list)).colors).toEqual([colors.surface, colors.stripe]);
+      await page.getByRole('button', { name: 'Search tasks' }).focus();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'More', exact: true })).toBeFocused();
+      expect(await readFocusRingColor(page)).toBe(colors.focus);
+    });
+
     await test.step(`the task page in the ${colorScheme} colors`, async () => {
       await page.emulateMedia({ colorScheme });
       await openTask(page, task);
