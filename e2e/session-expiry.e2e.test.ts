@@ -132,7 +132,9 @@ test.describe('session expiry', () => {
     const dialog = page.getByRole('dialog', { name: 'Add a task' });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
+    const lastStartRequest = page.waitForResponse('**/rpc/dayAndTime/save');
     await page.getByRole('button', { name: 'Create account' }).click();
+    await lastStartRequest;
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await dialog.getByLabel('Task title').fill('Call the dentist');
 
