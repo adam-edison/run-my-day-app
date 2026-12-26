@@ -29,6 +29,21 @@ export interface PageMessageProps {
 
 export const cardPadding = 15;
 
+export const pageColumn = {
+  flexGrow: 1,
+  width: '100%',
+  maxWidth: 560,
+  alignSelf: 'center',
+} as const;
+
+export const hiddenHeading = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  opacity: 0,
+} as const;
+
 export type RowListProps = PropsWithChildren<{ label: string }>;
 
 export type RowListItemProps = PropsWithChildren<{ index: number; style?: StyleProp<ViewStyle> }>;

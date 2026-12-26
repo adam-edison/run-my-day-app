@@ -8,7 +8,7 @@ import { RunStart } from './RunStart.component';
 export function RoutineRunScreen({ id, onLeave, onMinimize, onOpenSteps }: RoutineRunScreenProps) {
   const run = useRunPage();
   const { state, isGoing, send } = run;
-  useRunRequest(id, send);
+  useRunRequest(id, run);
 
   if (isGoing) {
     return <CurrentRun run={run} onMinimize={onMinimize} onOpenSteps={onOpenSteps} />;

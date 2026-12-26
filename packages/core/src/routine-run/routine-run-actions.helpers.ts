@@ -74,7 +74,7 @@ export function createRunContents(clock: RoutineRunClock) {
   return {
     requested: ({ event }: RoutineRunPieceInput) => {
       assertEvent(event, 'runRequested');
-      return { routineId: event.routineId, runId: event.runId, isRunRequested: true };
+      return { routineId: event.routineId, runId: event.runId, isRunRequested: true, notes: [] };
     },
     restored: ({ event }: RoutineRunPieceInput) => {
       assertEvent(event, 'restored');

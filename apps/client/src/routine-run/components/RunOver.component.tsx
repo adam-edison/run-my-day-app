@@ -1,12 +1,10 @@
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
-import { IconButton } from '../../form/components/IconButton.component';
-import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { cardPadding } from '../../layout/layout.domain';
+import { BackButton } from '../../navigation/components/BackButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -22,13 +20,10 @@ export function RunOver({ page, onLeave }: RunOverProps) {
   const { title, message, hint, icon: Icon } = page;
   useScreenTitle(title);
   useScreenTitleNote({ text: 'Plan › Routines', place: 'above' });
-  useScreenHeaderActions({
-    start: <IconButton label="Back" icon={ArrowLeft} isInBar onPress={onLeave} />,
-    end: null,
-  });
 
   return (
     <View>
+      <BackButton onBack={onLeave} />
       <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
       <View style={styles.contents}>
         {Icon !== undefined && (

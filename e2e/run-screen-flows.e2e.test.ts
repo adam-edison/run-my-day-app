@@ -159,7 +159,10 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     const groupId = randomUUID();
     await page.clock.install({ time: new Date('2026-12-21T12:00:00.000Z') });
     await createAccount(page, 'run-longest@example.com');
-    const vitamins = await addTask(page, { title: 'Take vitamins' });
+    const longFirst = `Vitamins ${'with a glass of water and a snack '.repeat(8)}`
+      .slice(0, 200)
+      .trim();
+    const vitamins = await addTask(page, { title: longFirst });
     const workout = await addTask(page, {
       title: longText,
       steps: [{ title: longText, estimateSeconds: 30, waitForDone: true, groupId, loopCount: 20 }],
@@ -167,10 +170,12 @@ test.describe('the run screen when time passes, saves fail, and the device is of
     });
     await addRoutine(page, longName, [vitamins, workout]);
     await startRoutine(page, longName);
-    await expect(current.getByRole('heading', { name: 'Take vitamins' })).toBeVisible();
+    await expect(current.getByRole('heading', { name: longFirst })).toBeVisible();
     await archiveTask(page, vitamins);
     await done.click();
-    await expect(page.getByRole('alert')).toBeVisible();
+    const notice = page.getByRole('alert');
+    await expect(notice).toContainText('was not saved, because its task');
+    expect(await notice.evaluate(text => text.scrollHeight <= text.clientHeight)).toBe(true);
     await expect(current.getByText('1 of 100, Loop 1 of 20', { exact: true })).toBeVisible();
     await context.setOffline(true);
     await expect(page.getByRole('button', { name: /^Offline/ })).toBeVisible();

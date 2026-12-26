@@ -36,4 +36,21 @@ describe('the notes about steps that were not saved', () => {
     expect(toRoutineRunState(actor.getSnapshot()).notes).toEqual([]);
     actor.stop();
   });
+
+  it('drops a note of an ended run when another run is requested', async () => {
+    const markStepDone = vi
+      .fn<RoutineRunApis['taskApi']['markStepDone']>()
+      .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
+    const actor = startRun([toTask('Shower', 60)], markStepDone);
+    await vi.advanceTimersByTimeAsync(0);
+    actor.send({ type: 'doneConfirmed' });
+    await vi.advanceTimersByTimeAsync(0);
+    const notesAtTheEnd = toRoutineRunState(actor.getSnapshot()).notes;
+
+    actor.send({ type: 'runRequested', routineId: 'evening', runId: 'second-run' });
+
+    expect(notesAtTheEnd).toEqual([{ stepTitle: 'Do it', reason: 'deleted' }]);
+    expect(toRoutineRunState(actor.getSnapshot()).notes).toEqual([]);
+    actor.stop();
+  });
 });

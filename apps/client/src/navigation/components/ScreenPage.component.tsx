@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
+import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { ScreenPageProps } from '../navigation.domain';
 
@@ -27,6 +28,6 @@ const useStyles = themedStyles(colors => ({
   pageColor: { backgroundColor: colors.background },
   content: { flexGrow: 1, paddingBottom: 24 },
   fullContent: { paddingBottom: 0 },
-  column: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  column: pageColumn,
   wideColumn: { maxWidth: 1000 },
 }));

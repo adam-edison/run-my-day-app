@@ -26,7 +26,7 @@ export function RunNotice({ notes, onClose }: RunNoticeProps) {
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />
-      <ThemedText role="alert" numberOfLines={5} style={styles.text}>
+      <ThemedText role="alert" style={styles.text}>
         {toSaveNoteText(note)}
       </ThemedText>
       <TextButton title="OK" onPress={onClose} />

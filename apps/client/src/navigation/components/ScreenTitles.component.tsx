@@ -1,4 +1,5 @@
 import { ThemedText } from '../../theme/components/ThemedText.component';
+import { hiddenHeading } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { ScreenTitlesProps } from '../navigation.domain';
@@ -43,11 +44,5 @@ const useStyles = themedStyles(() => ({
   noteBelow: { fontSize: fontSize.caption, lineHeight: 16, fontVariant: ['tabular-nums'] },
   titleUnderNote: { lineHeight: 21 },
   titleOverNote: { fontSize: fontSize.body, lineHeight: 19 },
-  hiddenHeading: {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    overflow: 'hidden',
-    opacity: 0,
-  },
+  hiddenHeading,
 }));

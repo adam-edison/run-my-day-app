@@ -4,7 +4,7 @@ import {
   toRoutineRunState,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
-import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
@@ -36,12 +36,22 @@ export function useRunPage(): RunPage {
   return page;
 }
 
-export function useRunRequest(id: string, send: RunPage['send']): void {
+export function useRunStart(): (routineId: string) => void {
+  const actor = useRoutineRunActorRef();
   const { ids } = useAppClients();
+  return routineId => actor.send({ type: 'runRequested', routineId, runId: ids.createId() });
+}
+
+export function useRunRequest(id: string, { state, send }: RunPage): void {
+  const { ids } = useAppClients();
+  const isOver = state.phase === 'complete' || state.phase === 'stopped';
+  const [showsItsEnd] = useState(isOver && state.routineId === id);
 
   useEffect(() => {
-    send({ type: 'runRequested', routineId: id, runId: ids.createId() });
-  }, [send, id, ids]);
+    if (!showsItsEnd) {
+      send({ type: 'runRequested', routineId: id, runId: ids.createId() });
+    }
+  }, [send, id, ids, showsItsEnd]);
 }
 
 export function useRunningRoutine(isShown: boolean) {

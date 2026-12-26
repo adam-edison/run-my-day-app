@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConnectionBadge } from '../../connection/components/ConnectionBadge.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
+import { hiddenHeading } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { ScreenHeaderProps } from '../navigation.domain';
@@ -61,11 +62,5 @@ const useStyles = themedStyles(colors => ({
   plainBar: { paddingLeft: 5 },
   line: { borderBottomWidth: 1, borderColor: colors.border },
   titles: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  hiddenHeading: {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    overflow: 'hidden',
-    opacity: 0,
-  },
+  hiddenHeading,
 }));
