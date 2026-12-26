@@ -8,9 +8,12 @@ import { setRepeatButton } from './_fixtures/custom-repeat';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { keptRunControls } from './_fixtures/kept-run';
+import { useLibraryByKeyboard } from './_fixtures/library-keyboard';
 import { findTaskRows } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
+import { useMusicFolders } from './_fixtures/music-folders';
 import { notesRow } from './_fixtures/notes-page';
+import { setRepeatCountByKeyboard } from './_fixtures/repeat-count-keyboard';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { moveRow } from './_fixtures/step-list';
@@ -20,10 +23,12 @@ import { expect } from './_fixtures/test-with-server';
 import { pauseLengthDialog } from './_fixtures/timed-pause';
 
 calendarTest(
-  'settings, task views, a task, its steps, its due date, and a run work ' +
+  'settings, the Library, task views, a task, its steps, its due date, and a run work ' +
     'with the keyboard alone, and keep the focus in its place',
   async ({ page, google }) => {
+    calendarTest.setTimeout(60_000);
     const title = page.getByLabel('Title', { exact: true });
+    await useMusicFolders(page, 'computer');
 
     await calendarTest.step('connect a calendar and choose it', async () => {
       google.calendarList.calendars = [
@@ -45,6 +50,8 @@ calendarTest(
       await expect(card.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
     });
 
+    await calendarTest.step('scan and search the Library', () => useLibraryByKeyboard(page));
+
     await calendarTest.step('move a task in a manual view', async () => {
       const handle = page.getByLabel('Move Pay rent', { exact: true });
       const rent = await addTask(page, { title: 'Pay rent', status: 'ready' });
@@ -53,12 +60,12 @@ calendarTest(
       await page.goto('/tasks');
       await chooseView(page, 'My order');
       await handle.focus();
-      const viewsAfterDown = page.waitForResponse('**/rpc/taskViews/list');
+      const viewsAfterDown = page.waitForResponse('**/rpc/deviceSync/readCopy');
       await page.keyboard.press('Alt+ArrowDown');
       await expect(findTaskRows(page)).toHaveText([/^Buy milk/, /^Pay rent/]);
       await viewsAfterDown;
       await expect(handle).toBeFocused();
-      const viewsAfterUp = page.waitForResponse('**/rpc/taskViews/list');
+      const viewsAfterUp = page.waitForResponse('**/rpc/deviceSync/readCopy');
       await page.keyboard.press('Alt+ArrowUp');
       await expect(findTaskRows(page)).toHaveText([/^Pay rent/, /^Buy milk/]);
       await viewsAfterUp;
@@ -138,6 +145,8 @@ calendarTest(
       await page.keyboard.press('Enter');
       await expect(dueRow(page)).toBeFocused();
     });
+
+    await calendarTest.step('set a repeat count', () => setRepeatCountByKeyboard(page));
 
     await calendarTest.step('move through the rows of the task with Tab', async () => {
       await page.keyboard.press('Tab');

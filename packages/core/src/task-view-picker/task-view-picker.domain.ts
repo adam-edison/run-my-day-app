@@ -147,7 +147,7 @@ export type TaskViewPickerSnapshot = SnapshotFrom<ReturnType<typeof createTaskVi
 
 export type TaskViewPickerActorRef = ActorRefFrom<ReturnType<typeof createTaskViewPickerMachine>>;
 
-export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready';
+export type TaskViewPickerPhase = 'loading' | 'reloading' | 'loadFailed' | 'ready';
 
 export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'refused';
 

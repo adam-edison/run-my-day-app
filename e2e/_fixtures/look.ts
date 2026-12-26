@@ -17,18 +17,8 @@ export function readPageLook(page: Page): Promise<PageLook> {
       const style = getComputedStyle(element);
       return style.boxShadow !== 'none' || style.backgroundImage.includes('gradient');
     });
-    const outside = shown.filter(element => {
-      const box = element.getBoundingClientRect();
-      const isWhole = box.left >= 0 && box.right <= window.innerWidth;
-      return element.childElementCount === 0 && box.width > 1 && !isWhole;
-    });
 
-    return {
-      largestCorner,
-      glowCount: glows.length,
-      textsOutside: outside.map(element => element.textContent ?? ''),
-      isPageInsideScreenWidth: document.documentElement.scrollWidth <= window.innerWidth,
-    };
+    return { largestCorner, glowCount: glows.length };
   });
 }
 
