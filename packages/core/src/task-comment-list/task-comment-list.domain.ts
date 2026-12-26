@@ -65,7 +65,7 @@ export interface TaskCommentListContext extends TaskCommentListInput {
   deletingCommentId: string | null;
   deletingDraft: CommentDraft | null;
   rejection: TaskCommentRejection | null;
-  deleteProblem: TaskCommentRejection | 'unconfirmed' | null;
+  deleteProblem: TaskCommentRejection | 'unconfirmed' | 'deletedElsewhere' | null;
   retryCount: number;
 }
 
@@ -89,6 +89,7 @@ export interface TaskCommentListState extends Pick<
 
 export type TaskCommentListEvent =
   | { type: 'retried' }
+  | { type: 'changeNoticed' }
   | { type: 'commentStarted'; key: string; text: string }
   | { type: 'textChanged'; key: string; text: string; timing: SaveTiming }
   | { type: 'commentLeft'; key: string }

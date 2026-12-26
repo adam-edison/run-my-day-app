@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
+import { useChangeStream } from './use-change-stream.hook';
 import { useSignedInUserId } from './use-signed-in-user-id.hook';
 
 export function useDeviceSync(isShown: boolean): void {
@@ -11,6 +12,9 @@ export function useDeviceSync(isShown: boolean): void {
   const [machine] = useState(() => createSyncMachine(syncApis));
   const actor = useActorRef(machine);
   const userId = useSignedInUserId();
+  useChangeStream(isShown ? userId : null, area =>
+    area === 'copy' ? actor.send({ type: 'changeNoticed' }) : deviceData.notify('commentsChanged')
+  );
 
   useEffect(() => {
     if (isShown && userId !== null) {

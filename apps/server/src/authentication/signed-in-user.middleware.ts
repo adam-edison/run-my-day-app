@@ -18,6 +18,8 @@ export class SignedInUserMiddleware {
     return next();
   });
 
+  readonly signedInApi = api.use(this.requireSignedInUser);
+
   constructor({ authenticationClient }: { authenticationClient: AuthenticationClientInterface }) {
     this.authenticationClient = authenticationClient;
   }

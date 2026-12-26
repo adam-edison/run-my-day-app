@@ -1,13 +1,5 @@
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain';
 
-const itemSaveTypes: OutboxChange['type'][] = [
-  'updateTask',
-  'updateRoutine',
-  'updateTaskView',
-  'renameTaskView',
-  'saveManualOrder',
-];
-
 const creationTypes = ['createTask', 'createRoutine', 'createTaskView'] as const;
 
 export function toItemId({ id, change }: OutboxEntry): string {
@@ -27,23 +19,19 @@ export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {
   return sendable.map(({ id, change }) => ({ id, change }));
 }
 
-export function findRemovedOnAcceptance(
-  entries: StoredOutboxEntry[],
-  accepted: OutboxEntry
-): string[] {
-  const isItemSave = itemSaveTypes.includes(accepted.change.type);
-  const replaced = isItemSave ? entries.filter(entry => isRefusedSaveLike(entry, accepted)) : [];
-  return [accepted.id, ...replaced.map(entry => entry.id)];
-}
-
 export function findAllRefusedEntryIds(entries: StoredOutboxEntry[]): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null);
+  const refused = entries.filter(isKeptRefusal);
   return refused.map(entry => entry.id);
 }
 
 export function findRefusedEntryIds(entries: StoredOutboxEntry[], itemId: string): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null && toItemId(entry) === itemId);
+  const refused = entries.filter(entry => isKeptRefusal(entry) && toItemId(entry) === itemId);
   return refused.map(entry => entry.id);
+}
+
+export function findDroppedUndoIds(entries: StoredOutboxEntry[], itemId: string): string[] {
+  const dropped = entries.filter(entry => isDroppedUndo(entry) && toItemId(entry) === itemId);
+  return dropped.map(entry => entry.id);
 }
 
 export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): string[] {
@@ -54,7 +42,7 @@ export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): 
 }
 
 export function findRefusedItemIds(entries: StoredOutboxEntry[]): string[] {
-  const refused = entries.filter(entry => entry.refusal !== null);
+  const refused = entries.filter(isKeptRefusal);
   const itemIds = refused.map(toItemId);
   return [...new Set(itemIds)];
 }
@@ -78,10 +66,12 @@ export function withRefusedItemsKept<Item extends { id: string }>(
   return [...kept, ...addedOnDevice];
 }
 
-function isRefusedSaveLike(entry: StoredOutboxEntry, accepted: OutboxEntry): boolean {
-  const isSameSave = entry.change.type === accepted.change.type;
-  const isSameItem = toItemId(entry) === toItemId(accepted);
-  return entry.refusal !== null && entry.id !== accepted.id && isSameSave && isSameItem;
+function isKeptRefusal(entry: StoredOutboxEntry): boolean {
+  return entry.refusal !== null && !isDroppedUndo(entry);
+}
+
+function isDroppedUndo({ change, refusal }: StoredOutboxEntry): boolean {
+  return change.type === 'undoCompletion' && refusal === 'undoOutdated';
 }
 
 function isCreation(

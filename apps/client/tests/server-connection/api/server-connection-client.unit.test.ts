@@ -43,4 +43,21 @@ describe('server connection fetch', () => {
     expect(uploadResponse.status).toBe(200);
     await expect(plainResponse).rejects.toThrow();
   });
+
+  it('keeps the stream of changes open past the request deadline', async () => {
+    const serverOrigin = 'http://localhost';
+    const serverConnection = new ServerConnectionClient({
+      serverOrigin,
+      requestTimeoutMilliseconds: 20,
+      contractVersionCheck: new ContractVersionCheckClient(),
+    });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(answerAfterDelay);
+    onTestFinished(() => fetch.mockRestore());
+    const url = `${serverOrigin}/rpc/deviceSync/watchChanges`;
+    const watch = new Request(url, { method: 'POST', body: '{}' });
+
+    const response = await serverConnection.fetch(watch);
+
+    expect(response.status).toBe(200);
+  });
 });

@@ -1,6 +1,6 @@
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { createAccount, fillNewAccount, fillSignIn } from './_fixtures/account';
-import { changeNextRequest } from './_fixtures/changed-request';
+import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/routine-run';
 import { openTask } from './_fixtures/step-groups';
@@ -160,10 +160,7 @@ test.describe('insert a step', () => {
     await addAndOpenTask(page, 'Fill water bottle');
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Fill water bottle');
 
-    await changeNextRequest(page, '**/rpc/tasks/update', body => ({
-      ...body,
-      json: { ...body.json, steps: [...body.json.steps, ...body.json.steps] },
-    }));
+    await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
     await chooseInEditorMenu(page, 'Insert between steps');
     await page.getByRole('button', { name: 'Insert at the end' }).click();
     await fillNewStep(page, { name: 'Neck rolls' });

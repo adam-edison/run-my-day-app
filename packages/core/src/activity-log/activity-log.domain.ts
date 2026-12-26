@@ -209,6 +209,13 @@ export type EditEventAction =
   | { type: 'replace'; event: ActivityEvent }
   | { type: 'delete'; id: string };
 
+export interface UndoneCompletion {
+  occurredAt: string;
+  changedStepIds: string[];
+  isTaskCompletion: boolean;
+  isReopened: boolean;
+}
+
 export interface OpenEditEventInput {
   latestEvents: ActivityEvent[];
   editEventId: string | null;

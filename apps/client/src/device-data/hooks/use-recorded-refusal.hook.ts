@@ -43,5 +43,9 @@ async function sendLatestRefusal({
 
   if (latest !== undefined && !signal.aborted) {
     onRefusal(latest);
+
+    if (latest === 'undoOutdated') {
+      outbox.forgetDroppedUndos(itemId);
+    }
   }
 }

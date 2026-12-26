@@ -18,7 +18,7 @@ import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
 import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
-import type { SyncApis } from '@run-my-day/core/sync';
+import type { ChangeStreamInterface, SyncApis } from '@run-my-day/core/sync';
 
 import type {
   KeptInputInterface,
@@ -67,6 +67,7 @@ export interface AppClients {
   deviceData: DeviceDataInterface;
   tabLock: TabLockInterface;
   syncApis: SyncApis;
+  changeStream: ChangeStreamInterface;
   clipboard: ClipboardInterface;
   clock: ClockClientInterface;
   screenWakeLock: ScreenWakeLockInterface;

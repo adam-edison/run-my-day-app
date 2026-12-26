@@ -13,6 +13,7 @@ export interface ServerConnectionInterface {
 
 export interface ServerConnectionClientInput {
   serverOrigin: string;
+  clientId?: string;
   requestTimeoutMilliseconds: number;
   contractVersionCheck: ContractVersionCheckInterface;
 }

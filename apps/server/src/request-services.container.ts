@@ -17,6 +17,7 @@ import { StepEditLogService } from './activity-log/step-edit-log.service';
 import { TaskEditLogService } from './activity-log/task-edit-log.service';
 import { TaskEditRefusalService } from './task/task-edit-refusal.service';
 import { TaskProgressService } from './task/task-progress.service';
+import { CompletionUndoService } from './task/completion-undo.service';
 import { TaskRecurrenceService } from './task/task-recurrence.service';
 import { OpenTaskLockService } from './task/open-task-lock.service';
 import { TaskService } from './task/task.service';
@@ -34,6 +35,7 @@ export function addRequestServices(container: AppContainer): void {
     openTaskLockService: asClass(OpenTaskLockService).scoped(),
     taskEditRefusalService: asClass(TaskEditRefusalService).scoped(),
     taskProgressService: asClass(TaskProgressService).scoped(),
+    completionUndoService: asClass(CompletionUndoService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
     stepEditLogService: asClass(StepEditLogService).scoped(),
     groupEditLogService: asClass(GroupEditLogService).scoped(),

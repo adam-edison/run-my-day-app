@@ -7,7 +7,7 @@ import {
   toTaskEstimateText,
   toTaskSummaryText,
 } from '../../src/task/task-estimate.helpers';
-import { stepRequestSchema } from '../../src/task/task-request.domain';
+import { stepRequestSchema } from '../../src/task/step-request.domain';
 
 describe('step loops', () => {
   it('counts "10 push-ups", 2 min, x 3 loops as 6 min', () => {

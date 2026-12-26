@@ -1,14 +1,9 @@
 import { assertEvent } from 'xstate';
 
 import { findSaveProblems } from '../routine/routine-nesting.helpers';
-import {
-  type RoutineEntryRequest,
-  routineNameSchema,
-  type UpdateRoutineRequest,
-} from '../routine/routine.domain';
-import { toEntryDrafts } from './entry-draft.helpers';
+import { routineNameSchema } from '../routine/routine.domain';
+import { toRoutineDraft } from './routine-draft-changes.helpers';
 import type {
-  EntryDraft,
   RoutineDraft,
   RoutineEditorContext,
   RoutineEditorPieceInput,
@@ -44,10 +39,10 @@ export function toDraftContents({ context, event }: RoutineEditorPieceInput) {
 
 export function toLoadedContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { name, entries, isArchived } = event.routine;
-  const draft = { name, entries: toEntryDrafts(entries) };
+  const { isArchived } = event.routine;
+  const draft = toRoutineDraft(event.routine);
   const { tasks, routines, dayAndTimeHistory } = event;
-  return { draft, isArchived, tasks, routines, dayAndTimeHistory };
+  return { draft, savedDraft: draft, isArchived, tasks, routines, dayAndTimeHistory };
 }
 
 export function toArchiveSavedContents({ event }: RoutineEditorPieceInput) {
@@ -62,33 +57,24 @@ export function toArchiveUnconfirmedContents({ event }: RoutineEditorPieceInput)
 
 export function toRefusalContents({ event }: RoutineEditorPieceInput) {
   assertEvent(event, ['loadRefused', 'saveRefused', 'archiveRefused']);
-  return { rejection: event.rejection };
-}
-
-export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
-  const { name, entries } = context.draft;
-  const entryRequests = entries.map(toEntryRequest);
-  return { id: context.routineId, name, entries: entryRequests };
+  const { rejection } = event;
+  return event.type === 'saveRefused' ? { rejection, sentDraft: null } : { rejection };
 }
 
 export function readRoutineIdRequest({ context }: RoutineEditorPieceInput) {
   return { id: context.routineId };
 }
 
-function toEntryRequest(entry: EntryDraft): RoutineEntryRequest {
-  return 'task' in entry ? { taskId: entry.task.id } : { routineId: entry.routine.id };
+export function toDraftErrors({ routineId, routines }: RoutineEditorContext, draft: RoutineDraft) {
+  const parsedName = routineNameSchema.safeParse(draft.name);
+  const nameError = parsedName.error?.issues[0]?.message ?? null;
+  const [entriesError = null] = toEntriesErrors(routineId, routines, draft);
+  return { nameError, entriesError };
 }
 
 function hasDraftErrors(context: RoutineEditorContext, draft: RoutineDraft): boolean {
   const errors = toDraftErrors(context, draft);
   return errors.nameError !== null || errors.entriesError !== null;
-}
-
-function toDraftErrors({ routineId, routines }: RoutineEditorContext, draft: RoutineDraft) {
-  const parsedName = routineNameSchema.safeParse(draft.name);
-  const nameError = parsedName.error?.issues[0]?.message ?? null;
-  const [entriesError = null] = toEntriesErrors(routineId, routines, draft);
-  return { nameError, entriesError };
 }
 
 function toEntriesErrors(

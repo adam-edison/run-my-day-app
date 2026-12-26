@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isRepeatComingDue } from '../../src/task/repeat-coming-due.helpers';
-import { updateTaskRequestSchema } from '../../src/task/task-request.domain';
+import { wholeTaskRequestSchema } from '../../src/task/task-request.domain';
 
 describe('a repeat that can come due again', () => {
   it('refuses every 12 months on the 31st from April 30, and allows it from March 31', () => {
@@ -78,7 +78,7 @@ describe('a repeat that can come due again', () => {
       },
     };
 
-    const issues = updateTaskRequestSchema.safeParse(request).error?.issues ?? [];
+    const issues = wholeTaskRequestSchema.safeParse(request).error?.issues ?? [];
 
     expect(issues.map(({ message, path }) => ({ message, path }))).toEqual([
       { message: 'This task would never come due again.', path: ['due', 'date'] },
@@ -99,7 +99,7 @@ describe('a repeat that can come due again', () => {
       },
     };
 
-    const issues = updateTaskRequestSchema.safeParse(request).error?.issues ?? [];
+    const issues = wholeTaskRequestSchema.safeParse(request).error?.issues ?? [];
 
     expect(issues.map(({ message, path }) => ({ message, path }))).toEqual([
       { message: 'Choose an end date after the due date.', path: ['due', 'date'] },

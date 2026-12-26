@@ -23,7 +23,7 @@ describe('OpenAPI schemas', () => {
 
       expect(document.paths?.['/tasks/{id}']).toMatchObject({
         get: { summary: 'Get a task' },
-        patch: { summary: "Save a task's title, status, notes, steps, and due date" },
+        patch: { summary: 'Save the changed fields and steps of a task' },
       });
       expect(document.paths?.['/tasks/{id}']).not.toHaveProperty('delete');
     });

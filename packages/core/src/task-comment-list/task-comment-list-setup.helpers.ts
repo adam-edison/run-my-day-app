@@ -16,6 +16,7 @@ import {
   toLoadedContents,
   toLoadRefusalContents,
   toOpenDeleteContents,
+  toRefreshedContents,
   toRestoredContents,
   toSavedContents,
   toSaveRefusalContents,
@@ -34,9 +35,17 @@ import {
   createTaskCommentRequest,
 } from './task-comment-requests.helpers';
 
+const refreshRetryDelayMilliseconds = 5000;
+
 const isUnsent = or([
   stateIn('#taskComments.open.autosave.retrying'),
   stateIn('#taskComments.open.autosave.refused'),
+]);
+
+const isSending = or([
+  stateIn('#taskComments.open.autosave.saving'),
+  stateIn('#taskComments.open.autosave.retrying'),
+  stateIn('#taskComments.open.deletion.deleting'),
 ]);
 
 const isSettled = and([not('hasUnsavedDraft'), stateIn('#taskComments.open.autosave.saved')]);
@@ -52,6 +61,7 @@ export function setupTaskCommentList(commentApi: TaskCommentApiInterface) {
     delays: {
       typedChangeSaveDelay: typedChangeSaveDelayMilliseconds,
       retryDelay: toRetryDelay,
+      refreshRetryDelay: refreshRetryDelayMilliseconds,
     },
     guards: {
       isTypedText,
@@ -61,9 +71,12 @@ export function setupTaskCommentList(commentApi: TaskCommentApiInterface) {
       hasNoUnsavedDraft: not('hasUnsavedDraft'),
       isSettled,
       isUnsent,
+      isSending,
+      isNothingSending: not(isSending),
     },
     actions: {
       recordLoadedComments: assign(toLoadedContents),
+      recordRefreshedComments: assign(toRefreshedContents),
       recordLoadRefusal: assign(toLoadRefusalContents),
       recordSaveRefusal: assign(toSaveRefusalContents),
       showRefusal: assign(toShownRefusalContents),
