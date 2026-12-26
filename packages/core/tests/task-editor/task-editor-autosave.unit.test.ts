@@ -96,21 +96,6 @@ describe('saving each change in the task editor machine', () => {
       {
         id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         title: 'Pay December rent',
-        priority: 'none',
-        notes: '',
-        groups: [],
-        steps: [
-          {
-            id: payStepId,
-            title: 'Pay',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-          },
-        ],
-        due: null,
-        repeat: null,
         editEventId,
       },
       expect.any(AbortSignal)

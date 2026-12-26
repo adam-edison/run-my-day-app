@@ -167,32 +167,15 @@ describe('inserting a step in the task editor machine', () => {
     expect(actor.getSnapshot().matches({ open: { steps: 'editing' } })).toBe(true);
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        steps: [
-          {
-            id: dishesId,
-            title: 'Dishes',
-            estimateSeconds: 600,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
+        stepChanges: {
+          groups: { added: [], changed: [], deletedIds: [] },
+          steps: {
+            added: [expect.objectContaining({ id: newId, title: 'Step 2', estimateSeconds: 300 })],
+            changed: [],
+            deletedIds: [],
           },
-          {
-            id: newId,
-            title: 'Step 2',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-          },
-          {
-            id: floorId,
-            title: 'Floor',
-            estimateSeconds: 600,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-          },
-        ],
+          order: { ids: [dishesId, newId, floorId], isReordered: false },
+        },
       }),
       expect.any(AbortSignal)
     );

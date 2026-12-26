@@ -38,7 +38,7 @@ describe('step groups in the task editor', () => {
     await addToSteps(user, 'Step group', 'Cool down');
 
     expect(screen.getByText('Cool down')).toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([
+    expect(taskApi.tasks[0]?.groups).toMatchObject([
       { id: expect.any(String), name: 'Cool down', loopCount: 1, position: 3 },
     ]);
   });
@@ -120,7 +120,7 @@ describe('step groups in the task editor', () => {
     expect(await screen.findByText('Work')).toBeOnTheScreen();
     expect(screen.getByText('Rest')).toBeOnTheScreen();
     expect(screen.queryByText('Round')).toBeNull();
-    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
+    expect(taskApi.tasks[0]?.groups).toEqual([]);
   });
 
   it('undoes the ungrouping of Round and redoes it, saving each time', async () => {
@@ -134,11 +134,11 @@ describe('step groups in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(screen.getByLabelText('Group name')).toHaveTextContent('Round');
-    expect(taskApi.savedRequests.at(-1)?.groups).toMatchObject([{ name: 'Round', loopCount: 8 }]);
+    expect(taskApi.tasks[0]?.groups).toMatchObject([{ name: 'Round', loopCount: 8 }]);
 
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
     expect(screen.queryByLabelText('Group name')).toBeNull();
-    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
+    expect(taskApi.tasks[0]?.groups).toEqual([]);
   });
 });

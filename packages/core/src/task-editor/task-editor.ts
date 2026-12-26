@@ -10,6 +10,7 @@ export type {
 } from './task-editor.domain';
 export type {
   CompleteTaskResult,
+  CompletionUndoInput,
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
@@ -29,6 +30,7 @@ export type {
   StepPastePosition,
 } from './step-draft.domain';
 export { createTaskEditorMachine } from './task-editor.machine';
+export { mergeDrafts } from './task-draft-changes.helpers';
 export { toStepRefusals } from './step-refusal.helpers';
 export { toTooLongRoutineNames } from './routine-refusal.helpers';
 export type { TaskEditorDetails } from './task-editor-details.domain';

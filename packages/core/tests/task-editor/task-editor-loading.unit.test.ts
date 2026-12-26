@@ -37,13 +37,14 @@ describe('loading the task editor', () => {
       markStepDone: vi.fn(),
       completeTask: vi.fn(),
       restoreProgress: vi.fn(),
+      undoCompletion: vi.fn(),
       deleteTask: vi.fn(),
     };
     const dayAndTimeApi = { listDayAndTimeHistory: vi.fn().mockResolvedValue([version]) };
     const actor = createActor(
       createTaskEditorMachine(
         { taskApi, dayAndTimeApi },
-        { copySteps: vi.fn() },
+        { copySteps: vi.fn(), createId: vi.fn() },
         { id: task.id, editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f' }
       )
     ).start();
@@ -79,6 +80,7 @@ describe('loading the task editor', () => {
       markStepDone: vi.fn(),
       completeTask: vi.fn(),
       restoreProgress: vi.fn(),
+      undoCompletion: vi.fn(),
       deleteTask: vi.fn(),
     };
     const dayAndTimeApi = {
@@ -90,7 +92,7 @@ describe('loading the task editor', () => {
     const actor = createActor(
       createTaskEditorMachine(
         { taskApi, dayAndTimeApi },
-        { copySteps: vi.fn() },
+        { copySteps: vi.fn(), createId: vi.fn() },
         { id: task.id, editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f' }
       )
     ).start();

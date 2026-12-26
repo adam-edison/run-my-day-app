@@ -56,8 +56,9 @@ export function createRoutineClients(
 }
 
 export function toSavedEntryIds(routineApi: RoutineApiFake): string[] | undefined {
-  const entries = routineApi.savedRequests.at(-1)?.entries;
-  return entries?.map(entry => ('taskId' in entry ? entry.taskId : entry.routineId));
+  const savedId = routineApi.savedRequests.at(-1)?.id;
+  const routine = routineApi.savedRoutines.find(({ id }) => id === savedId);
+  return routine?.entries.map(entry => ('task' in entry ? entry.task.id : entry.routine.id));
 }
 
 export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {

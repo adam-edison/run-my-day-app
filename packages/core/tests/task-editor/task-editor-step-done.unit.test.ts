@@ -68,7 +68,12 @@ describe('marking a step done in the task editor machine', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(markStepDone).toHaveBeenCalledExactlyOnceWith(
-      { id: task.id, stepId, timeSpentSeconds: 2100 },
+      {
+        id: task.id,
+        stepId,
+        timeSpentSeconds: 2100,
+        changeId: 'c0a80121-7ac0-4b1c-8d2e-3f4a5b6c7d8e',
+      },
       expect.any(AbortSignal)
     );
     expect(actor.getSnapshot().context.draft.status).toBe('done');

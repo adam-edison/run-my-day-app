@@ -1,5 +1,10 @@
 import type { Task } from '@run-my-day/core/task';
-import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { TaskDraft, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+
+export interface KeptTaskDraft {
+  saved: TaskDraft;
+  draft: TaskDraft;
+}
 
 export interface RefreshedTaskRead {
   taskApi: TaskEditorApiInterface;

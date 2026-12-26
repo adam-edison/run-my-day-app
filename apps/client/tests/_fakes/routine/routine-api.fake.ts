@@ -33,8 +33,12 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     this.taskApi = taskApi;
   }
 
-  async listRoutines(): Promise<Routine[]> {
+  get savedRoutines(): Routine[] {
     return structuredClone(this.routines);
+  }
+
+  async listRoutines(): Promise<Routine[]> {
+    return this.savedRoutines;
   }
 
   async createRoutine({ name }: CreateRoutineRequest): Promise<CreateRoutineResult> {

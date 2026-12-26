@@ -65,7 +65,7 @@ describe('step length dialog', () => {
 
     expect(await screen.findByText('1 step, 1 min 30 s')).toBeOnTheScreen();
 
-    expect(taskApi.savedRequests[0]?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -180,7 +180,7 @@ describe('step length dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
-    expect(taskApi.savedRequests[0]?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Write the report',

@@ -80,7 +80,7 @@ describe('adding with the + button on the page of a task', () => {
     await user.press(screen.getByRole('tab', { name: 'Step group' }));
     await fillNewStep(user, 'Step group', 'Warm up');
 
-    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([
+    expect(taskApi.tasks[0]?.groups).toMatchObject([
       expect.objectContaining({ name: 'Round', position: 0 }),
       expect.objectContaining({ name: 'Warm up', position: 2 }),
     ]);

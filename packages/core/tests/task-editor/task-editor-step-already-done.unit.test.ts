@@ -163,10 +163,10 @@ describe('a step already done elsewhere in the task editor machine', () => {
       .fn<TaskEditorApiInterface['markStepDone']>()
       .mockResolvedValueOnce({ type: 'markedDone', task: doneTask })
       .mockResolvedValueOnce({ type: 'rejected', rejection: 'alreadyDone' });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
+    const undoCompletion = vi
+      .fn<TaskEditorApiInterface['undoCompletion']>()
       .mockResolvedValue({ type: 'restored', task });
-    const { actor, taskApi } = await startReadyEditor({ task, markStepDone, restoreProgress });
+    const { actor, taskApi } = await startReadyEditor({ task, markStepDone, undoCompletion });
 
     actor.send({ type: 'stepDoneConfirmed', stepId, timeSpentSeconds: 2100 });
     await vi.advanceTimersByTimeAsync(0);

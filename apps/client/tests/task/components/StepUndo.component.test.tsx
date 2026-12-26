@@ -75,7 +75,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(tools.getByRole('button', { name: 'Undo' }));
 
     expect(screen.queryByLabelText('Step 3')).not.toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -97,7 +97,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(tools.getByRole('button', { name: 'Redo' }));
 
     expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -177,7 +177,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(screen.getByLabelText('Step 2')).toHaveTextContent('Floor');
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',
@@ -199,7 +199,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Redo' }));
 
     expect(screen.queryByLabelText('Step 2')).not.toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',

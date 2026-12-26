@@ -30,7 +30,7 @@ describe('the page of a step', () => {
     expect(waitSwitch).toBeChecked();
     await closeStep(user);
     expect(await screen.findByLabelText('Waits for done')).toBeOnTheScreen();
-    expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Pack gym bag',

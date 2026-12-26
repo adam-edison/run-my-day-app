@@ -1,0 +1,126 @@
+import { assertEvent, or, stateIn } from 'xstate';
+
+import { rebaseDrafts, settleSentDraft } from '../editor/draft-rebase.helpers';
+import { toTaskProgress } from '../task/task-progress.helpers';
+import type { UpdateTaskRequest } from '../task/task-request.domain';
+import type { Task } from '../task/task.domain';
+import { parseTaskChanges, toTaskChangeErrors, toTaskChanges } from './task-changes.helpers';
+import type { TaskDraftChange } from './task-draft-changes.domain';
+import {
+  hasDraftChange,
+  keepTypedText,
+  mergeDrafts,
+  toDraftChange,
+  toTaskDraft,
+} from './task-draft-changes.helpers';
+import {
+  noFieldErrors,
+  type TaskDraft,
+  type TaskEditorContext,
+  type TaskEditorPieceInput,
+} from './task-editor.domain';
+import { hasStepChanges } from '../task/step-changes.helpers';
+
+export const isHolding = or([
+  stateIn('#taskEditor.open.steps.dragging'),
+  stateIn('#taskEditor.open.steps.selecting'),
+]);
+
+export function isNothingUnsent({ context }: TaskEditorPieceInput): boolean {
+  const change = toSendableChange(context.savedDraft, context.draft);
+  return context.sentDraft === null && !hasDraftChange(change);
+}
+
+export function hasHeldRefresh({ context }: TaskEditorPieceInput): boolean {
+  return context.heldTask !== null;
+}
+
+export function toMergedContents(context: TaskEditorContext, task: Task) {
+  const drafts = toRebasedDrafts(context, task);
+  return {
+    ...drafts,
+    savedProgress: toTaskProgress(task),
+    heldTask: null,
+    undoRepeatRemoval: task.repeat === null && context.undoRepeatRemoval,
+  };
+}
+
+export function toRefreshedContents({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, 'itemRefreshed');
+  const merged = toMergedContents(context, event.task);
+  const errors = toUnsentErrors(merged);
+  return { ...merged, ...errors };
+}
+
+export function toHeldContents({ event }: TaskEditorPieceInput) {
+  assertEvent(event, 'itemRefreshed');
+  return { heldTask: event.task };
+}
+
+export function toHeldRefreshEvent({ context }: TaskEditorPieceInput) {
+  if (context.heldTask === null) {
+    throw new Error('Only a refresh that waited can be shown.');
+  }
+
+  return { type: 'itemRefreshed' as const, task: context.heldTask };
+}
+
+export function toSavedContents({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, 'saved');
+  const { task } = event.savedTask;
+  const editEventId = event.savedTask.editEventId ?? context.editEventId;
+  const settled = { editEventId, retryCount: 0, rejection: null };
+
+  if (context.heldTask !== null) {
+    const drafts = settleSentDraft(context);
+    return { ...drafts, ...settled, heldTask: task, savedProgress: toTaskProgress(task) };
+  }
+
+  const merged = toMergedContents(context, task);
+  const drafts = settleSentDraft(merged);
+  return { ...merged, ...drafts, ...settled };
+}
+
+export function toSendingContents({ context }: TaskEditorPieceInput) {
+  return { sentDraft: context.sentDraft ?? context.draft };
+}
+
+export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
+  const sent = context.sentDraft ?? context.draft;
+  const { fields, stepChanges } = toSendableChange(context.savedDraft, sent);
+  const values = toTaskChanges(sent);
+  const names = Object.keys(fields) as (keyof typeof fields)[];
+  const pairs = names.map(name => [name, values[name]] as const);
+  const isRemovalUndone = context.undoRepeatRemoval && 'repeat' in fields;
+  return {
+    id: context.taskId,
+    ...(Object.fromEntries(pairs) as Partial<UpdateTaskRequest>),
+    ...(hasStepChanges(stepChanges) ? { stepChanges } : {}),
+    ...(isRemovalUndone ? { undoRepeatRemoval: true as const } : {}),
+    editEventId: context.editEventId,
+  };
+}
+
+function toRebasedDrafts(context: TaskEditorContext, task: Task) {
+  const saved = toTaskDraft(task);
+  const latest = keepTypedText(saved, context.savedDraft);
+  return rebaseDrafts(context, latest, mergeDrafts);
+}
+
+function toUnsentErrors({ savedDraft, draft }: Pick<TaskEditorContext, 'savedDraft' | 'draft'>) {
+  const change = toDraftChange(savedDraft, draft);
+
+  if (!hasDraftChange(change)) {
+    return noFieldErrors;
+  }
+
+  const issues = parseTaskChanges(draft).error?.issues ?? [];
+  return toTaskChangeErrors(issues);
+}
+
+function toSendableChange(saved: TaskDraft, sent: TaskDraft): TaskDraftChange {
+  const { fields, stepChanges } = toDraftChange(saved, sent);
+  const { status, ...others } = fields;
+  const isChosen = status !== undefined && status !== 'done';
+  return { fields: isChosen ? { ...others, status } : others, stepChanges };
+}

@@ -56,7 +56,7 @@ describe('undo and redo of a new task added in the routine editor', () => {
       [stretch.id, 'archived'],
       [stretch.id, 'ready'],
     ]);
-    expect(toSavedTaskTitles(saveRoutine, [shower, stretch])).toEqual([
+    expect(toSavedTaskTitles(saveRoutine, [shower, stretch], routine)).toEqual([
       ['Shower', 'Stretch'],
       ['Shower'],
       ['Shower', 'Stretch'],

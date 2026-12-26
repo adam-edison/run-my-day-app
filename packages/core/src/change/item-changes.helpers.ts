@@ -48,6 +48,14 @@ export function hasItemChanges({
   return added.length + changed.length + deletedIds.length > 0;
 }
 
+export function joinItemEdits<Edit extends Identified>(older: Edit[], newer: Edit[]): Edit[] {
+  const newerById = toItemsById(newer);
+  const olderIds = toIds(older);
+  const joined = older.map(edit => ({ ...edit, ...newerById.get(edit.id) }));
+  const added = newer.filter(edit => !olderIds.includes(edit.id));
+  return [...joined, ...added];
+}
+
 export function applyItemChanges<Item extends Identified>(
   items: Item[],
   { added, changed, deletedIds }: ItemChanges<Item, Identified>

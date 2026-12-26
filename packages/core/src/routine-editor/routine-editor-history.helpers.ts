@@ -4,13 +4,20 @@ import type { Task } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { toStatusRequest } from '../task/task-status-request.helpers';
 import { refreshEntryDrafts } from './entry-draft.helpers';
+import { applyRoutineDraftChange, toRoutineDraftChange } from './routine-draft-changes.helpers';
 import type {
+  RoutineDraft,
   RoutineEditorContext,
   RoutineEditorEvent,
   RoutineEditorPieceInput,
 } from './routine-editor.domain';
 import type { CreatedTaskRequest } from './created-task.domain';
-import type { RoutineHistoryStep, RoutineHistoryStepInput } from './routine-editor-history.domain';
+import type {
+  RoutineHistoryEntry,
+  RoutineHistoryStep,
+  RoutineHistoryStepInput,
+  RoutineRecordedChange,
+} from './routine-editor-history.domain';
 
 export function hasUndo({ context }: RoutineEditorPieceInput): boolean {
   return context.undoEntries.length > 0;
@@ -22,13 +29,21 @@ export function hasRedo({ context }: RoutineEditorPieceInput): boolean {
 
 export function isRecordedChange({ event }: RoutineEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return event.historyEntry !== null;
+  return event.recorded !== null;
 }
 
 export function toRecordedHistory({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
-  const undoEntries = event.historyEntry === null ? [] : [event.historyEntry];
-  return { undoEntries: [...context.undoEntries, ...undoEntries], redoEntries: [] };
+  const entries = toHistoryEntries(event.recorded, event.draft);
+  return { undoEntries: [...context.undoEntries, ...entries], redoEntries: [] };
+}
+
+export function toJoinedHistory({ context, event }: RoutineEditorPieceInput) {
+  assertEvent(event, 'draftChanged');
+  const { name } = event.draft;
+  const older = context.undoEntries.slice(-1);
+  const joined = older.map(entry => ({ ...entry, redo: { ...entry.redo, name } }));
+  return { undoEntries: [...context.undoEntries.slice(0, -1), ...joined], redoEntries: [] };
 }
 
 export function toUndoStep({ context }: RoutineEditorPieceInput): RoutineHistoryStep {
@@ -39,11 +54,12 @@ export function toUndoStep({ context }: RoutineEditorPieceInput): RoutineHistory
   }
 
   const createdTask = entry.createdTask && toLatestTask(context, entry.createdTask);
-  const opposite = { draft: context.draft, createdTask };
+  const opposite = { ...entry, createdTask };
   const undoEntries = context.undoEntries.slice(0, -1);
   const redoEntries = [...context.redoEntries, opposite];
   const changes = createdTask === null ? [] : [toArchiveChange(createdTask)];
-  return toHistoryStep({ context, entry, history: { undoEntries, redoEntries }, changes });
+  const history = { undoEntries, redoEntries };
+  return toHistoryStep({ context, change: entry.undo, history, changes });
 }
 
 export function toRedoStep({ context }: RoutineEditorPieceInput): RoutineHistoryStep {
@@ -53,12 +69,12 @@ export function toRedoStep({ context }: RoutineEditorPieceInput): RoutineHistory
     throw new Error('Redo needs a change to replay.');
   }
 
-  const opposite = { draft: context.draft, createdTask: entry.createdTask };
   const redoEntries = context.redoEntries.slice(0, -1);
-  const undoEntries = [...context.undoEntries, opposite];
+  const undoEntries = [...context.undoEntries, entry];
   const { createdTask } = entry;
   const changes = createdTask === null ? [] : [toRestoreChange(createdTask, context)];
-  return toHistoryStep({ context, entry, history: { undoEntries, redoEntries }, changes });
+  const history = { undoEntries, redoEntries };
+  return toHistoryStep({ context, change: entry.redo, history, changes });
 }
 
 export function toCreatedTaskSavedContents({ context, event }: RoutineEditorPieceInput) {
@@ -81,21 +97,36 @@ export function readCreatedTaskRequest({ event }: RoutineEditorPieceInput) {
 
 function toHistoryStep({
   context,
-  entry,
+  change,
   history,
   changes,
 }: RoutineHistoryStepInput): RoutineHistoryStep {
-  const entries = refreshEntryDrafts(entry.draft.entries, context.tasks, context.routines);
-  const draft = { ...entry.draft, entries };
+  const changed = applyRoutineDraftChange(context.draft, change);
+  const entries = refreshEntryDrafts(changed.entries, context.tasks, context.routines);
+  const draft = { ...changed, entries };
   const keys = entries.map(({ key }) => key);
   const selectedKeys = context.selectedKeys.filter(key => keys.includes(key));
   const draftEvent: RoutineEditorEvent = {
     type: 'draftChanged',
     draft,
     timing: 'tapped',
-    historyEntry: null,
+    recorded: null,
   };
   return { contents: { ...history, selectedKeys }, events: [draftEvent, ...changes] };
+}
+
+function toHistoryEntries(
+  recorded: RoutineRecordedChange | null,
+  draft: RoutineDraft
+): RoutineHistoryEntry[] {
+  if (recorded === null) {
+    return [];
+  }
+
+  const { previous, createdTask } = recorded;
+  const undo = toRoutineDraftChange(draft, previous);
+  const redo = toRoutineDraftChange(previous, draft);
+  return [{ undo, redo, createdTask }];
 }
 
 function toLatestTask(context: RoutineEditorContext, task: Task): Task {

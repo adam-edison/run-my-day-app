@@ -167,10 +167,10 @@ describe('the completion confirmation of a recurring task in the task editor mac
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
+    const undoCompletion = vi
+      .fn<TaskEditorApiInterface['undoCompletion']>()
       .mockResolvedValue({ type: 'restored', task });
-    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
+    const { actor } = await startReadyEditor({ task, completeTask, undoCompletion });
 
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(1000);

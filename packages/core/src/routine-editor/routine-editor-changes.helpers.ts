@@ -12,6 +12,7 @@ import {
 import { type Task, taskTitleSchema } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
+import { mergeRoutineDrafts } from './routine-draft-changes.helpers';
 import type {
   EntryDraft,
   RoutineEditorContext,
@@ -23,13 +24,14 @@ import type {
 export function toNameChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'nameChanged');
   const draft = { ...context.draft, name: event.name };
-  const historyEntry = { draft: context.draft, createdTask: null };
-  return { type: 'draftChanged', draft, timing: 'typed', historyEntry };
+  const recorded = { previous: context.draft, createdTask: null };
+  return { type: 'draftChanged', draft, timing: 'typed', recorded };
 }
 
-export function toRestoredChange({ event }: RoutineEditorPieceInput): RoutineEditorEvent {
+export function toRestoredChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
-  return { type: 'draftChanged', draft: event.draft, timing: 'tapped', historyEntry: null };
+  const draft = mergeRoutineDrafts(event.saved, event.draft, context.draft);
+  return { type: 'draftChanged', draft, timing: 'tapped', recorded: null };
 }
 
 export function toMoveChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
@@ -89,7 +91,7 @@ export function toResaveAfterMissingTask({
           type: 'draftChanged',
           draft: { ...context.draft, entries },
           timing: 'tapped',
-          historyEntry: null,
+          recorded: null,
         },
       ]
     : [];
@@ -150,6 +152,6 @@ function toEntriesEvent(
   createdTask: Task | null = null
 ): RoutineEditorEvent {
   const draft = { ...context.draft, entries };
-  const historyEntry = { draft: context.draft, createdTask };
-  return { type: 'draftChanged', draft, timing: 'tapped', historyEntry };
+  const recorded = { previous: context.draft, createdTask };
+  return { type: 'draftChanged', draft, timing: 'tapped', recorded };
 }

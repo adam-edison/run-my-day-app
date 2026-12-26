@@ -1,64 +1,83 @@
 import { assertEvent } from 'xstate';
 
-import type {
-  MarkStepDoneRequest,
-  RestoreProgressRequest,
-  TaskIdRequest,
-} from '../task/task-request.domain';
+import type { TaskChangeRequest } from '../task/task-change.domain';
+import type { MarkStepDoneRequest, RestoreProgressRequest } from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
-import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
+import type { CompletionUndoInput } from './task-editor-api.domain';
+import { toMergedContents } from './task-editor-merge.helpers';
 import type {
   HistoryEntry,
   ProgressAction,
+  TaskEditorContext,
+  TaskEditorEffects,
   TaskEditorEvent,
   TaskEditorPieceInput,
 } from './task-editor.domain';
 
 export function toStepMarkedDoneContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, ['stepMarkedDone', 'taskCompleted', 'progressRestored', 'stepFoundDone']);
-  const { task } = event;
-  const draft = toDraftWithSavedProgress(context, task);
-  const savedProgress = toTaskProgress(task);
-  return { draft, savedStatus: task.status, savedProgress, rejection: null };
+  const merged = toMergedContents(context, event.task);
+  return { ...merged, rejection: null };
 }
 
 export function toStepFoundDoneContents(input: TaskEditorPieceInput) {
   const { context } = input;
-  const undoEntries = context.isReplaying ? context.undoEntries.slice(0, -1) : context.undoEntries;
+  const replayed = findReplayedEntries(context);
   const marked = toStepMarkedDoneContents(input);
   return {
     ...marked,
-    undoEntries,
+    undoEntries: context.undoEntries.filter(entry => !replayed.includes(entry)),
     redoEntries: [],
     isReplaying: false,
     rejection: 'alreadyDone' as const,
   };
 }
 
-export function toRecordedProgress({ context }: TaskEditorPieceInput) {
-  if (context.isReplaying) {
-    return { isReplaying: false };
+export function toRecordedProgress({ context, event }: TaskEditorPieceInput) {
+  assertEvent(event, ['stepMarkedDone', 'taskCompleted']);
+  const { savedProgress: before, pendingCompletionId: id, pendingAction: action } = context;
+  const after = toTaskProgress(event.task);
+  const recorded: HistoryEntry = { kind: 'progress', completion: { id, before, after }, action };
+
+  if (!context.isReplaying) {
+    return { undoEntries: [...context.undoEntries, recorded], redoEntries: [] };
   }
 
-  const before = context.savedProgress;
-  const entry: HistoryEntry = { kind: 'progress', before, action: context.pendingAction };
-  return { undoEntries: [...context.undoEntries, entry], redoEntries: [] };
+  const replayed = findReplayedEntries(context);
+  const undoEntries = context.undoEntries.map(entry =>
+    replayed.includes(entry) ? recorded : entry
+  );
+  return { undoEntries, isReplaying: false };
 }
 
-export function toPendingActionContents({ event }: TaskEditorPieceInput) {
+export function toPendingActionContents(
+  effects: TaskEditorEffects,
+  { event }: TaskEditorPieceInput
+) {
   assertEvent(event, ['stepDoneConfirmed', 'taskCompleteConfirmed']);
-  return { pendingAction: toProgressAction(event), isReplaying: false };
+  const pendingCompletionId = effects.createId();
+  return { pendingAction: toProgressAction(event), pendingCompletionId, isReplaying: false };
 }
 
-export function toReplayedActionContents({ event }: TaskEditorPieceInput) {
+export function toReplayedActionContents(
+  effects: TaskEditorEffects,
+  { event }: TaskEditorPieceInput
+) {
   assertEvent(event, 'progressRedoRequested');
-  return { pendingAction: event.action, isReplaying: true };
+  const pendingCompletionId = effects.createId();
+  return { pendingAction: event.action, pendingCompletionId, isReplaying: true };
 }
 
 export function isRedoMark({ event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'progressRedoRequested');
   return event.action.type === 'markStepDone';
 }
+
+const restoreAnswers = {
+  progressRestored: { target: 'idle', actions: 'recordStepMarkedDone' },
+  restoreRefused: { target: 'idle', actions: 'recordRefusal' },
+  restoreUnconfirmed: { target: 'idle', actions: 'recordRestoreUnconfirmed' },
+} as const;
 
 export const progressRegion = {
   initial: 'idle',
@@ -76,6 +95,7 @@ export const progressRegion = {
           actions: ['clearErrors', 'recordPendingAction'],
         },
         progressRestoreRequested: { target: 'restoring', actions: 'clearErrors' },
+        completionUndoRequested: { target: 'undoing', actions: 'clearErrors' },
         progressRedoRequested: [
           {
             guard: 'isRedoMark',
@@ -100,11 +120,11 @@ export const progressRegion = {
     },
     restoring: {
       invoke: { src: 'restoreProgress', input: readRestoreRequest },
-      on: {
-        progressRestored: { target: 'idle', actions: 'recordStepMarkedDone' },
-        restoreRefused: { target: 'idle', actions: 'recordRefusal' },
-        restoreUnconfirmed: { target: 'idle', actions: 'recordRestoreUnconfirmed' },
-      },
+      on: restoreAnswers,
+    },
+    undoing: {
+      invoke: { src: 'undoCompletion', input: readUndoRequest },
+      on: restoreAnswers,
     },
     completing: {
       invoke: { src: 'completeTask', input: readCompleteRequest },
@@ -127,7 +147,8 @@ function readStepDoneRequest({ context }: TaskEditorPieceInput): MarkStepDoneReq
     throw new Error('Marking a step done needs a step');
   }
 
-  return { id: context.taskId, stepId: action.stepId, timeSpentSeconds: action.timeSpentSeconds };
+  const { stepId, timeSpentSeconds } = action;
+  return { id: context.taskId, stepId, timeSpentSeconds, changeId: context.pendingCompletionId };
 }
 
 function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestoreProgressRequest {
@@ -135,8 +156,19 @@ function readRestoreRequest({ context, event }: TaskEditorPieceInput): RestorePr
   return { id: context.taskId, ...event.progress };
 }
 
-function readCompleteRequest({ context }: TaskEditorPieceInput): TaskIdRequest {
-  return { id: context.taskId };
+function readUndoRequest({ context, event }: TaskEditorPieceInput): CompletionUndoInput {
+  assertEvent(event, 'completionUndoRequested');
+  const { id: completionId, ...completion } = event.completion;
+  return { id: context.taskId, completionId, completion };
+}
+
+function readCompleteRequest({ context }: TaskEditorPieceInput): TaskChangeRequest {
+  return { id: context.taskId, changeId: context.pendingCompletionId };
+}
+
+function findReplayedEntries({ isReplaying, undoEntries }: TaskEditorContext): HistoryEntry[] {
+  const recorded = undoEntries.filter(entry => entry.kind === 'progress');
+  return isReplaying ? recorded.slice(-1) : [];
 }
 
 function toProgressAction(

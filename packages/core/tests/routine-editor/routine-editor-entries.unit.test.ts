@@ -80,7 +80,7 @@ describe('routine editor entries', () => {
     await vi.waitFor(() =>
       expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
     );
-    const titles = toSavedTaskTitles(saveRoutine, [shower, vitamins]);
+    const titles = toSavedTaskTitles(saveRoutine, [shower, vitamins], routine);
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(titles).toEqual([['Vitamins', 'Shower'], ['Shower']]);
     expect(toEntryNames(state.entries)).toEqual(['Shower']);
@@ -97,7 +97,7 @@ describe('routine editor entries', () => {
     actor.send({ type: 'entryMoved', key: showerEntry!.key, toIndex: 1 });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, vitamins]);
+    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, vitamins], routine);
     expect(titles).toEqual([['Vitamins', 'Shower']]);
   });
 
@@ -113,7 +113,7 @@ describe('routine editor entries', () => {
     actor.send({ type: 'taskChosen', task: vitamins });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, vitamins]);
+    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, vitamins], routine);
     expect([titles, effects.clearTaskTitle.mock.calls.length]).toEqual([
       [['Shower', 'Vitamins']],
       1,
@@ -149,7 +149,7 @@ describe('routine editor entries', () => {
     actor.send({ type: 'selectedRemoved' });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
-    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, packBag, vitamins]);
+    const titles = toSavedTaskTitles(routineApi.saveRoutine, [shower, packBag, vitamins], routine);
     expect(titles).toEqual([['Shower', 'Vitamins']]);
     expect(toRoutineEditorState(actor.getSnapshot()).selectedKeys).toEqual([]);
   });
@@ -201,6 +201,8 @@ describe('routine editor entries', () => {
 
     await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).phase).toBe('done'));
     expect([stateWhileCreating.phase, stateWhileCreating.isLeaveBlocked]).toEqual(['ready', true]);
-    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag])).toEqual([['Pack gym bag']]);
+    expect(toSavedTaskTitles(routineApi.saveRoutine, [packBag], routine)).toEqual([
+      ['Pack gym bag'],
+    ]);
   });
 });

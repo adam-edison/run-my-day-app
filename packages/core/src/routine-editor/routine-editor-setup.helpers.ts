@@ -35,10 +35,22 @@ import {
   isRecordedChange,
   toCreatedTaskProblemContents,
   toCreatedTaskSavedContents,
+  toJoinedHistory,
   toRecordedHistory,
   toRedoStep,
   toUndoStep,
 } from './routine-editor-history.helpers';
+import {
+  hasHeldRefresh,
+  isHolding,
+  isNothingUnsent,
+  toHeldContents,
+  toHeldRefreshEvent,
+  toMergedContents,
+  toRefreshEvents,
+  toSavedContents,
+  toSendingContents,
+} from './routine-editor-merge.helpers';
 import { createRoutineEditorRequests } from './routine-editor-requests.helpers';
 import type {
   RoutineEditorApis,
@@ -77,7 +89,9 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isNewTaskTitleInvalid,
       isLeaving: ({ context }) => context.isLeaving,
-      hasPendingChange: ({ context }) => context.hasPendingChange,
+      isNothingUnsent,
+      isHolding,
+      hasHeldRefresh,
       isTaskPending: ({ context }) => context.isTaskPending,
       isArchived: ({ context }) => context.isArchived,
       isRecordedChange,
@@ -116,13 +130,20 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       recordLoadedDraft: assign(toLoadedContents),
       markLeaving: assign({ isLeaving: true }),
       clearLeaving: assign({ isLeaving: false }),
-      recordSaving: assign({ hasPendingChange: false }),
-      markPendingChange: assign({ hasPendingChange: true }),
-      recordSaved: assign({ retryCount: 0, rejection: null }),
+      recordSaving: assign(toSendingContents),
+      recordSaved: assign(toSavedContents),
+      recordRefreshed: assign(toMergedContents),
+      holdRefresh: assign(toHeldContents),
+      raiseHeldRefresh: raise(toHeldRefreshEvent),
+      raiseRefreshedRoutine: enqueueActions(({ context, event, enqueue }) => {
+        const refreshes = toRefreshEvents({ context, event });
+        refreshes.forEach(refresh => enqueue.raise(refresh));
+      }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
       recordRefusal: assign(toRefusalContents),
       clearSelection: assign({ selectedKeys: [] }),
       recordHistory: assign(toRecordedHistory),
+      joinHistory: assign(toJoinedHistory),
       clearHistory: assign({ undoEntries: [], redoEntries: [] }),
       raiseUndo: enqueueActions(({ context, event, enqueue }) => {
         const step = toUndoStep({ context, event });

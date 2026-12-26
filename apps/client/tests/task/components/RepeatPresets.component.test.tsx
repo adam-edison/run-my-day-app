@@ -123,7 +123,7 @@ describe('the Repeat control in the due date dialog', () => {
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(taskApi.savedRequests.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
+    expect(taskApi.tasks.map(({ due, repeat }) => ({ due, repeat }))).toEqual([
       { due: { date: '2026-12-14', time: null, isOptional: false }, repeat: null },
     ]);
   });

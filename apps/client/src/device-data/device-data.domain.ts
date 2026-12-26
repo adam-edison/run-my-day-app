@@ -4,8 +4,8 @@ import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routi
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type { Task } from '@run-my-day/core/task';
-import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { Task, UndoCompletionRequest } from '@run-my-day/core/task';
+import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -105,8 +105,16 @@ export interface DeviceUserInterface {
   remember(userId: string): void;
 }
 
+export interface TaskServerInterface
+  extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
+  undoCompletion(
+    request: UndoCompletionRequest,
+    signal: AbortSignal
+  ): Promise<RestoreProgressResult>;
+}
+
 export interface DeviceServerApis {
-  taskApi: TaskApiInterface & TaskEditorApiInterface;
+  taskApi: TaskServerInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;

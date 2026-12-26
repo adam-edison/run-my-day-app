@@ -1,66 +1,22 @@
-import { and, not, or, stateIn } from 'xstate';
+import { and, not } from 'xstate';
 
 import type { RoutineIdRequest } from '../routine/routine.domain';
 import { toNewTaskRequest } from './routine-editor-changes.helpers';
-import { readRoutineIdRequest, toSaveRequest } from './routine-editor-autosave.helpers';
-import {
-  toArchiveDialogStates,
-  toAutosaveGuards,
-  toAutosaveRegion,
-  toLoadingStates,
-} from '../editor/editor-regions.helpers';
+import { readRoutineIdRequest } from './routine-editor-autosave.helpers';
+import { toSaveRequest } from './routine-editor-merge.helpers';
+import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
+import { dialogRegion } from './routine-editor-dialog-region.helpers';
 import { createdTaskRegion, historyRegion } from './routine-editor-history-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
-import type { RoutineEditorApis, RoutineEditorEffects } from './routine-editor.domain';
+import type {
+  RoutineDraft,
+  RoutineEditorApis,
+  RoutineEditorEffects,
+} from './routine-editor.domain';
 
 const autosaveRegion = toAutosaveRegion('#routineEditor.done', 'saveRoutine', toSaveRequest);
 
-const archiveDialogStates = toArchiveDialogStates('routineEditor');
-
-const { isSaved } = toAutosaveGuards('routineEditor');
-
-const isUnsavable = or([
-  stateIn('#routineEditor.open.autosave.invalid'),
-  stateIn('#routineEditor.open.autosave.refused'),
-]);
-
-const archiveAnswers = {
-  archiveSaved: { target: 'closed', actions: 'recordArchiveSaved' },
-  archiveRefused: { target: 'closed', actions: 'recordRefusal' },
-  archiveUnconfirmed: { target: 'closed', actions: 'recordArchiveUnconfirmed' },
-} as const;
-
-const dialogRegion = {
-  initial: 'closed',
-  states: {
-    ...archiveDialogStates,
-    closed: {
-      ...archiveDialogStates.closed,
-      on: {
-        ...archiveDialogStates.closed.on,
-        restoreRequested: { target: 'restoring', actions: 'clearErrors' },
-      },
-    },
-    confirmingArchive: {
-      on: {
-        archiveCanceled: 'closed',
-        archiveConfirmed: { target: 'archiving', actions: 'clearErrors' },
-      },
-    },
-    archiving: {
-      initial: 'awaitingSave',
-      states: {
-        awaitingSave: { always: { guard: or([isSaved, isUnsavable]), target: 'sending' } },
-        sending: { invoke: { src: 'archiveRoutine', input: readRoutineIdRequest } },
-      },
-      on: archiveAnswers,
-    },
-    restoring: {
-      invoke: { src: 'restoreRoutine', input: readRoutineIdRequest },
-      on: archiveAnswers,
-    },
-  },
-} as const;
+const emptyDraft: RoutineDraft = { name: '', entries: [] };
 
 const addedEntry = ['clearTaskTitle', 'clearTaskAddProblem', 'raiseAddedEntry'] as const;
 
@@ -73,7 +29,10 @@ export function createRoutineEditorMachine(
     id: 'routineEditor',
     context: {
       routineId: id,
-      draft: { name: '', entries: [] },
+      draft: emptyDraft,
+      savedDraft: emptyDraft,
+      sentDraft: null,
+      heldRoutine: null,
       tasks: [],
       routines: [],
       dayAndTimeHistory: [],
@@ -90,7 +49,6 @@ export function createRoutineEditorMachine(
       redoEntries: [],
       createdTaskProblem: null,
       retryCount: 0,
-      hasPendingChange: false,
       isLeaving: false,
       isTaskPending: false,
     },
@@ -123,7 +81,14 @@ export function createRoutineEditorMachine(
                   allSelected: { actions: 'selectAll' },
                   noneSelected: { actions: 'clearSelection' },
                   selectedRemoved: { actions: ['raiseRemoval', 'clearSelection'] },
-                  selectEnded: { target: 'editing', actions: 'clearSelection' },
+                  selectEnded: [
+                    {
+                      guard: 'hasHeldRefresh',
+                      target: 'editing',
+                      actions: ['clearSelection', 'raiseHeldRefresh'],
+                    },
+                    { target: 'editing', actions: 'clearSelection' },
+                  ],
                 },
               },
             },
@@ -162,7 +127,7 @@ export function createRoutineEditorMachine(
               ...autosaveRegion.states,
               waiting: {
                 ...autosaveRegion.states.waiting,
-                on: { ...autosaveRegion.states.waiting.on, archiveConfirmed: 'saving' },
+                on: { ...autosaveRegion.states.waiting.on, archiveConfirmed: 'resuming' },
               },
               refused: { entry: 'refreshOnStaleEntries' },
               saved: {
@@ -189,7 +154,11 @@ export function createRoutineEditorMachine(
                   refreshed: { target: 'loading', reenter: true },
                   tasksRefreshed: {
                     target: 'idle',
-                    actions: ['resaveAfterMissingTask', 'recordRefreshedTasks'],
+                    actions: [
+                      'resaveAfterMissingTask',
+                      'recordRefreshedTasks',
+                      'raiseRefreshedRoutine',
+                    ],
                   },
                   refreshFailed: 'idle',
                 },

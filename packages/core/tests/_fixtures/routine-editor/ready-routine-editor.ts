@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-import type { Routine } from '../../../src/routine/routine';
+import { type Routine, type SavedRoutine, toRoutineUpdate } from '../../../src/routine/routine';
 import {
   createRoutineEditorMachine,
   type RoutineEditorApiInterface,
@@ -111,12 +111,35 @@ export async function startReadyRoutineEditor({
 
 export function toSavedTaskTitles(
   saveRoutine: RoutineEditorApiInterface['saveRoutine'],
-  tasks: Task[]
+  tasks: Task[],
+  routine: Routine
 ): string[][] {
-  const calls = vi.mocked(saveRoutine).mock.calls;
-  return calls.map(([request]) =>
-    (request.entries ?? []).map(entry =>
-      'taskId' in entry ? (tasks.find(task => task.id === entry.taskId)?.title ?? '') : ''
-    )
+  const tasksById = new Map(tasks.map(task => [task.id, task] as const));
+  const entries = routine.entries.flatMap(entry =>
+    'task' in entry ? [{ id: entry.id, taskId: entry.task.id }] : []
   );
+  const saves: SavedRoutine[] = [{ ...routine, entries }];
+
+  for (const [request] of vi.mocked(saveRoutine).mock.calls) {
+    const before = saves.at(-1)!;
+    const result = toRoutineUpdate(request, {
+      tasksById,
+      routinesById: new Map([[routine.id, before]]),
+    });
+
+    if (result.type === 'refused') {
+      throw new Error(`The routine save was refused: ${result.refusal.rejection}`);
+    }
+
+    const saved = result.update.entries.map(entry => ({ id: crypto.randomUUID(), ...entry }));
+    saves.push({ ...before, name: result.update.name, entries: saved as SavedRoutine['entries'] });
+  }
+
+  return saves
+    .slice(1)
+    .map(save =>
+      save.entries.map(entry =>
+        'taskId' in entry ? (tasksById.get(entry.taskId)?.title ?? '') : ''
+      )
+    );
 }

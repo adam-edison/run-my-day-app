@@ -1,4 +1,4 @@
-import type { EditorPhase } from '../editor/editor.domain';
+import type { EditorDrafts, EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -14,6 +14,8 @@ import type { TaskEditorApiInterface } from '../task-editor/task-editor-api.doma
 import type { Task, TaskRejection } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import type { CreatedTaskInput, CreatedTaskProblem } from './created-task.domain';
+import type { KeptRoutineDraft } from './routine-draft-changes.domain';
+import type { RoutineHistoryEntry, RoutineRecordedChange } from './routine-editor-history.domain';
 import type { TaskApiInterface } from '../task-screen/task-screen.domain';
 
 export type EntryContent = { task: Task } | { routine: Routine };
@@ -23,11 +25,6 @@ export type EntryDraft = EntryContent & { key: string };
 export interface RoutineDraft {
   name: string;
   entries: EntryDraft[];
-}
-
-export interface RoutineHistoryEntry {
-  draft: RoutineDraft;
-  createdTask: Task | null;
 }
 
 export type RoutineEditorRejection =
@@ -93,9 +90,9 @@ interface RoutineEditorStatus {
   canRedo: boolean;
 }
 
-export interface RoutineEditorContext {
+export interface RoutineEditorContext extends EditorDrafts<RoutineDraft> {
   routineId: string;
-  draft: RoutineDraft;
+  heldRoutine: Routine | null;
   tasks: Task[];
   routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
@@ -112,7 +109,6 @@ export interface RoutineEditorContext {
   redoEntries: RoutineHistoryEntry[];
   createdTaskProblem: CreatedTaskProblem | null;
   retryCount: number;
-  hasPendingChange: boolean;
   isLeaving: boolean;
   isTaskPending: boolean;
 }
@@ -137,13 +133,14 @@ export type RoutineEditorEvent =
     }
   | { type: 'refreshFailed' }
   | { type: 'nameChanged'; name: string }
-  | { type: 'draftRestored'; draft: RoutineDraft }
+  | ({ type: 'draftRestored' } & KeptRoutineDraft)
+  | { type: 'itemRefreshed'; routine: Routine }
   | { type: 'entryMoved'; key: string; toIndex: number }
   | {
       type: 'draftChanged';
       draft: RoutineDraft;
       timing: SaveTiming;
-      historyEntry: RoutineHistoryEntry | null;
+      recorded: RoutineRecordedChange | null;
     }
   | { type: 'undoRequested' }
   | { type: 'redoRequested' }

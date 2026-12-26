@@ -96,7 +96,7 @@ describe('copying and pasting steps in the task editor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(taskApi.savedRequests[0]?.steps).toEqual([
+    expect(taskApi.tasks[0]?.steps).toMatchObject([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         title: 'Dishes',

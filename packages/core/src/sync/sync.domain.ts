@@ -11,11 +11,12 @@ import type {
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
+import type { TaskChangeRequest } from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
-  TaskIdRequest,
+  UndoCompletionRequest,
   UpdateTaskRequest,
 } from '../task/task-request.domain';
 
@@ -23,8 +24,9 @@ export type OutboxChange =
   | { type: 'createTask'; request: CreateTaskRequest }
   | { type: 'updateTask'; request: UpdateTaskRequest }
   | { type: 'markStepDone'; request: MarkStepDoneRequest }
-  | { type: 'completeTask'; request: TaskIdRequest }
+  | { type: 'completeTask'; request: TaskChangeRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
+  | { type: 'undoCompletion'; request: UndoCompletionRequest }
   | { type: 'createRoutine'; request: CreateRoutineRequest }
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }
   | { type: 'archiveRoutine'; request: RoutineIdRequest }

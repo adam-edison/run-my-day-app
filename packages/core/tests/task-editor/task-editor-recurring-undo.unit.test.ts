@@ -56,10 +56,10 @@ describe('undoing the completion of a recurring task in the task editor machine'
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
+    const undoCompletion = vi
+      .fn<TaskEditorApiInterface['undoCompletion']>()
       .mockResolvedValue({ type: 'restored', task });
-    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
+    const { actor } = await startReadyEditor({ task, completeTask, undoCompletion });
 
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
@@ -73,28 +73,20 @@ describe('undoing the completion of a recurring task in the task editor machine'
     actor.send({ type: 'undoRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
+    expect(undoCompletion).toHaveBeenCalledExactlyOnceWith(
       {
         id: task.id,
-        status: 'ready',
-        steps: [
-          {
-            id: stepId,
-            status: 'ready',
-            timeSpentSeconds: null,
-            finishedRounds: 0,
-            finishedLoops: 0,
-          },
-        ],
-        due: { date: '2026-12-18', time: null, isOptional: false },
-        repeat: {
-          type: 'dueDates',
-          ifMissed: 'oweAll',
-          rule: { frequency: 'weekly', interval: 1, days: ['friday'] },
-          ends: { type: 'never' },
+        completionId: 'c0a80121-7ac0-4b1c-8d2e-3f4a5b6c7d8e',
+        completion: {
+          before: expect.objectContaining({
+            due: { date: '2026-12-18', time: null, isOptional: false },
+            lastCompletedAt: '2026-12-11T15:00:00.000Z',
+          }),
+          after: expect.objectContaining({
+            due: { date: '2026-12-25', time: null, isOptional: false },
+            lastCompletedAt: '2026-12-18T15:00:00.000Z',
+          }),
         },
-        lastCompletedAt: '2026-12-11T15:00:00.000Z',
-        completionCount: 0,
       },
       expect.any(AbortSignal)
     );
@@ -151,10 +143,10 @@ describe('undoing the completion of a recurring task in the task editor machine'
     const completeTask = vi
       .fn<TaskEditorApiInterface['completeTask']>()
       .mockResolvedValue({ type: 'completed', task: restartedTask });
-    const restoreProgress = vi
-      .fn<TaskEditorApiInterface['restoreProgress']>()
+    const undoCompletion = vi
+      .fn<TaskEditorApiInterface['undoCompletion']>()
       .mockResolvedValue({ type: 'restored', task });
-    const { actor } = await startReadyEditor({ task, completeTask, restoreProgress });
+    const { actor } = await startReadyEditor({ task, completeTask, undoCompletion });
 
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
@@ -165,13 +157,18 @@ describe('undoing the completion of a recurring task in the task editor machine'
     await vi.advanceTimersByTimeAsync(0);
     const repeatAfterSecondCompletion = actor.getSnapshot().context.draft.repeat;
 
-    expect(restoreProgress).toHaveBeenCalledExactlyOnceWith(
+    expect(undoCompletion).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        repeat: {
-          type: 'dueDates',
-          ifMissed: 'oweAll',
-          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
-          ends: { type: 'afterCount', count: 3, completedCount: 0 },
+        completion: {
+          before: expect.objectContaining({
+            repeat: {
+              type: 'dueDates',
+              ifMissed: 'oweAll',
+              rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+              ends: { type: 'afterCount', count: 3, completedCount: 0 },
+            },
+          }),
+          after: expect.objectContaining({ due: restartedTask.due }),
         },
       }),
       expect.any(AbortSignal)

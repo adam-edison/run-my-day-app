@@ -162,7 +162,7 @@ describe('a Done or Canceled task in the task editor', () => {
 
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => [request.title, request.status])).toEqual([
-      ['Call the bank', 'ready'],
+      [undefined, 'ready'],
       ['Call the bank today', undefined],
     ]);
   });

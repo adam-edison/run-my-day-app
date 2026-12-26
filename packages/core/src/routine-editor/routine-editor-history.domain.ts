@@ -1,8 +1,21 @@
+import type { Task } from '../task/task.domain';
+import type { RoutineDraftChange } from './routine-draft-changes.domain';
 import type {
+  RoutineDraft,
   RoutineEditorContext,
   RoutineEditorEvent,
-  RoutineHistoryEntry,
 } from './routine-editor.domain';
+
+export interface RoutineRecordedChange {
+  previous: RoutineDraft;
+  createdTask: Task | null;
+}
+
+export interface RoutineHistoryEntry {
+  undo: RoutineDraftChange;
+  redo: RoutineDraftChange;
+  createdTask: Task | null;
+}
 
 export interface RoutineHistoryStep {
   contents: Pick<RoutineEditorContext, 'undoEntries' | 'redoEntries' | 'selectedKeys'>;
@@ -11,7 +24,7 @@ export interface RoutineHistoryStep {
 
 export interface RoutineHistoryStepInput {
   context: RoutineEditorContext;
-  entry: RoutineHistoryEntry;
+  change: RoutineDraftChange;
   history: Pick<RoutineEditorContext, 'undoEntries' | 'redoEntries'>;
   changes: RoutineEditorEvent[];
 }

@@ -51,13 +51,12 @@ describe('the repeat of a canceled task in the task editor machine', () => {
     actor.send({ type: 'statusChanged', draft: { ...draft, status: 'ready' } });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(taskApi.saveTask).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        status: 'ready',
-        due: { date: '2026-12-11', time: null, isOptional: false },
-        repeat,
-      }),
-      expect.any(AbortSignal)
-    );
+    expect(vi.mocked(taskApi.saveTask).mock.calls.map(([request]) => request.status)).toEqual([
+      'ready',
+    ]);
+    expect(actor.getSnapshot().context.draft).toMatchObject({
+      due: { date: '2026-12-11', time: '', isOptional: false },
+      repeat,
+    });
   });
 });

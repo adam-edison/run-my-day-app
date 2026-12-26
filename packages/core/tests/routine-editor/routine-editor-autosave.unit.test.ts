@@ -129,10 +129,13 @@ describe('routine editor autosave', () => {
     const { actor, routineApi } = await startReadyRoutineEditor({ routine });
     const draft = { name: 'Morning stretch', entries: [{ key: 'kept-1', task: shower }] };
 
-    actor.send({ type: 'draftRestored', draft });
+    actor.send({ type: 'draftRestored', saved: { name: 'Morning', entries: [] }, draft });
 
     await vi.waitFor(() => expect(routineApi.saveRoutine).toHaveBeenCalledOnce());
     const [request] = vi.mocked(routineApi.saveRoutine).mock.calls[0]!;
-    expect([request.name, request.entries]).toEqual(['Morning stretch', [{ taskId: shower.id }]]);
+    expect([request.name, request.entryChanges?.added]).toEqual([
+      'Morning stretch',
+      [{ id: 'kept-1', taskId: shower.id }],
+    ]);
   });
 });

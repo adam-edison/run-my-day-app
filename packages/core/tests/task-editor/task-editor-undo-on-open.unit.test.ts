@@ -77,7 +77,7 @@ describe('undo when the task editor opens', () => {
     const reopened = createActor(
       createTaskEditorMachine(
         { taskApi, dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) } },
-        { copySteps: vi.fn() },
+        { copySteps: vi.fn(), createId: vi.fn() },
         {
           id: task.id,
           editEventId: '4d6f8a0b-3e5a-4c7d-9e1f-2a3b4c5d6e7f',

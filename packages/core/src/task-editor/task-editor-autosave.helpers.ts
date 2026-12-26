@@ -2,16 +2,10 @@ import { assertEvent } from 'xstate';
 
 import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
-import type { TaskIdRequest, UpdateTaskRequest } from '../task/task-request.domain';
+import type { TaskIdRequest } from '../task/task-request.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
-import { toGroupDrafts, toStepDrafts } from './step-draft.helpers';
-import { toDraftWithSavedProgress } from './task-editor-saved-progress.helpers';
-import {
-  parseTaskChanges,
-  toDueDraft,
-  toTaskChanges,
-  toTaskChangeErrors,
-} from './task-changes.helpers';
+import { toTaskDraft } from './task-draft-changes.helpers';
+import { parseTaskChanges, toTaskChangeErrors } from './task-changes.helpers';
 import {
   noFieldErrors,
   type SaveTiming,
@@ -55,44 +49,6 @@ export function toDraftContents({ context, event }: TaskEditorPieceInput) {
   };
 }
 
-export function toSavedContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, 'saved');
-  const { task } = event.savedTask;
-  const editEventId = event.savedTask.editEventId ?? context.editEventId;
-  const draft = toDraftWithSavedProgress(context, task);
-  const savedProgress = toTaskProgress(task);
-  return {
-    draft,
-    savedStatus: task.status,
-    savedProgress,
-    undoRepeatRemoval: task.repeat === null && context.undoRepeatRemoval,
-    editEventId,
-    retryCount: 0,
-    rejection: null,
-  };
-}
-
-export function toRefreshedProgressContents({ context, event }: TaskEditorPieceInput) {
-  assertEvent(event, 'progressRefreshed');
-  const draft = toDraftWithSavedProgress(context, event.task);
-  const savedProgress = toTaskProgress(event.task);
-  return { draft, savedStatus: event.task.status, savedProgress };
-}
-
-export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequest {
-  const { status, ...changes } = toTaskChanges(context.draft);
-  const isUnchosen = status === context.savedStatus || status === 'done';
-  const statusChange = isUnchosen ? {} : { status };
-  const undo = context.undoRepeatRemoval ? { undoRepeatRemoval: true as const } : {};
-  return {
-    id: context.taskId,
-    ...changes,
-    ...statusChange,
-    ...undo,
-    editEventId: context.editEventId,
-  };
-}
-
 export function toClearedContents() {
   return { ...noFieldErrors, rejection: null, unconfirmedChange: null };
 }
@@ -133,25 +89,18 @@ export function toRefusalContents({ event }: TaskEditorPieceInput) {
     'completeRefused',
     'restoreRefused',
   ]);
-  const tooLongRoutineNames = event.type === 'saveRefused' ? event.tooLongRoutineNames : [];
-  return { rejection: event.rejection, tooLongRoutineNames };
+  const { rejection } = event;
+  return event.type === 'saveRefused'
+    ? { rejection, tooLongRoutineNames: event.tooLongRoutineNames, sentDraft: null }
+    : { rejection, tooLongRoutineNames: [] };
 }
 
 export function toLoadedContents({ event }: TaskEditorPieceInput) {
   assertEvent(event, 'loaded');
-  const { title, status, priority, notes, groups, steps, due, repeat } = event.task;
-  const draft = {
-    title,
-    status,
-    priority,
-    notes,
-    groups: toGroupDrafts(groups),
-    steps: toStepDrafts(steps),
-    due: toDueDraft(due),
-    repeat,
-  };
+  const draft = toTaskDraft(event.task);
   const savedProgress = toTaskProgress(event.task);
-  return { draft, savedStatus: status, savedProgress, dayAndTimeHistory: event.dayAndTimeHistory };
+  const { dayAndTimeHistory } = event;
+  return { draft, savedDraft: draft, savedProgress, dayAndTimeHistory };
 }
 
 export function copyEventSteps(effects: TaskEditorEffects, { event }: TaskEditorPieceInput): void {

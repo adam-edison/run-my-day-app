@@ -1,6 +1,7 @@
 import { fromCallback } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { TaskChangeRequest } from '../task/task-change.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -9,8 +10,10 @@ import type {
 } from '../task/task-request.domain';
 import type { TaskEditorApis, TaskEditorEvent } from './task-editor.domain';
 import type {
+  CompletionUndoInput,
   LoadTaskResult,
   MarkStepDoneResult,
+  RestoreProgressResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from './task-editor-api.domain';
@@ -72,7 +75,7 @@ export async function attemptStepDone(
 
 export async function attemptTaskComplete(
   taskApi: TaskEditorApiInterface,
-  request: TaskIdRequest,
+  request: TaskChangeRequest,
   signal: AbortSignal
 ): Promise<TaskEditorEvent> {
   try {
@@ -92,9 +95,20 @@ export async function attemptProgressRestore(
 ): Promise<TaskEditorEvent> {
   try {
     const result = await taskApi.restoreProgress(request, signal);
-    return result.type === 'restored'
-      ? { type: 'progressRestored', task: result.task }
-      : { type: 'restoreRefused', rejection: result.rejection };
+    return toRestoreEvent(result);
+  } catch {
+    return { type: 'restoreUnconfirmed' };
+  }
+}
+
+export async function attemptCompletionUndo(
+  taskApi: TaskEditorApiInterface,
+  request: CompletionUndoInput,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.undoCompletion(request, signal);
+    return toRestoreEvent(result);
   } catch {
     return { type: 'restoreUnconfirmed' };
   }
@@ -113,6 +127,12 @@ async function attemptTaskLoad(
   } catch {
     return { type: 'loadFailed' };
   }
+}
+
+function toRestoreEvent(result: RestoreProgressResult): TaskEditorEvent {
+  return result.type === 'restored'
+    ? { type: 'progressRestored', task: result.task }
+    : { type: 'restoreRefused', rejection: result.rejection };
 }
 
 function toLoadEvent(

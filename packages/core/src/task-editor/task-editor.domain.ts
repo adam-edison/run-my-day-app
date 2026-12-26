@@ -1,13 +1,15 @@
-import type { EditorPhase } from '../editor/editor.domain';
+import type { EditorDrafts, EditorPhase } from '../editor/editor.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
 } from '../day-and-time/day-and-time.domain';
 import type { Due, DueDraft, SavedTask, Task, TaskStatus } from '../task/task.domain';
+import type { Completion } from '../task/completion-undo.domain';
 import type { TaskIdRequest, TaskProgress } from '../task/task-request.domain';
 import type { TaskPriority } from '../task/task-priority.domain';
 import type { Repeat } from '../task/repeat.domain';
 import type { StepDraft, StepGroupDraft, StepItem } from './step-draft.domain';
+import type { TaskDraftChange } from './task-draft-changes.domain';
 import type { TaskEditorApiInterface, TaskEditorRejection } from './task-editor-api.domain';
 
 export interface TaskDraft {
@@ -22,6 +24,7 @@ export interface TaskDraft {
 }
 
 export interface TaskEditorEffects {
+  createId(): string;
   copySteps(items: StepItem[]): void;
 }
 
@@ -73,22 +76,25 @@ export type ProgressAction =
   | { type: 'markStepDone'; stepId: string; timeSpentSeconds: number | null }
   | { type: 'completeTask' };
 
-export type HistoryEntry =
-  | { kind: 'draft'; draft: TaskDraft }
-  | { kind: 'progress'; before: TaskProgress; action: ProgressAction };
+export interface NamedCompletion extends Completion {
+  id: string;
+}
 
-export interface TaskEditorContext extends TaskEditorContents {
+export type HistoryEntry =
+  | { kind: 'draft'; undo: TaskDraftChange; redo: TaskDraftChange }
+  | { kind: 'progress'; completion: NamedCompletion; action: ProgressAction };
+
+export interface TaskEditorContext extends TaskEditorContents, EditorDrafts<TaskDraft> {
   taskId: string;
-  draft: TaskDraft;
-  savedStatus: TaskStatus;
+  heldTask: Task | null;
   editEventId: string;
-  hasPendingChange: boolean;
   undoRepeatRemoval: boolean;
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];
   savedProgress: TaskProgress;
   pendingAction: ProgressAction;
+  pendingCompletionId: string;
   isReplaying: boolean;
   undoEntries: HistoryEntry[];
   redoEntries: HistoryEntry[];
@@ -131,7 +137,7 @@ export type TaskEditorEvent =
   | { type: 'loadRefused'; rejection: TaskEditorRejection }
   | { type: 'loadFailed' }
   | { type: 'saved'; savedTask: SavedTask }
-  | { type: 'progressRefreshed'; task: Task }
+  | { type: 'itemRefreshed'; task: Task }
   | { type: 'saveRefused'; rejection: TaskEditorRejection; tooLongRoutineNames: string[] }
   | { type: 'saveUnconfirmed' }
   | { type: 'stepDoneConfirmed'; stepId: string; timeSpentSeconds: number | null }
@@ -144,6 +150,7 @@ export type TaskEditorEvent =
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }
   | { type: 'progressRestoreRequested'; progress: TaskProgress }
+  | { type: 'completionUndoRequested'; completion: NamedCompletion }
   | { type: 'progressRedoRequested'; action: ProgressAction }
   | { type: 'progressRestored'; task: Task }
   | { type: 'restoreRefused'; rejection: TaskEditorRejection }

@@ -24,7 +24,9 @@ describe('routine editor with routines inside routines', () => {
     const [request] = vi.mocked(routineApi.saveRoutine).mock.calls[0]!;
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(toEntryNames(state.entries)).toEqual(['Shower', 'Cleaning routine']);
-    expect(request.entries?.[1]).toEqual({ routineId: cleaning.id });
+    expect(request.entryChanges?.added).toEqual([
+      { id: expect.any(String), routineId: cleaning.id },
+    ]);
   });
 
   it('keeps the entry after the server refuses a save that would contain itself', async () => {

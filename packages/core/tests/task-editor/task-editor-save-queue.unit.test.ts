@@ -103,8 +103,6 @@ describe('queued and retried saves in the task editor machine', () => {
     expect(saveTask).toHaveBeenCalledTimes(2);
     expect(saveTask.mock.calls[1]?.[0]).toMatchObject({
       title: 'Pay the rent',
-      due: { date: '2026-12-18', time: null, isOptional: false },
-      repeat: null,
       editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
     });
   });
@@ -142,7 +140,8 @@ describe('queued and retried saves in the task editor machine', () => {
     const editEventId = '5d0c8f1e-2a3b-4c5d-8e6f-7a8b9c0d1e2f';
     const storedSteps: { id?: string; title: string }[][] = [];
     const saveTask = vi.fn(async (request: UpdateTaskRequest) => {
-      const steps = (request.steps ?? []).map(({ id, title }) => ({ id, title }));
+      const added = request.stepChanges?.steps.added ?? [];
+      const steps = added.map(({ id, title }) => ({ id, title }));
       storedSteps.push(steps);
 
       if (storedSteps.length === 1) {
@@ -196,14 +195,8 @@ describe('queued and retried saves in the task editor machine', () => {
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(storedSteps).toEqual([
-      [
-        { id: payStepId, title: 'Pay' },
-        { id: addedStepId, title: 'Step 2' },
-      ],
-      [
-        { id: payStepId, title: 'Pay' },
-        { id: addedStepId, title: 'Step 2' },
-      ],
+      [{ id: addedStepId, title: 'Step 2' }],
+      [{ id: addedStepId, title: 'Step 2' }],
     ]);
     expect(saveTask.mock.calls[1]?.[0].editEventId).toBe(editEventId);
     expect(toTaskEditorStatus(actor.getSnapshot()).saveStatus).toBe('saved');

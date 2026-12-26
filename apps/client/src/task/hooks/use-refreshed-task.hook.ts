@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useAppClients } from '../../app.context';
 import type { RefreshedTaskRead } from '../task-refresh.domain';
 
-export function useRefreshedProgress(
+export function useRefreshedTask(
   id: string,
   isOpen: boolean,
   onRefresh: (task: Task) => void

@@ -23,7 +23,7 @@ export const historyRegion = {
       on: {
         draftChanged: [
           { guard: not('isRecordedChange') },
-          { guard: 'isTypedChange', target: 'typing', reenter: true },
+          { guard: 'isTypedChange', target: 'typing', reenter: true, actions: 'joinHistory' },
           { target: 'settled', actions: 'recordHistory' },
         ],
       },
