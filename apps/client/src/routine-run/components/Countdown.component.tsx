@@ -14,10 +14,10 @@ export function Countdown({
   leftMilliseconds,
   totalMilliseconds,
   isOvertime,
-  isPaused,
+  pauseText,
 }: CountdownProps) {
   const styles = useStyles();
-  const pausedLabel = isPaused && <Text style={styles.pausedLabel}>Paused</Text>;
+  const pausedLabel = pauseText !== null && <Text style={styles.pausedLabel}>{pauseText}</Text>;
 
   if (isOvertime) {
     const overMilliseconds = -leftMilliseconds;

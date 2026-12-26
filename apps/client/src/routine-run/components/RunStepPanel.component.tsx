@@ -1,3 +1,4 @@
+import { toPauseText } from '@run-my-day/core/routine-run';
 import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
@@ -26,7 +27,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         leftMilliseconds={currentEndsAt - (pausedAt ?? now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
         isOvertime={state.isOvertime}
-        isPaused={isPaused}
+        pauseText={isPaused ? toPauseText(state) : null}
       />
       <Button
         title="Done"
