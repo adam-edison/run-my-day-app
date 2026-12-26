@@ -1,13 +1,13 @@
 import { createAccount } from './_fixtures/account';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { isInsideScreen, readBox } from './_fixtures/boxes';
+import { expectStepNumber } from './_fixtures/routine-run';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
   addThroughPicker,
   openAddPicker,
 } from './_fixtures/routines';
-import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('the ways out of the routine editor', () => {
@@ -33,7 +33,7 @@ test.describe('the ways out of the routine editor', () => {
 
   test('shows the reason for a refused save under the name, and scrolls to it from the red status', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const refusal = page.getByText('An included routine cannot include another routine');
     const status = page.getByRole('button', { name: /^Not saved/ });
     await createAccount(page, 'routine-look-refusal@example.com');
@@ -56,7 +56,6 @@ test.describe('the ways out of the routine editor', () => {
     await expect(refusal).not.toBeInViewport();
     await status.click();
     await expect(refusal).toBeInViewport({ ratio: 1 });
-    await savePullRequestScreenshot(page, testInfo, '08-refused-save');
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
     await expect(refusal).toBeHidden();
@@ -65,7 +64,7 @@ test.describe('the ways out of the routine editor', () => {
 
   test('opens an entry from the outline, which moves each level further to the right', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const outline = page.getByRole('dialog', { name: 'Outline' });
     await createAccount(page, 'routine-look-outline@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
@@ -80,7 +79,6 @@ test.describe('the ways out of the routine editor', () => {
       await expect(line).toBeVisible();
       lefts.push((await readBox(line)).x);
     }
-    await savePullRequestScreenshot(page, testInfo, '06-outline');
     expect(lefts).toEqual([...lefts].sort((first, second) => first - second));
     expect(new Set(lefts).size).toBe(4);
     expect(await isInsideScreen(page, outline)).toBe(true);
@@ -92,10 +90,9 @@ test.describe('the ways out of the routine editor', () => {
   test('starts with the change just made, shows the run in the list and the editor, and dates the last run', async ({
     page,
     context,
-  }, testInfo) => {
+  }) => {
     const rows = page.getByRole('list', { name: 'Routines' }).getByRole('listitem');
     const start = page.getByRole('button', { name: 'Start', exact: true });
-    const current = page.getByRole('region', { name: 'Current step' });
     const minimize = page.getByRole('button', { name: 'Minimize routine' });
     await page.clock.install({ time: new Date('2026-12-16T12:00:00.000Z') });
     await createAccount(page, 'routine-look-run@example.com');
@@ -106,11 +103,10 @@ test.describe('the ways out of the routine editor', () => {
     await addThroughPicker(page, 'Stretch');
     await start.click();
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await minimize.click();
     await expect(page.getByLabel('Last run, today')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open', exact: true })).toBeVisible();
-    await savePullRequestScreenshot(page, testInfo, '07-running');
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await expect(rows.filter({ hasText: 'Morning routine' })).toContainText('Running');
     await page.getByRole('button', { name: 'Open the run of Morning routine' }).click();

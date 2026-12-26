@@ -1,6 +1,7 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
 import { createRoutineClients, toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
+import { stopRun } from '../../_fixtures/routine-run/stop-run';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('a run on the routines screen', () => {
@@ -38,5 +39,23 @@ describe('a run on the routines screen', () => {
     await user.press(screen.getByRole('button', { name: 'Resume Morning routine' }));
     expect(await screen.findByRole('button', { name: 'Pause' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+  });
+
+  it('starts a new run from the row and from the editor after the routine was stopped', async () => {
+    const shower = toTask('shower', 'Shower', [5]);
+    const morning = toRoutine('morning', 'Morning routine', [shower]);
+    const { clients } = createRoutineClients([morning], [shower]);
+    await openTasks(clients, '/routines');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Start Morning routine' }));
+    await stopRun(user, 'Morning routine');
+
+    await user.press(await screen.findByRole('button', { name: 'Start Morning routine' }));
+    await stopRun(user, 'Morning routine');
+    await user.press(await screen.findByRole('link', { name: 'Morning routine, 5 min' }));
+    await user.press(await screen.findByRole('button', { name: 'Start' }));
+
+    expect(await screen.findByRole('button', { name: 'Pause' })).toBeOnTheScreen();
+    expect(screen.queryByText('Morning routine stopped')).toBeNull();
   });
 });

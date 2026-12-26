@@ -4,7 +4,6 @@ import { hasNoOverlaps, isInsideScreen, readBox } from './_fixtures/boxes';
 import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { readPageLook } from './_fixtures/look';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
-import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 const twoLineName = 'Morning routine before the early train to the office';
@@ -12,7 +11,7 @@ const twoLineName = 'Morning routine before the early train to the office';
 test.describe('the look of the Routines page', () => {
   test('adds routines from the + window, which keeps what was typed for each kind', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const kinds = page.getByRole('tablist', { name: 'What to add' });
     const add = page.getByRole('button', { name: 'Add', exact: true });
     const routineWindow = page.getByRole('dialog', { name: 'Add a routine' });
@@ -39,7 +38,6 @@ test.describe('the look of the Routines page', () => {
       routineWindow.getByRole('button', { name: 'Add and open the editor' })
     ).toBeDisabled();
     await name.fill('Evening walk');
-    await savePullRequestScreenshot(page, testInfo, '02-add-a-routine');
     expect(await isInsideScreen(page, routineWindow)).toBe(true);
     await kinds.getByRole('tab', { name: 'Task' }).click();
     await taskWindow.getByLabel('Task title').fill('Water plants');
@@ -88,7 +86,7 @@ test.describe('the look of the Routines page', () => {
 
   test('shows 14 routines with stripes, keeps the top bar in place, and has no search or view buttons', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const rows = page.getByRole('list', { name: 'Routines' }).getByRole('listitem');
     const plan = page.getByRole('tablist', { name: 'Plan pages' });
     await createAccount(page, 'routines-look-list@example.com');
@@ -99,7 +97,6 @@ test.describe('the look of the Routines page', () => {
     }
     await page.goto('/routines');
     await expect(rows).toHaveCount(14);
-    await savePullRequestScreenshot(page, testInfo, '01-routines');
 
     await expect(rows.nth(1)).toHaveCSS('background-color', 'rgb(249, 244, 233)');
     await expect(rows.nth(3)).toHaveCSS('background-color', 'rgb(249, 244, 233)');
@@ -147,7 +144,7 @@ test.describe('the look of the Routines page', () => {
 
   test('keeps a two-line name apart from its length and its start button in the dark theme', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const row = page.getByRole('list', { name: 'Routines' }).getByRole('listitem').first();
     await page.emulateMedia({ colorScheme: 'dark' });
     await createAccount(page, 'routines-look-dark@example.com');
@@ -163,6 +160,5 @@ test.describe('the look of the Routines page', () => {
       readBox(row.getByRole('button')),
     ]);
     expect(hasNoOverlaps(boxes)).toBe(true);
-    await savePullRequestScreenshot(page, testInfo, '09-routines-dark');
   });
 });

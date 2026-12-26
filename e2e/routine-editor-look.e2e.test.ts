@@ -9,13 +9,12 @@ import {
   openAddPicker,
   startSelecting,
 } from './_fixtures/routines';
-import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('the look of the routine editor', () => {
   test('shows the last run, numbers its entries through every change, and turns Start off without a name', async ({
     page,
-  }, testInfo) => {
+  }) => {
     const rows = page
       .getByRole('list', { name: 'Tasks and routines in this routine' })
       .getByRole('listitem');
@@ -45,7 +44,6 @@ test.describe('the look of the routine editor', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await openAddPicker(page);
-    await savePullRequestScreenshot(page, testInfo, '04-add-page');
     await field.pressSequentially('Stretch');
     await expect(page.getByRole('option').first()).toHaveText(/Create "Stretch".*New task/);
     await field.press('Enter');
@@ -62,7 +60,6 @@ test.describe('the look of the routine editor', () => {
       /^3.*Water plants.*5 min$/,
       /^4.*Cleaning routine.*5 min$/,
     ]);
-    await savePullRequestScreenshot(page, testInfo, '03-routine-editor');
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(rows).toHaveCount(3);
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
@@ -79,7 +76,6 @@ test.describe('the look of the routine editor', () => {
     await startSelecting(page);
     await expect(areas).toBeHidden();
     await page.getByRole('checkbox', { name: 'Select Water plants' }).click();
-    await savePullRequestScreenshot(page, testInfo, '05-select');
     await page.getByRole('button', { name: 'Remove from routine' }).click();
     await expect(rows).toHaveText([/^1.*Wake/, /^2.*Stretch/, /^3.*Cleaning/]);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
