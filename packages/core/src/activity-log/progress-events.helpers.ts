@@ -1,6 +1,13 @@
+import { isSameValue } from '../change/item-changes.helpers';
 import { toFinishedLoopTotal, toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { ActivityEvent, UndoneCompletion } from './activity-log.domain';
+
+export function toRestoredEventIds(events: ActivityEvent[], before: Task, after: Task): string[] {
+  const progressBefore = [before.steps, before.lastCompletedAt];
+  const progressAfter = [after.steps, after.lastCompletedAt];
+  return isSameValue(progressBefore, progressAfter) ? [] : toLastProgressEventIds(events, after);
+}
 
 export function toLastProgressEventIds(
   events: ActivityEvent[],

@@ -33,9 +33,10 @@ export function isTaskChange({ before, after }: Completion): boolean {
 }
 
 function isStepOpened(completion: Completion, changedStepIds: string[]): boolean {
-  const { after } = completion;
+  const { before, after } = completion;
+  const wasOpen = before.status !== 'done';
   const undone = after.steps.filter(step => changedStepIds.includes(step.id));
-  return !isTaskChange(completion) && undone.some(step => step.status === 'done');
+  return wasOpen && !isTaskChange(completion) && undone.some(step => step.status === 'done');
 }
 
 function toUndoneProgress(task: Task, { before, after }: Completion, isReopened: boolean) {

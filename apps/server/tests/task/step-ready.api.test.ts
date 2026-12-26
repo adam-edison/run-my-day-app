@@ -104,6 +104,65 @@ describe('completing a task with open steps through the API', () => {
     });
   });
 
+  it('keeps the first completion in the History when the archive after the last one is undone', async () => {
+    const { client, clock, id, dishesId } = await openCleanKitchen(floorId);
+    const repeat = {
+      type: 'dueDates',
+      ifMissed: 'oweAll',
+      rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+      ends: { type: 'onDate', date: '2026-12-13' },
+    };
+    const due = { date: '2026-12-12', time: null, isOptional: false };
+    await client.post('/rpc/dayAndTime/save').send({
+      json: {
+        dayStartsAt: '04:00',
+        timeZoneMode: 'fixed',
+        timeZone: 'America/New_York',
+        firstDayOfWeek: 'monday',
+      },
+    });
+    await client.post('/rpc/tasks/update').send({ json: { id, due, repeat } });
+    clock.currentTime = new Date('2026-12-12T16:00:00.000Z');
+    await client.post('/rpc/tasks/complete').send({ json: { id } });
+    clock.currentTime = new Date('2026-12-13T16:00:00.000Z');
+    const last = await client
+      .post('/rpc/tasks/complete')
+      .send({ json: { id, keepsOpenSteps: true } });
+    clock.currentTime = new Date('2026-12-13T16:01:00.000Z');
+    await client.post('/rpc/tasks/update').send({ json: { id, status: 'archived' } });
+    const before = await client.post('/rpc/activityLog/list').send({ json: {} });
+
+    const undone = await client.post('/rpc/tasks/restoreProgress').send({
+      json: {
+        id,
+        status: 'done',
+        steps: [dishesId, floorId].map(stepId => ({
+          id: stepId,
+          status: 'ready',
+          timeSpentSeconds: null,
+        })),
+        due: last.body.json.due,
+        repeat: last.body.json.repeat,
+        lastCompletedAt: last.body.json.lastCompletedAt,
+      },
+    });
+    const after = await client.post('/rpc/activityLog/list').send({ json: {} });
+    const idsAfter = after.body.json.map((event: { id: string }) => event.id);
+
+    expect(last.body.json).toMatchObject({
+      status: 'done',
+      steps: [{ status: 'ready' }, { status: 'ready' }],
+    });
+    expect(undone.body.json).toMatchObject({ status: 'done', completionCount: 2 });
+    expect(idsAfter).toEqual(
+      expect.arrayContaining(before.body.json.map((event: { id: string }) => event.id))
+    );
+    expect(after.body.json.at(-1)).toMatchObject({
+      itemId: id,
+      changes: { status: { old: 'archived', new: 'done' } },
+    });
+  });
+
   it('refuses to mark an open step of the Done task done', async () => {
     const { client, id } = await openCleanKitchen(floorId);
     await client.post('/rpc/tasks/complete').send({ json: { id, keepsOpenSteps: true } });

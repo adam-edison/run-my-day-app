@@ -8,11 +8,11 @@ import { toStepReady } from '../task/step-ready.helpers';
 import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type { StepUpdate } from '../task/task-edit.domain';
 import { isLockedStatus } from '../task/task-lock.helpers';
+import { toCompletionRecord, toRestoredRecord } from '../task/completion-record.helpers';
 import {
   applyStepProgress,
   restartRecurringTask,
   toCompletedProgress,
-  toCompletionRecord,
 } from '../task/task-progress.helpers';
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
@@ -110,18 +110,16 @@ export function applyTaskCompletion(
 
 export function applyProgressRestore(
   before: Task,
-  { status, steps, due, repeat, lastCompletedAt, ...record }: RestoreProgressRequest
+  request: RestoreProgressRequest
 ): DeviceTaskChange {
+  const { status, steps, due, repeat } = request;
+
   if (isLockedStatus(before.status) && status === before.status) {
     return { type: 'rejected', rejection: 'taskLocked' };
   }
 
   const restoredSteps = applyStepProgress(before.steps, steps);
-  const completion = {
-    lastCompletedAt,
-    completionCount: record.completionCount ?? before.completionCount,
-    statusBeforeDone: record.statusBeforeDone ?? before.statusBeforeDone,
-  };
+  const completion = toRestoredRecord(before, request);
   const restored = { status, steps: restoredSteps, due, repeat, ...completion };
   return { type: 'changed', task: { ...before, ...restored } };
 }

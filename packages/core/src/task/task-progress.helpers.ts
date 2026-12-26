@@ -1,4 +1,5 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { isKeepingDone } from './completion-record.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
 import type { StepProgress } from './step-loops.domain';
@@ -9,13 +10,7 @@ import {
   toRoundCount,
   toStepProgress,
 } from './step-loops.helpers';
-import type {
-  CompletionRecord,
-  DoneState,
-  StepEdit,
-  StepUpdate,
-  TaskCompletionState,
-} from './task-edit.domain';
+import type { DoneState, StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
   NextDueTask,
@@ -94,25 +89,8 @@ export function toTaskProgress({
   };
 }
 
-export function toCompletionRecord(
-  { status: statusBefore, lastCompletedAt, completionCount, statusBeforeDone }: TaskCompletionState,
-  status: TaskStatus,
-  now: string
-): CompletionRecord {
-  const isCompleted = status === 'done' && statusBefore !== 'done';
-
-  if (isCompleted) {
-    const count = completionCount + 1;
-    return { lastCompletedAt: now, completionCount: count, statusBeforeDone: statusBefore };
-  }
-
-  const isStillDone = status === 'done' || status === 'archived';
-  const keptStatus = isStillDone ? statusBeforeDone : undefined;
-  return { lastCompletedAt, completionCount, statusBeforeDone: keptStatus };
-}
-
 export function isMovingBack(from: DoneState, to: TaskStatus): boolean {
-  if (to === 'done' || to === 'archived') {
+  if (isKeepingDone(to)) {
     return false;
   }
 

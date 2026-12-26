@@ -10,6 +10,10 @@ export {
   toTaskEditedEvents,
 } from './task-events.helpers';
 export { toRoutineArchiveEvent } from './routine-events.helpers';
-export { toLastProgressEventIds, toUndoneEventIds } from './progress-events.helpers';
+export {
+  toLastProgressEventIds,
+  toRestoredEventIds,
+  toUndoneEventIds,
+} from './progress-events.helpers';
 export { toStepChanges, toStepEditAction } from './step-events.helpers';
 export { toGroupChanges, toGroupEditAction } from './group-events.helpers';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { applyProgressRestore } from '../../src/sync/sync';
 import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
 import {
   checkOff,
@@ -60,6 +61,45 @@ describe('completing a task with open steps', () => {
     const undo = toCompletionUndo(completed.task, completed.completion);
 
     expect(undo).toMatchObject({ type: 'undone', task: dishes.task });
+  });
+});
+
+describe('an undo that arrives after other changes', () => {
+  it('opens the steps again and keeps the task Done with the 1 completion of another device', () => {
+    const first = completeWithOpenSteps(toCleanKitchen());
+    const second = complete(first.task);
+
+    const undo = toCompletionUndo(second.task, second.completion);
+
+    expect(second.task.steps.map(step => step.status)).toEqual(['done', 'done']);
+    expect(undo).toMatchObject({
+      type: 'undone',
+      isReopened: false,
+      task: {
+        status: 'done',
+        completionCount: 1,
+        steps: [{ status: 'ready' }, { status: 'ready' }],
+      },
+    });
+  });
+
+  it('forgets the status before Done when an older app version sends the undo', () => {
+    const { task } = complete(toCleanKitchen({ status: 'started' }));
+
+    const undone = applyProgressRestore(task, {
+      id: task.id,
+      status: 'started',
+      steps: [],
+      due: null,
+      repeat: null,
+      lastCompletedAt: null,
+    });
+
+    expect(task.statusBeforeDone).toBe('started');
+    expect(undone).toMatchObject({
+      type: 'changed',
+      task: { status: 'started', statusBeforeDone: undefined },
+    });
   });
 });
 

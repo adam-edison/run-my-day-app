@@ -1,5 +1,5 @@
 import {
-  toLastProgressEventIds,
+  toRestoredEventIds,
   toStatusChangedEvents,
   toStepsFinishedEvents,
   toTaskEditedEvents,
@@ -15,6 +15,7 @@ import {
   type TaskChangeRequest,
   toCompletedProgress,
   toCompletionRecord,
+  toRestoredRecord,
   type StepDoneRefusal,
   toStepDone,
   toStepReady,
@@ -88,8 +89,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   }
 
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
-    const { id, status, steps, due, repeat, lastCompletedAt } = request;
-    const { completionCount: requestedCount, statusBeforeDone } = request;
+    const { id, status, steps, due, repeat } = request;
     const before = await this.lockCurrentTask(id);
 
     if (isLockedStatus(before.status) && status === before.status) {
@@ -108,17 +108,12 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       steps: restoredSteps,
       due,
       repeat,
-      lastCompletedAt,
-      completionCount: requestedCount ?? before.completionCount,
-      statusBeforeDone: statusBeforeDone ?? before.statusBeforeDone,
+      ...toRestoredRecord(before, request),
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
     const events = await this.activityLogRepository.findItemEvents(itemIds, this.userId);
-    const lastEventIds = toLastProgressEventIds(events, {
-      steps: restoredSteps,
-      groups: before.groups,
-    });
+    const lastEventIds = toRestoredEventIds(events, before, after);
 
     if (lastEventIds.length === 0) {
       const occurredAt = this.readTime();

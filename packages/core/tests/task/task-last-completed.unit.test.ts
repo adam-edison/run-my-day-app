@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toCompletionRecord } from '../../src/task/task-progress.helpers';
+import { toCompletionRecord } from '../../src/task/completion-record.helpers';
 
 describe('the completion record of a task', () => {
   it('takes the time and the earlier status and counts 1 more on a new completion, and stays the same for a task already Done or not Done', () => {

@@ -5,11 +5,8 @@ import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
 import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import {
-  completeAllSteps,
-  restartRecurringTask,
-  toCompletionRecord,
-} from '../task/task-progress.helpers';
+import { toCompletionRecord } from '../task/completion-record.helpers';
+import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
 import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
 

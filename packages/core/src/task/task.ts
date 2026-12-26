@@ -38,10 +38,10 @@ export {
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
-export type { StepReadyRefusal } from './step-ready.domain';
 export { toStepReady } from './step-ready.helpers';
 export { toPlacedGroups } from './step-group-rules.helpers';
 export type { StepProgress } from './step-loops.domain';
+export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export {
   applyStepProgress,
   completeAllSteps,
@@ -53,7 +53,6 @@ export {
   restartRecurringTask,
   toShareDone,
   toCompletedProgress,
-  toCompletionRecord,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';

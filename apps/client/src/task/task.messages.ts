@@ -104,7 +104,12 @@ export function toTaskLoadErrorMessage(state: TaskEditorState): string {
 }
 
 export function toTaskErrorMessage(state: TaskEditorState): string | null {
-  const { unconfirmedChange } = state;
+  const { rejection, unconfirmedChange } = state;
+
+  if (rejection === 'notFound') {
+    return 'This task or step could not be found.';
+  }
+
   const unconfirmedMessage =
     unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
   return toRejectionMessage(state) ?? unconfirmedMessage;
