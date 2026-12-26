@@ -6,6 +6,7 @@ import {
   freshProgress,
   type CreateTaskInput,
   type CreateTaskResult,
+  isEndCountBelowCompletions,
   isStepDone,
   keepStepSettings,
   keepStepProgress,
@@ -32,6 +33,8 @@ import type {
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+
+import { toSavedRepeat } from './saved-repeat';
 
 const notFound = { type: 'rejected', rejection: 'notFound' } as const;
 
@@ -138,6 +141,11 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'rejected', rejection: 'notFound' };
     }
 
+    const repeat = toSavedRepeat(task, request);
+    if (isEndCountBelowCompletions(repeat)) {
+      return { type: 'rejected', rejection: 'endCountBelowCompletions' };
+    }
+
     const requestedStatus = request.status ?? task.status;
     const stepEdits = keepStepSettings(task.steps, request.steps);
     const steps = keepStepProgress(task, stepEdits, requestedStatus);
@@ -154,7 +162,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
     const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
     Object.assign(task, toCompletionRecord(task, savedStatus, this.now));
     task.status = savedStatus;
-    task.repeat = request.due === null ? null : request.repeat;
+    task.repeat = repeat;
     Object.assign(task, restartRecurringTask(task, { history, now: this.now }));
     const editEventId = request.editEventId ?? randomUUID();
     return { type: 'saved', savedTask: { task: { ...task }, editEventId } };
