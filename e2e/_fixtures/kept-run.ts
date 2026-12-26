@@ -40,14 +40,6 @@ export async function addMorningRoutine(page: Page, email: string): Promise<Morn
   return { id, makeBed, shower, getDressed };
 }
 
-export async function archiveRoutine(page: Page, id: string): Promise<void> {
-  await page.request.post(`/api/routines/${id}/archive`, {
-    data: {},
-    headers: { 'x-csrf-token': 'orpc' },
-    failOnStatusCode: true,
-  });
-}
-
 export async function readTimerSeconds(timer: Locator): Promise<number> {
   const text = await timer.innerText();
   const [minutes = 0, seconds = 0] = text.replace('+', '').split(':').map(Number);
