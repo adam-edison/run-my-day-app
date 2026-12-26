@@ -39,7 +39,7 @@ const useStyles = themedStyles(colors => ({
     fontSize: fontSize.label,
     lineHeight: 18,
   },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: {
     flex: 1,
     minWidth: 0,

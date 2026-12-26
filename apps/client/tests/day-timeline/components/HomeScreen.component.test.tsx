@@ -5,7 +5,7 @@ import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.f
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openDayPage, timed } from '../../_fixtures/day-timeline/day-pages';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
-import { openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
+import { openTimedRun, passSeconds, toRunTask } from '../../_fixtures/routine-run/timed-run';
 import { toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -122,5 +122,38 @@ describe('Home', () => {
     await user.press(runs[0]!);
 
     expect(screen).toHavePathname('/routines/morning/run');
+  });
+
+  it('shows the overtime of a step that waits for Done', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-21T12:00:00.000Z') });
+    const user = userEvent.setup();
+    const pack = toRunTask('Pack gym bag', [
+      { title: 'Pack gym bag', estimateSeconds: 60, waitForDone: true },
+    ]);
+    await openTimedRun([toRoutine('gym', 'Gym routine', [pack])], [pack]);
+    await user.press(screen.getByRole('button', { name: 'Minimize routine' }));
+    await user.press(screen.getByRole('tab', { name: 'Home' }));
+
+    await passSeconds(120);
+
+    const run = screen.getByRole('link', { name: /^Open the run of Gym routine/ });
+    expect(run).toHaveTextContent('NowPack gym bag+1:00Gym routine');
+    jest.useRealTimers();
+  });
+
+  it('shows the calendar again when the last step of a run ends', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-21T12:00:00.000Z') });
+    const user = userEvent.setup();
+    const stretch = toRunTask('Stretch', [{ title: 'Stretch', estimateSeconds: 60 }]);
+    await openTimedRun([toRoutine('gym', 'Gym routine', [stretch])], [stretch]);
+    await user.press(screen.getByRole('button', { name: 'Minimize routine' }));
+    await user.press(screen.getByRole('tab', { name: 'Home' }));
+    expect(screen.getByRole('link', { name: /^Open the run of Gym routine/ })).toBeOnTheScreen();
+
+    await passSeconds(61);
+
+    expect(screen.queryByRole('link', { name: /^Open the run of/ })).toBeNull();
+    expect(screen.getByText('Nothing is planned today.')).toBeOnTheScreen();
+    jest.useRealTimers();
   });
 });

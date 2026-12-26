@@ -1,9 +1,15 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
+import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
+import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { TaskApiFake } from '../../_fakes/task/task-api.fake';
+import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { getDayRows, openDayPage, timed } from '../../_fixtures/day-timeline/day-pages';
 import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openTimedRun, toRunTask } from '../../_fixtures/routine-run/timed-run';
-import { toRoutine } from '../../_fixtures/routine/routine-editor';
+import { toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
+import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the whole day', () => {
   it('opens from Home with the rows of today, and goes back to Home', async () => {
@@ -72,5 +78,26 @@ describe('the whole day', () => {
     expect(
       screen.getByRole('link', { name: /^Open the run of Morning routine/ })
     ).toBeOnTheScreen();
+  });
+
+  it('leaves out a task that is due today', async () => {
+    const calendarApi = new CalendarApiFake();
+    calendarApi.events = [timed('Housework', '2026-12-23T10:00', '2026-12-23T11:30')];
+    const due = { date: '2026-12-23', time: '09:00', isOptional: false };
+    const clients = createAppClientsFake({
+      calendarApi,
+      taskApi: new TaskApiFake([{ ...toTask('rent', 'Pay the rent', [5]), due }]),
+      clock: new ClockClientFake(new Date('2026-12-23T08:00:00.000Z')),
+      deviceTimeZone: new DeviceTimeZoneFake('UTC'),
+    });
+    await openTasks(clients, '/day');
+
+    await screen.findByLabelText('Today, Dec 23');
+
+    const rows = getDayRows('Today, Dec 23');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('4:00Free time6 h');
+    expect(rows[1]).toHaveTextContent('10:00Housework1 h 30 min');
+    expect(screen.queryByText('Pay the rent')).toBeNull();
   });
 });

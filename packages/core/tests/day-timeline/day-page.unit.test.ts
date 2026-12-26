@@ -108,6 +108,19 @@ describe('the rows of the whole day', () => {
     expect(rows).toEqual([]);
   });
 
+  it('gives two events with the same title their own rows', () => {
+    const { rows } = readDayPage({
+      now: '2026-12-23T06:00',
+      events: [
+        timed('Walk', '2026-12-23T06:00', '2026-12-23T06:30'),
+        timed('Walk', '2026-12-23T18:00', '2026-12-23T18:30'),
+      ],
+    });
+
+    expect(rows.map(row => `${row.time} ${row.title}`)).toEqual(['6:00 Walk', '18:00 Walk']);
+    expect(new Set(rows.map(row => row.id)).size).toBe(2);
+  });
+
   it('names an event with no title', () => {
     const rows = readDayRows({
       now: '2026-12-23T08:00',
