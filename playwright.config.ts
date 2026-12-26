@@ -1,11 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const isCi = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.test.ts',
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: isCi,
+  retries: isCi ? 1 : 0,
   workers: 1,
-  reporter: 'list',
+  reporter: isCi ? [['list'], ['github']] : 'list',
   projects: [
     {
       name: 'chromium',
