@@ -17,6 +17,16 @@ export const calendarConnectionResults = [
 
 export const CALENDAR_RESULT_PARAMETER = 'calendar';
 
+export const MIN_DAYS_AHEAD = 2;
+
+export const MAX_DAYS_AHEAD = 90;
+
+export const DEFAULT_DAYS_AHEAD = 2;
+
+export const daysAheadSchema = z.int().min(MIN_DAYS_AHEAD).max(MAX_DAYS_AHEAD);
+
+export const readAheadSchema = z.strictObject({ daysAhead: daysAheadSchema });
+
 const settingNameSchema = z.enum(googleCalendarSettings);
 
 const missingSettingsSchema = z.array(settingNameSchema).min(1);
@@ -31,10 +41,11 @@ export const calendarStatusSchema = z.discriminatedUnion('state', [
     calendars: z.array(googleCalendarSchema),
     blocksCalendar: googleCalendarSchema.nullable(),
     lastReadAt: z.iso.datetime().nullable(),
+    daysAhead: daysAheadSchema,
   }),
-  z.strictObject({ state: z.literal('calendarsUnavailable') }),
-  z.strictObject({ state: z.literal('reconnectNeeded') }),
-  z.strictObject({ state: z.literal('clientRefused') }),
+  z.strictObject({ state: z.literal('calendarsUnavailable'), daysAhead: daysAheadSchema }),
+  z.strictObject({ state: z.literal('reconnectNeeded'), daysAhead: daysAheadSchema }),
+  z.strictObject({ state: z.literal('clientRefused'), daysAhead: daysAheadSchema }),
 ]);
 
 export const chooseBlocksCalendarSchema = z.strictObject({ calendarId: z.string().min(1) });
@@ -73,6 +84,8 @@ export type GoogleCalendar = z.infer<typeof googleCalendarSchema>;
 
 export type ChooseBlocksCalendarRequest = z.infer<typeof chooseBlocksCalendarSchema>;
 
+export type ReadAhead = z.infer<typeof readAheadSchema>;
+
 export type CalendarConnectionStart = z.infer<typeof calendarConnectionStartSchema>;
 
 export type CalendarEvent = z.infer<typeof calendarEventSchema>;
@@ -87,7 +100,7 @@ export interface CalendarReadWindow {
 export interface CalendarReadWindowInput {
   now: string;
   timeZone: string;
-  daysAhead?: number;
+  daysAhead: number;
 }
 
 export interface CalendarLastReadTextInput {

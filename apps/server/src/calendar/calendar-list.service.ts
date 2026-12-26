@@ -6,8 +6,10 @@ import type {
   CalendarAccessTokenServiceInterface,
   CalendarListServiceInput,
   CalendarListServiceInterface,
+  CalendarSettingsRepositoryInterface,
   GoogleCalendarListClientInterface,
   StoredCalendarConnection,
+  UnlistedCalendarsState,
 } from './calendar.domain';
 import {
   GoogleClientRefusedError,
@@ -17,11 +19,15 @@ import {
 } from './calendar.error';
 
 export class CalendarListService implements CalendarListServiceInterface {
+  private readonly userId: string;
+  private readonly calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   private readonly calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   private readonly googleCalendarListClient: GoogleCalendarListClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
   constructor(input: CalendarListServiceInput) {
+    this.userId = input.signedInUser.id;
+    this.calendarSettingsRepository = input.calendarSettingsRepository;
     this.calendarAccessTokenService = input.calendarAccessTokenService;
     this.googleCalendarListClient = input.googleCalendarListClient;
     this.loggerClient = input.loggerClient;
@@ -32,6 +38,8 @@ export class CalendarListService implements CalendarListServiceInterface {
     blocksCalendar,
     lastReadAt,
   }: StoredCalendarConnection): Promise<CalendarStatus> {
+    const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
+
     try {
       const calendars = await this.listCalendars(encryptedRefreshToken);
       return {
@@ -39,9 +47,10 @@ export class CalendarListService implements CalendarListServiceInterface {
         calendars,
         blocksCalendar,
         lastReadAt: lastReadAt?.toISOString() ?? null,
+        daysAhead,
       };
     } catch (error) {
-      return this.toFailureStatus(error);
+      return { state: this.toFailureState(error), daysAhead };
     }
   }
 
@@ -51,25 +60,25 @@ export class CalendarListService implements CalendarListServiceInterface {
     return this.googleCalendarListClient.listCalendars(accessToken);
   }
 
-  private toFailureStatus(error: unknown): CalendarStatus {
+  private toFailureState(error: unknown): UnlistedCalendarsState {
     if (error instanceof GoogleClientRefusedError) {
       this.loggerClient.error(error, 'Google refused the Google client in the server settings');
-      return { state: 'clientRefused' };
+      return 'clientRefused';
     }
 
     if (error instanceof GoogleGrantRejectedError) {
       this.loggerClient.warn('Google rejected the stored Google Calendar grant');
-      return { state: 'reconnectNeeded' };
+      return 'reconnectNeeded';
     }
 
     if (error instanceof StoredTokenUnreadableError) {
       this.loggerClient.warn('The stored Google Calendar token could not be decrypted');
-      return { state: 'reconnectNeeded' };
+      return 'reconnectNeeded';
     }
 
     if (error instanceof GoogleRequestError) {
       this.loggerClient.error(error, 'Google did not send the calendar list');
-      return { state: 'calendarsUnavailable' };
+      return 'calendarsUnavailable';
     }
 
     throw error;

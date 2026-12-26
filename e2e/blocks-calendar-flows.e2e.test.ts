@@ -3,8 +3,10 @@ import {
   calendarCard,
   calendarTest,
   openSettingsAsNewUser,
+  readAheadDialog,
   readCalendarCardLayout,
   readCalendarDialogLayout,
+  readReadAheadDialogLayout,
 } from './_fixtures/calendar';
 import { expect } from './_fixtures/test-with-server';
 
@@ -22,6 +24,12 @@ const DIALOG_FITS = {
   isCancelOnScreen: true,
   isLastCalendarReachable: true,
   isLastNameWhole: true,
+};
+const READ_AHEAD_DIALOG_FITS = {
+  isDialogOnScreen: true,
+  isEachPartInsideDialog: true,
+  arePartsApart: true,
+  isUnitBesideField: true,
 };
 
 calendarTest.describe('Blocks calendar flows with a fake Google service', () => {
@@ -108,7 +116,7 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
     }
   );
 
-  calendarTest('fits the Calendar card and its dialog on a phone', async ({ page, google }) => {
+  calendarTest('fits the Calendar card and its dialogs on a phone', async ({ page, google }) => {
     const longName = 'Morning workouts, errands, and deep work blocks for the whole family plan';
     google.calendarList.calendars = [
       { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
@@ -138,6 +146,16 @@ calendarTest.describe('Blocks calendar flows with a fake Google service', () => 
     ).toBeVisible();
 
     await expect.poll(() => readCalendarCardLayout(page)).toEqual(CARD_FITS);
+
+    await card.getByRole('button', { name: 'Read ahead, 2 days' }).click();
+    const readAhead = readAheadDialog(page);
+    await expect(readAhead.getByLabel('Number of days')).toHaveValue('2');
+    expect(await readReadAheadDialogLayout(page)).toEqual(READ_AHEAD_DIALOG_FITS);
+
+    await readAhead.getByLabel('Number of days').fill('91');
+    await readAhead.getByRole('button', { name: 'Save' }).click();
+    await expect(readAhead).toContainText('Use a number from 2 to 90.');
+    expect(await readReadAheadDialogLayout(page)).toEqual(READ_AHEAD_DIALOG_FITS);
 
     google.calendarList.calendars = google.calendarList.calendars.filter(
       calendar => calendar.id !== 'calendar-29'
