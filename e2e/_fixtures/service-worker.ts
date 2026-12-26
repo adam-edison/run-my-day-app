@@ -31,10 +31,9 @@ export async function waitForUpdateBar(page: Page, webDirectory: string): Promis
 
 export async function stubLowestSupportedVersion(
   context: BrowserContext,
-  version: string,
-  serverPaths = SERVER_PATHS
+  version: string
 ): Promise<void> {
-  for (const serverPath of serverPaths) {
+  for (const serverPath of SERVER_PATHS) {
     await context.route(serverPath, route => answerWithVersion(route, version));
   }
 }

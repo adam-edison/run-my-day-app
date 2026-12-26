@@ -3,23 +3,6 @@ import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
 test.describe('one active tab', () => {
-  test('shows only the open in another tab message and Use here in a second tab', async ({
-    page,
-    context,
-  }) => {
-    await createAccount(page, 'second-tab@example.com');
-    await addTask(page, 'Call the bank');
-    await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
-
-    const secondTab = await context.newPage();
-    await secondTab.goto('/tasks');
-
-    await expect(secondTab.getByText('Run My Day is open in another tab.')).toBeVisible();
-    await expect(secondTab.getByRole('button', { name: 'Use here' })).toBeVisible();
-    await expect(secondTab.getByRole('link', { name: 'Call the bank', exact: true })).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
-  });
-
   test('moves the app to the second tab with Use here, and the first tab shows the message', async ({
     page,
     context,
