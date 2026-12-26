@@ -4,6 +4,7 @@ import { toDayEvents, toShownDay } from './day-read.helpers';
 import type { DayTimelineInput, HomeDay, TimelineMoment } from './day-timeline.domain';
 import {
   freeTimeTitle,
+  isOnDate,
   toLengthText,
   toStartText,
   toTimelineMoment,
@@ -14,8 +15,8 @@ export function toHomeDay(input: DayTimelineInput): HomeDay {
   const read = toDayEvents({ ...input, daysFromToday: 0 }, shownDay);
   const calendarRead = { ...input.calendarRead, events: read.events };
   const moment = toTimelineMoment({ ...input, calendarRead });
-  const { today, timeZone, events, eventOnNow, nextEvent } = moment;
-  const hasEvent = eventOnNow !== null || events.some(event => event.date === today);
+  const { today, timeZone, events, nextEvent } = moment;
+  const hasEvent = events.some(event => isOnDate(event, today));
   const isEmpty = !hasEvent && !input.isRunGoing;
   return {
     dateText: `${toShortDayName(today)}, ${toMonthDayText(today, today)}`,

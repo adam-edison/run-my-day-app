@@ -12,6 +12,15 @@ Wed 8:00  the calendar is read up to Fri 8:00
 you move to Friday  -> Friday is read right then, and Dentist shows
 ```
 
+An event shows on every day that it is on. A day starts at "day starts at". Each of those days shows the event with its real start time and its whole length, or as done once it has ended.
+
+```text
+day starts at 04:00
+Sleep   Fri 02:00 -> Fri 11:00
+Thursday   2:00  Sleep   done
+Friday     2:00  Sleep   done
+```
+
 Each connected calendar is a blocks calendar or an appointments calendar. An event on a blocks calendar starts a block. An event on an appointments calendar is an appointment, such as a dentist visit. Run My Day warns you before each appointment. An appointment always pauses whatever is running. The warning times are a setting in your app settings, a list of times before the appointment, 10 minutes and 5 minutes by default.
 
 An appointment that overlaps a block takes its time out of the block, so the block has less room for work.

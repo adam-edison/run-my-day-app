@@ -11,6 +11,7 @@ import type {
 } from './day-timeline.domain';
 import {
   freeTimeTitle,
+  isOnDate,
   isReached,
   toFreeTimeStart,
   toLengthText,
@@ -38,7 +39,7 @@ export function toDayPage(input: DayPageInput): DayPage {
 }
 
 function toRows(moment: TimelineMoment, date: string, canHaveFreeTime: boolean): DayRow[] {
-  const events = moment.events.filter(event => event.date === date);
+  const events = moment.events.filter(event => isOnDate(event, date));
   const rows = events.map(event => toEventRow(event, moment));
   const isFree = canHaveFreeTime && events.length > 0 && moment.eventOnNow === null;
 

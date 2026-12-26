@@ -56,7 +56,8 @@ export interface ShownDay {
 export interface TimelineEvent {
   id: string;
   title: string;
-  date: string;
+  firstDate: string;
+  lastDate: string;
   startsAt: Temporal.Instant;
   endsAt: Temporal.Instant;
 }

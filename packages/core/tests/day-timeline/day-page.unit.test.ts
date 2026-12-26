@@ -66,7 +66,11 @@ describe('the rows of the whole day', () => {
       ],
     });
 
-    expect(rows).toEqual(['7:00 | Free time | 1 h | now', '8:00 | Work | 1 h']);
+    expect(rows).toEqual([
+      '23:00 | Sleep | done',
+      '7:00 | Free time | 1 h | now',
+      '8:00 | Work | 1 h',
+    ]);
   });
 
   it('highlights the later of two events that overlap, as in the Morning and Workout example', () => {

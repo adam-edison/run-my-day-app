@@ -31,7 +31,9 @@ export function toTimelineMoment({
   const eventsOnNow = events.filter(
     event => isReached(event.startsAt, now) && !isReached(event.endsAt, now)
   );
-  const nextEvent = events.find(event => event.date === today && !isReached(event.startsAt, now));
+  const nextEvent = events.find(
+    event => event.firstDate === today && !isReached(event.startsAt, now)
+  );
   return {
     history,
     timeZone: toTimeZoneAt(history, nowText),
@@ -50,6 +52,10 @@ export function toFreeTimeStart({ history, now, events }: TimelineMoment): Tempo
     .map(event => event.endsAt)
     .filter(endsAt => isReached(endsAt, now))
     .reduce(toLater, dayStart);
+}
+
+export function isOnDate({ firstDate, lastDate }: TimelineEvent, date: string): boolean {
+  return firstDate <= date && date <= lastDate;
 }
 
 export function isReached(moment: Temporal.Instant, now: Temporal.Instant): boolean {
@@ -72,13 +78,19 @@ function toTimelineEvent(event: CalendarEvent, history: DayAndTimeHistory): Time
   }
 
   const title = event.title.trim();
+  const startsAt = Temporal.Instant.from(event.startsAt);
+  const endsAt = Temporal.Instant.from(event.endsAt);
+  const beforeEnd = endsAt.subtract({ milliseconds: 1 });
+  const lastMoment = toLater(startsAt, beforeEnd);
+  const lastMomentText = lastMoment.toString();
   return [
     {
       id: event.googleEventId,
       title: title === '' ? 'No title' : title,
-      date: toUserDate(history, event.startsAt),
-      startsAt: Temporal.Instant.from(event.startsAt),
-      endsAt: Temporal.Instant.from(event.endsAt),
+      firstDate: toUserDate(history, event.startsAt),
+      lastDate: toUserDate(history, lastMomentText),
+      startsAt,
+      endsAt,
     },
   ];
 }

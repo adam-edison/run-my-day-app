@@ -14,6 +14,41 @@ describe('the days of the whole day', () => {
     expect([page.title, page.emptyText]).toEqual([title, emptyText]);
   });
 
+  it('shows an event from 2:00 to 11:00 on both days when the day starts at 4:00', () => {
+    const events = [timed('Sleep', '2026-12-25T02:00', '2026-12-25T11:00')];
+
+    expect(readDayRows({ now: '2026-12-25T10:00', events })).toEqual(['2:00 | Sleep | 9 h | now']);
+    expect(readDayRows({ now: '2026-12-25T12:00', events }, -1)).toEqual(['2:00 | Sleep | done']);
+    expect(readDayRows({ now: '2026-12-25T12:00', events })).toEqual([
+      '2:00 | Sleep | done',
+      '11:00 | Free time | rest of the day | now',
+    ]);
+    expect(readDayRows({ now: '2026-12-25T12:00', events }, 1)).toEqual([]);
+  });
+
+  it('shows an event over three days on each of them', () => {
+    const day = {
+      now: '2026-12-23T12:00',
+      events: [timed('Camping', '2026-12-24T18:00', '2026-12-26T10:00')],
+    };
+
+    expect(readDayRows(day)).toEqual([]);
+    expect(readDayRows(day, 1)).toEqual(['18:00 | Camping | 40 h']);
+    expect(readDayRows(day, 2)).toEqual(['18:00 | Camping | 40 h']);
+    expect(readDayRows(day, 3)).toEqual(['18:00 | Camping | 40 h']);
+    expect(readDayRows(day, 4)).toEqual([]);
+  });
+
+  it('leaves an event that ends at 4:00 out of the day that starts then', () => {
+    const day = {
+      now: '2026-12-23T12:00',
+      events: [timed('Night shift', '2026-12-24T22:00', '2026-12-25T04:00')],
+    };
+
+    expect(readDayRows(day, 1)).toEqual(['22:00 | Night shift | 6 h']);
+    expect(readDayRows(day, 2)).toEqual([]);
+  });
+
   it('waits for the read of Friday when the last read ends on Friday at 8:00', () => {
     const wednesday = {
       now: '2026-12-23T08:00',
