@@ -5,6 +5,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
 import { ChosenMenuItemContext } from '../chosen-menu-item.context';
 import type { MenuItemProps } from '../layout.domain';
+import { ChosenMark } from './ChosenMark.component';
 
 export function MenuItem({
   label,
@@ -15,6 +16,7 @@ export function MenuItem({
   isDisabled,
   isChosen,
   isSwitchedOn,
+  isOption = false,
   onPress,
 }: MenuItemProps) {
   const styles = useStyles();
@@ -28,12 +30,18 @@ export function MenuItem({
       aria-checked={isSwitchedOn}
       aria-busy={isBusy}
       disabled={isBusy || isDisabled}
-      style={[styles.item, isChosen && styles.chosenItem, isDisabled && styles.disabled]}
+      style={[
+        styles.item,
+        isOption && styles.option,
+        isChosen && styles.chosenItem,
+        isDisabled && styles.disabled,
+      ]}
       onPress={onPress}
     >
       {leading}
       <Text style={[styles.label, isChosen && styles.chosenLabel]}>{label}</Text>
       {trailing}
+      <ChosenMark isShown={isOption && isChosen} />
     </Pressable>
   );
 }
@@ -51,6 +59,7 @@ const useStyles = themedStyles(colors => ({
     paddingHorizontal: 15,
     paddingVertical: 5,
   },
+  option: { minHeight: 40 },
   chosenItem: { backgroundColor: colors.stripe },
   disabled: { opacity: 0.42 },
   label: {

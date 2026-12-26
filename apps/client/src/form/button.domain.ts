@@ -46,9 +46,11 @@ export interface WordButtonProps {
   onPress: () => void;
 }
 
-export interface FieldClearButtonProps {
+export interface FieldIconButtonProps {
   label: string;
-  disabled?: boolean;
+  icon: ComponentType<IconProps>;
+  isDisabled?: boolean;
+  isSkippedByTab?: boolean;
   onPress: () => void;
 }
 

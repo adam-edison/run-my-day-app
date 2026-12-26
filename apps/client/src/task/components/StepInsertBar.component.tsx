@@ -1,29 +1,50 @@
 import X from 'lucide-react-native/icons/x';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
 import { useCloseRequest } from '../../layout/hooks/use-close-request.hook';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import type { StepInsertBarProps } from '../step.domain';
 
 export function StepInsertBar({ onCancel }: StepInsertBarProps) {
+  const styles = useStyles();
+  const colors = useThemeColors();
   useCloseRequest(true, onCancel);
 
   return (
     <View role="toolbar" aria-label="Insert a step" style={styles.bar}>
-      <ThemedText variant="muted" aria-live="polite" style={styles.status}>
+      <Text aria-live="polite" style={styles.status}>
         Tap where the new step goes.
-      </ThemedText>
-      <View style={styles.cancel}>
-        <LabeledIconButton label="Cancel" shortLabel="Cancel" icon={X} onPress={onCancel} />
-      </View>
+      </Text>
+      <Pressable role="button" style={styles.cancel} onPress={onCancel}>
+        <X size={17} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
+        <Text style={styles.cancelText}>Cancel</Text>
+      </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center' },
-  status: { flex: 1, paddingHorizontal: spacing.md },
-  cancel: { flexDirection: 'row', width: spacing.xxxl * 2 },
-});
+const useStyles = themedStyles(colors => ({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 56,
+    paddingLeft: 15,
+    paddingRight: 6,
+  },
+  status: {
+    flex: 1,
+    color: colors.foreground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.label,
+  },
+  cancel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 44,
+    paddingHorizontal: 10,
+  },
+  cancelText: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
+}));

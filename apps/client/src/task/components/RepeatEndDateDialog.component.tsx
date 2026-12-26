@@ -7,6 +7,7 @@ export function RepeatEndDateDialog({
   endDate,
   hint,
   firstDate,
+  today,
   month,
   firstDayOfWeek,
   canEdit,
@@ -20,6 +21,7 @@ export function RepeatEndDateDialog({
       {hint !== '' && <ThemedText variant="muted">{hint}</ThemedText>}
       <DueCalendar
         draft={endDate}
+        today={today}
         month={month}
         shadedDates={[]}
         firstDayOfWeek={firstDayOfWeek}

@@ -29,7 +29,7 @@ describe('custom repeat page in the due date dialog', () => {
     });
   });
 
-  it('sets every 2 weeks on Tuesday and Thursday with Set date after the back arrow', () => {
+  it('sets every 2 weeks on Tuesday and Thursday with Set date after Set repeat', () => {
     const { actor, effects } = startDueDialog();
 
     actor.send({
@@ -43,11 +43,11 @@ describe('custom repeat page in the due date dialog', () => {
     page?.send({ type: 'intervalChanged', interval: '2' });
     page?.send({ type: 'unitChosen', unit: 'weeks' });
     page?.send({ type: 'dayToggled', day: 'tuesday' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     const boxText = toCustomBoxText(actor.getSnapshot().context);
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
-    expect(boxText).toBe('Every 2 weeks on Tuesday and Thursday');
+    expect(boxText).toBe('Every 2 weeks on Tue, Thu');
     expect(effects.setDue).toHaveBeenCalledWith(
       { date: '2027-01-14', time: '', isOptional: false },
       {
@@ -75,7 +75,7 @@ describe('custom repeat page in the due date dialog', () => {
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'months' });
     page?.send({ type: 'monthlyOnChosen', monthlyOn });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -100,7 +100,7 @@ describe('custom repeat page in the due date dialog', () => {
     actor.send({ type: 'customChosen' });
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'unitChosen', unit: 'years' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -131,7 +131,7 @@ describe('custom repeat page in the due date dialog', () => {
     const page = actor.getSnapshot().children.customRepeat;
     page?.send({ type: 'typeChosen', repeatType: 'completionDate' });
     page?.send({ type: 'intervalChanged', interval: '3' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     actor.send({ type: 'setPressed', repeat, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
     expect(effects.setDue).toHaveBeenCalledWith(
@@ -159,7 +159,7 @@ describe('custom repeat page in the due date dialog', () => {
     page?.send({ type: 'typeChosen', repeatType: 'specificDates' });
     page?.send({ type: 'dateToggled', date: '2027-02-03' });
     page?.send({ type: 'dateToggled', date: '2027-01-20' });
-    page?.send({ type: 'backPressed' });
+    page?.send({ type: 'repeatSet' });
     const isEndsBoxShown = isEndsShown(actor.getSnapshot().context);
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
@@ -203,7 +203,7 @@ describe('custom repeat page in the due date dialog', () => {
       today: '2026-12-15',
     });
     actor.send({ type: 'customChosen' });
-    actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.getSnapshot().children.customRepeat?.send({ type: 'repeatSet' });
     actor.send({ type: 'draftChanged', draft: '' });
     actor.send({ type: 'setPressed', repeat: null, today: '2026-12-15', firstDayOfWeek: 'monday' });
 
@@ -220,7 +220,7 @@ describe('custom repeat page in the due date dialog', () => {
       today: '2026-12-15',
     });
     actor.send({ type: 'customChosen' });
-    actor.getSnapshot().children.customRepeat?.send({ type: 'backPressed' });
+    actor.getSnapshot().children.customRepeat?.send({ type: 'repeatSet' });
     actor.send({ type: 'dismissed' });
 
     expect(effects.setDue).not.toHaveBeenCalled();

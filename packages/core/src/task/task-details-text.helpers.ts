@@ -2,6 +2,7 @@ import { shortDayNames, shortMonthNames } from '../day-and-time/day-and-time.dom
 import { toMonthDayText } from './due-text.helpers';
 import type { CalendarRule, Repeat } from './repeat.domain';
 import {
+  toLabelDayList,
   toMonthlyText,
   toRepeatPatternText,
   toSentence,
@@ -9,7 +10,7 @@ import {
 } from './repeat-text.helpers';
 
 export function toRepeatPatternLabel(repeat: Repeat): string {
-  const text = toRepeatPatternText(repeat);
+  const text = toRepeatPatternText(repeat, toLabelDayList);
   return toSentence(text);
 }
 

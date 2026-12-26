@@ -65,7 +65,11 @@ export type EdgePanelProps = SheetProps & {
   style: StyleProp<ViewStyle>;
 };
 
-export type AnchoredModalProps = PropsWithChildren<{ isOpen: boolean; onClose: () => void }>;
+export type AnchoredModalProps = PropsWithChildren<{
+  isOpen: boolean;
+  onDismiss?: () => void;
+  onClose: () => void;
+}>;
 
 export interface EscapeLayer {
   onEscape: (() => void) | null;
@@ -80,7 +84,6 @@ export type DialogProps = PropsWithChildren<{
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
   isNearTop?: boolean;
-  scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
   onDismiss?: () => void;
   onEscape?: () => void;
@@ -88,25 +91,53 @@ export type DialogProps = PropsWithChildren<{
   onClose: () => void;
 }>;
 
-interface DialogScrollRequest {
+export interface ScrollRequest {
   edge: 'start' | 'end' | null;
   count: number;
 }
+
+export interface FullPageHeaderProps {
+  title: string;
+  onBack?: () => void;
+  onClose: () => void;
+}
+
+export type FullPageProps = PropsWithChildren<
+  FullPageHeaderProps & {
+    label: string;
+    isOpen: boolean;
+    footer: ReactNode;
+    scrollRequest: ScrollRequest;
+    onShow?: () => void;
+  }
+>;
+
+export type OptionRowProps = PropsWithChildren<{
+  label: string;
+  info?: string;
+  isTall?: boolean;
+}>;
+
+export type RowNoteProps = PropsWithChildren;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
   isDismissible: boolean;
 };
 
-export type DialogContentsProps = Pick<DialogProps, 'footer' | 'scrollRequest' | 'children'>;
+export type DialogContentsProps = Pick<DialogProps, 'footer' | 'children'>;
 
 export type ScrollingDialogContentsProps = Required<Pick<DialogContentsProps, 'footer'>> &
-  Pick<DialogContentsProps, 'scrollRequest' | 'children'>;
+  Pick<DialogContentsProps, 'children'>;
 
 export interface DialogScrollView {
   offset: number;
   height: number;
   contentHeight: number;
+}
+
+export interface ChosenMarkProps {
+  isShown?: boolean;
 }
 
 export interface MenuItemProps {
@@ -118,6 +149,7 @@ export interface MenuItemProps {
   isDisabled?: boolean;
   isChosen?: boolean;
   isSwitchedOn?: boolean;
+  isOption?: boolean;
   onPress: () => void;
 }
 
@@ -147,6 +179,7 @@ export interface MenuTriggerBox {
 }
 
 export interface MenuAnchor {
+  minWidth: number;
   top: number;
   bottom: number;
   roomBelow: number;
@@ -155,7 +188,15 @@ export interface MenuAnchor {
   right?: number;
 }
 
+export interface MenuControls {
+  isOpen: boolean;
+  anchor: MenuAnchor | null;
+  open: (event: GestureResponderEvent) => void;
+  close: () => void;
+}
+
 export interface MenuPosition {
+  minWidth: number;
   top?: number;
   bottom?: number;
   left?: number;
@@ -168,10 +209,11 @@ export type MenuProps = PropsWithChildren<{
   isOpen: boolean;
   anchor: MenuAnchor | null;
   footer: ReactNode;
+  onDismiss?: () => void;
   onClose: () => void;
 }>;
 
-export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onClose'>;
+export type MenuPopupProps = Omit<MenuProps, 'isOpen' | 'onDismiss' | 'onClose'>;
 
 export type MenuFieldProps = PropsWithChildren<{
   label: string;

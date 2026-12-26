@@ -6,6 +6,7 @@ import {
   isLastTimeChosen,
   lastTimeNote,
   toCustomBoxText,
+  toDraftCompletedCount,
   toEditedEnds,
   toEndCalendarHint,
   toEndsBoxText,
@@ -33,7 +34,12 @@ import type {
   DueOptionalControls,
   DueTimeControls,
 } from '../due.domain';
-import type { IfMissedControls, RepeatControls, RepeatEndsControls } from '../repeat.domain';
+import {
+  type IfMissedControls,
+  type RepeatControls,
+  type RepeatEndsControls,
+  toChoiceLabel,
+} from '../repeat.domain';
 import { useCustomRepeat } from './use-custom-repeat.hook';
 
 export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: DueDialogInput) {
@@ -68,6 +74,7 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     onCloseClock: () => send({ type: 'clockClosed' }),
   };
   const calendar: DueCalendarControls = {
+    today,
     month,
     shadedDates: snapshot.matches('open')
       ? toShadedDialogDates({ ...snapshot.context, firstDayOfWeek })
@@ -78,13 +85,15 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
     onShowThisMonth: () => send({ type: 'thisMonthPressed', today }),
   };
   const ends = toEditedEnds(snapshot.context);
+  const completedCount = toDraftCompletedCount(snapshot.context);
   const repeatEnds: RepeatEndsControls = {
     ends,
-    boxText: toEndsBoxText(ends, today),
+    boxText: toEndsBoxText(ends, today, completedCount),
     error: snapshot.context.endsError,
     note: isLastTimeChosen(snapshot.context, calendarSettings) ? lastTimeNote : null,
     calendar: {
       isOpen: snapshot.matches({ open: 'endCalendar' }),
+      today,
       hint: toEndCalendarHint(draft, today),
       firstDate: toFirstEndDate(draft),
       month: snapshot.context.endMonth,
@@ -107,10 +116,14 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       send({ type: 'endsChosen', choice: repeatEndsChoiceSchema.parse(choice), today }),
   };
   const preset = toShownPreset(snapshot.context);
+  const presetChoices = toPresetChoices(draft);
   const repeatControls: RepeatControls = {
     preset,
-    choices: toPresetChoices(draft),
-    boxText: preset === 'custom' ? toCustomBoxText(snapshot.context) : undefined,
+    choices: presetChoices,
+    valueText:
+      preset === 'custom'
+        ? toCustomBoxText(snapshot.context)
+        : toChoiceLabel(presetChoices, preset),
     onChoosePreset: (chosen: string) => {
       const chosenPreset = repeatPresetSchema.parse(chosen);
       send(
@@ -120,7 +133,9 @@ export function useDueDialog({ due, repeat, calendarSettings, onChangeDue }: Due
       );
     },
   };
-  const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings);
+  const custom = useCustomRepeat(snapshot.children.customRepeat, calendarSettings, () =>
+    send({ type: 'customLeft' })
+  );
   const optional: DueOptionalControls = {
     isOptional: snapshot.context.isOptional,
     onChangeOptional: (isOptional: boolean) => send({ type: 'optionalSwitched', isOptional }),

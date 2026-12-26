@@ -1,52 +1,42 @@
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
+import { appendLoopCountDigit, deleteLastDigit } from '@run-my-day/core/task-editor';
 
-import { Button } from '../../form/components/Button.component';
-import { FormField } from '../../form/components/FormField.component';
-import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
-import { Dialog } from '../../layout/components/Dialog.component';
 import type { RepeatEndCountDialogProps } from '../repeat.domain';
+import { DigitEntryDialog } from './DigitEntryDialog.component';
 
 export function RepeatEndCountDialog({
   draft,
   error,
-  canEdit,
   onChange,
   onSet,
   onClose,
   onPressOutside,
 }: RepeatEndCountDialogProps) {
-  const enterProps = useEnterKey(onSet);
-  const fieldRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const [isShown, setIsShown] = useState(false);
-
-  useEffect(() => {
-    if (isShown) {
-      fieldRef.current?.focus();
-    }
-  }, [isShown]);
+  const entry = {
+    digits: draft,
+    display: draft,
+    hasDigits: draft !== '',
+    error,
+    typeDigit(digit: string): void {
+      const typed = appendLoopCountDigit(draft, digit);
+      onChange(typed);
+    },
+    deleteDigit(): void {
+      const remaining = deleteLastDigit(draft);
+      onChange(remaining);
+    },
+    choose: onSet,
+  };
 
   return (
-    <Dialog
-      title="Choose the repeat count"
-      isOpen
-      footer={<Button title="Set" variant="primary" disabled={!canEdit} onPress={onSet} />}
-      onShow={() => setIsShown(true)}
+    <DigitEntryDialog
+      title="Number of times"
+      detail="Choose the repeat count"
+      label="Number of times"
+      placeholder="Type a number"
+      okTitle="Set"
+      entry={entry}
       onClose={onClose}
-      onPressOutside={onPressOutside}
-    >
-      <FormField
-        label="Number of times"
-        value={draft}
-        errorMessage={error}
-        isRequired={false}
-        keyboardType="number-pad"
-        enterKeyHint="done"
-        ref={fieldRef}
-        editable={canEdit}
-        onChangeText={onChange}
-        {...enterProps}
-      />
-    </Dialog>
+      onLeave={onPressOutside}
+    />
   );
 }

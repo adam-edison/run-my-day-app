@@ -15,13 +15,16 @@ export function StepListDialogs({
 }: StepListDialogsProps) {
   const keepDigits = useKeptDigits(onClose);
   const doneStep = steps.find(step => step.key === doneStepKey);
-  const isGroupLoops = groups.some(group => group.key === loopsKey);
+  const loopedGroup = groups.find(group => group.key === loopsKey);
+  const isGroupLoops = loopedGroup !== undefined;
+  const loopedName = loopedGroup?.name ?? toStepTitle(steps, loopsKey);
 
   return (
     <>
       {estimateStepKey !== null && (
         <StepEstimateDialog
           {...keepDigits(`length ${estimateStepKey}`)}
+          stepTitle={toStepTitle(steps, estimateStepKey)}
           onChoose={estimateSeconds => {
             stepActions.changeStepEstimate(estimateStepKey, estimateSeconds);
             keepDigits(`length ${estimateStepKey}`).onClose();
@@ -32,6 +35,7 @@ export function StepListDialogs({
         <StepLoopCountDialog
           {...keepDigits(`loops ${loopsKey}`)}
           title={isGroupLoops ? 'Group loops' : undefined}
+          detail={loopedName}
           onChoose={loopCount => {
             const change = isGroupLoops
               ? stepActions.changeGroupLoopCount
@@ -54,4 +58,8 @@ export function StepListDialogs({
       )}
     </>
   );
+}
+
+function toStepTitle(steps: StepListDialogsProps['steps'], key: string | null): string {
+  return steps.find(step => step.key === key)?.title ?? '';
 }

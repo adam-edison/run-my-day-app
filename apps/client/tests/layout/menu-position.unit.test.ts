@@ -11,6 +11,7 @@ describe('menu position', () => {
       bottom: 270,
       roomBelow: 210,
       roomAbove: 381,
+      minWidth: 230,
       right: 42,
     });
   });
@@ -21,22 +22,43 @@ describe('menu position', () => {
     expect(toMenuAnchor(button, 393, 659)).toMatchObject({ left: 16 });
   });
 
+  it('keeps the menu of a full-width row 8 pixels from the left edge and 340 pixels wide', () => {
+    const row = { x: 0, y: 91, width: 393, height: 40 };
+
+    expect(toMenuAnchor(row, 393, 659)).toMatchObject({ left: 8, minWidth: 340 });
+  });
+
   it('opens below the button when the whole menu fits there', () => {
     const anchor = toMenuAnchor(statusButton, 393, 659);
 
-    expect(toMenuPosition(anchor, 200)).toEqual({ top: 441, right: 42, maxHeight: 210 });
+    expect(toMenuPosition(anchor, 200)).toEqual({
+      minWidth: 230,
+      top: 441,
+      right: 42,
+      maxHeight: 210,
+    });
   });
 
   it('opens above the button when the menu does not fit below and there is more room above', () => {
     const anchor = toMenuAnchor(statusButton, 393, 659);
 
-    expect(toMenuPosition(anchor, 290)).toEqual({ bottom: 270, right: 42, maxHeight: 381 });
+    expect(toMenuPosition(anchor, 290)).toEqual({
+      minWidth: 230,
+      bottom: 270,
+      right: 42,
+      maxHeight: 381,
+    });
   });
 
   it('stays below the button when the menu does not fit below and there is less room above', () => {
     const button = { x: 241, y: 150, width: 110, height: 36 };
     const anchor = toMenuAnchor(button, 393, 659);
 
-    expect(toMenuPosition(anchor, 600)).toEqual({ top: 194, right: 42, maxHeight: 457 });
+    expect(toMenuPosition(anchor, 600)).toEqual({
+      minWidth: 230,
+      top: 194,
+      right: 42,
+      maxHeight: 457,
+    });
   });
 });

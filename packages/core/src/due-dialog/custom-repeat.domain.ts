@@ -48,7 +48,7 @@ type CustomRepeatEvent =
   | { type: 'dateToggled'; date: string }
   | { type: 'monthShifted'; change: number }
   | { type: 'thisMonthPressed'; today: string }
-  | { type: 'backPressed' };
+  | { type: 'repeatSet' };
 
 export interface CustomRepeatMachineTypes {
   context: CustomRepeatContext;

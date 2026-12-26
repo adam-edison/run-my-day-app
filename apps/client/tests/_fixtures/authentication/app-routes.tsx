@@ -40,7 +40,8 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
         </Wrapper>
       ),
       index: Home,
-      'tasks/[id]': () => <Text>Task editor screen</Text>,
+      'tasks/[id]/_layout': () => <Slot />,
+      'tasks/[id]/index': () => <Text>Task editor screen</Text>,
       'sign-in': () => <Text>Sign-in screen</Text>,
       'create-account': () => <Text>Create account screen</Text>,
       'unsupported-build': UnsupportedBuildMessage,

@@ -46,7 +46,7 @@ describe('custom repeat page machine', () => {
 
     actor.send({ type: 'intervalChanged', interval: '7' });
     actor.send({ type: 'skipWeekendsToggled' });
-    actor.send({ type: 'backPressed' });
+    actor.send({ type: 'repeatSet' });
 
     expect(actor.getSnapshot().status).toBe('active');
     expect(actor.getSnapshot().context.error).toBe(
@@ -61,7 +61,7 @@ describe('custom repeat page machine', () => {
     }).start();
 
     actor.send({ type: 'intervalChanged', interval: '0' });
-    actor.send({ type: 'backPressed' });
+    actor.send({ type: 'repeatSet' });
     const error = actor.getSnapshot().context.error;
     actor.send({ type: 'intervalChanged', interval: '2' });
 
@@ -78,7 +78,7 @@ describe('custom repeat page machine', () => {
 
     actor.send({ type: 'unitChosen', unit: 'weeks' });
     actor.send({ type: 'dayToggled', day: 'thursday' });
-    actor.send({ type: 'backPressed' });
+    actor.send({ type: 'repeatSet' });
 
     expect(actor.getSnapshot().context.error).toBe('Choose at least one day.');
   });
@@ -89,7 +89,7 @@ describe('custom repeat page machine', () => {
     }).start();
 
     actor.send({ type: 'typeChosen', repeatType: 'specificDates' });
-    actor.send({ type: 'backPressed' });
+    actor.send({ type: 'repeatSet' });
 
     expect(actor.getSnapshot().context.error).toBe('Choose at least one date.');
   });
@@ -103,7 +103,7 @@ describe('custom repeat page machine', () => {
     actor.send({ type: 'dateToggled', date: '2027-01-20' });
     actor.send({ type: 'dateToggled', date: '2027-01-28' });
     actor.send({ type: 'dateToggled', date: '2027-01-20' });
-    actor.send({ type: 'backPressed' });
+    actor.send({ type: 'repeatSet' });
 
     expect(actor.getSnapshot().status).toBe('done');
     expect(actor.getSnapshot().output?.dates).toEqual(['2027-01-28']);

@@ -8,7 +8,7 @@ import {
 import { toCalendarMonth } from '../task/due-picker.helpers';
 import type { IfMissed, Repeat, RepeatChange, RepeatPreset } from '../task/repeat.domain';
 import { customLabel, toPresetRepeat, toRepeatPreset } from '../task/repeat-preset.helpers';
-import { toRepeatLabel } from '../task/repeat-text.helpers';
+import { toRepeatPatternLabel } from '../task/task-details-text.helpers';
 import { keepCompletions, toCompletedCount } from '../task/repeat-completions.helpers';
 import { toShadedDates } from '../task/repeat-shading.helpers';
 import { type DueDraft, dueDateSchema, dueDraftSchema } from '../task/task.domain';
@@ -65,7 +65,7 @@ export function isIfMissedShown(context: IfMissedShownInput): boolean {
 
 export function toCustomBoxText(context: ShownEndsInput): string {
   const { repeat } = toDraftRepeat({ ...context, ends: endlessDraft });
-  return repeat === null ? customLabel : toRepeatLabel(repeat);
+  return repeat === null ? customLabel : toRepeatPatternLabel(repeat);
 }
 
 export function toDraftCompletedCount(context: ShownEndsInput): number {

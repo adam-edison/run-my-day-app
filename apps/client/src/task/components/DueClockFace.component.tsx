@@ -8,11 +8,11 @@ import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
-import { type DueClockFaceProps, dialRadius } from '../due.domain';
+import type { DueClockFaceProps } from '../due.domain';
 
-const choiceSize = 36;
+const choiceSize = 34;
 
-const faceSize = (dialRadius.outer + choiceSize / 2 + 4) * 2;
+const faceSize = 220;
 
 const center = faceSize / 2;
 
@@ -130,6 +130,6 @@ const useStyles = themedStyles(colors => ({
     justifyContent: 'center',
     borderRadius: radius.base,
   },
-  text: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.body },
+  text: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },
   chosenText: { color: colors.primaryForeground },
 }));

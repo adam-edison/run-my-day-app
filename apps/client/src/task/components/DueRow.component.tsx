@@ -1,4 +1,4 @@
-import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Calendar from 'lucide-react-native/icons/calendar';
 import X from 'lucide-react-native/icons/x';
 import { useId } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -42,7 +42,7 @@ export function DueRow({
         value={isEmpty ? 'No due date' : dueText}
         spokenValue={isOverdue ? `${dueText}, overdue` : undefined}
         note={isOptional && !isEmpty ? 'optional' : undefined}
-        icon={<DetailIcon icon={CalendarDays} />}
+        icon={<DetailIcon icon={Calendar} />}
         badge={isOverdue ? pill : undefined}
         trailing={isEmpty || !openProps.canPress ? undefined : clearButton}
         isEmpty={isEmpty}

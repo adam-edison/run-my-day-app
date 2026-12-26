@@ -26,11 +26,13 @@ export interface DigitKeypadProps {
 }
 
 export interface StepEstimateDialogProps extends KeptDigits {
+  stepTitle: string;
   onChoose: (estimateSeconds: number) => void;
 }
 
 export interface StepLoopCountDialogProps extends KeptDigits {
   title?: string;
+  detail: string;
   onChoose: (loopCount: number) => void;
 }
 
@@ -56,11 +58,20 @@ type DigitEntryParse =
 
 export interface DigitEntryDialogProps {
   title: string;
+  detail?: string;
   label: string;
   placeholder?: string;
+  okTitle?: string;
   entry: DigitEntry;
   onClose: () => void;
   onLeave: (digits: string) => void;
+}
+
+export interface DigitDialogButtonsProps {
+  okTitle: string;
+  inputRef: RefObject<TextInputInstance | null>;
+  onChoose: () => void;
+  onClose: () => void;
 }
 
 export interface GroupDeleteConfirmationProps {

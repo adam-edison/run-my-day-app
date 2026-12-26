@@ -27,16 +27,19 @@ export function StepRowLead({ rowKey, list, name }: StepRowLeadProps) {
 
   const { onMoveUp, onMoveDown } = toMoveHandlers(list, rowKey);
   return (
-    <RowDragHandle
-      name={name}
-      height={height}
-      isDraggable={list.mode === 'editing'}
-      onMove={offset => (offset < 0 ? onMoveUp?.() : onMoveDown?.())}
-    />
+    <View style={styles.handle}>
+      <RowDragHandle
+        name={name}
+        height={height}
+        isDraggable={list.mode === 'editing'}
+        onMove={offset => (offset < 0 ? onMoveUp?.() : onMoveDown?.())}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tick: { paddingLeft: 5, paddingRight: 3 },
+  tick: { paddingLeft: 5, marginRight: -1 },
+  handle: { marginRight: -3 },
   space: { width: 10 },
 });

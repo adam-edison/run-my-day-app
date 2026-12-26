@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { type GestureResponderEvent, useWindowDimensions } from 'react-native';
 
-import type { MenuAnchor, MenuTriggerBox } from '../layout.domain';
+import type { MenuAnchor, MenuControls, MenuTriggerBox } from '../layout.domain';
 import { keepMenuTrigger } from '../focus-return';
 import { toMenuAnchor } from '../menu-position';
 
-export function useMenuAnchor() {
+export function useMenuAnchor(): MenuControls {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [trigger, setTrigger] = useState<MenuTriggerBox | null>(null);

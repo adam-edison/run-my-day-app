@@ -11,6 +11,7 @@ import {
 } from '../task/repeat.domain';
 import { isEndOnOrAfterDue, isRepeatComingDue } from '../task/repeat-coming-due.helpers';
 import { toMonthDayText } from '../task/due-text.helpers';
+import { toCountText } from '../task/task-estimate.helpers';
 import { dueDateSchema } from '../task/task.domain';
 import { endBeforeDueMessage } from '../task/task-request.domain';
 import type { EndsIssueInput, RuleEndsIssueInput, ShownEndsInput } from './due-dialog.domain';
@@ -60,13 +61,17 @@ export function readCountIssues(count: string, completedCount: number): string[]
   return parsed.error.issues.map(({ message }) => message);
 }
 
-export function toEndsBoxText({ choice, date, count }: RepeatEndsDraft, today: string): string {
+export function toEndsBoxText(
+  { choice, date, count }: RepeatEndsDraft,
+  today: string,
+  completedCount: number
+): string {
   if (choice === 'onDate') {
     return toEndDateBoxText(date, today);
   }
 
   if (choice === 'afterCount') {
-    return toEndCountBoxText(count);
+    return toEndCountBoxText(count, completedCount);
   }
 
   return 'Endless';
@@ -106,10 +111,10 @@ function toEndDateBoxText(date: string, today: string): string {
   }
 
   const dayText = toMonthDayText(endDate, today);
-  return `Ends ${dayText}`;
+  return `On ${dayText}`;
 }
 
-function toEndCountBoxText(count: string): string {
+function toEndCountBoxText(count: string, completedCount: number): string {
   const text = count.trim();
   const times = Number(text);
 
@@ -117,7 +122,8 @@ function toEndCountBoxText(count: string): string {
     return 'End by a repeat count';
   }
 
-  return `Ends after ${times} ${times === 1 ? 'time' : 'times'}`;
+  const timesText = toCountText(times, 'time');
+  return `After ${timesText}, ${times - completedCount} left`;
 }
 
 function isRuleInput(input: EndsIssueInput): input is RuleEndsIssueInput {

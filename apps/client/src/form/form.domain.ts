@@ -1,14 +1,7 @@
-import type {
-  ComponentProps,
-  ComponentRef,
-  PropsWithChildren,
-  ReactNode,
-  Ref,
-  RefObject,
-} from 'react';
+import type { ComponentProps, ComponentRef, ReactNode, Ref, RefObject } from 'react';
 import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
 
-import type { ViewElement } from '../layout/layout.domain';
+import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
 import type { UnconfirmedSave } from './save-status.domain';
 
@@ -62,6 +55,36 @@ export interface Choice {
   isDisabled?: boolean;
 }
 
+interface ChoiceMenuContents {
+  label: string;
+  choices: Choice[];
+  selectedValue: string | null;
+  isChosenAfterClose?: boolean;
+  onChoose: (value: string) => void;
+}
+
+export interface ChoiceMenuProps extends ChoiceMenuContents {
+  menu: MenuControls;
+}
+
+export interface ChoiceBoxProps extends ChoiceMenuContents {
+  valueText: string;
+  isDisabled: boolean;
+}
+
+export interface ChoiceRowProps extends ChoiceBoxProps {
+  info?: string;
+  buttonRef?: Ref<ViewElement>;
+}
+
+export interface SwitchRowProps {
+  label: string;
+  info?: string;
+  isOn: boolean;
+  isDisabled: boolean;
+  onChange: (isOn: boolean) => void;
+}
+
 export interface ChoiceOptionProps {
   choice: Choice;
   isSelected: boolean;
@@ -71,8 +94,6 @@ export interface ChoiceOptionProps {
 
 export interface ChoiceFieldProps {
   label: string;
-  buttonRef?: Ref<ComponentRef<typeof View>>;
-  isLabelShown?: boolean;
   description?: string;
   choices: Choice[];
   selectedValue: string | null;
@@ -80,11 +101,7 @@ export interface ChoiceFieldProps {
   errorMessage?: string | null;
   disabled: boolean;
   search?: ChoiceSearch;
-  clear?: ChoiceClear;
-  isStacked?: boolean;
   isOneLine?: boolean;
-  shownValue?: string;
-  isChosenAfterClose?: boolean;
   onChoose: (value: string) => void;
 }
 
@@ -92,11 +109,6 @@ interface ChoiceSearch {
   label: string;
   filter: (text: string) => Choice[];
   toNoMatchMessage: (text: string) => string;
-}
-
-interface ChoiceClear {
-  label: string;
-  onPress: () => void;
 }
 
 export interface ChoiceSearchFieldProps {
@@ -111,14 +123,6 @@ export interface ChoiceFieldLabelProps {
   description: string | undefined;
 }
 
-export interface CheckboxFieldProps {
-  label: string;
-  hint: string;
-  isChecked: boolean;
-  isDisabled: boolean;
-  onPress: () => void;
-}
-
 export interface TickBoxProps {
   isChecked: boolean;
 }
@@ -127,16 +131,10 @@ export interface SwitchMarkProps {
   isOn: boolean;
 }
 
-export type SwitchFieldProps = PropsWithChildren<{
-  label: string;
-  isOn: boolean;
-  isDisabled?: boolean;
-  onChange: (isOn: boolean) => void;
-}>;
-
 export interface ChoicePillProps {
   label: string;
   text: string;
+  isStretched?: boolean;
   isChosen: boolean;
   isDisabled: boolean;
   onPress: () => void;

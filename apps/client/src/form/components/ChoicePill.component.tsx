@@ -4,7 +4,14 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
 import type { ChoicePillProps } from '../form.domain';
 
-export function ChoicePill({ label, text, isChosen, isDisabled, onPress }: ChoicePillProps) {
+export function ChoicePill({
+  label,
+  text,
+  isStretched,
+  isChosen,
+  isDisabled,
+  onPress,
+}: ChoicePillProps) {
   const styles = useStyles();
 
   return (
@@ -15,6 +22,7 @@ export function ChoicePill({ label, text, isChosen, isDisabled, onPress }: Choic
       disabled={isDisabled}
       style={[
         styles.option,
+        isStretched && styles.stretchedOption,
         isChosen && styles.chosenOption,
         isDisabled && !isChosen && styles.disabledOption,
       ]}
@@ -35,6 +43,7 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.base,
     backgroundColor: colors.card,
   },
+  stretchedOption: { flex: 1, height: 38, alignItems: 'center', paddingHorizontal: 0 },
   chosenOption: { borderColor: colors.foreground },
   disabledOption: { opacity: 0.5 },
   optionText: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: fontSize.label },

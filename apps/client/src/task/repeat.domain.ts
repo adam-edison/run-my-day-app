@@ -14,11 +14,12 @@ import type { Choice } from '../form/form.domain';
 export interface RepeatControls {
   preset: RepeatPreset;
   choices: RepeatPresetChoice[];
-  boxText: string | undefined;
+  valueText: string;
   onChoosePreset: (preset: string) => void;
 }
 
 interface CustomRepeatCalendarControls {
+  today: string;
   month: string;
   firstDate: string;
   firstDayOfWeek: DayOfTheWeek;
@@ -30,6 +31,7 @@ interface CustomRepeatCalendarControls {
 export interface CustomRepeatControls {
   draft: CustomRepeatDraft;
   error: string | null;
+  summary: string;
   days: DayOfTheWeek[];
   monthlyOnChoices: Choice[];
   calendar: CustomRepeatCalendarControls;
@@ -39,6 +41,7 @@ export interface CustomRepeatControls {
   onToggleSkipWeekends: () => void;
   onToggleDay: (day: DayOfTheWeek) => void;
   onChooseMonthlyOn: (monthlyOn: string) => void;
+  onSet: () => void;
   onBack: () => void;
 }
 
@@ -46,25 +49,8 @@ export interface CustomRepeatPageProps extends CustomRepeatControls {
   canEdit: boolean;
 }
 
-export interface RepeatCustomHeaderProps {
-  onBack: () => void;
-}
-
-export interface RepeatFieldProps extends RepeatControls {
-  buttonRef: RefObject<ComponentRef<typeof View> | null>;
-  canEdit: boolean;
-}
-
-export interface DueRepeatSettingsProps {
-  repeat: RepeatControls;
-  ifMissed: IfMissedControls | null;
-  repeatEnds: RepeatEndsControls | null;
-  buttonRef: RefObject<ComponentRef<typeof View> | null>;
-  endsRef: RefObject<ComponentRef<typeof View> | null>;
-  canEdit: boolean;
-}
-
 interface RepeatEndCalendarControls {
+  today: string;
   isOpen: boolean;
   hint: string;
   firstDate: string;
@@ -106,17 +92,11 @@ export interface RepeatEndDateDialogProps extends RepeatEndCalendarControls {
   canEdit: boolean;
 }
 
-export interface RepeatEndCountDialogProps extends RepeatEndCountControls {
-  canEdit: boolean;
-}
+export type RepeatEndCountDialogProps = RepeatEndCountControls;
 
 export interface IfMissedControls {
   ifMissed: IfMissed;
   onChooseIfMissed: (ifMissed: string) => void;
-}
-
-export interface IfMissedFieldProps extends IfMissedControls {
-  canEdit: boolean;
 }
 
 export const ifMissedChoices: Choice[] = [
@@ -160,3 +140,7 @@ export const skipWeekendsHint = 'Saturday and Sunday dates are dropped, and coun
 export const monthDayHint = 'A month without this day, such as the 31st in April, is skipped.';
 
 export const specificDatesHint = 'Press each date the task is due on.';
+
+export function toChoiceLabel(choices: Choice[], value: string): string {
+  return choices.find(choice => choice.value === value)?.label ?? '';
+}
