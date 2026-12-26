@@ -18,7 +18,11 @@ export function MarkdownField({
   const [caret, setCaret] = useState<number | null>(null);
   const isEmpty = text.trim() === '';
 
-  if (!isEditing && !isEmpty && errorMessage === null) {
+  if (!canEdit && isEditing) {
+    setIsEditing(false);
+  }
+
+  if (!isEmpty && (!canEdit || (!isEditing && errorMessage === null))) {
     return (
       <FormattedNotes
         label={label}
@@ -38,7 +42,7 @@ export function MarkdownField({
         variant="muted"
         style={{ paddingHorizontal: cardPadding, paddingVertical: 9, fontSize: 14, lineHeight: 19 }}
       >
-        {isEmpty ? emptyText : text}
+        {emptyText}
       </ThemedText>
     );
   }

@@ -49,17 +49,27 @@ export interface TaskCommentListInput {
   editEventId: string;
 }
 
-interface TaskCommentListContext extends TaskCommentListInput {
+export type RowKeys = Record<string, string | undefined>;
+
+interface CommentRefusal {
+  key: string;
+  rejection: TaskCommentRejection;
+}
+
+export interface TaskCommentListContext extends TaskCommentListInput {
   comments: TaskComment[];
   drafts: CommentDraft[];
+  rowKeys: RowKeys;
   sentDraft: CommentDraft | null;
+  refusals: CommentRefusal[];
   deletingCommentId: string | null;
+  deletingDraft: CommentDraft | null;
   rejection: TaskCommentRejection | null;
   deleteProblem: TaskCommentRejection | 'unconfirmed' | null;
   retryCount: number;
 }
 
-export type CommentContents = Pick<TaskCommentListContext, 'comments' | 'drafts'>;
+export type CommentContents = Pick<TaskCommentListContext, 'comments' | 'drafts' | 'rowKeys'>;
 
 type TaskCommentListPhase = 'loading' | 'loadFailed' | 'open';
 

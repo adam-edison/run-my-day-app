@@ -2,7 +2,7 @@ import { isLockedStatus } from '@run-my-day/core/task';
 import type { TaskEditorState } from '@run-my-day/core/task-editor';
 import type { TaskCommentListState } from '@run-my-day/core/task-comment-list';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { IconButton } from '../../form/components/IconButton.component';
@@ -27,7 +27,14 @@ export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
     start: <IconButton label="Back to the task" icon={ArrowLeft} isInBar onPress={onBack} />,
     end: null,
   });
-  const problem = toSaveProblem(state, comments.state);
+  const [lastProblem, setLastProblem] = useState<string | null>(null);
+  const isSaving = state.saveStatus === 'saving' || comments.state.saveStatus === 'saving';
+  const problem = toSaveProblem(state, comments.state) ?? (isSaving ? lastProblem : null);
+
+  if (problem !== lastProblem) {
+    setLastProblem(problem);
+  }
+
   useScreenToast({ edge: 'top', contents: <Toast message={problem} /> });
 
   if (phase === 'loading') {

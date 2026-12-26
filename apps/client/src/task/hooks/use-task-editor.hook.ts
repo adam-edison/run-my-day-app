@@ -22,7 +22,6 @@ import { useCallback, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import {
-  useAddressKey,
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
@@ -73,7 +72,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     [send]
   );
   useRefreshedProgress(id, isOpen, refreshProgress);
-  const keptInputKey = useAddressKey('task-draft');
+  const keptInputKey = `task-draft-${id}`;
   useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
   useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
     send({ type: 'titleChanged', draft: kept })

@@ -118,7 +118,7 @@ function toEndCountBoxText(count: string, completedCount: number): string {
   const text = count.trim();
   const times = Number(text);
 
-  if (text === '' || !endCountSchema.safeParse(times).success) {
+  if (!endCountSchema.safeParse(times).success || times <= completedCount) {
     return 'End by a repeat count';
   }
 

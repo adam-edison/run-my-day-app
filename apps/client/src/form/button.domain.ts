@@ -34,7 +34,7 @@ export interface IconButtonProps {
   isPressed?: boolean;
   isInBar?: boolean;
   tone?: 'muted' | 'destructive';
-  onPressIn?: () => void;
+  onPressStart?: () => void;
   onPress: (event: GestureResponderEvent) => void;
 }
 

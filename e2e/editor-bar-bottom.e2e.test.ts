@@ -5,7 +5,7 @@ import { addTask } from './_fixtures/tasks';
 import { addToSteps } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
-test.describe('app bar at the bottom of the task editor of the screen', () => {
+test.describe('app bar at the bottom of the screen in the task editor', () => {
   test('keeps the bar of the app at the bottom of a phone screen after Undo removes a step and after Done closes the selection bar', async ({
     page,
   }) => {
