@@ -11,6 +11,7 @@ import type {
   CalendarEventRepositoryInterface,
   CalendarEventsReadServiceInput,
   CalendarEventsReadServiceInterface,
+  CalendarSettingsRepositoryInterface,
   GoogleCalendarEventsClientInterface,
   GoogleEventsRead,
   StoredCalendarConnection,
@@ -27,6 +28,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
   private readonly userId: string;
   private readonly calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   private readonly calendarEventRepository: CalendarEventRepositoryInterface;
+  private readonly calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   private readonly calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   private readonly googleCalendarEventsClient: GoogleCalendarEventsClientInterface;
   private readonly dayAndTimeRepository: DayAndTimeRepositoryInterface;
@@ -37,6 +39,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
     this.userId = input.signedInUser.id;
     this.calendarConnectionRepository = input.calendarConnectionRepository;
     this.calendarEventRepository = input.calendarEventRepository;
+    this.calendarSettingsRepository = input.calendarSettingsRepository;
     this.calendarAccessTokenService = input.calendarAccessTokenService;
     this.googleCalendarEventsClient = input.googleCalendarEventsClient;
     this.dayAndTimeRepository = input.dayAndTimeRepository;
@@ -118,7 +121,8 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
     const versions = await this.dayAndTimeRepository.findHistory(this.userId);
     const history = toDayAndTimeHistory(versions, 'UTC');
     const timeZone = history.at(-1)?.timeZone ?? 'UTC';
-    const window = toCalendarReadWindow({ now: readAt.toISOString(), timeZone });
+    const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
+    const window = toCalendarReadWindow({ now: readAt.toISOString(), timeZone, daysAhead });
 
     try {
       const accessToken =

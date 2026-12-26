@@ -80,6 +80,7 @@ describe('calendar settings', () => {
     await withWebPlatform(async () => {
       const calendarApi = new CalendarApiFake({
         state: 'connected',
+        daysAhead: 2,
         lastReadAt: null,
         calendars: [{ id: 'primary', name: 'ada@example.com' }],
         blocksCalendar: null,
@@ -99,6 +100,7 @@ describe('calendar settings', () => {
   it('keeps the connection and shows a message when the server does not disconnect', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
@@ -130,6 +132,7 @@ describe('calendar settings', () => {
   it('shows no message after Google sends the browser back connected', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
@@ -152,7 +155,7 @@ describe('calendar settings', () => {
 
   it('names the server settings to check when Google refuses the Google client', async () => {
     await withWebPlatform(async () => {
-      const calendarApi = new CalendarApiFake({ state: 'clientRefused' });
+      const calendarApi = new CalendarApiFake({ state: 'clientRefused', daysAhead: 2 });
 
       await openSettings(createAppClientsFake({ calendarApi }));
 
@@ -188,6 +191,7 @@ describe('last read line', () => {
   it('shows midnight with two-digit hours', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: '2026-12-18T05:40:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: { id: 'primary', name: 'ada@example.com' },
@@ -201,6 +205,7 @@ describe('last read line', () => {
   it('shows not read yet when there is no read', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: null,
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: { id: 'primary', name: 'ada@example.com' },
@@ -214,6 +219,7 @@ describe('last read line', () => {
   it('shows the time for a read today', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: '2026-12-18T15:42:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: { id: 'primary', name: 'ada@example.com' },
@@ -227,6 +233,7 @@ describe('last read line', () => {
   it('shows the date and time for a read on an earlier day', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: '2026-12-17T15:42:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: { id: 'primary', name: 'ada@example.com' },

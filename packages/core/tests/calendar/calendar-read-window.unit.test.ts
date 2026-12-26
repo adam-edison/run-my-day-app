@@ -3,18 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { toCalendarReadWindow } from '../../src/calendar/calendar-read-window.helpers';
 
 describe('calendar read window', () => {
-  it('uses 48 hours back and 2 days ahead by default', () => {
-    const window = toCalendarReadWindow({
-      now: '2026-12-18T10:42:00Z',
-      timeZone: 'UTC',
-    });
-
-    expect(window).toEqual({
-      timeMin: '2026-12-16T10:42:00Z',
-      timeMax: '2026-12-20T10:42:00Z',
-    });
-  });
-
   it('uses 48 hours back and 2 days ahead', () => {
     const window = toCalendarReadWindow({
       now: '2026-12-18T10:42:00Z',

@@ -14,3 +14,10 @@ export interface CalendarDialogLayout {
   isLastCalendarReachable: boolean;
   isLastNameWhole: boolean;
 }
+
+export interface ReadAheadDialogLayout {
+  isDialogOnScreen: boolean;
+  isEachPartInsideDialog: boolean;
+  arePartsApart: boolean;
+  isUnitBesideField: boolean;
+}
