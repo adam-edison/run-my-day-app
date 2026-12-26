@@ -1,3 +1,4 @@
+import { historyRow, readHistoryFieldTexts, stepRunRow } from './_fixtures/history';
 import { createAccount } from './_fixtures/account';
 import { failNextRequest } from './_fixtures/failed-request';
 import { addRoutine, archiveTask, startRoutine } from './_fixtures/routine-run';
@@ -48,12 +49,13 @@ test.describe('continuing loops after a stop', () => {
     await expect.poll(async () => (await readGroupedTask(page, task)).status).toBe('done');
 
     await page.goto('/history');
-    const entries = page.getByRole('listitem');
-    await expect(entries.filter({ hasText: 'Incomplete · ' })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Work.*real .*Done/ })).toHaveCount(3);
-    await expect(entries.filter({ hasText: /Rest.*real .*Done/ })).toHaveCount(3);
-    await expect(entries.filter({ hasText: /Rest.*Interrupted/ })).toHaveCount(2);
-    await expect(entries.filter({ hasText: /Round.*Edited/ })).toHaveCount(1);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(3);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(3);
+    await expect(historyRow(page, { title: 'Rest', change: 'Interrupted' })).toHaveCount(2);
+    await expect(historyRow(page, { title: 'Round', change: 'Edited' })).toHaveCount(1);
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    const results = await readHistoryFieldTexts(page, runEnd, 'Result');
+    expect(results).toEqual(['ResultComplete', 'ResultIncomplete', 'ResultIncomplete']);
   });
 
   test('keeps the task open when no loops are left, and completes it at the next start', async ({

@@ -24,6 +24,12 @@ export function HistoryFieldValue({ value }: HistoryFieldValueProps) {
 }
 
 const useStyles = themedStyles(colors => ({
-  text: { flex: 1, flexShrink: 1, color: colors.foreground, fontSize: fontSize.body },
+  text: {
+    flex: 1,
+    minWidth: 0,
+    color: colors.foreground,
+    fontSize: fontSize.body,
+    lineHeight: 20,
+  },
   list: { flex: 1, gap: spacing.xxs },
 }));

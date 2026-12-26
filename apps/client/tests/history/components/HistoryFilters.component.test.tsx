@@ -63,14 +63,20 @@ describe('History search and filters', () => {
     expect(screen.getByText('Pay the phone bill')).toBeOnTheScreen();
     expect(screen.queryByText('Pay rent')).not.toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Search history' }));
     await user.type(screen.getByLabelText('Search history'), 'pay');
 
     expect(screen.queryByText('Water plants')).not.toBeOnTheScreen();
     expect(screen.getByText('Pay the phone bill')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Date range, Last 7 days' }));
-    await user.press(screen.getByRole('button', { name: 'All time' }));
+    await user.press(screen.getByRole('button', { name: 'Close search' }));
 
+    expect(screen.getByText('Water plants')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Date range, Last 7 days' }));
+    await user.press(screen.getByRole('menuitem', { name: 'All time' }));
+
+    expect(screen.getByRole('button', { name: 'Date range, All time' })).toBeOnTheScreen();
     expect(screen.getByText('Pay rent')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Routines' }));
@@ -130,6 +136,7 @@ describe('History search and filters', () => {
 
     expect(await screen.findByText('Added')).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Search history' }));
     await user.type(screen.getByLabelText('Search history'), 'edited');
 
     expect(screen.getByText('Edited')).toBeOnTheScreen();

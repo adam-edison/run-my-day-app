@@ -57,10 +57,10 @@ describe('History entry details', () => {
 
     expect(days[0]?.entries[0]?.details).toEqual({
       title: 'Clean kitchen',
-      heading: 'Task · Added · Today · Fri 18 Dec · 08:15',
+      heading: 'Task, Today, Fri, Dec 18, 08:15',
       fields: [
         { label: 'Priority', type: 'value', value: { type: 'text', text: 'P2 High' } },
-        { label: 'Due', type: 'value', value: { type: 'text', text: '18 Dec 09:30' } },
+        { label: 'Due', type: 'value', value: { type: 'text', text: 'Dec 18 09:30' } },
         {
           label: 'Repeat',
           type: 'value',
@@ -102,7 +102,7 @@ describe('History entry details', () => {
 
     expect(days[0]?.entries[0]?.details).toEqual({
       title: 'Dry dishes',
-      heading: 'Step · Deleted · Today · Fri 18 Dec · 10:00',
+      heading: 'Step, Today, Fri, Dec 18, 10:00',
       fields: [
         { label: 'Length', type: 'value', value: { type: 'text', text: '2 min' } },
         { label: 'Loops', type: 'value', value: { type: 'text', text: '3' } },
@@ -141,7 +141,7 @@ describe('History entry details', () => {
     ]);
   });
 
-  it('opens a comment edit under its task title, with the old and new comment', () => {
+  it('opens a comment edit under its new text, with its task and the old and new comment', () => {
     const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
     const days = toHistoryDays({
       events: [
@@ -192,9 +192,10 @@ describe('History entry details', () => {
     });
 
     expect(days[0]?.entries[0]?.details).toEqual({
-      title: 'Call the bank',
-      heading: 'Comment · Edited · Today · Fri 18 Dec · 10:00',
+      title: 'Ask about the fees',
+      heading: 'Comment, Today, Fri, Dec 18, 10:00',
       fields: [
+        { label: 'Task', type: 'value', value: { type: 'text', text: 'Call the bank' } },
         {
           label: 'Comment',
           type: 'change',

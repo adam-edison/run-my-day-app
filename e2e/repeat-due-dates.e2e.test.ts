@@ -10,7 +10,7 @@ import {
 import {
   dayFromToday,
   dayFromUserToday,
-  toHistoryDayText,
+  toShortDayLabel,
   toIsoDate,
   toShortWeekdayName,
 } from './_fixtures/dates';
@@ -51,9 +51,7 @@ test.describe('due dates of a repeating task', () => {
       .click();
     await historyRow(page, { title: 'Take vitamins', change: 'Edited' }).last().click();
     const entry = page.getByRole('dialog', { name: 'Take vitamins' });
-    await expect(historyField(entry, 'Due')).toContainText(
-      `After${toHistoryDayText(threeDaysAgo)}`
-    );
+    await expect(historyField(entry, 'Due')).toContainText(`After${toShortDayLabel(threeDaysAgo)}`);
     await expect(historyField(entry, 'Repeat')).toContainText('AfterRepeats daily');
   });
 
