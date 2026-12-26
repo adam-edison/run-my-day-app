@@ -73,6 +73,11 @@ export type ScreenPageProps = PropsWithChildren<{
   isOnPageColor: boolean;
 }>;
 
+export interface PageListViewport {
+  top: number;
+  height: number;
+}
+
 export interface PageListItemLayout {
   length: number;
   offset: number;

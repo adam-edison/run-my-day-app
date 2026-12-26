@@ -47,6 +47,27 @@ describe('task list paging', () => {
     ]);
   });
 
+  it('loads the next 100 tasks without another scroll when a page arrives and the end is still near', async () => {
+    const taskApi = new TaskApiFake(toNumberedTasks(350));
+    const taskListApi = new TaskListApiFake({
+      taskApi,
+      dayAndTimeApi: new DayAndTimeApiFake(),
+      deviceTimeZone: new DeviceTimeZoneFake('America/New_York'),
+      clock: new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
+    });
+    await openTasks(createAppClientsFake({ taskApi, taskListApi }));
+    const list = await screen.findByLabelText('Tasks');
+
+    await act(() => fireEvent.scroll(list, endOfFirstPage));
+    await act(() => fireEvent(list, 'contentSizeChange', 393, 5500));
+
+    expect(taskListApi.readRanges).toEqual([
+      { start: 0, end: 100 },
+      { start: 100, end: 200 },
+      { start: 200, end: 300 },
+    ]);
+  });
+
   it('finds a task that was just added with a filter on its title', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake(toNumberedTasks(150));

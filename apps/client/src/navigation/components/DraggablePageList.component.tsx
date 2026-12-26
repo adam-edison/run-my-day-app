@@ -3,6 +3,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { useEndReached } from '../hooks/use-end-reached.hook';
 import { usePageListDrag } from '../hooks/use-page-list-drag.hook';
 import type { DraggablePageListProps } from '../page-list-drag.domain';
 import { pageListWindow } from '../page-list.helpers';
@@ -19,6 +20,7 @@ export function DraggablePageList<Item>({
 }: DraggablePageListProps<Item>) {
   const { list, gesture, dragged, shownItems, dragState, liftedStyle, measureViewport } =
     usePageListDrag({ data, itemHeight, drag, keyExtractor });
+  const endReached = useEndReached(onEndReached);
   const styles = useStyles();
 
   return (
@@ -32,7 +34,7 @@ export function DraggablePageList<Item>({
           style={styles.list}
           keyboardShouldPersistTaps="handled"
           data={shownItems}
-          onEndReached={onEndReached}
+          {...endReached}
           getItemLayout={(_, index) => ({ length: itemHeight, offset: index * itemHeight, index })}
           keyExtractor={keyExtractor}
           renderItem={({ item, index }) => (
