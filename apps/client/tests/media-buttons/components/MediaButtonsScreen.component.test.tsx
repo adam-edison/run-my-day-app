@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { act, screen, userEvent, within } from '@testing-library/react-native';
 
 import { MediaButtonsApiFake } from '../../_fakes/media-buttons/media-buttons-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -87,6 +87,18 @@ describe('Media buttons in Settings', () => {
     expect(error).toHaveTextContent(/at least 1 second/);
     expect(screen.getByRole('button', { name: 'Rewind, Do nothing' })).toBeOnTheScreen();
     expect((await mediaButtonsApi.readMediaButtons()).rewind).toEqual({ type: 'doNothing' });
+  });
+
+  it('shows a choice from another device after the next copy from the server', async () => {
+    const mediaButtonsApi = new MediaButtonsApiFake();
+    const clients = createAppClientsFake({ mediaButtonsApi });
+    await openSettings(clients, '/settings/media-buttons');
+    await screen.findByRole('button', { name: 'Rewind, Do nothing' });
+    await mediaButtonsApi.saveMediaButton({ button: 'rewind', action: { type: 'stopRun' } });
+
+    await act(async () => clients.deviceData.notify('copyReplaced'));
+
+    expect(await screen.findByRole('button', { name: 'Rewind, Stop the run' })).toBeOnTheScreen();
   });
 
   it('says that a choice was not saved, and shows the saved action again', async () => {

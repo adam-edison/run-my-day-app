@@ -97,6 +97,34 @@ describe('media buttons during a run', () => {
     expect(screenWakeLock.events).toEqual(['taken 1', 'released 1', 'taken 2']);
   });
 
+  it('leaves the screen free to turn off on the run page when the button was pressed while the run was minimized', async () => {
+    const { mediaSession, screenWakeLock } = await openMediaRun({
+      rewind: { type: 'toggleScreenOn' },
+    });
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'Minimize routine' }));
+
+    await pressKey(mediaSession, 'rewind');
+    await user.press(await screen.findByRole('link', { name: /^Open the run of / }));
+
+    expect(await screen.findByRole('button', { name: 'Done' })).toBeOnTheScreen();
+    expect(screenWakeLock.events).toEqual(['taken 1', 'released 1']);
+  });
+
+  it('closes the question of the Stop button when a media button stops the run', async () => {
+    const { mediaSession } = await openMediaRun({ rewind: { type: 'stopRun' } });
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'Pause' }));
+    await user.press(screen.getByRole('button', { name: 'Stop' }));
+    const question = screen.queryByLabelText('Stop Morning routine?');
+
+    await pressKey(mediaSession, 'rewind');
+
+    expect(question).not.toBeNull();
+    expect(await screen.findByText('Morning routine stopped')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Stop Morning routine?')).not.toBeOnTheScreen();
+  });
+
   it('changes nothing with a button set to do nothing, and leaves it out of the notification', async () => {
     const { mediaSession } = await openMediaRun({ playPause: { type: 'doNothing' } });
 
