@@ -1,8 +1,10 @@
 import { act, userEvent } from '@testing-library/react-native';
 import { screen, within } from 'expo-router/testing-library';
 
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { toCleanKitchen } from '../../_fixtures/task/clean-kitchen';
 import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -111,6 +113,64 @@ describe('the Status row on the page of a step', () => {
 
     expect(await screen.findByRole('button', { name: 'Status, Started' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]?.steps[0]).toMatchObject({ status: 'ready', timeSpentSeconds: null });
+  });
+
+  it('completes a daily task from the page of its last open step, and shows the next due date after Back', async () => {
+    const task = toCleanKitchen({
+      dishes: 'ready',
+      counters: 'done',
+      due: { date: '2026-12-13', time: null, isOptional: false },
+      repeat: {
+        type: 'dueDates',
+        ifMissed: 'oweAll',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+    });
+    const taskApi = new TaskApiFake([task], '2026-12-13T15:00:00.000Z');
+    const clock = new ClockClientFake(new Date('2026-12-13T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await openStep(user, 'Dishes');
+    const stepPage = within(await screen.findByLabelText('Edit step'));
+    await user.press(stepPage.getByRole('button', { name: 'Status, Ready' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Mark done' }));
+    await act(() => jest.advanceTimersByTimeAsync(0));
+
+    expect(stepPage.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
+
+    await closeStep(user);
+
+    expect(await screen.findByText('Completed. Next due Tomorrow (Mon 14th).')).toBeOnTheScreen();
+    expect(taskApi.tasks[0]).toMatchObject({
+      status: 'ready',
+      due: { date: '2026-12-14' },
+      steps: [{ status: 'ready' }, { status: 'ready' }],
+    });
+  });
+
+  it('keeps the open step of a Done task open when the task is archived and that is undone', async () => {
+    const task = toCleanKitchen({
+      dishes: 'done',
+      counters: 'ready',
+      status: 'done',
+      statusBeforeDone: 'ready',
+    });
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await chooseInEditorMenu(user, 'Archive task');
+    await user.press(screen.getByRole('button', { name: 'Archive' }));
+    await screen.findByRole('button', { name: 'Status, Archived' });
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Dishes done' })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Mark Counters done' })).toBeOnTheScreen();
+    expect(taskApi.tasks[0]).toMatchObject({ status: 'done', statusBeforeDone: 'ready' });
   });
 
   it('opens a page for the done step of a Done task, and none for its open step', async () => {

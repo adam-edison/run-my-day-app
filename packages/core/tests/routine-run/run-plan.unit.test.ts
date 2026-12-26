@@ -101,6 +101,16 @@ describe('which routine entries play', () => {
     expect(titles).toEqual(['Shower', 'Stretch']);
   });
 
+  it('passes over a Done task that still has an open step', () => {
+    const cleanKitchen = toTask('Clean kitchen', 600);
+    const tasks = [{ ...cleanKitchen, status: 'done' as const }, toTask('Shower', 60)];
+
+    const titles = toPlayingTitles(tasks, '2026-12-16T12:00:00.000Z');
+
+    expect(cleanKitchen.steps.map(step => step.status)).toEqual(['ready']);
+    expect(titles).toEqual(['Shower']);
+  });
+
   it('passes over a task due tomorrow and plays a task without a due date', () => {
     const tasks = [
       { ...toTask('Stretch', 60), due: { date: '2026-12-17', time: null, isOptional: false } },
