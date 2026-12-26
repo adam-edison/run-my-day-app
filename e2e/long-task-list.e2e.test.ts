@@ -2,7 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { copyTaskAsNumberedTasks } from '../apps/server/tests/_fixtures/task/many-tasks';
 import { scrollDownUntilVisible } from './_fixtures/long-list';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask, openAddWindow } from './_fixtures/tasks';
+import { addTask, openAddWindow, readTaskTitlesThroughApi } from './_fixtures/tasks';
 
 test.use({ hasTouch: true });
 
@@ -16,7 +16,7 @@ test.describe('long task list', () => {
     const rows = list.getByRole('listitem');
     await createAccount(page, 'three-thousand-tasks@example.com');
     await addTask(page, 'Seed task');
-    await expect(list.getByRole('link', { name: 'Seed task', exact: true })).toBeVisible();
+    await expect.poll(() => readTaskTitlesThroughApi(page)).toEqual(['Seed task']);
     await copyTaskAsNumberedTasks(testPostgres.settings, { sourceTitle: 'Seed task', count: 3000 });
 
     await page.reload();
@@ -45,7 +45,7 @@ test.describe('long task list', () => {
     const list = page.getByRole('list', { name: 'Tasks', exact: true });
     await createAccount(page, 'three-thousand-tasks-typing@example.com');
     await addTask(page, 'Seed task');
-    await expect(list.getByRole('link', { name: 'Seed task', exact: true })).toBeVisible();
+    await expect.poll(() => readTaskTitlesThroughApi(page)).toEqual(['Seed task']);
     await copyTaskAsNumberedTasks(testPostgres.settings, { sourceTitle: 'Seed task', count: 3000 });
     await page.reload();
     await expect(list.getByRole('link', { name: 'Task 0001', exact: true })).toBeVisible();
