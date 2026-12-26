@@ -33,7 +33,7 @@ test.describe('breadcrumbs on nested screens', () => {
     await expect(page.getByRole('heading', { name: 'Kitchen routine', exact: true })).toBeVisible();
     expect(await readCrumbNames(page)).toEqual(['Routines', 'House reset']);
 
-    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await page.getByRole('button', { name: 'Back to House reset' }).click();
 
     await expect(page.getByRole('heading', { name: 'House reset', exact: true })).toBeVisible();
 
