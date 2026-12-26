@@ -1,6 +1,14 @@
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain';
 
-const itemSaveTypes: OutboxChange['type'][] = ['updateTask', 'updateRoutine'];
+const itemSaveTypes: OutboxChange['type'][] = [
+  'updateTask',
+  'updateRoutine',
+  'updateTaskView',
+  'renameTaskView',
+  'saveManualOrder',
+];
+
+const creationTypes = ['createTask', 'createRoutine', 'createTaskView'] as const;
 
 export function toItemId({ id, change }: OutboxEntry): string {
   if (isCreation(change)) {
@@ -24,10 +32,7 @@ export function findRemovedOnAcceptance(
   accepted: OutboxEntry
 ): string[] {
   const isItemSave = itemSaveTypes.includes(accepted.change.type);
-  const itemId = toItemId(accepted);
-  const replaced = isItemSave
-    ? entries.filter(entry => isRefusedSaveOf(entry, itemId) && entry.id !== accepted.id)
-    : [];
+  const replaced = isItemSave ? entries.filter(entry => isRefusedSaveLike(entry, accepted)) : [];
   return [accepted.id, ...replaced.map(entry => entry.id)];
 }
 
@@ -73,15 +78,16 @@ export function withRefusedItemsKept<Item extends { id: string }>(
   return [...kept, ...addedOnDevice];
 }
 
-function isRefusedSaveOf(entry: StoredOutboxEntry, itemId: string): boolean {
-  const isSave = itemSaveTypes.includes(entry.change.type);
-  return entry.refusal !== null && isSave && toItemId(entry) === itemId;
+function isRefusedSaveLike(entry: StoredOutboxEntry, accepted: OutboxEntry): boolean {
+  const isSameSave = entry.change.type === accepted.change.type;
+  const isSameItem = toItemId(entry) === toItemId(accepted);
+  return entry.refusal !== null && entry.id !== accepted.id && isSameSave && isSameItem;
 }
 
 function isCreation(
   change: OutboxChange
-): change is Extract<OutboxChange, { type: 'createTask' | 'createRoutine' }> {
-  return change.type === 'createTask' || change.type === 'createRoutine';
+): change is Extract<OutboxChange, { type: (typeof creationTypes)[number] }> {
+  return creationTypes.some(type => type === change.type);
 }
 
 function isRunRecord(

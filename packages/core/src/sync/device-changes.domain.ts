@@ -4,6 +4,7 @@ import type { RoutineEditorRejection } from '../routine-editor/routine-editor.do
 import type { TaskEditorRejection } from '../task-editor/task-editor.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type { Task } from '../task/task.domain';
+import type { TaskView } from '../task-view/task-view.domain';
 
 export interface DeviceMoment {
   history: DayAndTimeVersion[];
@@ -28,4 +29,5 @@ export type DeviceRoutineChange =
 export interface DeviceCopy {
   tasks: Task[];
   routines: SavedRoutine[];
+  taskViews: TaskView[];
 }

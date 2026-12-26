@@ -92,6 +92,9 @@ describe('task views with PostgreSQL', () => {
           new TaskViewRepository({ databaseTransaction: transaction }).createTaskView({
             userId: otherUserId,
             name: 'Email',
+            filter: { type: 'group', match: 'all', conditions: [] },
+            sorts: [],
+            manualOrder: [],
           }),
       })
     ).rejects.toMatchObject({ cause: { code: '42501' } });

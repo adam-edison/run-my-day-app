@@ -14,6 +14,8 @@ export async function startTaskViewPicker({
   updateTaskView = vi.fn<TaskViewApiInterface['updateTaskView']>(),
   renameTaskView = vi.fn<TaskViewApiInterface['renameTaskView']>(),
   deleteTaskView = vi.fn<TaskViewApiInterface['deleteTaskView']>(),
+  saveManualOrder = vi.fn<TaskViewApiInterface['saveManualOrder']>(),
+  addToManualOrder = vi.fn<TaskViewApiInterface['addToManualOrder']>(),
 }: {
   taskViews?: TaskView[];
   listTaskViews?: TaskViewApiInterface['listTaskViews'];
@@ -21,6 +23,8 @@ export async function startTaskViewPicker({
   updateTaskView?: TaskViewApiInterface['updateTaskView'];
   renameTaskView?: TaskViewApiInterface['renameTaskView'];
   deleteTaskView?: TaskViewApiInterface['deleteTaskView'];
+  saveManualOrder?: TaskViewApiInterface['saveManualOrder'];
+  addToManualOrder?: TaskViewApiInterface['addToManualOrder'];
 }) {
   const taskViewApi = {
     listTaskViews,
@@ -29,6 +33,8 @@ export async function startTaskViewPicker({
     updateTaskView,
     renameTaskView,
     deleteTaskView,
+    saveManualOrder,
+    addToManualOrder,
   };
   const actor = createActor(createTaskViewPickerMachine(taskViewApi));
   actor.start();

@@ -1,8 +1,9 @@
 import {
-  emptyTaskViewFilter,
+  type ManualOrderRequest,
   type RenameTaskViewRequest,
   type TaskView,
   type TaskViewIdRequest,
+  toOrderWithJoinedTasks,
   type UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
 import { and, eq } from 'drizzle-orm';
@@ -10,6 +11,7 @@ import { and, eq } from 'drizzle-orm';
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
   NewTaskView,
+  TaskViewChange,
   TaskViewRepositoryInput,
   TaskViewRepositoryInterface,
 } from './task-view.domain';
@@ -22,6 +24,7 @@ const taskViewColumns = {
   name: taskView.name,
   filter: taskView.filter,
   sorts: taskView.sorts,
+  manualOrder: taskView.manualOrder,
 };
 
 type TaskViewRow = Pick<typeof taskView.$inferSelect, keyof typeof taskViewColumns>;
@@ -33,10 +36,10 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createTaskView({ name, userId }: NewTaskView): Promise<TaskView> {
+  async createTaskView({ operationId, ...values }: NewTaskView): Promise<TaskView> {
     const [row] = await this.transaction
       .insert(taskView)
-      .values({ name, userId, filter: emptyTaskViewFilter, sorts: [] })
+      .values({ id: operationId, ...values })
       .returning(taskViewColumns);
 
     if (row === undefined) {
@@ -70,37 +73,27 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
     return toTaskView(row);
   }
 
-  async updateTaskView(
-    { id, filter, sorts }: UpdateTaskViewRequest,
-    userId: string
-  ): Promise<TaskView> {
-    const matchesTaskView = ownedTaskView(id, userId);
-    const [row] = await this.transaction
-      .update(taskView)
-      .set({ filter, sorts })
-      .where(matchesTaskView)
-      .returning(taskViewColumns);
-
-    if (row === undefined) {
-      throw new TaskViewNotFoundError();
-    }
-
-    return toTaskView(row);
+  updateTaskView({ id, filter, sorts }: UpdateTaskViewRequest, userId: string): Promise<TaskView> {
+    return this.changeTaskView(id, { filter, sorts }, userId);
   }
 
-  async renameTaskView({ id, name }: RenameTaskViewRequest, userId: string): Promise<TaskView> {
+  renameTaskView({ id, name }: RenameTaskViewRequest, userId: string): Promise<TaskView> {
+    return this.changeTaskView(id, { name }, userId);
+  }
+
+  saveManualOrder({ id, taskIds }: ManualOrderRequest, userId: string): Promise<TaskView> {
+    return this.changeTaskView(id, { manualOrder: taskIds }, userId);
+  }
+
+  async addToManualOrder({ id, taskIds }: ManualOrderRequest, userId: string): Promise<TaskView> {
     const matchesTaskView = ownedTaskView(id, userId);
     const [row] = await this.transaction
-      .update(taskView)
-      .set({ name })
+      .select({ manualOrder: taskView.manualOrder })
+      .from(taskView)
       .where(matchesTaskView)
-      .returning(taskViewColumns);
-
-    if (row === undefined) {
-      throw new TaskViewNotFoundError();
-    }
-
-    return toTaskView(row);
+      .for('update');
+    const manualOrder = toOrderWithJoinedTasks(row?.manualOrder ?? [], taskIds);
+    return this.changeTaskView(id, { manualOrder }, userId);
   }
 
   async deleteTaskView({ id }: TaskViewIdRequest, userId: string): Promise<void> {
@@ -114,10 +107,29 @@ export class TaskViewRepository implements TaskViewRepositoryInterface {
       throw new TaskViewNotFoundError();
     }
   }
+
+  private async changeTaskView(
+    id: string,
+    change: TaskViewChange,
+    userId: string
+  ): Promise<TaskView> {
+    const matchesTaskView = ownedTaskView(id, userId);
+    const [row] = await this.transaction
+      .update(taskView)
+      .set(change)
+      .where(matchesTaskView)
+      .returning(taskViewColumns);
+
+    if (row === undefined) {
+      throw new TaskViewNotFoundError();
+    }
+
+    return toTaskView(row);
+  }
 }
 
-function toTaskView({ id, createdAt, name, filter, sorts }: TaskViewRow): TaskView {
-  return { id, createdAt: createdAt.toISOString(), name, filter, sorts };
+function toTaskView({ createdAt, ...fields }: TaskViewRow): TaskView {
+  return { ...fields, createdAt: createdAt.toISOString() };
 }
 
 function ownedTaskView(id: string, userId: string) {

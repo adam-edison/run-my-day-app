@@ -12,6 +12,7 @@ export const taskView = pgTable(
     sequence: bigint('sequence', { mode: 'number' }).generatedAlwaysAsIdentity(),
     filter: jsonb('filter').$type<TaskViewFilter>().notNull(),
     sorts: jsonb('sorts').$type<TaskViewSort[]>().notNull(),
+    manualOrder: jsonb('manual_order').$type<string[]>().default([]).notNull(),
   },
   table => [
     check('task_view_name_is_nonblank', sql`${table.name} <> ''`),

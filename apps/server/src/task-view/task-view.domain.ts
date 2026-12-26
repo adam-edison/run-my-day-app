@@ -1,5 +1,6 @@
 import type {
   CreateTaskViewRequest,
+  ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
@@ -14,6 +15,8 @@ export interface NewTaskView extends CreateTaskViewRequest {
   userId: string;
 }
 
+export type TaskViewChange = Partial<Omit<TaskView, 'id' | 'createdAt'>>;
+
 export interface TaskViewRepositoryInterface {
   createTaskView(taskView: NewTaskView): Promise<TaskView>;
   findTaskViews(userId: string): Promise<TaskView[]>;
@@ -21,6 +24,8 @@ export interface TaskViewRepositoryInterface {
   updateTaskView(update: UpdateTaskViewRequest, userId: string): Promise<TaskView>;
   renameTaskView(rename: RenameTaskViewRequest, userId: string): Promise<TaskView>;
   deleteTaskView(request: TaskViewIdRequest, userId: string): Promise<void>;
+  saveManualOrder(request: ManualOrderRequest, userId: string): Promise<TaskView>;
+  addToManualOrder(request: ManualOrderRequest, userId: string): Promise<TaskView>;
 }
 
 export interface TaskViewServiceInterface {
@@ -30,6 +35,8 @@ export interface TaskViewServiceInterface {
   updateTaskView(request: UpdateTaskViewRequest): Promise<TaskView>;
   renameTaskView(request: RenameTaskViewRequest): Promise<TaskView>;
   deleteTaskView(request: TaskViewIdRequest): Promise<void>;
+  saveManualOrder(request: ManualOrderRequest): Promise<TaskView>;
+  addToManualOrder(request: ManualOrderRequest): Promise<TaskView>;
 }
 
 export interface TaskViewRepositoryInput {

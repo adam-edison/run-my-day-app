@@ -4,6 +4,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { TaskMoveHandler } from '../task-view/task-view.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { TaskNotesProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
@@ -94,7 +95,13 @@ export interface TaskListMessageProps {
   onRetry: () => void;
 }
 
+export interface TaskListProps {
+  tasks: TaskListItem[];
+  moveTask: TaskMoveHandler | null;
+}
+
 export interface TaskListRowProps {
   task: TaskListItem;
   isStriped: boolean;
+  onMove: ((offset: number) => void) | null;
 }

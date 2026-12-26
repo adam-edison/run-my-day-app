@@ -22,6 +22,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -55,6 +56,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -77,6 +79,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -86,8 +89,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       .mockResolvedValue(errands);
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockReturnValueOnce(new Promise(() => {}))
-      .mockResolvedValue({ type: 'saved', view: errands });
+      .mockReturnValue(new Promise(() => {}));
     const actor = await startTaskViewPicker({
       taskViews: [replies],
       createTaskView,
@@ -103,29 +105,67 @@ describe('saving a chosen task view on its own, at the edges', () => {
     actor.send({ type: 'saveRequested' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(createTaskView).toHaveBeenCalledWith({ name: 'Errands' }, expect.any(AbortSignal));
+    expect(createTaskView).toHaveBeenCalledWith(
+      {
+        name: 'Errands',
+        filter: { type: 'group', match: 'all', conditions: [] },
+        sorts: [{ property: 'title', direction: 'ascending' }],
+        manualOrder: [],
+      },
+      expect.any(AbortSignal)
+    );
     expect(actor.getSnapshot().context.chosenViewId).toBe(errands.id);
   });
 
-  it('stops trying and says so when the server refuses the save', async () => {
+  it('says that the server refused the saved sort of "Replies" until the next change is saved', async () => {
     const replies = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
-      sorts: [],
+      sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValue({ type: 'refused' });
+      .mockResolvedValue({ type: 'saved', view: { ...replies, sorts: [] } });
+    const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
+
+    actor.send({ type: 'viewChosen', id: replies.id });
+    actor.send({ type: 'saveRefused' });
+    const refused = toTaskViewSaveStatus(actor.getSnapshot());
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortRemoved', index: 0 } });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(refused).toBe('refused');
+    expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');
+  });
+
+  it('saves the sort added to "Replies" at once when the page is hidden during the pause', async () => {
+    const replies = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Replies',
+      manualOrder: [],
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const sorts = [{ property: 'due' as const, direction: 'ascending' as const }];
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: { ...replies, sorts } });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
     actor.send({ type: 'viewChosen', id: replies.id });
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
-    await vi.advanceTimersByTimeAsync(20_000);
+    actor.send({ type: 'pageHidden' });
+    await vi.advanceTimersByTimeAsync(0);
 
-    expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('refused');
-    expect(updateTaskView).toHaveBeenCalledOnce();
+    expect(updateTaskView).toHaveBeenCalledWith(
+      { id: replies.id, filter: replies.filter, sorts },
+      expect.any(AbortSignal)
+    );
+    expect(actor.getSnapshot().context.taskViews).toEqual([{ ...replies, sorts }]);
   });
 
   it('hands over the unsaved sort on "Replies" when the screen closes during the pause', async () => {
@@ -133,6 +173,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -158,6 +199,7 @@ describe('saving a chosen task view on its own, at the edges', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };

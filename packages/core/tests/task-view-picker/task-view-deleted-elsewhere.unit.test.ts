@@ -21,6 +21,7 @@ describe('a task view deleted on another device', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -36,14 +37,18 @@ describe('a task view deleted on another device', () => {
         },
       ],
     };
-    const milkRun = { ...errands, id: '2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e', name: 'Milk run' };
+    const milkRun = {
+      ...errands,
+      id: '2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e',
+      name: 'Milk run',
+      filter: milk,
+    };
     const createTaskView = vi
       .fn<TaskViewApiInterface['createTaskView']>()
       .mockResolvedValue(milkRun);
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockResolvedValueOnce({ type: 'missing' })
-      .mockResolvedValue({ type: 'saved', view: { ...milkRun, filter: milk } });
+      .mockResolvedValue({ type: 'missing' });
     const actor = await startTaskViewPicker({
       taskViews: [errands],
       createTaskView,
@@ -70,8 +75,8 @@ describe('a task view deleted on another device', () => {
     expect(afterReload.isDeletedElsewhere).toBe(true);
     expect(toDraftQuery(afterReload)).toEqual({ filter: milk, sorts: [] });
     expect(isNewViewEdited(afterReload)).toBe(true);
-    expect(updateTaskView).toHaveBeenCalledWith(
-      { id: '2d8c7e3a-4f5b-4a7c-8d9e-1f2a3b4c5d6e', filter: milk, sorts: [] },
+    expect(createTaskView).toHaveBeenCalledWith(
+      { name: 'Milk run', filter: milk, sorts: [], manualOrder: [] },
       expect.any(AbortSignal)
     );
     const { context } = actor.getSnapshot();
@@ -84,6 +89,7 @@ describe('a task view deleted on another device', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -107,11 +113,43 @@ describe('a task view deleted on another device', () => {
     ]);
   });
 
-  it('shows every task when a reload finds the open "Errands" gone with no unsaved change', async () => {
+  it('keeps the saved sort by title made after "Errands" was opened when a reload finds it gone', async () => {
     const errands = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
+      filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
+      sorts: [],
+    };
+    const byTitle = [{ property: 'title' as const, direction: 'ascending' as const }];
+    const listTaskViews = vi
+      .fn<TaskViewApiInterface['listTaskViews']>()
+      .mockResolvedValueOnce([errands])
+      .mockResolvedValue([]);
+    const updateTaskView = vi
+      .fn<TaskViewApiInterface['updateTaskView']>()
+      .mockResolvedValue({ type: 'saved', view: { ...errands, sorts: byTitle } });
+    const actor = await startTaskViewPicker({ listTaskViews, updateTaskView });
+
+    actor.send({ type: 'viewChosen', id: errands.id });
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'title' } });
+    await vi.advanceTimersByTimeAsync(1000);
+    actor.send({ type: 'refreshed' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    const { context } = actor.getSnapshot();
+    expect(updateTaskView).toHaveBeenCalledTimes(1);
+    expect(context.isDeletedElsewhere).toBe(true);
+    expect(toDraftQuery(context).sorts).toEqual(byTitle);
+  });
+
+  it('shows every task when a reload finds the open "Errands" gone with no change since it was opened', async () => {
+    const errands = {
+      id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
@@ -136,6 +174,7 @@ describe('a task view deleted on another device', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Errands',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
