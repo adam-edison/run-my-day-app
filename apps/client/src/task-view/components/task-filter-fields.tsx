@@ -1,4 +1,3 @@
-import type { TaskListItem } from '@run-my-day/core/task-screen';
 import {
   manualSortProperty,
   type TaskViewProperty,
@@ -25,13 +24,11 @@ export function toTaskSortFields(isManualOffered: boolean): SortFields<TaskViewS
   };
 }
 
-export function toTaskFilterFields(tasks: TaskListItem[]): FilterFields<TaskViewProperty> {
-  return {
-    fieldSet: taskViewFieldSet,
-    labels: FILTER_PROPERTY_LABELS,
-    order: FILTER_PROPERTY_ORDER,
-    minuteFields: ['estimate'],
-    optionLabels: FILTER_OPTION_LABELS,
-    renderIds: props => <FilterTaskValue {...props} tasks={tasks} />,
-  };
-}
+export const taskFilterFields: FilterFields<TaskViewProperty> = {
+  fieldSet: taskViewFieldSet,
+  labels: FILTER_PROPERTY_LABELS,
+  order: FILTER_PROPERTY_ORDER,
+  minuteFields: ['estimate'],
+  optionLabels: FILTER_OPTION_LABELS,
+  renderIds: props => <FilterTaskValue {...props} />,
+};

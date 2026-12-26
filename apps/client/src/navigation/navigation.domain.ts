@@ -73,6 +73,11 @@ export type ScreenPageProps = PropsWithChildren<{
   isOnPageColor: boolean;
 }>;
 
+export interface PageListViewport {
+  top: number;
+  height: number;
+}
+
 export interface PageListItemLayout {
   length: number;
   offset: number;
@@ -87,6 +92,7 @@ export interface PageListProps<Item> {
   header?: ReactNode;
   footer?: ReactNode;
   scrollResetKey?: number | string;
+  onEndReached?: () => void;
   keyExtractor: (item: Item) => string;
   renderItem: (item: Item, index: number) => ReactNode;
 }

@@ -28,7 +28,6 @@ export async function startTaskViewPicker({
 }) {
   const taskViewApi = {
     listTaskViews,
-    listRoutineTaskIds: vi.fn().mockResolvedValue([]),
     createTaskView,
     updateTaskView,
     renameTaskView,

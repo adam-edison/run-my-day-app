@@ -22,20 +22,17 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
   }
 
   async listTaskViews(signal: AbortSignal): Promise<TaskView[]> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const { store } = await this.device.deviceLoader.whenCopied(signal);
+
+    if (!store.hasLoadedTaskViews()) {
+      await this.device.deviceLoader.whenLoaded(signal);
+    }
 
     if (!store.hasLoadedTaskViews()) {
       throw new Error('This device has no copy of the task views yet');
     }
 
     return store.readTaskViews();
-  }
-
-  async listRoutineTaskIds(signal: AbortSignal): Promise<string[]> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
-    const { routinesById } = store.readSavedEntries();
-    const entries = [...routinesById.values()].flatMap(routine => routine.entries);
-    return entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
   }
 
   async createTaskView(input: CreateTaskViewRequest): Promise<TaskView> {
@@ -75,7 +72,7 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
   }
 
   async deleteTaskView(request: DeleteTaskViewRequest, signal: AbortSignal): Promise<void> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const { store } = await this.device.deviceLoader.whenCopied(signal);
     const change = { type: 'deleteTaskView' as const, request };
     const entry = { id: this.device.ids.createId(), change };
     store.deleteTaskView({ entry, itemId: request.id });
@@ -87,7 +84,7 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
     toChangedView: (view: TaskView) => TaskView,
     signal: AbortSignal
   ): Promise<TaskViewSaveResult> {
-    const { store } = await this.device.deviceLoader.whenLoaded(signal);
+    const { store } = await this.device.deviceLoader.whenCopied(signal);
     const { id } = change.request;
     const before = store.readTaskViews().find(view => view.id === id);
 
