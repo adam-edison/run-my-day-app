@@ -2,6 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { dragTaskOnto, findHandles, findTaskRows } from './_fixtures/manual-order';
 import { createManualView, readServerOrder } from './_fixtures/manual-views';
 import { addTask as addServerTask } from './_fixtures/routine-run';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { chooseView, closeSheet, openFilters, openViews } from './_fixtures/task-view-tools';
 import { listTaskViewNames } from './_fixtures/task-views';
@@ -12,7 +13,7 @@ test.describe('task views offline', () => {
     page,
     context,
     openOtherDevice,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(60_000);
     const nameField = page.getByLabel('Name', { exact: true });
     await createAccount(page, 'views-offline@example.com');
@@ -33,6 +34,7 @@ test.describe('task views offline', () => {
 
     await dragTaskOnto(page, 'Pay rent', 'Buy milk');
     await expect(page.getByText('Saved on this device.', { exact: true })).toBeVisible();
+    await savePullRequestScreenshot(page, testInfo, '07-task-dragged-offline');
     const filters = await openFilters(page);
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await filters.getByLabel('Value').fill('b');

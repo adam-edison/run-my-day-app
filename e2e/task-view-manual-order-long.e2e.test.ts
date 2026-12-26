@@ -4,6 +4,7 @@ import { readBox } from './_fixtures/boxes';
 import { findTaskRows } from './_fixtures/manual-order';
 import { createManualView, readServerOrder } from './_fixtures/manual-views';
 import { addTask } from './_fixtures/routine-run';
+import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { chooseView } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -11,7 +12,7 @@ test.describe('a long manual task view', () => {
   test('draws only the rows near the screen of 3,000 tasks, scrolls while a task is held at the bottom edge, and drops the task there', async ({
     page,
     testPostgres,
-  }) => {
+  }, testInfo) => {
     test.setTimeout(120_000);
     const list = page.getByRole('list', { name: 'Tasks', exact: true });
     await createAccount(page, 'manual-order-long@example.com');
@@ -35,6 +36,7 @@ test.describe('a long manual task view', () => {
       .toBeGreaterThan(2000);
     expect(await list.getByRole('listitem').count()).toBeLessThanOrEqual(45);
 
+    await savePullRequestScreenshot(page, testInfo, '04-list-scrolls-at-the-edge');
     await page.mouse.move(x, listBox.y + listBox.height / 2, { steps: 5 });
     const stopped = await list.evaluate(scroller => scroller.scrollTop);
     await page.waitForTimeout(500);
