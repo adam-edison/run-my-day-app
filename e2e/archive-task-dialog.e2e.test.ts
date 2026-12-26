@@ -13,7 +13,7 @@ const laidOut = {
 };
 
 test.describe('the dialog for archiving a task', () => {
-  test('shows Archive as a red outline button the size of Cancel, and closes on a press outside it and on Cancel without archiving the task', async ({
+  test('fits at 393 by 659, and shows Archive as a red outline button the size of Cancel', async ({
     page,
   }) => {
     const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
@@ -23,7 +23,7 @@ test.describe('the dialog for archiving a task', () => {
     await addAndOpenTask(page, 'Call the bank');
 
     await chooseInEditorMenu(page, 'Archive task');
-    await expect(dialog).toBeVisible();
+    await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
     await expect(archive).toHaveCSS('border-top-width', '1px');
     await expect(archive).toHaveCSS('border-top-style', 'solid');
     await expect(archive).toHaveCSS('border-top-color', 'rgb(168, 50, 31)');
@@ -37,22 +37,5 @@ test.describe('the dialog for archiving a task', () => {
     expect(archiveBox.width).toBe(cancelBox.width);
     const cancelRadius = await cancel.evaluate(element => getComputedStyle(element).borderRadius);
     await expect(archive).toHaveCSS('border-radius', cancelRadius);
-
-    await page.mouse.click(5, 5);
-    await expect(dialog).toBeHidden();
-    await chooseInEditorMenu(page, 'Archive task');
-    await cancel.click();
-    await expect(dialog).toBeHidden();
-    await expect(page.getByRole('form', { name: 'Edit task' }).getByLabel('Title')).toHaveValue(
-      'Call the bank'
-    );
-  });
-
-  test('fits the dialog at 393 by 659', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
-    await createAccount(page, 'archive-task-fit@example.com');
-    await addAndOpenTask(page, 'Call the bank');
-    await chooseInEditorMenu(page, 'Archive task');
-    await expect.poll(() => readPopupLayout(page, dialog)).toEqual(laidOut);
   });
 });

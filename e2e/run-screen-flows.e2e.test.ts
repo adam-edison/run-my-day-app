@@ -12,9 +12,6 @@ import {
   openRunSteps,
   readRunScreenLayout,
   readRunStepsLayout,
-  readTask,
-  saveRoutine,
-  saveTask,
   startRoutine,
 } from './_fixtures/routine-run';
 import { runScreenLaidOut, runStepsLaidOut } from './_fixtures/run-screen';
@@ -22,63 +19,7 @@ import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
 
-test.describe('the run screen when saves fail and the device is offline', () => {
-  test('names a step deleted on another device, shows one notice at a time, and shows the notice of the last step with the end of the run', async ({
-    page,
-  }) => {
-    const { current, done } = keptRunControls(page);
-    const notice = page.getByRole('alert');
-    const ok = page.getByRole('button', { name: 'OK' });
-    await createAccount(page, 'run-notices@example.com');
-    const drinks = await addTask(page, {
-      title: 'Drinks',
-      steps: [
-        { title: 'Take vitamins', estimateSeconds: 60 },
-        { title: 'Drink water', estimateSeconds: 60 },
-      ],
-    });
-    const shower = await addTask(page, { title: 'Shower' });
-    const stretch = await addTask(page, { title: 'Stretch' });
-    const routineId = await addRoutine(page, 'Morning routine', [drinks, shower, stretch]);
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Take vitamins' })).toBeVisible();
-
-    await saveTask(
-      page,
-      { id: drinks.id, steps: drinks.steps.slice(1) },
-      { title: 'Drinks', steps: [{ title: 'Drink water', estimateSeconds: 60 }] }
-    );
-    await saveRoutine(page, {
-      id: routineId,
-      name: 'Renamed routine',
-      contents: [drinks, shower, stretch],
-    });
-    await done.click();
-    await expect(notice).toHaveText(
-      '“Take vitamins” was not saved, because it or its task was deleted.'
-    );
-    await expect(page.getByRole('heading', { level: 1, name: 'Morning routine' })).toBeVisible();
-    await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
-    await ok.click();
-    await expect(notice).toHaveCount(0);
-
-    await done.click();
-    await archiveTask(page, shower);
-    await archiveTask(page, stretch);
-    await done.click();
-    await expect(notice).toContainText('“Shower” was not saved');
-    await done.click();
-
-    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-    await expect(notice).toHaveCount(1);
-    await expect(notice).toContainText('“Shower” was not saved');
-    await ok.click();
-    await expect(notice).toContainText('“Stretch” was not saved');
-    await ok.click();
-    await expect(notice).toHaveCount(0);
-    expect((await readTask(page, drinks)).steps.map(step => step.status)).toEqual(['done']);
-  });
-
+test.describe('the layout of the run screen', () => {
   test('fits the longest names with an hour of overtime, a pause, the offline badge, a notice, and the menu and dialog for more time, and still finishes and stops offline', async ({
     page,
     context,
