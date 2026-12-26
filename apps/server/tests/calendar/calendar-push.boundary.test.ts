@@ -50,23 +50,23 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
 
   it("reads nothing after Google's first sync message", async () => {
     const google = await startGoogleServiceFake();
-    const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });
-    const { agent } = await signUpCalendarUser(app, '198.51.100.42');
+    const container = createCalendarContainer(google, { googleSettings: PUSH_SETTINGS });
+    const app = container.cradle.appRouter.createApp();
+    const { agent, userId } = await signUpCalendarUser(app, '198.51.100.42');
     google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
     await connectCalendar(agent);
     await chooseBlocksCalendar(agent, 'blocks-id');
     const [channel] = google.calendarWatch.startedChannels;
-    const identity = {
-      channelId: channel?.channelId ?? '',
-      channelToken: channel?.channelToken ?? '',
-    };
     google.calendarEvents.requests.length = 0;
 
-    const sync = await sendChangeReport(app, { ...identity, state: 'sync' });
-    await sendChangeReport(app, identity);
+    const sync = await sendChangeReport(app, {
+      channelId: channel?.channelId ?? '',
+      channelToken: channel?.channelToken ?? '',
+      state: 'sync',
+    });
+    await container.cradle.calendarNotificationService.readChangedCalendar(userId);
 
     expect(sync.status).toBe(204);
-    await expect.poll(() => google.calendarEvents.requests.length).toBeGreaterThan(0);
     expect(google.calendarEvents.requests).toHaveLength(1);
   });
 
@@ -94,6 +94,46 @@ describe('Google push notifications with PostgreSQL and a fake Google service', 
     });
 
     expect([wrong.status, missing.status, borrowed.status]).toEqual([403, 403, 403]);
+    expect(google.calendarEvents.requests).toEqual([]);
+  });
+
+  it('reads at most twice when many reports arrive during one read', async () => {
+    const google = await startGoogleServiceFake();
+    const container = createCalendarContainer(google, { googleSettings: PUSH_SETTINGS });
+    const app = container.cradle.appRouter.createApp();
+    const { agent, userId } = await signUpCalendarUser(app, '198.51.100.48');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+    const { calendarNotificationService } = container.cradle;
+    google.calendarEvents.requests.length = 0;
+
+    await Promise.all([
+      calendarNotificationService.readChangedCalendar(userId),
+      calendarNotificationService.readChangedCalendar(userId),
+      calendarNotificationService.readChangedCalendar(userId),
+      calendarNotificationService.readChangedCalendar(userId),
+    ]);
+    const requestsAfterBurst = google.calendarEvents.requests.length;
+    await calendarNotificationService.readChangedCalendar(userId);
+
+    expect(requestsAfterBurst).toBe(2);
+    expect(google.calendarEvents.requests).toHaveLength(3);
+  });
+
+  it('reads nothing after a disconnect', async () => {
+    const google = await startGoogleServiceFake();
+    const container = createCalendarContainer(google, { googleSettings: PUSH_SETTINGS });
+    const app = container.cradle.appRouter.createApp();
+    const { agent, userId } = await signUpCalendarUser(app, '198.51.100.49');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+    await agent.delete('/api/settings/calendar/connection');
+    google.calendarEvents.requests.length = 0;
+
+    await container.cradle.calendarNotificationService.readChangedCalendar(userId);
+
     expect(google.calendarEvents.requests).toEqual([]);
   });
 

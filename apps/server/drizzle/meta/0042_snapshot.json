@@ -570,6 +570,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
         "expires_at": {
           "name": "expires_at",
           "type": "timestamp with time zone",
@@ -641,6 +647,10 @@
         "calendar_watch_resource_id_is_nonblank": {
           "name": "calendar_watch_resource_id_is_nonblank",
           "value": "\"calendar_watch\".\"resource_id\" <> ''"
+        },
+        "calendar_watch_address_is_nonblank": {
+          "name": "calendar_watch_address_is_nonblank",
+          "value": "\"calendar_watch\".\"address\" <> ''"
         }
       },
       "isRLSEnabled": true

@@ -16,6 +16,7 @@ interface FakeChannel {
   channelToken: string;
   resourceId: string;
   address: string;
+  account: string;
 }
 
 interface ChannelBody {
@@ -25,35 +26,47 @@ interface ChannelBody {
   resourceId?: string;
 }
 
+interface StartRequest {
+  body: ChannelBody;
+  account: string;
+  url: URL;
+}
+
 export class GoogleCalendarWatchFake {
+  account = 'ada@example.com';
   failsStart = false;
   failsStop = false;
   readonly startedChannels: FakeChannel[] = [];
   readonly stoppedChannelIds: string[] = [];
-  private readonly accessTokens = new Set<string>();
+  private readonly accountsByRefreshToken = new Map<string, string>();
+  private readonly accountsByAccessToken = new Map<string, string>();
 
-  allowAccessToken(accessToken: string): void {
-    this.accessTokens.add(accessToken);
+  allowAccessToken(accessToken: string, refreshToken: string): void {
+    const account = this.accountsByRefreshToken.get(refreshToken) ?? this.account;
+    this.accountsByRefreshToken.set(refreshToken, account);
+    this.accountsByAccessToken.set(accessToken, account);
   }
 
   async handle(request: IncomingMessage, url: URL, response: ServerResponse): Promise<void> {
     const body = (await json(request)) as ChannelBody;
     const accessToken = (request.headers.authorization ?? '').replace(/^Bearer /, '');
 
-    if (!this.accessTokens.has(accessToken)) {
+    const account = this.accountsByAccessToken.get(accessToken);
+
+    if (account === undefined) {
       sendJson(response, 401, { error: { code: 401, message: 'Invalid Credentials' } });
       return;
     }
 
     if (url.pathname === CHANNEL_STOP_PATH) {
-      this.answerStop(body, response);
+      this.answerStop(body, account, response);
       return;
     }
 
-    this.answerStart(body, url, response);
+    this.answerStart({ body, account, url }, response);
   }
 
-  private answerStart(body: ChannelBody, url: URL, response: ServerResponse): void {
+  private answerStart({ body, account, url }: StartRequest, response: ServerResponse): void {
     const { id: channelId, token: channelToken = '', address = '' } = body;
 
     if (this.failsStart || !address.startsWith('https://')) {
@@ -64,13 +77,25 @@ export class GoogleCalendarWatchFake {
     const calendarId = decodeURIComponent(WATCH_PATTERN.exec(url.pathname)?.[1] ?? '');
     const resourceId = `fake-resource-${randomUUID()}`;
     const expiration = String(Date.now() + WEEK_MILLISECONDS);
-    this.startedChannels.push({ calendarId, channelId, channelToken, resourceId, address });
+    this.startedChannels.push({
+      calendarId,
+      channelId,
+      channelToken,
+      resourceId,
+      address,
+      account,
+    });
     sendJson(response, 200, { kind: 'api#channel', id: channelId, resourceId, expiration });
   }
 
-  private answerStop({ id, resourceId }: ChannelBody, response: ServerResponse): void {
+  private answerStop(
+    { id, resourceId }: ChannelBody,
+    account: string,
+    response: ServerResponse
+  ): void {
     const isKnown = this.startedChannels.some(
-      channel => channel.channelId === id && channel.resourceId === resourceId
+      channel =>
+        channel.channelId === id && channel.resourceId === resourceId && channel.account === account
     );
 
     if (this.failsStop) {

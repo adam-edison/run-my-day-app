@@ -23,6 +23,7 @@ export class CalendarWatchRepository implements CalendarWatchRepositoryInterface
         calendarId: calendarWatch.calendarId,
         channelId: calendarWatch.channelId,
         resourceId: calendarWatch.resourceId,
+        address: calendarWatch.address,
         expiresAt: calendarWatch.expiresAt,
       })
       .from(calendarWatch)
@@ -30,13 +31,13 @@ export class CalendarWatchRepository implements CalendarWatchRepositoryInterface
   }
 
   async saveWatch(watch: CalendarWatch): Promise<void> {
-    const { channelId, resourceId, expiresAt } = watch;
+    const { channelId, resourceId, address, expiresAt } = watch;
     await this.transaction
       .insert(calendarWatch)
       .values(watch)
       .onConflictDoUpdate({
         target: [calendarWatch.userId, calendarWatch.calendarId],
-        set: { channelId, resourceId, expiresAt },
+        set: { channelId, resourceId, address, expiresAt },
       });
   }
 

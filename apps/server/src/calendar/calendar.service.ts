@@ -135,7 +135,7 @@ export class CalendarService implements CalendarServiceInterface {
     await this.calendarEventRepository.deleteEvents(this.userId);
 
     for (const { encryptedRefreshToken } of connections) {
-      await this.calendarWatchService.stopWatches(encryptedRefreshToken);
+      await this.calendarWatchService.stopWatches([encryptedRefreshToken]);
       await this.revokeStoredToken(encryptedRefreshToken);
     }
 
@@ -206,8 +206,10 @@ export class CalendarService implements CalendarServiceInterface {
   private async replaceConnection(refreshToken: string): Promise<void> {
     const tokenData = toTokenData(this.userId);
     const encryptedRefreshToken = this.cryptoClient.encrypt(refreshToken, tokenData);
+    const earlierConnections = await this.repository.lockConnections(this.userId);
+    const earlierTokens = earlierConnections.map(connection => connection.encryptedRefreshToken);
     await this.repository.saveConnection({ userId: this.userId, encryptedRefreshToken });
-    await this.calendarWatchService.restartWatch(encryptedRefreshToken);
+    await this.calendarWatchService.restartWatch([...earlierTokens, encryptedRefreshToken]);
   }
 
   private async revokeUnusedGrant(refreshToken: string): Promise<void> {

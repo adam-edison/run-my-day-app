@@ -213,7 +213,7 @@ export class GoogleServiceFake {
 
     const accessToken = this.calendarList.issueAccessToken();
     this.calendarEvents.issueAccessToken(accessToken);
-    this.calendarWatch.allowAccessToken(accessToken);
+    this.calendarWatch.allowAccessToken(accessToken, refreshToken);
     sendJson(response, 200, { access_token: accessToken, expires_in: 3599, token_type: 'Bearer' });
   }
 

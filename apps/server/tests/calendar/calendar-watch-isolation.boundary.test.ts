@@ -21,6 +21,7 @@ describe('Calendar watches kept apart between users', () => {
           calendarId: 'blocks-id',
           channelId: 'channel-1',
           resourceId: 'resource-1',
+          address: 'https://push.example.com/reports',
           expiresAt: new Date('2026-12-25T10:00:00Z'),
         }),
     });
@@ -48,6 +49,7 @@ describe('Calendar watches kept apart between users', () => {
             calendarId: 'blocks-id',
             channelId: 'channel-1',
             resourceId: 'resource-1',
+            address: 'https://push.example.com/reports',
             expiresAt: new Date('2026-12-25T10:00:00Z'),
           }),
       })

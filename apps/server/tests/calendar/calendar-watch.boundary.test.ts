@@ -108,6 +108,44 @@ describe('Google Calendar watches with PostgreSQL and a fake Google service', ()
     expect(google.calendarWatch.stoppedChannelIds).toEqual([firstChannel?.channelId]);
   });
 
+  it('stops the watch of the earlier Google account when the user connects another one', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });
+    const { agent } = await signUpCalendarUser(app, '198.51.100.59');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+
+    google.calendarWatch.account = 'other-account@example.com';
+    await connectCalendar(agent);
+    const [firstChannel, secondChannel] = google.calendarWatch.startedChannels;
+
+    expect(secondChannel?.account).toBe('other-account@example.com');
+    expect(google.calendarWatch.stoppedChannelIds).toEqual([firstChannel?.channelId]);
+  });
+
+  it('moves the watch when the public address changes', async () => {
+    const google = await startGoogleServiceFake();
+    const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });
+    const { agent, userId } = await signUpCalendarUser(app, '198.51.100.60');
+    google.calendarList.calendars = [{ id: 'blocks-id', summary: 'Blocks', primary: true }];
+    await connectCalendar(agent);
+    await chooseBlocksCalendar(agent, 'blocks-id');
+    const [firstChannel] = google.calendarWatch.startedChannels;
+
+    const restarted = createCalendarContainer(google, {
+      googleSettings: { ...PUSH_SETTINGS, CALENDAR_PUSH_ADDRESS: 'https://new.example.com' },
+    });
+    await restarted.cradle.calendarReadRunner.keepWatchForUser(userId);
+    await restarted.cradle.calendarReadRunner.keepWatchForUser(userId);
+
+    expect(google.calendarWatch.startedChannels.map(({ address }) => address)).toEqual([
+      'https://push.example.com:8443/api/calendar/google/notifications',
+      'https://new.example.com/api/calendar/google/notifications',
+    ]);
+    expect(google.calendarWatch.stoppedChannelIds).toEqual([firstChannel?.channelId]);
+  });
+
   it('stops the watch before it gives back the permission on disconnect', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google, { googleSettings: PUSH_SETTINGS });

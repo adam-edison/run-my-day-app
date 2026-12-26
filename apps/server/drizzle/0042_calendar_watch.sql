@@ -6,10 +6,12 @@ CREATE TABLE "calendar_watch" (
 	"calendar_id" text NOT NULL,
 	"channel_id" text NOT NULL,
 	"resource_id" text NOT NULL,
+	"address" text NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,
 	CONSTRAINT "calendar_watch_calendar_id_is_nonblank" CHECK ("calendar_watch"."calendar_id" <> ''),
 	CONSTRAINT "calendar_watch_channel_id_is_nonblank" CHECK ("calendar_watch"."channel_id" <> ''),
-	CONSTRAINT "calendar_watch_resource_id_is_nonblank" CHECK ("calendar_watch"."resource_id" <> '')
+	CONSTRAINT "calendar_watch_resource_id_is_nonblank" CHECK ("calendar_watch"."resource_id" <> ''),
+	CONSTRAINT "calendar_watch_address_is_nonblank" CHECK ("calendar_watch"."address" <> '')
 );
 --> statement-breakpoint
 ALTER TABLE "calendar_watch" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

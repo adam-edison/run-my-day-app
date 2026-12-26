@@ -17,8 +17,11 @@ export interface CalendarWatch {
   calendarId: string;
   channelId: string;
   resourceId: string;
+  address: string;
   expiresAt: Date;
 }
+
+export type WatchTarget = Pick<CalendarWatch, 'calendarId' | 'address'>;
 
 export interface ChannelStart {
   accessToken: string;
@@ -54,16 +57,14 @@ export interface CalendarWatchRepositoryInput {
   databaseTransaction: DatabaseTransaction;
 }
 
-export interface WatchStart {
+export interface WatchStart extends WatchTarget {
   accessToken: string;
-  calendarId: string;
-  address: string;
 }
 
 export interface CalendarWatchServiceInterface {
   keepWatch(): Promise<void>;
-  restartWatch(encryptedRefreshToken: string): Promise<void>;
-  stopWatches(encryptedRefreshToken: string): Promise<void>;
+  restartWatch(encryptedRefreshTokens: string[]): Promise<void>;
+  stopWatches(encryptedRefreshTokens: string[]): Promise<void>;
 }
 
 export interface CalendarWatchServiceInput {

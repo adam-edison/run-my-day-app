@@ -8,6 +8,7 @@ import type {
   CalendarWatchServiceInterface,
   GoogleCalendarWatchClientInterface,
   WatchStart,
+  WatchTarget,
 } from './calendar-watch.domain';
 import type {
   CalendarAccessTokenServiceInterface,
@@ -63,8 +64,9 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
       return;
     }
 
+    const target = { calendarId, address };
     const watches = await this.calendarWatchRepository.listWatches(this.userId);
-    const earlierWatches = watches.filter(watch => !this.isCurrent(watch, calendarId));
+    const earlierWatches = watches.filter(watch => !this.isCurrent(watch, target));
     const hasCurrentWatch = watches.length > earlierWatches.length;
 
     if (hasCurrentWatch && earlierWatches.length === 0) {
@@ -77,7 +79,7 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
         await this.calendarAccessTokenService.createAccessToken(encryptedRefreshToken);
 
       if (!hasCurrentWatch) {
-        await this.startWatch({ accessToken, calendarId, address });
+        await this.startWatch({ accessToken, ...target });
       }
 
       await this.calendarWatchRepository.deleteWatches(this.userId, earlierWatches);
@@ -87,12 +89,12 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
     }
   }
 
-  async restartWatch(encryptedRefreshToken: string): Promise<void> {
-    await this.stopWatches(encryptedRefreshToken);
+  async restartWatch(encryptedRefreshTokens: string[]): Promise<void> {
+    await this.stopWatches(encryptedRefreshTokens);
     await this.keepWatch();
   }
 
-  async stopWatches(encryptedRefreshToken: string): Promise<void> {
+  async stopWatches(encryptedRefreshTokens: string[]): Promise<void> {
     const watches = await this.calendarWatchRepository.listWatches(this.userId);
 
     if (watches.length === 0) {
@@ -101,18 +103,32 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
 
     await this.calendarWatchRepository.deleteWatches(this.userId, watches);
 
+    for (const encryptedRefreshToken of encryptedRefreshTokens) {
+      if (await this.isStoppedWith(encryptedRefreshToken, watches)) {
+        return;
+      }
+    }
+  }
+
+  private async isStoppedWith(
+    encryptedRefreshToken: string,
+    watches: CalendarWatch[]
+  ): Promise<boolean> {
     try {
       const accessToken =
         await this.calendarAccessTokenService.createAccessToken(encryptedRefreshToken);
       await this.stopAtGoogle(accessToken, watches);
+      return true;
     } catch (error) {
       this.reportFailure(error);
+      return false;
     }
   }
 
-  private isCurrent(watch: CalendarWatch, calendarId: string): boolean {
+  private isCurrent(watch: CalendarWatch, target: WatchTarget): boolean {
     const renewsAt = watch.expiresAt.getTime() - RENEWAL_MILLISECONDS;
-    return watch.calendarId === calendarId && renewsAt > this.clockClient.now().getTime();
+    const isOnTarget = watch.calendarId === target.calendarId && watch.address === target.address;
+    return isOnTarget && renewsAt > this.clockClient.now().getTime();
   }
 
   private async startWatch({ accessToken, calendarId, address }: WatchStart): Promise<void> {
@@ -130,6 +146,7 @@ export class CalendarWatchService implements CalendarWatchServiceInterface {
       calendarId,
       channelId,
       resourceId,
+      address,
       expiresAt: expiresAt ?? new Date(now + DEFAULT_LIFETIME_MILLISECONDS),
     });
   }
