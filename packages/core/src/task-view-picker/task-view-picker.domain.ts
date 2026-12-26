@@ -22,7 +22,6 @@ import type { createTaskViewPickerMachine } from './task-view-picker.machine';
 
 export interface TaskViewApiInterface {
   listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
-  listRoutineTaskIds(signal: AbortSignal): Promise<string[]>;
   createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
   updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
   renameTaskView(request: RenameTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
@@ -45,7 +44,6 @@ export interface TaskViewOrderQuestion {
 
 export interface TaskViewPickerContext {
   taskViews: TaskView[];
-  routineTaskIds: string[];
   chosenViewId: string | null;
   draft: TaskViewQuery | null;
   openedQuery: TaskViewQuery | null;
@@ -77,7 +75,7 @@ export interface TaskViewSaveProblem {
 }
 
 export type TaskViewPickerEvent =
-  | { type: 'loaded'; taskViews: TaskView[]; routineTaskIds: string[] }
+  | { type: 'loaded'; taskViews: TaskView[] }
   | { type: 'loadFailed' }
   | { type: 'refreshed' }
   | { type: 'viewChosen'; id: string | null }
@@ -178,7 +176,6 @@ export interface TaskViewChoice {
 
 export const initialTaskViewPickerContext: TaskViewPickerContext = {
   taskViews: [],
-  routineTaskIds: [],
   chosenViewId: null,
   draft: null,
   openedQuery: null,

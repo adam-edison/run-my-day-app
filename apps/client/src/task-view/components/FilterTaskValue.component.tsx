@@ -1,13 +1,16 @@
+import type { TaskViewProperty } from '@run-my-day/core/task-view';
 import { View } from 'react-native';
 
 import { ChoiceField } from '../../form/components/ChoiceField.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { FilterTaskValueProps } from '../task-view.domain';
 import { ToggleChoices } from '../../list-query/components/ToggleChoices.component';
+import type { FilterIdsProps } from '../../list-query/list-query.domain';
+import { useTaskTitles } from '../hooks/use-task-titles.hook';
 
-export function FilterTaskValue({ condition, tasks, onChange }: FilterTaskValueProps) {
+export function FilterTaskValue({ condition, onChange }: FilterIdsProps<TaskViewProperty>) {
   const styles = useStyles();
+  const tasks = useTaskTitles();
   const chosenIds = Array.isArray(condition.value) ? condition.value : [];
   const choices = tasks.map(task => ({ value: task.id, label: task.title }));
   const chosenChoices = choices.filter(choice => chosenIds.includes(choice.value));

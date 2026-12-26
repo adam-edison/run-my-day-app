@@ -40,3 +40,14 @@ phone   you add Fix sink, which joins "Errands"  -> Pay rent, Buy milk, Fix sink
 laptop  you drag Buy milk to the top             -> Buy milk, Pay rent
 the phone is online again                        -> Buy milk, Pay rent, Fix sink on both
 ```
+
+## Tasks page
+
+The Tasks page shows the tasks on the device right away when it opens, and updates when the server answers. When the server does not answer, the tasks on the device stay on the page.
+
+```text
+The device has Pay rent, Buy milk. The laptop renamed "Buy milk" to "Buy oat milk".
+
+you open the Tasks page  -> Pay rent, Buy milk
+the server answers       -> Pay rent, Buy oat milk
+```

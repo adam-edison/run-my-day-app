@@ -5,12 +5,50 @@ import type { SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import type { ListSingleValue } from '@run-my-day/core/list-query';
+import { customType, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+const comparedValue = customType<{ data: ListSingleValue; driverData: string | number | null }>({
+  dataType: () => 'blob',
+  toDriver: value => (typeof value === 'boolean' ? Number(value) : value),
+});
 
 export const deviceTask = sqliteTable('task', {
   id: text('id').primaryKey(),
   position: integer('position').notNull(),
   task: text('task', { mode: 'json' }).$type<Task>().notNull(),
+});
+
+export const deviceTaskValues = sqliteTable(
+  'task_values',
+  {
+    id: text('id').primaryKey(),
+    searchText: text('search_text').notNull(),
+    staleAfter: text('stale_after'),
+    title: comparedValue('title'),
+    titleOrder: comparedValue('title_order'),
+    status: comparedValue('status'),
+    statusOrder: comparedValue('status_order'),
+    priority: comparedValue('priority'),
+    priorityOrder: comparedValue('priority_order'),
+    due: comparedValue('due'),
+    dueOrder: comparedValue('due_order'),
+    repeat: comparedValue('repeat'),
+    repeatOrder: comparedValue('repeat_order'),
+    estimate: comparedValue('estimate'),
+    estimateOrder: comparedValue('estimate_order'),
+    steps: comparedValue('steps'),
+    stepsOrder: comparedValue('steps_order'),
+    createdAt: comparedValue('created_at'),
+    createdAtOrder: comparedValue('created_at_order'),
+  },
+  table => [index('task_values_title_order').on(table.titleOrder)]
+);
+
+export const deviceTaskValuesMoment = sqliteTable('task_values_moment', {
+  id: integer('id').primaryKey(),
+  settings: text('settings').notNull(),
+  today: text('today').notNull(),
 });
 
 export const deviceRoutine = sqliteTable('routine', {

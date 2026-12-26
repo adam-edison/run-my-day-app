@@ -17,7 +17,7 @@ import type { SignOutEffects } from '@run-my-day/core/sign-out';
 import type { TaskCommentApiInterface } from '@run-my-day/core/task-comment-list';
 import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskImageApiInterface } from '@run-my-day/core/task-image';
-import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { TaskApiInterface, TaskListApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskViewApiInterface } from '@run-my-day/core/task-view-picker';
 import type { SyncApis } from '@run-my-day/core/sync';
 
@@ -46,6 +46,7 @@ import type { ThemeChoiceInterface } from './theme/theme.domain';
 
 export interface AppClients {
   taskApi: TaskApiInterface & TaskEditorApiInterface;
+  taskListApi: TaskListApiInterface;
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;

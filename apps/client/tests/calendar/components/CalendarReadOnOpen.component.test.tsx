@@ -71,4 +71,32 @@ describe('calendar read when the app opens', () => {
       expect(screen.queryByText('Last read at 10:42')).toBeNull();
     });
   });
+
+  it('shows the newest last read time without another read when Settings opens again', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      daysAhead: 2,
+      lastReadAt: '2026-12-18T15:42:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    });
+    const session = new SessionFake('signed-in');
+
+    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings');
+    const user = userEvent.setup();
+    expect(await screen.findByText('Last read at 10:42')).toBeOnTheScreen();
+    await user.press(screen.getByRole('tab', { name: 'Plan' }));
+    calendarApi.status = {
+      state: 'connected',
+      daysAhead: 2,
+      lastReadAt: '2026-12-18T15:50:00.000Z',
+      calendars: [{ id: 'primary', name: 'ada@example.com' }],
+      blocksCalendar: { id: 'primary', name: 'ada@example.com' },
+    };
+    await user.press(await screen.findByRole('button', { name: 'Account' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+
+    expect(await screen.findByText('Last read at 10:50')).toBeOnTheScreen();
+    expect(calendarApi.readCount).toBe(1);
+  });
 });

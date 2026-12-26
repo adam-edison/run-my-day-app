@@ -23,9 +23,14 @@ import {
   noDraggedIndex,
   type PageListDragInput,
 } from '../page-list-drag.domain';
-import { toEdgeScrollOffset } from '../page-list-drag.helpers';
+import { toEdgeScrollOffset, toItemsDuringDrag } from '../page-list-drag.helpers';
 
-export function usePageListDrag<Item>({ data, itemHeight, drag }: PageListDragInput<Item>) {
+export function usePageListDrag<Item>({
+  data,
+  itemHeight,
+  drag,
+  keyExtractor,
+}: PageListDragInput<Item>) {
   const list = useAnimatedRef<FlatList<Item>>();
   const scrollOffset = useScrollOffset(list);
   const viewportHeight = useSharedValue(0);
@@ -41,8 +46,12 @@ export function usePageListDrag<Item>({ data, itemHeight, drag }: PageListDragIn
   const draggedRef = useRef<DraggedPageListItem<Item> | null>(null);
   const [dragged, setDragged] = useState<DraggedPageListItem<Item> | null>(null);
   const [dropCount, setDropCount] = useState(0);
-  const shownItems = dragged?.items ?? data;
+  const shownItems = toItemsDuringDrag(dragged?.items ?? null, data, keyExtractor);
   const rows = { itemHeight, itemCount: shownItems.length };
+
+  if (dragged !== null && dragged.items !== shownItems) {
+    setDragged({ ...dragged, items: shownItems });
+  }
 
   useLayoutEffect(() => {
     fromIndex.set(noDraggedIndex);
@@ -79,7 +88,7 @@ export function usePageListDrag<Item>({ data, itemHeight, drag }: PageListDragIn
       const { current } = draggedRef;
 
       if (current !== null && current.index !== index) {
-        drag.onMove({ items: current.items, item: current.item, toIndex: index });
+        drag.onMove({ items: shownItems, item: current.item, toIndex: index });
       }
 
       edgeScroll.setActive(false);

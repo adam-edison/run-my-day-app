@@ -40,8 +40,15 @@
     {
       "idx": 5,
       "version": "6",
-      "when": 1798306630997,
-      "tag": "0005_calendar_read",
+      "when": 1798301967546,
+      "tag": "0005_task_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798308317828,
+      "tag": "0006_calendar_read",
       "breakpoints": true
     }
   ]

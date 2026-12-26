@@ -194,4 +194,29 @@ describe('blocks calendar choice', () => {
       expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
     });
   });
+
+  it('asks to connect again when Google stops accepting the connection while the list is open', async () => {
+    const calendarApi = new CalendarApiFake({
+      state: 'connected',
+      daysAhead: 2,
+      lastReadAt: null,
+      calendars: [{ id: 'workouts', name: 'Workouts' }],
+      blocksCalendar: null,
+    });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    await user.press(
+      await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
+    );
+    calendarApi.status = { state: 'reconnectNeeded', daysAhead: 2 };
+    await user.press(screen.getByRole('radio', { name: 'Workouts' }));
+
+    expect(
+      await screen.findByText(
+        'Google no longer accepts the connection. Connect Google Calendar again.'
+      )
+    ).toBeOnTheScreen();
+    expect(calendarApi.chosenCalendarIds).toEqual([]);
+  });
 });
