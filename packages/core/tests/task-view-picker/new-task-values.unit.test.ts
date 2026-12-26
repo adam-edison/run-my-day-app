@@ -4,7 +4,7 @@ import {
   toNewTaskValues,
   withNewTaskValues,
 } from '../../src/task-view-picker/new-task-values.helpers';
-import { inboxTaskView } from '../../src/task-view-picker/task-view-picker.domain';
+import { inboxTaskView } from '../../src/task-view-picker/built-in-task-views.domain';
 import type { TaskViewGroup } from '../../src/task-view/task-view.domain';
 import { toAllFilter } from '../_fixtures/task-view/view-filters';
 

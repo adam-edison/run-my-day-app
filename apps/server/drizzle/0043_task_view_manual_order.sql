@@ -1,0 +1,1 @@
+ALTER TABLE "task_view" ADD COLUMN "manual_order" jsonb DEFAULT '[]'::jsonb NOT NULL;

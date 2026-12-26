@@ -1,5 +1,7 @@
 import type { APIResponse, Page } from '@playwright/test';
 
+import type { TaskViewAnswer } from './task-views.domain';
+
 const headers = { 'X-CSRF-Token': 'orpc' };
 
 export async function createTaskView(page: Page, name: string, filter: unknown): Promise<string> {
@@ -30,6 +32,14 @@ export async function listTaskViewNames(page: Page): Promise<string[]> {
   checkAnswer(listed, 'list');
   const views = (await listed.json()) as { name: string }[];
   return views.map(view => view.name);
+}
+
+export async function readTaskViewSorts(page: Page, name: string): Promise<string[]> {
+  const listed = await page.request.get('/api/task-views', { headers });
+  checkAnswer(listed, 'list');
+  const views = (await listed.json()) as TaskViewAnswer[];
+  const view = views.find(item => item.name === name);
+  return (view?.sorts ?? []).map(sort => `${sort.property} ${sort.direction}`);
 }
 
 function checkAnswer(answer: APIResponse, name: string): void {

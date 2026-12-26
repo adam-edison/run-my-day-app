@@ -79,4 +79,31 @@ describe('refused device changes', () => {
     expect(fixedServer.sentIds).toEqual([oneTime]);
     expect(outbox.readRefusals(vitamins)).toEqual([]);
   });
+
+  it('keeps a refused manual order of "Errands" after a new name is accepted, until a new order is accepted', async () => {
+    const errands = '3a2b3c4d-0000-4000-8000-000000000001';
+    const taskIds = ['3a2b3c4d-0000-4000-8000-000000000002'];
+    const refusedOrder = '3a2b3c4d-0000-4000-8000-000000000011';
+    const rename = '3a2b3c4d-0000-4000-8000-000000000012';
+    const newOrder = '3a2b3c4d-0000-4000-8000-000000000013';
+    const order = { type: 'saveManualOrder' as const, request: { id: errands, taskIds } };
+    const name = { type: 'renameTaskView' as const, request: { id: errands, name: 'Chores' } };
+    const outbox = new OutboxFake([{ id: refusedOrder, change: order }]);
+    const syncServer = createSyncServer(async ({ id }) =>
+      id === refusedOrder ? { type: 'refused', rejection: 'other' } : { type: 'sent' }
+    );
+
+    const actor = startSync(outbox, syncServer);
+    await vi.waitFor(() => expect(outbox.readRefusals(errands)).toEqual(['other']));
+    outbox.queue({ id: rename, change: name });
+    actor.send({ type: 'changeQueued' });
+    await vi.waitFor(() => expect(syncServer.sentIds).toContain(rename));
+    await vi.waitFor(() => expect(outbox.entryIds).toEqual([refusedOrder]));
+    const refusalsAfterRename = outbox.readRefusals(errands);
+    outbox.queue({ id: newOrder, change: order });
+    actor.send({ type: 'changeQueued' });
+    await vi.waitFor(() => expect(outbox.entryIds).toEqual([]));
+
+    expect(refusalsAfterRename).toEqual(['other']);
+  });
 });

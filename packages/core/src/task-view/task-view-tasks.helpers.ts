@@ -1,36 +1,45 @@
-import { Temporal } from 'temporal-polyfill';
-
 import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toQueriedItems } from '../list-query/list-items.helpers';
+import type { ListSort } from '../list-query/list-query.domain';
 import type { Task, TaskStatus } from '../task/task.domain';
+import { compareByCreation, isManualSort, toManuallyOrderedTasks } from './manual-order.helpers';
 import { taskViewProperties } from './task-view-properties.helpers';
-import type {
-  TaskViewCondition,
-  TaskViewContext,
-  TaskViewGroup,
-  TaskViewMoment,
-  TaskViewQuery,
+import {
+  manualSortProperty,
+  type OrderedTaskViewQuery,
+  type SortableProperty,
+  type TaskViewCondition,
+  type TaskViewContext,
+  type TaskViewGroup,
+  type TaskViewMoment,
+  type TaskViewSort,
 } from './task-view.domain';
 
 const hiddenStatuses = new Set<TaskStatus>(['archived']);
 
 export function toTaskViewTasks<ViewTask extends Task>(
-  { filter, sorts }: TaskViewQuery,
+  { filter, sorts, manualOrder = [] }: OrderedTaskViewQuery,
   tasks: ViewTask[],
   context: TaskViewContext
 ): ViewTask[] {
   const today = toUserDate(context.history, context.now);
   const moment: TaskViewMoment = { ...context, today };
   const shownTasks = tasks.filter(task => isShownByHiddenStatusRule(filter, task));
-  return toQueriedItems({ filter, sorts }, shownTasks, {
+  const fieldSorts = sorts.filter(isFieldSort);
+  const viewTasks = toQueriedItems({ filter, sorts: fieldSorts }, shownTasks, {
     fields: taskViewProperties,
     moment,
-    compareTies: (first, second) => Temporal.Instant.compare(first.createdAt, second.createdAt),
+    compareTies: compareByCreation,
   });
+  return isManualSort(sorts) ? toManuallyOrderedTasks(viewTasks, manualOrder) : viewTasks;
 }
 
 export function toUnarchivedTasks<ViewTask extends Task>(tasks: ViewTask[]): ViewTask[] {
   return tasks.filter(task => task.status !== 'archived');
+}
+
+function isFieldSort(sort: TaskViewSort): sort is ListSort<SortableProperty> {
+  return sort.property !== manualSortProperty;
 }
 
 function isShownByHiddenStatusRule(filter: TaskViewGroup, task: Task): boolean {

@@ -1,5 +1,6 @@
 import type {
   CreateTaskViewRequest,
+  ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
   TaskViewIdRequest,
@@ -21,8 +22,8 @@ export class TaskViewService implements TaskViewServiceInterface {
     this.taskViewRepository = taskViewRepository;
   }
 
-  createTaskView({ name }: CreateTaskViewRequest): Promise<TaskView> {
-    return this.taskViewRepository.createTaskView({ name, userId: this.userId });
+  createTaskView(request: CreateTaskViewRequest): Promise<TaskView> {
+    return this.taskViewRepository.createTaskView({ ...request, userId: this.userId });
   }
 
   findTaskViews(): Promise<TaskView[]> {
@@ -43,5 +44,13 @@ export class TaskViewService implements TaskViewServiceInterface {
 
   deleteTaskView(request: TaskViewIdRequest): Promise<void> {
     return this.taskViewRepository.deleteTaskView(request, this.userId);
+  }
+
+  saveManualOrder(request: ManualOrderRequest): Promise<TaskView> {
+    return this.taskViewRepository.saveManualOrder(request, this.userId);
+  }
+
+  addToManualOrder(request: ManualOrderRequest): Promise<TaskView> {
+    return this.taskViewRepository.addToManualOrder(request, this.userId);
   }
 }

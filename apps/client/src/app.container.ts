@@ -22,6 +22,7 @@ import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
@@ -38,7 +39,6 @@ import { TracksPerPageClient } from './music-library/api/tracks-per-page.client'
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
-import { TaskViewApiClient } from './task-view/api/task-view-api.client';
 import { TaskCommentApiClient } from './task-comment/api/task-comment-api.client';
 import { ImagePickerClient } from './task-image/api/image-picker.client';
 import { TaskImageApiClient } from './task-image/api/task-image-api.client';
@@ -75,14 +75,13 @@ export function createAppClients(): AppClients {
   const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion());
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
-  const routineApi = new DeviceRoutineClient({ deviceLoader, ids, clock });
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
     copiedSteps: new CopiedStepsClient(),
-    taskViewApi: new TaskViewApiClient({ serverConnection, routineApi }),
-    routineApi,
+    taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
+    routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     taskImageApi: new TaskImageApiClient({ serverConnection }),
     imagePicker: new ImagePickerClient(),

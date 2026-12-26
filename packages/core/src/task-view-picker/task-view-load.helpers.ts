@@ -2,7 +2,8 @@ import { assertEvent, fromCallback } from 'xstate';
 
 import type { TaskView } from '../task-view/task-view.domain';
 import { isKnownView } from './picked-tasks.helpers';
-import { toViewsWithoutMissing } from './task-view-manage.helpers';
+import { toViewsWithoutMissing } from './missing-task-view.helpers';
+import { toViewsWithUnsavedOrders } from './task-view-order.helpers';
 import type {
   TaskViewApiInterface,
   TaskViewPickerEvent,
@@ -11,7 +12,8 @@ import type {
 
 export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'loaded');
-  const { taskViews, routineTaskIds } = event;
+  const { routineTaskIds } = event;
+  const taskViews = toViewsWithUnsavedOrders(event.taskViews, context.unsavedOrders);
   const missing = isKnownView(taskViews, context.chosenViewId)
     ? {}
     : toViewsWithoutMissing(context, context.chosenViewId);

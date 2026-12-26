@@ -3,6 +3,13 @@ import type {
   RoutineIdRequest,
   UpdateRoutineRequest,
 } from '../routine/routine.domain';
+import type {
+  CreateTaskViewRequest,
+  DeleteTaskViewRequest,
+  ManualOrderRequest,
+  RenameTaskViewRequest,
+  UpdateTaskViewRequest,
+} from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
@@ -22,6 +29,12 @@ export type OutboxChange =
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }
   | { type: 'archiveRoutine'; request: RoutineIdRequest }
   | { type: 'restoreRoutine'; request: RoutineIdRequest }
+  | { type: 'createTaskView'; request: CreateTaskViewRequest }
+  | { type: 'updateTaskView'; request: UpdateTaskViewRequest }
+  | { type: 'renameTaskView'; request: RenameTaskViewRequest }
+  | { type: 'saveManualOrder'; request: ManualOrderRequest }
+  | { type: 'addToManualOrder'; request: ManualOrderRequest }
+  | { type: 'deleteTaskView'; request: DeleteTaskViewRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
 
