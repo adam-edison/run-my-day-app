@@ -53,6 +53,8 @@ test.describe('a Done or Canceled task is read-only', () => {
     await openEditorMenu(page);
     await expect(page.getByRole('menuitem')).toHaveText(['Outline', 'Archive task']);
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'More', exact: true })).toBeFocused();
 
     await page.getByRole('button', { name: 'Status, Canceled' }).focus();
     await page.keyboard.press('Tab');

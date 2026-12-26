@@ -15,7 +15,6 @@ export function RoutineAddForm({
 }: RoutineAddFormProps) {
   return (
     <AddFormFrame
-      label="Add a routine"
       fieldLabel="Routine name"
       placeholder="Name a routine"
       addLabel="Add routine"

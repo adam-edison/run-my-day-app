@@ -13,7 +13,6 @@ import { fontFamily, fontSize, iconStrokeWidth, radius } from '../../theme/theme
 import type { AddFormFrameProps } from '../quick-add.domain';
 
 export function AddFormFrame({
-  label,
   fieldLabel,
   placeholder,
   addLabel,
@@ -45,7 +44,7 @@ export function AddFormFrame({
   }, [isShown, fieldRef]);
 
   return (
-    <View role="form" aria-label={label} style={styles.form}>
+    <View style={styles.form}>
       <FormField
         ref={fieldRef}
         label={fieldLabel}

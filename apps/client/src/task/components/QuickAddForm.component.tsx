@@ -22,7 +22,6 @@ export function QuickAddForm({
   return (
     <AddFormFrame
       {...frameProps}
-      label="Add a task"
       fieldLabel="Task title"
       placeholder="Name a task"
       addLabel="Add task"

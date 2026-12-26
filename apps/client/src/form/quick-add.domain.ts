@@ -1,7 +1,6 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 
 export type AddFormFrameProps = PropsWithChildren<{
-  label: string;
   fieldLabel: string;
   placeholder: string;
   addLabel: string;

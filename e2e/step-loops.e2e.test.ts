@@ -128,7 +128,7 @@ test.describe('step loops', () => {
     await expect(steps.nth(0).getByRole('img', { name: 'Loops: 12' })).toBeVisible();
 
     await openAdd(page, 'Step');
-    const add = page.getByRole('form', { name: 'Add a step' });
+    const add = page.getByRole('dialog', { name: 'Add a step' });
     await add.getByRole('button', { name: 'Length, 5 min' }).click();
     await page.keyboard.type('30');
     await page.keyboard.press('Enter');

@@ -25,7 +25,6 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
 
   return (
     <AddFormFrame
-      label={isGroup ? 'Add a step group' : 'Add a step'}
       fieldLabel={isGroup ? 'Group name' : 'Step name'}
       placeholder={isGroup ? 'Name a step group' : 'Name a step'}
       addLabel={isGroup ? 'Add step group' : 'Add step'}
