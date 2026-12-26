@@ -19,13 +19,13 @@ Ask the developer to test only after this section has run for that branch, every
    node_modules/.bin/tsx tools/harness/run-harness-prepare.script.ts
    ```
 
-   It merges the newest `main`, installs the packages, and runs the static checks and every test file that the branch adds or changes. It pushes only when everything passes, and then says whether the pull request can merge. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
+   It merges the newest `main`, installs the packages, and runs the static checks and the tests of the branch, which are the files that it added or changed and the ones that failed. It pushes only when everything passes, and then says whether the pull request can merge. Main moves while a branch waits, so this run catches a test that the newest main breaks before the developer meets it.
 
    - It can run for longer than 10 minutes, so run it in the background and wait for its end.
    - When it names files with a conflict, resolve them, commit, and run it again.
    - When it names a check that did not pass, read the file with the full output, fix the cause, commit, and run it again. When that file says that the tests did not finish, no test failed, so only run it again.
 
-2. Publish screenshots of every screen the hand test checks, by following the `pr-screenshots` skill. When the branch has no screen, say so in the pull request description instead.
+2. Publish the screenshots with section 2 of the `pr-screenshots` skill. When a fix changed a screen, take them again first. When the branch has no screen, say so in the pull request description instead.
 3. Put the hand test on the hand test page, from the branch's worktree:
 
    ```bash
@@ -41,7 +41,7 @@ Ask the developer to test only after this section has run for that branch, every
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, that the end-to-end test of the automated steps passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again.
+Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again. End the report with a question card, as the `ask` skill describes, so that the developer sees that the hand test waits.
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
@@ -66,6 +66,6 @@ When the developer has no more findings, check that the pull request can merge b
 node_modules/.bin/tsx tools/github/run-github.script.ts pulls can-merge <pull request>
 ```
 
-When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge. The rules of `main` ask for an approving review, and only the developer decides about that.
+When it conflicts with main, run the script from section 1 again. When it says that a check or a review is missing, see that every check passed with `checks list <pull request>`, and then ask for the merge with a question card. The rules of `main` ask for an approving review, and only the developer decides about that.
 
 The developer reviews and merges the pull request. Never merge a pull request. After the merge, follow the "Finish the ticket" section of the `next-ticket` skill.
