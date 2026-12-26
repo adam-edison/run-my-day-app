@@ -59,7 +59,6 @@ export function AddEntryField({
         isSaving={isAdding}
         savingMessage={ADD_ENTRY_TEXTS.savingMessage}
         saveError={saveError}
-        unconfirmedSave={null}
       />
       <FormErrorMessage message={editorError} />
     </View>

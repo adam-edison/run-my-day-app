@@ -1,3 +1,4 @@
+import type { EntryDraft } from '@run-my-day/core/routine-editor';
 import { useContext } from 'react';
 import { View } from 'react-native';
 import Sortable from 'react-native-sortables';
@@ -8,7 +9,7 @@ import { cardPadding } from '../../layout/layout.domain';
 import { PageScrollContext } from '../../layout/page-scroll.context';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import type { EntryItem, EntryListProps } from '../routine.domain';
+import type { EntryListProps } from '../routine.domain';
 import { toEntriesLength } from '../routine.messages';
 import { EntryRow } from './EntryRow.component';
 import { EntrySelectionBar } from './EntrySelectionBar.component';
@@ -53,7 +54,7 @@ export function EntryList({
             activeItemScale={1}
             columns={1}
             data={entries}
-            keyExtractor={(item: EntryItem) => item.entry.key}
+            keyExtractor={(entry: EntryDraft) => entry.key}
             customHandle
             scrollableRef={pageScroll}
             dragActivationDelay={0}
@@ -61,10 +62,10 @@ export function EntryList({
             sortEnabled={canEdit}
             renderItem={({ item, index }) => (
               <EntryRow
-                item={item}
+                entry={item}
                 index={index}
                 canEdit={canEditEntries}
-                isSelected={selectedKeys.includes(item.entry.key)}
+                isSelected={selectedKeys.includes(item.key)}
                 onMoveEntry={entryActions.moveEntry}
                 onToggleSelected={isSelecting ? entryActions.toggleEntry : null}
               />

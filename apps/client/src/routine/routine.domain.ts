@@ -1,7 +1,6 @@
 import type { Routine } from '@run-my-day/core/routine';
 import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
-import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { PropsWithChildren } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
@@ -99,11 +98,9 @@ export interface EntryActions {
   removeSelected: () => void;
 }
 
-export type EntryItem = { entry: EntryDraft } & ({ task: TaskListItem } | { routine: Routine });
-
 export interface EntryListProps {
   undoControls: UndoControls;
-  entries: EntryItem[];
+  entries: EntryDraft[];
   canEdit: boolean;
   entryMode: EntryMode;
   selectedKeys: string[];
@@ -111,7 +108,7 @@ export interface EntryListProps {
 }
 
 export interface EntryRowProps {
-  item: EntryItem;
+  entry: EntryDraft;
   index: number;
   canEdit: boolean;
   isSelected: boolean;
@@ -131,7 +128,7 @@ export interface EntrySelectionBarProps {
 }
 
 export interface EntryRowLinkProps {
-  item: EntryItem;
+  entry: EntryDraft;
   onToggle: (() => void) | null;
 }
 

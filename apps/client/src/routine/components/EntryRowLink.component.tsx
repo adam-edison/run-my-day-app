@@ -11,20 +11,20 @@ import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import type { EntryRowLinkProps } from '../routine.domain';
 import { toEntryLabel, toEntryLength, toEntryName, toEntryNote } from '../routine.messages';
 
-export function EntryRowLink({ item, onToggle }: EntryRowLinkProps) {
+export function EntryRowLink({ entry, onToggle }: EntryRowLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const isTask = 'task' in item;
+  const isTask = 'task' in entry;
   const Icon = isTask ? SquareCheck : RefreshCw;
-  const isQuiet = toEntryNote(item) !== null;
+  const isQuiet = toEntryNote(entry) !== null;
   const contents = (
     <>
       <Icon size={17} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
       <ThemedText numberOfLines={2} style={[styles.name, isQuiet && styles.quietName]}>
-        {toEntryName(item)}
+        {toEntryName(entry)}
       </ThemedText>
       <ThemedText variant="muted" numberOfLines={1} style={styles.length}>
-        {toEntryLength(item)}
+        {toEntryLength(entry)}
       </ThemedText>
     </>
   );
@@ -40,8 +40,8 @@ export function EntryRowLink({ item, onToggle }: EntryRowLinkProps) {
   return (
     <RowLink
       pathname={isTask ? '/tasks/[id]' : '/routines/[id]'}
-      id={isTask ? item.task.id : item.routine.id}
-      label={toEntryLabel(item)}
+      id={isTask ? entry.task.id : entry.routine.id}
+      label={toEntryLabel(entry)}
       isDisabled={false}
       style={styles.link}
     >

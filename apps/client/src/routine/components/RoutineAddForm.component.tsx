@@ -35,12 +35,7 @@ export function RoutineAddForm({
         onAdd={onAdd}
         onAddAndOpen={onAddAndOpen}
       />
-      <SaveStatus
-        isSaving={isSaving}
-        savingMessage="Adding routine…"
-        saveError={saveError}
-        unconfirmedSave={null}
-      />
+      <SaveStatus isSaving={isSaving} savingMessage="Adding routine…" saveError={saveError} />
     </View>
   );
 }

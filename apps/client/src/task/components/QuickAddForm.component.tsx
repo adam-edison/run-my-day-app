@@ -66,12 +66,7 @@ export function QuickAddForm({
         />
       </View>
       <FormErrorMessage message={dueError} />
-      <SaveStatus
-        isSaving={isSaving}
-        savingMessage="Adding task…"
-        saveError={saveError}
-        unconfirmedSave={null}
-      />
+      <SaveStatus isSaving={isSaving} savingMessage="Adding task…" saveError={saveError} />
     </View>
   );
 }

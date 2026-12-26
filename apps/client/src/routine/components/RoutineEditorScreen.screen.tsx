@@ -91,7 +91,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
       <RoutineLastRun text={editor.lastRunText} />
       <EntryList
         undoControls={editor.undoControls}
-        entries={editor.entryItems}
+        entries={state.entries}
         canEdit={canEdit}
         entryMode={state.entryMode}
         selectedKeys={state.selectedKeys}

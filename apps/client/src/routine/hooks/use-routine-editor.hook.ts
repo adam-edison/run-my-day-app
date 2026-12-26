@@ -6,7 +6,6 @@ import {
   toMatchingEntries,
   toRoutineEditorState,
 } from '@run-my-day/core/routine-editor';
-import { toTaskListItems } from '@run-my-day/core/task-screen';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -21,8 +20,9 @@ import type { UndoControls } from '../../form/editor.domain';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
+import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import type { EntryActions, EntryItem } from '../routine.domain';
+import type { EntryActions } from '../routine.domain';
 import { isRoutineEditorRejection } from '../routine.messages';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
@@ -47,6 +47,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
+  useRefreshOnCapture(refresh);
   const state = toRoutineEditorState(snapshot);
   const isOpen = snapshot.matches('open');
   const showRefusal = useCallback(
@@ -69,20 +70,6 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     isDone: state.phase === 'done',
     onDone,
     send,
-  });
-  const taskItems = toTaskListItems({
-    tasks: state.entries.flatMap(entry => ('task' in entry ? [entry.task] : [])),
-    dayAndTimeHistory: state.dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
-    now: clock.now().toISOString(),
-  });
-  const entryItems = state.entries.flatMap((entry): EntryItem[] => {
-    if ('routine' in entry) {
-      return [{ entry, routine: entry.routine }];
-    }
-
-    const task = taskItems.find(item => item.id === entry.task.id);
-    return task === undefined ? [] : [{ entry, task }];
   });
   const { tasks, routines } = state;
   const lastRunAt = routines.find(routine => routine.id === id)?.lastRunAt ?? null;
@@ -111,16 +98,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   return {
     ...leaveActions,
     state,
-    entryItems,
     lastRunText,
     taskTitle,
     matches,
     entryActions,
     isPickerOpen: isPickerOpen && !state.isArchived,
-    openPicker(): void {
-      send({ type: 'selectEnded' });
-      setPickerOpen(true);
-    },
+    openPicker: () => setPickerOpen(true),
     closePicker: () => setPickerOpen(false),
     undoControls,
     retryLoad: () => send({ type: 'retried' }),

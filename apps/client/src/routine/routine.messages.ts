@@ -9,6 +9,7 @@ import {
 } from '@run-my-day/core/routine';
 import type {
   CreatedTaskProblem,
+  EntryDraft,
   RoutineEditorRejection,
   TaskAddProblem,
   UnconfirmedRoutineChange,
@@ -23,7 +24,7 @@ import {
 
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toTaskSaveError } from '../task/task.messages';
-import type { AddOption, AddOptionText, EntryItem } from './routine.domain';
+import type { AddOption, AddOptionText } from './routine.domain';
 
 const ROUTINE_SAVE_ERRORS: Record<RoutineRejection, string> = {
   invalidName: 'The server rejected this name. Edit it and try again.',
@@ -54,36 +55,36 @@ export function toRoutineRowLabel(name: string, text: string): string {
   return text === '' ? name : `${name}, ${text}`;
 }
 
-export function toEntryName(item: EntryItem): string {
-  return 'task' in item ? item.task.title : item.routine.name;
+export function toEntryName(entry: EntryDraft): string {
+  return 'task' in entry ? entry.task.title : entry.routine.name;
 }
 
-export function toEntryNote(item: EntryItem): string | null {
-  if ('routine' in item) {
-    return item.routine.isArchived ? taskStatusLabels.archived : null;
+export function toEntryNote(entry: EntryDraft): string | null {
+  if ('routine' in entry) {
+    return entry.routine.isArchived ? taskStatusLabels.archived : null;
   }
 
-  return isLockedStatus(item.task.status) ? taskStatusLabels[item.task.status] : null;
+  return isLockedStatus(entry.task.status) ? taskStatusLabels[entry.task.status] : null;
 }
 
-export function toEntryLength(item: EntryItem): string {
-  if ('task' in item) {
-    return toTaskEstimateText(item.task.steps, item.task.groups);
+export function toEntryLength(entry: EntryDraft): string {
+  if ('task' in entry) {
+    return toTaskEstimateText(entry.task.steps, entry.task.groups);
   }
 
-  const seconds = toRoutineEstimateSeconds(item.routine.entries);
+  const seconds = toRoutineEstimateSeconds(entry.routine.entries);
   return formatEstimate(seconds);
 }
 
-export function toEntriesLength(entries: EntryItem[]): string {
+export function toEntriesLength(entries: EntryDraft[]): string {
   const seconds = toRoutineEstimateSeconds(entries);
   return entries.length === 0 ? '' : formatEstimate(seconds);
 }
 
-export function toEntryLabel(item: EntryItem): string {
-  const kind = 'task' in item ? null : 'Included routine';
-  const note = toEntryNote(item);
-  const parts = [toEntryName(item), kind, note, toEntryLength(item)];
+export function toEntryLabel(entry: EntryDraft): string {
+  const kind = 'task' in entry ? null : 'Included routine';
+  const note = toEntryNote(entry);
+  const parts = [toEntryName(entry), kind, note, toEntryLength(entry)];
   return parts.filter(part => part !== null).join(', ');
 }
 
@@ -157,7 +158,7 @@ export function toCreatedTaskError(problem: CreatedTaskProblem | null): string |
 
 const UNCONFIRMED_NEW_TASK = 'The server did not confirm the new task.';
 
-const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Open the field above and press Enter to try again.`;
+const TASK_ADD_UNCONFIRMED = `${UNCONFIRMED_NEW_TASK} Press "Add a task or routine", and then press Enter to try again.`;
 
 export function toTaskAddError(problem: TaskAddProblem | null): string | null {
   if (problem === null) {
@@ -196,7 +197,7 @@ export function toAddOptionText(option: AddOption): AddOptionText {
   }
 
   const { id, name, entries } = option.routine;
-  const summary = entries.length === 0 ? 'No tasks yet' : toRoutineSummaryText(entries);
+  const summary = entries.length === 0 ? 'no tasks yet' : toRoutineSummaryText(entries);
   const caption = `Routine, ${summary}`;
   return { kind: 'routine', id: `matching-routine-${id}`, name, caption };
 }

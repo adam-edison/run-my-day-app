@@ -46,7 +46,6 @@ export function AddEntryForm({
             isSaving={isAdding}
             savingMessage={ADD_ENTRY_TEXTS.savingMessage}
             saveError={saveError}
-            unconfirmedSave={null}
           />
         </View>
       )}

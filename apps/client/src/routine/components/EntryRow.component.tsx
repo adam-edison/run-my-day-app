@@ -10,7 +10,7 @@ import { toEntryName } from '../routine.messages';
 import { EntryRowLink } from './EntryRowLink.component';
 
 export function EntryRow({
-  item,
+  entry,
   index,
   canEdit,
   isSelected,
@@ -18,8 +18,8 @@ export function EntryRow({
   onToggleSelected,
 }: EntryRowProps) {
   const styles = useStyles();
-  const { key } = item.entry;
-  const name = toEntryName(item);
+  const { key } = entry;
+  const name = toEntryName(entry);
   const isStriped = index % 2 === 1;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
 
@@ -43,7 +43,7 @@ export function EntryRow({
       <ThemedText variant="muted" style={styles.number}>
         {index + 1}
       </ThemedText>
-      <EntryRowLink item={item} onToggle={onToggle} />
+      <EntryRowLink entry={entry} onToggle={onToggle} />
     </View>
   );
 }
