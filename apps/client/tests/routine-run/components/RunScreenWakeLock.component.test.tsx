@@ -10,7 +10,7 @@ import {
 const refusal = 'The app could not keep the screen on, so it may turn off during this run.';
 
 describe('screen wake lock on the run screen', () => {
-  it('keeps the screen on from the run start and lets it turn off when the run ends', async () => {
+  it('keeps the screen on from the run start, and lets it turn off for good when the run ends', async () => {
     const screenWakeLock = new ScreenWakeLockFake();
     await openShowerRun(screenWakeLock);
     const eventsWhileRunning = [...screenWakeLock.events];
@@ -19,6 +19,8 @@ describe('screen wake lock on the run screen', () => {
 
     expect(await screen.findByText('Morning routine complete')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Keep screen awake' })).not.toBeOnTheScreen();
+    await act(async () => screenWakeLock.showPage());
+
     expect({ eventsWhileRunning, eventsAtTheEnd: screenWakeLock.events }).toEqual({
       eventsWhileRunning: ['taken 1'],
       eventsAtTheEnd: ['taken 1', 'released 1'],
@@ -60,6 +62,9 @@ describe('screen wake lock on the run screen', () => {
     await openShowerRun(screenWakeLock);
     await user.press(screen.getByRole('button', { name: 'Keep screen awake' }));
     const wasOn = await isKeepAwakeOn();
+    expect(
+      screen.getByText('When this is off, the screen may turn off during the run.')
+    ).toBeOnTheScreen();
 
     await user.press(await findKeepAwakeSwitch());
     const eventsWhenOff = [...screenWakeLock.events];
@@ -91,6 +96,7 @@ describe('screen wake lock on the run screen', () => {
     const screenWakeLock = new ScreenWakeLockFake(true);
     const user = userEvent.setup();
     await openShowerRun(screenWakeLock);
+    expect(screen.queryByText(refusal)).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Keep screen awake' }));
 
     expect(await screen.findByText(refusal)).toBeOnTheScreen();

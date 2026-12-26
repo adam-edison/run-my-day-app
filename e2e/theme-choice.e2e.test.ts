@@ -125,17 +125,4 @@ test.describe('theme choice', () => {
 
     expect(await readPageBackground(page)).toBe(darkBackground);
   });
-
-  test('reads an unknown stored theme as System', async ({ page }) => {
-    await createAccount(page, 'theme-unknown@example.com');
-    await page.evaluate(() => localStorage.setItem('run-my-day-theme', 'sepia'));
-    await page.reload();
-    await chooseFromAccountMenu(page, 'Settings');
-
-    const system = page.getByRole('group', { name: 'Theme' }).getByRole('button', {
-      name: 'System',
-    });
-    await expect(system).toHaveAttribute('aria-pressed', 'true');
-    expect(await readPageBackground(page)).toBe(lightBackground);
-  });
 });

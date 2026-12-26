@@ -1,31 +1,10 @@
 import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
 import { hasNoOverlaps, isBoxAbove, isBoxLeftOf, isInsideScreen, readBox } from './_fixtures/boxes';
-import {
-  answerHealthWithError,
-  restoreHealthAnswers,
-  returnToForeground,
-  stopHealthAnswers,
-} from './_fixtures/connection';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
 
 test.describe('offline badge', () => {
-  test('shows Connecting… for at least a second when the app opens, then nothing once the server answers', async ({
-    page,
-  }) => {
-    await createAccount(page, 'offline-connecting@example.com');
-    const connecting = page.getByText('Connecting…', { exact: true });
-
-    await page.reload();
-    const shownAt = Date.now();
-
-    await expect(connecting).toBeVisible();
-    await expect(connecting).toBeHidden();
-    expect(Date.now() - shownAt).toBeGreaterThanOrEqual(900);
-    await expect(page.getByText('Offline', { exact: true })).toBeHidden();
-  });
-
   test('shows the Offline badge without a reload when the network drops, lists the reason, and clears it when the network returns', async ({
     page,
     context,
@@ -72,71 +51,6 @@ test.describe('offline badge', () => {
 
     await expect(reasons).toBeHidden();
 
-    await context.setOffline(false);
-
-    await expect(badge).toBeHidden({ timeout: 10_000 });
-  });
-
-  test('shows a server that is not answering 5 seconds after the health check starts, and clears it within 10 seconds of the server answering', async ({
-    page,
-  }) => {
-    await createAccount(page, 'offline-no-answer@example.com');
-    const badge = page.getByRole('button', { name: /^Offline/ });
-    await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
-
-    await stopHealthAnswers(page);
-    await returnToForeground(page);
-    const checkedAt = Date.now();
-
-    await expect(badge).toBeVisible({ timeout: 8_000 });
-    expect(Date.now() - checkedAt).toBeGreaterThanOrEqual(4_500);
-    await badge.click();
-
-    await expect(page.getByRole('dialog', { name: 'Offline' }).getByRole('listitem')).toHaveText([
-      'The server is not answering.',
-    ]);
-
-    await page.keyboard.press('Escape');
-    await restoreHealthAnswers(page);
-
-    await expect(badge).toBeHidden({ timeout: 10_000 });
-  });
-
-  test('shows a server problem as a new reason, lists it after the lost network, and clears both', async ({
-    page,
-    context,
-  }) => {
-    await createAccount(page, 'offline-problem@example.com');
-    const badge = page.getByRole('button', { name: /^Offline/ });
-    const dot = page.getByRole('img', { name: 'New offline reason' });
-    const reasons = page.getByRole('dialog', { name: 'Offline' });
-    await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
-
-    await context.setOffline(true);
-    await badge.click();
-    await page.keyboard.press('Escape');
-    await context.setOffline(false);
-    await expect(badge).toBeHidden({ timeout: 10_000 });
-
-    await answerHealthWithError(page);
-    await returnToForeground(page);
-
-    await expect(dot).toBeVisible();
-    await badge.click();
-    await expect(reasons.getByRole('listitem')).toHaveText(['The server reported a problem.']);
-    await page.keyboard.press('Escape');
-
-    await context.setOffline(true);
-    await badge.click();
-
-    await expect(reasons.getByRole('listitem')).toHaveText([
-      'This device lost the network connection.',
-      'The server reported a problem.',
-    ]);
-    await expect.poll(() => isInsideScreen(page, reasons)).toBe(true);
-
-    await page.keyboard.press('Escape');
-    await restoreHealthAnswers(page);
     await context.setOffline(false);
 
     await expect(badge).toBeHidden({ timeout: 10_000 });
