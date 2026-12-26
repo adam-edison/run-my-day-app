@@ -81,10 +81,9 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface TaskCaptureDialogProps {
+export interface TaskCaptureInput {
   isOpen: boolean;
   viewValues: NewTaskValues | null;
-  onClose: () => void;
   onCaptured: (task: CapturedTask) => void;
   onUnconfirmed: () => void;
 }

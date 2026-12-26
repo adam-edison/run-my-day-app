@@ -10,6 +10,8 @@ import type { PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 
+export type StartedRunPhase = 'none' | 'running' | 'paused';
+
 export type RoutineRunProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
 export interface RoutineRunScreenProps {

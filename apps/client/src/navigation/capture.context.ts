@@ -1,3 +1,5 @@
 import { createContext } from 'react';
 
-export const CaptureContext = createContext<() => void>(() => undefined);
+import type { CaptureKind } from './capture.domain';
+
+export const CaptureContext = createContext<(kind: CaptureKind) => void>(() => undefined);

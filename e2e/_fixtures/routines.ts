@@ -1,10 +1,25 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
 import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 import { addTask } from './tasks';
+
+export async function openRoutineAddWindow(page: Page): Promise<Locator> {
+  const dialog = page.getByRole('dialog', { name: 'Add a routine' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('tab', { name: 'Routine', exact: true }).click();
+  await expect(dialog.getByLabel('Routine name')).toBeFocused();
+  return dialog;
+}
+
+export async function addRoutine(page: Page, name: string): Promise<void> {
+  const dialog = await openRoutineAddWindow(page);
+  await dialog.getByLabel('Routine name').fill(name);
+  await dialog.getByLabel('Routine name').press('Enter');
+  await expect(dialog).toBeHidden();
+}
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -18,8 +33,7 @@ export async function openRoutineWithTasks(
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
+  await addRoutine(page, 'Morning routine');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
   for (const title of titles) {
@@ -51,8 +65,7 @@ export async function addTasksAndOpenRoutine(
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   }
   await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
+  await addRoutine(page, 'Morning routine');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
 }
@@ -113,8 +126,7 @@ export async function openEmptyRoutine(page: Page, email: string): Promise<void>
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText('No tasks yet.')).toBeVisible();
   await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
+  await addRoutine(page, 'Morning routine');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
 }

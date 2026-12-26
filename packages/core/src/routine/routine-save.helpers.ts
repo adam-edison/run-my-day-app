@@ -12,8 +12,8 @@ export function isNameInvalid(name: string): boolean {
   return !routineNameSchema.safeParse(name).success;
 }
 
-export function toCreateRoutineRequest(name: string): CreateRoutineRequest {
-  return { name: routineNameSchema.parse(name) };
+export function toCreateRoutineRequest(name: string, operationId: string): CreateRoutineRequest {
+  return { name: routineNameSchema.parse(name), operationId };
 }
 
 export function readNameError(name: string): string {

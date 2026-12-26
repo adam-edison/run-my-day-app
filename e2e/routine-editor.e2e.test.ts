@@ -1,4 +1,4 @@
-import { addThroughPicker } from './_fixtures/routines';
+import { addRoutine, addThroughPicker } from './_fixtures/routines';
 import { fillNewAccount } from './_fixtures/account';
 import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
@@ -30,8 +30,7 @@ test.describe('routine editor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
-    await page.getByLabel('Routine name').fill('Morning routine');
-    await page.getByLabel('Routine name').press('Enter');
+    await addRoutine(page, 'Morning routine');
     await page.getByRole('link', { name: 'Morning routine' }).click();
 
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
@@ -102,8 +101,7 @@ test.describe('routine editor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
-    await page.getByLabel('Routine name').fill('Morning');
-    await page.getByLabel('Routine name').press('Enter');
+    await addRoutine(page, 'Morning');
     await page.getByRole('link', { name: 'Morning' }).click();
     await expect(nameField).toHaveValue('Morning');
 

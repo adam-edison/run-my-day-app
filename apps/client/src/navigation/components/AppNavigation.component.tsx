@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 
-import { TaskCaptureDialog } from '../../task/components/TaskCaptureDialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { CaptureContext } from '../capture.context';
@@ -10,6 +9,7 @@ import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { AppNavigationProps } from '../navigation.domain';
 import { ViewValuesContext } from '../view-values.context';
 import { BottomBar } from './BottomBar.component';
+import { CaptureDialog } from './CaptureDialog.component';
 import { Sidebar } from './Sidebar.component';
 
 export function AppNavigation({ isShown, isExpired = false, children }: AppNavigationProps) {
@@ -32,9 +32,11 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
         {isBottomBarShown && <BottomBar currentArea={currentArea} />}
       </View>
       {isShown && (
-        <TaskCaptureDialog
+        <CaptureDialog
           isOpen={capture.isOpen}
+          kind={capture.kind}
           viewValues={capture.viewValues}
+          onChooseKind={capture.chooseKind}
           onClose={capture.close}
           onCaptured={capture.finish}
           onUnconfirmed={capture.refreshLists}

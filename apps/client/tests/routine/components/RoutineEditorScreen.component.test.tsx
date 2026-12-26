@@ -18,7 +18,7 @@ describe('routine editor', () => {
     await openTasks(clients, '/routines');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByLabelText('Morning routine'));
+    await user.press(await screen.findByLabelText('Morning routine, 16 min'));
 
     expect(await screen.findByDisplayValue('Morning routine')).toBeOnTheScreen();
     expect(screen.getByText('2 tasks · 3 steps · 16 min')).toBeOnTheScreen();

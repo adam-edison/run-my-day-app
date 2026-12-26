@@ -18,6 +18,7 @@ export function Dialog({
   header,
   footer,
   isFullScreenOnPhone,
+  hasHeaderBar,
   isNearTop,
   scrollRequest,
   onShow,
@@ -38,6 +39,7 @@ export function Dialog({
         title={title}
         header={header}
         isHidden={isHeaderHidden}
+        isBar={hasHeaderBar}
         isDismissible={isDismissible}
         onClose={onClose}
       />
@@ -58,7 +60,7 @@ export function Dialog({
       onRequestClose={onRequestClose}
     >
       {isFullScreen ? (
-        <View {...dialogProps} style={styles.fullScreenDialog}>
+        <View {...dialogProps} style={[styles.fullScreenDialog, hasHeaderBar && styles.barDialog]}>
           {contents}
         </View>
       ) : (
@@ -109,4 +111,5 @@ const useStyles = themedStyles(colors => ({
     paddingVertical: 10,
     backgroundColor: colors.card,
   },
+  barDialog: { paddingHorizontal: 0, paddingVertical: 0 },
 }));

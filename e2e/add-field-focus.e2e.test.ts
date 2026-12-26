@@ -85,37 +85,6 @@ test.describe('add field focus', () => {
     await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
   });
 
-  test('adds two routines in a row with no click between them', async ({ page }) => {
-    const field = page.getByLabel('Routine name');
-    const list = page.getByRole('list', { name: 'Routines' });
-    const account = {
-      name: 'Ada',
-      email: 'add-focus-routines@example.com',
-      password: 'a-long-test-password',
-    };
-    await page.goto('/create-account');
-    await fillNewAccount(page, account);
-    await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
-    await page.goto('/routines');
-    await expect(page.getByText('No routines yet.')).toBeVisible();
-
-    await field.click();
-    await page.keyboard.type('Evening routine');
-    await page.keyboard.press('Enter');
-
-    await expect(list.getByRole('listitem')).toHaveText([/Evening routine/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-
-    await page.keyboard.type('Weekend routine');
-    await page.keyboard.press('Enter');
-
-    await expect(list.getByRole('listitem')).toHaveText([/Evening routine/, /Weekend routine/]);
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
-  });
-
   test('adds two tasks on the Tasks page in a row with the keyboard alone', async ({ page }) => {
     const account = {
       name: 'Ada',
@@ -133,7 +102,7 @@ test.describe('add field focus', () => {
 
     await expect(addWindow).toBeHidden();
     await expect(page.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Quick capture a task' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Add', exact: true })).toBeFocused();
 
     await page.keyboard.press('Enter');
     await expect(addWindow.getByLabel('Task title')).toBeFocused();

@@ -41,7 +41,7 @@ test.describe('breadcrumbs on nested screens', () => {
     await trail.getByRole('link', { name: 'Routines' }).click();
 
     await expect(page).toHaveURL(/\/routines$/);
-    await expect(page.getByLabel('Routine name')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Routines' })).toBeVisible();
   });
 
   test('keeps the trail after a reload, and a crumb still opens its routine', async ({ page }) => {

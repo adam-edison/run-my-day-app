@@ -1,9 +1,10 @@
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { type ComponentRef, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput, type View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
+import { PageLine } from '../../layout/components/PageLine.component';
 import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -27,7 +28,7 @@ export function TaskViewLine({
 
   if (isSearching) {
     return (
-      <View style={styles.line}>
+      <PageLine>
         <Search
           size={17}
           color={colors.mutedForeground}
@@ -53,12 +54,12 @@ export function TaskViewLine({
             setIsSearching(false);
           }}
         />
-      </View>
+      </PageLine>
     );
   }
 
   return (
-    <View style={styles.line}>
+    <PageLine>
       <TaskViewTitle {...viewListProps} chosenName={chosenName} count={count} />
       <IconButton
         ref={button => focusWhenWanted(button, isFocusWanted)}
@@ -68,7 +69,7 @@ export function TaskViewLine({
         onPress={() => setIsSearching(true)}
       />
       <TaskListMenu {...menuProps} />
-    </View>
+    </PageLine>
   );
 }
 
@@ -83,16 +84,6 @@ function focusWhenWanted(
 }
 
 const useStyles = themedStyles(colors => ({
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 44,
-    paddingLeft: 15,
-    paddingRight: 3,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
   search: {
     flex: 1,
     minWidth: 0,

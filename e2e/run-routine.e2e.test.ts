@@ -98,7 +98,7 @@ test.describe('run a routine by hand', () => {
     const longName = `Morning routine ${'before the early train on gym days '.repeat(3)}`.trim();
     const list = page.getByRole('list', { name: 'Routines' });
     const routineParts = {
-      form: page.getByRole('form', { name: 'Add a routine' }),
+      form: page.getByRole('heading', { name: /^All routines/ }),
       rows: list.getByRole('listitem'),
     };
     const routineLaidOut = {

@@ -1,54 +1,71 @@
 import type { RoutineScreenState } from '@run-my-day/core/routine-screen';
+import { View } from 'react-native';
 
-import { QuickAddBox } from '../../form/components/QuickAddBox.component';
-import { Card } from '../../layout/components/Card.component';
+import { PageLine } from '../../layout/components/PageLine.component';
+import { PageLineTitle } from '../../layout/components/PageLineTitle.component';
+import { PageList } from '../../navigation/components/PageList.component';
+import { useStartedRoutine } from '../../routine-run/hooks/use-started-routine.hook';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { rowMinHeight } from '../../theme/theme.domain';
 import { useRoutineScreen } from '../hooks/use-routine-screen.hook';
 import type { RoutineListView } from '../routine.domain';
-import {
-  ADD_ROUTINE_TEXTS,
-  ROUTINES_REFRESH_UNCONFIRMED_MESSAGE,
-  toRoutineSaveError,
-} from '../routine.messages';
-import { RoutineList } from './RoutineList.component';
+import { toRoutineCountLabel } from '../routine.messages';
+import { RoutineListMessage } from './RoutineListMessage.component';
+import { RoutineListRow } from './RoutineListRow.component';
 
 export function RoutinesScreen() {
-  const { state, changeName, clearName, submitRoutine, refreshRoutines } = useRoutineScreen();
+  const styles = useStyles();
+  const { state, refreshRoutines } = useRoutineScreen();
+  const { toRunPhase, resumeRun } = useStartedRoutine();
+  const { routines } = state;
   const view = toRoutineListView(state);
+
+  if (view !== 'routines') {
+    return <RoutineListMessage view={view} onRetry={refreshRoutines} />;
+  }
 
   return (
     <>
-      <Card>
-        <QuickAddBox
-          texts={ADD_ROUTINE_TEXTS}
-          value={state.name}
-          fieldError={state.nameError}
-          saveError={toRoutineSaveError(state.saveRejection)}
-          canAdd={state.phase === 'ready' || state.phase === 'saving'}
-          isSaving={state.phase === 'saving'}
-          unconfirmedSave={
-            state.phase === 'saveUnconfirmed'
-              ? {
-                  message: ROUTINES_REFRESH_UNCONFIRMED_MESSAGE,
-                  actionTitle: 'Refresh routines',
-                  onAction: refreshRoutines,
-                }
-              : null
-          }
-          closeLabel="Clear"
-          onChangeValue={changeName}
-          onClose={clearName}
-          onAdd={submitRoutine}
-        />
-      </Card>
-      <RoutineList view={view} routines={state.routines} onRetry={refreshRoutines} />
+      <PageLine>
+        <View
+          role="heading"
+          aria-level={2}
+          aria-label={toRoutineCountLabel(routines.length)}
+          style={styles.heading}
+        >
+          <PageLineTitle name="All routines" count={routines.length} />
+        </View>
+      </PageLine>
+      <PageList
+        label="Routines"
+        itemHeight={rowMinHeight}
+        data={routines}
+        keyExtractor={routine => routine.id}
+        renderItem={(routine, index) => (
+          <RoutineListRow
+            routine={routine}
+            runPhase={toRunPhase(routine.id)}
+            isStriped={index % 2 === 1}
+            onResume={resumeRun}
+          />
+        )}
+      />
     </>
   );
 }
 
 function toRoutineListView({ phase, routines }: RoutineScreenState): RoutineListView {
-  if (phase === 'loading' || phase === 'loadFailed') {
+  if (phase === 'loadFailed') {
     return phase;
   }
 
-  return routines.length === 0 ? 'empty' : 'routines';
+  if (routines.length > 0) {
+    return 'routines';
+  }
+
+  return phase === 'loading' ? 'loading' : 'empty';
 }
+
+const useStyles = themedStyles(() => ({
+  heading: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
+}));

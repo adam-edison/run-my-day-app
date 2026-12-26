@@ -24,9 +24,9 @@ export function BottomBar({ currentArea }: AreaLinksProps) {
       {firstAreas.map(area => toAreaLink(area, currentArea))}
       <Pressable
         role="button"
-        aria-label="Quick capture a task"
+        aria-label="Add"
         style={styles.capture}
-        onPress={openCapture}
+        onPress={() => openCapture('task')}
       >
         <Plus size={23} color={colors.primaryForeground} strokeWidth={2.25} aria-hidden />
       </Pressable>

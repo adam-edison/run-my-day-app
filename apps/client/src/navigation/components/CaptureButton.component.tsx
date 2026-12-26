@@ -15,12 +15,12 @@ export function CaptureButton() {
   return (
     <Pressable
       role="button"
-      aria-label="Quick capture a task"
+      aria-label="Add"
       style={styles.button}
-      onPress={openCapture}
+      onPress={() => openCapture('task')}
     >
       <Plus size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-      <Text style={styles.label}>Capture</Text>
+      <Text style={styles.label}>Add</Text>
       {Platform.OS === 'web' && <Text style={styles.keyHint}>C</Text>}
     </Pressable>
   );

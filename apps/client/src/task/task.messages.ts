@@ -2,7 +2,6 @@ import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
 import type { TaskEditorRejection } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
-import type { PriorityMark } from './priority.domain';
 import type { TaskListMessageProps } from './task.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -33,14 +32,6 @@ export function toTaskRowLabel({
   const overdue = dueStatus === 'overdue' ? 'overdue' : null;
   return [title, dueText, overdue].filter(part => part !== null).join(', ');
 }
-
-export const PRIORITY_MARKS: Record<TaskPriority, PriorityMark> = {
-  urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },
-  high: { text: 'P2', spoken: 'Priority 2, High' },
-  medium: { text: 'P3', spoken: 'Priority 3, Medium' },
-  low: { text: 'P4', spoken: 'Priority 4, Low' },
-  none: { text: '', spoken: 'No priority' },
-};
 
 export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   urgent: 'P1 - Urgent',

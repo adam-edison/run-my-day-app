@@ -77,7 +77,7 @@ describe('archiving a routine in the routine editor', () => {
     await user.press(screen.getByRole('button', { name: 'Archive' }));
     await screen.findByRole('button', { name: 'Restore routine' });
     await user.press(screen.getByRole('button', { name: 'Back to routines' }));
-    await user.press(await screen.findByLabelText('Morning routine'));
+    await user.press(await screen.findByLabelText('Morning routine, 10 min'));
 
     const list = await screen.findByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Shower')).toBeOnTheScreen();

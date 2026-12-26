@@ -1,44 +1,21 @@
-import type {
-  CreateRoutineRequest,
-  Routine,
-  RoutineCreateApiInterface,
-  RoutineRejection,
-  RoutineSaveEvent,
-} from '../routine/routine.domain';
+import type { Routine, RoutineCreateApiInterface } from '../routine/routine.domain';
 
 export interface RoutineApiInterface extends RoutineCreateApiInterface {
   listRoutines(signal: AbortSignal): Promise<Routine[]>;
 }
 
-export interface RoutineScreenEffects {
-  clearName(): void;
-}
+type RoutineScreenPhase = 'loading' | 'loadFailed' | 'ready';
 
-type RoutineScreenPhase = 'loading' | 'loadFailed' | 'ready' | 'saving' | 'saveUnconfirmed';
-
-interface RoutineScreenContents {
+interface RoutineScreenContext {
   routines: Routine[];
-  nameError: string | null;
-  saveRejection: RoutineRejection | null;
 }
 
-export interface RoutineScreenState extends RoutineScreenContents {
+export interface RoutineScreenState extends RoutineScreenContext {
   phase: RoutineScreenPhase;
-  name: string;
-}
-
-export interface RoutineScreenContext extends RoutineScreenContents {
-  request: CreateRoutineRequest;
-  isRefreshWaiting: boolean;
 }
 
 export type RoutineScreenEvent =
-  | { type: 'nameChanged' }
-  | { type: 'submitted'; name: string }
-  | { type: 'refreshed' }
-  | { type: 'loaded'; routines: Routine[] }
-  | { type: 'loadFailed' }
-  | RoutineSaveEvent;
+  { type: 'refreshed' } | { type: 'loaded'; routines: Routine[] } | { type: 'loadFailed' };
 
 export interface RoutineScreenMachineTypes {
   context: RoutineScreenContext;
@@ -49,11 +26,3 @@ export interface RoutineScreenPieceInput {
   context: RoutineScreenContext;
   event: RoutineScreenEvent;
 }
-
-export const initialRoutineScreenContents: RoutineScreenContext = {
-  routines: [],
-  request: { name: '' },
-  nameError: null,
-  saveRejection: null,
-  isRefreshWaiting: false,
-};

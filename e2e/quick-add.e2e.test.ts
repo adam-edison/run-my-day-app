@@ -115,7 +115,7 @@ test.describe('the add window', () => {
   });
 
   test('adds a task with the pencil and opens it in the editor', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
 
     await createAccount(page, 'quick-add-pencil@example.com');
     await openAddWindow(page);

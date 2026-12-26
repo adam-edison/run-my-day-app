@@ -17,7 +17,7 @@ export function TaskListMessage({ view, onRetry }: TaskListMessageProps) {
   }
 
   if (view === 'empty') {
-    const addAction = { title: 'Add a task', onPress: openCapture };
+    const addAction = { title: 'Add a task', onPress: () => openCapture('task') };
     return <PageMessage kind="empty" message={TASK_LIST_MESSAGES.empty} addAction={addAction} />;
   }
 

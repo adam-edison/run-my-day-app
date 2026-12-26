@@ -21,6 +21,11 @@ export interface PageMessageProps {
   onRetry?: () => void;
 }
 
+export interface PageLineTitleProps {
+  name: string;
+  count: number;
+}
+
 export const cardPadding = 15;
 
 export type RowListProps = PropsWithChildren<{ label: string }>;
@@ -66,6 +71,7 @@ export type DialogProps = PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
+  hasHeaderBar?: boolean;
   isNearTop?: boolean;
   scrollRequest?: DialogScrollRequest;
   onShow?: () => void;
@@ -82,6 +88,7 @@ interface DialogScrollRequest {
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
+  isBar?: boolean;
   isDismissible: boolean;
 };
 

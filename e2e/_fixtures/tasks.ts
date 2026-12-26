@@ -10,8 +10,8 @@ export async function addAndOpenTask(page: Page, title: string): Promise<void> {
 }
 
 export async function openAddWindow(page: Page): Promise<Locator> {
-  const dialog = page.getByRole('dialog', { name: 'Capture a task' });
-  await page.getByRole('button', { name: 'Quick capture a task' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a task' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(dialog.getByLabel('Task title')).toBeFocused();
   return dialog;
 }

@@ -54,7 +54,7 @@ export function useRunningRoutine(isShown: boolean) {
   const state = useRunningRoutineState(actor);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
-  return { state, now, isGoing };
+  return { state, now, isGoing, resume: () => actor.send({ type: 'resumed' }) };
 }
 
 function useRunningRoutineState(actor: RoutineRunActor) {

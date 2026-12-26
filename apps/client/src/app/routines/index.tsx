@@ -3,7 +3,7 @@ import { RoutinesScreen } from '../../routine/components/RoutinesScreen.screen';
 
 export default function Routines() {
   return (
-    <ScreenLayout title="Routines">
+    <ScreenLayout title="Routines" isWide hasList>
       <RoutinesScreen />
     </ScreenLayout>
   );
