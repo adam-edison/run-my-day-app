@@ -9,7 +9,7 @@ import type { OutboxChange } from '@run-my-day/core/sync';
 import { eq } from 'drizzle-orm';
 
 import type { IdClientInterface } from '../../id/id.domain';
-import type { DeviceLoaderInterface } from '../device-data.domain';
+import type { DeviceChange, DeviceLoaderInterface } from '../device-data.domain';
 import { deviceRun } from '../device-data.schema';
 
 export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
@@ -42,19 +42,22 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   }
 
   async recordRunStart(request: RunStartRecord): Promise<void> {
-    await this.queueRecord({ type: 'recordRunStart', request });
+    const { store } = await this.deviceLoader.whenOpen();
+    const change = this.toDeviceChange({ type: 'recordRunStart', request });
+    store.saveRunStart(request, change);
+    this.deviceLoader.queueChange();
   }
 
   async recordRunEnd(request: RunEndRecord): Promise<void> {
-    await this.queueRecord({ type: 'recordRunEnd', request });
+    const { store } = await this.deviceLoader.whenOpen();
+    const change = this.toDeviceChange({ type: 'recordRunEnd', request });
+    store.queueChange(change);
+    this.deviceLoader.queueChange();
   }
 
-  private async queueRecord(
+  private toDeviceChange(
     change: Extract<OutboxChange, { type: 'recordRunStart' | 'recordRunEnd' }>
-  ): Promise<void> {
-    const { store } = await this.deviceLoader.whenOpen();
-    const entry = { id: this.ids.createId(), change };
-    store.queueChange({ entry, itemId: change.request.runId });
-    this.deviceLoader.queueChange();
+  ): DeviceChange {
+    return { entry: { id: this.ids.createId(), change }, itemId: change.request.runId };
   }
 }

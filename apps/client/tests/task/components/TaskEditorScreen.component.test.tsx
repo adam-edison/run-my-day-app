@@ -79,7 +79,7 @@ describe('task editor screen', () => {
       },
     ]);
 
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Pay December rent' })).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Pay rent' })).toBeNull();

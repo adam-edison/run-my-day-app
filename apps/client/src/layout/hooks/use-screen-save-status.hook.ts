@@ -3,12 +3,16 @@ import { useContext, useEffect } from 'react';
 
 import { ScreenSlotsContext } from '../screen-slots.context';
 
-export function useScreenSaveStatus(status: SaveStatus, savedText: string | null = null): void {
+export function useScreenSaveStatus(
+  status: SaveStatus,
+  savedText: string | null = null,
+  onShowReason: (() => void) | null = null
+): void {
   const slots = useContext(ScreenSlotsContext);
 
   useEffect(() => {
-    slots?.setSaveStatus({ status, savedText });
-  }, [slots, status, savedText]);
+    slots?.setSaveStatus({ status, savedText, onShowReason });
+  }, [slots, status, savedText, onShowReason]);
 
   useEffect(() => () => slots?.setSaveStatus(null), [slots]);
 }

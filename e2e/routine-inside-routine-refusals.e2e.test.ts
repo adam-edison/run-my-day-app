@@ -6,10 +6,10 @@ import {
   openAddPicker,
   removeEntry,
   saveRoutineThroughApi,
+  startSelecting,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const laidOut = {
   isPageInsideScreenWidth: true,
@@ -96,7 +96,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(page.getByText('All changes saved')).toBeHidden();
     await page.getByRole('button', { name: 'Close' }).click();
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Read' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 

@@ -60,8 +60,8 @@ describe('sending the tasks that are added in the routine editor', () => {
 
     expect(server.taskApi.tasks.map(task => task.title)).toEqual(['Pack gym bag']);
 
-    await user.type(await openAddPicker(user), 'Pack gym bag', { submitEditing: true });
-    await user.press(screen.getByRole('option', { name: 'Create task “Pack gym bag”' }));
+    await user.type(await openAddPicker(user), 'Pack gym bag');
+    await user.press(screen.getByRole('option', { name: 'Create "Pack gym bag"' }));
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
     expect(readEntryNames()).toEqual(['Pack gym bag', 'Pack gym bag']);

@@ -51,7 +51,7 @@ describe('leaving the task editor', () => {
 
     expect(screen.getByText('All changes saved')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
@@ -91,7 +91,7 @@ describe('leaving the task editor', () => {
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
     await user.type(await screen.findByDisplayValue('Pay rent'), ' Friday');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent Friday' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.title)).toEqual(['Pay rent Friday']);
@@ -130,7 +130,7 @@ describe('leaving the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.clear(await screen.findByDisplayValue('Pay rent'));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
 
     expect(screen.getByText('Leave without your unsaved changes?')).toBeOnTheScreen();
     expect(
@@ -178,7 +178,7 @@ describe('leaving the task editor', () => {
 
     await user.press(await screen.findByRole('link', { name: 'Pay rent' }));
     await user.clear(await screen.findByDisplayValue('Pay rent'));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await user.press(screen.getByRole('button', { name: 'Leave without them' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();

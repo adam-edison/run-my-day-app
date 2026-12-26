@@ -11,8 +11,8 @@ test.describe('Capture', () => {
     await page.getByRole('tab', { name: 'Progress' }).click();
     await expect(page.getByText('Nothing has happened yet.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Quick capture a task' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
     await dialog.getByLabel('Task title').fill('Call the dentist');
     await dialog.getByLabel('Task title').press('Enter');
 
@@ -36,8 +36,8 @@ test.describe('Capture', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Quick capture a task' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
     await dialog.getByLabel('Task title').fill('Book car service');
     await dialog.getByRole('button', { name: 'Add task' }).click();
 

@@ -1,11 +1,25 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
-import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 import { addTask } from './tasks';
 import { chooseInEditorMenu } from './editor-menu';
+
+export async function openRoutineAddWindow(page: Page): Promise<Locator> {
+  const dialog = page.getByRole('dialog', { name: 'Add a routine' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('tab', { name: 'Routine', exact: true }).click();
+  await expect(dialog.getByLabel('Routine name')).toBeFocused();
+  return dialog;
+}
+
+export async function addRoutine(page: Page, name: string): Promise<void> {
+  const dialog = await openRoutineAddWindow(page);
+  await dialog.getByLabel('Routine name').fill(name);
+  await dialog.getByLabel('Routine name').press('Enter');
+  await expect(dialog).toBeHidden();
+}
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -19,8 +33,7 @@ export async function openRoutineWithTasks(
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
+  await addRoutine(page, 'Morning routine');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
   for (const title of titles) {
@@ -52,8 +65,7 @@ export async function addTasksAndOpenRoutine(
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   }
   await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
+  await addRoutine(page, 'Morning routine');
   await page.getByRole('link', { name: 'Morning routine' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
 }
@@ -100,26 +112,16 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
   return page.request.patch('/api/routines/' + id, { headers: csrf, data });
 }
 
+export async function startSelecting(page: Page): Promise<void> {
+  await chooseInEditorMenu(page, 'Select');
+  await expect(page.getByRole('toolbar', { name: 'Selected tasks and routines' })).toBeVisible();
+}
+
 export async function removeEntry(page: Page, name: string): Promise<void> {
-  await chooseInEditorMenu(page, 'Select tasks and routines');
+  await startSelecting(page);
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-}
-
-export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
-  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-  const row = entries.getByRole('listitem', { name: title, exact: true });
-  const due = row.getByRole('img', { name: 'Today', exact: true });
-  const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });
-  return {
-    row,
-    lines: [
-      [row.getByText(title, { exact: true })],
-      [due.getByText('Today', { exact: true }), row.getByText('1 step · 5 min')],
-      [repeat.locator('svg'), repeat.getByText('daily', { exact: true })],
-    ],
-  };
 }
 
 export async function openAddPicker(page: Page): Promise<void> {

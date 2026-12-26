@@ -20,6 +20,7 @@
     "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",
     "./routine": "./src/routine/routine.ts",
+    "./routine-capture": "./src/routine-capture/routine-capture.ts",
     "./routine-editor": "./src/routine-editor/routine-editor.ts",
     "./routine-run": "./src/routine-run/routine-run.ts",
     "./routine-screen": "./src/routine-screen/routine-screen.ts",

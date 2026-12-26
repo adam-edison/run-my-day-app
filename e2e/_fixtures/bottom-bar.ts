@@ -23,9 +23,9 @@ export async function expectBarUsableUnderLastRow(page: Page, lastRow: Locator):
   const barTop = (await areas.boundingBox())?.y ?? 0;
   await expect.poll(() => bottomEdge(lastRow)).toBeLessThanOrEqual(barTop);
 
-  await page.getByRole('button', { name: 'Quick capture a task' }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-  const captureDialog = page.getByRole('dialog', { name: 'Capture a task' });
+  const captureDialog = page.getByRole('dialog', { name: 'Add a task' });
   await expect(captureDialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(captureDialog).toHaveCount(0);

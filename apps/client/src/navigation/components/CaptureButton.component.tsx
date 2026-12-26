@@ -5,19 +5,22 @@ import { Platform, Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
-import { AddLabelContext } from '../add-label.context';
 import { CaptureContext } from '../capture.context';
 
 export function CaptureButton() {
   const styles = useStyles();
   const colors = useThemeColors();
   const openCapture = useContext(CaptureContext);
-  const addLabel = useContext(AddLabelContext);
 
   return (
-    <Pressable role="button" aria-label={addLabel} style={styles.button} onPress={openCapture}>
+    <Pressable
+      role="button"
+      aria-label="Add"
+      style={styles.button}
+      onPress={() => openCapture(null)}
+    >
       <Plus size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-      <Text style={styles.label}>{addLabel === 'Add' ? 'Add' : 'Capture'}</Text>
+      <Text style={styles.label}>Add</Text>
       {Platform.OS === 'web' && <Text style={styles.keyHint}>C</Text>}
     </Pressable>
   );

@@ -46,7 +46,7 @@ export function toRoutine(name: string, contents: (Task | Routine)[]): Routine {
       : { id: crypto.randomUUID(), routine: content }
   );
   const createdAt = '2026-12-15T06:00:00.000Z';
-  return { id: crypto.randomUUID(), createdAt, name, isArchived: false, entries };
+  return { id: crypto.randomUUID(), createdAt, name, isArchived: false, lastRunAt: null, entries };
 }
 
 export function toEntryNames(entries: ({ task: Task } | { routine: Routine })[]): string[] {

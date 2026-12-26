@@ -81,7 +81,7 @@ test.describe('the phone design from the Tasks page to every other page', () => 
     await addWindow.getByRole('button', { name: 'Add and open the editor' }).click();
     await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Call the bank');
     await savePullRequestScreenshot(page, testInfo, '06-editor');
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
 
     await chooseView(page, 'All tasks');
     const filters = await openFilters(page);

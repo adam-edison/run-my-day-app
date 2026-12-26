@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { radius } from '../../theme/theme.domain';
-import { AddLabelContext } from '../add-label.context';
 import { CaptureContext } from '../capture.context';
 import { type AreaLinksProps, type NavigationArea, navigationAreas } from '../navigation.domain';
 import { AreaLink } from './AreaLink.component';
@@ -19,12 +18,16 @@ export function BottomBar({ currentArea }: AreaLinksProps) {
   const colors = useThemeColors();
   const { bottom } = useSafeAreaInsets();
   const openCapture = useContext(CaptureContext);
-  const addLabel = useContext(AddLabelContext);
 
   return (
     <View role="tablist" aria-label="Areas" style={[styles.bar, { paddingBottom: bottom }]}>
       {firstAreas.map(area => toAreaLink(area, currentArea))}
-      <Pressable role="button" aria-label={addLabel} style={styles.capture} onPress={openCapture}>
+      <Pressable
+        role="button"
+        aria-label="Add"
+        style={styles.capture}
+        onPress={() => openCapture(null)}
+      >
         <Plus size={23} color={colors.primaryForeground} strokeWidth={2.25} aria-hidden />
       </Pressable>
       {lastAreas.map(area => toAreaLink(area, currentArea))}

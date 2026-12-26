@@ -117,9 +117,8 @@ describe('a run while time passes', () => {
       [shower, read]
     );
     await openAppAgain(clients, '/routines');
-    const starts = await screen.findAllByRole('button', { name: 'Start Morning routine' });
 
-    await user.press(starts[1]!);
+    await user.press(await screen.findByRole('button', { name: 'Start Morning routine' }));
 
     expect(await screen.findByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
     expect(screen.queryByText('Read')).not.toBeOnTheScreen();

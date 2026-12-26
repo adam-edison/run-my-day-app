@@ -10,6 +10,11 @@ export interface PageMessageProps {
   onRetry?: () => void;
 }
 
+export interface PageLineTitleProps {
+  name: string;
+  count: number;
+}
+
 export const cardPadding = 15;
 
 export const pageColumn = {
@@ -74,6 +79,7 @@ export type DialogProps = PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
+  hasHeaderBar?: boolean;
   isNearTop?: boolean;
   onShow?: () => void;
   onDismiss?: () => void;
@@ -118,6 +124,7 @@ export type RowNoteProps = PropsWithChildren;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
+  isBar?: boolean;
   isDismissible: boolean;
 };
 

@@ -15,7 +15,7 @@ export async function openDeviceRun() {
   const queueChange = vi.fn();
   const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);
   const runs = new DeviceRunClient(deviceLoader, new IdClientFake());
-  return { runs, outbox: stores.outbox, queueChange };
+  return { runs, store: stores.store, outbox: stores.outbox, queueChange };
 }
 
 export function toSavedRun(runId: string, routineName: string): SavedRun {

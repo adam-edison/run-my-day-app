@@ -44,7 +44,7 @@ test.describe('the task editor at phone size', () => {
       for (const kind of ['Step', 'Step group', 'Task'] as const) {
         await openAdd(page, kind);
         const add = page.getByRole('dialog', {
-          name: /^(Add a step|Add a step group|Capture a task)$/,
+          name: /^(Add a step|Add a step group|Add a task)$/,
         });
         await expect.poll(() => isInsideScreen(page, add)).toBe(true);
         await expectFit(page, add);

@@ -144,7 +144,7 @@ describe('task screen', () => {
 
     await userEvent.setup().press(await screen.findByText('Pay rent'));
 
-    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
   });
 
   it('reloads the task list when the user retries after a loading error', async () => {

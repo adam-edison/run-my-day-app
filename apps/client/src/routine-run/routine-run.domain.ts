@@ -13,6 +13,8 @@ import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
 import type { KeptScreenOn } from '../screen-wake-lock/screen-wake-lock.domain';
 
+export type StartedRunPhase = 'none' | 'running' | 'paused';
+
 export type RoutineRunProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
 export interface RunPage {

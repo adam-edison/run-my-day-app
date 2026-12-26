@@ -1,21 +1,26 @@
 import { isPointOn } from './_fixtures/boxes';
-import { addTasksAndOpenRoutine, openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
+import {
+  addTasksAndOpenRoutine,
+  openAddPicker,
+  openRoutineWithTasks,
+  startSelecting,
+} from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
-import { chooseInEditorMenu, expectInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine add field', () => {
-  test('leaves Select mode when the add field is clicked, then creates a typed task with Enter', async ({
+  test('hides the add row while selecting, and creates a typed task with Enter after Done', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-add-select-click@example.com', ['Shower']);
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
-    await openAddPicker(page);
-
+    await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeHidden();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByText('1 selected')).toBeHidden();
+    await openAddPicker(page);
 
     await field.pressSequentially('Stretch');
     await field.press('Enter');
@@ -23,16 +28,15 @@ test.describe('routine add field', () => {
     await expect(field).toBeHidden();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Stretch/]);
-    await expectInEditorMenu(page, 'Select tasks and routines');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
-  test('moves the highlight from the Create task row through the matches, and adds the highlighted task with Enter and closes the picker', async ({
+  test('moves the highlight from the Create row through the matches, and adds the highlighted task with Enter and closes the picker', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const create = matches.getByRole('option', { name: 'Create task “Show”' });
+    const create = matches.getByRole('option', { name: 'Create "Show"' });
     const shower = matches.getByRole('option', { name: 'Add Shower' });
     const showNotes = matches.getByRole('option', { name: 'Add Show notes' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
@@ -68,7 +72,7 @@ test.describe('routine add field', () => {
     await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeFocused();
   });
 
-  test('clears the highlight with Up from the Create task row, and Enter still creates the typed task', async ({
+  test('clears the highlight with Up from the Create row, and Enter still creates the typed task', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
@@ -114,7 +118,7 @@ test.describe('routine add field', () => {
     await field.press('Escape');
 
     await expect(page.getByRole('dialog', { name: 'Add to Morning routine' })).toBeHidden();
-    await expect(opener).toHaveText('Add a task or routine, press Enter');
+    await expect(opener).toHaveText('Add a task or routine');
     await expect(opener).toBeFocused();
 
     await opener.click();
@@ -165,18 +169,19 @@ test.describe('routine add field', () => {
 test.describe('routine add field by touch', () => {
   test.use({ hasTouch: true });
 
-  test('leaves Select mode when the add field is tapped, then adds a match with a tap', async ({
+  test('hides the add row while selecting, and adds a match with a tap after Done', async ({
     page,
   }) => {
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-add-select-tap@example.com', ['Shower', 'Vitamins']);
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
-    await page.getByRole('button', { name: 'Add a task or routine' }).tap();
-
+    await expect(page.getByRole('button', { name: 'Add a task or routine' })).toBeHidden();
+    await page.getByRole('button', { name: 'Done', exact: true }).tap();
     await expect(page.getByText('1 selected')).toBeHidden();
+    await page.getByRole('button', { name: 'Add a task or routine' }).tap();
 
     await field.fill('Vit');
     await page.getByRole('option', { name: 'Add Vitamins' }).tap();

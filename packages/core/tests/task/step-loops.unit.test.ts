@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { toRoutineEstimateSeconds } from '../../src/routine/routine-estimate.helpers';
 import { stepLoopCountSchema } from '../../src/task/step-limits.domain';
-import {
-  toTaskEstimateSeconds,
-  toTaskEstimateText,
-  toTaskSummaryText,
-} from '../../src/task/task-estimate.helpers';
+import { toTaskEstimateSeconds, toTaskEstimateText } from '../../src/task/task-estimate.helpers';
 import { stepRequestSchema } from '../../src/task/task-request.domain';
 
 describe('step loops', () => {
@@ -23,13 +19,13 @@ describe('step loops', () => {
     expect(toTaskEstimateSeconds(steps)).toBe(120);
   });
 
-  it('adds each looped step to the task summary', () => {
+  it('adds each looped step to the task estimate', () => {
     const steps = [
       { estimateSeconds: 300, loopCount: 12, waitForDone: false, groupId: null },
       { estimateSeconds: 30, loopCount: 2, waitForDone: false, groupId: null },
     ];
 
-    expect(toTaskSummaryText(steps)).toBe('2 steps · 1 h 1 min');
+    expect(toTaskEstimateText(steps)).toBe('1 h 1 min');
   });
 
   it('counts the loops of a task step in a routine estimate', () => {

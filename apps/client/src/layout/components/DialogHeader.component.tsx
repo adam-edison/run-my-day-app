@@ -11,6 +11,7 @@ export function DialogHeader({
   title,
   header,
   isHidden = false,
+  isBar = false,
   isDismissible,
   onClose,
 }: DialogHeaderProps) {
@@ -22,16 +23,25 @@ export function DialogHeader({
   }
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, isBar && styles.barHeader]}>
       {header === undefined ? (
-        <ThemedText variant="sectionTitle" style={styles.title}>
+        <ThemedText
+          variant="sectionTitle"
+          numberOfLines={isBar ? 1 : undefined}
+          style={styles.title}
+        >
           {title}
         </ThemedText>
       ) : (
         <View style={styles.title}>{header}</View>
       )}
       {isDismissible && (
-        <Pressable role="button" aria-label="Close" style={styles.close} onPress={onClose}>
+        <Pressable
+          role="button"
+          aria-label="Close"
+          style={[styles.close, isBar && styles.barClose]}
+          onPress={onClose}
+        >
           <X size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
         </Pressable>
       )}
@@ -39,8 +49,16 @@ export function DialogHeader({
   );
 }
 
-const useStyles = themedStyles(() => ({
+const useStyles = themedStyles(colors => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  barHeader: {
+    height: 48,
+    paddingLeft: 15,
+    paddingRight: 3,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+  },
   title: { flex: 1 },
   close: {
     alignItems: 'center',
@@ -50,4 +68,5 @@ const useStyles = themedStyles(() => ({
     marginVertical: -10,
     marginRight: -10,
   },
+  barClose: { marginVertical: 0, marginRight: 0 },
 }));

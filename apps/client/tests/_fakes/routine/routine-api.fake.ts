@@ -43,6 +43,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
       createdAt: '2026-12-18T06:00:00.000Z',
       name,
       isArchived: false,
+      lastRunAt: null,
       entries: [],
     };
     this.nextId += 1;

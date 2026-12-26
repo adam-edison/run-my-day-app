@@ -3,8 +3,6 @@ import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } 
 
 import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
-import type { UnconfirmedSave } from './save-status.domain';
-
 export interface MoreMenuProps {
   children: (close: () => void) => ReactNode;
 }
@@ -156,29 +154,6 @@ export interface WebKeyPress {
   isComposing?: boolean;
   keyCode?: number;
   shiftKey?: boolean;
-}
-
-export interface AddFormTexts {
-  formLabel: string;
-  fieldLabel: string;
-  placeholder: string;
-  savingMessage: string;
-}
-
-export interface AddFormProps {
-  texts: AddFormTexts;
-  value: string;
-  fieldError: string | null;
-  saveError: string | null;
-  canAdd: boolean;
-  isSaving: boolean;
-  unconfirmedSave: UnconfirmedSave | null;
-  autoFocus?: boolean;
-  leading?: ReactNode;
-  fieldProps?: TextInputProps;
-  fieldRef?: Ref<ComponentRef<typeof TextInput>>;
-  onChangeValue: (value: string) => void;
-  onSubmit: () => void;
 }
 
 export interface LeaveConfirmationProps {

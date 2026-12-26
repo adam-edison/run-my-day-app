@@ -3,11 +3,11 @@ import IterationCw from 'lucide-react-native/icons/iteration-cw';
 import Timer from 'lucide-react-native/icons/timer';
 import { useState } from 'react';
 
+import { AddFormFrame } from '../../form/components/AddFormFrame.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { StepAddFormProps } from '../step-adder.domain';
 import type { StepDigitEntry } from '../step-dialog.domain';
-import { AddFormFrame } from './AddFormFrame.component';
 import { QuickAddChip } from './QuickAddChip.component';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 
@@ -25,7 +25,6 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
 
   return (
     <AddFormFrame
-      label={isGroup ? 'Add a step group' : 'Add a step'}
       fieldLabel={isGroup ? 'Group name' : 'Step name'}
       placeholder={isGroup ? 'Name a step group' : 'Name a step'}
       addLabel={isGroup ? 'Add step group' : 'Add step'}

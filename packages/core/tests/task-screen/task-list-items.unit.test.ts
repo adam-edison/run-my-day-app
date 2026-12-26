@@ -39,9 +39,7 @@ describe('task list items', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(items).toEqual([
-      { ...task, dueStatus: 'dueToday', dueText: 'Thu', repeatText: null, repeatEndText: '' },
-    ]);
+    expect(items).toEqual([{ ...task, dueStatus: 'dueToday', dueText: 'Thu' }]);
   });
 
   it('converts a device time zone alias before deciding the day', () => {

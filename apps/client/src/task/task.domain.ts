@@ -17,7 +17,6 @@ import type { DueFieldsProps } from './due.domain';
 import type { NotesRowProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 import type { StepListProps } from './step.domain';
-import type { StepAdder } from './step-adder.domain';
 
 export interface TaskApiClientInput {
   serverConnection: ServerConnectionInterface;
@@ -99,14 +98,6 @@ export interface TaskEditorFormProps
   onOpenNotes: () => void;
 }
 
-export interface TaskTitleFieldProps {
-  label?: string;
-  title: string;
-  errorId: string | null;
-  canEdit: boolean;
-  onChangeTitle: (title: string) => void;
-}
-
 export interface TaskStatusIconProps {
   status: TaskStatus;
   size?: number;
@@ -141,11 +132,9 @@ export interface CompleteTaskConfirmationProps {
   onCancel: () => void;
 }
 
-export interface TaskCaptureDialogProps {
+export interface TaskCaptureInput {
   isOpen: boolean;
   viewValues: NewTaskValues | null;
-  stepAdder: StepAdder | null;
-  onClose: () => void;
   onCaptured: (task: CapturedTask) => void;
   onUnconfirmed: () => void;
 }

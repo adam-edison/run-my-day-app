@@ -41,7 +41,7 @@ describe('the run bar', () => {
     expect(screen.queryByRole('link', { name: /^Open the run of / })).not.toBeOnTheScreen();
   });
 
-  it('names a paused run, which stays paused with its time left when Start is pressed', async () => {
+  it('names a paused run, which goes on with its time left when Resume is pressed in the list', async () => {
     const user = userEvent.setup();
     const shower = toRunTask('Shower');
     const { taskApi } = await openTimedRun(
@@ -57,9 +57,9 @@ describe('the run bar', () => {
     ).toBeOnTheScreen();
     expect(taskApi.tasks[0]?.steps[0]?.status).toBe('ready');
 
-    await user.press(screen.getByRole('button', { name: 'Start Morning routine' }));
+    await user.press(screen.getByRole('button', { name: 'Resume Morning routine' }));
 
     expect(await screen.findByRole('timer', { name: 'Time left' })).toHaveTextContent('5:00');
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeOnTheScreen();
   });
 });

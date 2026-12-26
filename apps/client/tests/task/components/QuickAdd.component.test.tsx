@@ -84,8 +84,8 @@ describe('quick add', () => {
     await user.type(screen.getByLabelText('Task title'), 'Plan the trip');
     await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
 
-    expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Capture a task')).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Add a task')).toBeNull();
     expect(taskApi.tasks.map(task => task.title)).toEqual(['Plan the trip']);
   });
 
@@ -158,13 +158,13 @@ describe('quick add', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/history');
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Quick capture a task' }));
+    await user.press(await screen.findByRole('button', { name: 'Add' }));
     expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
     await user.type(screen.getByLabelText('Task title'), 'Call the dentist', {
       submitEditing: true,
     });
 
-    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status])).toEqual([
       ['Call the dentist', 'inbox'],
     ]);

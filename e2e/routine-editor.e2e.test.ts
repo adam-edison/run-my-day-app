@@ -1,9 +1,8 @@
-import { addThroughPicker } from './_fixtures/routines';
+import { addRoutine, addThroughPicker, startSelecting } from './_fixtures/routines';
 import { fillNewAccount } from './_fixtures/account';
-import { countTextLines, isAbove, isInsideScreen } from './_fixtures/boxes';
+import { isAbove, isInsideScreen } from './_fixtures/boxes';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine editor', () => {
   test('creates a routine with two tasks, reorders them by drag and by keyboard, and finds the new order after a reload', async ({
@@ -31,8 +30,7 @@ test.describe('routine editor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
-    await page.getByLabel('Routine name').fill('Morning routine');
-    await page.getByLabel('Routine name').press('Enter');
+    await addRoutine(page, 'Morning routine');
     await page.getByRole('link', { name: 'Morning routine' }).click();
 
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
@@ -43,7 +41,7 @@ test.describe('routine editor', () => {
     await addThroughPicker(page, 'Vitamins');
     await expect(entries.getByText('Vitamins')).toBeVisible();
     const editor = page.getByRole('form', { name: 'Edit routine' });
-    await expect(editor.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(editor.getByText('10 min', { exact: true })).toBeVisible();
     await expect.poll(() => isAbove(parts.rows.last(), parts.form)).toBe(true);
 
     await page
@@ -72,10 +70,10 @@ test.describe('routine editor', () => {
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
     await expect(page).toHaveURL('/routines');
-    await expect(page.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Morning routine' })).toContainText('10 min');
   });
 
-  test('shows entries as task rows with each long title on one line, and fits a long name and a name error', async ({
+  test('fits long titles on two lines, a long name, and a name error, and keeps the select bar inside the screen', async ({
     page,
   }) => {
     const account = {
@@ -103,8 +101,7 @@ test.describe('routine editor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await page.goto('/routines');
-    await page.getByLabel('Routine name').fill('Morning');
-    await page.getByLabel('Routine name').press('Enter');
+    await addRoutine(page, 'Morning');
     await page.getByRole('link', { name: 'Morning' }).click();
     await expect(nameField).toHaveValue('Morning');
 
@@ -118,18 +115,18 @@ test.describe('routine editor', () => {
     await expect(page.getByText('Enter a name.')).toBeVisible();
 
     const firstRow = parts.rows.first();
-    await expect(firstRow.getByRole('img', { name: 'Ready' })).toBeVisible();
-    await expect(firstRow.getByRole('img', { name: 'No priority' })).toHaveCount(0);
-    await expect(firstRow.getByText('1 step · 5 min')).toBeVisible();
+    await expect(firstRow.getByText('5 min', { exact: true })).toBeVisible();
     await expect(firstRow.getByLabel(`Move Shower ${longPart}`, { exact: true })).toBeVisible();
 
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
-    await expect.poll(() => countTextLines(firstRow.getByText(`Shower ${longPart}`))).toBe(1);
-    await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}`);
-    const footer = page.getByRole('tablist', { name: 'Areas' });
-    await expect.poll(() => isInsideScreen(page, footer)).toBe(true);
+    const rowName = firstRow.getByText(`Shower ${longPart}`);
+    await expect.poll(async () => (await rowName.boundingBox())?.height).toBe(40);
+    await expect(firstRow.getByRole('link')).toHaveAccessibleName(`Shower ${longPart}, 5 min`);
+    await expect
+      .poll(() => isInsideScreen(page, page.getByRole('button', { name: 'Start', exact: true })))
+      .toBe(true);
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await expect
       .poll(() =>
         isInsideScreen(page, page.getByRole('toolbar', { name: 'Selected tasks and routines' }))

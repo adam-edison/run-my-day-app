@@ -12,7 +12,7 @@ export function toRoutineMenuItems(
   const { phase, isArchived, entries } = state;
   const isDisabled = phase !== 'ready';
   const selectItem = {
-    label: 'Select tasks and routines',
+    label: 'Select',
     icon: CheckCheck,
     isDisabled,
     onPress: entryActions.startSelecting,

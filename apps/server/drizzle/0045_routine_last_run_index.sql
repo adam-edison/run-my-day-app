@@ -1,0 +1,1 @@
+CREATE INDEX "activity_log_run_started_index" ON "activity_log" USING btree ("user_id","item_id","occurred_at") WHERE "activity_log"."event_type" = 'runStarted';

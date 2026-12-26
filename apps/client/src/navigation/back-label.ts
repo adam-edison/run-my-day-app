@@ -1,0 +1,44 @@
+import type { BackLabelInput, NavigationScreens, PreviousScreen } from './navigation.domain';
+
+const placeNames: Partial<Record<string, string>> = {
+  'routines/index': 'routines',
+  'routines/[id]/run': 'the run',
+  'tasks/index': 'tasks',
+  'tasks/[id]': 'the task',
+  'history/index': 'history',
+  library: 'the library',
+  'settings/index': 'settings',
+};
+
+export function toPreviousScreen(state: NavigationScreens | undefined): PreviousScreen | null {
+  if (state === undefined) {
+    return null;
+  }
+
+  const { routes } = state;
+  const index = state.index ?? routes.length - 1;
+  const inner = routes[index]?.state;
+
+  if (routes.length === 1 && inner !== undefined) {
+    return toPreviousScreen(inner);
+  }
+
+  const previous = routes[index - 1];
+  const id = previous?.params?.id;
+  return previous === undefined
+    ? null
+    : { name: previous.name, id: typeof id === 'string' ? id : null };
+}
+
+export function toBackLabel(
+  screen: PreviousScreen | null,
+  { fallback, names }: BackLabelInput
+): string {
+  if (screen === null) {
+    return `Back to ${fallback}`;
+  }
+
+  const routineName = screen.id === null ? undefined : names.get(screen.id);
+  const place = screen.name === 'routines/[id]' ? routineName : placeNames[screen.name];
+  return place === undefined ? 'Back' : `Back to ${place}`;
+}

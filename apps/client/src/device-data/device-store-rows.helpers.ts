@@ -130,7 +130,8 @@ export function toCurrentDeviceTask(
 
 export function readRoutineRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceRoutine.position);
-  return database.select().from(deviceRoutine).orderBy(byPosition).all();
+  const rows = database.select().from(deviceRoutine).orderBy(byPosition).all();
+  return rows.map(row => ({ ...row, routine: toRoutineFields(row.routine) }));
 }
 
 export function readRoutineTaskIds(database: DeviceDatabase): string[] {
@@ -141,4 +142,8 @@ export function readRoutineTaskIds(database: DeviceDatabase): string[] {
 export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceTaskView.position);
   return database.select().from(deviceTaskView).orderBy(byPosition).all();
+}
+
+function toRoutineFields(routine: SavedRoutine): SavedRoutine {
+  return { ...routine, lastRunAt: routine.lastRunAt ?? null };
 }

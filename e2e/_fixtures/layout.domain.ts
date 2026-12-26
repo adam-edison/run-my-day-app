@@ -7,21 +7,6 @@ export interface Box {
   height: number;
 }
 
-export interface TaskRowLayout {
-  isRowOnScreen: boolean;
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideRow: boolean;
-  arePartsSideBySide: boolean;
-  areLinePartsCentered: boolean;
-  areLinesStacked: boolean;
-  isEachPartOnOneLine: boolean;
-}
-
-export interface TaskRowParts {
-  row: Locator;
-  lines: Locator[][];
-}
-
 export interface EditorRepeatLayout {
   isRepeatOnScreen: boolean;
   isPageInsideScreenWidth: boolean;
@@ -185,5 +170,20 @@ export interface PartsLayout {
   arePartsOnScreen: boolean;
   arePartsApart: boolean;
   arePartsInsideFrame: boolean;
+  isEachPartOnOneLine: boolean;
+}
+
+export interface TaskRowParts {
+  row: Locator;
+  lines: Locator[][];
+}
+
+export interface TaskRowLayout {
+  isRowOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideRow: boolean;
+  arePartsSideBySide: boolean;
+  areLinePartsCentered: boolean;
+  areLinesStacked: boolean;
   isEachPartOnOneLine: boolean;
 }

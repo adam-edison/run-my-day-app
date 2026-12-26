@@ -1,10 +1,12 @@
-import type { CapturedTask } from '@run-my-day/core/task-capture';
 import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import type { StepAdder } from '../../task/step-adder.domain';
+import type { CapturedItem, CaptureKind } from '../capture.domain';
+
+const editorPaths = { task: '/tasks/[id]', routine: '/routines/[id]' } as const;
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
@@ -12,18 +14,24 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   const isOnTasks = usePathname() === '/tasks';
   const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [chosenKind, setChosenKind] = useState<CaptureKind | null>(null);
   const [viewValues, setViewValues] = useState<NewTaskValues | null>(null);
   const [stepAdder, setStepAdder] = useState<StepAdder | null>(null);
   const [capturedCount, setCapturedCount] = useState(0);
   const refreshLists = useCallback(() => setCapturedCount(count => count + 1), []);
-  const open = useCallback(() => {
-    setViewValues(isOnTasks ? latestViewValues.current : null);
-    setIsOpen(true);
-  }, [isOnTasks]);
+  const open = useCallback(
+    (openedKind: CaptureKind | null) => {
+      setChosenKind(openedKind);
+      setViewValues(isOnTasks ? latestViewValues.current : null);
+      setIsOpen(true);
+    },
+    [isOnTasks]
+  );
+  const openForFirstKind = useCallback(() => open(null), [open]);
   const shareViewValues = useCallback((values: NewTaskValues | null) => {
     latestViewValues.current = values;
   }, []);
-  useCaptureKey(isShown && !isPhone && !isOpen, open);
+  useCaptureKey(isShown && !isPhone && !isOpen, openForFirstKind);
 
   if (!isShown && isOpen && !isExpired) {
     setIsOpen(false);
@@ -31,10 +39,12 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
 
   return {
     isOpen: isShown && isOpen,
+    chosenKind,
     viewValues,
     stepAdder,
     capturedCount,
     open,
+    chooseKind: setChosenKind,
     shareViewValues,
     shareStepAdder: setStepAdder,
     refreshLists,
@@ -42,12 +52,12 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
       setIsOpen(false);
       stepAdder?.onClose();
     },
-    finish: ({ id, isEditorWanted }: CapturedTask) => {
+    finish: (capturedKind: keyof typeof editorPaths, { id, isEditorWanted }: CapturedItem) => {
       setIsOpen(false);
       refreshLists();
 
       if (isEditorWanted) {
-        router.push({ pathname: '/tasks/[id]', params: { id } });
+        router.push({ pathname: editorPaths[capturedKind], params: { id } });
       }
     },
   };

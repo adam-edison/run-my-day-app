@@ -70,7 +70,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
       .click();
     await page.getByRole('menuitem', { name: 'Ready' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
     await viewTitle.click();
     await expect(viewRows).toHaveText(['All tasks2', 'Inbox1', 'Archived0', `${longName}2`]);
   });

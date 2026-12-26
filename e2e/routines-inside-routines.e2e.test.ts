@@ -4,6 +4,7 @@ import {
   addTaskThroughApi,
   openAddPicker,
   saveRoutineThroughApi,
+  startSelecting,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -40,27 +41,24 @@ test.describe('routines inside routines', () => {
     await field.fill('routine');
 
     await expect(matches.getByRole('option')).toHaveText([
-      'Create task “routine”',
-      /Cleaning routine.*Routine · 2 steps · 10 min/,
-      /Morning routine.*Routine · 1 step · 5 min/,
+      /Create "routine"/,
+      /Cleaning routine.*Routine, 2 tasks, 2 steps, 10 min/,
+      /Morning routine.*Routine, 1 task, 1 step, 5 min/,
     ]);
 
     await field.press('ArrowDown');
     await field.press('Enter');
 
-    await expect(entries.getByRole('listitem')).toHaveText([
-      /Shower/,
-      /Cleaning routine.*Included routine · 2 steps · 10 min/,
-    ]);
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine.*10 min/]);
     const editor = page.getByRole('form', { name: 'Edit routine' });
     await expect(field).toBeHidden();
-    await expect(editor.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
+    await expect(editor.getByText('15 min', { exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine/]);
-    await expect(editor.getByText('3 tasks · 3 steps · 15 min')).toBeVisible();
+    await expect(editor.getByText('15 min', { exact: true })).toBeVisible();
     await expect.poll(() => readRoutineListLayout(page, parts)).toEqual(laidOut);
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
@@ -72,12 +70,8 @@ test.describe('routines inside routines', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
 
-    await expect(page.getByRole('link', { name: 'Cleaning routine' })).toContainText(
-      '3 tasks · 3 steps · 15 min'
-    );
-    await expect(page.getByRole('link', { name: 'Morning routine' })).toContainText(
-      '4 tasks · 4 steps · 20 min'
-    );
+    await expect(page.getByRole('link', { name: 'Cleaning routine' })).toContainText('15 min');
+    await expect(page.getByRole('link', { name: 'Morning routine' })).toContainText('20 min');
   });
 
   test('follows an inner routine changed on another device, and keeps a task archived there', async ({
@@ -94,7 +88,7 @@ test.describe('routines inside routines', () => {
     await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();
-    await expect(entries.getByText('Included routine · 2 steps · 10 min')).toBeVisible();
+    await expect(entries.getByText('10 min', { exact: true })).toBeVisible();
     const otherDevice = await openOtherDevice();
 
     await saveRoutineThroughApi(otherDevice, {
@@ -105,10 +99,11 @@ test.describe('routines inside routines', () => {
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
+    await expect(entries.getByText('15 min', { exact: true })).toBeVisible();
 
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: 'Sweep floor', exact: true }).click();
+    await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Sweep floor');
     await chooseInEditorMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
@@ -116,9 +111,9 @@ test.describe('routines inside routines', () => {
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(entries.getByText('Included routine · 3 steps · 15 min')).toBeVisible();
+    await expect(entries.getByText('15 min', { exact: true })).toBeVisible();
     await expect(
-      page.getByText('3 tasks · 3 steps · 15 min', { exact: true }).filter({ visible: true })
+      page.getByRole('form', { name: 'Edit routine' }).getByText('15 min', { exact: true }).first()
     ).toBeVisible();
   });
 
@@ -180,11 +175,11 @@ test.describe('routines inside routines by touch', () => {
     }
 
     await expect(
-      page.getByRole('form', { name: 'Edit routine' }).getByText('3 tasks · 3 steps · 15 min')
+      page.getByRole('form', { name: 'Edit routine' }).getByText('15 min', { exact: true })
     ).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Cleaning routine' }).last().tap();
     await page.getByRole('button', { name: 'Remove from routine' }).tap();
     await page.getByRole('button', { name: 'Done' }).tap();

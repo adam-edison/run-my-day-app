@@ -61,7 +61,7 @@ test.describe('task archive event', () => {
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
     await expect(page.getByText('Archived, read-only')).toBeVisible();
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: 'All tasks' })).toBeVisible();
     await expect(passport).toHaveCount(0);

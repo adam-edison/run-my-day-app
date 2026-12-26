@@ -1,7 +1,7 @@
+import { AddFormFrame } from '../../form/components/AddFormFrame.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
 import type { QuickAddFormProps } from '../quick-add.domain';
-import { AddFormFrame } from './AddFormFrame.component';
 import { DueChips } from './DueChips.component';
 import { NewTaskStatusChip } from './NewTaskStatusChip.component';
 import { PriorityChip } from './PriorityChip.component';
@@ -22,7 +22,6 @@ export function QuickAddForm({
   return (
     <AddFormFrame
       {...frameProps}
-      label="Add a task"
       fieldLabel="Task title"
       placeholder="Name a task"
       addLabel="Add task"
@@ -31,12 +30,7 @@ export function QuickAddForm({
       footer={
         <>
           <FormErrorMessage message={dueError} />
-          <SaveStatus
-            isSaving={isSaving}
-            savingMessage="Adding task…"
-            saveError={saveError}
-            unconfirmedSave={null}
-          />
+          <SaveStatus isSaving={isSaving} savingMessage="Adding task…" saveError={saveError} />
         </>
       }
     >

@@ -13,7 +13,7 @@ import { dueDateDialog } from './due';
 import type { Box } from './layout.domain';
 
 export function quickAddForm(scope: Page | Locator): Locator {
-  return scope.getByRole('form', { name: 'Add a task' });
+  return scope.getByRole('dialog', { name: 'Add a task' });
 }
 
 export async function chooseQuickAddDate(form: Locator, page: Page, date: string): Promise<void> {

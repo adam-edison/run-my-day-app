@@ -3,6 +3,7 @@ import type {
   EditEventAction,
   NewActivityEvent,
 } from '@run-my-day/core/activity-log';
+import type { RoutineRunStart } from '@run-my-day/core/routine';
 import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 
@@ -16,6 +17,7 @@ export interface ActivityLogRepositoryInterface {
   findEvents(userId: string): Promise<ActivityEvent[]>;
   findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
   findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]>;
+  findLatestRunStarts(userId: string): Promise<RoutineRunStart[]>;
   replaceEvent(event: ActivityEvent, userId: string): Promise<void>;
   deleteEvent(id: string, userId: string): Promise<void>;
 }

@@ -80,7 +80,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
     await user.press(await screen.findByRole('menuitem', { name: 'Inbox' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
-    await waitFor(() => expect(screen.queryByLabelText('Capture a task')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Add a task')).toBeNull());
     expect(taskApi.tasks.map(task => [task.title, task.status, task.due])).toEqual([
       ['Prep slides', 'ready', null],
       ['Pay rent', 'ready', { date: '2026-12-18', time: null, isOptional: false }],

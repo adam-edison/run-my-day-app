@@ -44,7 +44,7 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
     const id = parsed.data.operationId ?? this.device.ids.createId();
     const request = { ...parsed.data, operationId: id };
     const createdAt = this.device.clock.now().toISOString();
-    const routine = { id, createdAt, name: request.name, isArchived: false };
+    const routine = { id, createdAt, name: request.name, isArchived: false, lastRunAt: null };
     const entry = { id, change: { type: 'createRoutine' as const, request } };
     store.saveRoutine({ ...routine, entries: [] }, { entry, itemId: id });
     this.device.deviceLoader.queueChange();
