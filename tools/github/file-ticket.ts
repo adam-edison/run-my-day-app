@@ -5,7 +5,7 @@ import {
   setTicketStatus,
 } from './build-order';
 import type { GitHub } from './github-client';
-import { TODO, type Ticket } from './github.domain';
+import { TODO, type ProjectTicket, type Ticket } from './github.domain';
 import { GitHubError } from './github.error';
 import { createTicket, type NewTicket } from './tickets';
 
@@ -16,7 +16,15 @@ export async function fileTicket(
 ): Promise<Ticket> {
   const ticketBefore = await requireProjectTicket(github, after);
   const created = await createTicket(github, ticket);
-  const { id, number, url } = created;
+  await placeTicket(github, created, ticketBefore);
+  return created;
+}
+
+export async function placeTicket(
+  github: GitHub,
+  { id, number, url }: Ticket,
+  ticketBefore: ProjectTicket
+): Promise<void> {
   const { itemId, itemNodeId } = await explainStep(
     `#${number} is filed at ${url}, but it is not in the build order`,
     addToBuildOrder(github, id)
@@ -26,10 +34,9 @@ export async function fileTicket(
     setTicketStatus(github, itemId, TODO)
   );
   await explainStep(
-    `#${number} is filed at ${url} as ${TODO}, but it is not in its place after #${after}`,
+    `#${number} is filed at ${url} as ${TODO}, but it is not in its place after #${ticketBefore.number}`,
     moveInBuildOrder(github, itemNodeId, ticketBefore.itemNodeId)
   );
-  return created;
 }
 
 async function explainStep<Result>(problem: string, step: Promise<Result>): Promise<Result> {
