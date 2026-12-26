@@ -18,15 +18,16 @@ export function ScreenLayout({
   breadcrumbs,
   hasList = false,
   hidesRunBar = false,
+  hidesBottomBar = false,
   isOnPageColor = false,
   children,
 }: ScreenLayoutProps) {
   const styles = useStyles();
   const { slots, tools, toast, headerActions, shownTitle, titleNote, saveStatus } =
     useScreenParts();
-  const hidesBottomBar = hidesRunBar || tools !== null;
-  useHiddenBottomBar(hidesBottomBar);
-  const paddingBottom = useBottomRoom(hidesBottomBar);
+  const isBottomBarHidden = hidesBottomBar || tools !== null;
+  useHiddenBottomBar(isBottomBarHidden);
+  const paddingBottom = useBottomRoom(isBottomBarHidden);
   const columnStyle = [styles.column, isWide && styles.wideColumn];
 
   return (

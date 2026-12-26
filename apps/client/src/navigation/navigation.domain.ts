@@ -76,6 +76,7 @@ export type ScreenLayoutProps = PropsWithChildren<{
   breadcrumbs?: ReactNode;
   hasList?: boolean;
   hidesRunBar?: boolean;
+  hidesBottomBar?: boolean;
   isOnPageColor?: boolean;
 }>;
 
