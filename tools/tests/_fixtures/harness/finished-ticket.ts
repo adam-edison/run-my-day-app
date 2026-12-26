@@ -9,6 +9,11 @@ import { answerGitHub } from './harness';
 import { commitFile } from './ticket-repository';
 
 const BRANCH = '38-scan-folders';
+const AUTHOR_ARGS = [
+  ...['-c', 'user.name=Test'],
+  ...['-c', 'user.email=test@example.com'],
+  ...['-c', 'commit.gpgSign=false'],
+];
 
 interface FinishedTicket {
   harness: Harness;
@@ -26,7 +31,8 @@ export async function startWithMergedTicket(
   runGit(folder, ['worktree', 'add', '--quiet', worktree, BRANCH]);
   await commitFile(worktree, 'scan.ts', 'scan');
   runGit(worktree, ['push', '--quiet', 'origin', BRANCH]);
-  runGit(harness.repositoryFolder, ['merge', '--quiet', '--no-ff', '--no-edit', BRANCH]);
+  const mergeArgs = ['merge', '--quiet', '--no-ff', '--no-edit', BRANCH];
+  runGit(harness.repositoryFolder, [...AUTHOR_ARGS, ...mergeArgs]);
   answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
   return { harness, cloneFolder: folder, worktree };
 }
