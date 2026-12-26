@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { AppClients } from '../../../src/app.domain';
 import { UnsupportedBuildMessage } from '../../../src/app-update/components/UnsupportedBuildMessage.component';
 import { ProtectedStack } from '../../../src/authentication/components/ProtectedStack.component';
-import { createAppClientsWrapper } from '../app-clients-provider';
+import { createAppClientsWrapper, createProtectedAppWrapper } from '../app-clients-provider';
 import { renderAppRoutes } from '../app-router';
 
 export async function openAuthenticationForm(
@@ -31,7 +31,7 @@ export async function openAuthenticationForm(
 }
 
 export async function openProtectedApp(clients: AppClients, initialUrl = '/'): Promise<void> {
-  const Wrapper = createAppClientsWrapper(clients);
+  const Wrapper = createProtectedAppWrapper(clients);
 
   await renderAppRoutes(
     {
@@ -52,7 +52,7 @@ export async function openProtectedApp(clients: AppClients, initialUrl = '/'): P
 }
 
 export async function openSignedInScreens(clients: AppClients, initialUrl: string): Promise<void> {
-  const Wrapper = createAppClientsWrapper(clients);
+  const Wrapper = createProtectedAppWrapper(clients);
 
   await renderAppRoutes(
     {

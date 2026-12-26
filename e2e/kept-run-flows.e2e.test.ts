@@ -1,4 +1,3 @@
-import { readHistoryFieldTexts } from './_fixtures/history';
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { isAbove } from './_fixtures/boxes';
 import {
@@ -52,31 +51,6 @@ test.describe('flows around a kept run', () => {
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     expect(secondsBeforeSignOut - (await readTimerSeconds(timeLeft))).toBeLessThan(10);
     await expect(minimize).toBeVisible();
-  });
-
-  test('records the run start once in History when its first send fails', async ({ page }) => {
-    const { current, done } = keptRunControls(page);
-    const entries = page.getByRole('listitem');
-    await addMorningRoutine(page, 'kept-run-start-retry@example.com');
-    await page.route('**/rpc/activityLog/recordRunStart', route => route.abort('failed'), {
-      times: 1,
-    });
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-
-    await done.click();
-    await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await done.click();
-    await expect(current.getByRole('heading', { name: 'Get dressed' })).toBeVisible();
-    await done.click();
-    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-
-    await page.goto('/history');
-
-    await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
-    const runEnd = { title: 'Morning routine', change: 'Run ended' };
-    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done3 steps']);
-    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultComplete']);
   });
 
   test('keeps the run bar clear of the last row of a long list, and the empty search result, and names a long routine in full', async ({

@@ -1,3 +1,4 @@
+import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 
@@ -6,13 +7,15 @@ import { SessionFake } from '../authentication/session.fake';
 import { ConnectionEventsFake } from '../connection/connection-events.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
-import { RoutineApiFake } from '../routine/routine-api.fake';
+import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
+import { RunLogServerFake } from '../routine-run/run-log-server.fake';
 import { TaskApiFake } from '../task/task-api.fake';
 import { TaskViewServerFake } from '../task-view/task-view-server.fake';
 
 interface DeviceServerContents {
   tasks?: Task[];
   taskViews?: TaskView[];
+  routines?: Routine[];
 }
 
 type ServerMethod = {
@@ -27,28 +30,31 @@ export class DeviceServerFake {
   readonly ids = new IdClientFake();
   readonly taskApi: TaskApiFake;
   readonly taskViewApi: TaskViewServerFake;
+  readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
+  private readonly losing = new Set<string>();
   private readonly refusals = new Map<string, string>();
   private isSessionExpired = false;
 
-  constructor({ tasks = [], taskViews = [] }: DeviceServerContents = {}) {
+  constructor({ tasks = [], taskViews = [], routines = [] }: DeviceServerContents = {}) {
     this.taskApi = new TaskApiFake(tasks);
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.apis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
-      routineApi: this.toAnswering(new RoutineApiFake([], this.taskApi)),
+      routineApi: this.toAnswering(new CurrentTasksRoutineApiFake(routines, this.taskApi)),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
-      runLogApi: this.toAnswering({
-        recordRunStart: async () => ({ type: 'recorded' }),
-        recordRunEnd: async () => ({ type: 'recorded' }),
-      }),
+      runLogApi: this.toAnswering(this.runLogApi),
     };
   }
 
   fail(method: ServerMethod): void {
     this.failing.add(method);
+  }
+
+  loseNextAnswer(method: ServerMethod): void {
+    this.losing.add(method);
   }
 
   refuse(method: ServerMethod, rejection: string): void {
@@ -92,7 +98,13 @@ export class DeviceServerFake {
     }
 
     const rejection = this.refusals.get(method);
-    return rejection === undefined ? send() : { type: 'rejected', rejection };
+    const result = rejection === undefined ? await send() : { type: 'rejected', rejection };
+
+    if (this.losing.delete(method)) {
+      throw new Error('The answer of the server was lost');
+    }
+
+    return result;
   }
 }
 

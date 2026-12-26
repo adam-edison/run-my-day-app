@@ -22,15 +22,6 @@ export async function openPauseLengthDialog(page: Page): Promise<Locator> {
   return dialog;
 }
 
-export async function pauseFor(page: Page, digits: string): Promise<void> {
-  const dialog = await openPauseLengthDialog(page);
-  for (const digit of digits) {
-    await dialog.getByRole('button', { name: digit, exact: true }).click();
-  }
-  await dialog.getByRole('button', { name: 'Pause', exact: true }).click();
-  await expect(dialog).toBeHidden();
-}
-
 export async function readPauseLengthDialogLayout(page: Page): Promise<DigitDialogLayout> {
   return readDigitDialogLayout(page, 'Pause for', 'Length');
 }

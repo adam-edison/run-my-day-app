@@ -1,4 +1,4 @@
-import { screen, type userEvent } from '@testing-library/react-native';
+import { screen, type userEvent, within } from '@testing-library/react-native';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 
@@ -67,4 +67,16 @@ export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
 
 export function getAddOpener() {
   return screen.getByRole('button', { name: /^Add a task or routine/ });
+}
+
+export function readEntryNames(): string[] {
+  const entries = within(screen.getByLabelText('Tasks and routines in this routine'));
+  return entries.getAllByLabelText(/^Move /).map(handle => handle.props['aria-label'].slice(5));
+}
+
+export async function removeEntry(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
+  await user.press(screen.getByRole('checkbox', { name: `Select ${name}` }));
+  await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
+  await user.press(screen.getByRole('button', { name: 'Done' }));
 }
