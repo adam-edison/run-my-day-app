@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -13,6 +13,7 @@ const SUGGESTED_SECONDS = 5 * 60;
 export function PauseLengthDialog({ onChoose, onClose }: PauseLengthDialogProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isShown, setIsShown] = useState(false);
   const entry = useTimeSpentEntry(SUGGESTED_SECONDS, null, lengthSeconds => {
     if (lengthSeconds === null) {
       setError('Enter at least 1 second.');
@@ -21,8 +22,14 @@ export function PauseLengthDialog({ onChoose, onClose }: PauseLengthDialogProps)
     }
   });
 
+  useEffect(() => {
+    if (isShown) {
+      inputRef.current?.focus();
+    }
+  }, [isShown]);
+
   return (
-    <Dialog title="Pause for" isOpen onClose={onClose}>
+    <Dialog title="Pause for" isOpen onShow={() => setIsShown(true)} onClose={onClose}>
       <DigitKeypad
         label="Length"
         display={entry.display}
