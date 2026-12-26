@@ -141,6 +141,29 @@ test.describe('the page of steps of a run', () => {
     await expect(page.getByRole('link', { name: /^Open the run of / })).toHaveCount(0);
   });
 
+  test('returns to the run after a reload, and never opens the run again with the Back of the browser after the end', async ({
+    page,
+  }) => {
+    const timer = page.getByRole('timer');
+    await createAccount(page, 'run-steps-browser-back@example.com');
+    const shower = await addTask(page, { title: 'Shower' });
+    await addRoutine(page, 'Morning routine', [shower]);
+    await startRoutine(page, 'Morning routine');
+    await openRunSteps(page);
+    await page.reload();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Step 1 of 1' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(timer).toBeVisible();
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await expect(page).toHaveURL('/routines');
+    await page.goBack();
+
+    await expect(page).not.toHaveURL(/\/run/);
+    await expect(page.getByText('Morning routine complete')).toHaveCount(0);
+  });
+
   test('keeps the top bar in place while 40 steps scroll, and opens at the current step', async ({
     page,
   }) => {

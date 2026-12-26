@@ -1,6 +1,7 @@
 import { ScrollView } from 'react-native';
 
 import { BackButton } from '../../navigation/components/BackButton.component';
+import { goBackInBrowserOr } from '../../navigation/go-back';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useRunPage } from '../hooks/use-routine-run.hook';
 import type { RunStepsScreenProps } from '../routine-run.domain';
@@ -14,7 +15,7 @@ export function RunStepsScreen({ runPath, onLeave }: RunStepsScreenProps) {
   if (state.phase === 'loading') {
     return (
       <>
-        <BackButton fallback={runPath} />
+        <BackButton fallback={runPath} onBack={goBackInBrowserOr} />
         <PageMessage kind="loading" message="Loading the routine…" />
       </>
     );
@@ -30,7 +31,7 @@ export function RunStepsScreen({ runPath, onLeave }: RunStepsScreenProps) {
 
   return (
     <>
-      <BackButton fallback={runPath} />
+      <BackButton fallback={runPath} onBack={goBackInBrowserOr} />
       <RunSteps state={state} now={now} />
     </>
   );

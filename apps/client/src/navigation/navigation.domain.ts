@@ -135,6 +135,7 @@ export interface RowLinkProps extends PropsWithChildren {
 
 export interface BackButtonProps {
   fallback?: Href;
+  onBack?: (fallback: Href) => void;
 }
 
 export interface CrumbRoot {
