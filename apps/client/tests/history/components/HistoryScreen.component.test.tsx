@@ -98,6 +98,7 @@ describe('History screen', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Cleaning routine',
         isArchived: false,
+        lastRunAt: null,
         entries: [],
       },
     ]);

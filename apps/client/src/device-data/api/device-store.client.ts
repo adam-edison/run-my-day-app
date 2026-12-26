@@ -1,12 +1,18 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
-import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import {
+  type Routine,
+  type RoutineRunStart,
+  type SavedEntries,
+  type SavedRoutine,
+  withRunStart,
+} from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
   findRefusedItemIds,
   toSendableEntries,
   toKeptCopy,
 } from '@run-my-day/core/sync';
-import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
+import type { Task } from '@run-my-day/core/task';
 import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
 import type {
@@ -24,6 +30,7 @@ import {
   deviceTask,
   outboxEntry,
 } from '../device-data.schema';
+import { readRoutineFields, readTaskFields } from '../device-fields.helpers';
 import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
@@ -53,7 +60,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     const tasks = this.readTasks();
     const routineRows = readRoutineRows(this.database);
     const taskPairs = tasks.map(task => [task.id, task] as const);
-    const routinePairs = routineRows.map(row => [row.id, row.routine] as const);
+    const routinePairs = routineRows.map(row => [row.id, readRoutineFields(row.routine)] as const);
     return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
   }
 
@@ -83,6 +90,21 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
+  saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const matchesRoutine = eq(deviceRoutine.id, runStart.routineId);
+      const row = transaction.select().from(deviceRoutine).where(matchesRoutine).get();
+
+      if (row !== undefined) {
+        const saved = readRoutineFields(row.routine);
+        const routine = withRunStart(saved, runStart);
+        transaction.update(deviceRoutine).set({ routine }).where(matchesRoutine).run();
+      }
+
+      queueChange(transaction, change);
+    });
+  }
+
   queueChange(change: DeviceChange): void {
     this.database.transaction(transaction => queueChange(transaction, change));
   }
@@ -106,7 +128,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const server = { tasks, routines: routines.map(toSavedRoutine) };
       const device = {
         tasks: taskRows.map(row => row.task),
-        routines: routineRows.map(row => row.routine),
+        routines: routineRows.map(row => readRoutineFields(row.routine)),
       };
       const kept = toKeptCopy(server, device, refusedItemIds);
       writeTasks(transaction, kept.tasks);
@@ -117,24 +139,6 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       return 'replaced';
     });
   }
-}
-
-function readTaskFields(task: Task): Task {
-  const steps = task.steps.map(step => ({
-    ...step,
-    groupId: step.groupId ?? null,
-    finishedRounds: step.finishedRounds ?? 0,
-    finishedLoops: step.finishedLoops ?? 0,
-  }));
-  const groups = (task.groups ?? []).map(group => ({ ...group, position: group.position ?? 0 }));
-  return {
-    ...task,
-    completionCount: task.completionCount ?? 0,
-    groups,
-    steps,
-    due: optionalDueSchema.parse(task.due),
-    repeat: optionalRepeatSchema.parse(task.repeat),
-  };
 }
 
 function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {

@@ -41,7 +41,14 @@ export function toRoutine(id: string, name: string, contents: (Task | Routine)[]
       ? { id: `${id}-entry-${index}`, task: content }
       : { id: `${id}-entry-${index}`, routine: content }
   );
-  return { id, createdAt: '2026-12-10T10:00:00.000Z', name, isArchived: false, entries };
+  return {
+    id,
+    createdAt: '2026-12-10T10:00:00.000Z',
+    name,
+    isArchived: false,
+    lastRunAt: null,
+    entries,
+  };
 }
 
 export function createRoutineClients(

@@ -44,6 +44,7 @@ describe('routines inside routines in the routine editor', () => {
     const oldCleaning = {
       ...toRoutine('old-cleaning', 'Old cleaning routine', []),
       isArchived: true,
+      lastRunAt: null,
     };
     const cleaning = toRoutine('cleaning', 'Cleaning routine', []);
     const morning = toRoutine('morning', 'Morning routine', []);

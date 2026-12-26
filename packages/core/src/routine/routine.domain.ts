@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { EstimatedStep } from '../task/task-edit.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
@@ -55,6 +56,7 @@ export const routineSchema = z.strictObject({
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
   isArchived: z.boolean(),
+  lastRunAt: z.iso.datetime().nullable(),
   get entries(): z.ZodArray<typeof routineEntrySchema> {
     return z.array(routineEntrySchema);
   },
@@ -126,6 +128,17 @@ export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
 export interface SavedRoutine extends Omit<Routine, 'entries'> {
   entries: SavedRoutineEntry[];
+}
+
+export interface RoutineRunStart {
+  routineId: string;
+  startedAt: string;
+}
+
+export interface LastRunMoment {
+  dayAndTimeHistory: DayAndTimeVersion[];
+  deviceTimeZone: string;
+  now: string;
 }
 
 export interface SavedEntries {

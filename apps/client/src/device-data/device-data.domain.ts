@@ -1,6 +1,11 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
-import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type {
+  Routine,
+  RoutineRunStart,
+  SavedEntries,
+  SavedRoutine,
+} from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
@@ -35,6 +40,7 @@ export interface DeviceStoreInterface {
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
+  saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;

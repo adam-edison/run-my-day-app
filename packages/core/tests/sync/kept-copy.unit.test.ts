@@ -35,6 +35,7 @@ describe('server copy with refused items kept', () => {
       id: '5a2b3c4d-0000-4000-8000-000000000001',
       createdAt: '2026-12-16T10:00:00.000Z',
       isArchived: false,
+      lastRunAt: null,
       name: 'Cleaning routine',
       entries: [],
     };
@@ -42,6 +43,7 @@ describe('server copy with refused items kept', () => {
       id: '5a2b3c4d-0000-4000-8000-000000000002',
       createdAt: '2026-12-16T10:00:00.000Z',
       isArchived: false,
+      lastRunAt: null,
       name: 'Weekday routine',
       entries: [],
     };
@@ -49,6 +51,7 @@ describe('server copy with refused items kept', () => {
       id: '5a2b3c4d-0000-4000-8000-000000000003',
       createdAt: '2026-12-16T10:00:00.000Z',
       isArchived: false,
+      lastRunAt: null,
       name: 'Morning routine',
       entries: [{ id: '5a2b3c4d-0000-4000-8000-000000000011', routineId: cleaning.id }],
     };

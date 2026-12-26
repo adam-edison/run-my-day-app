@@ -42,6 +42,7 @@ describe('routines inside routines with PostgreSQL', () => {
           createdAt: cleaning.body.createdAt,
           name: 'Cleaning routine',
           isArchived: false,
+          lastRunAt: null,
           entries: [
             { id: expect.any(String), task: wipe.body },
             { id: expect.any(String), task: archived.body.task },

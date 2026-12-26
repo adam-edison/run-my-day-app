@@ -10,6 +10,7 @@ import {
   type RoutineIdRequest,
   type RoutineUpdateRefusal,
   type SavedEntries,
+  type SavedRoutine,
   toRoutine,
   toRoutines,
   type UpdateRoutineRequest,
@@ -22,6 +23,7 @@ import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
   RoutineServiceInterface,
+  StoredRoutine,
 } from './routine.domain';
 import {
   RoutineArchivedError,
@@ -49,8 +51,9 @@ export class RoutineService implements RoutineServiceInterface {
   }
 
   async createRoutine(request: CreateRoutineRequest): Promise<Routine> {
-    const saved = await this.routineRepository.createRoutine({ ...request, userId: this.userId });
-    return { ...saved, entries: [] };
+    const created = await this.routineRepository.createRoutine({ ...request, userId: this.userId });
+    const [routine] = await this.withLastRuns([created]);
+    return { ...created, lastRunAt: routine?.lastRunAt ?? null, entries: [] };
   }
 
   async findRoutines(): Promise<Routine[]> {
@@ -79,7 +82,8 @@ export class RoutineService implements RoutineServiceInterface {
     }
 
     const updated = await this.routineRepository.updateRoutine(request, this.userId);
-    return toRoutine(updated, saved);
+    const lastRunAt = saved.routinesById.get(updated.id)?.lastRunAt ?? null;
+    return toRoutine({ ...updated, lastRunAt }, saved);
   }
 
   async setArchived(request: RoutineIdRequest, isArchived: boolean): Promise<Routine> {
@@ -109,8 +113,19 @@ export class RoutineService implements RoutineServiceInterface {
     }
   }
 
+  private async withLastRuns(routines: StoredRoutine[]): Promise<SavedRoutine[]> {
+    const runStarts = await this.activityLogRepository.findLatestRunStarts(this.userId);
+    const startPairs = runStarts.map(({ routineId, startedAt }) => [routineId, startedAt] as const);
+    const startsByRoutine = new Map(startPairs);
+    return routines.map(routine => ({
+      ...routine,
+      lastRunAt: startsByRoutine.get(routine.id) ?? null,
+    }));
+  }
+
   private async findSavedEntries(requested: RoutineEntryRequest[]): Promise<SavedEntries> {
-    const routines = await this.routineRepository.findRoutines(this.userId);
+    const stored = await this.routineRepository.findRoutines(this.userId);
+    const routines = await this.withLastRuns(stored);
     const entries = [...routines.flatMap(routine => routine.entries), ...requested];
     const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];

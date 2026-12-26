@@ -5,6 +5,7 @@ import { PendingRoutineSaveApiFake } from '../../_fakes/routine/pending-routine-
 import { RefusingRoutineSaveApiFake } from '../../_fakes/routine/refusing-routine-save-api.fake';
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('routines screen', () => {
@@ -22,6 +23,7 @@ describe('routines screen', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Morning routine',
         isArchived: false,
+        lastRunAt: null,
         entries: [
           {
             id: 'e1',
@@ -67,13 +69,7 @@ describe('routines screen', () => {
           },
         ],
       },
-      {
-        id: 'evening',
-        createdAt: '2026-12-10T11:00:00.000Z',
-        name: 'Bedtime',
-        isArchived: false,
-        entries: [],
-      },
+      toRoutine('evening', 'Bedtime', []),
     ]);
 
     await openTasks(createAppClientsFake({ routineApi }), '/routines');
@@ -93,20 +89,8 @@ describe('routines screen', () => {
 
   it('leaves the archived "Cleaning routine" out of the list', async () => {
     const routineApi = new RoutineApiFake([
-      {
-        id: 'cleaning',
-        createdAt: '2026-12-10T10:00:00.000Z',
-        name: 'Cleaning routine',
-        isArchived: true,
-        entries: [],
-      },
-      {
-        id: 'evening',
-        createdAt: '2026-12-10T11:00:00.000Z',
-        name: 'Bedtime',
-        isArchived: false,
-        entries: [],
-      },
+      { ...toRoutine('cleaning', 'Cleaning routine', []), isArchived: true },
+      toRoutine('evening', 'Bedtime', []),
     ]);
 
     await openTasks(createAppClientsFake({ routineApi }), '/routines');

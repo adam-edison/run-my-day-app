@@ -4,7 +4,8 @@ import {
   type NewActivityEvent,
   newActivityEventSchema,
 } from '@run-my-day/core/activity-log';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import type { RoutineRunStart } from '@run-my-day/core/routine';
+import { and, desc, eq, inArray, max } from 'drizzle-orm';
 
 import type { DatabaseTransaction } from '../database/database.domain';
 import type {
@@ -83,6 +84,20 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
       .where(ownedItems)
       .orderBy(activityLog.occurredAt, activityLog.sequence);
     return rows.map(this.toEvent);
+  }
+
+  async findLatestRunStarts(userId: string): Promise<RoutineRunStart[]> {
+    const isRunStart = eq(activityLog.eventType, 'runStarted');
+    const ownedByUser = eq(activityLog.userId, userId);
+    const ownedRunStarts = and(isRunStart, ownedByUser);
+    const rows = await this.transaction
+      .select({ routineId: activityLog.itemId, startedAt: max(activityLog.occurredAt) })
+      .from(activityLog)
+      .where(ownedRunStarts)
+      .groupBy(activityLog.itemId);
+    return rows.flatMap(({ routineId, startedAt }) =>
+      startedAt === null ? [] : [{ routineId, startedAt: startedAt.toISOString() }]
+    );
   }
 
   async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {

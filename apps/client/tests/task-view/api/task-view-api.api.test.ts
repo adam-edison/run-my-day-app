@@ -49,6 +49,7 @@ describe('task view RPC adapter', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Morning',
       isArchived: false,
+      lastRunAt: null,
       entries: [{ id: '2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e', task }],
     };
     const routines = [
@@ -58,6 +59,7 @@ describe('task view RPC adapter', () => {
         createdAt: '2026-12-10T10:00:00.000Z',
         name: 'Evening',
         isArchived: false,
+        lastRunAt: null,
         entries: [
           {
             id: '4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f8a',

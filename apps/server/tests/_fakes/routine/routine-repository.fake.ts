@@ -1,22 +1,19 @@
 import { randomUUID } from 'node:crypto';
 
-import type {
-  RoutineIdRequest,
-  SavedRoutine,
-  UpdateRoutineRequest,
-} from '@run-my-day/core/routine';
+import type { RoutineIdRequest, UpdateRoutineRequest } from '@run-my-day/core/routine';
 
 import type {
   ArchiveChange,
   NewRoutine,
   RoutineRepositoryInterface,
+  StoredRoutine,
 } from '../../../src/routine/routine.domain';
 import { RoutineNotFoundError } from '../../../src/routine/routine.error';
 
 export class RoutineRepositoryFake implements RoutineRepositoryInterface {
-  private readonly routinesByUser = new Map<string, SavedRoutine[]>();
+  private readonly routinesByUser = new Map<string, StoredRoutine[]>();
 
-  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<StoredRoutine> {
     const createdAt = new Date().toISOString();
     const id = operationId ?? randomUUID();
     const routine = { id, createdAt, name, isArchived: false, entries: [] };
@@ -25,7 +22,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return structuredClone(routine);
   }
 
-  async findRoutines(userId: string): Promise<SavedRoutine[]> {
+  async findRoutines(userId: string): Promise<StoredRoutine[]> {
     return structuredClone(this.routinesByUser.get(userId) ?? []);
   }
 
@@ -34,7 +31,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
   async updateRoutine(
     { id, name, entries }: UpdateRoutineRequest,
     userId: string
-  ): Promise<SavedRoutine> {
+  ): Promise<StoredRoutine> {
     const routine = this.requireRoutine(id, userId);
     routine.name = name;
     routine.entries = entries.map(entry => ({ id: randomUUID(), ...entry }));
@@ -52,7 +49,7 @@ export class RoutineRepositoryFake implements RoutineRepositoryInterface {
     return { isChanged };
   }
 
-  private requireRoutine(id: string, userId: string): SavedRoutine {
+  private requireRoutine(id: string, userId: string): StoredRoutine {
     const routine = this.routinesByUser.get(userId)?.find(routine => routine.id === id);
 
     if (routine === undefined) {
