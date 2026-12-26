@@ -12,6 +12,8 @@ import type {
   CalendarEventsReadServiceInterface,
   CalendarListServiceInterface,
   CalendarServiceInterface,
+  CalendarSettingsRepositoryInterface,
+  CalendarSettingsServiceInterface,
   GoogleCalendarEventsClientInterface,
   GoogleCalendarListClientInterface,
   GoogleOAuthClientInterface,
@@ -32,6 +34,8 @@ import { CalendarReadRunnerClient } from './calendar-read-runner.client';
 import { CalendarEventsReadService } from './calendar-events-read.service';
 import { CalendarEventRepository } from './calendar-event.repository';
 import { CalendarService } from './calendar.service';
+import { CalendarSettingsRepository } from './calendar-settings.repository';
+import { CalendarSettingsService } from './calendar-settings.service';
 import { CalendarCallbackMiddleware } from './calendar-callback.middleware';
 import { CalendarConnectionRepository } from './calendar-connection.repository';
 import { CalendarListService } from './calendar-list.service';
@@ -55,6 +59,8 @@ export interface CalendarServices {
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   calendarWatchRepository: CalendarWatchRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
+  calendarSettingsService: CalendarSettingsServiceInterface;
   calendarCryptoClient: CalendarCryptoClientInterface;
   googleOAuthClient: GoogleOAuthClientInterface;
   googleCalendarListClient: GoogleCalendarListClientInterface;
@@ -78,6 +84,8 @@ export function addCalendarServices(container: AppContainer): void {
     calendarWatchRepository: asClass(CalendarWatchRepository).scoped(),
     calendarConnectionRepository: asClass(CalendarConnectionRepository).scoped(),
     calendarEventRepository: asClass(CalendarEventRepository).scoped(),
+    calendarSettingsRepository: asClass(CalendarSettingsRepository).scoped(),
+    calendarSettingsService: asClass(CalendarSettingsService).scoped(),
     calendarCryptoClient: asClass(CalendarCryptoClient).singleton(),
     googleOAuthClient: asClass(GoogleOAuthClient).singleton(),
     googleCalendarListClient: asClass(GoogleCalendarListClient).singleton(),

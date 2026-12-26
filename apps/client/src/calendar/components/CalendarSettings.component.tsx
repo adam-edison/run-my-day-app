@@ -1,5 +1,9 @@
-import type { CalendarStatus, GoogleCalendarSetting } from '@run-my-day/core/calendar';
-import type { CalendarMessage, CalendarScreenState } from '@run-my-day/core/calendar-screen';
+import type { CalendarStatus } from '@run-my-day/core/calendar';
+import {
+  type CalendarMessage,
+  type CalendarScreenState,
+  hasConnection,
+} from '@run-my-day/core/calendar-screen';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -8,27 +12,11 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { Card } from '../../layout/components/Card.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
+import { calendarMessages, toCalendarStatusText } from '../calendar.messages';
 import { useCalendarLastReadText } from '../hooks/use-calendar-last-read-text.hook';
 import { useCalendarScreen } from '../hooks/use-calendar-screen.hook';
 import { BlocksCalendarField } from './BlocksCalendarField.component';
-
-const messages: Record<CalendarMessage, string> = {
-  denied: 'Google Calendar was not connected, because you did not allow access.',
-  permissionMissing:
-    'Google Calendar was not connected, because a permission was not allowed. ' +
-    'Connect again and allow Run My Day to see your calendars and their events.',
-  expired:
-    'The connection took too long or was started from another account. ' +
-    'Connect Google Calendar again.',
-  failed: 'Google did not finish the connection. Try again.',
-  clientRefused:
-    "Google Calendar was not connected, because Google does not accept this server's Google " +
-    'client ID or secret. Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.',
-  connectFailed: 'Google Calendar could not be connected. Try again.',
-  disconnectFailed: 'Google Calendar could not be disconnected. Try again.',
-  chooseFailed: 'Your blocks calendar was not saved. Try again.',
-  chosenCalendarMissing: 'That calendar is no longer in your Google calendars. Choose another.',
-};
+import { ReadAheadField } from './ReadAheadField.component';
 
 const busyTexts: Partial<Record<CalendarScreenState['phase'], string>> = {
   reloading: 'Loading your Google calendars…',
@@ -42,8 +30,9 @@ const disconnectedStates = new Set<CalendarStatus['state']>(['notConnected', 're
 const choiceMessages = new Set<CalendarMessage>(['chooseFailed', 'chosenCalendarMissing']);
 
 export function CalendarSettings() {
-  const { state, retryLoad, connect, disconnect, chooseBlocksCalendar } = useCalendarScreen();
-  const { phase, status, message } = state;
+  const { state, retryLoad, connect, disconnect, chooseBlocksCalendar, ...readAhead } =
+    useCalendarScreen();
+  const { phase, status, message, readAheadDraft } = state;
 
   if (phase === 'loading' || status === null) {
     return <CalendarCard phase={phase} retryLoad={retryLoad} />;
@@ -51,11 +40,12 @@ export function CalendarSettings() {
 
   const busyText = busyTexts[phase];
   const isBusy = busyText !== undefined;
+  const isSavingReadAhead = phase === 'savingReadAhead';
   const { fieldMessage, cardMessage } = toMessages(status, message);
 
   return (
     <CalendarCard phase={phase} retryLoad={retryLoad}>
-      <ThemedText>{toStatusText(status)}</ThemedText>
+      <ThemedText>{toCalendarStatusText(status)}</ThemedText>
       {status.state === 'connected' && (
         <BlocksCalendarField
           status={status}
@@ -79,6 +69,19 @@ export function CalendarSettings() {
         connect={connect}
         disconnect={disconnect}
       />
+      {hasConnection(status) && (
+        <ReadAheadField
+          daysAhead={status.daysAhead}
+          draft={readAheadDraft}
+          isOpen={phase === 'editingReadAhead' || isSavingReadAhead}
+          isSaving={isSavingReadAhead}
+          disabled={isBusy}
+          onOpen={readAhead.openReadAhead}
+          onChange={readAhead.changeReadAhead}
+          onClose={readAhead.closeReadAhead}
+          onSave={readAhead.saveReadAhead}
+        />
+      )}
       {isBusy && (
         <ThemedText variant="muted" aria-live="polite">
           {busyText}
@@ -171,44 +174,10 @@ function CalendarCard({
 }
 
 function toMessages(status: CalendarStatus, message: CalendarMessage | null) {
-  const text = message === null ? null : messages[message];
+  const text = message === null ? null : calendarMessages[message];
   const isFieldMessage =
     status.state === 'connected' && message !== null && choiceMessages.has(message);
   return { fieldMessage: isFieldMessage ? text : null, cardMessage: isFieldMessage ? null : text };
-}
-
-function toStatusText(status: CalendarStatus): string {
-  if (status.state === 'connected' || status.state === 'calendarsUnavailable') {
-    return 'Google Calendar is connected.';
-  }
-
-  if (status.state === 'clientRefused') {
-    return (
-      "Google does not accept this server's Google client ID or secret. " +
-      'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
-    );
-  }
-
-  if (status.state === 'reconnectNeeded') {
-    return 'Google no longer accepts the connection. Connect Google Calendar again.';
-  }
-
-  if (status.state === 'notConnected') {
-    return 'Google Calendar is not connected.';
-  }
-
-  const settingList = toListText(status.missingSettings);
-  return `Google Calendar needs these server settings: ${settingList}.`;
-}
-
-function toListText(settings: GoogleCalendarSetting[]): string {
-  if (settings.length <= 2) {
-    return settings.join(' and ');
-  }
-
-  const last = settings.at(-1) ?? '';
-  const others = settings.slice(0, -1).join(', ');
-  return `${others}, and ${last}`;
 }
 
 const styles = StyleSheet.create({

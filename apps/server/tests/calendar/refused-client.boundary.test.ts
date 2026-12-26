@@ -36,10 +36,11 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
       .send({ calendarId: 'ada@example.com' });
     const statusWithRightSecret = await agent.get('/api/settings/calendar');
 
-    expect(status.body).toEqual({ state: 'clientRefused' });
-    expect(choice.body).toEqual({ state: 'clientRefused' });
+    expect(status.body).toEqual({ state: 'clientRefused', daysAhead: 2 });
+    expect(choice.body).toEqual({ state: 'clientRefused', daysAhead: 2 });
     expect(statusWithRightSecret.body).toMatchObject({
       state: 'connected',
+      daysAhead: 2,
       blocksCalendar: null,
       lastReadAt: null,
     });
@@ -56,7 +57,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
       google.refusedClientError = refusedClientError;
       const status = await agent.get('/api/settings/calendar');
 
-      expect(status.body).toEqual({ state: 'clientRefused' });
+      expect(status.body).toEqual({ state: 'clientRefused', daysAhead: 2 });
     }
   );
 
@@ -69,7 +70,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
     google.refusedClientError = 'unauthorized_client';
     const status = await agent.get('/api/settings/calendar');
 
-    expect(status.body).toEqual({ state: 'reconnectNeeded' });
+    expect(status.body).toEqual({ state: 'reconnectNeeded', daysAhead: 2 });
   });
 
   it('disconnects while Google refuses the client', async () => {
