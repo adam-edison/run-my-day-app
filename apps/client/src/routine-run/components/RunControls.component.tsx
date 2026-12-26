@@ -8,11 +8,14 @@ import { Button } from '../../form/components/Button.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { RunControlsProps } from '../routine-run.domain';
+import { AddTimeButton } from './AddTimeButton.component';
 import { StopRunDialog } from './StopRunDialog.component';
 
 export function RunControls({
   routineName,
+  currentIndex,
   isPaused,
+  onExtend,
   onPause,
   onResume,
   onStop,
@@ -42,6 +45,9 @@ export function RunControls({
             <Button title="Pause" icon={Pause} onPress={onPause} />
           </View>
         )}
+        <View style={styles.addTime}>
+          <AddTimeButton currentIndex={currentIndex} onExtend={onExtend} />
+        </View>
       </View>
       <StopRunDialog
         routineName={routineName}
@@ -57,4 +63,5 @@ const useStyles = themedStyles(() => ({
   actions: { flexDirection: 'row', gap: spacing.sm },
   controls: { marginTop: spacing.sm },
   action: { flex: 1 },
+  addTime: { flex: 1.45 },
 }));

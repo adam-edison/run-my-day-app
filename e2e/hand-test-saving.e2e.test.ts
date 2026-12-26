@@ -114,8 +114,10 @@ test('entries made while the harness is off are saved when it answers again', as
 }) => {
   handTestPage.publish(HAND_TEST);
   await page.goto(`${handTestPage.address}/#140`);
+  const passed = page.getByRole('button', { name: 'Passed' }).first();
+  await expect(passed).toBeVisible();
   await handTestPage.stop();
-  await page.getByRole('button', { name: 'Passed' }).first().click();
+  await passed.click();
   await expect(page.getByRole('status')).toHaveText('Not saved. The harness does not answer.');
   await page.getByRole('link', { name: 'All hand tests' }).click();
   await expect(page.getByRole('alert')).toHaveText('The harness does not answer.');

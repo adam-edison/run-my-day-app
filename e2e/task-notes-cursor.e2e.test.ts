@@ -2,13 +2,14 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
 import { clickBeforeCharacter, endOf, readCaret } from './_fixtures/notes-cursor';
 import { readNotesLayout } from './_fixtures/notes-layout';
+import { expectSavedNotes, leaveNotesPage, openNotesPage } from './_fixtures/notes-page';
 import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
-  isDueAboveNotes: true,
-  isNotesAboveSteps: true,
-  areNotesInsideForm: true,
+  isHeadingAboveNotes: true,
+  areNotesAboveComments: true,
+  areNotesInsidePage: true,
   isPageInsideScreenWidth: true,
 };
 
@@ -42,7 +43,6 @@ test.describe('task notes cursor', () => {
     const field = page.getByPlaceholder('Write notes in Markdown');
     const notes = page.getByRole('region', { name: 'Notes' });
     const saved = page.getByText('All changes saved');
-    const csrf = { 'X-CSRF-Token': 'orpc' };
     await page
       .context()
       .route('https://example.com/**', route => route.fulfill({ body: 'Manual' }));
@@ -52,14 +52,14 @@ test.describe('task notes cursor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
+    await openNotesPage(page);
     await field.click();
     await field.fill(markdown);
     const fieldTop = (await readBox(field)).y;
     await field.press('Escape');
     await expect(field).toHaveCount(0);
     await expect(notes.getByRole('heading', { name: 'Parts', level: 2 })).toBeVisible();
-    await expect(saved).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Edit notes' })).toHaveCount(0);
+    await expectSavedNotes(page, '**Wrench**');
     expect((await readBox(notes)).y).toBe(fieldTop);
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
 
@@ -126,14 +126,14 @@ test.describe('task notes cursor', () => {
     await field.press('Escape');
     await expect(field).toHaveCount(0);
     await expect(notes.getByText('WreXnch', { exact: true })).toHaveCSS('font-family', /SemiBold/);
+    await leaveNotesPage(page);
     await expect(saved).toBeVisible();
-    const tasks = await page.request.get('/api/tasks', { headers: csrf });
-    const [task] = (await tasks.json()) as { notes: string }[];
-    expect(task?.notes).toBe(markdown.replace('**Wrench**', '**WreXnch**'));
+    await expectSavedNotes(page, markdown.replace('**Wrench**', '**WreXnch**'));
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(notes.getByText('Wrench', { exact: true })).toBeVisible();
     await expect(saved).toBeVisible();
+    await openNotesPage(page);
+    await expect(notes.getByText('Wrench', { exact: true })).toBeVisible();
   });
 
   test('keeps a change typed after the session expired when Escape closes the notes', async ({
@@ -153,10 +153,13 @@ test.describe('task notes cursor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
+    await openNotesPage(page);
     await field.click();
     await field.fill('- Washer');
     await field.press('Escape');
+    await leaveNotesPage(page);
     await expect(page.getByText('All changes saved')).toBeVisible();
+    await openNotesPage(page);
     const editorAddress = new URL(page.url()).pathname;
 
     await clickBeforeCharacter(notes.getByText('Washer', { exact: true }), 4);
@@ -169,6 +172,7 @@ test.describe('task notes cursor', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).toHaveURL(editorAddress);
     await expect(notes.getByText('WashYer')).toBeVisible();
+    await leaveNotesPage(page);
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
@@ -185,6 +189,7 @@ test.describe('task notes cursor', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
+    await openNotesPage(page);
     await field.click();
     await expect(field).toBeFocused();
     await field.press('Escape');

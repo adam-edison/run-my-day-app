@@ -15,20 +15,12 @@ export interface RowDragHandleProps {
   onMove?: (offset: number) => void;
 }
 
-export interface MoveButtonsProps {
-  name: string;
-  onMoveUp: (() => void) | null;
-  onMoveDown: (() => void) | null;
-}
-
 export interface SelectAllToggleProps {
   isAllSelected: boolean;
   canSelect: boolean;
   onSelectAll: () => void;
   onSelectNone: () => void;
 }
-
-export const INSERT_LINE_HEIGHT = 44;
 
 export interface InsertLineProps {
   label: string;

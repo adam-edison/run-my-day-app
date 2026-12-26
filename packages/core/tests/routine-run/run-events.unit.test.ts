@@ -46,6 +46,7 @@ describe('routine run events', () => {
         },
       ],
       pauseChanges: [],
+      extensions: [],
     });
 
     expect(events).toEqual([
@@ -116,6 +117,7 @@ describe('routine run events', () => {
           occurredAt: '2026-03-03T10:10:00.000Z',
         },
       ],
+      extensions: [],
     });
 
     expect(events.map(event => event.eventType)).toEqual(['paused', 'resumed', 'runEnded']);
@@ -157,6 +159,7 @@ describe('routine run events', () => {
       outcome: 'complete',
       stepRuns: [],
       pauseChanges: [],
+      extensions: [],
     });
 
     expect(events.map(event => event.eventType)).toEqual(['runEnded']);

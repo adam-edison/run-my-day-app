@@ -181,7 +181,7 @@ export async function readCompletionToastLayout(page: Page): Promise<CompletionT
   ];
   const toastBox = await toast.boundingBox();
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
-  const bar = page.getByRole('toolbar', { name: 'Task actions' });
+  const bar = page.getByRole('tablist', { name: 'Areas' });
 
   return {
     isToastOnScreen: await isInsideScreen(page, toast),

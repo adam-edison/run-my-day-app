@@ -18,6 +18,7 @@ export function PriorityChoiceMenu({
           key={option}
           label={PRIORITY_MENU_LABELS[option]}
           leading={<PriorityFlag priority={option} />}
+          isOption
           isChosen={option === priority}
           onPress={() => {
             onClose();

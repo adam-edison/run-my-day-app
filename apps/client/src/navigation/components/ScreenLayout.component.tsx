@@ -2,12 +2,11 @@ import { KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
-import { SaveStatusContext } from '../../layout/save-status.context';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { RunBar } from '../../routine-run/components/RunBar.component';
 import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { useCurrentPlace } from '../hooks/use-current-place.hook';
+import { useHiddenBottomBar } from '../hooks/use-hidden-bottom-bar.hook';
 import { useScreenParts } from '../hooks/use-screen-parts.hook';
 import type { ScreenLayoutProps } from '../navigation.domain';
 import { ScreenHeader } from './ScreenHeader.component';
@@ -23,11 +22,11 @@ export function ScreenLayout({
   children,
 }: ScreenLayoutProps) {
   const styles = useStyles();
-  const { bottom } = useSafeAreaInsets();
-  const { hasBottomBar } = useCurrentPlace();
-  const { isKeyboardShown } = useKeyboardVisibility();
-  const { slots, footer, headerActions, shownTitle, titleNote, saveStatus } = useScreenParts();
-  const paddingBottom = hasBottomBar || isKeyboardShown ? 0 : bottom;
+  const { slots, tools, toast, headerActions, shownTitle, titleNote, saveStatus } =
+    useScreenParts();
+  const hidesBottomBar = hidesRunBar || tools !== null;
+  useHiddenBottomBar(hidesBottomBar);
+  const paddingBottom = useBottomRoom(hidesBottomBar);
   const columnStyle = [styles.column, isWide && styles.wideColumn];
 
   return (
@@ -42,16 +41,14 @@ export function ScreenLayout({
           hasLine={!isOnPageColor}
         />
         <ScreenSlotsContext value={slots}>
-          <ScreenPage hasList={hasList} isWide={isWide} isOnPageColor={isOnPageColor}>
+          <ScreenPage hasList={hasList} isWide={isWide} isOnPageColor={isOnPageColor} toast={toast}>
             {children}
           </ScreenPage>
         </ScreenSlotsContext>
         <RunBar isShown={!hidesRunBar} />
-        {footer !== null && (
-          <View style={styles.footer}>
-            <View style={columnStyle}>
-              <SaveStatusContext value={saveStatus}>{footer}</SaveStatusContext>
-            </View>
+        {tools !== null && (
+          <View style={styles.tools}>
+            <View style={columnStyle}>{tools}</View>
           </View>
         )}
       </View>
@@ -59,9 +56,15 @@ export function ScreenLayout({
   );
 }
 
+function useBottomRoom(hidesBottomBar: boolean): number {
+  const { bottom } = useSafeAreaInsets();
+  const { isKeyboardShown } = useKeyboardVisibility();
+  return !hidesBottomBar || isKeyboardShown ? 0 : bottom;
+}
+
 const useStyles = themedStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
   column: pageColumn,
   wideColumn: { maxWidth: 1000 },
-  footer: { borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
+  tools: { borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
 }));

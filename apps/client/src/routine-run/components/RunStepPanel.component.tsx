@@ -1,4 +1,4 @@
-import { toPauseText } from '@run-my-day/core/routine-run';
+import { toPauseText, toStepTimeLeft } from '@run-my-day/core/routine-run';
 import Check from 'lucide-react-native/icons/check';
 import { View } from 'react-native';
 
@@ -11,7 +11,7 @@ import { RunStepName } from './RunStepName.component';
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
-  const { routineName, steps, currentIndex, currentEndsAt, pausedAt } = state;
+  const { routineName, steps, currentIndex, pausedAt } = state;
   const step = steps[currentIndex];
 
   if (step === undefined) {
@@ -24,7 +24,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
     <View role="region" aria-label="Current step">
       <RunStepName step={step} />
       <Countdown
-        leftMilliseconds={currentEndsAt - (pausedAt ?? now)}
+        leftMilliseconds={toStepTimeLeft(state, now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
         isOvertime={state.isOvertime}
         pauseText={isPaused ? toPauseText(state, now) : null}
@@ -38,7 +38,9 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
       />
       <RunControls
         routineName={routineName}
+        currentIndex={currentIndex}
         isPaused={isPaused}
+        onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}
         onStop={() => send({ type: 'stopConfirmed' })}

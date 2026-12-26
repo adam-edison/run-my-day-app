@@ -1,11 +1,7 @@
 import { toCalendarDate, toDayAndTimeHistory } from '../day-and-time/user-date.helpers';
+import { toDueText } from '../task/due-text.helpers';
 import { toDueStatus } from '../task/due-status.helpers';
-import {
-  toFullDayText,
-  toFullDueText,
-  toRepeatEndLabel,
-  toRepeatPatternLabel,
-} from '../task/task-details-text.helpers';
+import { toRepeatEndLabel, toRepeatPatternLabel } from '../task/task-details-text.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { type DueDraft, dueDraftSchema, type TaskStatus } from '../task/task.domain';
 import { toDueDraft } from './task-changes.helpers';
@@ -23,9 +19,11 @@ export function toTaskEditorDetails(
     dueText: toDraftDueText(shownDue, calendarToday),
     isOverdue: completedDue === null && isDraftOverdue({ due, status }, moment),
     repeatText: repeat === null ? '' : toRepeatPatternLabel(repeat),
-    repeatEndText: repeat === null ? '' : toRepeatEndLabel(repeat),
+    repeatEndText: repeat === null ? '' : toRepeatEndLabel(repeat, calendarToday),
     lastDoneText:
-      repeat === null || doneDate === null ? '' : toFullDayText(doneDate, calendarToday),
+      repeat === null || doneDate === null
+        ? ''
+        : toDueText({ due: { date: doneDate, time: null, isOptional: false }, calendarToday }),
   };
 }
 
@@ -50,5 +48,5 @@ function toDraftDueText(due: DueDraft, calendarToday: string): string {
     return `${due.date} ${due.time}`.trim();
   }
 
-  return parsed.data === null ? '' : toFullDueText({ due: parsed.data, calendarToday });
+  return parsed.data === null ? '' : toDueText({ due: parsed.data, calendarToday });
 }

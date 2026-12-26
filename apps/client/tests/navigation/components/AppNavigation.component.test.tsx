@@ -30,7 +30,7 @@ describe('app navigation', () => {
     });
   });
 
-  it('hides the bottom bar in the task editor and shows it on the Tasks page and in Settings on a narrow screen', async () => {
+  it('shows the bottom bar on the Tasks page, in the task editor, and in Settings on a narrow screen', async () => {
     const taskApi = new TaskApiFake([
       {
         id: 'a',
@@ -71,7 +71,7 @@ describe('app navigation', () => {
       await user.press(screen.getByRole('link', { name: 'Pay rent' }));
 
       expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Areas')).toBeNull();
+      expect(screen.getByLabelText('Areas')).toBeOnTheScreen();
 
       await user.press(screen.getByRole('button', { name: 'Back' }));
       await user.press(await screen.findByRole('button', { name: 'Account' }));

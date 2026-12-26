@@ -78,7 +78,7 @@ test.describe('task priority', () => {
 
     await completeAllSteps(page, 'Inbox');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeDisabled();
+    await expect(page.getByRole('group', { name: 'Priority, P1 - Urgent' })).toBeVisible();
 
     await openHistory(page);
     await expect(page.getByLabel('Search history')).toBeVisible();

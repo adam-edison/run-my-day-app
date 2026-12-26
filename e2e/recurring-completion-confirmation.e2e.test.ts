@@ -126,7 +126,7 @@ test.describe('the completion confirmation of a recurring task', () => {
     await page.getByRole('button', { name: 'Back' }).click();
     await addAndOpenTask(page, 'Water plants');
     await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), 'Daily');
-    await setRepeatCount(page, 'Never', '1');
+    await setRepeatCount(page, 'Endless', '1');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(saved).toBeVisible();
     await completeAllSteps(page, 'Ready');

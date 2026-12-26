@@ -13,7 +13,7 @@ test.describe('undoing a step marked done by hand', () => {
     const undo = page.getByRole('button', { name: 'Undo', exact: true });
     const markFirst = page.getByRole('checkbox', { name: 'Mark Clean kitchen 1 done' });
     const firstDone = page.getByRole('checkbox', { name: 'Clean kitchen 1 done' });
-    const bar = page.getByRole('toolbar', { name: 'Task actions' });
+    const bar = page.getByRole('tablist', { name: 'Areas' });
     await createAccount(page, 'undo-step-done@example.com');
     const id = await addTaskWithStepsThroughApi(page, 'Clean kitchen', [600, 300]);
     const stepId = (await readTaskThroughApi(page, id)).steps[0]?.id ?? '';
@@ -28,9 +28,7 @@ test.describe('undoing a step marked done by hand', () => {
     await undo.click();
 
     await expect(markFirst).not.toBeChecked();
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
-      'Clean kitchen 1'
-    );
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Clean kitchen 1');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
 
     await page.reload();

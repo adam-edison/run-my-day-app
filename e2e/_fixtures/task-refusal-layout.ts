@@ -6,7 +6,7 @@ import type { TaskRefusalLayout } from './layout.domain';
 export async function readTaskRefusalLayout(page: Page): Promise<TaskRefusalLayout> {
   const alert = page.getByRole('alert');
   const steps = page.getByRole('list', { name: 'Steps' });
-  const bar = page.getByRole('toolbar', { name: 'Task actions' });
+  const bar = page.getByRole('tablist', { name: 'Areas' });
   await alert.scrollIntoViewIfNeeded();
   const [alertBox, stepsBox, barBox] = await Promise.all([
     alert.boundingBox(),

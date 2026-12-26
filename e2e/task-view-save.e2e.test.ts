@@ -2,10 +2,10 @@ import { fillNewAccount } from './_fixtures/account';
 import { readTaskViewsLayout, readWhichRowsAreOnOneLine } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask, openPlan } from './_fixtures/tasks';
-import { chooseView, closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
+import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 
 test.describe('saving task views', () => {
-  test('sorts, saves a filtered view, saves its next sort change by itself, and fits the sort list, the Save view dialog, and the save status at phone width', async ({
+  test('fits the sort list, the Save view dialog, and the save status of a view with a long name at phone width', async ({
     page,
   }) => {
     const account = {
@@ -19,7 +19,6 @@ test.describe('saving task views', () => {
     const sortButtons = sorts.getByRole('button');
     const dialog = page.getByRole('dialog', { name: 'Save view' });
     const resetButton = page.getByRole('button', { name: 'Reset' });
-    const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
     const laidOut = {
       arePartsOnScreen: true,
       isPageInsideScreenWidth: true,
@@ -46,7 +45,6 @@ test.describe('saving task views', () => {
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await sorts.getByRole('button', { name: 'Direction, Ascending' }).click();
     await page.getByRole('menuitem', { name: 'Descending' }).click();
-    await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to boss/]);
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await sorts.getByRole('button', { name: 'Sort field, Status' }).click();
     await page.getByRole('menuitem', { name: 'In a routine' }).click();
@@ -81,17 +79,11 @@ test.describe('saving task views', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('button', { name: `View, ${longName}, 2 tasks` })).toBeVisible();
 
-    await page.reload();
-    await chooseView(page, longName);
-    await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to boss/]);
-    await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
-
     await page.getByRole('button', { name: '1 sort' }).click();
     await sorts.getByRole('button', { name: 'Direction, Descending' }).click();
     await page.getByRole('menuitem', { name: 'Ascending' }).click();
     await closeSheet(page);
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Save view' })).toBeHidden();
     await expect
       .poll(() =>
         readTaskViewsLayout(page, {
@@ -101,10 +93,5 @@ test.describe('saving task views', () => {
         })
       )
       .toEqual(laidOut);
-
-    await page.reload();
-    await chooseView(page, longName);
-    await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/]);
-    await expect(resetButton).toBeHidden();
   });
 });

@@ -77,13 +77,21 @@ export interface StopRunDialogProps {
   onClose: () => void;
 }
 
-export interface PauseLengthDialogProps {
+export interface AddTimeButtonProps {
+  currentIndex: number;
+  onExtend: (addedSeconds: number) => void;
+}
+
+export interface RunLengthDialogProps {
+  title: string;
+  chooseLabel: string;
   isOpen: boolean;
   onChoose: (lengthSeconds: number) => void;
   onClose: () => void;
 }
 
-export interface PauseLengthEntryProps {
+export interface RunLengthEntryProps {
+  chooseLabel: string;
   isShown: boolean;
   onChoose: (lengthSeconds: number) => void;
 }
@@ -154,7 +162,9 @@ export interface CountdownProps {
 
 export interface RunControlsProps {
   routineName: string;
+  currentIndex: number;
   isPaused: boolean;
+  onExtend: (addedSeconds: number) => void;
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;

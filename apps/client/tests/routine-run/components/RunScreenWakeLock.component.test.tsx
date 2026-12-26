@@ -6,6 +6,7 @@ import {
   isKeepAwakeOn,
   openShowerRun,
 } from '../../_fixtures/routine-run/run-screen';
+import { pauseFor } from '../../_fixtures/routine-run/timed-run';
 
 const refusal = 'The app could not keep the screen on, so it may turn off during this run.';
 
@@ -27,12 +28,14 @@ describe('screen wake lock on the run screen', () => {
     });
   });
 
-  it('keeps the screen on during a pause while the light bulb is on, and lets it turn off once the light bulb is off', async () => {
+  it('keeps the screen on during both kinds of pause while the light bulb is on, and lets it turn off once the light bulb is off', async () => {
     const screenWakeLock = new ScreenWakeLockFake();
     const user = userEvent.setup();
     await openShowerRun(screenWakeLock);
 
     await user.press(screen.getByRole('button', { name: 'Pause' }));
+    await pauseFor(user, '1000');
+    expect(screen.getByText(/^Paused, resumes in /)).toBeOnTheScreen();
     const eventsWhilePaused = [...screenWakeLock.events];
     await user.press(screen.getByRole('button', { name: 'Keep screen awake' }));
     await user.press(await findKeepAwakeSwitch());

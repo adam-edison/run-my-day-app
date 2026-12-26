@@ -1,32 +1,27 @@
 import { Pressable, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { spacing } from '../../theme/theme.domain';
-import { detailRowLineHeight, detailRowPadding, type DetailRowProps } from '../detail-row.domain';
+import { detailRowTrailingWidth, type DetailRowProps } from '../detail-row.domain';
 import { DetailRowContents } from './DetailRowContents.component';
-
-const trailingWidth = 32;
 
 export function DetailRow({
   ref,
   spokenValue,
   errorId,
   trailing,
-  isFirst = false,
   isMenuOpen,
   onPress,
   ...contents
 }: DetailRowProps) {
   const styles = useStyles();
-  const { label, value, arrow, canPress = false } = contents;
-  const name = `${label}, ${spokenValue ?? value}`;
+  const { label, value, note, arrow, canPress = false } = contents;
+  const name = [label, spokenValue ?? value, note].filter(Boolean).join(', ');
   const errorProps = errorId === undefined ? {} : { 'aria-describedby': errorId };
-  const trailingSpace = trailing === undefined ? 0 : trailingWidth;
-  const row = <DetailRowContents {...contents} trailingSpace={trailingSpace} />;
+  const row = <DetailRowContents {...contents} hasTrailing={trailing !== undefined} />;
 
   return (
-    <View style={!isFirst && styles.divided}>
-      {onPress === undefined ? (
+    <View style={styles.row}>
+      {onPress === undefined || !canPress ? (
         <View role="group" aria-label={name}>
           {row}
         </View>
@@ -38,7 +33,6 @@ export function DetailRow({
           {...errorProps}
           aria-haspopup={arrow}
           aria-expanded={isMenuOpen}
-          disabled={!canPress}
           onPress={onPress}
         >
           {row}
@@ -50,10 +44,13 @@ export function DetailRow({
 }
 
 const useStyles = themedStyles(colors => ({
-  divided: { borderTopWidth: 1, borderTopColor: colors.border },
+  row: { borderBottomWidth: 1, borderColor: colors.border },
   trailing: {
     position: 'absolute',
-    top: (detailRowLineHeight + 2 * detailRowPadding - trailingWidth) / 2,
-    right: detailRowPadding + spacing.xxl,
+    top: 0,
+    right: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: detailRowTrailingWidth,
   },
 }));

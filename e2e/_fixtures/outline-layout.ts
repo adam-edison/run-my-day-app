@@ -2,9 +2,7 @@ import type { Page } from '@playwright/test';
 
 export async function readOutlineLayout(page: Page) {
   return page.evaluate(() => {
-    const bar = document.querySelector(
-      '[role="toolbar"][aria-label="Task actions"], [role="toolbar"][aria-label="Routine actions"]'
-    );
+    const bar = document.querySelector('[role="tablist"][aria-label="Areas"]');
     const dialog = document.querySelector('[role="dialog"][aria-label="Outline"]');
     const barRect = bar?.getBoundingClientRect();
     const dialogRect = dialog?.getBoundingClientRect();
@@ -35,12 +33,7 @@ export async function readPageShift(page: Page) {
     const topBar = [...document.querySelectorAll('[role="button"][aria-label^="Back"]')]
       .map(element => element.getBoundingClientRect())
       .find(rect => rect.width > 0 && rect.height > 0);
-    const bar = [
-      ...document.querySelectorAll(
-        '[role="toolbar"][aria-label="Task actions"],' +
-          '[role="toolbar"][aria-label="Routine actions"]'
-      ),
-    ]
+    const bar = [...document.querySelectorAll('[role="tablist"][aria-label="Areas"]')]
       .map(element => element.getBoundingClientRect())
       .find(rect => rect.width > 0 && rect.height > 0);
     const unexpectedScrolls = [...document.querySelectorAll('*')]

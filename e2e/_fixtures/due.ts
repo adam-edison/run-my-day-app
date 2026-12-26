@@ -49,14 +49,14 @@ export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void
   await dueRow(page).click();
   await dialog.getByRole('button', { name: toDayLabel(today) }).click();
   await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-  await page.getByRole('radio', { name: 'Daily' }).click();
+  await page.getByRole('menuitem', { name: 'Daily' }).click();
 }
 
 export async function chooseRepeatEnds(page: Page, from: string, to: string): Promise<void> {
   await dueDateDialog(page)
     .getByRole('button', { name: `Repeat ends, ${from}` })
     .click();
-  await page.getByRole('radio', { name: to }).click();
+  await page.getByRole('menuitem', { name: to }).click();
 }
 
 export async function pressCalendarDay(calendar: Locator, date: Date): Promise<void> {
@@ -66,12 +66,19 @@ export async function pressCalendarDay(calendar: Locator, date: Date): Promise<v
   await calendar.getByRole('button', { name: toDayLabel(date) }).click();
 }
 
+export async function removeRepeat(page: Page): Promise<void> {
+  await dueDateDialog(page)
+    .getByRole('button', { name: /^Repeat, / })
+    .click();
+  await page.getByRole('menuitem', { name: "Doesn't repeat" }).click();
+}
+
 export function endDateDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Choose the end date' });
 }
 
 export function repeatCountDialog(page: Page): Locator {
-  return page.getByRole('dialog', { name: 'Choose the repeat count' });
+  return page.getByRole('dialog', { name: 'Number of times' });
 }
 
 export async function setRepeatCount(page: Page, from: string, count: string): Promise<void> {
@@ -79,7 +86,9 @@ export async function setRepeatCount(page: Page, from: string, count: string): P
   await expect(
     repeatCountDialog(page).getByRole('textbox', { name: 'Number of times' })
   ).toBeFocused();
-  await repeatCountDialog(page).getByRole('textbox', { name: 'Number of times' }).fill(count);
+  await repeatCountDialog(page)
+    .getByRole('textbox', { name: 'Number of times' })
+    .pressSequentially(count);
   await repeatCountDialog(page).getByRole('button', { name: 'Set', exact: true }).click();
 }
 
@@ -108,12 +117,12 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
 
   await openDueDialogOnDate(page, email, '2027-05-10');
   await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-  await page.getByRole('radio', { name: /^Every weekday/ }).click();
-  await chooseRepeatEnds(page, 'Never', 'End by a date');
+  await page.getByRole('menuitem', { name: /^Every weekday/ }).click();
+  await chooseRepeatEnds(page, 'Endless', 'End by a date');
   await expect(endCalendar.getByText('Choose a date on or after May 10 2027')).toBeVisible();
   await endCalendar.getByRole('button', { name: 'May 30, 2027' }).click();
   await expect(endCalendar).toBeHidden();
-  await expect(repeatEndsBox(page, 'Ends May 30 2027')).toBeVisible();
+  await expect(repeatEndsBox(page, 'On May 30 2027')).toBeVisible();
 
   await dialog.getByRole('button', { name: /^May 31, 2027/ }).click();
   await dialog.getByRole('button', { name: 'Set date' }).click();
@@ -130,18 +139,19 @@ export async function chooseDueDateWithRepeat(
   await dialog.getByLabel('Date', { exact: true }).fill(date);
   await dialog.getByLabel('Date', { exact: true }).blur();
   await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-  await page.getByRole('radio', { name: repeat }).click();
+  await page.getByRole('menuitem', { name: repeat }).click();
 }
 
 export function readDueTextDecoration(page: Page): Promise<string> {
   return dueRow(page)
-    .getByText(/\d/)
+    .getByText(/./)
+    .last()
     .evaluate(element => getComputedStyle(element).textDecorationLine);
 }
 
 export async function reopenDueDialog(page: Page): Promise<void> {
   await page.reload();
-  await expect(dueRow(page)).toHaveAccessibleName(/\d/);
+  await expect(dueRow(page)).toHaveAccessibleName(/^Due, (?!No due date)/);
   await dueRow(page).click();
   await expect(dueDateDialog(page)).toBeVisible();
 }

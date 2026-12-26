@@ -3,6 +3,7 @@ import { addTaskWithStepsThroughApi } from './_fixtures/routines';
 import { addAndOpenTask, addTask, chooseStatus, readTaskThroughApi } from './_fixtures/tasks';
 import { readPopupLayout } from './_fixtures/popup-layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const laidOut = {
   isOnScreen: true,
@@ -62,13 +63,12 @@ test.describe('task statuses and steps marked done', () => {
     await expect(firstDone).toBeChecked();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveCount(0);
     await expect(
-      page.getByRole('button', { name: 'Change the length of Clean kitchen 1, 10 min' })
-    ).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Move Clean kitchen 1 down' })).toBeEnabled();
+      page.getByRole('button', { name: 'Settings of Clean kitchen 1', exact: true })
+    ).toHaveCount(0);
+    await expect(page.getByLabel('Move Clean kitchen 1', { exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Clean kitchen 1' }).click();
     await expect(page.getByRole('button', { name: 'Delete selected steps' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled();
@@ -89,7 +89,7 @@ test.describe('task statuses and steps marked done', () => {
     await chooseStatus(page, 'Ready', 'Done');
     await question.getByRole('button', { name: 'Complete all steps' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByText('Done, read-only')).toBeVisible();
     expect((await readTaskThroughApi(page, id)).steps[0]?.timeSpentSeconds).toBe(720);
 
     await undo.click();

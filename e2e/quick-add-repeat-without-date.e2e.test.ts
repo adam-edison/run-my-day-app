@@ -44,7 +44,7 @@ test.describe('choosing a repeat before a date', () => {
     expect(await readDueDialogFrame(page)).toEqual(frame);
 
     await repeatField.click();
-    await page.getByRole('radio', { name: 'Weekly' }).click();
+    await page.getByRole('menuitem', { name: 'Weekly' }).click();
     await expect(dateField).toHaveValue(toIsoDate(today));
     await expect(
       dialog.getByRole('button', { name: `Repeat, Weekly on ${toWeekdayName(today)}` })
@@ -77,7 +77,7 @@ test.describe('choosing a repeat before a date', () => {
 
     await repeatChip.click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Add task' }).click();
 
@@ -105,8 +105,8 @@ test.describe('choosing a repeat before a date', () => {
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Custom' }).click();
-    await dialog.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('menuitem', { name: 'Custom' }).click();
+    await dialog.getByRole('button', { name: 'Set repeat' }).click();
 
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
     await dialog.getByRole('button', { name: 'Set date' }).click();
@@ -134,7 +134,8 @@ test.describe('choosing a repeat before a date', () => {
     await page.keyboard.press('Enter');
     await expect(dialog.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeFocused();
     await page.keyboard.press('Enter');
-    await page.getByRole('radio', { name: 'Daily' }).focus();
+    await expect(page.getByRole('menuitem', { name: "Doesn't repeat" })).toBeFocused();
+    await page.getByRole('menuitem', { name: 'Daily' }).focus();
     await page.keyboard.press('Enter');
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeFocused();
@@ -163,7 +164,7 @@ test.describe('choosing a repeat before a date', () => {
 
     await dueRow(page).click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Monthly' }).click();
+    await page.getByRole('menuitem', { name: 'Monthly' }).click();
     await expect(dialog.getByLabel('Date', { exact: true })).toHaveValue(toIsoDate(today));
     await dialog.getByRole('button', { name: 'Set date' }).click();
 

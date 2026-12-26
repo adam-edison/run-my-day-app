@@ -13,6 +13,7 @@ import {
 import { writeRun } from './routine-run-requests.helpers';
 import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
+import { toExtendedContents } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 import { toRestoredContents, toSavedRun } from './saved-run.helpers';
 
@@ -28,6 +29,7 @@ export const isRunEnded = or([
 ]);
 
 const RUN_SAVE_MILLISECONDS = 30_000;
+const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
 export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
 
@@ -35,6 +37,25 @@ export const endedAtTimeUp = {
   guard: 'isTimeUp',
   target: 'advancing',
   actions: ['endStepAtTimeUp', 'saveRun'],
+} as const;
+
+export const endedCountdown = [
+  { guard: 'hasTimeLeft', target: 'running', reenter: true },
+  { guard: 'isWaitingForDone', target: 'overtime' },
+  { target: 'advancing', actions: ['endStepAtTimeUp', 'saveRun'] },
+] as const;
+
+export const extendedStep = [
+  endedAtTimeUp,
+  { target: 'advancing', actions: ['extendStep', 'saveRun'] },
+] as const;
+
+export const overtimeState = {
+  on: {
+    doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+    paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
+    extended: extendedStep,
+  },
 } as const;
 
 export const pauseStates = {
@@ -61,9 +82,11 @@ export const emptyRunContents = {
   pausedAt: null,
   pauseSeconds: null,
   pausedMilliseconds: 0,
+  extendedMilliseconds: 0,
   runStartedAt: '',
   stepRuns: [],
   pauseChanges: [],
+  extensions: [],
   saves: [],
   notes: [],
   isRunRequested: false,
@@ -72,7 +95,10 @@ export const emptyRunContents = {
 
 export function createRunDelays(clock: RoutineRunClock) {
   return {
-    stepTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock),
+    stepTimeLeft: ({ context }: RoutineRunPieceInput) => {
+      const timeLeft = toTimeLeft(context, clock);
+      return Math.min(timeLeft, LONGEST_TIMER_MILLISECONDS);
+    },
     pauseTimeLeft: ({ context }: RoutineRunPieceInput) => toPauseTimeLeft(context, clock),
     runSaveInterval: RUN_SAVE_MILLISECONDS,
   };
@@ -86,6 +112,7 @@ export function createRunGuards(clock: RoutineRunClock) {
     isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
     isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,
     hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
+    hasTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock) > 0,
     isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
       context.steps[context.currentIndex]?.waitForDone === true,
     isTimeUp: ({ context }: RoutineRunPieceInput) => {
@@ -139,6 +166,12 @@ export function createRunContents(clock: RoutineRunClock) {
       const now = readNow(clock);
       const played = toContextAfterPause(context, now);
       return toResumedContents(played, now);
+    },
+    extended: ({ context, event }: RoutineRunPieceInput) => {
+      assertEvent(event, 'extended');
+      const now = readNow(clock);
+      const played = toContextAfterPause(context, now);
+      return toExtendedContents(played, now, event.addedSeconds);
     },
     stopped: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);

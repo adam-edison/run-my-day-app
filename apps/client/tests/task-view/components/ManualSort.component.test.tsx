@@ -6,7 +6,8 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
-import { closeSheet, openSorts, openViews } from '../../_fixtures/task-view/view-tools';
+import { toTaskView } from '../../_fixtures/task-view/task-view';
+import { chooseView, closeSheet, openSorts, openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('sorting a task view by Manual', () => {
   it('offers Manual first in a view the user made, and then shows handles, no direction, and no Add sort', async () => {
@@ -99,5 +100,32 @@ describe('sorting a task view by Manual', () => {
 
     expect(within(sorts).getByRole('button', { name: 'Sort field, Manual' })).toBeOnTheScreen();
     expect(readTaskTitles()).toEqual(['Pay rent', 'Buy milk']);
+  });
+
+  it('starts from the order on the screen when "Use this order" is chosen', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([
+      toOneStepTask('a', 'Pay rent', 'ready'),
+      toOneStepTask('b', 'Buy milk', 'ready'),
+    ]);
+    const taskViewApi = new TaskViewApiFake([
+      {
+        ...toTaskView('00000000-0000-4000-8000-000000000001', 'My order'),
+        sorts: [{ property: 'title', direction: 'ascending' }],
+        manualOrder: ['a', 'b'],
+      },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi }));
+    await chooseView(user, 'My order');
+    const sorts = await openSorts(user);
+    await user.press(within(sorts).getByRole('button', { name: 'Sort field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Manual' }));
+    const question = await screen.findByLabelText('Use your last manual order?');
+
+    await user.press(within(question).getByRole('button', { name: 'Use this order' }));
+    await closeSheet(user);
+
+    expect(readTaskTitles()).toEqual(['Buy milk', 'Pay rent']);
+    expect(screen.getAllByLabelText(/^Move /)).toHaveLength(2);
   });
 });

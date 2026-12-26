@@ -1,6 +1,7 @@
 import { isPointOn } from './_fixtures/boxes';
 import { addTasksAndOpenRoutine, openAddPicker, openRoutineWithTasks } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu, expectInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine add field', () => {
   test('leaves Select mode when the add field is clicked, then creates a typed task with Enter', async ({
@@ -10,7 +11,7 @@ test.describe('routine add field', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-add-select-click@example.com', ['Shower']);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await openAddPicker(page);
 
@@ -22,7 +23,7 @@ test.describe('routine add field', () => {
     await expect(field).toBeHidden();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Stretch/]);
-    await expect(page.getByRole('button', { name: 'Select tasks and routines' })).toBeVisible();
+    await expectInEditorMenu(page, 'Select tasks and routines');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 
@@ -171,7 +172,7 @@ test.describe('routine add field by touch', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-add-select-tap@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).tap();
+    await chooseInEditorMenu(page, 'Select tasks and routines');
     await page.getByRole('checkbox', { name: 'Select Shower' }).tap();
     await page.getByRole('button', { name: 'Add a task or routine' }).tap();
 

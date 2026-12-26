@@ -10,6 +10,7 @@ import {
   repeatSchema,
 } from '../task/repeat.domain';
 import { toMonthlyText } from '../task/repeat-text.helpers';
+import { toRepeatPatternLabel } from '../task/task-details-text.helpers';
 import {
   type CustomRepeatDraft,
   emptyCustomRepeat,
@@ -94,6 +95,15 @@ export function toPageDraft(draft: CustomRepeatDraft, dueDate: string): CustomRe
 export function toFirstSpecificDate(dueDate: string): string {
   const date = Temporal.PlainDate.from(dueDate);
   return date.add({ days: 1 }).toString();
+}
+
+export function toCustomSummaryText(draft: CustomRepeatDraft, dueDate: string): string {
+  if (readCustomIssues(draft, dueDate).length > 0) {
+    return '';
+  }
+
+  const repeat = toCustomRepeat(draft, dueDate);
+  return toRepeatPatternLabel(repeat);
 }
 
 function toMonthlyOnChoices(dueDate: string): MonthlyOnChoice[] {

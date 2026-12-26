@@ -9,7 +9,7 @@ import type {
 import type { DateShortcut, DueDraft, Repeat } from '@run-my-day/core/task';
 import type { SaveTiming, TaskEditorDetails } from '@run-my-day/core/task-editor';
 import type { ComponentRef, ComponentType, RefObject } from 'react';
-import type { View } from 'react-native';
+import type { TextInput, View } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type { DetailRowProps } from '../layout/detail-row.domain';
@@ -39,6 +39,7 @@ type OpenRowProps = Required<Pick<DetailRowProps, 'arrow' | 'canPress' | 'onPres
 
 export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOverdue'> {
   openProps: OpenRowProps;
+  isOptional: boolean;
   isCompleted: boolean;
   isSlidingIn: boolean;
   errorMessage: string | null;
@@ -99,9 +100,6 @@ export interface DueOptionalControls {
   onChangeOptional: (isOptional: boolean) => void;
 }
 
-export interface DueOptionalSwitchProps extends DueOptionalControls {
-  canEdit: boolean;
-}
 export type DueDialogControls = Omit<DueDialogProps, 'canEdit'>;
 
 export interface DueDialogProps {
@@ -124,6 +122,7 @@ export interface DueDialogProps {
 }
 
 export interface DueCalendarControls {
+  today: string;
   month: string;
   shadedDates: string[];
   firstDayOfWeek: DayOfTheWeek;
@@ -132,13 +131,27 @@ export interface DueCalendarControls {
   onShowThisMonth: () => void;
 }
 
-export interface DueDatePickerProps extends DueCalendarControls {
-  draft: string;
-  canEdit: boolean;
-  onPressDate: (date: string) => void;
+export interface DueDateFieldsProps extends Pick<
+  DueDialogProps,
+  'draft' | 'error' | 'time' | 'canEdit' | 'onChangeDraft' | 'onClearDraft' | 'onSet'
+> {
+  dateRef: RefObject<ComponentRef<typeof TextInput> | null>;
 }
 
-export interface DueCalendarProps extends Omit<DueDatePickerProps, 'onChooseShortcut'> {
+export interface DueFormProps extends Omit<
+  DueDialogProps,
+  'custom' | 'setPresses' | 'focusedPart' | 'onDismiss'
+> {
+  dateRef: DueDateFieldsProps['dateRef'];
+  repeatRef: DueFieldRef;
+  endsRef: DueFieldRef;
+}
+
+export interface DueCalendarProps extends Omit<DueCalendarControls, 'onChooseShortcut'> {
+  draft: string;
+  canEdit: boolean;
+  isInPage?: boolean;
+  onPressDate: (date: string) => void;
   firstDate?: string;
   chosenDates?: string[];
 }
@@ -154,6 +167,7 @@ export interface CalendarDayProps {
   isInMonth: boolean;
   isChosen: boolean;
   isShaded: boolean;
+  isToday: boolean;
   isBeforeFirstDate: boolean;
   canEdit: boolean;
   onPressDate: (date: string) => void;
@@ -170,7 +184,7 @@ export interface DueShortcutChoice {
   icon: ComponentType<IconProps>;
 }
 
-export const dialRadius: DialRadii = { outer: 108, inner: 72 };
+export const dialRadius: DialRadii = { outer: 92, inner: 60 };
 
 export interface DueClockProps {
   time: string;

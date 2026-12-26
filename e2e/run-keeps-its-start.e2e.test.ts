@@ -10,15 +10,10 @@ import {
   readTask,
   startRoutine,
 } from './_fixtures/routine-run';
-import {
-  addDailyTabata,
-  finishRunSteps,
-  openTask,
-  readGroupedTask,
-  setGroupLoops,
-} from './_fixtures/step-groups';
-import { completeAllSteps, setStepLoops } from './_fixtures/tasks';
+import { addDailyTabata, finishRunSteps, openTask, readGroupedTask } from './_fixtures/step-groups';
+import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps, setLoops } from './_fixtures/step-list';
 
 test.describe('a run follows what was defined when it started', () => {
   for (const { change, loopCount } of [
@@ -55,7 +50,7 @@ test.describe('a run follows what was defined when it started', () => {
 
       const otherDevice = await openOtherDevice();
       await openTask(otherDevice, task);
-      await setGroupLoops(otherDevice, { name: 'Round', from: 8, to: loopCount });
+      await setLoops(otherDevice, { name: 'Round', to: loopCount });
       await expect(otherDevice.getByText('All changes saved')).toBeVisible();
       await finishRunSteps(page, 6);
       await expect(current.getByText('8 of 8', { exact: true })).toBeVisible();
@@ -95,7 +90,7 @@ test.describe('a run follows what was defined when it started', () => {
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
-    await setStepLoops(otherDevice, { stepTitle: 'Push-ups', from: 4, to: 2 });
+    await setLoops(otherDevice, { name: 'Push-ups', to: 2 });
     await expect(otherDevice.getByText('All changes saved')).toBeVisible();
     await finishRunSteps(page, 2);
     await expect
@@ -123,12 +118,7 @@ test.describe('a run follows what was defined when it started', () => {
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
-    await otherDevice.getByRole('button', { name: 'Add step' }).click();
-    await otherDevice
-      .getByRole('list', { name: 'Steps' })
-      .getByRole('textbox')
-      .last()
-      .fill('Stretch');
+    await addToSteps(otherDevice, 'Step', 'Stretch');
     await expect
       .poll(async () => (await readGroupedTask(page, task)).steps.at(-1)?.title)
       .toBe('Stretch');

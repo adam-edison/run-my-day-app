@@ -34,7 +34,7 @@ test.describe('due date dialog', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099');
+    await expect(dueDate).toHaveAccessibleName('Due, Jan 15 2099');
     await expect(dueDate).toBeFocused();
 
     await page.keyboard.press('Enter');
@@ -47,23 +47,23 @@ test.describe('due date dialog', () => {
     await timeField.fill('17:00');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Jan 15 2099 17:00');
     await expect(dueDate).toBeFocused();
 
     await dueDate.click();
     await timeField.fill('18:00');
     await page.keyboard.press('Escape');
-    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Jan 15 2099 17:00');
 
     await dueRow(page).click();
     await dueDateDialog(page).getByLabel('Date', { exact: true }).fill('2099-02-20');
     await dueDateDialog(page).getByRole('button', { name: 'Close' }).click();
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Jan 15 2099 17:00');
 
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
 
-    await expect(dueDate).toHaveAccessibleName('Due, Thu, Jan 15, 2099, 17:00');
+    await expect(dueDate).toHaveAccessibleName('Due, Jan 15 2099 17:00');
   });
 });

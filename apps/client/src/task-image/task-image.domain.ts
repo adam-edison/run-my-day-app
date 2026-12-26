@@ -13,9 +13,3 @@ export interface ImageUploadControls {
   errorMessage: string | null;
   chooseImage: () => void;
 }
-
-export interface AddImageButtonProps {
-  isUploading: boolean;
-  isFullWidth?: boolean;
-  onPress: () => void;
-}

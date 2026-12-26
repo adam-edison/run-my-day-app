@@ -57,7 +57,7 @@ describe('the Repeat control in the due date dialog', () => {
     const dialog = screen.getByLabelText('Choose the due date');
     for (const preset of presets) {
       await user.press(within(dialog).getByRole('button', { name: /^Repeat, / }));
-      await user.press(screen.getByRole('radio', { name: preset }));
+      await user.press(screen.getByRole('menuitem', { name: preset }));
       expect(within(dialog).getByRole('button', { name: `Repeat, ${preset}` })).toBeOnTheScreen();
     }
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
@@ -73,7 +73,7 @@ describe('the Repeat control in the due date dialog', () => {
     ]);
   });
 
-  it('removes the repeat with the X inside the Repeat control', async () => {
+  it("removes the repeat with Doesn't repeat in the Repeat menu", async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -115,11 +115,11 @@ describe('the Repeat control in the due date dialog', () => {
     expect(
       within(dialog).getByRole('button', { name: 'Repeat, Weekly on Monday' })
     ).toBeOnTheScreen();
-    await user.press(within(dialog).getByRole('button', { name: 'Remove the repeat' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Repeat, Weekly on Monday' }));
+    await user.press(screen.getByRole('menuitem', { name: "Doesn't repeat" }));
     expect(
       within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" })
     ).toBeOnTheScreen();
-    expect(within(dialog).queryByRole('button', { name: 'Remove the repeat' })).toBeNull();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
@@ -163,7 +163,7 @@ describe('the Repeat control in the due date dialog', () => {
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
-    await user.press(screen.getByRole('radio', { name: 'Daily' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(within(dialog).getByRole('button', { name: 'Close' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 

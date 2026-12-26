@@ -7,6 +7,7 @@ const csrf = { 'X-CSRF-Token': 'orpc' };
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
   await addReadyTask(page, title);
   await page.getByRole('link', { name: title, exact: true }).click();
+  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]{36}$/);
 }
 
 export async function openAddWindow(page: Page): Promise<Locator> {
@@ -58,16 +59,6 @@ export async function readTaskTitlesThroughApi(page: Page): Promise<string[]> {
   return tasks.map(task => task.title);
 }
 
-export function recordOperationIds(page: Page, url: string): string[] {
-  const operationIds: string[] = [];
-  page.on('request', request => {
-    if (request.url().endsWith(url)) {
-      operationIds.push(request.postDataJSON().json.operationId);
-    }
-  });
-  return operationIds;
-}
-
 export async function readTaskThroughApi(page: Page, id: string): Promise<TaskProgress> {
   const response = await page.request.get('/api/tasks/' + id, { headers: csrf });
   return response.json();
@@ -107,24 +98,11 @@ export async function addTaskWithLoopedStepsThroughApi(
   return id;
 }
 
-export async function setStepLoops(
-  page: Page,
-  { stepTitle, from, to }: { stepTitle: string; from: number; to: number }
-): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: 'Step loops' });
-  const name = `Change the loop count of ${stepTitle}, ${from} loops`;
-  await page.getByRole('button', { name }).click();
-  await expect(dialog).toBeVisible();
-  await page.keyboard.type(String(to));
-  await page.keyboard.press('Enter');
-  await expect(dialog).toBeHidden();
-}
-
 export function readStepTitles(page: Page): Promise<string[]> {
   return page
     .getByRole('list', { name: 'Steps' })
-    .getByRole('textbox')
-    .evaluateAll(fields => fields.map(field => (field as HTMLTextAreaElement).value));
+    .getByLabel(/^(Step \d+|Group name)$/)
+    .allTextContents();
 }
 
 export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {

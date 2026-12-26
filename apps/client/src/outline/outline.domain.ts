@@ -1,10 +1,23 @@
 import { type OutlineLine, type OutlinePlace } from '@run-my-day/core/routine';
 import { type Href } from 'expo-router';
 
+import type { EditorMenuItem } from '../form/editor.domain';
 import { readTrail, toTrailParams } from '../navigation/trail';
 
 export type OutlineStatus =
   { phase: 'loading' } | { phase: 'failed' } | { phase: 'ready'; lines: OutlineLine[] };
+
+export interface OutlineMenu {
+  isOpen: boolean;
+  menuItem: EditorMenuItem;
+  close: () => void;
+}
+
+export interface EditorOutlineProps {
+  isOpen: boolean;
+  isSaving: boolean;
+  onClose: () => void;
+}
 
 export interface OutlineSheetProps {
   isOpen: boolean;

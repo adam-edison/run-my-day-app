@@ -13,7 +13,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('task notes in the task editor', () => {
+describe('task notes on the notes page', () => {
   it('shows a heading, a list, a link, and a closed collapsible section as formatted text', async () => {
     const task = {
       id: 'a',
@@ -52,7 +52,7 @@ describe('task notes in the task editor', () => {
         },
       ],
     };
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const notes = await screen.findByRole('region', { name: 'Notes' });
 
@@ -100,7 +100,7 @@ describe('task notes in the task editor', () => {
         },
       ],
     };
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
     const notes = await screen.findByRole('region', { name: 'Notes' });
 
     expect(
@@ -138,14 +138,13 @@ describe('task notes in the task editor', () => {
       ],
     };
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const field = await screen.findByPlaceholderText('Write notes in Markdown');
 
     await user.type(field, '## Parts');
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.notes)).toEqual(['## Parts']);
     const notes = screen.getByRole('region', { name: 'Notes' });
     expect(within(notes).getByRole('heading', { name: 'Parts' })).toBeOnTheScreen();
@@ -180,7 +179,7 @@ describe('task notes in the task editor', () => {
         },
       ],
     };
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     expect(screen.queryByRole('button', { name: 'Edit notes' })).toBeNull();

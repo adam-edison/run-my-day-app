@@ -8,6 +8,8 @@ interface DetailRowContent {
   value: string;
   icon: ReactNode;
   badge?: ReactNode;
+  note?: string;
+  isOneLine?: boolean;
   arrow?: 'menu' | 'dialog';
   isEmpty?: boolean;
   isCrossedOut?: boolean;
@@ -16,12 +18,12 @@ interface DetailRowContent {
 }
 
 export interface DetailRowContentsProps extends DetailRowContent {
-  trailingSpace: number;
+  hasTrailing: boolean;
 }
 
 export type DetailRowValueProps = Omit<
   DetailRowContentsProps,
-  'label' | 'icon' | 'arrow' | 'canPress'
+  'label' | 'icon' | 'arrow' | 'canPress' | 'hasTrailing'
 >;
 
 export interface DetailRowProps extends DetailRowContent {
@@ -29,11 +31,12 @@ export interface DetailRowProps extends DetailRowContent {
   spokenValue?: string;
   errorId?: string;
   trailing?: ReactNode;
-  isFirst?: boolean;
   isMenuOpen?: boolean;
   onPress?: (event: GestureResponderEvent) => void;
 }
 
-export const detailRowLineHeight = 22;
+export const detailRowLineHeight = 21;
 
-export const detailRowPadding = 13;
+export const detailRowPadding = 9;
+
+export const detailRowTrailingWidth = 40;

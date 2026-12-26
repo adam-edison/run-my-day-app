@@ -61,10 +61,13 @@ test.describe('a run kept across downtime', () => {
     await expect(runBar).toContainText(/3:00|2:5\d/);
 
     await page.getByRole('link', { name: 'Make bed', exact: true }).click();
-    const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
-    await expect(editorBar).toBeVisible();
-    await expect.poll(() => readRunBarLayout(page, editorBar)).toEqual(runBarLaidOut);
-    await savePullRequestScreenshot(page, testInfo, '03-run-bar-above-the-editor-bar');
+    await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
+    await expect.poll(() => readRunBarLayout(page, bottomBar)).toEqual(runBarLaidOut);
+    await savePullRequestScreenshot(
+      page,
+      testInfo,
+      '03-run-bar-above-the-bottom-bar-of-the-editor'
+    );
 
     await runBar.click();
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();

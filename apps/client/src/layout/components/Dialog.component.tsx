@@ -19,7 +19,6 @@ export function Dialog({
   footer,
   isFullScreenOnPhone,
   isNearTop,
-  scrollRequest,
   onShow,
   onDismiss,
   onEscape,
@@ -41,9 +40,7 @@ export function Dialog({
         isDismissible={isDismissible}
         onClose={onClose}
       />
-      <DialogContents footer={footer} scrollRequest={scrollRequest}>
-        {children}
-      </DialogContents>
+      <DialogContents footer={footer}>{children}</DialogContents>
     </>
   );
   const dialogProps = { role: 'dialog', 'aria-label': title, 'aria-modal': true } as const;

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 
-import { ChoiceField } from '../../form/components/ChoiceField.component';
+import { ChoiceBox } from '../../form/components/ChoiceBox.component';
 import { FormField } from '../../form/components/FormField.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { fontFamily, spacing } from '../../theme/theme.domain';
+import { OptionRow } from '../../layout/components/OptionRow.component';
 import {
   type CustomRepeatPageProps,
   repeatUnitChoices,
   repeatUnitsChoices,
+  toChoiceLabel,
 } from '../repeat.domain';
 
 export function RepeatEveryRow({
@@ -16,12 +16,10 @@ export function RepeatEveryRow({
   onChangeInterval,
   onChooseUnit,
 }: CustomRepeatPageProps) {
-  const isDueDates = draft.type === 'dueDates';
   const unitChoices = Number(draft.interval) > 1 ? repeatUnitsChoices : repeatUnitChoices;
 
   return (
-    <View style={styles.row}>
-      {isDueDates && <ThemedText style={styles.label}>Every</ThemedText>}
+    <OptionRow label="Every" isTall>
       <View style={styles.interval}>
         <FormField
           label="Every"
@@ -30,29 +28,23 @@ export function RepeatEveryRow({
           keyboardType="number-pad"
           isRequired={false}
           editable={canEdit}
+          valueStyle={styles.number}
           onChangeText={onChangeInterval}
         />
       </View>
-      <View style={styles.unit}>
-        <ChoiceField
-          label="Unit"
-          isLabelShown={false}
-          choices={unitChoices}
-          selectedValue={draft.unit}
-          emptyLabel="Day"
-          disabled={!canEdit}
-          isStacked
-          onChoose={onChooseUnit}
-        />
-      </View>
-      {!isDueDates && <ThemedText style={styles.label}>after completion</ThemedText>}
-    </View>
+      <ChoiceBox
+        label="Unit"
+        valueText={toChoiceLabel(unitChoices, draft.unit)}
+        choices={unitChoices}
+        selectedValue={draft.unit}
+        isDisabled={!canEdit}
+        onChoose={onChooseUnit}
+      />
+    </OptionRow>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  label: { fontFamily: fontFamily.medium },
-  interval: { width: 80 },
-  unit: { flexGrow: 1, flexBasis: 140 },
+  interval: { width: 58 },
+  number: { textAlign: 'center' },
 });

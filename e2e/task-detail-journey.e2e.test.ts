@@ -1,12 +1,14 @@
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
-import { dueRow, endsRow, repeatRow, toDueRowName, toFullDayText } from './_fixtures/detail-rows';
+import { dueRow, endsRow, repeatRow, toDueRowName, toRowDayText } from './_fixtures/detail-rows';
 import { dueDateDialog, setRepeatCount } from './_fixtures/due';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { dragRow, openTask } from './_fixtures/step-groups';
 import { chooseStatus, completeAllSteps, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { addToSteps, setLength, setLoops } from './_fixtures/step-list';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task details from the editor to the task list', () => {
   test('sets the details and the steps of a task in the editor, and shows its due date in its row, after it is completed once, and after it is canceled', async ({
@@ -20,7 +22,6 @@ test.describe('task details from the editor to the task list', () => {
     const saved = page.getByText('All changes saved');
     const stamps = page.getByRole('link', { name: 'Buy stamps', exact: true });
     const water = page.getByRole('link', { name: /^Water plants/ });
-    const lengthDialog = page.getByRole('dialog', { name: 'Step length' });
     await createAccount(page, 'detail-journey@example.com');
     await addTask(page, { title: 'Buy stamps' });
     await addTask(page, { title: 'Water plants', status: 'ready' });
@@ -38,8 +39,8 @@ test.describe('task details from the editor to the task list', () => {
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(past));
     await dialog.getByLabel('Time', { exact: true }).fill('08:00');
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
-    await setRepeatCount(page, 'Never', '3');
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
+    await setRepeatCount(page, 'Endless', '3');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(past, '08:00')}, overdue`);
     await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
@@ -47,19 +48,13 @@ test.describe('task details from the editor to the task list', () => {
     await expect(saved).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '02-details-in-the-editor');
 
-    await page.getByRole('button', { name: 'Add step' }).click();
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Fill the can');
+    await addToSteps(page, 'Step', 'Fill the can');
     await expect(saved).toBeVisible();
     await dragRow(page, { name: 'Fill the can', to: 'Water plants', offset: -20 });
     await expect.poll(() => readStepTitles(page)).toEqual(['Fill the can', 'Water plants']);
-    await page.getByRole('button', { name: /^Change the length of Fill the can, / }).click();
-    await expect(lengthDialog.getByLabel('Length', { exact: true })).toBeFocused();
-    await page.keyboard.type('200');
-    await page.keyboard.press('Enter');
-    await expect(
-      page.getByRole('button', { name: 'Change the length of Fill the can, 2 min' })
-    ).toBeVisible();
-    await expect(page.getByText('2 steps · 7 min', { exact: true })).toBeVisible();
+    await setLength(page, { name: 'Fill the can', digits: '200' });
+    await expect(page.getByText('2 min', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 steps, 7 min', { exact: true })).toBeVisible();
     await expect(saved).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '03-steps-after-the-drag-and-the-new-length');
 
@@ -72,7 +67,7 @@ test.describe('task details from the editor to the task list', () => {
     await water.click();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('group', { name: /^Last done, / })).toHaveAccessibleName(
-      `Last done, ${toFullDayText(today)}`
+      `Last done, ${toRowDayText(today)}`
     );
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 2 left');
     await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(next, '08:00')}, overdue`);
@@ -103,15 +98,13 @@ test.describe('task details from the editor to the task list', () => {
     const routineId = await addRoutine(page, 'Morning', [task]);
     await openTask(page, task);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Reach' }).click();
     await page.getByRole('checkbox', { name: 'Select Hold' }).click();
     await page.getByRole('button', { name: 'Group selected steps' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('button', { name: 'Change the loop count of Group 1, 1 loop' }).click();
-    await page.getByRole('button', { name: '3', exact: true }).click();
-    await page.getByRole('button', { name: 'OK' }).click();
-    await expect(page.getByText('2 steps · 21 min', { exact: true })).toBeVisible();
+    await setLoops(page, { name: 'Group 1', to: 3 });
+    await expect(page.getByText('2 steps, 21 min', { exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.goto('/tasks');

@@ -1,7 +1,6 @@
-import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
+import { defaultStepWaitForDone } from '../task/step-limits.domain';
 import { freshProgress } from '../task/step-loops.helpers';
-import { defaultStepEstimateSeconds } from '../task/task.domain';
-import type { StepDraft, StepGroupDraft, StepItem, StepPlace } from './step-draft.domain';
+import type { NewStepItem, StepGroupDraft, StepItem, StepPlace } from './step-draft.domain';
 import {
   toItemKey,
   toItemSteps,
@@ -13,22 +12,16 @@ import {
 } from './step-items.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
-export function addGroupDraft(draft: TaskDraft, groupKey: string, stepKey: string): TaskDraft {
-  const step = toNewStep(stepKey, draft.steps.length);
-  const group = toNewGroup(draft.groups, groupKey);
-  const steps = [{ ...step, groupId: groupKey }];
-  return withStepItems(draft, [...toStepItems(draft), { type: 'group', group, steps }]);
-}
-
-export function insertStepAt(draft: TaskDraft, key: string, place: StepPlace): TaskDraft {
+export function addStepItem(
+  draft: TaskDraft,
+  added: NewStepItem,
+  place: StepPlace | null
+): TaskDraft {
   const items = toStepItems(draft);
-  const step = toNewStep(key, 0);
-  const inserted = withItemsAt(items, [{ type: 'step', step }], place);
-  const withInserted = withStepItems(draft, inserted);
-  const steps = withInserted.steps.map((candidate, index) =>
-    candidate.key === key ? { ...candidate, title: toStepTitle(index) } : candidate
-  );
-  return { ...withInserted, steps };
+  const end = { groupKey: null, index: items.length };
+  const item = toAddedItem(added);
+  const withAdded = withItemsAt(items, [item], place ?? end);
+  return withStepItems(draft, withAdded);
 }
 
 export function isGroupingAllowed(
@@ -104,20 +97,15 @@ function changeGroup(
   return { ...draft, groups };
 }
 
-function toStepTitle(index: number): string {
-  return `Step ${index + 1}`;
-}
+function toAddedItem(added: NewStepItem): StepItem {
+  if (added.type === 'group') {
+    const { key, name, loopCount } = added;
+    return { type: 'group', group: { key, name, loopCount, position: 0 }, steps: [] };
+  }
 
-function toNewStep(key: string, index: number): StepDraft {
-  return {
-    key,
-    title: toStepTitle(index),
-    estimateSeconds: defaultStepEstimateSeconds,
-    loopCount: defaultStepLoopCount,
-    waitForDone: defaultStepWaitForDone,
-    ...freshProgress,
-    groupId: null,
-  };
+  const { type, ...fields } = added;
+  const waitForDone = defaultStepWaitForDone;
+  return { type, step: { ...fields, waitForDone, ...freshProgress, groupId: null } };
 }
 
 function toNewGroup(groups: StepGroupDraft[], key: string): StepGroupDraft {

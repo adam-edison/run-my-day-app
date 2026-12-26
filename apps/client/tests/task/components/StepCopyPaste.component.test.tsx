@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -76,22 +77,22 @@ describe('copying and pasting steps in the task editor', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi, ids }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
 
-    expect(screen.getByText('2 selected · 2 steps copied')).toBeOnTheScreen();
+    expect(screen.getByText('2 selected, 2 steps copied')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Counters' })).toBeChecked();
 
     await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste after Counters' }));
 
-    expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
-    expect(screen.getByLabelText('Step 4')).toHaveDisplayValue('Counters');
-    expect(screen.getByLabelText('Step 5')).toHaveDisplayValue('Floor');
+    expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
+    expect(screen.getByLabelText('Step 4')).toHaveTextContent('Counters');
+    expect(screen.getByLabelText('Step 5')).toHaveTextContent('Floor');
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
@@ -181,9 +182,9 @@ describe('copying and pasting steps in the task editor', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
     await user.press(screen.getByRole('button', { name: 'Paste' }));
@@ -191,9 +192,9 @@ describe('copying and pasting steps in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 
-    expect(screen.getByLabelText('Step 1')).toHaveDisplayValue('Dishes');
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Counters');
-    expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Counters');
-    expect(screen.getByLabelText('Step 4')).toHaveDisplayValue('Counters');
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Dishes');
+    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
+    expect(screen.getByLabelText('Step 3')).toHaveTextContent('Counters');
+    expect(screen.getByLabelText('Step 4')).toHaveTextContent('Counters');
   });
 });

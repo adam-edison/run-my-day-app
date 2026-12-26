@@ -1,25 +1,27 @@
-import { toNoteBlocks } from '@run-my-day/core/task-notes';
-import Pencil from 'lucide-react-native/icons/pencil';
+import { toCommentDateText } from '@run-my-day/core/task-comment';
 import Trash2 from 'lucide-react-native/icons/trash-2';
-import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
-import { NoteBlocks } from '../../task/components/NoteBlocks.component';
+import { MarkdownField } from '../../task/components/MarkdownField.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import type { TaskCommentRowProps } from '../task-comment.domain';
 
 export function TaskCommentRow({
-  comment,
-  dateText,
-  canChange,
-  onEdit,
+  row,
+  dayAndTimeHistory,
+  today,
+  canEdit,
+  onChange,
+  onMoveCursor,
+  onLeave,
   onDelete,
 }: TaskCommentRowProps) {
   const styles = useStyles();
-  const blocks = useMemo(() => toNoteBlocks(comment.text), [comment.text]);
+  const { commentId, createdAt, text } = row;
+  const dateText =
+    createdAt === null ? 'New comment' : toCommentDateText(dayAndTimeHistory, createdAt, today);
 
   return (
     <View role="listitem" style={styles.row}>
@@ -27,38 +29,35 @@ export function TaskCommentRow({
         <ThemedText variant="muted" style={styles.date}>
           {dateText}
         </ThemedText>
-        <IconButton
-          label="Edit comment"
-          icon={Pencil}
-          disabled={!canChange}
-          onPress={() => onEdit(comment.id)}
-        />
-        <IconButton
-          label="Delete comment"
-          icon={Trash2}
-          disabled={!canChange}
-          onPress={() => onDelete(comment.id)}
-        />
+        {canEdit && commentId !== null && (
+          <IconButton label="Delete comment" icon={Trash2} onPress={() => onDelete(commentId)} />
+        )}
       </View>
-      <View style={styles.text}>
-        <NoteBlocks blocks={blocks} />
-      </View>
+      <MarkdownField
+        label={commentId === null ? 'New comment' : `Comment of ${dateText}`}
+        placeholder="Write a comment in Markdown"
+        emptyText=""
+        text={text}
+        errorMessage={null}
+        canEdit={canEdit}
+        isOpenAtStart={text === ''}
+        onChange={onChange}
+        onMoveCursor={onMoveCursor}
+        onLeave={onLeave}
+      />
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  row: {
-    gap: spacing.xs,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-    paddingBottom: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.base,
-    backgroundColor: colors.card,
+  row: { borderBottomWidth: 1, borderColor: colors.border },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 32,
+    marginBottom: -9,
+    paddingLeft: 15,
+    paddingRight: 8,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  date: { flex: 1, fontSize: fontSize.caption },
-  text: { paddingRight: spacing.sm },
+  date: { flex: 1, fontSize: 14, lineHeight: 19 },
 }));

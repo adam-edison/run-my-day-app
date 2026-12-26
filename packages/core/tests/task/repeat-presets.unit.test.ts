@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { toPresetChoices } from '../../src/task/task';
 
 describe('repeat preset choices', () => {
-  it('fills each preset in from a Monday due date and ends with Custom', () => {
+  it('starts with no repeat, fills each preset in from a Monday due date, and ends with Custom', () => {
     const choices = toPresetChoices('2026-12-14');
 
     expect(choices).toEqual([
+      { value: 'none', label: "Doesn't repeat" },
       { value: 'daily', label: 'Daily' },
       { value: 'weekly', label: 'Weekly on Monday' },
       { value: 'weekdays', label: 'Every weekday' },
@@ -20,6 +21,7 @@ describe('repeat preset choices', () => {
     const choices = toPresetChoices('2026-12');
 
     expect(choices.map(choice => choice.label)).toEqual([
+      "Doesn't repeat",
       'Daily',
       'Weekly',
       'Every weekday',

@@ -1,5 +1,6 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
@@ -86,7 +87,7 @@ describe('routines inside routines in the routine editor', () => {
     const list = screen.getByLabelText('Tasks and routines in this routine');
     expect(within(list).getByText('Morning routine')).toBeOnTheScreen();
     expect(screen.getByLabelText('Task or routine')).toBeOnTheScreen();
-    expect(screen.getByText('Not saved. Fix the errors below to save.')).toBeOnTheScreen();
+    expect(screen.getByText('Not saved. Fix the errors below.')).toBeOnTheScreen();
     expect(routineApi.savedRequests).toHaveLength(0);
   });
 
@@ -162,7 +163,7 @@ describe('routines inside routines in the routine editor', () => {
     expect(screen.getByText('Tasks and routines')).toBeOnTheScreen();
     const opener = screen.getByRole('button', { name: 'Add a task or routine' });
     expect(within(opener).getByText('Add a task or routine, press Enter')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
+    await chooseInEditorMenu(user, 'Select tasks and routines');
     expect(screen.getByLabelText('Selected tasks and routines')).toBeOnTheScreen();
   });
 

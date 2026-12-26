@@ -6,13 +6,17 @@ import LibraryBig from 'lucide-react-native/icons/library';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
-import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { ScreenHeaderActions, ScreenTitleNote } from '../layout/layout.domain';
+import type {
+  ScreenHeaderActions,
+  ScreenSaveStatus,
+  ScreenTitleNote,
+  ScreenToast,
+} from '../layout/screen.domain';
 
 interface NavigationPage {
   name: string;
@@ -31,7 +35,6 @@ export interface NavigationArea {
 export interface CurrentPlace {
   area: NavigationArea | null;
   page: NavigationPage | null;
-  hasBottomBar: boolean;
 }
 
 export const navigationAreas: NavigationArea[] = [
@@ -80,6 +83,7 @@ export type ScreenPageProps = PropsWithChildren<{
   hasList: boolean;
   isWide: boolean;
   isOnPageColor: boolean;
+  toast: ScreenToast | null;
 }>;
 
 export interface PageListViewport {
@@ -114,19 +118,24 @@ export interface ScreenTitlesProps {
 
 export type HomeTitleProps = Pick<ScreenTitlesProps, 'title' | 'titleNote'>;
 
+export interface AreaTitleProps extends HomeTitleProps {
+  area: NavigationArea;
+  page: NavigationPage;
+}
+
 export interface ScreenHeaderProps extends ScreenTitlesProps {
-  saveStatus: SaveStatus | null;
+  saveStatus: ScreenSaveStatus | null;
   actions: ScreenHeaderActions | null;
   hasLine: boolean;
 }
 
-export interface HeaderSaveStatusProps {
-  status: SaveStatus;
-}
+export type HeaderSaveStatusProps = ScreenSaveStatus;
 
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;
 }
+
+export type AddLabel = 'Quick capture a task' | 'Add';
 
 export interface AreaLinkProps {
   area: NavigationArea;

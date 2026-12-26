@@ -11,7 +11,7 @@ export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
 
 export type HistoryStepOfRunEvent = Extract<
   ActivityEvent,
-  { eventType: 'run' | 'paused' | 'resumed' }
+  { eventType: 'run' | 'paused' | 'resumed' | 'extended' }
 >;
 
 export type HistoryStepEvent = Exclude<

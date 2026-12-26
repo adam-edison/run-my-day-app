@@ -57,6 +57,26 @@ export async function passSeconds(seconds: number): Promise<void> {
   await act(() => jest.advanceTimersByTimeAsync(seconds * 1000));
 }
 
+export async function openPauseWindow(user: User) {
+  await user.press(screen.getByRole('button', { name: 'More' }));
+  await user.press(await screen.findByRole('menuitem', { name: 'Pause for a set time' }));
+  return within(await screen.findByLabelText('Pause for'));
+}
+
+export async function pauseFor(user: User, digits: string): Promise<void> {
+  const pauseWindow = await openPauseWindow(user);
+
+  for (const digit of digits) {
+    await user.press(pauseWindow.getByRole('button', { name: digit }));
+  }
+
+  await user.press(pauseWindow.getByRole('button', { name: 'Pause' }));
+}
+
+export function getTimeLeft() {
+  return screen.getByRole('timer', { name: 'Time left' });
+}
+
 export async function stopPausedRun(user: User, routineName: string): Promise<void> {
   await user.press(screen.getByRole('button', { name: 'Stop' }));
   const question = within(screen.getByLabelText(`Stop ${routineName}?`));
@@ -77,6 +97,12 @@ export function getCurrentStep() {
 export async function openRunRows(user: User, nextStep: string) {
   await user.press(screen.getByRole('button', { name: nextStep }));
   await screen.findByLabelText('Steps in this run');
+}
+
+export async function finishSteps(user: User, count: number): Promise<void> {
+  for (let finished = 0; finished < count; finished += 1) {
+    await user.press(screen.getByRole('button', { name: 'Done' }));
+  }
 }
 
 export function getRunRows() {

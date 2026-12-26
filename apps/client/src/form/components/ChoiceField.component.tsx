@@ -1,5 +1,4 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -12,13 +11,10 @@ import { Button } from './Button.component';
 import { ChoiceFieldLabel } from './ChoiceFieldLabel.component';
 import { ChoiceOption } from './ChoiceOption.component';
 import { ChoiceSearchField } from './ChoiceSearchField.component';
-import { useChoiceAfterClose } from '../hooks/use-choice-after-close.hook';
 import { FormErrorMessage } from './FormErrorMessage.component';
 
 export function ChoiceField({
   label,
-  buttonRef,
-  isLabelShown,
   description,
   choices,
   selectedValue,
@@ -26,29 +22,23 @@ export function ChoiceField({
   errorMessage = null,
   disabled,
   search,
-  clear,
-  isStacked,
   isOneLine,
-  shownValue,
-  isChosenAfterClose = false,
   onChoose,
 }: ChoiceFieldProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const [isOpen, setIsOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const choice = useChoiceAfterClose(onChoose, isChosenAfterClose);
-  const boxLabel = shownValue ?? toValueLabel(choices, selectedValue, emptyLabel);
+  const boxLabel = toValueLabel(choices, selectedValue, emptyLabel);
   const shownChoices = search === undefined ? choices : search.filter(searchText);
   const lineLimit = toLineLimit(isOneLine);
 
   return (
     <View style={styles.field}>
-      <View style={[styles.row, isStacked && styles.stackedRow]}>
-        {isLabelShown !== false && <ChoiceFieldLabel label={label} description={description} />}
+      <View style={styles.row}>
+        <ChoiceFieldLabel label={label} description={description} />
         <View style={[styles.button, disabled && styles.disabledButton]}>
           <Pressable
-            ref={buttonRef}
             role="button"
             aria-label={`${label}, ${boxLabel}`}
             disabled={disabled}
@@ -69,31 +59,10 @@ export function ChoiceField({
               aria-hidden
             />
           </Pressable>
-          {clear !== undefined && (
-            <Pressable
-              role="button"
-              aria-label={clear.label}
-              disabled={disabled}
-              style={styles.clear}
-              onPress={clear.onPress}
-            >
-              <X
-                size={15}
-                color={colors.mutedForeground}
-                strokeWidth={iconStrokeWidth}
-                aria-hidden
-              />
-            </Pressable>
-          )}
         </View>
       </View>
       <FormErrorMessage message={errorMessage} />
-      <Dialog
-        title={label}
-        isOpen={isOpen}
-        onDismiss={choice.applyChoice}
-        onClose={() => setIsOpen(false)}
-      >
+      <Dialog title={label} isOpen={isOpen} onClose={() => setIsOpen(false)}>
         {search !== undefined && (
           <ChoiceSearchField
             search={search}
@@ -111,7 +80,7 @@ export function ChoiceField({
               isOneLine={isOneLine}
               onChoose={value => {
                 setIsOpen(false);
-                choice.choose(value);
+                onChoose(value);
               }}
             />
           ))}
@@ -142,13 +111,6 @@ const useStyles = themedStyles((colors, sizes) => ({
     columnGap: spacing.xxl,
     paddingVertical: spacing.lg,
   },
-  stackedRow: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'flex-start',
-    paddingVertical: 0,
-    rowGap: spacing.xs,
-  },
   button: {
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -174,13 +136,6 @@ const useStyles = themedStyles((colors, sizes) => ({
     paddingVertical: spacing.sm,
     paddingLeft: 12,
     paddingRight: 10,
-  },
-  clear: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 40,
-    borderLeftWidth: 1,
-    borderLeftColor: colors.input,
   },
   value: {
     flexShrink: 1,

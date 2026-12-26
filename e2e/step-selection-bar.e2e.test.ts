@@ -1,8 +1,8 @@
-import { readBox } from './_fixtures/boxes';
 import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { openTaskWithSteps } from './_fixtures/step-selection-bar';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const longTitle = 'Wipe the counters, the stove top, and the inside of the microwave';
 
@@ -14,7 +14,7 @@ test.describe('step selection bar', () => {
     const pasteDialog = page.getByRole('dialog', { name: 'Paste copied steps' });
     await openTaskWithSteps(page, 'selection-bar@example.com', ['Dishes', 'Counters', 'Sweep']);
 
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
 
     for (const name of [
       'Select all',
@@ -72,31 +72,6 @@ test.describe('step selection bar', () => {
     await expect.poll(() => readStepTitles(page)).toHaveLength(5);
   });
 
-  test('adds a step from a press at the top edge of Add, opens the selection bar from a press at the bottom edge under Select, and undoes from a press at the right edge of Undo', async ({
-    page,
-  }) => {
-    const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
-    await openTaskWithSteps(page, 'selection-bar-edges@example.com', ['Dishes']);
-
-    const add = editorBar.getByRole('button', { name: 'Add step' });
-    const addBox = await readBox(add);
-    await add.click({ position: { x: addBox.width / 2, y: 2 } });
-
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
-
-    const undo = editorBar.getByRole('button', { name: 'Undo', exact: true });
-    const undoBox = await readBox(undo);
-    await undo.click({ position: { x: undoBox.width - 1, y: undoBox.height / 2 } });
-
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveCount(0);
-
-    const select = editorBar.getByRole('button', { name: 'Select steps' });
-    const selectBox = await readBox(select);
-    await select.click({ position: { x: selectBox.width / 2, y: selectBox.height - 2 } });
-
-    await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeVisible();
-  });
-
   test('fits the selection bar and the Paste dialog at phone size with a long step title', async ({
     page,
   }) => {
@@ -111,7 +86,7 @@ test.describe('step selection bar', () => {
       'Paste at the end',
     ].map(name => pasteDialog.getByRole('button', { name }));
     await openTaskWithSteps(page, 'selection-bar-fit@example.com', ['Dishes', longTitle]);
-    await page.getByRole('button', { name: 'Select steps' }).click();
+    await chooseInEditorMenu(page, 'Select steps');
 
     await expect.poll(() => readPartsLayout(page, shortLabels, bar)).toEqual(laidOut);
 

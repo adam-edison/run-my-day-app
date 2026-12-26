@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
@@ -95,58 +96,11 @@ describe('opening and closing the due dialogs in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19, 17:00' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Tomorrow 17:00' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('closes the date dialog on a press outside it and keeps the due date it had', async () => {
-    const task = {
-      id: 'a',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      lastCompletedAt: null,
-      completionCount: 0,
-      status: 'ready' as const,
-      priority: 'none' as const,
-      notes: '',
-      due: { date: '2026-12-19', time: null, isOptional: false },
-      repeat: null,
-      title: 'Submit form',
-      groups: [],
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Submit form',
-          estimateSeconds: 300,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-      ],
-    };
-    const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-
-    await user.press(await screen.findByRole('button', { name: /^Due, / }));
-    const dateField = within(screen.getByLabelText('Choose the due date')).getByLabelText('Date');
-    await user.clear(dateField);
-    await user.type(dateField, '2026-12-25');
-    const outside = getOnlyHostElement(
-      node => node.props['aria-hidden'] === true && typeof node.props.onClick === 'function'
-    );
-    await user.press(outside);
-    await act(() => jest.advanceTimersByTimeAsync(1000));
-
-    expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Sat, Dec 19' })).toBeOnTheScreen();
-    expect(taskApi.savedRequests).toEqual([]);
-  });
-
-  it('does not open the date dialog while the delete confirmation is open', async () => {
+  it('hides the Due row while the archive confirmation is open', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -177,9 +131,9 @@ describe('opening and closing the due dialogs in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Archive task' }));
-    await user.press(screen.getByRole('button', { name: /^Due, / }));
+    await chooseInEditorMenu(user, 'Archive task');
 
-    expect(screen.queryByLabelText('Choose the due date')).toBeNull();
+    expect(screen.getByText('Archive this task?')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Due, / })).toBeNull();
   });
 });

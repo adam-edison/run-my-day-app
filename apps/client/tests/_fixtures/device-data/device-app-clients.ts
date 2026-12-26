@@ -2,11 +2,13 @@ import type { AppClients } from '../../../src/app.domain';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
+import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
 import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
 import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from '../../../src/device-data/api/device-task-view.client';
 import { SyncOutboxClient } from '../../../src/device-data/api/sync-outbox.client';
 import { SyncServerClient } from '../../../src/device-data/api/sync-server.client';
+import type { ClockClientInterface } from '../../../src/clock/clock.domain';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
 import type { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { createAppClientsFake } from '../app-clients.fake';
@@ -14,13 +16,15 @@ import { createOpenDeviceData } from './open-device-data';
 
 export function createDeviceAppClients(
   database: DeviceDatabase,
-  { apis, ids, session, connectionEvents }: DeviceServerFake
+  { apis, ids, session, connectionEvents }: DeviceServerFake,
+  deviceClock?: ClockClientInterface
 ): AppClients {
-  const clients = createAppClientsFake({ ids, session, connectionEvents });
+  const clients = createAppClientsFake({ ids, session, connectionEvents, clock: deviceClock });
   const { clock, deviceTimeZone } = clients;
   const deviceData = createOpenDeviceData(database, { clock, deviceTimeZone });
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
+  const deviceRun = new DeviceRunClient(deviceLoader, ids);
   return {
     ...clients,
     deviceData,
@@ -29,6 +33,8 @@ export function createDeviceAppClients(
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
+    runLogApi: deviceRun,
+    runStore: deviceRun,
     dayAndTimeApi: new DeviceDayAndTimeClient({
       deviceData,
       deviceLoader,

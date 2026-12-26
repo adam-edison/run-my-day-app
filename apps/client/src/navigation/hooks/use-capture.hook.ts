@@ -4,6 +4,8 @@ import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import type { StepAdder } from '../../task/step-adder.domain';
+
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
 export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolean) {
@@ -11,6 +13,7 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [viewValues, setViewValues] = useState<NewTaskValues | null>(null);
+  const [stepAdder, setStepAdder] = useState<StepAdder | null>(null);
   const [capturedCount, setCapturedCount] = useState(0);
   const refreshLists = useCallback(() => setCapturedCount(count => count + 1), []);
   const open = useCallback(() => {
@@ -29,11 +32,16 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   return {
     isOpen: isShown && isOpen,
     viewValues,
+    stepAdder,
     capturedCount,
     open,
     shareViewValues,
+    shareStepAdder: setStepAdder,
     refreshLists,
-    close: () => setIsOpen(false),
+    close: () => {
+      setIsOpen(false);
+      stepAdder?.onClose();
+    },
     finish: ({ id, isEditorWanted }: CapturedTask) => {
       setIsOpen(false);
       refreshLists();

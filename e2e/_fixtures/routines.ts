@@ -5,6 +5,7 @@ import { isAbove } from './boxes';
 import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 import { addTask, openPlan } from './tasks';
+import { chooseInEditorMenu } from './editor-menu';
 
 export async function openRoutineWithTasks(
   page: Page,
@@ -101,30 +102,10 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
 }
 
 export async function removeEntry(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+  await chooseInEditorMenu(page, 'Select tasks and routines');
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-}
-
-export async function openEmptyRoutine(page: Page, email: string): Promise<void> {
-  const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  await page.goto('/create-account');
-  await fillNewAccount(page, account);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await openPlan(page);
-  await expect(page.getByText('No tasks yet.')).toBeVisible();
-  await page.goto('/routines');
-  await page.getByLabel('Routine name').fill('Morning routine');
-  await page.getByLabel('Routine name').press('Enter');
-  await page.getByRole('link', { name: 'Morning routine' }).click();
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
-}
-
-export async function openTasksPage(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back to routines' }).click();
-  await page.getByRole('tab', { name: /Tasks/ }).click();
-  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 }
 
 export function toDailyEntryParts(page: Page, title: string): TaskRowParts {

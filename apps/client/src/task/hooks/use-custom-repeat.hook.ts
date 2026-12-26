@@ -4,6 +4,7 @@ import {
   type DueCalendarSettings,
   monthlyOnChoiceSchema,
   repeatTypeSchema,
+  toCustomSummaryText,
   toFirstSpecificDate,
   toMonthlyOnOptions,
 } from '@run-my-day/core/due-dialog';
@@ -14,7 +15,8 @@ import type { CustomRepeatControls } from '../repeat.domain';
 
 export function useCustomRepeat(
   page: CustomRepeatActor | undefined,
-  { today, firstDayOfWeek }: DueCalendarSettings
+  { today, firstDayOfWeek }: DueCalendarSettings,
+  onBack: () => void
 ): CustomRepeatControls | null {
   const snapshot = useSelector(page, current => current);
 
@@ -26,9 +28,11 @@ export function useCustomRepeat(
   return {
     draft,
     error,
+    summary: toCustomSummaryText(draft, dueDate),
     days: toWeekdayHeaders(firstDayOfWeek).map(({ day }) => day),
     monthlyOnChoices: toMonthlyOnOptions(dueDate),
     calendar: {
+      today,
       month,
       firstDate: toFirstSpecificDate(dueDate),
       firstDayOfWeek,
@@ -45,6 +49,7 @@ export function useCustomRepeat(
     onToggleDay: (day: DayOfTheWeek) => page.send({ type: 'dayToggled', day }),
     onChooseMonthlyOn: (monthlyOn: string) =>
       page.send({ type: 'monthlyOnChosen', monthlyOn: monthlyOnChoiceSchema.parse(monthlyOn) }),
-    onBack: () => page.send({ type: 'backPressed' }),
+    onSet: () => page.send({ type: 'repeatSet' }),
+    onBack,
   };
 }

@@ -1,16 +1,17 @@
 import { toRoutineSummaryText } from '@run-my-day/core/routine';
+import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { RowList } from '../../layout/components/RowList.component';
-import { useScreenFooter } from '../../layout/hooks/use-screen-footer.hook';
+import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
+import { PageScrollContext } from '../../layout/page-scroll.context';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
 import type { EntryItem, EntryListProps } from '../routine.domain';
 import { EntryRow } from './EntryRow.component';
 import { EntrySelectionBar } from './EntrySelectionBar.component';
-import { RoutineEditorBar } from './RoutineEditorBar.component';
 
 export function EntryList({
   undoControls,
@@ -21,9 +22,10 @@ export function EntryList({
   selectedKeys,
   entryActions,
 }: EntryListProps) {
+  const pageScroll = useContext(PageScrollContext);
   const isSelecting = entryMode === 'selecting';
   const canEditEntries = canEdit && !isSelecting;
-  useScreenFooter(
+  useScreenTools(
     isSelecting ? (
       <EntrySelectionBar
         undoControls={undoControls}
@@ -35,13 +37,7 @@ export function EntryList({
         onRemove={entryActions.removeSelected}
         onDone={entryActions.stopSelecting}
       />
-    ) : (
-      <RoutineEditorBar
-        undoControls={undoControls}
-        canEdit={canEditEntries && entries.length > 0}
-        onSelect={entryActions.startSelecting}
-      />
-    )
+    ) : null
   );
 
   return (
@@ -59,6 +55,7 @@ export function EntryList({
             data={entries}
             keyExtractor={(item: EntryItem) => item.entry.key}
             customHandle
+            scrollableRef={pageScroll}
             dragActivationDelay={0}
             itemsLayoutTransitionMode="reorder"
             sortEnabled={canEdit}

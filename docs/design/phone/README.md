@@ -47,8 +47,12 @@ mockup are samples.
 - Music has Library and Playlists. Library shows tracks, artists, albums, or genres.
 - The + button adds a task, a routine, or a block from any page. The app then opens that list and
   highlights the new item.
+  - On the page of one task, it adds a step, a step group, or a task.
 - A page's less common actions are in its three-dot menu.
 - Steps move by dragging. They have no up and down buttons.
+- A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
+- A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
+  of its own. A step group has the same kind of page.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
 

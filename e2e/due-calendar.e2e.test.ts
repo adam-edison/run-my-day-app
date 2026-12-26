@@ -36,7 +36,7 @@ test.describe('due date calendar', () => {
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 
     await expect(dueDateDialog(page)).toBeHidden();
-    await expect(dueDate).toHaveAccessibleName('Due, Sat, Dec 19');
+    await expect(dueDate).toHaveAccessibleName('Due, Tomorrow');
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
@@ -44,6 +44,6 @@ test.describe('due date calendar', () => {
     await page.reload();
     await expect(page.getByText('Tomorrow', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: 'Renew passport, Tomorrow', exact: true }).click();
-    await expect(dueDate).toHaveAccessibleName('Due, Sat, Dec 19');
+    await expect(dueDate).toHaveAccessibleName('Due, Tomorrow');
   });
 });

@@ -12,6 +12,22 @@ export async function chooseView(user: User, name: string): Promise<void> {
   await user.press(await within(views).findByRole('button', { name }));
 }
 
+export async function openViewMenu(user: User, name: string): Promise<void> {
+  const views = await openViews(user);
+  await user.press(await within(views).findByRole('button', { name: `More for ${name}` }));
+}
+
+export async function readViewRows(user: User): Promise<string[]> {
+  const views = within(await openViews(user));
+  const rows = await views.findAllByRole('button', { name: /^(?!More for )/ });
+  return rows.map(row =>
+    within(row)
+      .getAllByText(/\S/)
+      .map(text => String(text.props.children))
+      .join('')
+  );
+}
+
 export async function openFilters(user: User) {
   await user.press(screen.getByRole('button', { name: 'More' }));
   await user.press(screen.getByRole('menuitem', { name: /^Filter/ }));

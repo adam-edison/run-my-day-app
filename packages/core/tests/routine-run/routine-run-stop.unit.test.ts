@@ -77,6 +77,7 @@ describe('stopping a run', () => {
             lengthSeconds: null,
           },
         ],
+        extensions: [],
       },
     ]);
     run.actor.stop();

@@ -55,8 +55,8 @@ test.describe('repeat end count', () => {
 
     await addAndOpenTask(page, 'Antibiotics');
     await chooseTodayAndDaily(page, today);
-    await setRepeatCount(page, 'Never', '3');
-    await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
+    await setRepeatCount(page, 'Endless', '3');
+    await expect(repeatEndsBox(page, 'After 3 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(repeat).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await expect(saved).toBeVisible();
@@ -66,18 +66,19 @@ test.describe('repeat end count', () => {
     await expect(repeat).toHaveAccessibleName('Ends, After 3 times, 2 left');
 
     await dueRow(page).click();
-    await expect(repeatEndsBox(page, 'Ends after 3 times')).toBeVisible();
-    await setRepeatCount(page, 'Ends after 3 times', '1');
+    await expect(repeatEndsBox(page, 'After 3 times')).toBeVisible();
+    await setRepeatCount(page, 'After 3 times', '1');
     await expect(
       countPanel.getByText('Choose more than 1 time, because this task has been done 1 time.')
     ).toBeVisible();
 
-    await times.fill('10');
+    await times.press('Backspace');
+    await times.pressSequentially('10');
     await expect(
       countPanel.getByText('Choose more than 1 time, because this task has been done 1 time.')
     ).toBeHidden();
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
-    await expect(repeatEndsBox(page, 'Ends after 10 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 10 times, 9 left')).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(repeat).toHaveAccessibleName('Ends, After 10 times, 9 left');
     await expect(saved).toBeVisible();
@@ -96,8 +97,8 @@ test.describe('repeat end count', () => {
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(today));
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Every weekday' }).click();
-    await setRepeatCount(page, 'Never', '999');
+    await page.getByRole('menuitem', { name: 'Every weekday' }).click();
+    await setRepeatCount(page, 'Endless', '999');
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(repeat).toHaveAccessibleName('Ends, After 999 times, 999 left');
 

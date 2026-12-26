@@ -24,6 +24,7 @@ import {
 import {
   routineRunEndedEventSchema,
   routineRunStartedEventSchema,
+  stepExtendedEventSchema,
   stepPausedEventSchema,
   stepResumedEventSchema,
   stepRunEventSchema,
@@ -144,6 +145,7 @@ export const newActivityEventSchema = z.union([
   routineRunEndedEventSchema,
   stepPausedEventSchema,
   stepResumedEventSchema,
+  stepExtendedEventSchema,
   stepRunEventSchema,
   routineArchivedEventSchema,
   routineRestoredEventSchema,
@@ -171,6 +173,7 @@ export const activityEventSchema = z.union([
   routineRunEndedEventSchema.extend({ id: z.uuid() }),
   stepPausedEventSchema.extend({ id: z.uuid() }),
   stepResumedEventSchema.extend({ id: z.uuid() }),
+  stepExtendedEventSchema.extend({ id: z.uuid() }),
   stepRunEventSchema.extend({ id: z.uuid() }),
   routineArchivedEventSchema.extend({ id: z.uuid() }),
   routineRestoredEventSchema.extend({ id: z.uuid() }),

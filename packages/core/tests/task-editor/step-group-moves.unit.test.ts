@@ -1,7 +1,12 @@
 import { moveDown, moveUp } from '../_fixtures/task-editor/move-item';
 import { describe, expect, it } from 'vitest';
 
-import { moveDraftItem, toDropPlace, toMovePlaces } from '../../src/task-editor/step-moves.helpers';
+import {
+  moveDraftItem,
+  toDropPlace,
+  toGroupDropPlace,
+  toMovePlaces,
+} from '../../src/task-editor/step-moves.helpers';
 import { toGroupedStep } from '../_fixtures/task-editor/grouped-step';
 import { toOutline, toTaskDraft } from '../_fixtures/task-editor/task-draft';
 
@@ -80,6 +85,45 @@ describe('dropping a dragged row', () => {
     const rowKeys = ['Work', 'round:end', 'core', 'Plank', 'round', 'core:end'];
 
     expect(toDropPlace(draft, 'round', rowKeys)).toEqual({ groupKey: null, index: 1 });
+  });
+});
+
+describe('dropping a step onto a group', () => {
+  it('puts "Set break" last in the collapsed group "Round"', () => {
+    const steps = [
+      toGroupedStep('Work', 'round'),
+      toGroupedStep('Rest', 'round'),
+      toGroupedStep('Set break', null),
+    ];
+    const draft = toTaskDraft(steps, [round]);
+
+    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: false });
+
+    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual([
+      'Round: Work',
+      'Round: Rest',
+      'Round: Set break',
+    ]);
+  });
+
+  it('puts "Set break" first in the open group "Round", next to the row it is dropped on', () => {
+    const steps = [toGroupedStep('Work', 'round'), toGroupedStep('Set break', null)];
+    const draft = toTaskDraft(steps, [round]);
+
+    const place = toGroupDropPlace(draft, 'Set break', { groupKey: 'round', isOpen: true });
+
+    expect(toOutline(moveDraftItem(draft, 'Set break', place))).toEqual([
+      'Round: Set break',
+      'Round: Work',
+    ]);
+  });
+
+  it('puts "Warm up" in the empty group "Round" below it', () => {
+    const draft = toTaskDraft([toGroupedStep('Warm up', null)], [{ ...round, position: 1 }]);
+
+    const place = toGroupDropPlace(draft, 'Warm up', { groupKey: 'round', isOpen: true });
+
+    expect(toOutline(moveDraftItem(draft, 'Warm up', place))).toEqual(['Round: Warm up']);
   });
 });
 

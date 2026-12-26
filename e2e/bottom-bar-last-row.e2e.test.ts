@@ -10,7 +10,7 @@ const tenTitles = Array.from({ length: 10 }, (_, index) => `Task ${index + 1}`);
 const tenRoutines = Array.from({ length: 10 }, (_, index) => `Routine ${index + 1}`);
 
 test.describe('last row clear of the bottom bar', () => {
-  test('shows the bottom bar under the last of ten tasks at the end of Tasks, opens quick capture from it, and shows the bar again after leaving a task', async ({
+  test('shows the bottom bar under the last of ten tasks at the end of Tasks, opens quick capture from it, and keeps the bar in a task and after leaving it', async ({
     page,
   }) => {
     await createAccount(page, 'last-task-row@example.com');
@@ -25,7 +25,7 @@ test.describe('last row clear of the bottom bar', () => {
 
     await lastRow.click();
     await expect(page.getByRole('form', { name: 'Edit task' })).toBeVisible();
-    await expect(page.getByRole('tablist', { name: 'Areas' })).toHaveCount(0);
+    await expect(page.getByRole('tablist', { name: 'Areas' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
 

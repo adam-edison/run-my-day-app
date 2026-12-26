@@ -50,44 +50,47 @@ test.describe('repeat ends', () => {
     await expect(dialog.getByRole('button', { name: /^Repeat ends, / })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-    await page.getByRole('radio', { name: 'Daily' }).click();
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Daily' }).click();
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
 
-    await repeatEndsBox(page, 'Never').click();
-    await expect(
-      page.getByRole('radiogroup', { name: 'Repeat ends' }).getByRole('radio')
-    ).toHaveText(['Endless', 'End by a date', 'End by a repeat count']);
+    await repeatEndsBox(page, 'Endless').click();
+    await expect(page.getByRole('menuitem')).toHaveText([
+      'Endless',
+      'End by a date',
+      'End by a repeat count',
+    ]);
 
-    await page.getByRole('radio', { name: 'End by a repeat count' }).click();
+    await page.getByRole('menuitem', { name: 'End by a repeat count' }).click();
     await expect(timesLeft).toBeFocused();
     await expect(timesLeft).toHaveValue('');
-    await expect(timesLeft).toHaveAttribute('enterkeyhint', 'done');
 
-    await timesLeft.fill('0');
+    await timesLeft.pressSequentially('0');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
-    await expect(countPanel.getByText('Enter a number of times from 1 to 999.')).toBeVisible();
+    await expect(
+      countPanel.getByText('Enter the number of times as a whole number, such as 5.')
+    ).toBeVisible();
 
-    await timesLeft.fill('1');
+    await timesLeft.pressSequentially('1');
     await countPanel.getByRole('button', { name: 'Set', exact: true }).click();
     await expect(countPanel).toBeHidden();
-    await expect(repeatEndsBox(page, 'Ends after 1 time')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 1 time')).toBeVisible();
     await expect(lastTime).toBeVisible();
 
-    await chooseRepeatEnds(page, 'Ends after 1 time', 'End by a repeat count');
+    await chooseRepeatEnds(page, 'After 1 time', 'End by a repeat count');
     await expect(timesLeft).toBeFocused();
     await expect(timesLeft).toHaveValue('1');
-    await timesLeft.fill('2');
+    await timesLeft.pressSequentially('2');
     await timesLeft.press('Enter');
     await expect(countPanel).toBeHidden();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
     await expect(lastTime).toBeHidden();
 
-    await chooseRepeatEnds(page, 'Ends after 2 times', 'End by a repeat count');
+    await chooseRepeatEnds(page, 'After 2 times', 'End by a repeat count');
     await expect(timesLeft).toBeFocused();
-    await timesLeft.fill('7');
-    await countPanel.getByRole('button', { name: 'Close' }).click();
+    await timesLeft.pressSequentially('7');
+    await countPanel.getByRole('button', { name: 'Cancel' }).click();
     await expect(countPanel).toBeHidden();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
@@ -97,14 +100,14 @@ test.describe('repeat ends', () => {
     await page.reload();
     await dueRow(page).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
 
-    await chooseRepeatEnds(page, 'Ends after 2 times', 'Endless');
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await chooseRepeatEnds(page, 'After 2 times', 'Endless');
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await dueRow(page).click();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
@@ -112,26 +115,26 @@ test.describe('repeat ends', () => {
     await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
 
     await dueRow(page).click();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
 
     await dialog.getByRole('button', { name: 'Close' }).click();
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
     await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
-    await expect(dueRow(page)).toBeDisabled();
+    await expect(dueRow(page)).toHaveRole('group');
 
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueDate).toHaveAccessibleName(toDueRowName(tomorrow));
     await dueRow(page).click();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(repeatEndsBox(page, 'Ends after 2 times')).toBeVisible();
+    await expect(repeatEndsBox(page, 'After 2 times')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
 
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(dueRow(page)).toBeDisabled();
-    await expect(saved).toBeVisible();
+    await expect(dueRow(page)).toHaveRole('group');
+    await expect(page.getByText('Done, read-only')).toBeVisible();
 
     await openHistory(page);
     const antibiotics = await openHistoryEntry(page, {
@@ -144,9 +147,9 @@ test.describe('repeat ends', () => {
     await openPlan(page);
     await addAndOpenTask(page, 'Water the garden');
     await chooseTodayAndDaily(page, today);
-    await expect(repeatEndsBox(page, 'Never')).toBeVisible();
+    await expect(repeatEndsBox(page, 'Endless')).toBeVisible();
 
-    await chooseRepeatEnds(page, 'Never', 'End by a date');
+    await chooseRepeatEnds(page, 'Endless', 'End by a date');
     await expect(endCalendar).toBeVisible();
     await expect(
       endCalendar.getByText(`Choose a date on or after ${toShortDayLabel(today)}`)
@@ -161,7 +164,7 @@ test.describe('repeat ends', () => {
 
     await endCalendar.getByRole('button', { name: toDayLabel(today) }).click();
     await expect(endCalendar).toBeHidden();
-    await expect(repeatEndsBox(page, `Ends ${toShortDayLabel(today)}`)).toBeVisible();
+    await expect(repeatEndsBox(page, `On ${toShortDayLabel(today)}`)).toBeVisible();
     await expect(lastTime).toBeVisible();
 
     await pressCalendarDay(dialog.getByRole('group', { name: 'Calendar' }), tomorrow);
@@ -171,9 +174,9 @@ test.describe('repeat ends', () => {
 
     await pressCalendarDay(dialog.getByRole('group', { name: 'Calendar' }), today);
     await expect(dialog.getByText('Choose an end date after the due date.')).toBeHidden();
-    await chooseRepeatEnds(page, `Ends ${toShortDayLabel(today)}`, 'End by a date');
+    await chooseRepeatEnds(page, `On ${toShortDayLabel(today)}`, 'End by a date');
     await pressCalendarDay(endCalendar, tomorrow);
-    await expect(repeatEndsBox(page, `Ends ${toShortDayLabel(tomorrow)}`)).toBeVisible();
+    await expect(repeatEndsBox(page, `On ${toShortDayLabel(tomorrow)}`)).toBeVisible();
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(dialog).toBeHidden();
     await expect(saved).toBeVisible();
@@ -184,8 +187,8 @@ test.describe('repeat ends', () => {
 
     await completeAllSteps(page, 'Ready');
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(dueRow(page)).toBeDisabled();
-    await expect(saved).toBeVisible();
+    await expect(dueRow(page)).toHaveRole('group');
+    await expect(page.getByText('Done, read-only')).toBeVisible();
     await openHistory(page);
     const garden = await openHistoryEntry(page, { title: 'Water the garden', change: 'Edited' });
     await expect(historyField(garden, 'Repeat')).toContainText('AfterNo repeat');
@@ -194,7 +197,7 @@ test.describe('repeat ends', () => {
     await openPlan(page);
     await addAndOpenTask(page, 'Stretch');
     await chooseTodayAndDaily(page, today);
-    await chooseRepeatEnds(page, 'Never', 'End by a repeat count');
+    await chooseRepeatEnds(page, 'Endless', 'End by a repeat count');
     expect(await isInsideScreen(page, countPanel)).toBe(true);
     expect(await isInsideScreen(page, timesLeft)).toBe(true);
   });
