@@ -29,6 +29,11 @@ interface ContainerPrograms {
   imageFilePath: string;
 }
 
+export interface StartLimit {
+  tickets: number;
+  minutes: number;
+}
+
 export interface HarnessSettings extends GitHubSettings {
   streams: StreamNumbers;
   sessions: SessionOptions;
@@ -40,6 +45,7 @@ export interface Harness {
   repositoryFolder: string;
   databasePath: string;
   cloneFolderPrefix: string;
+  startLimit: StartLimit;
   sessionRecordsFolder: string;
   personalSkillsFolder: string;
   check: BackgroundProgram;
@@ -60,6 +66,7 @@ export interface BuildOrderTicket {
   status: string;
   milestone: string | null;
   labels: string[];
+  openBlockers?: number;
 }
 
 export type PageHarness = Pick<Harness, 'databasePath' | 'page'>;
@@ -77,6 +84,7 @@ interface SkippedTickets {
   held: number[];
   overlapping: number[];
   unlabeled: number[];
+  blocked: number[];
   otherStatus: number[];
 }
 
@@ -106,6 +114,7 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
     held: [],
     overlapping: [],
     unlabeled: [],
+    blocked: [],
     otherStatus: otherStatus.map(ticket => ticket.number),
   };
 
@@ -114,6 +123,8 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
 
     if (heldNumbers.has(ticket.number)) {
       skipped.held.push(ticket.number);
+    } else if ((ticket.openBlockers ?? 0) > 0) {
+      skipped.blocked.push(ticket.number);
     } else if (areas.length === 0) {
       skipped.unlabeled.push(ticket.number);
     } else if (areas.some(area => heldAreas.has(area))) {
@@ -182,6 +193,7 @@ function describeNoFit(milestone: string | null, skipped: SkippedTickets): strin
   const groups = [
     { label: 'Held by a stream', numbers: skipped.held },
     { label: 'Sharing an area label with a held ticket', numbers: skipped.overlapping },
+    { label: 'Waiting for another ticket', numbers: skipped.blocked },
     { label: 'With no area label', numbers: skipped.unlabeled },
     { label: 'Not In Progress or Todo', numbers: skipped.otherStatus },
   ];

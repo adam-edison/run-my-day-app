@@ -8,6 +8,7 @@ interface ItemTicket {
   milestone: string;
   labels: string[];
   author?: string;
+  openBlockers?: number;
 }
 
 export function makeBuildOrder(titles: Record<number, string>): object[] {
@@ -24,6 +25,7 @@ export function makeBuildOrder(titles: Record<number, string>): object[] {
 
 export function makeProjectItem(ticket: ItemTicket): object {
   const { number, title, status, milestone, labels, author = 'developer' } = ticket;
+  const { openBlockers = 0 } = ticket;
   return {
     id: FIRST_ITEM_ID + number,
     node_id: `item-node-${number}`,
@@ -35,6 +37,7 @@ export function makeProjectItem(ticket: ItemTicket): object {
       state: 'open',
       milestone: { title: milestone },
       labels: labels.map(name => ({ name })),
+      issue_dependencies_summary: { blocked_by: openBlockers },
     },
     fields: [{ id: STATUS_FIELD_ID, name: 'Status', value: { name: { raw: status } } }],
   };

@@ -146,6 +146,14 @@ export function holdTicket(database: DatabaseSync, held: HeldTicket): void {
   startPostTimes.run(held.ticketNumber);
 }
 
+export function countTicketsHeldSince(database: DatabaseSync, time: string): number {
+  const query = database.prepare(
+    'SELECT COUNT(*) AS count FROM ticket_post_times WHERE held_at > ?'
+  );
+  const row = query.get(time) as { count: number };
+  return row.count;
+}
+
 export function readPostTimes(database: DatabaseSync, ticketNumber: number): PostTimes {
   const query = database.prepare(
     'SELECT held_at, seen_at FROM ticket_post_times WHERE ticket_number = ?'

@@ -71,6 +71,7 @@ export async function createHarness(
     repositoryFolder,
     databasePath: join(repositoryFolder, '.harness', 'progress.sqlite'),
     cloneFolderPrefix: join(folder, 'stream-'),
+    startLimit: { tickets: 10, minutes: 10 },
     sessionRecordsFolder: join(stateFolder, 'records'),
     personalSkillsFolder: join(folder, 'skills'),
     check: {
