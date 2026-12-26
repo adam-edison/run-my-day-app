@@ -55,7 +55,7 @@ export class TaskApiFake implements TaskApiInterface, TaskEditorApiInterface {
   readonly savedRequests: UpdateTaskRequest[] = [];
   readonly stepDoneRequests: MarkStepDoneRequest[] = [];
   readonly completedTasks: TaskIdRequest[] = [];
-  private readonly savedTasks: Task[];
+  protected readonly savedTasks: Task[];
   private readonly taskIdsByOperation = new Map<string, string>();
   private readonly now: string;
 
