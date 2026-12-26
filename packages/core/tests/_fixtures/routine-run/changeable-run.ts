@@ -7,7 +7,7 @@ import { newYorkHistory, startRun } from './routine-run';
 
 type MarkStepDone = RoutineRunApis['taskApi']['markStepDone'];
 
-export function startChangeableRun(task: Task) {
+export function startChangeableRun(task: Task, playCount = 1) {
   const saved = { task };
   const markStepDone = vi.fn<MarkStepDone>(async request => {
     const result = applyStepDone(saved.task, request, readMoment());
@@ -19,7 +19,7 @@ export function startChangeableRun(task: Task) {
     saved.task = result.task;
     return { type: 'markedDone', task: result.task };
   });
-  const actor = startRun([task], markStepDone);
+  const actor = startRun(Array<Task>(playCount).fill(task), markStepDone);
   return {
     actor,
     saved,

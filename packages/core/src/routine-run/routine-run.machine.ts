@@ -13,9 +13,10 @@ import {
   isRunEnded,
   isRunGoing,
   overtimeState,
-  pauseStates,
   requestedRun,
 } from './routine-run-actions.helpers';
+import { pauseStates } from './run-pause.helpers';
+import { createSkipContents, skipTransitions } from './run-skip.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
 import {
   createRoutineRunRequests,
@@ -24,7 +25,7 @@ import {
 } from './routine-run-requests.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  const contents = createRunContents(clock);
+  const contents = { ...createRunContents(clock), ...createSkipContents(clock) };
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
@@ -37,6 +38,8 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       startRun: assign(contents.started),
       endStepAtTimeUp: assign(contents.endedAtTimeUp),
       endStepByDone: assign(contents.endedByDone),
+      skipStep: assign(contents.stepSkipped),
+      skipTask: assign(contents.taskSkipped),
       pauseStep: assign(contents.paused),
       resumeStep: assign(contents.resumed),
       extendStep: assign(contents.extended),
@@ -100,6 +103,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 after: { stepTimeLeft: endedCountdown },
                 on: {
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+                  ...skipTransitions,
                   paused: [endedAtTimeUp, { target: 'paused', actions: ['pauseStep', 'saveRun'] }],
                   extended: extendedStep,
                 },
@@ -114,6 +118,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                     { target: 'paused', reenter: true, actions: ['pauseStep', 'saveRun'] },
                   ],
                   doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+                  ...skipTransitions,
                   resumed: { target: 'running', actions: ['resumeStep', 'saveRun'] },
                   extended: extendedStep,
                 },

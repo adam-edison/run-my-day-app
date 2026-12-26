@@ -8,7 +8,7 @@ import type { MarkStepDoneRequest, RunLoop } from './task-request.domain';
 export function toStepDone(before: Task, request: MarkStepDoneRequest): StepDoneResult {
   const { stepId, timeSpentSeconds, run } = request;
 
-  if (run !== undefined && run.completionCount !== before.completionCount) {
+  if (run !== undefined && run.completionCount < before.completionCount) {
     return { type: 'unchanged' };
   }
 

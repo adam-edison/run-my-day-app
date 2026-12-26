@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
 import { routineNameSchema } from '../routine/routine.domain';
-import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { maxTimeSpentSeconds, stepEstimateSecondsSchema } from '../task/step-limits.domain';
 
 export const pauseLengthSecondsSchema = z.int().positive();
 
 export const addedSecondsSchema = z.int().positive();
+
+export const realSecondsSchema = z.int().nonnegative().max(maxTimeSpentSeconds);
 
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
@@ -56,8 +58,8 @@ export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
   changes: stepRunChangesSchema.extend({
     estimateSeconds: stepEstimateSecondsSchema,
-    realSeconds: timeSpentSecondsSchema.unwrap(),
-    outcome: z.enum(['done', 'interrupted']),
+    realSeconds: realSecondsSchema,
+    outcome: z.enum(['done', 'skipped', 'interrupted']),
   }),
 });
 

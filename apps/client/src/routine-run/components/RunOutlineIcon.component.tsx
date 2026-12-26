@@ -1,6 +1,7 @@
 import Check from 'lucide-react-native/icons/check';
 import Layers from 'lucide-react-native/icons/layers';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import SkipForward from 'lucide-react-native/icons/skip-forward';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import Timer from 'lucide-react-native/icons/timer';
 import { View } from 'react-native';
@@ -11,7 +12,7 @@ import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { RunOutlineIconProps } from '../routine-run.domain';
 
 const ICON_SIZE = 16;
-const DONE_STROKE_WIDTH = 2.25;
+const ENDED_STROKE_WIDTH = 2.25;
 const BAR_HEIGHTS = [8, 12, 6];
 
 const kindIcons = { routine: RefreshCw, task: SquareCheck, group: Layers, step: Timer };
@@ -35,8 +36,19 @@ export function RunOutlineIcon({ line }: RunOutlineIconProps) {
       <Check
         size={ICON_SIZE}
         color={colors.mutedForeground}
-        strokeWidth={DONE_STROKE_WIDTH}
+        strokeWidth={ENDED_STROKE_WIDTH}
         aria-label="Done"
+      />
+    );
+  }
+
+  if (line.phase === 'skipped') {
+    return (
+      <SkipForward
+        size={ICON_SIZE}
+        color={colors.mutedForeground}
+        strokeWidth={ENDED_STROKE_WIDTH}
+        aria-hidden
       />
     );
   }

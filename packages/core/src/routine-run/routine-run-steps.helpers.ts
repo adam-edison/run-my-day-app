@@ -37,15 +37,14 @@ export function toEndedStepContents(
   endedAt: number
 ) {
   const { steps, currentIndex, saves } = context;
-  const [step] = steps.slice(currentIndex);
+  const step = steps[currentIndex];
 
   if (step === undefined) {
     return {};
   }
 
   const { taskId, stepId, stepTitle } = step;
-  const laterSteps = steps.slice(currentIndex + 1);
-  const run = toRunLoop(step, laterSteps);
+  const run = toRunLoop(step, context);
   const request = { id: taskId, stepId, timeSpentSeconds: realSeconds, run };
   return {
     ...toStepRunContents(context, { outcome: 'done', realSeconds, endedAt }),
@@ -91,19 +90,10 @@ export function readFirstSave(context: RoutineRunContext): StepSave {
   return save;
 }
 
-function toRunLoop(step: RunStep, laterSteps: RunStep[]): RunLoop {
-  const { entryKey, stepId, completionCount, loopCount, group } = step;
-  const laterStepsOfTask = laterSteps.filter(later => later.entryKey === entryKey);
-  return {
-    completionCount,
-    roundCount: group?.roundCount ?? 1,
-    loopCount,
-    isLastOfStep: laterStepsOfTask.every(later => later.stepId !== stepId),
-    isLastOfTask: laterStepsOfTask.length === 0,
-  };
-}
-
-function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, endedAt }: StepEnd) {
+export function toStepRunContents(
+  context: RoutineRunContext,
+  { outcome, realSeconds, endedAt }: StepEnd
+) {
   const step = context.steps[context.currentIndex];
 
   if (step === undefined) {
@@ -122,4 +112,19 @@ function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, e
     stepRuns: [...context.stepRuns, stepRun],
     pauseChanges: context.pauseChanges,
   };
+}
+
+function toRunLoop(step: RunStep, { steps, currentIndex, skippedIndexes }: RoutineRunContext) {
+  const { entryKey, stepId, completionCount, loopCount, group } = step;
+  const unfinished = steps.filter(
+    (other, index) =>
+      other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))
+  );
+  return {
+    completionCount,
+    roundCount: group?.roundCount ?? 1,
+    loopCount,
+    isLastOfStep: unfinished.every(other => other.stepId !== stepId),
+    isLastOfTask: unfinished.length === 0,
+  } satisfies RunLoop;
 }

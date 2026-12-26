@@ -5,13 +5,18 @@ import type {
   RunProgress,
   RunStepParts,
 } from './run-outline.domain';
-import { toLoopDetail, toPositionText, toStepCountText } from './run-outline-text.helpers';
+import { toContainerDetail, toLoopDetail, toPositionText } from './run-outline-text.helpers';
+import { toContainerPhase, toEndedPhase } from './run-outline-phase.helpers';
 
 export function toRunOutline(
-  { steps, currentIndex }: RunProgress,
+  { steps, currentIndex, skippedIndexes }: RunProgress,
   pressedKeys: ReadonlySet<string>
 ): RunOutlineLine[] {
-  const parts = steps.map((step, index) => ({ step, index }));
+  const parts = steps.map((step, index) => ({
+    step,
+    index,
+    isSkipped: skippedIndexes.includes(index),
+  }));
   const nodes = toRoutineNodes(parts, currentIndex, 0);
   return toShownLines(nodes, pressedKeys, false);
 }
@@ -49,6 +54,7 @@ function toRoutineNodes(parts: RunPart[], currentIndex: number, depth: number): 
   return sections.flatMap(section => {
     const [first] = section;
     const name = first?.step.routines[depth]?.name;
+    const phase = toContainerPhase(section, currentIndex);
 
     if (first === undefined || name === undefined) {
       return toTaskNodes(section, currentIndex, depth);
@@ -61,9 +67,9 @@ function toRoutineNodes(parts: RunPart[], currentIndex: number, depth: number): 
           depth,
           kind: 'routine',
           name,
-          detail: toStepCountText(section),
+          detail: toContainerDetail(section, phase),
           estimateSeconds: toSeconds(section),
-          phase: toContainerPhase(section, currentIndex),
+          phase,
         },
         isAroundCurrentStep: hasCurrentStep(section, currentIndex),
         children: toRoutineNodes(section, currentIndex, depth + 1),
@@ -79,6 +85,7 @@ function toTaskNodes(parts: RunPart[], currentIndex: number, depth: number): Run
     return [];
   }
 
+  const phase = toContainerPhase(parts, currentIndex);
   const sections = toSections(parts, ({ step }) => step.group?.id ?? step.stepId);
   return [
     {
@@ -87,9 +94,9 @@ function toTaskNodes(parts: RunPart[], currentIndex: number, depth: number): Run
         depth,
         kind: 'task',
         name: first.step.taskTitle,
-        detail: toStepCountText(parts),
+        detail: toContainerDetail(parts, phase),
         estimateSeconds: toSeconds(parts),
-        phase: toContainerPhase(parts, currentIndex),
+        phase,
       },
       isAroundCurrentStep: hasCurrentStep(parts, currentIndex),
       children: sections.flatMap(section => toGroupNodes(section, currentIndex, depth + 1)),
@@ -117,7 +124,12 @@ function toGroupNodes(parts: RunPart[], currentIndex: number, depth: number): Ru
     const isPlayedBefore = ofRound.length === 0;
     const ofStep = parts.filter(({ step }) => step.stepId === stepId);
     return isPlayedBefore
-      ? toStepNodes({ parts: ofStep, currentIndex, depth: depth + 1, knownPhase: 'done' })
+      ? toStepNodes({
+          parts: ofStep,
+          currentIndex,
+          depth: depth + 1,
+          knownPhase: toEndedPhase(ofStep),
+        })
       : toStepNodes({ parts: ofRound, currentIndex, depth: depth + 1 });
   });
   return [
@@ -173,10 +185,6 @@ function hasCurrentStep(parts: RunPart[], currentIndex: number): boolean {
 function toShownParts(parts: RunPart[], currentIndex: number): RunPart[] {
   const left = parts.filter(({ index }) => index >= currentIndex);
   return left.length === 0 ? parts.slice(-1) : left.slice(0, 1);
-}
-
-function toContainerPhase(parts: RunPart[], currentIndex: number): 'done' | 'left' {
-  return parts.every(({ index }) => index < currentIndex) ? 'done' : 'left';
 }
 
 function toSeconds(parts: RunPart[]): number {
