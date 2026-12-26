@@ -8,12 +8,12 @@ import { DigitKeypad } from '../../task/components/DigitKeypad.component';
 import { useTimeSpentEntry } from '../../task/hooks/use-time-spent-entry.hook';
 import type { PauseLengthEntryProps } from '../routine-run.domain';
 
-const SUGGESTED_SECONDS = 5 * 60;
+const NO_DIGITS = '';
 
 export function PauseLengthEntry({ isShown, onChoose }: PauseLengthEntryProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const [error, setError] = useState<string | null>(null);
-  const entry = useTimeSpentEntry(SUGGESTED_SECONDS, null, lengthSeconds => {
+  const entry = useTimeSpentEntry(0, NO_DIGITS, lengthSeconds => {
     if (lengthSeconds === null) {
       setError(fewerThanOneSecondMessage);
     } else {
@@ -33,7 +33,6 @@ export function PauseLengthEntry({ isShown, onChoose }: PauseLengthEntryProps) {
         label="Length"
         display={entry.display}
         placeholder="00h 00m 00s"
-        deleteLabel={entry.deleteLabel}
         hasDigits={entry.hasDigits}
         onTypeDigit={digit => {
           entry.typeDigit(digit);

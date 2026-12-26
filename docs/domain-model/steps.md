@@ -377,7 +377,7 @@ Dishes, estimate 10 min
 0 ---- 4 min [paused 6 min] ---- resume at 4 min elapsed, 6 min left
 ```
 
-A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes. You can pause again during a pause, with another length. The new length counts from that moment and replaces the old pause.
+A pause can have a length, any positive length in seconds, minutes, or hours. No length is suggested, so the length is empty until you enter one. During a timed pause, the run shows the time until it resumes, and counts it down. A timed pause ends when its length runs out, and the run resumes. You can pause again during a pause, with another length. The new length counts from that moment and replaces the old pause.
 
 ```text
 Dishes, estimate 10 min

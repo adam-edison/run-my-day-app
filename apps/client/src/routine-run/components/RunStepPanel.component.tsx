@@ -27,7 +27,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         leftMilliseconds={currentEndsAt - (pausedAt ?? now)}
         totalMilliseconds={step.estimateSeconds * MILLISECONDS_PER_SECOND}
         isOvertime={state.isOvertime}
-        pauseText={isPaused ? toPauseText(state) : null}
+        pauseText={isPaused ? toPauseText(state, now) : null}
       />
       <Button
         title="Done"

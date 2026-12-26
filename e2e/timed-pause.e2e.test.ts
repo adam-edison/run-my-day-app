@@ -44,7 +44,8 @@ test.describe('pausing a run for a set time', () => {
 
     const dialog = await openPauseLengthDialog(page);
     const length = dialog.getByLabel('Length', { exact: true });
-    await expect(length).toHaveValue('00h 05m 00s');
+    await expect(length).toHaveValue('');
+    await expect(length).toHaveAttribute('placeholder', '00h 00m 00s');
     await expect.poll(() => readPauseLengthDialogLayout(page)).toEqual(pauseDialogLaidOut);
     await savePullRequestScreenshot(page, testInfo, '02-length-of-the-pause');
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -60,13 +61,14 @@ test.describe('pausing a run for a set time', () => {
     await expect(length).toHaveValue('00h 10m 00s');
     await dialog.getByRole('button', { name: 'Pause', exact: true }).click();
 
-    await expect(current.getByText('Paused for 10 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (10:00|9:5\d)$/)).toBeVisible();
     await expect(page.getByText('ends 07:15')).toBeVisible();
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
     await savePullRequestScreenshot(page, testInfo, '03-paused-for-10-minutes');
     const firstTimeLeft = await timeLeft.innerText();
     await page.clock.fastForward('05:00');
     await expect(timeLeft).toHaveText(firstTimeLeft);
+    await expect(current.getByText(/^Paused, resumes in 4:[345]\d$/)).toBeVisible();
     await expect(page.getByText('ends 07:20')).toBeVisible();
     await page.clock.fastForward('05:00');
     await expect(pause).toBeVisible();
@@ -75,9 +77,9 @@ test.describe('pausing a run for a set time', () => {
     await savePullRequestScreenshot(page, testInfo, '04-resumed-by-itself');
 
     await pauseFor(page, '13000');
-    await expect(current.getByText('Paused for 1 h 30 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in 1:(30:00|29:5\d)$/)).toBeVisible();
     await pauseFor(page, '200');
-    await expect(current.getByText('Paused for 2 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (2:00|1:5\d)$/)).toBeVisible();
     await page.clock.fastForward('02:00');
     await expect(pause).toBeVisible();
 
@@ -121,7 +123,7 @@ test.describe('pausing a run for a set time', () => {
     await page.clock.fastForward('05:00');
     await page.reload();
     await expect(resume).toBeVisible();
-    await expect(current.getByText('Paused for 10 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in 4:[2345]\d$/)).toBeVisible();
     await page.clock.fastForward('05:00');
     await expect(pause).toBeVisible();
 

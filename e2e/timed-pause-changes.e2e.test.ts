@@ -34,15 +34,21 @@ test.describe('changes around a pause for a set time', () => {
       current.getByRole('heading', { name: 'Counters', includeHidden: true })
     ).toHaveText('Counters');
     await expect(dialog).toBeVisible();
+    for (const digit of ['5', '0', '0']) {
+      await dialog.getByRole('button', { name: digit, exact: true }).tap();
+    }
     await dialog.getByRole('button', { name: 'Pause', exact: true }).tap();
-    await expect(current.getByText('Paused for 5 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (5:00|4:5\d)$/)).toBeVisible();
 
     await openPauseLengthDialog(page);
     await page.clock.fastForward('05:00');
     await expect(dialog).toBeVisible();
+    for (const digit of ['5', '0', '0']) {
+      await dialog.getByRole('button', { name: digit, exact: true }).tap();
+    }
     await dialog.getByRole('button', { name: 'Pause', exact: true }).tap();
     await expect(resume).toBeVisible();
-    await expect(current.getByText('Paused for 5 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (5:00|4:5\d)$/)).toBeVisible();
     await resume.tap();
     await expect(pause).toBeVisible();
 
@@ -120,7 +126,7 @@ test.describe('changes around a pause for a set time', () => {
     await archiveTask(page, shower);
 
     await pauseFor(page, '20');
-    await expect(current.getByText('Paused for 20 s')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in 0:(20|1\d)$/)).toBeVisible();
     await page.clock.fastForward('00:20');
     await expect(pause).toBeVisible();
     await done.click();
@@ -145,7 +151,7 @@ test.describe('changes around a pause for a set time', () => {
     await startRoutine(page, 'Morning routine');
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     await pauseFor(page, '1000');
-    await expect(current.getByText('Paused for 10 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (10:00|9:5\d)$/)).toBeVisible();
 
     await context.clearCookies();
     await page.reload();

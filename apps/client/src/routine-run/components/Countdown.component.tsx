@@ -77,5 +77,6 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.label,
     lineHeight: 16,
+    fontVariant: ['tabular-nums'],
   },
 }));

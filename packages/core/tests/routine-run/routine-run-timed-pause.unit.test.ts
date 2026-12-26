@@ -27,11 +27,12 @@ describe('pausing a run for a set length', () => {
     actor.send({ type: 'paused', lengthSeconds: 600 });
     await vi.advanceTimersByTimeAsync(10 * MINUTE - SECOND);
     const paused = toRoutineRunState(actor.getSnapshot());
+    const pauseText = toPauseText(paused, Date.now());
     await vi.advanceTimersByTimeAsync(SECOND);
     const resumed = toRoutineRunState(actor.getSnapshot());
 
     expect(paused.phase).toBe('paused');
-    expect(toPauseText(paused)).toBe('Paused for 10 min');
+    expect(pauseText).toBe('Paused, resumes in 0:01');
     expect(paused.currentEndsAt - (paused.pausedAt ?? 0)).toBe(6 * MINUTE);
     expect(new Date().toISOString()).toBe('2026-12-16T10:10:00.000Z');
     expect(resumed.phase).toBe('running');
@@ -49,7 +50,22 @@ describe('pausing a run for a set length', () => {
     const state = toRoutineRunState(actor.getSnapshot());
 
     expect(state.phase).toBe('paused');
-    expect(toPauseText(state)).toBe('Paused');
+    expect(toPauseText(state, Date.now())).toBe('Paused');
+    actor.stop();
+  });
+
+  it('counts down the time until the run resumes, second by second, while the time left of Dishes stands still', async () => {
+    const { actor } = startStoppableRun([toTask('Dishes', 10 * 60)]);
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+
+    actor.send({ type: 'paused', lengthSeconds: 5400 });
+    const state = toRoutineRunState(actor.getSnapshot());
+    const pausedAt = Date.now();
+
+    expect(toPauseText(state, pausedAt)).toBe('Paused, resumes in 1:30:00');
+    expect(toPauseText(state, pausedAt + SECOND)).toBe('Paused, resumes in 1:29:59');
+    expect(toPauseText(state, pausedAt + 80 * MINUTE)).toBe('Paused, resumes in 10:00');
+    expect(state.currentEndsAt - (state.pausedAt ?? 0)).toBe(6 * MINUTE);
     actor.stop();
   });
 
@@ -74,13 +90,14 @@ describe('pausing a run for a set length', () => {
     actor.send({ type: 'paused', lengthSeconds: 600 });
     await vi.advanceTimersByTimeAsync(2 * MINUTE);
     actor.send({ type: 'paused', lengthSeconds: 1200 });
+    const pauseText = toPauseText(toRoutineRunState(actor.getSnapshot()), Date.now());
     await vi.advanceTimersByTimeAsync(20 * MINUTE - SECOND);
     const paused = toRoutineRunState(actor.getSnapshot());
     await vi.advanceTimersByTimeAsync(SECOND);
     const resumed = toRoutineRunState(actor.getSnapshot());
 
     expect(paused.phase).toBe('paused');
-    expect(toPauseText(paused)).toBe('Paused for 20 min');
+    expect(pauseText).toBe('Paused, resumes in 20:00');
     expect(new Date().toISOString()).toBe('2026-12-16T07:26:00.000Z');
     expect(resumed.phase).toBe('running');
     expect(resumed.currentEndsAt - Date.now()).toBe(6 * MINUTE);

@@ -1,11 +1,16 @@
-import { formatEstimate } from '../task/task-estimate.helpers';
 import type { PausedStep, RoutineRunState } from './routine-run.domain';
 import type { PauseChange } from './run-record.domain';
+import { toCountdownText } from './run-time.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
-export function toPauseText({ pauseSeconds }: Pick<RoutineRunState, 'pauseSeconds'>): string {
-  return pauseSeconds === null ? 'Paused' : `Paused for ${formatEstimate(pauseSeconds)}`;
+export function toPauseText(
+  state: Pick<RoutineRunState, 'pausedAt' | 'pauseSeconds'>,
+  now: number
+): string {
+  return state.pauseSeconds === null
+    ? 'Paused'
+    : `Paused, resumes in ${toCountdownText(toPauseEndsAt(state) - now)}`;
 }
 
 export function toPauseEndsAt({

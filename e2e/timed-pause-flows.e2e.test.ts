@@ -48,7 +48,7 @@ test.describe('flows around a pause for a set time', () => {
 
     await pauseFor(page, '100');
 
-    await expect(current.getByText('Paused for 1 min')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in (1:00|0:5\d)$/)).toBeVisible();
     await expect(overtime).toHaveText(/^\+2:[12]\d$/);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
 
@@ -82,7 +82,7 @@ test.describe('flows around a pause for a set time', () => {
     expect(await countHeldScreenWakeLocks(page)).toBe(1);
 
     await pauseFor(page, '1000');
-    await expect(page.getByText('Paused for 10 min')).toBeVisible();
+    await expect(page.getByText(/^Paused, resumes in (10:00|9:5\d)$/)).toBeVisible();
     expect(await countHeldScreenWakeLocks(page)).toBe(1);
 
     await bulb.click();
@@ -130,7 +130,7 @@ test.describe('flows around a pause for a set time', () => {
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('Paused for 20 min')).toBeVisible();
+    await expect(page.getByText(/^Paused, resumes in (20:00|19:5\d)$/)).toBeVisible();
     await expect(more).toBeFocused();
   });
 
@@ -176,7 +176,7 @@ test.describe('flows around a pause for a set time', () => {
     await expect.poll(() => readPauseLengthDialogLayout(page)).toEqual(pauseDialogLaidOut);
     await dialog.getByRole('button', { name: 'Pause', exact: true }).click();
 
-    await expect(current.getByText('Paused for 100 h 40 min 39 s')).toBeVisible();
+    await expect(current.getByText(/^Paused, resumes in 100:40:3\d$/)).toBeVisible();
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
     expect(await isEachInside(current.getByText(/./), current)).toBe(true);
     for (const button of [more, resume, stop]) {

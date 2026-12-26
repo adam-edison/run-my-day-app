@@ -4,23 +4,23 @@ import { openMorningRun } from '../../_fixtures/routine-run/run-screen';
 import { toTask } from '../../_fixtures/routine/routine-editor';
 
 describe('the menu of a run', () => {
-  it('pauses for the suggested 5 minutes', async () => {
+  it('opens with an empty length, and asks for at least 1 second when nothing is entered', async () => {
     const user = userEvent.setup();
     await openMorningRun(toTask('shower', 'Shower', [5]));
     await user.press(screen.getByRole('button', { name: 'More' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Pause for a set time' }));
     const dialog = await screen.findByLabelText('Pause for');
-    const suggested = within(dialog).getByLabelText('Length').props.value;
+    const length = within(dialog).getByLabelText('Length');
+    const { value, placeholder } = length.props;
 
     await user.press(within(dialog).getByRole('button', { name: 'Pause' }));
 
-    expect(suggested).toBe('00h 05m 00s');
-    expect(screen.queryByLabelText('Pause for')).not.toBeOnTheScreen();
-    expect(screen.getByText('Paused for 5 min')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+    expect({ value, placeholder }).toEqual({ value: '', placeholder: '00h 00m 00s' });
+    expect(within(dialog).getByText('Enter at least 1 second.')).toBeOnTheScreen();
+    expect(screen.queryByText(/^Paused/)).not.toBeOnTheScreen();
   });
 
-  it('pauses for 1 h 30 min when the typed digits replace the suggested length', async () => {
+  it('pauses for the typed 1 h 30 min, and shows the time until the run resumes', async () => {
     const user = userEvent.setup();
     await openMorningRun(toTask('shower', 'Shower', [5]));
     await user.press(screen.getByRole('button', { name: 'More' }));
@@ -32,7 +32,8 @@ describe('the menu of a run', () => {
     }
     await user.press(within(dialog).getByRole('button', { name: 'Pause' }));
 
-    expect(screen.getByText('Paused for 1 h 30 min')).toBeOnTheScreen();
+    expect(screen.getByText(/^Paused, resumes in 1:(30:00|29:5\d)$/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
   });
 
   it('asks for at least 1 second, and stays open, when the length is 0', async () => {
