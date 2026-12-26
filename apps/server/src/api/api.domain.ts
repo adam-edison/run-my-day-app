@@ -10,6 +10,7 @@ import type { SignedInUser } from '../authentication/authentication.domain';
 import type {
   CalendarEventsReadServiceInterface,
   CalendarServiceInterface,
+  CalendarSettingsServiceInterface,
 } from '../calendar/calendar.domain';
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
@@ -40,6 +41,7 @@ interface ApiServices {
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
   calendarService: CalendarServiceInterface;
+  calendarSettingsService: CalendarSettingsServiceInterface;
   calendarEventsReadService: CalendarEventsReadServiceInterface;
 }
 

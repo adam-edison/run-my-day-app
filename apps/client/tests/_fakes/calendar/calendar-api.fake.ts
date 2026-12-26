@@ -3,6 +3,7 @@ import type {
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
+  ReadAhead,
 } from '@run-my-day/core/calendar';
 import type {
   CalendarApiInterface,
@@ -16,11 +17,13 @@ export class CalendarApiFake implements CalendarApiInterface {
   failsStart = false;
   failsDisconnect = false;
   failsChoose = false;
+  failsReadAhead = false;
   disconnectCount = 0;
   readCount = 0;
   private heldRead: Promise<CalendarEventsRead> | null = null;
   private readonly heldReadAnswers: ((read: CalendarEventsRead) => void)[] = [];
   readonly chosenCalendarIds: string[] = [];
+  readonly savedDaysAhead: number[] = [];
 
   constructor(status: CalendarStatus = { state: 'notConnected' }) {
     this.status = status;
@@ -68,6 +71,15 @@ export class CalendarApiFake implements CalendarApiInterface {
     this.chosenCalendarIds.push(calendarId);
     this.status = { ...this.status, blocksCalendar };
     return { type: 'chosen', status: this.status };
+  }
+
+  async saveReadAhead(readAhead: ReadAhead): Promise<ReadAhead> {
+    if (this.failsReadAhead) {
+      throw new Error('The server did not answer');
+    }
+
+    this.savedDaysAhead.push(readAhead.daysAhead);
+    return readAhead;
   }
 
   holdRead(): void {

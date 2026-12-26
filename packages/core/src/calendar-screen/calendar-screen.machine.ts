@@ -4,7 +4,14 @@ import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
   CalendarStatus,
+  ReadAhead,
 } from '../calendar/calendar.domain';
+import { isDaysAheadAllowed, toDaysAhead } from '../calendar/calendar-read-ahead.helpers';
+import {
+  emptyReadAheadDraft,
+  toReadAheadDraft,
+  toStatusWithDaysAhead,
+} from './calendar-read-ahead.helpers';
 import type {
   CalendarApiInterface,
   CalendarScreenContext,
@@ -33,12 +40,22 @@ export function createCalendarScreenMachine(
       chooseBlocksCalendar: fromPromise<ChooseBlocksCalendarResult, string>(({ input, signal }) =>
         calendarApi.chooseBlocksCalendar({ calendarId: input }, signal)
       ),
+      saveReadAhead: fromPromise<ReadAhead, ReadAhead>(({ input, signal }) =>
+        calendarApi.saveReadAhead(input, signal)
+      ),
+    },
+    guards: {
+      isReadAheadAllowed: ({ context }) => {
+        const daysAhead = toDaysAhead(context.readAheadDraft.text);
+        return isDaysAheadAllowed(daysAhead);
+      },
     },
   }).createMachine({
     context: {
       status: null,
       lastReadAt: null,
       message: connectionResult === 'connected' ? null : connectionResult,
+      readAheadDraft: emptyReadAheadDraft,
     },
     initial: 'loading',
     on: {
@@ -59,6 +76,13 @@ export function createCalendarScreenMachine(
           connectPressed: { target: 'connecting', actions: assign({ message: null }) },
           disconnectPressed: { target: 'disconnecting', actions: assign({ message: null }) },
           chosen: { target: 'choosing', actions: assign({ message: null }) },
+          readAheadOpened: {
+            target: 'editingReadAhead',
+            actions: assign({
+              message: null,
+              readAheadDraft: ({ context }) => toReadAheadDraft(context.status),
+            }),
+          },
         },
       },
       reloading: {
@@ -110,6 +134,54 @@ export function createCalendarScreenMachine(
             },
           ],
           onError: { target: 'ready', actions: assign({ message: 'chooseFailed' }) },
+        },
+      },
+      editingReadAhead: {
+        on: {
+          readAheadChanged: {
+            actions: assign({
+              readAheadDraft: ({ event }) => ({ text: event.text, problem: null }),
+            }),
+          },
+          readAheadClosed: 'ready',
+          readAheadSaveRequested: [
+            { guard: 'isReadAheadAllowed', target: 'savingReadAhead' },
+            {
+              actions: assign({
+                readAheadDraft: ({ context }) => ({
+                  ...context.readAheadDraft,
+                  problem: 'outOfRange',
+                }),
+              }),
+            },
+          ],
+        },
+      },
+      savingReadAhead: {
+        entry: assign({
+          readAheadDraft: ({ context }) => ({ ...context.readAheadDraft, problem: null }),
+        }),
+        invoke: {
+          src: 'saveReadAhead',
+          input: ({ context }) => ({ daysAhead: toDaysAhead(context.readAheadDraft.text) }),
+          onDone: {
+            target: 'ready',
+            actions: assign({
+              status: ({ context, event }) =>
+                context.status === null
+                  ? null
+                  : toStatusWithDaysAhead(context.status, event.output.daysAhead),
+            }),
+          },
+          onError: {
+            target: 'editingReadAhead',
+            actions: assign({
+              readAheadDraft: ({ context }) => ({
+                ...context.readAheadDraft,
+                problem: 'saveFailed',
+              }),
+            }),
+          },
         },
       },
     },

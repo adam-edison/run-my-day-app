@@ -31,6 +31,7 @@ describe('calendar read when the app opens', () => {
   it('shows the new time in Settings when the read finishes after the card loaded', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
+      daysAhead: 2,
       lastReadAt: '2026-12-18T15:42:00.000Z',
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: { id: 'primary', name: 'ada@example.com' },
@@ -51,6 +52,7 @@ describe('calendar read when the app opens', () => {
     await withWebPlatform(async () => {
       const calendarApi = new CalendarApiFake({
         state: 'connected',
+        daysAhead: 2,
         lastReadAt: '2026-12-18T15:42:00.000Z',
         calendars: [{ id: 'primary', name: 'ada@example.com' }],
         blocksCalendar: { id: 'primary', name: 'ada@example.com' },

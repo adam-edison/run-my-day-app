@@ -4,6 +4,7 @@ import type {
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
+  ReadAhead,
 } from '../calendar/calendar.domain';
 
 export type ChooseBlocksCalendarResult =
@@ -17,6 +18,7 @@ export interface CalendarApiInterface {
     request: ChooseBlocksCalendarRequest,
     signal: AbortSignal
   ): Promise<ChooseBlocksCalendarResult>;
+  saveReadAhead(readAhead: ReadAhead, signal: AbortSignal): Promise<ReadAhead>;
   readEvents(): Promise<CalendarEventsRead>;
 }
 
@@ -31,19 +33,38 @@ export type CalendarMessage =
   | 'chooseFailed'
   | 'chosenCalendarMissing';
 
+export type ConnectionStatus = Extract<CalendarStatus, { daysAhead: number }>;
+
+export type ReadAheadProblem = 'outOfRange' | 'saveFailed';
+
+export interface ReadAheadDraft {
+  text: string;
+  problem: ReadAheadProblem | null;
+}
+
 type CalendarScreenPhase =
-  'loading' | 'loadFailed' | 'ready' | 'reloading' | 'connecting' | 'disconnecting' | 'choosing';
+  | 'loading'
+  | 'loadFailed'
+  | 'ready'
+  | 'reloading'
+  | 'connecting'
+  | 'disconnecting'
+  | 'choosing'
+  | 'editingReadAhead'
+  | 'savingReadAhead';
 
 export interface CalendarScreenState {
   phase: CalendarScreenPhase;
   status: CalendarStatus | null;
   message: CalendarMessage | null;
+  readAheadDraft: ReadAheadDraft;
 }
 
 export interface CalendarScreenContext {
   status: CalendarStatus | null;
   lastReadAt: string | null;
   message: CalendarMessage | null;
+  readAheadDraft: ReadAheadDraft;
 }
 
 export type CalendarScreenEvent =
@@ -51,4 +72,8 @@ export type CalendarScreenEvent =
   | { type: 'eventsRead'; lastReadAt: string | null }
   | { type: 'connectPressed' }
   | { type: 'disconnectPressed' }
-  | { type: 'chosen'; calendarId: string };
+  | { type: 'chosen'; calendarId: string }
+  | { type: 'readAheadOpened' }
+  | { type: 'readAheadChanged'; text: string }
+  | { type: 'readAheadClosed' }
+  | { type: 'readAheadSaveRequested' };
