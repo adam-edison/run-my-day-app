@@ -3,6 +3,7 @@ import { chooseInMenu, openLibrary, scanMusicFolder } from './_fixtures/library'
 import { useMusicFolders, writeNumberedSongs, writeTaggedSong } from './_fixtures/music-folders';
 import { closeSheet, tabToClose } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ hasTouch: true });
 
@@ -123,8 +124,9 @@ test.describe('library flows', () => {
     await openLibrary(page);
     await expect(page.getByText('Private Song')).toBeVisible();
 
-    await context.clearCookies();
     await page.getByRole('tab', { name: 'Plan', exact: true }).click();
+    await context.clearCookies();
+    await addTask(page, 'Call the bank');
     await expect(page).toHaveURL('/sign-in');
     await fillSignIn(page, second);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
