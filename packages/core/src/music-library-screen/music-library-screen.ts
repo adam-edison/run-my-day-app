@@ -1,5 +1,6 @@
 export type { MusicLibraryActor } from './music-library-actor.domain';
 export type {
+  FolderAccessAnswer,
   FolderScanResult,
   MusicCatalogInterface,
   MusicFileEntry,

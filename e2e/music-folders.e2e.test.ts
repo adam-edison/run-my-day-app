@@ -1,5 +1,5 @@
-import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
-import { isAbove } from './_fixtures/boxes';
+import { createAccount } from './_fixtures/account';
+import { leaveMusicLibrary, openMusicLibrary, shownText } from './_fixtures/library';
 import {
   deleteMusicEntry,
   holdMusicFiles,
@@ -24,14 +24,11 @@ test.describe('music folders', () => {
     await writeMusicFile(page, 'Music/Rock/live.flac', 'noLength');
     await writeMusicFile(page, 'Music/broken.m4a', 'broken');
     await writeMusicFile(page, 'Music/notes.txt', 'text');
-    await chooseFromAccountMenu(page, 'Settings');
-    const musicHeading = page.getByRole('heading', { name: 'Music Library' });
-    const dayHeading = page.getByRole('heading', { name: 'Day and time' });
+    await openMusicLibrary(page);
     const scan = page.getByRole('button', { name: 'Scan', exact: true });
     const notAdded = page.getByRole('list', { name: 'Files not added' });
 
-    await expect(page.getByText('No tracks yet')).toBeVisible();
-    expect(await isAbove(musicHeading, dayHeading)).toBe(true);
+    await expect(shownText(page, 'No tracks yet')).toBeVisible();
     await expect(scan).toBeDisabled();
 
     await pickMusicFolder(page, null);
@@ -44,7 +41,7 @@ test.describe('music folders', () => {
     await savePullRequestScreenshot(page, testInfo, '01-folder-added-with-no-tracks-yet');
     await scan.click();
 
-    await expect(page.getByText('2 tracks')).toBeVisible();
+    await expect(shownText(page, '2 tracks')).toBeVisible();
 
     await savePullRequestScreenshot(page, testInfo, '02-tracks-and-files-not-added-after-a-scan');
     await page.getByRole('link', { name: '2 files not added' }).click();
@@ -61,8 +58,8 @@ test.describe('music folders', () => {
 
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page).toHaveURL('/settings');
-    await expect(page.getByText('2 tracks')).toBeVisible();
+    await expect(page).toHaveURL('/settings/music-library');
+    await expect(shownText(page, '2 tracks')).toBeVisible();
 
     await writeMusicFile(page, 'Music/Rock/live.flac', 'song');
     await writeMusicFile(page, 'Music/three.flac', 'song');
@@ -70,12 +67,12 @@ test.describe('music folders', () => {
     await context.setOffline(true);
     await scan.click();
 
-    await expect(page.getByText('3 tracks')).toBeVisible();
+    await expect(shownText(page, '3 tracks')).toBeVisible();
     await expect(page.getByRole('link', { name: '1 file not added' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Remove Music' }).click();
 
-    await expect(page.getByText('No tracks yet')).toBeVisible();
+    await expect(shownText(page, 'No tracks yet')).toBeVisible();
     await expect(page.getByRole('link', { name: /not added/ })).toHaveCount(0);
     await savePullRequestScreenshot(page, testInfo, '03-folder-and-its-tracks-removed');
   });
@@ -86,7 +83,7 @@ test.describe('music folders', () => {
     await useMusicFolders(page, 'computer');
     await createAccount(page, 'music-scan-away@example.com');
     await writeMusicFile(page, 'Music/one.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await pickMusicFolder(page, 'Music');
     const scan = page.getByRole('button', { name: 'Scan', exact: true });
     await expect(scan).toBeEnabled();
@@ -95,17 +92,17 @@ test.describe('music folders', () => {
     await expect(page.getByText('0 / 1 files')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove Music' })).toBeDisabled();
 
-    await page.getByRole('button', { name: 'Back' }).click();
+    await leaveMusicLibrary(page);
     await page.getByRole('tab', { name: 'Tasks' }).click();
     await expect(page).toHaveURL('/tasks');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
 
     await expect(page.getByRole('progressbar', { name: 'Scan progress' })).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '01-scan-still-running-after-returning');
 
     await releaseMusicFiles(page);
 
-    await expect(page.getByText('1 track', { exact: true })).toBeVisible();
+    await expect(shownText(page, '1 track')).toBeVisible();
 
     await writeMusicFile(page, 'Music/two.flac', 'song');
     await holdMusicFiles(page);
@@ -113,7 +110,7 @@ test.describe('music folders', () => {
     await expect(page.getByText('0 / 2 files')).toBeVisible();
     await page.reload();
 
-    await expect(page.getByText('1 track', { exact: true })).toBeVisible();
+    await expect(shownText(page, '1 track')).toBeVisible();
     await expect(scan).toBeEnabled();
   });
 
@@ -125,7 +122,7 @@ test.describe('music folders', () => {
     await writeMusicFile(page, 'Storage/Music/one.flac', 'song');
     await writeMusicFile(page, 'Storage/Music/Rock/two.flac', 'song');
     await writeMusicFile(page, 'Card/Rock/other.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await pickMusicFolder(page, 'Storage/Music');
     await expect(page.getByRole('button', { name: 'Remove Music' })).toBeVisible();
     const message = page.getByRole('alert');
@@ -159,7 +156,7 @@ test.describe('music folders', () => {
     await writeMusicFile(page, 'Card/one.flac', 'song');
     await writeMusicFile(page, 'Private/two.flac', 'song');
     await writeMusicFile(page, 'Calm/three.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await pickMusicFolder(page, 'Card');
     await expect(page.getByRole('button', { name: 'Remove Card' })).toBeEnabled();
     await pickMusicFolder(page, 'Private');
@@ -167,14 +164,14 @@ test.describe('music folders', () => {
     await pickMusicFolder(page, 'Calm');
     await expect(page.getByRole('button', { name: 'Remove Calm' })).toBeEnabled();
     await page.getByRole('button', { name: 'Scan', exact: true }).click();
-    await expect(page.getByText('3 tracks')).toBeVisible();
+    await expect(shownText(page, '3 tracks')).toBeVisible();
 
     await deleteMusicEntry(page, 'Card');
     await refuseMusicFolder(page, 'Private');
     await writeMusicFile(page, 'Calm/four.flac', 'song');
     await page.getByRole('button', { name: 'Scan', exact: true }).click();
 
-    await expect(page.getByText('4 tracks')).toBeVisible();
+    await expect(shownText(page, '4 tracks')).toBeVisible();
     const folders = page.getByRole('list', { name: 'Music folders' }).getByRole('listitem');
     await expect(folders).toHaveText([
       'CardNot foundRemove',

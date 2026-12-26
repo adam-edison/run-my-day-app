@@ -1,5 +1,10 @@
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import { isManualSort, manualSortProperty, type TaskMove } from '@run-my-day/core/task-view';
+import {
+  isManualSort,
+  manualSortProperty,
+  type TaskMove,
+  type TaskViewSort,
+} from '@run-my-day/core/task-view';
 import {
   hasMovableTasks,
   isChosenViewSaved,
@@ -8,13 +13,13 @@ import {
 import { useEffect } from 'react';
 
 import { useAppClients } from '../../app.context';
+import type { SortListProps } from '../../list-query/list-query.domain';
 import type { PageListMove } from '../../navigation/page-list-drag.domain';
 import { toTaskSortFields } from '../components/task-filter-fields';
 import type {
   LoadedTaskList,
   OrderQuestionProps,
   TaskMoveHandler,
-  TaskQuerySheetsProps,
   TaskViewActor,
 } from '../task-view.domain';
 
@@ -45,7 +50,7 @@ export function useManualOrder(
   }, [taskListApi, page, taskViews, send]);
 
   const isManualOffered = isChosenViewSaved(context);
-  const sortListProps: TaskQuerySheetsProps['sortListProps'] = {
+  const sortListProps: SortListProps<TaskViewSort['property']> = {
     sorts: toDraftQuery(context).sorts,
     fields: toTaskSortFields(isManualOffered),
     onEdit(edit) {

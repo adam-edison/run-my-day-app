@@ -65,6 +65,7 @@ test.describe('the look of every page', () => {
       { path: '/history', shown: page.getByRole('listitem').first() },
       { path: '/library', shown: page.getByRole('tab', { name: 'Library' }) },
       { path: '/settings', shown: page.getByRole('button', { name: 'Day starts at' }) },
+      { path: '/settings/music-library', shown: page.getByRole('button', { name: 'Add folder' }) },
     ];
 
     for (const { path, shown } of pages) {

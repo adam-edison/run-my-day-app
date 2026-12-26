@@ -1,7 +1,9 @@
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { chooseInMenu, openLibrary, scanMusicFolder } from './_fixtures/library';
 import { useMusicFolders, writeNumberedSongs, writeTaggedSong } from './_fixtures/music-folders';
+import { closeSheet, tabToClose } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ hasTouch: true });
 
@@ -13,19 +15,25 @@ test.describe('library flows', () => {
     await scanMusicFolder(page, '101 tracks');
     await openLibrary(page);
     const search = page.getByRole('textbox', { name: 'Search tracks' });
-    const filter = page.getByRole('button', { name: 'Filter', exact: true });
+    const more = page.getByRole('button', { name: 'More', exact: true });
     const filters = page.getByLabel('Filters', { exact: true });
     const pager = page.getByRole('group', { name: 'Track pages' });
     await expect(pager).toContainText('1–100 of 101');
 
-    await search.focus();
+    await page.getByRole('button', { name: 'Search tracks' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(search).toBeFocused();
     await page.keyboard.type('0101');
     await expect(pager).toContainText('1–1 of 1');
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.press('Backspace');
     await page.keyboard.press('Tab');
-    await expect(filter).toBeFocused();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Search tracks' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: /^Filter/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await tabToClose(page, 'Filter');
     await filters.getByRole('button', { name: 'Add filter' }).focus();
     await page.keyboard.press('Enter');
     await filters.getByLabel('Value').focus();
@@ -33,7 +41,16 @@ test.describe('library flows', () => {
     await expect(pager).toContainText('1–9 of 9');
     await filters.getByRole('button', { name: 'Clear' }).focus();
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Sort, 1 sort' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(filters).toBeHidden();
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: /^Filter/ })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: /^Sort/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await tabToClose(page, 'Sort');
+    await page.getByRole('button', { name: 'Add sort' }).focus();
     await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'Direction, Ascending' }).focus();
     await page.keyboard.press('Enter');
@@ -42,6 +59,8 @@ test.describe('library flows', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('Song 0101')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Direction, Descending' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByLabel('Sorts', { exact: true })).toBeHidden();
     await pager.getByRole('button', { name: 'Next' }).focus();
     await page.keyboard.press('Enter');
 
@@ -63,7 +82,8 @@ test.describe('library flows', () => {
     const filters = page.getByLabel('Filters', { exact: true });
     await expect(rows).toHaveText(['No Artist', 'Same Song', 'Same Song']);
 
-    await page.getByRole('button', { name: 'Filter', exact: true }).tap();
+    await page.getByRole('button', { name: 'More', exact: true }).tap();
+    await page.getByRole('menuitem', { name: /^Filter/ }).tap();
     await filters.getByRole('button', { name: 'Add filter' }).tap();
     await filters.getByRole('button', { name: 'Field, Title' }).tap();
     await page.getByRole('menuitem', { name: 'Missing metadata' }).tap();
@@ -73,6 +93,7 @@ test.describe('library flows', () => {
 
     await chooseInMenu(filters.getByRole('button', { name: /^Condition/ }), 'is none of');
     await expect(rows).toHaveText(['Same Song', 'Same Song']);
+    await closeSheet(page);
     await chooseFromAccountMenu(page, 'Settings');
     await expect(page).toHaveURL('/settings');
     await page.goBack();
@@ -103,14 +124,15 @@ test.describe('library flows', () => {
     await openLibrary(page);
     await expect(page.getByText('Private Song')).toBeVisible();
 
-    await context.clearCookies();
     await page.getByRole('tab', { name: 'Plan', exact: true }).click();
+    await context.clearCookies();
+    await addTask(page, 'Call the bank');
     await expect(page).toHaveURL('/sign-in');
     await fillSignIn(page, second);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await page.getByRole('tab', { name: 'Music', exact: true }).click();
 
-    await expect(page.getByText('No tracks yet')).toBeVisible();
+    await expect(page.getByText('No tracks yet. Add a music folder and scan it.')).toBeVisible();
     await expect(page.getByText('Private Song')).toHaveCount(0);
   });
 });

@@ -65,8 +65,21 @@ describe('music folders in the browser', () => {
 
     const pick = await access.pickFolder([{ id: 'music', name: 'Music', problem: null }]);
 
-    expect(pick).toEqual({ type: 'listedNotAllowed', folderName: 'Music' });
+    expect(pick).toEqual({ type: 'listedNotAllowed', folderId: 'music', folderName: 'Music' });
   });
+
+  it.each([
+    ['granted', 'allowed'],
+    ['denied', 'refused'],
+  ] as const)(
+    'answers a request for access that the browser marks "%s" with "%s"',
+    async (permission, answer) => {
+      const music = createFolderHandleFake('Music', {}, permission);
+      const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+      expect(await access.requestAccess('music')).toBe(answer);
+    }
+  );
 
   it('adds a new folder when the listed folder "Card" has no stored handle', async () => {
     const rock = createFolderHandleFake('Rock', {});

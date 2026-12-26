@@ -2,14 +2,15 @@ import { isManualSort } from '@run-my-day/core/task-view';
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
+import { QuerySheets } from '../../list-query/components/QuerySheets.component';
+import type { QuerySheet } from '../../list-query/list-query.domain';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
-import { TaskQuerySheets } from '../../task-view/components/TaskQuerySheets.component';
+import { OrderQuestion } from '../../task-view/components/OrderQuestion.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
 import { useTaskViews } from '../../task-view/hooks/use-task-views.hook';
-import type { TaskQuerySheet } from '../../task-view/task-view.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView } from '../task.domain';
 import { TaskListMessage } from './TaskListMessage.component';
@@ -20,7 +21,7 @@ export function TasksScreen() {
   const list = useTaskScreen(taskViews.listQuery);
   const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
-  const [openSheet, setOpenSheet] = useState<TaskQuerySheet | null>(null);
+  const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps } = picker;
   const view = toTaskListView(state, picker.isNarrowed);
@@ -56,11 +57,11 @@ export function TasksScreen() {
       ) : (
         <TaskListMessage view={view} onRetry={refreshTasks} />
       )}
-      <TaskQuerySheets
+      <QuerySheets
         openSheet={openSheet}
         filterBuilderProps={picker.filterBuilderProps}
         sortListProps={sortListProps}
-        orderQuestionProps={picker.orderQuestionProps}
+        sortDialog={<OrderQuestion {...picker.orderQuestionProps} />}
         onClose={() => setOpenSheet(null)}
       />
       <TaskViewDialogs

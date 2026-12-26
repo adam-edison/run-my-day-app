@@ -79,6 +79,7 @@ export type LibraryScreenEvent =
   | { type: 'searched'; search: string }
   | { type: 'filterEdited'; edit: TrackFilterEdit }
   | { type: 'sortsEdited'; edit: TrackSortEdit }
+  | { type: 'queryCleared' }
   | { type: 'pageChosen'; pageNumber: number }
   | { type: 'tracksPerPageChanged' };
 

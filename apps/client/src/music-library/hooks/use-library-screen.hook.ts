@@ -10,8 +10,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { toFoundCountText, trackFilterFields, trackSortFields } from '../library.messages';
-import type { LibraryToolsProps, LibraryView } from '../music-library.domain';
+import { toMatchCountText, trackFilterFields, trackSortFields } from '../library.messages';
+import type { LibraryQuery, LibraryView } from '../music-library.domain';
 import { useMusicLibrary } from './use-music-library.hook';
 import { useTracksPerPage } from './use-tracks-per-page.hook';
 
@@ -41,14 +41,13 @@ export function useLibraryScreen() {
       }),
     [tracks, dayAndTimeHistory, search, filter, sorts, deviceTimeZone, clock]
   );
-  const toolsProps: LibraryToolsProps = {
-    searchLabel: 'Search tracks',
+  const query: LibraryQuery = {
     search,
     conditionCount: toConditionCount(filter),
     filterBuilderProps: {
       filter,
       fields: trackFilterFields,
-      matchText: null,
+      matchText: toMatchCountText(foundTracks.length, tracks.length),
       onEdit: edit => send({ type: 'filterEdited', edit }),
     },
     sortListProps: {
@@ -57,14 +56,18 @@ export function useLibraryScreen() {
       onEdit: edit => send({ type: 'sortsEdited', edit }),
     },
     onSearch: text => send({ type: 'searched', search: text }),
+    onClear: () => send({ type: 'queryCleared' }),
   };
+
+  const page = toTrackPage(foundTracks, pageNumber, tracksPerPage);
 
   return {
     view: toLibraryView(snapshot.value, tracks.length, foundTracks.length),
-    page: toTrackPage(foundTracks, pageNumber, tracksPerPage),
+    page,
+    scrollResetKey: JSON.stringify([page.pageNumber, search, filter, sorts]),
     foundCount: foundTracks.length,
-    countText: toFoundCountText(foundTracks.length, tracks.length),
-    toolsProps,
+    trackCount: tracks.length,
+    query,
     retry: refresh,
     choosePage(chosenPage: number): void {
       send({ type: 'pageChosen', pageNumber: chosenPage });
@@ -73,12 +76,12 @@ export function useLibraryScreen() {
 }
 
 function useRefreshOnCatalogChange(refresh: () => void): void {
-  const { phase, summary } = useMusicLibrary().state;
-  const hasSummary = phase !== 'closed' && phase !== 'loading' && phase !== 'loadFailed';
+  const { state, isLoaded } = useMusicLibrary();
+  const { summary } = state;
   const shownSummary = useRef<MusicLibrarySummary | null>(null);
 
   useEffect(() => {
-    if (!hasSummary) {
+    if (!isLoaded) {
       return;
     }
 
@@ -86,7 +89,7 @@ function useRefreshOnCatalogChange(refresh: () => void): void {
       refresh();
     }
     shownSummary.current = summary;
-  }, [hasSummary, summary, refresh]);
+  }, [isLoaded, summary, refresh]);
 }
 
 function toLibraryView(

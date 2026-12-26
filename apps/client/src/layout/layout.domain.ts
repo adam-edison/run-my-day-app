@@ -103,6 +103,10 @@ export type FullPageProps = PropsWithChildren<
   }
 >;
 
+export type OptionLineProps = PropsWithChildren<{
+  isTall?: boolean;
+}>;
+
 export type OptionRowProps = PropsWithChildren<{
   label: string;
   info?: string;

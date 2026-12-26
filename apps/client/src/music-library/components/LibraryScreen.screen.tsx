@@ -1,31 +1,72 @@
+import { useRef, useState } from 'react';
+
+import { TextButton } from '../../form/components/TextButton.component';
+import type { ViewElement } from '../../layout/layout.domain';
+import { QueryLine } from '../../list-query/components/QueryLine.component';
+import { QuerySheets } from '../../list-query/components/QuerySheets.component';
+import type { QuerySheet } from '../../list-query/list-query.domain';
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { useLibraryScreen } from '../hooks/use-library-screen.hook';
-import { LibraryFooter } from './LibraryFooter.component';
-import { LibraryHeader } from './LibraryHeader.component';
+import { LibraryLine } from './LibraryLine.component';
+import { LibraryMessage } from './LibraryMessage.component';
+import { TrackPager } from './TrackPager.component';
 import { TrackRow } from './TrackRow.component';
 
 export function LibraryScreen() {
-  const { view, page, foundCount, countText, toolsProps, retry, choosePage } = useLibraryScreen();
+  const library = useLibraryScreen();
+  const { view, page, scrollResetKey, foundCount, trackCount, query, retry, choosePage } = library;
+  const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
+  const menuButtonRef = useRef<ViewElement>(null);
+
+  if (view === 'loading' || view === 'loadFailed' || view === 'empty') {
+    return <LibraryMessage view={view} onRetry={retry} />;
+  }
+
+  const { search, conditionCount, filterBuilderProps, sortListProps, onSearch, onClear } = query;
+  const sortCount = sortListProps.sorts.length;
+  const counts = { conditionCount, sortCount, onOpenSheet: setOpenSheet };
 
   return (
-    <PageList
-      label="Tracks"
-      itemHeight={rowMinHeight}
-      data={view === 'tracks' ? page.tracks : []}
-      scrollResetKey={page.pageNumber}
-      keyExtractor={track => `${track.folderId}/${track.path}`}
-      renderItem={(track, index) => <TrackRow track={track} index={index} />}
-      header={<LibraryHeader view={view} countText={countText} toolsProps={toolsProps} />}
-      footer={
-        <LibraryFooter
-          view={view}
-          page={page}
-          foundCount={foundCount}
-          onChoosePage={choosePage}
-          onRetry={retry}
+    <>
+      <LibraryLine
+        {...counts}
+        buttonRef={menuButtonRef}
+        foundCount={foundCount}
+        trackCount={trackCount}
+        search={search}
+        onSearch={onSearch}
+      />
+      {conditionCount + sortCount > 0 && (
+        <QueryLine {...counts}>
+          <TextButton
+            title="Clear"
+            onPress={() => {
+              onClear();
+              menuButtonRef.current?.focus();
+            }}
+          />
+        </QueryLine>
+      )}
+      {view === 'tracks' ? (
+        <PageList
+          label="Tracks"
+          itemHeight={rowMinHeight}
+          data={page.tracks}
+          scrollResetKey={scrollResetKey}
+          keyExtractor={track => `${track.folderId}/${track.path}`}
+          renderItem={(track, index) => <TrackRow track={track} index={index} />}
+          footer={<TrackPager page={page} foundCount={foundCount} onChoosePage={choosePage} />}
         />
-      }
-    />
+      ) : (
+        <LibraryMessage view={view} onRetry={retry} />
+      )}
+      <QuerySheets
+        openSheet={openSheet}
+        filterBuilderProps={filterBuilderProps}
+        sortListProps={sortListProps}
+        onClose={() => setOpenSheet(null)}
+      />
+    </>
   );
 }
