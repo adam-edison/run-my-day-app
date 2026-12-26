@@ -16,7 +16,7 @@ import {
   toTaskEditorDetails,
   toTaskEditorStatus,
 } from '@run-my-day/core/task-editor';
-import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
+import { toCalendarDate, toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 import { useMachine } from '@xstate/react';
 import { useCallback, useState } from 'react';
 
@@ -25,6 +25,7 @@ import {
   useKeepOnExpiry,
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
+import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView } from '../completion.domain';
@@ -35,6 +36,7 @@ import { useTaskLeave } from './use-task-leave.hook';
 
 export function useTaskEditor(id: string, onDone: () => void, comments: TaskCommentControls) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, copiedSteps, ids } = useAppClients();
+  useMinuteRender(clock);
   const [machine] = useState(() =>
     createTaskEditorMachine(
       { taskApi, dayAndTimeApi },
@@ -98,13 +100,15 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   });
 
   const completion = toCompletionView(state, calendarSettings.today);
+  const history = toDayAndTimeHistory(dayAndTimeHistory, timeZone);
 
   return {
     ...leaveActions,
     stepActions,
     state,
     calendarSettings,
-    dayAndTimeHistory: toDayAndTimeHistory(dayAndTimeHistory, timeZone),
+    calendarDate: toCalendarDate(history, moment.now),
+    dayAndTimeHistory: history,
     completion,
     details: toTaskEditorDetails(
       { ...draft, completedDue: completion.completedDue, lastCompletedAt },
@@ -158,12 +162,11 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   };
 }
 
-function toCompletionView(state: TaskEditorState, calendarToday: string): CompletionView {
+function toCompletionView(state: TaskEditorState, today: string): CompletionView {
   const { completionPhase, due } = state;
   const isMoving = completionPhase === 'moving';
   const nextDue = { ...due, time: due.time === '' ? null : due.time };
-  const nextDueText =
-    completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, calendarToday });
+  const nextDueText = completionPhase === 'hidden' ? null : toNextDueText({ due: nextDue, today });
   return {
     status: isMoving ? 'done' : state.status,
     completedDue: isMoving ? state.completedDue : null,

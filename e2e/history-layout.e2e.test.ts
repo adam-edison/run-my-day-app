@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { dayFromUserToday, toIsoDate } from './_fixtures/dates';
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { historyRow, openHistoryEntry, openHistorySearch } from './_fixtures/history';
 import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addTask, saveTask } from './_fixtures/routine-run';
@@ -48,7 +48,7 @@ test('nothing on the History page or in the details of its rows is cut off, over
         { title: 'Log in to the bank', estimateSeconds: 300 },
         { title: longWord, estimateSeconds: 600 },
       ],
-      due: { date: toIsoDate(dayFromUserToday(400)), time: '09:30', isOptional: false },
+      due: { date: toIsoDate(dayFromToday(400)), time: '09:30', isOptional: false },
       repeat: {
         type: 'dueDates',
         ifMissed: 'oweAll',

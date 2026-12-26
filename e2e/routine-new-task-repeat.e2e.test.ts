@@ -136,7 +136,7 @@ test.describe('new task added from the routine editor', () => {
       await expect(stretch.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
       await stretch.getByRole('link').click();
 
-      await expect(dueRow(page)).toHaveAccessibleName('Due, Today');
+      await expect(dueRow(page)).toHaveAccessibleName(/^Due, Today \(/);
       await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
     });
   });

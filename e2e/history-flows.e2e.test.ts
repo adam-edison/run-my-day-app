@@ -6,7 +6,7 @@ import {
   isPageInsideScreenWidth,
   readBox,
 } from './_fixtures/boxes';
-import { dayFromUserToday, toIsoDate } from './_fixtures/dates';
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import { readHistoryRows } from './_fixtures/history-layout';
 import { addTask, saveTask } from './_fixtures/routine-run';
@@ -27,7 +27,7 @@ test.describe('History with long texts', () => {
         { title: 'Log in to the bank', estimateSeconds: 300 },
         { title: longTitle, estimateSeconds: 600 },
       ],
-      due: { date: toIsoDate(dayFromUserToday(400)), time: '09:30', isOptional: false },
+      due: { date: toIsoDate(dayFromToday(400)), time: '09:30', isOptional: false },
       repeat: {
         type: 'dueDates',
         ifMissed: 'oweAll',

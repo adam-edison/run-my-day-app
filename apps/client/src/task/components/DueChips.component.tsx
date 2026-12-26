@@ -22,9 +22,7 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
   });
   const parsedDue = dueDraftSchema.safeParse(due).data ?? null;
   const dueText =
-    parsedDue === null
-      ? 'Date'
-      : toDueChipText({ due: parsedDue, calendarToday: calendarSettings.today });
+    parsedDue === null ? 'Date' : toDueChipText({ due: parsedDue, today: calendarSettings.today });
   const iconProps = {
     size: 15,
     color: colors.mutedForeground,

@@ -19,6 +19,8 @@ const laidOut = {
   isPageInsideScreenWidth: true,
 };
 
+test.use({ timezoneId: 'America/New_York' });
+
 test.describe('the add window', () => {
   test('adds a task with a status, a priority, a date, and a repeat, then starts empty for the next task', async ({
     page,
@@ -136,13 +138,15 @@ test.describe('the add window', () => {
   }) => {
     const form = quickAddForm(page);
 
+    await page.clock.setFixedTime(new Date('2026-12-29T17:00:00.000Z'));
     await createAccount(page, 'quick-fit@example.com');
     await openAddWindow(page);
     await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
 
     await form.getByRole('button', { name: 'Status, Inbox' }).click();
     await page.getByRole('menuitem', { name: 'Started' }).click();
-    await chooseQuickAddDate(form, page, `${new Date().getFullYear() + 1}-12-18`);
+    await chooseQuickAddDate(form, page, '2026-12-30');
+    await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('23:59');
     await dueDateDialog(page).getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('menuitem', { name: 'Every weekday' }).click();
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
@@ -152,6 +156,9 @@ test.describe('the add window', () => {
     await form.getByLabel('Task title').fill(' ');
     await form.getByLabel('Task title').press('Enter');
     await expect(form.getByText('Enter a title.')).toBeVisible();
+    await expect(
+      form.getByRole('button', { name: 'Date, Tomorrow (Wed 30th) 23:59' })
+    ).toBeVisible();
 
     await expect.poll(() => readQuickAddLayout(page, form)).toEqual(laidOut);
   });

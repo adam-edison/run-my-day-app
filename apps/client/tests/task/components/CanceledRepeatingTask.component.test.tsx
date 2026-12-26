@@ -40,7 +40,7 @@ describe('a canceled repeating task', () => {
     await user.press(screen.getByRole('menuitem', { name: 'Canceled' }));
     await user.press(screen.getByRole('button', { name: 'Cancel task' }));
     await screen.findByText('Canceled, read-only');
-    expect(screen.getByLabelText('Due, Today')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Due, Today (Fri 18th)')).toBeOnTheScreen();
     expect(screen.getByLabelText('Repeat, Daily')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Clear the due date' })).toBeNull();
 
@@ -76,7 +76,7 @@ describe('a canceled repeating task', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Status, Canceled' }));
     await user.press(screen.getByRole('menuitem', { name: 'Ready' }));
-    await completeRepeatingTask(user, 'Due, Tomorrow');
+    await completeRepeatingTask(user, 'Due, Tomorrow (Sat 19th)');
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Clear the due date' }));

@@ -1,5 +1,6 @@
 import { act, screen, userEvent, within } from '@testing-library/react-native';
 
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
@@ -149,15 +150,18 @@ describe('the task editor from its rows to its notes', () => {
 
   it('sets an optional date, and then a custom repeat of every 2 weeks on Thursday and Saturday', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(await screen.findByRole('button', { name: 'Due, No due date' }));
     const dialog = within(screen.getByLabelText('Choose the due date'));
-    await user.press(dialog.getByRole('button', { name: 'Tomorrow' }));
+    await user.press(dialog.getByRole('button', { name: 'Tomorrow (Sat 19th)' }));
     await user.press(dialog.getByRole('switch', { name: 'Optional' }));
     await user.press(dialog.getByRole('button', { name: 'Set date' }));
 
-    await user.press(await screen.findByRole('button', { name: 'Due, Tomorrow, optional' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Due, Tomorrow (Sat 19th), optional' })
+    );
     const again = within(screen.getByLabelText('Choose the due date'));
     await user.press(again.getByRole('button', { name: "Repeat, Doesn't repeat" }));
     await user.press(screen.getByRole('menuitem', { name: 'Custom' }));
