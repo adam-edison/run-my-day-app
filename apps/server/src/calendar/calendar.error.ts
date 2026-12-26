@@ -26,6 +26,13 @@ export class GoogleGrantRejectedError extends Error {
   }
 }
 
+export class ChannelRefusedError extends Error {
+  constructor(options?: ErrorOptions) {
+    super('The channel token of a calendar notification is missing or wrong', options);
+    this.name = 'ChannelRefusedError';
+  }
+}
+
 export class BlocksCalendarMissingError extends Error {
   constructor() {
     super('The chosen calendar is not in the Google calendar list');

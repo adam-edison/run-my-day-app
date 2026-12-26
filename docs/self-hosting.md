@@ -47,6 +47,22 @@ Run My Day reads Google Calendar through your own Google Cloud project. Without 
 4. Run `openssl rand -base64 32` for `CALENDAR_TOKEN_ENCRYPTION_KEY`. Keep a copy of the key apart from the backups. Without the key, each user must connect Google Calendar again.
 5. Restart the containers, and connect Google Calendar in Settings.
 
+### Follow calendar changes right away
+
+The server checks each blocks calendar every 5 minutes. Google can also report each change right away, when it can reach the server at a public HTTPS address. Tailscale Funnel gives the server such an address. This command makes only the path for Google's reports public.
+
+1. Install Tailscale on the computer that runs the server. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates, and allow Funnel for the computer.
+2. Open the path. If you changed `PORT`, use your port in place of `3000`.
+
+   ```sh
+   tailscale funnel --bg --https=8443 --set-path=/api/calendar/google/notifications http://127.0.0.1:3000/api/calendar/google/notifications
+   ```
+
+3. Put the public address in `CALENDAR_PUSH_ADDRESS`, without the path, such as `https://my-machine.my-tailnet.ts.net:8443`.
+4. Restart the containers. The server asks Google to report changes at its next check.
+
+To stop the reports, run the same command with `off` at the end, empty `CALENDAR_PUSH_ADDRESS`, and restart the containers.
+
 ## Update
 
 1. Read the release notes, get the new source, and build it with a new version tag.

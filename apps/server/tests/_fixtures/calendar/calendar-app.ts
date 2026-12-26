@@ -1,10 +1,11 @@
 import { asValue } from 'awilix';
 import type { Express } from 'express';
-import request, { type Response } from 'supertest';
+import request, { type Response, type Test } from 'supertest';
 import type TestAgent from 'supertest/lib/agent';
 import { onTestFinished } from 'vitest';
 
 import type { AppSettings } from '../../../src/app-config.domain';
+import type { AppContainer } from '../../../src/app.container';
 import { ClockClient } from '../../../src/clock/clock.client';
 import type { ClockClientInterface } from '../../../src/clock/clock.domain';
 import {
@@ -23,9 +24,20 @@ const GOOGLE_SETTINGS: Partial<AppSettings> = {
   CALENDAR_TOKEN_ENCRYPTION_KEY: FAKE_TOKEN_ENCRYPTION_KEY,
 };
 
+export const PUSH_SETTINGS: Partial<AppSettings> = {
+  ...GOOGLE_SETTINGS,
+  CALENDAR_PUSH_ADDRESS: 'https://push.example.com:8443',
+};
+
 interface CalendarAppOptions {
   googleSettings?: Partial<AppSettings>;
   clockClient?: ClockClientInterface;
+}
+
+interface ChangeReport {
+  channelId: string;
+  channelToken: string;
+  state?: string;
 }
 
 export async function startGoogleServiceFake(): Promise<GoogleServiceFake> {
@@ -37,14 +49,36 @@ export async function startGoogleServiceFake(): Promise<GoogleServiceFake> {
 
 export function createCalendarApp(
   google: GoogleServiceFake,
-  { googleSettings = GOOGLE_SETTINGS, clockClient = new ClockClient() }: CalendarAppOptions = {}
+  options: CalendarAppOptions = {}
 ): Express {
+  return createCalendarContainer(google, options).cradle.appRouter.createApp();
+}
+
+export function createCalendarContainer(
+  google: GoogleServiceFake,
+  { googleSettings = GOOGLE_SETTINGS, clockClient = new ClockClient() }: CalendarAppOptions = {}
+): AppContainer {
   const googleCalendar = toGoogleCalendarTestConfig(googleSettings);
   const appContainer = createDatabaseAppContainer({
     googleCalendar: { ...googleCalendar, endpoints: google.endpoints },
   });
   appContainer.register({ clockClient: asValue(clockClient) });
-  return appContainer.cradle.appRouter.createApp();
+  return appContainer;
+}
+
+export function sendChangeReport(
+  app: Express,
+  { channelId, channelToken, state = 'exists' }: ChangeReport
+): Test {
+  return request(app).post('/api/calendar/google/notifications').set({
+    'X-Goog-Channel-ID': channelId,
+    'X-Goog-Channel-Token': channelToken,
+    'X-Goog-Resource-State': state,
+  });
+}
+
+export async function chooseBlocksCalendar(agent: TestAgent, calendarId: string): Promise<void> {
+  await agent.put('/api/settings/calendar/blocks-calendar').send({ calendarId });
 }
 
 export async function signUpCalendarUser(app: Express, clientAddress: string) {

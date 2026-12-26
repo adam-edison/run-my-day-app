@@ -21,6 +21,7 @@ import {
   type GoogleOAuthClientInterface,
   toTokenData,
 } from './calendar.domain';
+import type { CalendarWatchServiceInterface } from './calendar-watch.domain';
 import {
   BlocksCalendarMissingError,
   CalendarNotConfiguredError,
@@ -40,6 +41,7 @@ export class CalendarService implements CalendarServiceInterface {
   private readonly googleOAuthClient: GoogleOAuthClientInterface;
   private readonly calendarListService: CalendarListServiceInterface;
   private readonly calendarEventsReadService: CalendarEventsReadServiceInterface;
+  private readonly calendarWatchService: CalendarWatchServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly loggerClient: LoggerClientInterface;
 
@@ -52,6 +54,7 @@ export class CalendarService implements CalendarServiceInterface {
     this.googleOAuthClient = input.googleOAuthClient;
     this.calendarListService = input.calendarListService;
     this.calendarEventsReadService = input.calendarEventsReadService;
+    this.calendarWatchService = input.calendarWatchService;
     this.clockClient = input.clockClient;
     this.loggerClient = input.loggerClient;
   }
@@ -88,6 +91,7 @@ export class CalendarService implements CalendarServiceInterface {
     }
 
     await this.calendarEventsReadService.chooseBlocksCalendar(blocksCalendar);
+    await this.calendarWatchService.keepWatch();
     const [connection] = await this.repository.findConnections(this.userId);
 
     if (connection === undefined) {
@@ -130,6 +134,7 @@ export class CalendarService implements CalendarServiceInterface {
     await this.calendarEventRepository.deleteEvents(this.userId);
 
     for (const { encryptedRefreshToken } of connections) {
+      await this.calendarWatchService.stopWatches(encryptedRefreshToken);
       await this.revokeStoredToken(encryptedRefreshToken);
     }
 
@@ -169,9 +174,8 @@ export class CalendarService implements CalendarServiceInterface {
     try {
       const attemptData = this.toAttemptData();
       const attempt = this.cryptoClient.openAttempt(state ?? '', attemptData);
-      const isCurrent = attempt.expiresAt > this.clockClient.now().getTime();
 
-      if (!isCurrent) {
+      if (attempt.expiresAt <= this.clockClient.now().getTime()) {
         throw new ExpiredConnectionAttemptError();
       }
 
