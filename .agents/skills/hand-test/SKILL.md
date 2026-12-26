@@ -50,7 +50,7 @@ Report the pull request link, what the branch adds, which checks and test files 
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
-The harness merges the newest `main` into a branch that waits for its hand test, and runs the script of section 1 again. When that fails, or when the app copy does not start, the harness wakes this chat with the reason.
+A branch that waits for its hand test stays as it is when `main` moves, so the developer can always test it. Only when the newest `main` conflicts with the branch does the harness run the script of section 1 again. When that fails, or when the app copy does not start, the harness wakes this chat with the reason.
 
 ## 3. Handle each finding
 
