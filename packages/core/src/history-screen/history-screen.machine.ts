@@ -52,6 +52,7 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis, lastLoaded: 
         on: {
           loaded: { target: 'ready', actions: 'recordLoadedHistory' },
           loadFailed: 'loadFailed',
+          refreshed: { target: 'loading', reenter: true },
         },
       },
       loadFailed: { on: { refreshed: 'loading' } },

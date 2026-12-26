@@ -4,6 +4,7 @@ import type { EstimatedStep } from '../task/task-edit.domain';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import { type StepGroup, type Task, taskSchema } from '../task/task.domain';
 import { changeIdShape } from '../change/change-id.domain';
+import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
 
 const nameSchemas = createRequiredTextSchemas('name');
 
@@ -31,9 +32,21 @@ export const routineEntryRequestSchema = z.union([
   z.strictObject({ routineId: z.uuid() }),
 ]);
 
+const addedEntrySchema = z.union([
+  z.strictObject({ id: z.uuid(), taskId: z.uuid() }),
+  z.strictObject({ id: z.uuid(), routineId: z.uuid() }),
+]);
+
+export const entryChangesSchema = z.strictObject({
+  added: z.array(addedEntrySchema),
+  deletedIds: itemIdsSchema,
+  order: itemOrderSchema.optional(),
+});
+
 export const updateRoutineRequestSchema = routineIdRequestSchema.extend({
-  name: routineNameSchema,
-  entries: z.array(routineEntryRequestSchema),
+  name: routineNameSchema.optional(),
+  entries: z.array(routineEntryRequestSchema).optional(),
+  entryChanges: entryChangesSchema.optional(),
   ...changeIdShape,
 });
 
@@ -69,6 +82,8 @@ export type RoutineIdRequest = z.infer<typeof routineIdRequestSchema>;
 export type RoutineChangeRequest = z.infer<typeof routineChangeRequestSchema>;
 
 export type RoutineEntryRequest = z.infer<typeof routineEntryRequestSchema>;
+
+export type EntryChanges = z.infer<typeof entryChangesSchema>;
 
 export type UpdateRoutineRequest = z.infer<typeof updateRoutineRequestSchema>;
 
@@ -124,6 +139,14 @@ export type RoutineSaveEvent =
 
 export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
+export type RoutineEntryUpdate = RoutineEntryRequest & { id?: string };
+
+export interface RoutineUpdate {
+  id: string;
+  name: string;
+  entries: RoutineEntryUpdate[];
+}
+
 export interface SavedRoutine extends Omit<Routine, 'entries'> {
   entries: SavedRoutineEntry[];
 }
@@ -135,3 +158,6 @@ export interface SavedEntries {
 
 export type RoutineUpdateRefusal =
   { rejection: 'notFound' | 'routineLocked' | 'entryMissing'; message: null } | RoutineSaveProblem;
+
+export type RoutineUpdateResult =
+  { type: 'update'; update: RoutineUpdate } | { type: 'refused'; refusal: RoutineUpdateRefusal };

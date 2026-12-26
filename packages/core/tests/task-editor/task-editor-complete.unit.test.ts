@@ -92,7 +92,10 @@ describe('completing a task in the task editor machine', () => {
     actor.send({ type: 'taskCompleteConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(completeTask).toHaveBeenCalledExactlyOnceWith({ id: task.id }, expect.any(AbortSignal));
+    expect(completeTask).toHaveBeenCalledExactlyOnceWith(
+      { id: task.id, changeId: 'c0a80121-7ac0-4b1c-8d2e-3f4a5b6c7d8e' },
+      expect.any(AbortSignal)
+    );
     expect(actor.getSnapshot().context.draft.status).toBe('done');
     expect(actor.getSnapshot().context.draft.steps.map(step => step.status)).toEqual([
       'done',

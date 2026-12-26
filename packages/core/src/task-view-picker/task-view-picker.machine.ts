@@ -178,6 +178,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
         on: {
           loaded: { target: 'ready', actions: 'recordLoadedViews' },
           loadFailed: 'loadFailed',
+          refreshed: { target: 'loading', reenter: true },
         },
       },
       loadFailed: { on: { refreshed: 'loading' } },

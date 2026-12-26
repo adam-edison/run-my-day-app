@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http';
 
 import { implement, type Router } from '@orpc/server';
-import { contract, RPC_PATH } from '@run-my-day/core/contract';
+import { CLIENT_ID_HEADER, contract, RPC_PATH } from '@run-my-day/core/contract';
 import type { AwilixContainer } from 'awilix';
 
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
@@ -17,6 +17,7 @@ import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.do
 import type { HealthReaderInterface } from '../health/health.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
+  CompletionUndoServiceInterface,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskServiceInterface,
@@ -33,6 +34,7 @@ interface ApiServices {
   healthService: HealthReaderInterface;
   taskService: TaskServiceInterface;
   taskProgressService: TaskProgressServiceInterface;
+  completionUndoService: CompletionUndoServiceInterface;
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   taskCommentService: TaskCommentServiceInterface;
   taskImageService: TaskImageServiceInterface;
@@ -59,6 +61,7 @@ export interface ApiRouterInput {
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
+  deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };
 }
 
@@ -67,6 +70,11 @@ export const api = implement(contract).$context<ApiContext>();
 export const REST_PATH = '/api';
 
 export const API_PATHS = [RPC_PATH, REST_PATH];
+
+export function readClientId(headers: IncomingHttpHeaders): string {
+  const clientId = headers[CLIENT_ID_HEADER.toLowerCase()];
+  return String(clientId ?? '');
+}
 
 export async function resolveApiResult<T>(
   result: Promise<T>,

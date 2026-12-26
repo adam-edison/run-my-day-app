@@ -1,0 +1,149 @@
+import { joinItemEdits, toChangedFields } from '../change/item-changes.helpers';
+import { keepCompletions } from '../task/repeat-completions.helpers';
+import type { StepChanges, StepList } from '../task/step-changes.domain';
+import { applyStepChanges, hasStepChanges, toStepChanges } from '../task/step-changes.helpers';
+import { freshProgress, toStepProgress } from '../task/step-loops.helpers';
+import type { Task } from '../task/task.domain';
+import type { StepDraft } from './step-draft.domain';
+import { toGroupDrafts, toGroupRequests, toStepDrafts, toStepRequests } from './step-draft.helpers';
+import { parseTaskChanges, toDueDraft } from './task-changes.helpers';
+import type { TaskDraftChange, TaskDraftFields } from './task-draft-changes.domain';
+import type { TaskDraft } from './task-editor.domain';
+
+export function toTaskDraft(task: Task): TaskDraft {
+  const { title, status, priority, notes, groups, steps, due, repeat } = task;
+  return {
+    title,
+    status,
+    priority,
+    notes,
+    groups: toGroupDrafts(groups),
+    steps: toStepDrafts(steps),
+    due: toDueDraft(due),
+    repeat,
+  };
+}
+
+export function toDraftChange(before: TaskDraft, after: TaskDraft): TaskDraftChange {
+  const fieldsBefore = toDraftFields(before);
+  const fieldsAfter = toDraftFields(after);
+  const stepsBefore = toDraftStepList(before);
+  const stepsAfter = toDraftStepList(after);
+  return {
+    fields: toChangedFields(fieldsBefore, fieldsAfter),
+    stepChanges: toStepChanges(stepsBefore, stepsAfter),
+  };
+}
+
+export function hasDraftChange({ fields, stepChanges }: TaskDraftChange): boolean {
+  return Object.keys(fields).length > 0 || hasStepChanges(stepChanges);
+}
+
+export function isTextOnlyChange({ stepChanges }: TaskDraftChange): boolean {
+  const { groups, steps, order } = stepChanges;
+  const moved = [...groups.added, ...groups.deletedIds, ...steps.added, ...steps.deletedIds];
+  return moved.length === 0 && order === undefined;
+}
+
+export function joinDraftChanges(older: TaskDraftChange, newer: TaskDraftChange): TaskDraftChange {
+  const { groups, steps } = older.stepChanges;
+  const changedGroups = joinItemEdits(groups.changed, newer.stepChanges.groups.changed);
+  const changedSteps = joinItemEdits(steps.changed, newer.stepChanges.steps.changed);
+  return {
+    fields: { ...older.fields, ...newer.fields },
+    stepChanges: {
+      ...older.stepChanges,
+      groups: { ...groups, changed: changedGroups },
+      steps: { ...steps, changed: changedSteps },
+    },
+  };
+}
+
+export function applyDraftChange(
+  draft: TaskDraft,
+  { fields, stepChanges }: TaskDraftChange
+): TaskDraft {
+  const stepDrafts = hasStepChanges(stepChanges) ? toChangedSteps(draft, stepChanges) : {};
+  const changed = { ...draft, ...fields, ...stepDrafts };
+  return withRepeatOf(draft, changed, 'repeat' in fields);
+}
+
+export function mergeDrafts(base: TaskDraft, own: TaskDraft, latest: TaskDraft): TaskDraft {
+  const ownChange = toDraftChange(base, own);
+  return applyDraftChange(latest, ownChange);
+}
+
+export function keepTypedText(saved: TaskDraft, typed: TaskDraft): TaskDraft {
+  const { success, data: sent } = parseTaskChanges(typed);
+
+  if (!success) {
+    return saved;
+  }
+
+  const sentDue = toDueDraft(sent.due);
+  const isSameDue = saved.due.date === sentDue.date && saved.due.time === sentDue.time;
+  const isDueKept = isSameDue && saved.due.isOptional === sentDue.isOptional;
+  const steps = saved.steps.map(step => {
+    const index = typed.steps.findIndex(candidate => candidate.key === step.key);
+    const isSameTitle = sent.steps[index]?.title === step.title;
+    return isSameTitle ? { ...step, title: typed.steps[index]?.title ?? step.title } : step;
+  });
+  const groups = saved.groups.map(group => {
+    const index = typed.groups.findIndex(candidate => candidate.key === group.key);
+    const isSameName = sent.groups[index]?.name === group.name;
+    return isSameName ? { ...group, name: typed.groups[index]?.name ?? group.name } : group;
+  });
+  return {
+    ...saved,
+    title: saved.title === sent.title ? typed.title : saved.title,
+    notes: saved.notes === sent.notes ? typed.notes : saved.notes,
+    due: isDueKept ? typed.due : saved.due,
+    steps,
+    groups,
+  };
+}
+
+function toDraftFields({ title, status, priority, notes, due, repeat }: TaskDraft) {
+  const fields: TaskDraftFields = { title, status, priority, notes, due, repeat };
+  return fields;
+}
+
+function toDraftStepList({ groups, steps }: TaskDraft): StepList {
+  return { groups: toGroupRequests(groups), steps: toStepRequests(steps) };
+}
+
+function toChangedSteps(draft: TaskDraft, changes: StepChanges) {
+  const before = toDraftStepList(draft);
+  const { groups, steps } = applyStepChanges(before, changes);
+  const stepDrafts = steps.map((step): StepDraft => {
+    const { id, title, estimateSeconds, groupId = null, progress = freshProgress } = step;
+    const { loopCount = 1, waitForDone = false } = step;
+    const current = draft.steps.find(candidate => candidate.key === id);
+    const settings = { key: id, title, estimateSeconds, loopCount, waitForDone, groupId };
+    const currentProgress = toCurrentProgress(current, groupId);
+    return { ...settings, ...progress, ...currentProgress };
+  });
+  return { groups: toGroupDrafts(groups), steps: stepDrafts };
+}
+
+function toCurrentProgress(current: StepDraft | undefined, groupId: string | null) {
+  if (current === undefined) {
+    return {};
+  }
+
+  const isLoopKept = current.groupId === groupId || current.status === 'done';
+  return isLoopKept ? toStepProgress(current) : { status: current.status };
+}
+
+function withRepeatOf(
+  { repeat: latest }: TaskDraft,
+  changed: TaskDraft,
+  isRepeatChanged: boolean
+): TaskDraft {
+  if (isRepeatChanged) {
+    const repeat = latest === null ? changed.repeat : keepCompletions(latest, changed.repeat);
+    return { ...changed, repeat };
+  }
+
+  return { ...changed, repeat: changed.due.date.trim() === '' ? null : latest };
+}

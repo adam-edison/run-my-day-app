@@ -9,9 +9,9 @@ import {
 } from '@run-my-day/core/task';
 import {
   createTaskEditorMachine,
+  type KeptTaskDraft,
   type SaveTiming,
   type StepItem,
-  type TaskDraft,
   type TaskEditorState,
   toTaskEditorDetails,
   toTaskEditorStatus,
@@ -30,7 +30,7 @@ import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView } from '../completion.domain';
 import { isTaskEditorRejection } from '../task.messages';
-import { useRefreshedProgress } from './use-refreshed-progress.hook';
+import { useRefreshedTask } from './use-refreshed-task.hook';
 import { useStepActions } from './use-step-actions.hook';
 import { useTaskLeave } from './use-task-leave.hook';
 
@@ -40,14 +40,17 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const [machine] = useState(() =>
     createTaskEditorMachine(
       { taskApi, dayAndTimeApi },
-      { copySteps: (copied: StepItem[]) => copiedSteps.copy(copied) },
+      {
+        copySteps: (copied: StepItem[]) => copiedSteps.copy(copied),
+        createId: () => ids.createId(),
+      },
       { id, editEventId: ids.createId() }
     )
   );
   const [snapshot, send, actor] = useMachine(machine);
   const status = toTaskEditorStatus(snapshot);
-  const { draft, titleError, notesError, stepsError, dueDateError, dueTimeError } =
-    snapshot.context;
+  const { draft, savedDraft } = snapshot.context;
+  const { titleError, notesError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue, tooLongRoutineNames } = snapshot.context;
   const { lastCompletedAt } = snapshot.context.savedProgress;
@@ -62,6 +65,11 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const isOpen = snapshot.matches('open');
   const showRefusal = useCallback(
     (refusal: string) => {
+      if (refusal === 'undoOutdated') {
+        send({ type: 'undoDropped' });
+        return;
+      }
+
       if (isTaskEditorRejection(refusal)) {
         send({ type: 'saveRefused', rejection: refusal, tooLongRoutineNames: [] });
       }
@@ -69,15 +77,13 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     [send]
   );
   useRecordedRefusal(id, isOpen, showRefusal);
-  const refreshProgress = useCallback(
-    (task: Task) => send({ type: 'progressRefreshed', task }),
-    [send]
-  );
-  useRefreshedProgress(id, isOpen, refreshProgress);
-  const keptInputKey = `task-draft-${id}`;
-  useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? draft : null);
-  useRestoreKeptInput<TaskDraft>(keptInputKey, isOpen, kept =>
-    send({ type: 'titleChanged', draft: kept })
+  const showRefreshed = useCallback((task: Task) => send({ type: 'itemRefreshed', task }), [send]);
+  useRefreshedTask(id, isOpen, showRefreshed);
+  const keptInputKey = `task-changes-${id}`;
+  const unsaved = { saved: savedDraft, draft };
+  useKeepOnExpiry(keptInputKey, isOpen && status.saveStatus !== 'saved' ? unsaved : null);
+  useRestoreKeptInput<KeptTaskDraft>(keptInputKey, isOpen, kept =>
+    send({ type: 'draftRestored', ...kept })
   );
   const errors = { titleError, notesError, stepsError, dueDateError, dueTimeError };
   const state: TaskEditorState = {

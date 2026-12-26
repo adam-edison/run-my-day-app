@@ -69,7 +69,8 @@ export function EntryList({
                 onToggleSelected={isSelecting ? entryActions.toggleEntry : null}
               />
             )}
-            onDragEnd={({ key, toIndex }) => entryActions.moveEntry(key, toIndex)}
+            onDragStart={entryActions.startDrag}
+            onDragEnd={({ key, toIndex }) => entryActions.endDrag(key, toIndex)}
           />
         </RowList>
       )}

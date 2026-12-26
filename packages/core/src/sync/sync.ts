@@ -1,9 +1,13 @@
 export type * from './sync.domain';
 export type * from './sync-actor.domain';
 export type * from './device-changes.domain';
+export type { ChangeStreamEffects, ChangeStreamInterface, WatchEnd } from './change-stream.domain';
+export type { ChangeStreamActor } from './change-stream-actor.domain';
+export { createChangeStreamMachine } from './change-stream.machine';
 export { createSyncMachine } from './sync.machine';
 export { toSyncState } from './sync-state.helpers';
 export {
+  applyCompletionUndo,
   applyProgressRestore,
   applyStepDone,
   applyTaskCompletion,
@@ -15,12 +19,13 @@ export {
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,
+  findDroppedUndoIds,
   findItemRefusals,
   findRefusedEntryIds,
   findRefusedItemIds,
-  findRemovedOnAcceptance,
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,
 } from './refused-entries.helpers';
+export { toAcceptance } from './accepted-save.helpers';
 export { toKeptCopy } from './kept-copy.helpers';

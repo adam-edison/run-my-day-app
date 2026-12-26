@@ -7,7 +7,16 @@ import { type AppContainer, createAppContainer } from '../../src/app.container';
 import { AuthenticationClientFake } from '../_fakes/authentication/authentication-client.fake';
 import { DatabaseClientFake } from '../_fakes/database/database-client.fake';
 import { LoggerClientFake } from '../_fakes/logging/logger-client.fake';
+import type { DatabaseTestSettings } from './database/database.domain';
+import type { ImageStorageTestSettings } from './image-storage/image-storage.domain';
 import { TEST_CONFIG, toDatabaseTestConfig } from './server-config';
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    databaseSettings: DatabaseTestSettings;
+    imageStorageSettings: ImageStorageTestSettings;
+  }
+}
 
 export interface TestAppContainer {
   appContainer: AppContainer;
