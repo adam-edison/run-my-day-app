@@ -62,7 +62,7 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
   });
 
   describe('when Docker has 6 processor cores', () => {
-    it('gives the run 3 test workers, so that two runs fit at once', async () => {
+    it('gives the run 3 test workers', async () => {
       const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
       const folder = `${harness.cloneFolderPrefix}1`;
       await changeComputers(harness, { 'container-npm': 'echo "Workers: $VITEST_MAX_WORKERS"' });
@@ -144,12 +144,11 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
     });
   });
 
-  describe('when two other heavy runs already use the Mac mini', () => {
+  describe('when another heavy run already uses the Mac mini', () => {
     it('says that it waits, and then runs', async () => {
       const harness = await startWithTickets({ 38: 'Scan folders' }, ON_MAC_MINI);
       const folder = `${harness.cloneFolderPrefix}1`;
-      const firstRun = withHeavyTurn(harness, 'macMini', () => wait(3000));
-      const secondRun = withHeavyTurn(harness, 'macMini', () => wait(3000));
+      const otherRun = withHeavyTurn(harness, 'macMini', () => wait(3000));
 
       const { exitCode, output } = await runTests(harness, {
         stream: 1,
@@ -157,10 +156,10 @@ describe('running the tests of a stream on the Mac mini', { timeout: TIMEOUT_MIL
         testArgs: BOUNDARY_TEST,
       });
 
-      await Promise.all([firstRun, secondRun]);
+      await otherRun;
       expect(exitCode).toBe(0);
       expect(output).toBe(
-        'Two other test runs or web builds use the Mac mini, so this one waits for its turn.\n' +
+        'Another test run or web build uses the Mac mini, so this one waits for its turn.\n' +
           'Tests passed\n'
       );
     });

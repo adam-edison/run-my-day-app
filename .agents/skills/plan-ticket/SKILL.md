@@ -16,5 +16,5 @@ Write no code in this piece. Work on the ticket's branch, which the `pick-ticket
 5. Follow the `ask` skill for every question from steps 2 to 4, one decision at a time, and wait for every answer. A plan written before its questions are settled comes back to be redone.
 6. With those answers, write the plan in the "Plan" section of the working comment. Then write the hand test and the automated steps in the same comment, by following the `hand-test-steps` skill.
 7. Show the developer the plan: the hand test and the automated steps, each screen with its design file, each domain file you read in full, each domain rule the plan follows, and each answer it uses. The plan has no open question.
-8. Wait for the developer's own confirmation of the plan before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
+8. Ask for the confirmation with a question card, as the `ask` skill describes, and wait for the developer's own confirmation before building. Only the developer confirms a plan. A coordinator that starts a builder brings the plan to the developer and never confirms it on the developer's behalf.
 9. Rename the "Plan" section of the working comment to "Confirmed plan", and add the date of the developer's confirmation.
