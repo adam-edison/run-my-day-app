@@ -377,7 +377,16 @@ Dishes, estimate 10 min
 0 ---- 4 min [paused 6 min] ---- resume at 4 min elapsed, 6 min left
 ```
 
-A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes.
+A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes. You can pause again during a pause, with another length. The new length counts from that moment and replaces the old pause.
+
+```text
+Dishes, estimate 10 min
+07:00  Dishes starts
+07:04  you pause for 10 minutes  -> would resume at 07:14
+07:06  you pause for 20 minutes  -> resumes at 07:26 instead, with 6 min left
+```
+
+During a pause, the screen follows the "Keep screen awake" setting of the run. With it on, the screen stays on. With it off, the screen may turn off.
 
 An appointment pauses whatever is running with the same kind of pause. The pause lasts until you resume, even after the appointment ends.
 
