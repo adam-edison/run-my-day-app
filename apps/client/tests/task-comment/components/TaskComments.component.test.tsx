@@ -175,9 +175,10 @@ describe('task comments on the notes page', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Add comment' }));
     await user.type(screen.getByLabelText('New comment'), 'Called the plumber');
-    await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByText('Your comment is not saved yet. Trying again…')).toBeOnTheScreen();
+    expect(
+      await screen.findByText('Your comment is not saved yet. Trying again…')
+    ).toBeOnTheScreen();
     expect(screen.getByText('Fix sink')).toBeOnTheScreen();
 
     await act(() => jest.advanceTimersByTimeAsync(60_000));

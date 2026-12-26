@@ -91,6 +91,12 @@ export interface StepRowButtonProps {
   onPress: () => void;
 }
 
+export interface StepLoopsButtonProps {
+  name: string;
+  loopCount: number;
+  onPress: () => void;
+}
+
 export interface RowTitleFieldProps {
   label: string;
   placeholder: string;

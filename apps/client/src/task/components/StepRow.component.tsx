@@ -1,6 +1,5 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import Hourglass from 'lucide-react-native/icons/hourglass';
-import IterationCw from 'lucide-react-native/icons/iteration-cw';
 import { Pressable, Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -8,6 +7,7 @@ import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { StepRowProps } from '../step-list-row.domain';
 import { RowTitleField } from './RowTitleField.component';
 import { StepDoneCheckbox } from './StepDoneCheckbox.component';
+import { StepLoopsButton } from './StepLoopsButton.component';
 import { StepRowButton } from './StepRowButton.component';
 import { StepRowFrame } from './StepRowFrame.component';
 import { StepRowMarks } from './StepRowMarks.component';
@@ -22,7 +22,6 @@ export function StepRow({ row, list }: StepRowProps) {
   const isDone = step.status === 'done';
   const canChange = list.mode === 'editing' && !isDone;
   const estimate = formatEstimate(step.estimateSeconds);
-  const loops = loopCount === 1 ? '1 loop' : `${loopCount} loops`;
 
   return (
     <StepRowFrame
@@ -33,10 +32,9 @@ export function StepRow({ row, list }: StepRowProps) {
       isInGroup={groupKey !== null}
       actions={
         <>
-          <StepRowButton
-            label={`Change the loop count of ${name}, ${loops}`}
-            text={`Loops ${loopCount}`}
-            icon={IterationCw}
+          <StepLoopsButton
+            name={name}
+            loopCount={loopCount}
             onPress={() => list.onOpenLoops(key)}
           />
           <StepRowButton
@@ -49,7 +47,7 @@ export function StepRow({ row, list }: StepRowProps) {
         </>
       }
     >
-      <Text aria-hidden pointerEvents="none" style={styles.number}>
+      <Text aria-hidden numberOfLines={1} pointerEvents="none" style={styles.number}>
         {position}
       </Text>
       <StepDoneCheckbox
@@ -76,10 +74,12 @@ export function StepRow({ row, list }: StepRowProps) {
           style={styles.lengthButton}
           onPress={() => list.onOpenEstimate(key)}
         >
-          <Text style={styles.length}>{estimate}</Text>
+          <Text numberOfLines={1} style={styles.length}>
+            {estimate}
+          </Text>
         </Pressable>
       ) : (
-        <Text pointerEvents="none" style={styles.length}>
+        <Text numberOfLines={1} pointerEvents="none" style={styles.length}>
           {estimate}
         </Text>
       )}
@@ -89,7 +89,9 @@ export function StepRow({ row, list }: StepRowProps) {
 
 const useStyles = themedStyles(colors => ({
   number: {
-    minWidth: 12,
+    flexShrink: 0,
+    minWidth: 15,
+    marginLeft: -3,
     marginRight: 2,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
@@ -97,8 +99,9 @@ const useStyles = themedStyles(colors => ({
     fontVariant: ['tabular-nums'],
     textAlign: 'right',
   },
-  lengthButton: { justifyContent: 'center', height: 34 },
+  lengthButton: { flexShrink: 0, justifyContent: 'center', height: 34 },
   length: {
+    flexShrink: 0,
     minWidth: 46,
     color: colors.foreground,
     fontFamily: fontFamily.regular,

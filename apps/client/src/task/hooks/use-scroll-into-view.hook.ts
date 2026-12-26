@@ -28,8 +28,7 @@ function scrollToPlace(element: HTMLElement | null, place: 'center' | 'start'): 
   const row = element.getBoundingClientRect();
   const area = scroller.getBoundingClientRect();
   const roomAbove = place === 'center' ? (area.height - row.height) / 2 : 0;
-  const offset = row.top - area.top - roomAbove;
-  scroller.scrollTo({ top: scroller.scrollTop + offset });
+  scroller.scrollTop += row.top - area.top - roomAbove;
 }
 
 function findScroller(element: HTMLElement | null): HTMLElement | null {
