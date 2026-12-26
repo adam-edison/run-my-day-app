@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toDueCalendarSettings } from '../../src/due-dialog/due-dialog';
 
 describe('due calendar settings', () => {
-  it('takes today by the calendar in the settings time zone, not by the day start', () => {
+  it('keeps today at the day before until the day starts at 4:00 in the settings time zone', () => {
     const settings = toDueCalendarSettings({
       dayAndTimeHistory: [
         {
@@ -18,7 +18,7 @@ describe('due calendar settings', () => {
       now: '2026-12-18T06:00:00.000Z',
     });
 
-    expect(settings).toEqual({ today: '2026-12-18', firstDayOfWeek: 'sunday' });
+    expect(settings).toEqual({ today: '2026-12-17', firstDayOfWeek: 'sunday' });
   });
 
   it('uses the device time zone and Monday before the settings load', () => {

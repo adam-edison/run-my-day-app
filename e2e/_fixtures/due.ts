@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
-import { toDayLabel } from './dates';
+import { dayFromToday, toDayLabel } from './dates';
 import { addAndOpenTask } from './tasks';
 import { dueRow } from './detail-rows';
 
@@ -60,7 +60,7 @@ export async function chooseRepeatEnds(page: Page, from: string, to: string): Pr
 }
 
 export async function pressCalendarDay(calendar: Locator, date: Date): Promise<void> {
-  if (date.getMonth() !== new Date().getMonth()) {
+  if (date.getMonth() !== dayFromToday(0).getMonth()) {
     await calendar.getByRole('button', { name: 'Show the next month' }).click();
   }
   await calendar.getByRole('button', { name: toDayLabel(date) }).click();

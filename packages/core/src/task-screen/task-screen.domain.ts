@@ -83,7 +83,8 @@ export interface TaskListItemsInput {
 export interface TaskListMoment {
   history: DayAndTimeHistory;
   now: string;
-  calendarToday: string;
+  today: string;
+  dayStartsAt: string;
 }
 
 type TaskScreenPhase = 'loading' | 'loadFailed' | 'ready';

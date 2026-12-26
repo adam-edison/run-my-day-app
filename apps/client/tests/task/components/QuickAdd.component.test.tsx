@@ -99,7 +99,9 @@ describe('quick add', () => {
     await user.type(screen.getByLabelText('Task title'), 'Water the plants');
     await user.press(screen.getByRole('button', { name: 'Date' }));
     await user.press(
-      within(screen.getByLabelText('Choose the due date')).getByRole('button', { name: 'Today' })
+      within(screen.getByLabelText('Choose the due date')).getByRole('button', {
+        name: 'Today (Thu 17th)',
+      })
     );
     await user.press(
       within(screen.getByLabelText('Choose the due date')).getByRole('button', { name: 'Set date' })
@@ -183,7 +185,7 @@ describe('quick add', () => {
     await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(chooseDate.getByRole('button', { name: 'Set date' }));
 
-    expect(await screen.findByRole('button', { name: 'Date, Today' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Date, Today (Thu 17th)' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Repeat, Daily' })).toBeEnabled();
     expect(taskApi.createSignals).toEqual([]);
   });
@@ -200,7 +202,7 @@ describe('quick add', () => {
     await user.press(chooseRepeat.getByRole('button', { name: /^Repeat, / }));
     await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
     await user.press(chooseRepeat.getByRole('button', { name: 'Set date' }));
-    await user.press(await screen.findByRole('button', { name: 'Date, Today' }));
+    await user.press(await screen.findByRole('button', { name: 'Date, Today (Thu 17th)' }));
     const clearDate = within(screen.getByLabelText('Choose the due date'));
     await user.press(clearDate.getByRole('button', { name: 'Clear the date' }));
     await user.press(clearDate.getByRole('button', { name: 'Set date' }));

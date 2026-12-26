@@ -10,7 +10,7 @@ import {
   unitBox,
 } from './_fixtures/custom-repeat';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
-import { dueRow, endsRow, repeatRow } from './_fixtures/detail-rows';
+import { dueRow, endsRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 import { chooseTodayAndDaily, dueDateDialog, dueTimeDialog, repeatEndsBox } from './_fixtures/due';
 import { bottomEdge } from './_fixtures/layout';
 import { fitting, readPartsFit } from './_fixtures/parts-fit';
@@ -69,7 +69,7 @@ test.describe('the due page', () => {
     await expect(dialog.getByRole('button', { name: /^If missed, / })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Today, optional');
+    await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(dayFromToday(0))}, optional`);
     await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Daily');
     await expect(endsRow(page)).toHaveCount(0);
   });
@@ -134,6 +134,6 @@ test.describe('the due page', () => {
     await clock.getByRole('button', { name: 'Set time' }).click();
     await dialog.getByRole('button', { name: 'Set date' }).click();
 
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Tomorrow 17:15');
+    await expect(dueRow(page)).toHaveAccessibleName(toDueRowName(dayFromToday(1), '17:15'));
   });
 });

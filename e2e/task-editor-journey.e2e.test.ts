@@ -6,7 +6,8 @@ import {
   setRepeatButton,
   unitBox,
 } from './_fixtures/custom-repeat';
-import { dueRow, repeatRow } from './_fixtures/detail-rows';
+import { dayFromToday } from './_fixtures/dates';
+import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import {
@@ -119,11 +120,11 @@ test.describe('the task editor from its rows to its notes', () => {
     );
 
     await dueRow(page).click();
-    await dialog.getByRole('button', { name: 'Tomorrow', exact: true }).click();
+    await dialog.getByRole('button', { name: /^Tomorrow / }).click();
     await dialog.getByRole('switch', { name: 'Optional' }).click();
     await savePullRequestScreenshot(page, testInfo, '07-due-page');
     await setDate.click();
-    await expect(dueRow(page)).toHaveAccessibleName('Due, Tomorrow, optional');
+    await expect(dueRow(page)).toHaveAccessibleName(`${toDueRowName(dayFromToday(1))}, optional`);
 
     await dueRow(page).click();
     await dialog.getByLabel('Date', { exact: true }).fill('2099-01-06');

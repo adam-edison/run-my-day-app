@@ -1,7 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 
 import { readBox } from './boxes';
-import { toShortDayLabel, toShortWeekdayName } from './dates';
+import {
+  dayFromToday,
+  toShortDayLabel,
+  toShortWeekdayName,
+  toWeekdayAndOrdinalLabel,
+} from './dates';
 
 export function dueRow(page: Page): Locator {
   return readRow(page, /^Due, /);
@@ -16,11 +21,11 @@ export function endsRow(page: Page): Locator {
 }
 
 export function toRowDayText(date: Date): string {
-  const daysAway = Math.round((toMidnight(date) - toMidnight(new Date())) / 86_400_000);
+  const daysAway = Math.round((toMidnight(date) - toMidnight(dayFromToday(0))) / 86_400_000);
   const nearbyWord = daysAway === 0 ? 'Today' : 'Tomorrow';
 
   if (daysAway === 0 || daysAway === 1) {
-    return nearbyWord;
+    return `${nearbyWord} (${toWeekdayAndOrdinalLabel(date)})`;
   }
 
   return Math.abs(daysAway) <= 6 ? toShortWeekdayName(date) : toShortDayLabel(date);
@@ -29,6 +34,11 @@ export function toRowDayText(date: Date): string {
 export function toDueRowName(date: Date, time?: string): string {
   const day = `Due, ${toRowDayText(date)}`;
   return time === undefined ? day : `${day} ${time}`;
+}
+
+export function toDueRowPattern(date: Date, time?: string): RegExp {
+  const name = toDueRowName(date, time).replace(/[()]/g, '\\$&');
+  return new RegExp(`^${name}`);
 }
 
 export async function readRowPlaces(

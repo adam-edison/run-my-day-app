@@ -57,7 +57,7 @@ describe('due date and due time errors and clearing in the task editor', () => {
     expect(
       within(dialog).getByText('Enter the date as year-month-day, such as 2026-12-18.')
     ).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Sat' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 

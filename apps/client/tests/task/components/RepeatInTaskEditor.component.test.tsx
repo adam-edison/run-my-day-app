@@ -82,7 +82,7 @@ describe('the repeat in the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/b');
 
-    expect(await screen.findByRole('button', { name: 'Due, Tomorrow' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Sat' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: "Repeat, Doesn't repeat" })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });

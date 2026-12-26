@@ -101,7 +101,7 @@ describe('due text in task list items', () => {
     ]);
   });
 
-  it('says today for a task due at 01:01 today after a day start of 2:00, and marks it overdue', () => {
+  it('gives the weekday of a task due at 01:01 today after a day start of 2:00, and marks it overdue', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -146,11 +146,11 @@ describe('due text in task list items', () => {
     });
 
     expect(items.map(({ dueStatus, dueText }) => ({ dueStatus, dueText }))).toEqual([
-      { dueStatus: 'overdue', dueText: 'Today 01:01' },
+      { dueStatus: 'overdue', dueText: 'Sat 01:01' },
     ]);
   });
 
-  it('says tomorrow for a task due on the next calendar date', () => {
+  it('says tomorrow, with no date, for a task due the next day', () => {
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',

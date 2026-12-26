@@ -23,8 +23,8 @@ test.describe('due date shortcuts and calendar months', () => {
     await openDialog.click();
 
     await expect(shortcuts.getByRole('button')).toHaveText([
-      'Today',
-      'Tomorrow',
+      'TodaySun 31st',
+      'TomorrowMon 1st',
       'Next week',
       'Next month',
     ]);
@@ -71,7 +71,7 @@ test.describe('due date shortcuts and calendar months', () => {
     await dateField.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(due).toHaveAccessibleName('Due, Today');
+    await expect(due).toHaveAccessibleName('Due, Today (Sun 31st)');
     await expect(page.getByText('All changes saved')).toBeVisible();
   });
 });

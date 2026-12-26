@@ -7,13 +7,7 @@ import {
   repeatByBox,
   unitBox,
 } from './_fixtures/custom-repeat';
-import {
-  dayFromToday,
-  dayFromUserToday,
-  toShortDayLabel,
-  toIsoDate,
-  toShortWeekdayName,
-} from './_fixtures/dates';
+import { dayFromToday, toShortDayLabel, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { historyField, historyRow } from './_fixtures/history';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
@@ -105,7 +99,7 @@ test.describe('due dates of a repeating task', () => {
     await createAccount(page, 'repeat-after-completion@example.com');
     await addAndOpenTask(page, 'Clean the fridge');
     await dueRow(page).click();
-    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromUserToday(-1)));
+    await dialog.getByLabel('Date', { exact: true }).fill(toIsoDate(dayFromToday(-1)));
     await dialog.getByLabel('Date', { exact: true }).blur();
     await chooseCustom(page, "Doesn't repeat");
     await everyField(page).fill('7');
@@ -119,6 +113,6 @@ test.describe('due dates of a repeating task', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await completeAllSteps(page, 'Ready');
-    await expect(due).toHaveAccessibleName(toDueRowName(dayFromUserToday(7)));
+    await expect(due).toHaveAccessibleName(toDueRowName(dayFromToday(7)));
   });
 });
