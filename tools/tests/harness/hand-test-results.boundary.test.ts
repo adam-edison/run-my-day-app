@@ -125,6 +125,24 @@ describe('sending the results of a hand test', () => {
     expect(await listClaudeCalls(harness, 'stop')).toHaveLength(1);
   });
 
+  it('sends a corrected result, and says which results it sent before', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const address = await openPage(harness);
+    const handTest = requireHandTest(harness);
+    await markCase(address, handTest, { number: 1, result: 'passed' });
+    await markCase(address, handTest, { number: 2, result: 'passed' });
+    await submitTest(address, handTest);
+
+    await markCase(address, handTest, { number: 1, result: 'failed' });
+    await submitTest(address, handTest);
+    await checkStreams(harness);
+
+    expect(await readLastMessage(harness)).toContain(
+      '1. Scan a folder: failed\n2. Empty a folder: passed, as sent before\n'
+    );
+  });
+
   it('refuses to send when nothing is new', async () => {
     const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES);
