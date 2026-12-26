@@ -1,4 +1,4 @@
-import { openRoutineWithTasks } from './_fixtures/routines';
+import { openRoutineWithTasks, chooseFromMenu } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('routine after task changes', () => {
@@ -11,21 +11,22 @@ test.describe('routine after task changes', () => {
     const routineUrl = page.url();
 
     await vitamins.getByRole('link').click();
-    await page.getByRole('button', { name: 'Archive task' }).click();
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
+    await chooseFromMenu(page, 'Archive task');
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to Morning routine' }).click();
 
     await expect(page).toHaveURL(routineUrl);
     const editor = page.getByRole('form', { name: 'Edit routine' });
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
-    await expect(vitamins.getByRole('img', { name: 'Archived' })).toBeVisible();
-    await expect(editor.getByText('2 tasks · 2 steps · 10 min')).toBeVisible();
+    await expect(vitamins.getByRole('link', { name: 'Vitamins, Archived, 5 min' })).toBeVisible();
+    await expect(editor.getByText('10 min', { exact: true })).toBeVisible();
 
     await page.reload();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
-    await expect(vitamins.getByRole('img', { name: 'Archived' })).toBeVisible();
+    await expect(vitamins.getByRole('link', { name: 'Vitamins, Archived, 5 min' })).toBeVisible();
   });
 
   test('shows a task archived in another device as Archived when the routine page shows again', async ({
@@ -42,14 +43,15 @@ test.describe('routine after task changes', () => {
 
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
-    await otherDevice.getByRole('button', { name: 'Archive task' }).click();
+    await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
+    await chooseFromMenu(otherDevice, 'Archive task');
     const archived = otherDevice.waitForResponse('**/rpc/tasks/update');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
     await archived;
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
-    await expect(vitamins.getByRole('img', { name: 'Archived' })).toBeVisible();
+    await expect(vitamins.getByRole('link', { name: 'Vitamins, Archived, 5 min' })).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
   });
 
@@ -63,9 +65,10 @@ test.describe('routine after task changes', () => {
     const otherDevice = await openOtherDevice();
     await otherDevice.goto('/tasks');
     await otherDevice.getByRole('link', { name: /^Vitamins/ }).click();
-    await otherDevice.getByRole('button', { name: 'Archive task' }).click();
+    await expect(otherDevice.getByLabel('Title', { exact: true })).toHaveValue('Vitamins');
+    await chooseFromMenu(otherDevice, 'Archive task');
     await otherDevice.getByRole('button', { name: 'Archive', exact: true }).click();
-    await expect(otherDevice.getByRole('button', { name: 'Status, Archived' })).toBeVisible();
+    await expect(otherDevice.getByText('Archived, read-only')).toBeVisible();
     await otherDevice.close();
 
     await nameField.fill('Early routine');
@@ -89,10 +92,10 @@ test.describe('routine after task changes', () => {
     await page.getByRole('menuitem', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Complete all steps' }).click();
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeVisible();
-    await expect(page.getByText('All changes saved').locator('visible=true')).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByText('Done, read-only')).toBeVisible();
+    await page.getByRole('button', { name: 'Back to Morning routine' }).click();
 
-    await expect(vitamins.getByRole('img', { name: 'Done' })).toBeVisible();
+    await expect(vitamins.getByRole('link', { name: 'Vitamins, Done, 5 min' })).toBeVisible();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Vitamins/]);
   });
 

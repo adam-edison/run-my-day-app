@@ -1,3 +1,4 @@
+import { toLastRunText } from '@run-my-day/core/routine';
 import {
   createRoutineEditorMachine,
   type EntryContent,
@@ -84,6 +85,12 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     return task === undefined ? [] : [{ entry, task }];
   });
   const { tasks, routines } = state;
+  const lastRunAt = routines.find(routine => routine.id === id)?.lastRunAt ?? null;
+  const lastRunText = toLastRunText(lastRunAt, {
+    dayAndTimeHistory: state.dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
   const matches = toMatchingEntries({ tasks, routines, text: taskTitle });
   const undoControls: UndoControls = {
     canUndo: state.canUndo,
@@ -105,6 +112,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     ...leaveActions,
     state,
     entryItems,
+    lastRunText,
     taskTitle,
     matches,
     entryActions,

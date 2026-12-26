@@ -17,6 +17,7 @@ export interface ScreenToast {
 export interface ScreenSaveStatus {
   status: SaveStatus;
   savedText: string | null;
+  onShowReason: (() => void) | null;
 }
 
 export interface ScreenSlots {
@@ -135,8 +136,11 @@ export type SectionHeaderProps = PropsWithChildren<{
 }>;
 
 export interface AddRowProps {
+  ref?: Ref<ViewElement>;
   label: string;
-  isMenuOpen: boolean;
+  opens: 'menu' | 'dialog';
+  isOpen: boolean;
+  isDisabled?: boolean;
   onPress: (event: GestureResponderEvent) => void;
 }
 

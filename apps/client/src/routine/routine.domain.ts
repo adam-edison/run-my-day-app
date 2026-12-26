@@ -2,6 +2,8 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
+import type { SaveStatus } from '@run-my-day/core/task-editor';
+import type { PropsWithChildren } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { UndoControls } from '../form/editor.domain';
@@ -40,22 +42,51 @@ export interface RoutineListMessageProps {
 }
 
 export interface RoutineRunButtonProps {
-  id: string;
   name: string;
   runPhase: StartedRunPhase;
-  onResume: () => void;
+  onPress: () => void;
 }
 
 export interface RoutineListRowProps {
   routine: Routine;
   runPhase: StartedRunPhase;
   isStriped: boolean;
-  onResume: () => void;
+  onOpenRun: (id: string) => void;
 }
 
 export interface RoutineEditorScreenProps {
   id: string;
   onDone: () => void;
+}
+
+export type RoutineTitleProps = PropsWithChildren<{
+  name: string;
+  nameError: string | null;
+  reasons: (string | null)[];
+  canEdit: boolean;
+  onChangeName: (name: string) => void;
+}>;
+
+export interface RoutineTitleButtonProps {
+  action: 'restore' | 'start' | 'open' | 'resume';
+  isBusy: boolean;
+  canPress: boolean;
+  onPress: () => void;
+}
+
+export interface RoutineTitleActionProps {
+  id: string;
+  isArchived: boolean;
+  canEdit: boolean;
+  saveStatus: SaveStatus;
+  isSettled: boolean;
+  onRestore: () => void;
+}
+
+export type RoutineStartInput = Pick<RoutineTitleActionProps, 'id' | 'saveStatus' | 'isSettled'>;
+
+export interface RoutineLastRunProps {
+  text: string;
 }
 
 export interface EntryActions {
@@ -73,7 +104,6 @@ export type EntryItem = { entry: EntryDraft } & ({ task: TaskListItem } | { rout
 export interface EntryListProps {
   undoControls: UndoControls;
   entries: EntryItem[];
-  entriesError: string | null;
   canEdit: boolean;
   entryMode: EntryMode;
   selectedKeys: string[];

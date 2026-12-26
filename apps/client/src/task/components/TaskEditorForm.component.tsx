@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { View } from 'react-native';
 
+import { EditorTitleField } from '../../form/components/EditorTitleField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -10,7 +11,6 @@ import { NotesRow } from './NotesRow.component';
 import { PriorityMenu } from './PriorityMenu.component';
 import { StatusMenu } from './StatusMenu.component';
 import { StepList } from './StepList.component';
-import { TaskTitleField } from './TaskTitleField.component';
 
 export function TaskEditorForm({
   title,
@@ -46,7 +46,8 @@ export function TaskEditorForm({
   return (
     <View>
       <View style={styles.heading}>
-        <TaskTitleField
+        <EditorTitleField
+          label="Title"
           title={title}
           errorId={titleError === null ? null : titleErrorId}
           canEdit={canEdit}

@@ -17,7 +17,7 @@ test.describe('Archived view', () => {
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
     const editor = page.getByRole('form', { name: 'Edit task' });
     const dialog = page.getByRole('dialog', { name: 'Archive this task?' });
-    const back = page.getByRole('button', { name: 'Back', exact: true });
+    const back = page.getByRole('button', { name: 'Back to tasks', exact: true });
     const saved = page.getByText('All changes saved');
 
     await page.goto('/create-account');

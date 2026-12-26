@@ -57,13 +57,6 @@ export interface TaskEditorFormProps
   onOpenNotes: () => void;
 }
 
-export interface TaskTitleFieldProps {
-  title: string;
-  errorId: string | null;
-  canEdit: boolean;
-  onChangeTitle: (title: string) => void;
-}
-
 export interface TaskStatusIconProps {
   status: TaskStatus;
   size?: number;

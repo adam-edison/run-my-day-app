@@ -34,7 +34,7 @@ describe('the routine editor after an expired session', () => {
     await act(async () => session.publish('signed-in'));
 
     expect(await screen.findByDisplayValue('Morning stretch')).toBeOnTheScreen();
-    expect(within(getAddOpener()).getByText('Vitamins')).toBeOnTheScreen();
+    expect(within(getAddOpener()).getByText('Add a task or routine, Vitamins')).toBeOnTheScreen();
     expect(await openAddPicker(user)).toHaveDisplayValue('Vitamins');
     expect(screen).toHavePathname('/routines/morning');
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
@@ -64,8 +64,6 @@ describe('the routine editor after an expired session', () => {
     await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
     await user.press(await screen.findByLabelText('Morning'));
     expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();
-    expect(
-      within(getAddOpener()).getByText('Add a task or routine, press Enter')
-    ).toBeOnTheScreen();
+    expect(within(getAddOpener()).getByText('Add a task or routine')).toBeOnTheScreen();
   });
 });

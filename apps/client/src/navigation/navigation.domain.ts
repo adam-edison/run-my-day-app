@@ -149,3 +149,22 @@ export interface CrumbLinkProps {
   crumb: Crumb;
   isRoot: boolean;
 }
+
+export interface NavigationScreens {
+  index?: number;
+  routes: {
+    name: string;
+    params?: { id?: unknown };
+    state?: NavigationScreens;
+  }[];
+}
+
+export interface PreviousScreen {
+  name: string;
+  id: string | null;
+}
+
+export interface BackLabelInput {
+  fallback: string;
+  names: ReadonlyMap<string, string>;
+}

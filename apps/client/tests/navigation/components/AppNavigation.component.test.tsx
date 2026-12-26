@@ -64,16 +64,16 @@ describe('app navigation', () => {
       await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
       const user = userEvent.setup();
 
-      await user.press(await screen.findByRole('button', { name: 'Back' }));
+      await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
 
       expect(await screen.findByLabelText('Areas')).toBeOnTheScreen();
 
       await user.press(screen.getByRole('link', { name: 'Pay rent' }));
 
-      expect(await screen.findByRole('button', { name: 'Back' })).toBeOnTheScreen();
+      expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
       expect(screen.queryByLabelText('Areas')).toBeNull();
 
-      await user.press(screen.getByRole('button', { name: 'Back' }));
+      await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
       await user.press(await screen.findByRole('button', { name: 'Account' }));
       await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
 

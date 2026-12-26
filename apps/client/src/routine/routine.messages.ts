@@ -75,14 +75,17 @@ export function toEntryLength(item: EntryItem): string {
   return formatEstimate(seconds);
 }
 
+export function toEntriesLength(entries: EntryItem[]): string {
+  const seconds = toRoutineEstimateSeconds(entries);
+  return entries.length === 0 ? '' : formatEstimate(seconds);
+}
+
 export function toEntryLabel(item: EntryItem): string {
   const kind = 'task' in item ? null : 'Included routine';
   const note = toEntryNote(item);
   const parts = [toEntryName(item), kind, note, toEntryLength(item)];
   return parts.filter(part => part !== null).join(', ');
 }
-
-export const ADD_ENTRY_OPENER_TEXT = 'Add a task or routine, press Enter';
 
 export const ADD_ENTRY_TEXTS = {
   formLabel: 'Add a task or routine',

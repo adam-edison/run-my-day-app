@@ -17,7 +17,7 @@ export function AddStepRow({ onAddStep, onAddGroup }: AddStepRowProps) {
 
   return (
     <>
-      <AddRow label="Add a step" isMenuOpen={menu.isOpen} onPress={menu.open} />
+      <AddRow label="Add a step" opens="menu" isOpen={menu.isOpen} onPress={menu.open} />
       <Menu
         label="Add"
         isOpen={menu.isOpen}

@@ -8,7 +8,7 @@ import type { RoutineListRowProps } from '../routine.domain';
 import { toRoutineRowLabel, toRoutineRowText } from '../routine.messages';
 import { RoutineRunButton } from './RoutineRunButton.component';
 
-export function RoutineListRow({ routine, runPhase, isStriped, onResume }: RoutineListRowProps) {
+export function RoutineListRow({ routine, runPhase, isStriped, onOpenRun }: RoutineListRowProps) {
   const styles = useStyles();
   const { id, name } = routine;
   const text = toRoutineRowText(routine, runPhase);
@@ -33,7 +33,7 @@ export function RoutineListRow({ routine, runPhase, isStriped, onResume }: Routi
           {text}
         </ThemedText>
       </RowLink>
-      <RoutineRunButton id={id} name={name} runPhase={runPhase} onResume={onResume} />
+      <RoutineRunButton name={name} runPhase={runPhase} onPress={() => onOpenRun(id)} />
     </View>
   );
 }

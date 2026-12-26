@@ -4,9 +4,11 @@ import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('included routine row fit', () => {
-  test('keeps a long routine name and the longest totals on one line each', async ({ page }) => {
+  test('keeps a long routine name on two lines beside the longest length on one line', async ({
+    page,
+  }) => {
     const longName = 'Kitchen cleaning on gym days with a long meeting and the early train';
-    const caption = 'Included routine · 99 steps · 23 h 59 min';
+    const length = '23 h 59 min';
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const row = entries.getByRole('listitem', { name: longName });
     const stepSeconds = [...Array.from({ length: 98 }, () => 872), 884];
@@ -16,12 +18,13 @@ test.describe('included routine row fit', () => {
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: inner }]);
     await page.goto('/routines/' + morning);
 
-    await expect(row.getByLabel(`${longName}, ${caption}`)).toBeVisible();
+    await expect(row.getByLabel(`${longName}, Included routine, ${length}`)).toBeVisible();
 
     await page.reload();
     await expect(row).toBeVisible();
-    await expect.poll(() => countTextLines(row.getByText(longName))).toBe(1);
-    await expect.poll(() => countTextLines(row.getByText(caption))).toBe(1);
+    const name = row.getByText(longName);
+    await expect.poll(async () => (await name.boundingBox())?.height).toBe(40);
+    await expect.poll(() => countTextLines(row.getByText(length))).toBe(1);
     await expect.poll(() => isEachInside(row.getByText(/./), row)).toBe(true);
     await expect.poll(() => isPageInsideScreenWidth(page)).toBe(true);
   });

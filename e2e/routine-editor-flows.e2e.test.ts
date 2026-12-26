@@ -1,4 +1,4 @@
-import { openRoutineWithTasks } from './_fixtures/routines';
+import { openRoutineWithTasks, startSelecting } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('routine editor flows', () => {
@@ -15,7 +15,7 @@ test.describe('routine editor flows', () => {
       await route.fallback();
     });
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 
@@ -31,7 +31,8 @@ test.describe('routine editor flows', () => {
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     await openRoutineWithTasks(page, 'routine-select-keys@example.com', ['Shower', 'Vitamins']);
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).press('Enter');
+    await page.getByRole('button', { name: 'More', exact: true }).press('Enter');
+    await page.getByRole('menuitem', { name: 'Select', exact: true }).press('Enter');
     await page.getByRole('checkbox', { name: 'Select Shower' }).press('Space');
 
     await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeChecked();

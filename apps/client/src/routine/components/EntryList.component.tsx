@@ -1,27 +1,27 @@
-import { toRoutineSummaryText } from '@run-my-day/core/routine';
 import { useContext } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Sortable from 'react-native-sortables';
 
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { RowList } from '../../layout/components/RowList.component';
+import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
+import { cardPadding } from '../../layout/layout.domain';
 import { PageScrollContext } from '../../layout/page-scroll.context';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { themedStyles } from '../../theme/themed-styles.hook';
 import type { EntryItem, EntryListProps } from '../routine.domain';
+import { toEntriesLength } from '../routine.messages';
 import { EntryRow } from './EntryRow.component';
 import { EntrySelectionBar } from './EntrySelectionBar.component';
 
 export function EntryList({
   undoControls,
   entries,
-  entriesError,
   canEdit,
   entryMode,
   selectedKeys,
   entryActions,
 }: EntryListProps) {
+  const styles = useStyles();
   const pageScroll = useContext(PageScrollContext);
   const isSelecting = entryMode === 'selecting';
   const canEditEntries = canEdit && !isSelecting;
@@ -41,15 +41,14 @@ export function EntryList({
   );
 
   return (
-    <View style={styles.section}>
-      <View style={styles.header}>
-        <ThemedText variant="label">Tasks and routines</ThemedText>
-        <ThemedText variant="muted">{toRoutineSummaryText(entries)}</ThemedText>
-      </View>
+    <View>
+      <SectionHeader title="Tasks and routines" detail={toEntriesLength(entries)} />
       {entries.length === 0 ? (
-        <ThemedText variant="muted">No tasks or routines yet.</ThemedText>
+        <ThemedText variant="muted" style={styles.empty}>
+          No tasks or routines yet.
+        </ThemedText>
       ) : (
-        <RowList label="Tasks and routines in this routine">
+        <View role="list" aria-label="Tasks and routines in this routine">
           <Sortable.Grid
             columns={1}
             data={entries}
@@ -71,19 +70,12 @@ export function EntryList({
             )}
             onDragEnd={({ key, toIndex }) => entryActions.moveEntry(key, toIndex)}
           />
-        </RowList>
+        </View>
       )}
-      <FormErrorMessage message={entriesError} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: spacing.md },
-  header: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-});
+const useStyles = themedStyles(() => ({
+  empty: { paddingVertical: 18, paddingHorizontal: cardPadding, fontSize: 14 },
+}));

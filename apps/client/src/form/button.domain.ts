@@ -33,7 +33,7 @@ export interface IconButtonProps {
   menuState?: 'open' | 'closed';
   isPressed?: boolean;
   isInBar?: boolean;
-  tone?: 'muted' | 'destructive';
+  tone?: 'plain' | 'muted' | 'destructive' | 'focus';
   onPressIn?: () => void;
   onPress: (event: GestureResponderEvent) => void;
 }

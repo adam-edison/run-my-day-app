@@ -35,7 +35,7 @@ test.describe('task statuses and steps marked done', () => {
     ]);
     await menu.getByRole('menuitem', { name: 'Ready' }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
 
     await expect(row.getByRole('img', { name: 'Ready' })).toBeVisible();
   });

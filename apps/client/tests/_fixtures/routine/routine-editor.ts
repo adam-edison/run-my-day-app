@@ -75,3 +75,8 @@ export async function openAddPicker(user: ReturnType<typeof userEvent.setup>) {
 export function getAddOpener() {
   return screen.getByRole('button', { name: /^Add a task or routine/ });
 }
+
+export async function chooseFromMenu(user: ReturnType<typeof userEvent.setup>, item: string) {
+  await user.press(await screen.findByRole('button', { name: 'More' }));
+  await user.press(await screen.findByRole('menuitem', { name: item }));
+}

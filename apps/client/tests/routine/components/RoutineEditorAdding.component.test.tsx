@@ -19,7 +19,7 @@ describe('adding tasks in the routine editor', () => {
 
     await user.type(field, 'Stretch', { submitEditing: true, skipBlur: true });
 
-    expect(screen.getByRole('option', { name: 'Create task “Stretch”' })).toBeSelected();
+    expect(screen.getByRole('option', { name: 'Create "Stretch"' })).toBeSelected();
     await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
     expect(screen.getByText('Adding task…')).toBeOnTheScreen();
 

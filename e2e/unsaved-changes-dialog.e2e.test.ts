@@ -64,9 +64,7 @@ test.describe('the dialog for leaving an editor with unsaved changes', () => {
     await back.click();
 
     await expect(page).toHaveURL(/\/routines$/);
-    await expect(page.getByRole('link', { name: /^Morning routine/ })).toContainText(
-      '1 task · 1 step · 5 min'
-    );
+    await expect(page.getByRole('link', { name: /^Morning routine/ })).toContainText('5 min');
   });
 
   test('fits the dialog with the field error reason at 393 by 659', async ({ page }) => {

@@ -15,9 +15,9 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await readVisibleName(page).fill('Evening wind down');
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
-    await expect(readVisibleName(page)).not.toBeEditable();
-    await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
+    await expect(readVisibleName(page)).toHaveText('Evening wind down');
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
     await expect
       .poll(async () => {
         const saved = await page.request.get('/api/routines/' + evening, { headers: csrf });
@@ -28,7 +28,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
-  test('shows Restore routine when another tab already archived the routine', async ({ page }) => {
+  test('shows Restore when another tab already archived the routine', async ({ page }) => {
     await createAccount(page, 'archive-routine-elsewhere@example.com');
     const done = await addRoutineThroughApi(page, 'Done routine', []);
     await page.goto('/routines/' + done);
@@ -37,7 +37,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
 
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByRole('dialog', { name: 'Archive this routine?' })).toBeHidden();
   });
@@ -70,7 +70,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
 
     await archiveOpenRoutine(page);
 
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     const waiting = await page.request.get('/api/routines/' + flaky, { headers: csrf });
     expect((await waiting.json()).isArchived).toBe(false);
@@ -100,12 +100,12 @@ test.describe('archive a routine after changes from elsewhere', () => {
       { routineId: kitchen },
     ]);
     await page.goto('/routines/' + morning);
-    await expect(entries.getByRole('listitem')).toHaveText([/^Shower/, /^Kitchen routine/]);
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Kitchen routine/]);
     const otherTab = await openOtherDevice();
     await otherTab.goto('/routines/' + kitchen);
     await expect(readVisibleName(otherTab)).toHaveValue('Kitchen routine');
     await archiveOpenRoutine(otherTab);
-    await expect(otherTab.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(otherTab.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     await page.bringToFront();
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 
@@ -118,7 +118,7 @@ test.describe('archive a routine after changes from elsewhere', () => {
         return { name, entryCount: savedEntries.length };
       })
       .toEqual({ name: 'Morning start', entryCount: 2 });
-    await expect(entries.getByRole('listitem')).toHaveText([/^Shower/, /^Kitchen routine/]);
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Kitchen routine/]);
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
   });
 });

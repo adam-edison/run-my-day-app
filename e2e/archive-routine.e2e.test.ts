@@ -4,7 +4,7 @@ import {
   readRoutineLinks,
   readVisibleName,
 } from './_fixtures/routine-archive';
-import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
+import { addRoutineThroughApi, addTaskThroughApi, chooseFromMenu } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -37,7 +37,7 @@ test.describe('archive a routine', () => {
 
     await page.getByRole('link', { name: 'Cleaning routine' }).click();
     await expect(readVisibleName(page)).toHaveValue('Cleaning routine');
-    await page.getByRole('button', { name: 'Archive routine' }).click();
+    await chooseFromMenu(page, 'Archive routine');
 
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Archive', exact: true })).toBeVisible();
@@ -48,15 +48,16 @@ test.describe('archive a routine', () => {
 
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Archive routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
 
     const archived = page.waitForResponse('**/rpc/routines/archive');
     await archiveOpenRoutine(page);
     await archived;
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
-    await expect(readVisibleName(page)).toHaveValue('Cleaning routine');
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
+    await expect(readVisibleName(page)).toHaveText('Cleaning routine');
+    await expect(page.getByText('Archived, read-only')).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await expect(page).toHaveURL(/\/routines$/);
@@ -64,21 +65,24 @@ test.describe('archive a routine', () => {
 
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(entries.getByRole('listitem')).toHaveText([
-      /^Shower/,
-      /^Cleaning routine/,
-      /^Vitamins/,
+      /Shower/,
+      /Cleaning routine/,
+      /Vitamins/,
     ]);
+    await expect(
+      entries.getByRole('link', { name: 'Cleaning routine, Included routine, Archived, 5 min' })
+    ).toBeVisible();
 
     await page.goto('/tasks');
     await expect(page.getByRole('link', { name: 'Wipe counter', exact: true })).toBeVisible();
 
     await page.goto('/routines/' + cleaning);
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     const restored = page.waitForResponse('**/rpc/routines/restore');
-    await page.getByRole('button', { name: 'Restore routine' }).click();
+    await page.getByRole('button', { name: 'Restore', exact: true }).click();
     await restored;
 
-    await expect(page.getByRole('button', { name: 'Archive routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await expect(readRoutineLinks(page)).toHaveText([/^Cleaning routine/, /^Morning routine/]);
   });
@@ -89,7 +93,9 @@ test.describe('archive a routine', () => {
     await page.goto('/routines/' + quick);
     await expect(readVisibleName(page)).toHaveValue('Quick routine');
 
-    await page.getByRole('button', { name: 'Archive routine' }).focus();
+    await page.getByRole('button', { name: 'More', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Archive routine' }).focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Archive this routine?' });
     await expect(dialog).toBeVisible();
@@ -97,7 +103,7 @@ test.describe('archive a routine', () => {
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Restore routine' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Back to routines' }).click();
     await expect(page.getByText('No routines yet.')).toBeVisible();
   });

@@ -10,6 +10,7 @@ import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
+import { useBackLabel } from '../../navigation/hooks/use-back-label.hook';
 import { EditorOutline } from '../../outline/components/EditorOutline.component';
 import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
 import type { OpenTask } from '../open-task.domain';
@@ -25,6 +26,7 @@ export function TaskEditorScreen({ onDone, onOpenNotes }: TaskEditorScreenProps)
   const { phase, saveStatus, rejection } = state;
   const access = toEditAccess(state);
   const outline = useOutlineMenu();
+  const backLabel = useBackLabel('tasks');
   useScreenTitle(state.title);
   useScreenSaveStatus(
     saveStatus,
@@ -50,7 +52,7 @@ export function TaskEditorScreen({ onDone, onOpenNotes }: TaskEditorScreenProps)
   const header = (
     <EditorHeaderActions
       phase={phase}
-      backLabel="Back"
+      backLabel={backLabel}
       undoControls={undoControls}
       menuItems={[
         ...toStepMenuItems(editor, access),

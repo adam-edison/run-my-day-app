@@ -6,6 +6,7 @@ import {
   addTaskWithStepsThroughApi,
   openAddPicker,
   addThroughPicker,
+  startSelecting,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -24,18 +25,17 @@ const listLaidOut = {
 };
 
 test.describe('routine editor labels', () => {
-  test('names tasks and routines in the empty text, list, add field, and select bar', async ({
+  test('names tasks and routines in the empty text, list, add row, and select bar', async ({
     page,
   }) => {
     const editor = page.getByRole('form', { name: 'Edit routine' });
     const field = page.getByRole('combobox', { name: 'Task or routine' });
     const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
     const matches = page.getByRole('listbox', { name: 'Matching tasks and routines' });
-    const select = page.getByRole('button', { name: 'Select tasks and routines', exact: true });
     const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const header = {
       heading: editor.getByText('Tasks and routines', { exact: true }),
-      summary: editor.getByText('0 tasks · 0 steps · 0 min', { exact: true }),
+      summary: page.getByText('No tasks or routines yet.', { exact: true }),
       field: opener,
     };
     await createAccount(page, 'routine-labels@example.com');
@@ -46,9 +46,10 @@ test.describe('routine editor labels', () => {
 
     await expect(header.heading).toBeVisible();
     await expect(page.getByText('No tasks or routines yet.', { exact: true })).toBeVisible();
-    await expect(opener).toHaveText('Add a task or routine, press Enter');
-    await expect(select).toBeDisabled();
-    await expect(select).toHaveText('Select');
+    await expect(opener).toHaveText('Add a task or routine');
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Outline', 'Archive routine']);
+    await page.keyboard.press('Escape');
     await expect.poll(() => readRoutineHeaderLayout(page, header)).toEqual(headerLaidOut);
 
     await addThroughPicker(page, 'Shower');
@@ -61,17 +62,14 @@ test.describe('routine editor labels', () => {
     await matches.getByRole('option', { name: 'Add Cleaning routine' }).click();
 
     await expect(field).toBeHidden();
-    await expect(entries.getByRole('listitem')).toHaveText([
-      /Shower/,
-      /Cleaning routine.*Included routine/,
-    ]);
+    await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await page.reload();
 
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/, /Cleaning routine/]);
 
-    await select.click();
+    await startSelecting(page);
 
     await expect(page.getByRole('toolbar', { name: 'Selected tasks and routines' })).toContainText(
       '0 selected'
@@ -79,7 +77,7 @@ test.describe('routine editor labels', () => {
 
     await page.getByRole('button', { name: 'Done' }).click();
 
-    await expect(select).toBeVisible();
+    await expect(opener).toBeVisible();
   });
 
   test('keeps the heading, summary, add field, and rows apart with long names, and shows the title error inside the picker', async ({
@@ -92,7 +90,7 @@ test.describe('routine editor labels', () => {
     const opener = page.getByRole('button', { name: 'Add a task or routine' });
     const header = {
       heading: editor.getByText('Tasks and routines', { exact: true }),
-      summary: editor.getByText('11 tasks · 44 steps · 3 h 40 min', { exact: true }),
+      summary: editor.getByText('3 h 40 min', { exact: true }),
       field: opener,
     };
     const list = { form: opener, rows: entries.getByRole('listitem') };

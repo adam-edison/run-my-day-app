@@ -2,7 +2,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
-import type { TaskRowParts } from './layout.domain';
 import type { RoutineSave } from './routines.domain';
 import { addTask } from './tasks';
 
@@ -112,8 +111,18 @@ export function saveRoutineThroughApi(page: Page, routine: RoutineSave) {
   return page.request.patch('/api/routines/' + id, { headers: csrf, data });
 }
 
+export async function chooseFromMenu(page: Page, item: string): Promise<void> {
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: item, exact: true }).click();
+}
+
+export async function startSelecting(page: Page): Promise<void> {
+  await chooseFromMenu(page, 'Select');
+  await expect(page.getByRole('toolbar', { name: 'Selected tasks and routines' })).toBeVisible();
+}
+
 export async function removeEntry(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+  await startSelecting(page);
   await page.getByRole('checkbox', { name: `Select ${name}` }).click();
   await page.getByRole('button', { name: 'Remove from routine' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
@@ -135,21 +144,6 @@ export async function openTasksPage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Back to routines' }).click();
   await page.getByRole('tab', { name: /Tasks/ }).click();
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-}
-
-export function toDailyEntryParts(page: Page, title: string): TaskRowParts {
-  const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
-  const row = entries.getByRole('listitem', { name: title, exact: true });
-  const due = row.getByRole('img', { name: 'Today', exact: true });
-  const repeat = row.getByRole('img', { name: 'Repeats daily', exact: true });
-  return {
-    row,
-    lines: [
-      [row.getByText(title, { exact: true })],
-      [due.getByText('Today', { exact: true }), row.getByText('1 step · 5 min')],
-      [repeat.locator('svg'), repeat.getByText('daily', { exact: true })],
-    ],
-  };
 }
 
 export async function openAddPicker(page: Page): Promise<void> {

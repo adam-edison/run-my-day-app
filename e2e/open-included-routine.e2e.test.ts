@@ -1,4 +1,9 @@
-import { addRoutineThroughApi, addTaskThroughApi, addThroughPicker } from './_fixtures/routines';
+import {
+  addRoutineThroughApi,
+  addTaskThroughApi,
+  addThroughPicker,
+  startSelecting,
+} from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -8,7 +13,7 @@ test.describe('open an included routine', () => {
   }) => {
     const name = page.getByLabel('Name', { exact: true }).filter({ visible: true });
     const row = page.getByRole('link', {
-      name: 'Cleaning routine, Included routine · 2 steps · 10 min',
+      name: 'Cleaning routine, Included routine, 10 min',
     });
     await createAccount(page, 'open-included-click@example.com');
     const wipe = await addTaskThroughApi(page, 'Wipe counter', 300);
@@ -18,9 +23,7 @@ test.describe('open an included routine', () => {
     await page.getByRole('link', { name: 'Morning routine' }).click();
     await expect(name).toHaveValue('Morning routine');
 
-    await page
-      .getByRole('link', { name: 'Cleaning routine, Included routine · 1 step · 5 min' })
-      .click();
+    await page.getByRole('link', { name: 'Cleaning routine, Included routine, 5 min' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
@@ -28,7 +31,7 @@ test.describe('open an included routine', () => {
     await addThroughPicker(page, 'Sweep floor');
     await expect(page.getByText('All changes saved').filter({ visible: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to routines' }).click();
+    await page.getByRole('button', { name: 'Back to Morning routine' }).click();
 
     await expect(name).toHaveValue('Morning routine');
     await expect(row).toBeVisible();
@@ -49,7 +52,7 @@ test.describe('open an included routine', () => {
     const cleaning = await addRoutineThroughApi(page, 'Cleaning routine', []);
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto(`/routines/${morning}`);
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await startSelecting(page);
 
     await page.getByText('Cleaning routine', { exact: true }).click();
 
@@ -70,14 +73,12 @@ test.describe('open an included routine by touch', () => {
     const morning = await addRoutineThroughApi(page, 'Morning routine', [{ routineId: cleaning }]);
     await page.goto(`/routines/${morning}`);
 
-    await page
-      .getByRole('link', { name: 'Cleaning routine, Included routine · 0 steps · 0 min' })
-      .tap();
+    await page.getByRole('link', { name: 'Cleaning routine, Included routine, 0 min' }).tap();
 
     await expect(page).toHaveURL(new RegExp(`/routines/${cleaning}\\?trail=\\w`));
     await expect(name).toHaveValue('Cleaning routine');
 
-    await page.getByRole('button', { name: 'Back to routines' }).tap();
+    await page.getByRole('button', { name: 'Back to Morning routine' }).tap();
 
     await expect(name).toHaveValue('Morning routine');
   });

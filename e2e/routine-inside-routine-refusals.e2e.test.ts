@@ -6,6 +6,7 @@ import {
   openAddPicker,
   removeEntry,
   saveRoutineThroughApi,
+  startSelecting,
 } from './_fixtures/routines';
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
@@ -95,7 +96,7 @@ test.describe('routine inside routine refusals', () => {
     await expect(page.getByText('All changes saved')).toBeHidden();
     await page.getByRole('button', { name: 'Close' }).click();
 
-    await page.getByRole('button', { name: 'Select tasks and routines' }).click();
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Read' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 

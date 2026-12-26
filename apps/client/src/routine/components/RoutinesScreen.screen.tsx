@@ -16,7 +16,7 @@ import { RoutineListRow } from './RoutineListRow.component';
 export function RoutinesScreen() {
   const styles = useStyles();
   const { state, refreshRoutines } = useRoutineScreen();
-  const { toRunPhase, resumeRun } = useStartedRoutine();
+  const { toRunPhase, openRun } = useStartedRoutine();
   const { routines } = state;
   const view = toRoutineListView(state);
 
@@ -46,7 +46,7 @@ export function RoutinesScreen() {
             routine={routine}
             runPhase={toRunPhase(routine.id)}
             isStriped={index % 2 === 1}
-            onResume={resumeRun}
+            onOpenRun={openRun}
           />
         )}
       />

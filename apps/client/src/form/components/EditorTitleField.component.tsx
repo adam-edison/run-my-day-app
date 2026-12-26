@@ -1,13 +1,19 @@
 import { useRef } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 
-import { useEnterKey } from '../../form/hooks/use-enter-key.hook';
+import { useEnterKey } from '../hooks/use-enter-key.hook';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
-import type { TaskTitleFieldProps } from '../task.domain';
+import type { EditorTitleFieldProps } from '../editor.domain';
 
-export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskTitleFieldProps) {
+export function EditorTitleField({
+  label,
+  title,
+  errorId,
+  canEdit,
+  onChangeTitle,
+}: EditorTitleFieldProps) {
   const styles = useStyles();
   const inputRef = useRef<TextInputInstance>(null);
   const enterProps = useEnterKey(() => inputRef.current?.blur());
@@ -15,7 +21,7 @@ export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskT
 
   if (!canEdit) {
     return (
-      <Text aria-label="Title" style={styles.title}>
+      <Text aria-label={label} style={styles.title}>
         {title}
       </Text>
     );
@@ -30,7 +36,7 @@ export function TaskTitleField({ title, errorId, canEdit, onChangeTitle }: TaskT
         ref={inputRef}
         {...errorProps}
         {...enterProps}
-        aria-label="Title"
+        aria-label={label}
         aria-required
         multiline
         value={title}

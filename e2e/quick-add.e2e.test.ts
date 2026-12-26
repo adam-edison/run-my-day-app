@@ -127,7 +127,7 @@ test.describe('the add window', () => {
       page.getByRole('form', { name: 'Edit task' }).getByLabel('Title', { exact: true })
     ).toHaveValue('Plan the trip');
 
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Back to tasks', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Plan the trip', exact: true })).toBeVisible();
   });
 
