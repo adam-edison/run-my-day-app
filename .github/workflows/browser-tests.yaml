@@ -51,7 +51,7 @@ jobs:
     needs: select-commits
     if: needs.select-commits.outputs.targets != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
       statuses: write
