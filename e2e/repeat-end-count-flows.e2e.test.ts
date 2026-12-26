@@ -103,7 +103,7 @@ test.describe('repeat end count flows', () => {
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 5 times, 4 left');
   });
 
-  test('sets the number with the keyboard alone, and Escape closes only the count dialog and keeps the date dialog open under the menu', async ({
+  test('sets the number with the keyboard alone, and Escape closes only the top dialog and keeps the date dialog open', async ({
     page,
   }) => {
     const dialog = dueDateDialog(page);
@@ -122,9 +122,11 @@ test.describe('repeat end count flows', () => {
     await page.keyboard.press('Enter');
     await expect(byCount).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(byCount).toBeHidden();
     await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeVisible();
-    await expect(byCount).toBeVisible();
+    await expect(endsBox).toBeFocused();
 
+    await page.keyboard.press('Enter');
     await pressTabUntilFocused(page, byCount);
     await page.keyboard.press('Enter');
     await expect(times).toBeFocused();

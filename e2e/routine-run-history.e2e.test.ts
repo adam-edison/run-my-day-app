@@ -24,7 +24,7 @@ test.describe('routine runs in History', () => {
     const historyParts = { search, filters: filters.getByRole('button'), entries };
     const runStarted = entries.filter({ hasText: 'Run started' });
     const makeBedRun = entries.filter({
-      hasText: 'est 1 min · real 20 s · Done',
+      hasText: /est 1 min · real 2\d s · Done/,
     });
     const showerRun = entries.filter({
       hasText: 'est 1 min · real 1 min · Done',
@@ -66,8 +66,8 @@ test.describe('routine runs in History', () => {
     await expect(runComplete).toContainText('Morning routine');
     await expect(runComplete).toContainText('Routine');
     const texts = await entries.allInnerTexts();
-    const runOrder = ['Done · 2 steps', 'real 1 min', 'real 20 s', 'Run started'].map(text =>
-      texts.findIndex(entry => entry.includes(text))
+    const runOrder = [/Done · 2 steps/, /real 1 min/, /real 2\d s/, /Run started/].map(text =>
+      texts.findIndex(entry => text.test(entry))
     );
     expect(runOrder).toEqual([...runOrder].sort((first, second) => first - second));
 

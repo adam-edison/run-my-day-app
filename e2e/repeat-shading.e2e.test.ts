@@ -51,13 +51,13 @@ test.describe('repeat shading', () => {
       areDateAndTimeTextsUncut: true,
       areFieldsStacked: true,
       areShadedDaysInsideCalendar: true,
-      areShadedDaysRoundInTheirCells: true,
+      areShadedDaysRoundedInTheirCells: true,
     };
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(page.getByLabel('Task title')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');
     await expect(dueRow(page)).toHaveAccessibleName('Due, No due date');
@@ -74,7 +74,7 @@ test.describe('repeat shading', () => {
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
     await page.getByRole('radio', { name: `Weekly on ${toWeekdayName(today)}` }).click();
     await expect.poll(() => readShadedLabels(calendar)).toEqual(toShadedLabels(thisMonth, weekly));
-    await expect(shadedDays(calendar).first()).toHaveCSS('background-color', 'rgb(247, 232, 207)');
+    await expect(shadedDays(calendar).first()).toHaveCSS('background-color', 'rgb(249, 232, 203)');
     await expect(chosenToday).toHaveCSS('background-color', 'rgb(226, 163, 59)');
 
     await calendar.getByRole('button', { name: 'Show the next month' }).click();

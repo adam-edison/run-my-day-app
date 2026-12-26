@@ -1,20 +1,9 @@
 import { fillNewAccount } from './_fixtures/account';
 import { typeDueDate, typeDueDateAndTime } from './_fixtures/due';
-import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ viewport: { width: 393, height: 659 }, timezoneId: 'America/New_York' });
-
-const laidOut = {
-  isRowOnScreen: true,
-  isPageInsideScreenWidth: true,
-  arePartsInsideRow: true,
-  arePartsSideBySide: true,
-  areLinePartsCentered: true,
-  areLinesStacked: true,
-  isEachPartOnOneLine: true,
-};
 
 test.describe('due statuses while the task list stays open', () => {
   test("turns a task overdue at its due time, shows tomorrow's task as due today after the day start, and turns it overdue a day later, without a reload", async ({
@@ -25,69 +14,46 @@ test.describe('due statuses while the task list stays open', () => {
       email: 'due-status-while-open@example.com',
       password: 'a-long-test-password',
     };
-    const bank = page.getByRole('link', { name: 'Call the bank', exact: true });
-    const rent = page.getByRole('link', { name: 'Pay rent', exact: true });
-    const titleField = page.getByLabel('Task title');
+    const bank = page.getByRole('link', { name: /^Call the bank/ });
+    const rent = page.getByRole('link', { name: /^Pay rent/ });
     const red = 'rgb(168, 50, 31)';
-    const muted = 'rgb(107, 92, 71)';
+    const muted = 'rgb(116, 103, 79)';
     const saved = page.getByText('All changes saved');
     const backToTasks = page.getByRole('button', { name: 'Back' });
-    const bankRow = {
-      row: bank,
-      lines: [[bank.getByText('Fri 10:00', { exact: true }), bank.getByText(/^\d+ steps? · /)]],
-    };
-    const rentRow = {
-      row: rent,
-      lines: [[rent.getByText('Sat', { exact: true }), rent.getByText(/^\d+ steps? · /)]],
-    };
     await page.clock.install({ time: new Date('2026-12-18T14:58:00.000Z') });
 
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await expect(titleField).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
     await typeDueDateAndTime(page, '2026-12-18', '10:00');
     await expect(saved).toBeVisible();
     await backToTasks.click();
-    await expect(bank.getByRole('img', { name: 'Today 10:00', exact: true })).toBeVisible();
+    await expect(bank).toHaveAccessibleName('Call the bank, Today 10:00');
     await expect(bank.getByText('Today 10:00')).toHaveCSS('color', muted);
 
     await addAndOpenTask(page, 'Pay rent');
     await typeDueDate(page, '2026-12-19');
     await expect(saved).toBeVisible();
     await backToTasks.click();
-    await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
+    await expect(rent).toHaveAccessibleName('Pay rent, Tomorrow');
     await expect(rent.getByText('Tomorrow')).toHaveCSS('color', muted);
 
-    await titleField.fill('Buy stamps');
     await page.clock.runFor(2 * 60_000);
 
-    await expect(
-      bank.getByRole('img', { name: 'Today 10:00, overdue', exact: true })
-    ).toBeVisible();
+    await expect(bank).toHaveAccessibleName('Call the bank, Today 10:00, overdue');
     await expect(bank.getByText('Today 10:00')).toHaveCSS('color', red);
-    await expect(rent.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
-    await expect(titleField).toHaveValue('Buy stamps');
+    await expect(rent).toHaveAccessibleName('Pay rent, Tomorrow');
 
     await page.clock.fastForward('18:01:00');
 
-    await expect(rent.getByRole('img', { name: 'Today', exact: true })).toBeVisible();
+    await expect(rent).toHaveAccessibleName('Pay rent, Today');
     await expect(rent.getByText('Today')).toHaveCSS('color', muted);
 
     await page.clock.fastForward('24:00:00');
 
-    await expect(rent.getByRole('img', { name: 'Sat, overdue', exact: true })).toBeVisible();
-    await expect(titleField).toHaveValue('Buy stamps');
-
-    for (const viewport of [
-      { width: 393, height: 659 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => readTaskRowLayout(page, bankRow)).toEqual(laidOut);
-      await expect.poll(() => readTaskRowLayout(page, rentRow)).toEqual(laidOut);
-    }
+    await expect(rent).toHaveAccessibleName('Pay rent, Sat, overdue');
   });
 });

@@ -7,6 +7,7 @@ import {
 } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
+import { closeSheet, openFilters } from './_fixtures/task-view-tools';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -126,31 +127,32 @@ test.describe('renaming and deleting task views at the edges', () => {
     await views.getByRole('button', { name: 'Errands', exact: true }).click();
     await renameTaskViewElsewhere(page, readingId, 'Books');
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(viewTitle).toHaveAccessibleName('View, Errands');
+    await expect(viewTitle).toHaveAccessibleName('View, Errands, 2 tasks');
     await viewTitle.click();
     await expect(views.getByRole('button', { name: 'Books', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await page.getByRole('button', { name: 'Filter', exact: true }).click();
+    await openFilters(page);
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await deleteTaskViewElsewhere(page, errandsId);
     await filters.getByLabel('Value').fill('milk');
 
-    await expect(page.getByText('This view was deleted on another device.')).toBeVisible();
-    await expect(viewTitle).toHaveAccessibleName('View, All tasks');
+    await expect(viewTitle).toHaveAccessibleName('View, All tasks, 1 task');
     await expect(filters.getByLabel('Value')).toHaveValue('milk');
+    await closeSheet(page);
+    await expect(page.getByText('This view was deleted on another device.')).toBeVisible();
     await expect(taskLinks).toHaveText([/^Buy milk/]);
 
     await page.getByRole('button', { name: 'Save view' }).click();
     await saveDialog.getByLabel('Name').fill('Milk run');
     await saveDialog.getByRole('button', { name: 'Save' }).click();
     await expect(saveDialog).toBeHidden();
-    await expect(viewTitle).toHaveAccessibleName('View, Milk run');
+    await expect(viewTitle).toHaveAccessibleName('View, Milk run, 1 task');
     await expect(page.getByText('This view was deleted on another device.')).toBeHidden();
 
     await deleteTaskViewElsewhere(page, readingId);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(viewTitle).toHaveAccessibleName('View, Milk run');
+    await expect(viewTitle).toHaveAccessibleName('View, Milk run, 1 task');
     await viewTitle.click();
     await expect(views.getByRole('button', { name: 'Books', exact: true })).toBeHidden();
     await page.reload();

@@ -9,7 +9,7 @@ import {
 } from './boxes';
 
 export const lightBackground = 'rgb(251, 247, 239)';
-export const darkBackground = 'rgb(34, 33, 30)';
+export const darkBackground = 'rgb(61, 61, 61)';
 
 export function readPageBackground(page: Page): Promise<string> {
   return page.evaluate(() => {

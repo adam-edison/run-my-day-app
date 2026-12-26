@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 1280, height: 600 } });
 
@@ -18,8 +19,7 @@ test.describe('due date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Renew passport');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Renew passport');
     await page.getByRole('link', { name: 'Renew passport', exact: true }).click();
 
     const dueDate = dueRow(page);

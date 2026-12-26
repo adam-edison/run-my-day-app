@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useCloseRequest } from '../hooks/use-close-request.hook';
+import { useFocusReturn } from '../hooks/use-focus-return.hook';
 import type { EdgePanelProps } from '../layout.domain';
 import { PanelHeader } from './PanelHeader.component';
 import { RaisedSurface } from './RaisedSurface.component';
@@ -19,13 +20,14 @@ export function EdgePanel({
 }: EdgePanelProps) {
   const styles = useStyles();
   const onRequestClose = useCloseRequest(isOpen, onClose);
+  const returnFocus = useFocusReturn(isOpen, onDismiss);
 
   return (
     <Modal
       transparent
       animationType="fade"
       visible={isOpen}
-      onDismiss={onDismiss}
+      onDismiss={returnFocus}
       onRequestClose={onRequestClose}
     >
       <View style={[styles.scrim, scrimStyle]}>

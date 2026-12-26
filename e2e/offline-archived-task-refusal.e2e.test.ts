@@ -2,6 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { readServerTasks } from './_fixtures/offline';
 import { openSignedInAppWithServiceWorker } from './_fixtures/service-worker';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -13,11 +14,9 @@ test.describe('offline edit of a task archived on another device', () => {
     context,
     openOtherDevice,
   }) => {
-    const field = page.getByLabel('Task title');
     const editorTitle = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
     await createAccount(page, 'offline-archived-refusal@example.com');
-    await field.fill('Call the bank');
-    await field.press('Enter');
+    await addTask(page, 'Call the bank');
     await expect.poll(async () => (await readServerTasks(page)).length).toBe(1);
     await openSignedInAppWithServiceWorker(page);
     await page.reload();

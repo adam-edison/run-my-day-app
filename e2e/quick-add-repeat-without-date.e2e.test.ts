@@ -3,7 +3,7 @@ import { dayFromToday, toIsoDate, toShortWeekdayName, toWeekdayName } from './_f
 import { dueDateDialog } from './_fixtures/due';
 import { readDueDialogFrame } from './_fixtures/due-layout';
 import { quickAddForm, readQuickAddLayout } from './_fixtures/quick-add';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
@@ -18,7 +18,7 @@ const frame = {
 };
 
 test.describe('choosing a repeat before a date', () => {
-  test('makes a quick add task due today from the Repeat chip, removes the repeat when the date is cleared, and adds a daily task due today', async ({
+  test('makes a new task due today from the Repeat chip, removes the repeat when the date is cleared, and adds a daily task due today', async ({
     page,
   }) => {
     const today = dayFromToday(0);
@@ -34,6 +34,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openAddWindow(page);
     await form.getByLabel('Task title').fill('Call the plumber');
 
     await expect(repeatChip).toBeEnabled();
@@ -81,14 +82,13 @@ test.describe('choosing a repeat before a date', () => {
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await form.getByRole('button', { name: 'Add task' }).click();
 
-    const row = page.getByRole('link', { name: 'Call the plumber', exact: true });
+    const row = page.getByRole('link', { name: 'Call the plumber, Today', exact: true });
     await expect(row.getByText('Today')).toBeVisible();
-    await expect(row.getByRole('img', { name: 'Repeats daily' })).toBeVisible();
+    await row.click();
+    await expect(page.getByRole('button', { name: 'Repeat, Daily', exact: true })).toBeVisible();
   });
 
-  test('makes a quick add task due today from a custom repeat chosen with no date', async ({
-    page,
-  }) => {
+  test('makes a new task due today from a custom repeat chosen with no date', async ({ page }) => {
     const today = dayFromToday(0);
     const form = quickAddForm(page);
     const dialog = dueDateDialog(page);
@@ -100,6 +100,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openAddWindow(page);
     await form.getByLabel('Task title').fill('Water the plants');
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
@@ -125,6 +126,7 @@ test.describe('choosing a repeat before a date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openAddWindow(page);
     await form.getByLabel('Task title').fill('Stretch');
 
     await form.getByRole('button', { name: 'Repeat', exact: true }).focus();

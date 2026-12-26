@@ -1,5 +1,6 @@
 import Pencil from 'lucide-react-native/icons/pencil';
 import X from 'lucide-react-native/icons/x';
+import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
@@ -17,6 +18,7 @@ import { NewTaskStatusChip } from './NewTaskStatusChip.component';
 import { PriorityChip } from './PriorityChip.component';
 
 export function QuickAddForm({
+  isShown,
   draft,
   titleError,
   dueError,
@@ -41,6 +43,12 @@ export function QuickAddForm({
     }
   });
   const fieldRef = useFocusAfterSave(isSaving);
+
+  useEffect(() => {
+    if (isShown) {
+      fieldRef.current?.focus();
+    }
+  }, [isShown, fieldRef]);
 
   return (
     <View role="form" aria-label="Add a task" style={styles.form}>

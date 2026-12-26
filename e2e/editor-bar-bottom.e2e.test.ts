@@ -1,6 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { bottomEdge } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -10,8 +11,7 @@ test.describe('task editor bar at the bottom of the screen', () => {
   }) => {
     const editorBar = page.getByRole('toolbar', { name: 'Task actions' });
     await createAccount(page, 'editor-bar-phone@example.com');
-    await page.getByLabel('Task title').fill('Clean kitchen');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Clean kitchen');
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
     await page.getByRole('button', { name: 'Add step' }).click();
     await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();

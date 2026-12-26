@@ -3,6 +3,7 @@ import { expectBarUsableUnderLastRow } from './_fixtures/bottom-bar';
 import { bottomEdge } from './_fixtures/layout';
 import { addRoutineThroughApi, addTaskThroughApi } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -37,8 +38,7 @@ test.describe('last row clear of the bottom bar', () => {
     page,
   }) => {
     await createAccount(page, 'one-task-row@example.com');
-    await page.getByLabel('Task title').fill('Shower');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Shower');
     const shower = page.getByRole('link', { name: 'Shower', exact: true });
     await expect(shower).toBeVisible();
     const areas = page.getByRole('tablist', { name: 'Areas' });

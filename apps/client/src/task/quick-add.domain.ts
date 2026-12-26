@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
 export interface QuickAddFormProps {
+  isShown: boolean;
   draft: NewTaskDraft;
   titleError: string | null;
   dueError: string | null;

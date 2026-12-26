@@ -1,5 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -9,8 +10,7 @@ test.describe('one active tab', () => {
     context,
   }) => {
     await createAccount(page, 'second-tab@example.com');
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the bank');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
 
     const secondTab = await context.newPage();
@@ -27,8 +27,7 @@ test.describe('one active tab', () => {
     context,
   }) => {
     await createAccount(page, 'use-here@example.com');
-    await page.getByLabel('Task title').fill('Call the bank');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Call the bank');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
     const secondTab = await context.newPage();
     await secondTab.goto('/tasks');
@@ -39,8 +38,7 @@ test.describe('one active tab', () => {
     await expect(page.getByText('Run My Day is open in another tab.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeHidden();
 
-    await secondTab.getByLabel('Task title').fill('Pay rent');
-    await secondTab.getByLabel('Task title').press('Enter');
+    await addTask(secondTab, 'Pay rent');
     await expect(secondTab.getByRole('link', { name: 'Pay rent', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Use here' }).click();

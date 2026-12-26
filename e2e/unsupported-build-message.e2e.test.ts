@@ -71,7 +71,7 @@ test.describe('unsupported build message', () => {
 
       await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
       const message = page.getByTestId('unsupported-build-message');
-      await expect(message).toHaveCSS('background-color', 'rgb(34, 33, 30)');
+      await expect(message).toHaveCSS('background-color', 'rgb(61, 61, 61)');
     });
   });
 
@@ -90,7 +90,7 @@ test.describe('unsupported build message', () => {
 
       await expect(page.getByRole('heading', { name: 'Run My Day needs an update' })).toBeVisible();
       const message = page.getByTestId('unsupported-build-message');
-      await expect(message).toHaveCSS('background-color', 'rgb(34, 33, 30)');
+      await expect(message).toHaveCSS('background-color', 'rgb(61, 61, 61)');
     });
   });
 

@@ -18,6 +18,7 @@ export function TaskCaptureDialog({ onClose, ...captureProps }: TaskCaptureDialo
       onClose={onClose}
     >
       <QuickAddForm
+        isShown={captureProps.isOpen}
         draft={capture.draft}
         titleError={capture.titleError}
         dueError={capture.dueError}

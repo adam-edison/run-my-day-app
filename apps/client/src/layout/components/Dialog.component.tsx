@@ -4,6 +4,7 @@ import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import { useCloseRequest } from '../hooks/use-close-request.hook';
+import { useFocusReturn } from '../hooks/use-focus-return.hook';
 import type { DialogProps } from '../layout.domain';
 import { DialogContents } from './DialogContents.component';
 import { DialogHeader } from './DialogHeader.component';
@@ -30,6 +31,7 @@ export function Dialog({
   const isPhone = useScreenSizeName() === 'phone';
   const isFullScreen = isFullScreenOnPhone === true && isPhone;
   const onRequestClose = useCloseRequest(isOpen, onEscape ?? onClose, isDismissible);
+  const returnFocus = useFocusReturn(isOpen, onDismiss);
   const contents = (
     <>
       <DialogHeader
@@ -52,7 +54,7 @@ export function Dialog({
       animationType="fade"
       visible={isOpen}
       onShow={onShow}
-      onDismiss={onDismiss}
+      onDismiss={returnFocus}
       onRequestClose={onRequestClose}
     >
       {isFullScreen ? (
@@ -104,7 +106,7 @@ const useStyles = themedStyles(colors => ({
     height: fullScreenHeight,
     gap: spacing.sm,
     paddingHorizontal: 15,
-    paddingVertical: spacing.sm,
+    paddingVertical: 10,
     backgroundColor: colors.card,
   },
 }));

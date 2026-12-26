@@ -39,9 +39,11 @@ export interface PanelHeaderProps {
   onClose: () => void;
 }
 
-export type DrawerProps = PropsWithChildren<PanelHeaderProps & { isOpen: boolean }>;
+export type DrawerProps = PropsWithChildren<
+  PanelHeaderProps & { isOpen: boolean; onDismiss?: () => void }
+>;
 
-export type SheetProps = DrawerProps & { onDismiss?: () => void };
+export type SheetProps = DrawerProps;
 
 export type EdgePanelProps = SheetProps & {
   shape: 'drawer' | 'sheet';

@@ -3,6 +3,8 @@ import { holdNextRequest } from './_fixtures/held-request';
 import { readMenuLayout } from './_fixtures/menu-layout';
 import { quickAddForm } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
+import { openAddWindow } from './_fixtures/tasks';
+import { openSorts } from './_fixtures/task-view-tools';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -30,6 +32,7 @@ test.describe('menus by keyboard', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
+    await openAddWindow(page);
     const quickStatus = form.getByRole('button', { name: 'Status, Inbox' });
     await quickStatus.focus();
     await page.keyboard.press('Enter');
@@ -68,7 +71,6 @@ test.describe('menus by keyboard', () => {
     await page.keyboard.press('Escape');
     await expect(statusMenu).toHaveCount(0);
 
-    await form.getByRole('button', { name: 'More properties' }).click();
     await form.getByRole('button', { name: 'Priority', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(priorityMenu.getByRole('menuitem', { name: 'No priority' })).toBeFocused();
@@ -76,6 +78,10 @@ test.describe('menus by keyboard', () => {
     await expect(priorityMenu.getByRole('menuitem', { name: 'P1 - Urgent' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(form.getByRole('button', { name: 'Priority, P1 - Urgent' })).toBeFocused();
+
+    await form.getByLabel('Task title').fill('Call the bank');
+    await form.getByLabel('Task title').press('Enter');
+    await expect(form).toBeHidden();
 
     await page.getByRole('button', { name: 'Account', exact: true }).focus();
     await page.keyboard.press('Enter');
@@ -86,8 +92,6 @@ test.describe('menus by keyboard', () => {
     await expect(accountMenu).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeFocused();
 
-    await form.getByLabel('Task title').fill('Call the bank');
-    await form.getByLabel('Task title').press('Enter');
     await page.getByRole('link', { name: /^Call the bank/ }).click();
     const editorStatus = page.getByRole('button', { name: 'Status, Started' });
     await editorStatus.focus();
@@ -146,16 +150,16 @@ test.describe('menus by keyboard', () => {
     await page.keyboard.press('Escape');
     await expect(editorStatus).toBeFocused();
 
+    await page.getByRole('button', { name: 'Back' }).click();
+
     await page.getByRole('button', { name: 'Account', exact: true }).focus();
     await page.keyboard.press('Enter');
     await expect(accountMenu.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
     await expect.poll(() => readMenuLayout(page, 'Account')).toEqual(laidOut);
     await page.keyboard.press('Escape');
 
-    await page.getByRole('button', { name: 'Back' }).click();
-
     const sorts = page.getByLabel('Sorts', { exact: true });
-    await page.getByRole('button', { name: 'Sort', exact: true }).click();
+    await openSorts(page);
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await sorts.getByRole('button', { name: 'Direction, Ascending' }).focus();
     await page.keyboard.press('Enter');

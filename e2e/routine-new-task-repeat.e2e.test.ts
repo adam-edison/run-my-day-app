@@ -4,6 +4,7 @@ import { readTaskRowLayout } from './_fixtures/task-row-layout';
 import { openAddPicker, openRoutineWithTasks, toDailyEntryParts } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -31,7 +32,6 @@ test.describe('new task added from the routine editor', () => {
     const dueField = dueRow(page);
     const editorRepeat = page.getByRole('button', { name: 'Repeat, Daily', exact: true });
     const saved = page.getByText('All changes saved').locator('visible=true');
-    const taskField = page.getByLabel('Task title');
     const entryField = page.getByRole('combobox', { name: 'Task or routine' });
     await page.clock.setFixedTime(dayFromToday(0).getTime() + middayMilliseconds);
     await openRoutineWithTasks(page, 'routine-new-task-repeat@example.com', ['Stretch']);
@@ -53,11 +53,8 @@ test.describe('new task added from the routine editor', () => {
     await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
 
     await page.goto('/tasks');
-    const stretchTask = page.getByRole('link', { name: 'Stretch', exact: true });
-    await expect(stretchTask.getByRole('img', { name: 'Tomorrow', exact: true })).toBeVisible();
-    await expect(
-      stretchTask.getByRole('img', { name: 'Repeats daily', exact: true })
-    ).toBeVisible();
+    const stretchTask = page.getByRole('link', { name: 'Stretch, Tomorrow', exact: true });
+    await expect(stretchTask).toBeVisible();
 
     await stretchTask.click();
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
@@ -70,8 +67,7 @@ test.describe('new task added from the routine editor', () => {
     await expect(saved).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
-    await taskField.fill('Read');
-    await taskField.press('Enter');
+    await addTask(page, 'Read');
     await expect(page.getByRole('link', { name: 'Read', exact: true })).toBeVisible();
     await page.goto('/routines');
     await page.getByRole('link', { name: 'Morning routine' }).click();

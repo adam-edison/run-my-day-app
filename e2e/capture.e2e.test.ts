@@ -1,6 +1,8 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 
+test.use({ viewport: { width: 393, height: 659 } });
+
 test.describe('Capture', () => {
   test('adds a task with Capture from History and finds it on the Tasks page', async ({ page }) => {
     const account = { name: 'Ada', email: 'capture@example.com', password: 'a-long-test-password' };
@@ -43,7 +45,7 @@ test.describe('Capture', () => {
 
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Book car service', exact: true })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Tasks 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeVisible();
   });
 
   test('opens Capture with the C key, but not while typing or while the account menu is open', async ({
@@ -55,15 +57,17 @@ test.describe('Capture', () => {
       password: 'a-long-test-password',
     };
 
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').pressSequentially('clean');
+    await page.getByRole('button', { name: 'Search tasks' }).click();
+    await page.keyboard.type('clean');
 
-    await expect(page.getByLabel('Task title')).toHaveValue('clean');
+    await expect(page.getByRole('textbox', { name: 'Search tasks' })).toHaveValue('clean');
     await expect(page.getByRole('dialog', { name: 'Capture a task' })).toHaveCount(0);
 
-    await page.getByLabel('Task title').blur();
+    await page.getByRole('button', { name: 'Close search' }).click();
     await page.getByRole('button', { name: 'Account' }).click();
     await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
     await page.keyboard.press('c');

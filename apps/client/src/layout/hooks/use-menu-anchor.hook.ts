@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { type GestureResponderEvent, useWindowDimensions } from 'react-native';
 
 import type { MenuAnchor, MenuTriggerBox } from '../layout.domain';
+import { keepMenuTrigger } from '../focus-return';
 import { toMenuAnchor } from '../menu-position';
 
 export function useMenuAnchor() {
@@ -17,6 +18,7 @@ export function useMenuAnchor() {
     open({ currentTarget }: GestureResponderEvent): void {
       setIsOpen(true);
       setTrigger(null);
+      keepMenuTrigger(currentTarget);
 
       if (typeof currentTarget !== 'number' && 'measureInWindow' in currentTarget) {
         currentTarget.measureInWindow((...box: number[]) => {

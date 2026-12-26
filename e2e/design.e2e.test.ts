@@ -1,22 +1,23 @@
 import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
-import { saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
+import { readPageBackground, saveThemeScreenshots, screenSizes } from './_fixtures/screenshots';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ timezoneId: 'America/New_York' });
 
 test.describe('design screenshots', () => {
-  test('follows the device theme on the sign-in card', async ({ page }) => {
+  test('follows the device theme on the sign-in page', async ({ page }) => {
     await page.goto('/sign-in');
-    const signInCard = page.getByRole('form', { name: 'Sign in' });
+    await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
 
     await page.emulateMedia({ colorScheme: 'light' });
 
-    await expect(signInCard).toHaveCSS('background-color', 'rgb(255, 253, 248)');
+    await expect.poll(() => readPageBackground(page)).toBe('rgb(251, 247, 239)');
 
     await page.emulateMedia({ colorScheme: 'dark' });
 
-    await expect(signInCard).toHaveCSS('background-color', 'rgb(57, 56, 52)');
+    await expect.poll(() => readPageBackground(page)).toBe('rgb(61, 61, 61)');
   });
 
   test('saves the sign-in and create-account screens in both themes at both sizes', async ({
@@ -45,8 +46,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
 
     for (const title of ['Water the plants', 'Book car service']) {
-      await page.getByLabel('Task title').fill(title);
-      await page.getByLabel('Task title').press('Enter');
+      await addTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
     }
 

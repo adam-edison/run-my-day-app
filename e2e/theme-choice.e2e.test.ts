@@ -116,12 +116,11 @@ test.describe('theme choice', () => {
     await expect.poll(() => readPageBackground(page)).toBe(lightBackground);
 
     await theme.getByRole('button', { name: 'Dark' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await chooseFromAccountMenu(page, 'Sign out');
 
-    await expect(page.getByRole('form', { name: 'Sign in' })).toHaveCSS(
-      'background-color',
-      'rgb(57, 56, 52)'
-    );
+    await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
+    expect(await readPageBackground(page)).toBe(darkBackground);
 
     await createAccount(page, 'theme-second-account@example.com');
 

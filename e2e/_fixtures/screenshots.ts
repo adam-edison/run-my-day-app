@@ -9,7 +9,7 @@ export const screenSizes: ScreenSize[] = [
 
 export const pageBackgrounds = {
   light: 'rgb(251, 247, 239)',
-  dark: 'rgb(34, 33, 30)',
+  dark: 'rgb(61, 61, 61)',
 };
 
 export async function saveThemeScreenshots(

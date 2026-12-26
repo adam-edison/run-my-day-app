@@ -2,6 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import type { SavedTask } from './_fixtures/saved-task.domain';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -26,8 +27,7 @@ test.describe('task archive event', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
-    await page.getByLabel('Task title').fill('Renew passport');
-    await page.getByLabel('Task title').press('Enter');
+    await addTask(page, 'Renew passport');
 
     await expect(passport).toBeVisible();
 

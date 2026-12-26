@@ -3,8 +3,9 @@ import { createTaskView } from './_fixtures/task-views';
 import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
+import { chooseView } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('task view after tasks change', () => {
   test('keeps "Replies" chosen while its tasks are renamed, archived, and marked done, and after going back from a task', async ({
@@ -15,7 +16,6 @@ test.describe('task view after tasks change', () => {
       email: 'task-view-task-changes@example.com',
       password: 'a-long-test-password',
     };
-    const views = page.getByLabel('Views', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
 
     await page.goto('/create-account');
@@ -31,7 +31,7 @@ test.describe('task view after tasks change', () => {
       conditions: [{ type: 'condition', property: 'title', operator: 'contains', value: 'reply' }],
     });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to boss/, /^Reply to Sam/, /^Reply to Ann/]);
 
     await page.getByRole('link', { name: 'Reply to boss', exact: true }).click();
@@ -39,11 +39,8 @@ test.describe('task view after tasks change', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, Replies, 2 tasks' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Sam/, /^Reply to Ann/]);
-    await expect(views.getByRole('button', { name: 'Replies', exact: true })).toHaveText(
-      'Replies2'
-    );
 
     await page.getByRole('link', { name: 'Reply to Sam', exact: true }).click();
     await page.getByRole('button', { name: 'Archive task' }).click();
@@ -51,7 +48,7 @@ test.describe('task view after tasks change', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, Replies, 1 task' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Ann/]);
 
     await page.getByRole('link', { name: 'Reply to Ann', exact: true }).click();
@@ -59,7 +56,7 @@ test.describe('task view after tasks change', () => {
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.goBack();
 
-    await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, Replies, 1 task' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Ann/]);
     await expect(
       page

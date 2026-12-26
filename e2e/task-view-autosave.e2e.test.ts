@@ -2,8 +2,9 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
+import { chooseView, closeSheet, openSorts } from './_fixtures/task-view-tools';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+test.use({ viewport: { width: 393, height: 659 } });
 
 test.describe('saving a task view on its own', () => {
   test('keeps a sort made just before a reload, retries after a server error, and stops on a refusal', async ({
@@ -14,7 +15,6 @@ test.describe('saving a task view on its own', () => {
       email: 'task-view-autosave@example.com',
       password: 'a-long-test-password',
     };
-    const views = page.getByLabel('Views', { exact: true });
     const sorts = page.getByLabel('Sorts', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
 
@@ -27,24 +27,25 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
-    await page.getByRole('button', { name: 'Sort', exact: true }).click();
+    await chooseView(page, 'Replies');
+    await openSorts(page);
     await sorts.getByRole('button', { name: 'Add sort' }).click();
     await page.reload();
 
-    await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, Replies, 2 tasks' })).toBeVisible();
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
 
     await page.route('**/rpc/taskViews/update', route =>
       route.fulfill({ status: 503, body: 'Service Unavailable' })
     );
-    await page.getByRole('button', { name: 'Sort, 1 sort' }).click();
+    await page.getByRole('button', { name: '1 sort' }).click();
     await sorts.getByRole('button', { name: 'Direction, Ascending' }).click();
     await page.getByRole('menuitem', { name: 'Descending' }).click();
+    await closeSheet(page);
 
     await expect(
       page.getByText('Not saved yet. The app keeps trying to reach the server.')
@@ -63,7 +64,9 @@ test.describe('saving a task view on its own', () => {
         }),
       })
     );
+    await page.getByRole('button', { name: '1 sort' }).click();
     await sorts.getByRole('button', { name: 'Remove sort Title' }).click();
+    await closeSheet(page);
 
     await expect(page.getByText('Not saved. The server refused this change.')).toBeVisible();
   });
@@ -77,7 +80,6 @@ test.describe('saving a task view on its own', () => {
       email: 'task-view-autosave-expiry@example.com',
       password: 'a-long-test-password',
     };
-    const views = page.getByLabel('Views', { exact: true });
     const sorts = page.getByLabel('Sorts', { exact: true });
     const taskLinks = page.getByLabel('Tasks', { exact: true }).getByRole('link');
 
@@ -90,9 +92,9 @@ test.describe('saving a task view on its own', () => {
     }
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseView(page, 'Replies');
     await context.clearCookies();
-    await page.getByRole('button', { name: 'Sort', exact: true }).click();
+    await openSorts(page);
     await sorts.getByRole('button', { name: 'Add sort' }).click();
 
     await expect(page).toHaveURL('/sign-in');
@@ -100,10 +102,10 @@ test.describe('saving a task view on its own', () => {
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(page.getByRole('heading', { name: 'Replies' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'View, Replies, 2 tasks' })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await page.reload();
-    await views.getByRole('button', { name: 'Replies', exact: true }).click();
+    await chooseView(page, 'Replies');
     await expect(taskLinks).toHaveText([/^Reply to Ann/, /^Reply to boss/]);
   });
 });

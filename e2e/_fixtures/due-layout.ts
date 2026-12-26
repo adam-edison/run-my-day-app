@@ -5,7 +5,7 @@ import {
   hasLevelCenters,
   isBoxLeftOf,
   isEachInside,
-  isEachRoundInItsCell,
+  isEachRoundedInItsCell,
   isInsideScreen,
   isPageInsideScreenWidth,
   isStacked,
@@ -40,7 +40,7 @@ export async function readDueDialogLayout(page: Page): Promise<DueDialogLayout> 
     areDateAndTimeTextsUncut: (await Promise.all([date, time].map(isTextUncut))).every(Boolean),
     areFieldsStacked: await isStacked(fields),
     areShadedDaysInsideCalendar: await isEachInside(shaded, calendar),
-    areShadedDaysRoundInTheirCells: await isEachRoundInItsCell(shaded),
+    areShadedDaysRoundedInTheirCells: await isEachRoundedInItsCell(shaded),
   };
 }
 

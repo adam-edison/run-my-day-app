@@ -46,7 +46,7 @@ test.describe('History entries', () => {
     await expect(saved).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await page.getByRole('link', { name: 'Pay December rent', exact: true }).click();
+    await page.getByRole('link', { name: /^Pay December rent/ }).click();
     await page.getByRole('button', { name: 'Move Sweep floor up' }).click();
     await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue(
       'Sweep floor'

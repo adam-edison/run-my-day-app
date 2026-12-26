@@ -34,7 +34,7 @@ test.describe('a routine editor task add whose response is lost', () => {
     await expect(entries).toHaveText([/Pack gym bag/]);
 
     await openTasksPage(page);
-    await expect(page.getByRole('link', { name: 'Pack gym bag', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: /^Pack gym bag/ })).toHaveCount(1);
   });
 
   test('adds a second task with the same title after the first was sent', async ({ page }) => {
@@ -63,6 +63,6 @@ test.describe('a routine editor task add whose response is lost', () => {
     expect(operationIds[1]).not.toBe(operationIds[0]);
 
     await openTasksPage(page);
-    await expect(page.getByRole('link', { name: 'Pack gym bag', exact: true })).toHaveCount(2);
+    await expect(page.getByRole('link', { name: /^Pack gym bag/ })).toHaveCount(2);
   });
 });

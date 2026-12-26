@@ -8,6 +8,7 @@ import {
 } from './_fixtures/music-folders';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
+import { addTask } from './_fixtures/tasks';
 
 test.use({ viewport: { width: 393, height: 659 } });
 
@@ -34,9 +35,7 @@ test.describe('music folder flows', () => {
     await page.getByRole('tab', { name: 'Tasks' }).click();
 
     await context.clearCookies();
-    const titleField = page.getByLabel('Task title');
-    await titleField.fill('Call the bank');
-    await titleField.press('Enter');
+    await addTask(page, 'Call the bank');
     await expect(page).toHaveURL('/sign-in');
     await fillSignIn(page, second);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();

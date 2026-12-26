@@ -2,6 +2,7 @@ import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useChoiceAfterClose } from '../../form/hooks/use-choice-after-close.hook';
 import { Drawer } from '../../layout/components/Drawer.component';
 import type { ViewElement } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -26,15 +27,15 @@ export function TaskViewTitle({
   const colors = useThemeColors();
   const titleRef = useRef<ViewElement>(null);
   const wasOpen = useRef(false);
-  const isFocusHandedOff = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
+  const rename = useChoiceAfterClose(onRename, true);
+  const deletion = useChoiceAfterClose(onDelete, true);
 
   useEffect(() => {
-    if (wasOpen.current && !isOpen && !isFocusHandedOff.current) {
+    if (wasOpen.current && !isOpen) {
       titleRef.current?.focus();
     }
     wasOpen.current = isOpen;
-    isFocusHandedOff.current = false;
   }, [isOpen]);
 
   useEffect(() => {
@@ -72,7 +73,15 @@ export function TaskViewTitle({
           />
         </Pressable>
       </View>
-      <Drawer title="Choose a view" isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <Drawer
+        title="Choose a view"
+        isOpen={isOpen}
+        onDismiss={() => {
+          rename.applyChoice();
+          deletion.applyChoice();
+        }}
+        onClose={() => setIsOpen(false)}
+      >
         <TaskViewList
           {...listProps}
           focusReturnViewId={null}
@@ -82,14 +91,12 @@ export function TaskViewTitle({
             onChoose(id);
           }}
           onRename={id => {
-            isFocusHandedOff.current = true;
             setIsOpen(false);
-            onRename(id);
+            rename.choose(id);
           }}
           onDelete={id => {
-            isFocusHandedOff.current = true;
             setIsOpen(false);
-            onDelete(id);
+            deletion.choose(id);
           }}
         />
       </Drawer>

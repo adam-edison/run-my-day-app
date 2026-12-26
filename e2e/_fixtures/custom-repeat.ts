@@ -11,7 +11,7 @@ export async function openDateDialogOnNewTask(page: Page, email: string, date: s
   await page.goto('/create-account');
   await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByLabel('Task title')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search tasks' })).toBeVisible();
   await addAndOpenTask(page, 'Water plants');
   await dueRow(page).click();
   await dialog.getByLabel('Date', { exact: true }).fill(date);

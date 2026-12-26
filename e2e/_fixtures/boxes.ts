@@ -74,15 +74,18 @@ export async function isPageInsideScreenWidth(page: Page): Promise<boolean> {
 export async function countTextLines(part: Locator): Promise<number> {
   return part.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const tops = new Set<number>();
+    const rects: DOMRect[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const range = document.createRange();
       range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
-        tops.add(Math.round(rect.top));
-      }
+      rects.push(...range.getClientRects());
     }
-    return tops.size;
+    rects.sort((first, second) => first.top - second.top);
+    const starts = rects.filter((rect, index) => {
+      const earlier = rects.slice(0, index);
+      return earlier.every(other => (other.top + other.bottom) / 2 <= rect.top);
+    });
+    return starts.length;
   });
 }
 
@@ -121,8 +124,8 @@ export async function isEachAsWideAs(items: Locator, outer: Locator): Promise<bo
   );
 }
 
-export async function isEachRoundInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundInItsCell));
+export async function isEachRoundedInItsCell(items: Locator): Promise<boolean> {
+  const results = await Promise.all((await items.all()).map(isRoundedInItsCell));
   return results.length > 0 && results.every(Boolean);
 }
 
@@ -155,14 +158,13 @@ async function isEachBox(
   );
 }
 
-async function isRoundInItsCell(item: Locator): Promise<boolean> {
+async function isRoundedInItsCell(item: Locator): Promise<boolean> {
   const box = await item.boundingBox();
   const cellBox = await item.locator('..').boundingBox();
   const radius = await item.evaluate(element =>
     Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
   );
-  const isCircle = box !== null && box.width === box.height && radius >= box.width / 2;
-  return isCircle && isBoxWithin(box, cellBox);
+  return radius === 4 && isBoxWithin(box, cellBox);
 }
 
 function isBoxInside(inner: Box, outer: Box): boolean {
