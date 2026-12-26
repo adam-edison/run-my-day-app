@@ -35,6 +35,10 @@ export function createDeviceAppClients(
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     runLogApi: deviceRun,
     runStore: deviceRun,
-    dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, apis.dayAndTimeApi),
+    dayAndTimeApi: new DeviceDayAndTimeClient({
+      deviceData,
+      deviceLoader,
+      serverApi: apis.dayAndTimeApi,
+    }),
   };
 }

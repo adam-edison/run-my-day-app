@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toDayLabel } from './_fixtures/dates';
 import { dueDateDialog, reopenDueDialog } from './_fixtures/due';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
@@ -20,6 +20,7 @@ test.describe('the if-missed setting and the optional due date', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
     await addAndOpenTask(page, 'Push-ups');
 

@@ -1,6 +1,8 @@
 import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
+  CalendarDay,
+  CalendarDayRead,
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
@@ -20,6 +22,7 @@ export interface CalendarApiInterface {
   ): Promise<ChooseBlocksCalendarResult>;
   saveReadAhead(readAhead: ReadAhead, signal: AbortSignal): Promise<ReadAhead>;
   readEvents(): Promise<CalendarEventsRead>;
+  readDay(day: CalendarDay, signal: AbortSignal): Promise<CalendarDayRead>;
 }
 
 export interface CalendarScreenEffects {

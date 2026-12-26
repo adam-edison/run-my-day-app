@@ -1,5 +1,12 @@
-import { toCalendarReadWindow } from '@run-my-day/core/calendar';
-import type { CalendarEvent, CalendarEventsRead, GoogleCalendar } from '@run-my-day/core/calendar';
+import { toCalendarDayWindow, toCalendarReadWindow } from '@run-my-day/core/calendar';
+import type {
+  CalendarDay,
+  CalendarDayRead,
+  CalendarEvent,
+  CalendarEventsRead,
+  CalendarReadWindow,
+  GoogleCalendar,
+} from '@run-my-day/core/calendar';
 import { toDayAndTimeHistory } from '@run-my-day/core/day-and-time';
 
 import type { ClockClientInterface } from '../clock/clock.domain';
@@ -18,6 +25,7 @@ import type {
 } from './calendar.domain';
 import {
   CalendarNotConfiguredError,
+  CalendarNotReadError,
   GoogleClientRefusedError,
   GoogleGrantRejectedError,
   GoogleRequestError,
@@ -57,6 +65,24 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
     }
 
     return this.readStored();
+  }
+
+  async readDay({ date }: CalendarDay): Promise<CalendarDayRead> {
+    const [connection] = await this.calendarConnectionRepository.findConnections(this.userId);
+    const blocksCalendar = connection?.blocksCalendar ?? null;
+
+    if (connection === undefined || blocksCalendar === null) {
+      return { events: [] };
+    }
+
+    const window = toCalendarDayWindow(date);
+    const [events] = await this.listGoogleEvents(connection, blocksCalendar.id, window);
+
+    if (events === undefined) {
+      throw new CalendarNotReadError();
+    }
+
+    return { events };
   }
 
   async chooseBlocksCalendar(blocksCalendar: GoogleCalendar): Promise<void> {
@@ -114,7 +140,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
   }
 
   private async readFromGoogle(
-    { encryptedRefreshToken }: StoredCalendarConnection,
+    connection: StoredCalendarConnection,
     calendarId: string
   ): Promise<GoogleEventsRead[]> {
     const readAt = this.clockClient.now();
@@ -123,7 +149,15 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
     const timeZone = history.at(-1)?.timeZone ?? 'UTC';
     const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
     const window = toCalendarReadWindow({ now: readAt.toISOString(), timeZone, daysAhead });
+    const reads = await this.listGoogleEvents(connection, calendarId, window);
+    return reads.map(events => ({ events, readAt }));
+  }
 
+  private async listGoogleEvents(
+    { encryptedRefreshToken }: StoredCalendarConnection,
+    calendarId: string,
+    window: CalendarReadWindow
+  ): Promise<CalendarEvent[][]> {
     try {
       const accessToken =
         await this.calendarAccessTokenService.createAccessToken(encryptedRefreshToken);
@@ -132,7 +166,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
         calendarId,
         ...window,
       });
-      return [{ events, readAt }];
+      return [events];
     } catch (error) {
       this.reportFailedRead(error);
       return [];
@@ -160,6 +194,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
   private async readStored(): Promise<CalendarEventsRead> {
     const [connection] = await this.calendarConnectionRepository.findConnections(this.userId);
     const events = await this.calendarEventRepository.listEvents(this.userId);
-    return { events, lastReadAt: connection?.lastReadAt?.toISOString() ?? null };
+    const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
+    return { events, lastReadAt: connection?.lastReadAt?.toISOString() ?? null, daysAhead };
   }
 }

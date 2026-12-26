@@ -1,7 +1,11 @@
 import { ORPCError } from '@orpc/server';
 
 import type { CalendarControllerInput } from './calendar.domain';
-import { BlocksCalendarMissingError, CalendarNotConfiguredError } from './calendar.error';
+import {
+  BlocksCalendarMissingError,
+  CalendarNotConfiguredError,
+  CalendarNotReadError,
+} from './calendar.error';
 
 export class CalendarController {
   readonly routes;
@@ -35,6 +39,13 @@ export class CalendarController {
       readEvents: calendar.readEvents.handler(({ context }) =>
         context.scope.cradle.calendarEventsReadService.readEvents()
       ),
+      readDay: calendar.readDay.handler(async ({ context, input }) => {
+        try {
+          return await context.scope.cradle.calendarEventsReadService.readDay(input);
+        } catch (error) {
+          throw toCalendarApiError(error);
+        }
+      }),
     };
   }
 }
@@ -42,6 +53,10 @@ export class CalendarController {
 function toCalendarApiError(error: unknown): unknown {
   if (error instanceof CalendarNotConfiguredError) {
     return new ORPCError('PRECONDITION_FAILED');
+  }
+
+  if (error instanceof CalendarNotReadError) {
+    return new ORPCError('BAD_GATEWAY', { message: error.message });
   }
 
   return error instanceof BlocksCalendarMissingError ? new ORPCError('NOT_FOUND') : error;

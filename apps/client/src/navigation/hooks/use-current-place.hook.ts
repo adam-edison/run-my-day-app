@@ -10,5 +10,6 @@ export function useCurrentPlace(): CurrentPlace {
 }
 
 function isInArea(area: NavigationArea, pathname: string): boolean {
-  return area.pages.some(page => pathname === page.path || pathname.startsWith(`${page.path}/`));
+  const paths = [...area.pages.map(page => page.path), ...(area.innerPaths ?? [])];
+  return paths.some(path => pathname === path || pathname.startsWith(`${path}/`));
 }

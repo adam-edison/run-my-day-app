@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import {
   calendarConnectionStartSchema,
+  calendarDayReadSchema,
+  calendarDaySchema,
   calendarEventsReadSchema,
   calendarStatusSchema,
   chooseBlocksCalendarSchema,
@@ -58,4 +60,12 @@ export const calendarContract = {
     })
     .input(z.strictObject({}))
     .output(calendarEventsReadSchema),
+  readDay: oc
+    .route({
+      method: 'GET',
+      path: '/calendar/days/{date}',
+      summary: "Read one day of the signed-in user's blocks calendar, without storing it",
+    })
+    .input(calendarDaySchema)
+    .output(calendarDayReadSchema),
 };

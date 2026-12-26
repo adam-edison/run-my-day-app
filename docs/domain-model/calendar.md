@@ -4,6 +4,14 @@ You can connect Google Calendar in its own step after sign-in. The connection is
 
 Run My Day reads the calendar and never changes it. It reads events from 48 hours back to a set number of days ahead. How many days ahead is a setting: 2 days by default, at least 2 days, at most 90 days. Disconnecting Google Calendar keeps this setting. The server reads only while you are signed in on at least one device, so signing out everywhere stops every read. A failed read keeps the events from the last good read. Choosing another blocks calendar removes the events of the earlier one.
 
+The page of the whole day can move to any day. Each move reads that day from the calendar right then, also outside these days. When the read fails, a day that the last good read covers shows its events from that read. Any other day says that it could not be loaded.
+
+```text
+Wed 8:00  the calendar is read up to Fri 8:00
+          Dentist is on Fri at 14:00
+you move to Friday  -> Friday is read right then, and Dentist shows
+```
+
 Each connected calendar is a blocks calendar or an appointments calendar. An event on a blocks calendar starts a block. An event on an appointments calendar is an appointment, such as a dentist visit. Run My Day warns you before each appointment. An appointment always pauses whatever is running. The warning times are a setting in your app settings, a list of times before the appointment, 10 minutes and 5 minutes by default.
 
 An appointment that overlaps a block takes its time out of the block, so the block has less room for work.

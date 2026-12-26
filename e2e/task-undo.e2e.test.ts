@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 import { addToSteps, renameItem } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -14,6 +14,7 @@ test.describe('undo in the task editor', () => {
     await fillNewAccount(page, account);
 
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
 
     await addTask(page, 'Clean kitchen');
 

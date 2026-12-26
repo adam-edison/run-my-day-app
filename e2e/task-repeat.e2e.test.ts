@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dueDateDialog } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 
 test.describe('repeating tasks', () => {
   test('chooses a weekly repeat, completes the task, finds its next due date with its step back at Ready, and undoes the move', async ({
@@ -13,6 +13,7 @@ test.describe('repeating tasks', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Take out recycling');
     await page.getByRole('link', { name: 'Take out recycling', exact: true }).click();
     await dueRow(page).click();
@@ -65,6 +66,7 @@ test.describe('repeating tasks', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Water plants');
     await page.getByRole('link', { name: 'Water plants', exact: true }).click();
     await dueRow(page).click();

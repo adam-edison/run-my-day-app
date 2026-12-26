@@ -3,7 +3,7 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseDueDateWithRepeat, dueDateDialog } from './_fixtures/due';
 import { notesRow } from './_fixtures/notes-page';
 import { readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
-import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 import { addToSteps } from './_fixtures/step-list';
@@ -34,6 +34,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Call the bank');
     await expect(title).toBeEnabled();
 
@@ -132,6 +133,7 @@ test.describe('a Done or Canceled task is read-only', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Call the bank');
     await page.getByRole('button', { name: 'Status, Ready' }).click();
     await page.getByRole('menuitem', { name: 'Canceled' }).click();

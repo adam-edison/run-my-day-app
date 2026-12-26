@@ -36,6 +36,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service', () =>
     expect(read.status).toBe(200);
     expect(read.body).toEqual({
       lastReadAt: '2026-12-18T10:42:00.000Z',
+      daysAhead: 2,
       events: [
         {
           kind: 'timed',

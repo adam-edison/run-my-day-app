@@ -8,7 +8,7 @@ import {
 } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, repeatRow, toDueRowName } from './_fixtures/detail-rows';
 
@@ -52,6 +52,7 @@ test.describe('repeat in the task editor', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Take out recycling');

@@ -1,7 +1,7 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { isSignInFormLaidOut } from './_fixtures/layout';
 import { readServerTasks } from './_fixtures/offline';
-import { addAndOpenTask, openAddWindow } from './_fixtures/tasks';
+import { addAndOpenTask, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('session expiry', () => {
@@ -58,6 +58,7 @@ test.describe('session expiry', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
     await addAndOpenTask(page, 'Call the bank');
     await expect(editorTitle).toHaveValue('Call the bank');
@@ -133,6 +134,7 @@ test.describe('session expiry', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await page.getByRole('button', { name: 'Quick capture a task' }).click();
     await dialog.getByLabel('Task title').fill('Call the dentist');
 

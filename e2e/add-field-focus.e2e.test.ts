@@ -6,7 +6,7 @@ import {
   openAddPicker,
 } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
-import { openAddWindow } from './_fixtures/tasks';
+import { openAddWindow, openPlan } from './_fixtures/tasks';
 
 test.describe('add field focus', () => {
   test('adds two tasks to a routine in a row with the keyboard only', async ({ page }) => {
@@ -96,6 +96,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
     await page.goto('/routines');
     await expect(page.getByText('No routines yet.')).toBeVisible();
@@ -125,6 +126,7 @@ test.describe('add field focus', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     const addWindow = await openAddWindow(page);

@@ -90,6 +90,7 @@ describe('Days ahead that the calendar is read, with PostgreSQL and a fake Googl
     ]);
     expect(toEventIds(longRead)).toEqual(['in-20-days']);
     expect(toEventIds(shortRead)).toEqual([]);
+    expect([longRead.body.daysAhead, shortRead.body.daysAhead]).toEqual([30, 2]);
   });
 
   it('uses the saved number for the read of a newly chosen blocks calendar', async () => {

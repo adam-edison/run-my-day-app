@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { commentField, openNotesPage, writeComment } from './_fixtures/notes-page';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comments changed on another device', () => {
@@ -18,6 +18,7 @@ test.describe('task comments changed on another device', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix sink');
     const taskId = page.url().split('/tasks/')[1] ?? '';
     await openNotesPage(page);

@@ -43,6 +43,7 @@ export function ProtectedStack() {
                 >
                   <Stack.Protected guard={isAppShown}>
                     <Stack.Screen name="index" />
+                    <Stack.Screen name="day" />
                     <Stack.Screen name="routines/index" />
                     <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
                     <Stack.Screen name="routines/[id]/run" />

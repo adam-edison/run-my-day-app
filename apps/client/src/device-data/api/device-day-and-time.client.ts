@@ -4,13 +4,19 @@ import type {
   SaveDayAndTimeResult,
 } from '@run-my-day/core/day-and-time-screen';
 
-import type { DeviceLoaderInterface } from '../device-data.domain';
+import type {
+  DeviceDataInterface,
+  DeviceDayAndTimeClientInput,
+  DeviceLoaderInterface,
+} from '../device-data.domain';
 
 export class DeviceDayAndTimeClient implements DayAndTimeApiInterface {
+  private readonly deviceData: DeviceDataInterface;
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly serverApi: DayAndTimeApiInterface;
 
-  constructor(deviceLoader: DeviceLoaderInterface, serverApi: DayAndTimeApiInterface) {
+  constructor({ deviceData, deviceLoader, serverApi }: DeviceDayAndTimeClientInput) {
+    this.deviceData = deviceData;
     this.deviceLoader = deviceLoader;
     this.serverApi = serverApi;
   }
@@ -29,6 +35,7 @@ export class DeviceDayAndTimeClient implements DayAndTimeApiInterface {
     if (result.type === 'saved') {
       const { store } = await this.deviceLoader.whenOpen();
       store.saveHistory([...store.readHistory(), result.version]);
+      this.deviceData.notify('copyReplaced');
     }
 
     return result;

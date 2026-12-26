@@ -10,7 +10,7 @@ export default function RoutineRun() {
   const { isGoing } = useRunPage();
 
   return (
-    <ScreenLayout title="Run routine" hidesRunBar isOnPageColor={isGoing}>
+    <ScreenLayout title="Run routine" hidesRunBar hidesBottomBar isOnPageColor={isGoing}>
       <RoutineRunScreen
         key={id}
         id={id}

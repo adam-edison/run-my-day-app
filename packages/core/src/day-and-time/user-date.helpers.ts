@@ -65,6 +65,22 @@ export function toCalendarDate(history: DayAndTimeHistory, moment: string): stri
   return zoned.toPlainDate().toString();
 }
 
+export function toDayStart(history: DayAndTimeHistory, moment: string): Temporal.Instant {
+  const instant = Temporal.Instant.from(moment);
+  const userDate = toUserDate(history, moment);
+  const date = Temporal.PlainDate.from(userDate);
+  return history
+    .flatMap(version => [
+      toSettingsDayStart(version, date),
+      Temporal.Instant.from(version.effectiveFrom),
+    ])
+    .filter(start => {
+      const startText = start.toString();
+      return toUserDate(history, startText) === userDate;
+    })
+    .reduce(toEarlier, instant);
+}
+
 export function toShortDayName(date: string): string {
   const day = toDayOfTheWeek(date);
   return shortDayNames[day];
@@ -95,6 +111,10 @@ export function toTimeZoneAt(history: DayAndTimeHistory, moment: string): string
 
 export function toFirstDayOfWeekAt(history: DayAndTimeHistory, moment: string): DayOfTheWeek {
   return toVersionAt(history, moment).firstDayOfWeek;
+}
+
+function toEarlier(first: Temporal.Instant, second: Temporal.Instant): Temporal.Instant {
+  return Temporal.Instant.compare(first, second) <= 0 ? first : second;
 }
 
 function hasTakenEffect(effectiveFrom: string, instant: Temporal.Instant): boolean {
@@ -130,8 +150,15 @@ function hasDayStarted(
   date: Temporal.PlainDate,
   instant: Temporal.Instant
 ): boolean {
+  const dayStart = toSettingsDayStart(settings, date);
+  return Temporal.Instant.compare(dayStart, instant) <= 0;
+}
+
+function toSettingsDayStart(
+  settings: DayAndTimeSettings,
+  date: Temporal.PlainDate
+): Temporal.Instant {
   const plainTime = Temporal.PlainTime.from(settings.dayStartsAt);
   const dayStart = date.toZonedDateTime({ timeZone: settings.timeZone, plainTime });
-  const dayStartInstant = dayStart.toInstant();
-  return Temporal.Instant.compare(dayStartInstant, instant) <= 0;
+  return dayStart.toInstant();
 }

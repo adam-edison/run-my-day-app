@@ -1,7 +1,13 @@
 import { createAccount, fillNewAccount } from './_fixtures/account';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readPriorityMenuLayout } from './_fixtures/priority-layout';
-import { addAndOpenTask, addTask, completeAllSteps, openHistory } from './_fixtures/tasks';
+import {
+  addAndOpenTask,
+  addTask,
+  completeAllSteps,
+  openHistory,
+  openPlan,
+} from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task priority', () => {
@@ -27,6 +33,7 @@ test.describe('task priority', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Call the bank');
     await expect(bank).toBeVisible();
 

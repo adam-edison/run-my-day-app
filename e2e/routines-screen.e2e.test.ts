@@ -1,6 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
+import { openPlan } from './_fixtures/tasks';
 
 test.describe('routines screen', () => {
   test('adds routines from the Plan tab, keeps them after a reload, and fits the screen with a long name and a name error', async ({
@@ -30,6 +31,7 @@ test.describe('routines screen', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await expect(tabs.getByRole('tab').first()).toHaveText('Routines');

@@ -1,6 +1,8 @@
 import type {
   CalendarConnectionResult,
   CalendarConnectionStart,
+  CalendarDay,
+  CalendarDayRead,
   CalendarEvent,
   CalendarEventsRead,
   CalendarStatus,
@@ -171,6 +173,7 @@ export interface GoogleEventsRead {
 
 export interface CalendarEventsReadServiceInterface {
   readEvents(): Promise<CalendarEventsRead>;
+  readDay(day: CalendarDay): Promise<CalendarDayRead>;
   chooseBlocksCalendar(blocksCalendar: GoogleCalendar): Promise<void>;
 }
 

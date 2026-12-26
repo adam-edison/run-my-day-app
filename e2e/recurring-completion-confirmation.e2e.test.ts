@@ -14,7 +14,7 @@ import {
   chooseDueDateWithRepeat,
 } from './_fixtures/due';
 import { readCompletionToastLayout } from './_fixtures/layout';
-import { addAndOpenTask, completeAllSteps } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, toDueRowName } from './_fixtures/detail-rows';
 
@@ -48,6 +48,7 @@ test.describe('the completion confirmation of a recurring task', () => {
       password: 'a-long-test-password',
     });
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Take out recycling');
     await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
     await expect(dueDate).toHaveAccessibleName('Due, No due date');
