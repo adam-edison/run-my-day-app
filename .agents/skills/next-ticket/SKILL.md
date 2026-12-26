@@ -75,3 +75,10 @@ A plan counts as confirmed only when a comment records the developer's own confi
 Skip each instruction that does not apply to the ticket, such as screenshots for a ticket with no screen. Say what you skip in one sentence. For a ticket that changes nothing in the app, the hand test is a short list of what to read or try, and the automated steps are the checks that the plan names.
 
 The developer reviews and merges the pull request. Never merge a pull request.
+
+## Finish the ticket
+
+A merge does not end the session of a stream. The harness tells the session once that its pull request merged or its ticket closed. The harness also cleans up the ticket's folder and branches by itself, so clean up nothing.
+
+1. Do each task that remains after the merge, other than cleanup. Most tickets have none.
+2. Follow the `harness-done` skill to mark the session done. The harness then ends the session, and gives the stream its next ticket.

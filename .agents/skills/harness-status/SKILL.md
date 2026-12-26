@@ -21,4 +21,4 @@ This skill works from any folder. The personal skills folder holds a link to it,
    <repository>/node_modules/.bin/tsx <repository>/tools/harness/run-harness-status.script.ts
    ```
 
-3. Tell the developer, for each stream, its ticket or that it is free, its computer, whether it works or waits for them, and whether the phone is connected. Also give them the address of the hand test page, when the script prints it.
+3. Tell the developer, for each stream, its ticket or that it is free, its computer, whether it works or waits for them, and whether the phone is connected. Name each stream whose ticket is finished but whose session is not done yet. Also give them the address of the hand test page, when the script prints it.
