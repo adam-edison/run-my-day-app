@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -75,18 +76,18 @@ describe('pasting copied steps into another task', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
     await act(() => router.push('/tasks/b'));
     await screen.findByDisplayValue('Sink');
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
 
-    expect(screen.getByText('0 selected · 1 step copied')).toBeOnTheScreen();
+    expect(screen.getByText('0 selected, 1 step copied')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
 
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Dishes');
+    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Dishes');
   });
 });

@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -14,7 +15,7 @@ afterEach(() => {
 });
 
 describe('a done step in the task editor', () => {
-  it("shows a done step's title as text and locks its length, and lets it move", async () => {
+  it('shows the title and the length of a done step as text', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -58,15 +59,15 @@ describe('a done step in the task editor', () => {
 
     expect(await screen.findByText('Dishes')).toBeOnTheScreen();
     expect(screen.queryByDisplayValue('Dishes')).toBeNull();
+    expect(screen.getByText('10 min')).toBeOnTheScreen();
     expect(
-      screen.getByRole('button', { name: 'Change the length of Dishes, 10 min' })
-    ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Dishes down' })).toBeEnabled();
-    expect(screen.getByLabelText('Step 2')).toHaveProp('editable', true);
+      screen.queryByRole('button', { name: 'Change the length of Dishes, 10 min' })
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Settings of Dishes' })).toBeNull();
+    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Counters');
     expect(
       screen.getByRole('button', { name: 'Change the length of Counters, 5 min' })
     ).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Move Counters up' })).toBeEnabled();
   });
 
   it('deletes a selected done step', async () => {
@@ -112,7 +113,7 @@ describe('a done step in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
 
     expect(screen.getByRole('button', { name: 'Copy' })).toBeEnabled();
@@ -120,6 +121,6 @@ describe('a done step in the task editor', () => {
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
 
     expect(screen.queryByText('Dishes')).not.toBeOnTheScreen();
-    expect(screen.getByDisplayValue('Counters')).toBeOnTheScreen();
+    expect(screen.getByText('Counters')).toBeOnTheScreen();
   });
 });

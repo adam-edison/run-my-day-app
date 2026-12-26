@@ -1,5 +1,6 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import {
   createRoutineClients,
@@ -162,7 +163,7 @@ describe('routines inside routines in the routine editor', () => {
     expect(screen.getByText('Tasks and routines')).toBeOnTheScreen();
     const opener = screen.getByRole('button', { name: 'Add a task or routine' });
     expect(within(opener).getByText('Add a task or routine, press Enter')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Select tasks and routines' }));
+    await chooseInEditorMenu(user, 'Select tasks and routines');
     expect(screen.getByLabelText('Selected tasks and routines')).toBeOnTheScreen();
   });
 

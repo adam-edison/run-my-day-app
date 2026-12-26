@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('the Repeat ends control in the due date dialog', () => {
-  it('offers each Repeat ends choice, sets the repeat count in its panel, and saves it with Set date', async () => {
+  it('offers each Repeat ends choice, sets the repeat count in its dialog, and saves it with Set date', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -50,18 +50,18 @@ describe('the Repeat ends control in the due date dialog', () => {
     const dialog = screen.getByLabelText('Choose the due date');
     expect(within(dialog).queryByRole('button', { name: /^Repeat ends, / })).toBeNull();
     await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
-    await user.press(screen.getByRole('radio', { name: 'Daily' }));
-    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
-    expect(screen.getByRole('radio', { name: 'Endless' })).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'End by a date' })).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'End by a repeat count' })).toBeOnTheScreen();
-    await user.press(screen.getByRole('radio', { name: 'End by a repeat count' }));
-    const countPanel = screen.getByLabelText('Choose the repeat count');
-    await user.type(within(countPanel).getByLabelText('Number of times'), '2');
-    await user.press(within(countPanel).getByRole('button', { name: 'Set' }));
-    expect(screen.queryByLabelText('Choose the repeat count')).toBeNull();
+    await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' }));
+    expect(screen.getByRole('menuitem', { name: 'Endless' })).toBeOnTheScreen();
+    expect(screen.getByRole('menuitem', { name: 'End by a date' })).toBeOnTheScreen();
+    expect(screen.getByRole('menuitem', { name: 'End by a repeat count' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('menuitem', { name: 'End by a repeat count' }));
+    expect(screen.getByText('Choose the repeat count')).toBeOnTheScreen();
+    await user.type(screen.getByPlaceholderText('Type a number'), '2');
+    await user.press(screen.getByRole('button', { name: 'Set' }));
+    expect(screen.queryByText('Choose the repeat count')).toBeNull();
     expect(
-      within(dialog).getByRole('button', { name: 'Repeat ends, Ends after 2 times' })
+      within(dialog).getByRole('button', { name: 'Repeat ends, After 2 times, 2 left' })
     ).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
@@ -116,10 +116,10 @@ describe('the Repeat ends control in the due date dialog', () => {
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     await user.press(
-      within(dialog).getByRole('button', { name: 'Repeat ends, Ends after 3 times' })
+      within(dialog).getByRole('button', { name: 'Repeat ends, After 3 times, 3 left' })
     );
-    await user.press(screen.getByRole('radio', { name: 'Endless' }));
-    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Never' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('menuitem', { name: 'Endless' }));
+    expect(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' })).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
@@ -172,8 +172,8 @@ describe('the Repeat ends control in the due date dialog', () => {
 
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
-    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Never' }));
-    await user.press(screen.getByRole('radio', { name: 'End by a date' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Repeat ends, Endless' }));
+    await user.press(screen.getByRole('menuitem', { name: 'End by a date' }));
     const endCalendar = screen.getByLabelText('Choose the end date');
     expect(within(endCalendar).getByText('December 2026')).toBeOnTheScreen();
     expect(within(endCalendar).getByText('Choose a date on or after Dec 14')).toBeOnTheScreen();
@@ -182,7 +182,7 @@ describe('the Repeat ends control in the due date dialog', () => {
     await user.press(within(endCalendar).getByRole('button', { name: 'December 15, 2026' }));
     expect(screen.queryByLabelText('Choose the end date')).toBeNull();
     expect(
-      within(dialog).getByRole('button', { name: 'Repeat ends, Ends Dec 15' })
+      within(dialog).getByRole('button', { name: 'Repeat ends, On Dec 15' })
     ).toBeOnTheScreen();
     await user.press(within(dialog).getByRole('button', { name: 'Set date' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));

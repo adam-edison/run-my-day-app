@@ -60,7 +60,7 @@ describe('a recurring task marked done in the task editor', () => {
 
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.getByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Mon' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(
       screen.getByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
@@ -119,7 +119,7 @@ describe('a recurring task marked done in the task editor', () => {
       await screen.findByRole('checkbox', { name: 'Mark Take out recycling done', checked: false })
     ).toBeOnTheScreen();
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    expect(screen.getByRole('button', { name: 'Due, Mon, Dec 28' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Dec 28' })).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.due)).toEqual([
       { date: '2026-12-28', time: null, isOptional: false },
     ]);

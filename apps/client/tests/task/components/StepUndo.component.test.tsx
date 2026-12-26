@@ -1,9 +1,10 @@
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -65,12 +66,13 @@ describe('undoing and redoing step changes in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Dishes' }));
     await user.press(screen.getByRole('button', { name: 'Copy' }));
     await user.press(screen.getByRole('button', { name: 'Paste' }));
     await user.press(screen.getByRole('button', { name: 'Paste at the end' }));
-    await user.press(screen.getByRole('button', { name: 'Undo' }));
+    const tools = within(screen.getByLabelText('Selected steps'));
+    await user.press(tools.getByRole('button', { name: 'Undo' }));
 
     expect(screen.queryByLabelText('Step 3')).not.toBeOnTheScreen();
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
@@ -92,9 +94,9 @@ describe('undoing and redoing step changes in the task editor', () => {
       },
     ]);
 
-    await user.press(screen.getByRole('button', { name: 'Redo' }));
+    await user.press(tools.getByRole('button', { name: 'Redo' }));
 
-    expect(screen.getByLabelText('Step 3')).toHaveDisplayValue('Dishes');
+    expect(screen.getByLabelText('Step 3')).toHaveTextContent('Dishes');
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -168,7 +170,7 @@ describe('undoing and redoing step changes in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Floor' }));
     await user.press(screen.getByRole('button', { name: 'Delete selected steps' }));
     await user.press(screen.getByRole('button', { name: 'Done' }));

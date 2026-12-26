@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -14,7 +15,7 @@ afterEach(() => {
 });
 
 describe('step done checkbox', () => {
-  it('hides the done circle in select mode and shows it again when selecting is done', async () => {
+  it('turns off the done circle while selecting and turns it on again when selecting is done', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -49,15 +50,15 @@ describe('step done checkbox', () => {
 
     expect(screen.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
 
     expect(screen.getByRole('checkbox', { name: 'Select Dishes' })).toBeOnTheScreen();
-    expect(screen.queryByRole('checkbox', { name: 'Mark Dishes done' })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeDisabled();
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
     expect(screen.queryByRole('checkbox', { name: 'Select Dishes' })).toBeNull();
-    expect(screen.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeOnTheScreen();
+    expect(screen.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeEnabled();
   });
 
   it('disables the done circle until a typed title change is saved', async () => {

@@ -67,7 +67,7 @@ describe('the next due date sliding in after a recurring task is completed', () 
 
       await act(() => jest.advanceTimersByTimeAsync(1000));
 
-      expect(screen.getByText('Mon, Dec 21').parent).toHaveStyle({
+      expect(screen.getByText('Mon').parent).toHaveStyle({
         transform: [{ translateX: distance }],
       });
     }

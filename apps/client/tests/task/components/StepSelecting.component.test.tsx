@@ -3,6 +3,7 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -57,7 +58,7 @@ describe('selecting steps in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
 
     expect(screen.getByText('0 selected')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
@@ -75,12 +76,12 @@ describe('selecting steps in the task editor', () => {
 
     await user.press(screen.getByRole('button', { name: 'Select none' }));
 
-    expect(screen.getByText('0 selected · 2 steps copied')).toBeOnTheScreen();
+    expect(screen.getByText('0 selected, 2 steps copied')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Select Counters' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Select all' })).toBeOnTheScreen();
   });
 
-  it('swaps the select button for the bar, and back when selecting is done', async () => {
+  it('shows the tools for selected steps until selecting is done', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -112,18 +113,17 @@ describe('selecting steps in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('Dishes');
 
-    expect(screen.queryByRole('toolbar', { name: 'Selected steps' })).toBeNull();
+    expect(screen.queryByLabelText('Selected steps')).toBeNull();
 
-    await user.press(screen.getByRole('button', { name: 'Select steps' }));
+    await chooseInEditorMenu(user, 'Select steps');
 
-    expect(screen.queryByRole('button', { name: 'Select steps' })).toBeNull();
+    expect(screen.getByLabelText('Selected steps')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Move Dishes')).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(screen.queryByRole('toolbar', { name: 'Selected steps' })).toBeNull();
+    expect(screen.queryByLabelText('Selected steps')).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Select Dishes' })).toBeNull();
     expect(screen.getByLabelText('Move Dishes')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Select steps' })).toBeOnTheScreen();
   });
 });

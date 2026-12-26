@@ -49,7 +49,7 @@ export interface TaskCommentListInput {
   editEventId: string;
 }
 
-export interface TaskCommentListContext extends TaskCommentListInput {
+interface TaskCommentListContext extends TaskCommentListInput {
   comments: TaskComment[];
   drafts: CommentDraft[];
   sentDraft: CommentDraft | null;

@@ -55,12 +55,12 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   none: 'No priority',
 };
 
-export const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
+const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
 
 const repeatedStepMessage =
   'The server rejected these steps because one appears twice. ' + 'Your changes are not saved.';
 
-export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
+const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>, string> = {
   invalidTitle: 'This title cannot be saved. Edit it to save again.',
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',

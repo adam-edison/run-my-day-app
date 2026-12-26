@@ -40,6 +40,6 @@ export async function openCustomRepeatPage(dueDate: string) {
   await user.press(await screen.findByRole('button', { name: /^Due, / }));
   const dialog = screen.getByLabelText('Choose the due date');
   await user.press(within(dialog).getByRole('button', { name: "Repeat, Doesn't repeat" }));
-  await user.press(screen.getByRole('radio', { name: 'Custom' }));
+  await user.press(screen.getByRole('menuitem', { name: 'Custom' }));
   return { taskApi, user, dialog };
 }

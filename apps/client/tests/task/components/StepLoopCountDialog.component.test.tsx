@@ -5,6 +5,7 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { getOnlyHostElement } from '../../_fixtures/host-element';
 import { toGymTask } from '../../_fixtures/task/gym-task';
+import { openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -49,9 +50,10 @@ describe('step loops dialog', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('10 push-ups');
 
-    expect(screen.getByText('1 step · 2 min')).toBeOnTheScreen();
-    expect(screen.queryByText('× 3')).not.toBeOnTheScreen();
+    expect(screen.getByText('1 step, 2 min')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Loops: 3')).not.toBeOnTheScreen();
 
+    await openStep(user, '10 push-ups');
     await user.press(
       screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 1 loop' })
     );
@@ -63,8 +65,8 @@ describe('step loops dialog', () => {
     await user.press(screen.getByRole('button', { name: 'OK' }));
 
     expect(screen.queryByText('Step loops')).not.toBeOnTheScreen();
-    expect(screen.getByText('× 3')).toBeOnTheScreen();
-    expect(screen.getByText('1 step · 6 min')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loops: 3')).toBeOnTheScreen();
+    expect(screen.getByText('1 step, 6 min')).toBeOnTheScreen();
     expect(
       screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 3 loops' })
     ).toBeOnTheScreen();
@@ -113,6 +115,7 @@ describe('step loops dialog', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByDisplayValue('10 push-ups');
 
+    await openStep(user, '10 push-ups');
     await user.press(
       screen.getByRole('button', { name: 'Change the loop count of 10 push-ups, 12 loops' })
     );
@@ -129,60 +132,9 @@ describe('step loops dialog', () => {
 
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
-    expect(screen.getByText('× 12')).toBeOnTheScreen();
-    expect(screen.getByText('1 step · 1 h')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loops: 12')).toBeOnTheScreen();
+    expect(screen.getByText('1 step, 1 h')).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
-  });
-
-  it('turns off the loop button of a done step', async () => {
-    const task = {
-      id: 'a',
-      createdAt: '2026-12-10T10:00:00.000Z',
-      lastCompletedAt: null,
-      completionCount: 0,
-      status: 'ready' as const,
-      priority: 'none' as const,
-      notes: '',
-      due: null,
-      repeat: null,
-      title: 'Core',
-      groups: [],
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Plank',
-          estimateSeconds: 60,
-          loopCount: 3,
-          waitForDone: false,
-          groupId: null,
-          status: 'done' as const,
-          timeSpentSeconds: 180,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-        {
-          id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
-          title: 'Rest',
-          estimateSeconds: 30,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-      ],
-    };
-    await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
-    await screen.findByDisplayValue('Rest');
-
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of Plank, 3 loops' })
-    ).toBeDisabled();
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of Rest, 1 loop' })
-    ).toBeEnabled();
   });
 
   it('keeps the typed loops after a press outside the dialog, and drops them after Cancel', async () => {
@@ -192,6 +144,7 @@ describe('step loops dialog', () => {
     await screen.findByDisplayValue('Pack gym bag');
     const loops = { name: 'Change the loop count of Pack gym bag, 1 loop' };
 
+    await openStep(user, 'Pack gym bag');
     await user.press(screen.getByRole('button', loops));
     await user.press(screen.getByRole('button', { name: '7' }));
     await user.press(

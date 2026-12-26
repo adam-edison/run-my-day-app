@@ -63,13 +63,13 @@ describe('task details in the task list and the task editor', () => {
     await userEvent.setup().press(row);
 
     expect(
-      await screen.findByRole('button', { name: 'Due, Wed, Dec 16, 08:00, overdue' })
+      await screen.findByRole('button', { name: 'Due, Wed 08:00, overdue' })
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Repeat, Daily' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Ends, After 3 times, 3 left' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Priority, P2 - High' })).toBeOnTheScreen();
-    expect(screen.getByText('2 steps · 15 min')).toBeOnTheScreen();
+    expect(screen.getByText('2 steps, 15 min')).toBeOnTheScreen();
   });
 
   it('does not mark the Due row overdue for a task due later', async () => {
@@ -104,6 +104,6 @@ describe('task details in the task list and the task editor', () => {
 
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]), clock }), '/tasks/b');
 
-    expect(await screen.findByRole('button', { name: 'Due, Mon, Dec 21' })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Due, Mon' })).toBeOnTheScreen();
   });
 });

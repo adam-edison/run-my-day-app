@@ -1,5 +1,6 @@
 import { act, screen, userEvent, within } from '@testing-library/react-native';
 
+import { chooseInEditorMenu } from '../../_fixtures/form/editor-menu';
 import {
   createOutlineClients,
   getDialog,
@@ -23,11 +24,13 @@ describe('outline of a step typed just before it opens', () => {
 
     const title = await screen.findByLabelText('Step 1');
     await user.type(title, ' now');
-    await user.press(screen.getByRole('button', { name: 'Outline' }));
+    await chooseInEditorMenu(user, 'Outline');
 
     await act(() => jest.advanceTimersByTimeAsync(3000));
     const dialog = getDialog();
-    expect(await within(dialog).findByRole('button', { name: 'Work now, Step' })).toBeOnTheScreen();
-    expect(toLineNames(dialog)).toEqual(['Tabata, Task', 'Work now, Step', 'Rest, Step']);
+    expect(
+      await within(dialog).findByRole('button', { name: 'Work now, Step, 3 loops' })
+    ).toBeOnTheScreen();
+    expect(toLineNames(dialog)).toEqual(['Tabata, Task', 'Work now, Step, 3 loops', 'Rest, Step']);
   });
 });

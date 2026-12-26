@@ -4,6 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { FailingTaskSaveApiFake } from '../../_fakes/task/failing-task-save-api.fake';
 import { RoutinesTooLongTaskSaveApiFake } from '../../_fakes/task/routines-too-long-task-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -59,6 +60,7 @@ describe('task length refusals in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
+    await openStep(user, 'Rest');
     await user.press(
       await screen.findByRole('button', { name: 'Change the loop count of Rest, 8 loops' })
     );
@@ -73,7 +75,7 @@ describe('task length refusals in the task editor', () => {
     expect(
       screen.getByRole('button', { name: 'Change the loop count of Rest, 9 loops' })
     ).toBeOnTheScreen();
-    expect(screen.getByText('2 steps · 24 h 30 min')).toBeOnTheScreen();
+    expect(screen.getByText('2 steps, 24 h 30 min')).toBeOnTheScreen();
   });
 
   it('names Evening routine and Weekend routine when the save would make them longer than 24 hours', async () => {

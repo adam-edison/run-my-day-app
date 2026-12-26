@@ -35,7 +35,7 @@ const task = {
 };
 
 describe('task comments in Markdown', () => {
-  it('shows a comment written in Markdown as formatted text, and edits its Markdown', async () => {
+  it('shows a comment written in Markdown as formatted text, and its Markdown when it is pressed', async () => {
     const markdown = [
       '## Parts',
       '',
@@ -54,7 +54,7 @@ describe('task comments in Markdown', () => {
       },
     ]);
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a');
+    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
     const user = userEvent.setup();
     await screen.findByRole('heading', { name: 'Parts' });
 
@@ -68,8 +68,8 @@ describe('task comments in Markdown', () => {
     expect(screen.getByText('WX-12')).toBeOnTheScreen();
     expect(screen.queryByText(/##|```/)).toBeNull();
 
-    await user.press(screen.getByRole('button', { name: 'Edit comment' }));
+    await user.press(screen.getByRole('region', { name: 'Comment of 3 Dec' }));
 
-    expect(screen.getByLabelText('Comment text')).toHaveProp('value', markdown);
+    expect(screen.getByLabelText('Comment of 3 Dec')).toHaveProp('value', markdown);
   });
 });
