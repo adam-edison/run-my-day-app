@@ -8,6 +8,7 @@ import type {
 import { toTimeLeft } from '../music-library/music-library.helpers';
 import { countFiles, readFolder, toFolderScans } from './folder-scan.helpers';
 import type {
+  FolderAccessAnswer,
   FolderScanResult,
   MusicFolderChange,
   MusicFolderPick,
@@ -30,6 +31,16 @@ export function createLibraryLoadRequest({ catalog }: MusicLibraryPorts) {
 export function createFolderPickRequest({ folderAccess }: MusicLibraryPorts) {
   return fromCallback<MusicLibraryRequestEvent, MusicFolder[]>(({ input, sendBack }) => {
     const answer = folderAccess.pickFolder(input).then(toPickEvent, toChangeFailedEvent);
+    void answer.then(sendBack);
+  });
+}
+
+export function createAccessRequest({ folderAccess }: MusicLibraryPorts) {
+  return fromCallback<MusicLibraryRequestEvent, string>(({ input, sendBack }) => {
+    const answer = folderAccess
+      .requestAccess(input)
+      .catch((): FolderAccessAnswer => 'refused')
+      .then((access): MusicLibraryRequestEvent => ({ type: 'accessAnswered', answer: access }));
     void answer.then(sendBack);
   });
 }

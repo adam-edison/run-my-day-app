@@ -16,6 +16,7 @@ import type { MusicCatalogClientInput } from '../music-library.domain';
 import { catalogTracks, musicFolders, unaddedFiles } from '../music-library.schema';
 
 const ROWS_PER_INSERT = 50;
+const ROWS_PER_READ = 500;
 
 export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogInterface {
   private readonly deviceData: DeviceDataInterface;
@@ -34,16 +35,20 @@ export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogIn
       .orderBy(byAddedOrder)
       .all();
     const isInFolder = eq(unaddedFiles.folderId, musicFolders.id);
-    const files = database
-      .select({
-        folderId: unaddedFiles.folderId,
-        path: unaddedFiles.path,
-        reason: unaddedFiles.reason,
-      })
-      .from(unaddedFiles)
-      .innerJoin(musicFolders, isInFolder)
-      .orderBy(byAddedOrder, byPath)
-      .all();
+    const files = readInPages(offset =>
+      database
+        .select({
+          folderId: unaddedFiles.folderId,
+          path: unaddedFiles.path,
+          reason: unaddedFiles.reason,
+        })
+        .from(unaddedFiles)
+        .innerJoin(musicFolders, isInFolder)
+        .orderBy(byAddedOrder, byPath)
+        .limit(ROWS_PER_READ)
+        .offset(offset)
+        .all()
+    );
     const trackCount = count();
     const trackTotal = database.select({ trackCount }).from(catalogTracks).get();
     return { folders, trackCount: trackTotal?.trackCount ?? 0, unaddedFiles: files };
@@ -51,7 +56,16 @@ export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogIn
 
   async listTracks(): Promise<CatalogTrack[]> {
     const { database } = await this.deviceData.whenOpen();
-    return database.select().from(catalogTracks).all();
+    const byFile = [asc(catalogTracks.folderId), asc(catalogTracks.path)];
+    return readInPages(offset =>
+      database
+        .select()
+        .from(catalogTracks)
+        .orderBy(...byFile)
+        .limit(ROWS_PER_READ)
+        .offset(offset)
+        .all()
+    );
   }
 
   async addFolder(folder: PickedMusicFolder): Promise<void> {
@@ -106,11 +120,17 @@ function saveFolderScan(
 
 function readAddedDates(transaction: DeviceTransaction, folderId: string): Map<string, string> {
   const isInFolder = eq(catalogTracks.folderId, folderId);
-  const rows = transaction
-    .select({ path: catalogTracks.path, addedAt: catalogTracks.addedAt })
-    .from(catalogTracks)
-    .where(isInFolder)
-    .all();
+  const byPath = asc(catalogTracks.path);
+  const rows = readInPages(offset =>
+    transaction
+      .select({ path: catalogTracks.path, addedAt: catalogTracks.addedAt })
+      .from(catalogTracks)
+      .where(isInFolder)
+      .orderBy(byPath)
+      .limit(ROWS_PER_READ)
+      .offset(offset)
+      .all()
+  );
   const pairs = rows.map(({ path, addedAt }) => [path, addedAt] as const);
   return new Map(pairs);
 }
@@ -120,6 +140,18 @@ function removeFolderFiles(transaction: DeviceTransaction, folderId: string): vo
   const isUnaddedInFolder = eq(unaddedFiles.folderId, folderId);
   transaction.delete(catalogTracks).where(isTrackInFolder).run();
   transaction.delete(unaddedFiles).where(isUnaddedInFolder).run();
+}
+
+function readInPages<Row>(readPage: (offset: number) => Row[]): Row[] {
+  const rows: Row[] = [];
+  let page: Row[];
+
+  do {
+    page = readPage(rows.length);
+    rows.push(...page);
+  } while (page.length === ROWS_PER_READ);
+
+  return rows;
 }
 
 function toPages<Row>(rows: Row[]): Row[][] {

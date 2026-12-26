@@ -1,4 +1,5 @@
 import type {
+  FolderAccessAnswer,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
@@ -15,6 +16,10 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
   }
 
   async forgetFolder(): Promise<void> {}
+
+  async requestAccess(): Promise<FolderAccessAnswer> {
+    return 'refused';
+  }
 
   async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
     return folderIds.map(() => ({ type: 'notOpened', problem: 'notFound' }));

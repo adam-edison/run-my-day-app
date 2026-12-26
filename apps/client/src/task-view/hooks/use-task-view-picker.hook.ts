@@ -1,4 +1,5 @@
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
+import type { TaskViewProperty } from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/list-query';
 import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import { emptyTaskListPage, type TaskListCounts } from '@run-my-day/core/task-screen';
@@ -18,12 +19,12 @@ import {
 } from '@run-my-day/core/task-view-picker';
 
 import { useAppClients } from '../../app.context';
+import type { FilterBuilderProps } from '../../list-query/list-query.domain';
 import { taskFilterFields } from '../components/task-filter-fields';
 import {
   allTasksName,
   type LoadedTaskList,
   type SaveViewProps,
-  type TaskQuerySheetsProps,
   type TaskViewListProps,
   type TaskViews,
 } from '../task-view.domain';
@@ -71,7 +72,7 @@ export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
   const newTaskQuery = { filter: shownQuery.query.filter, defaults: emptyNewTaskDraft, today };
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const { filter } = toDraftQuery(context);
-  const filterBuilderProps: TaskQuerySheetsProps['filterBuilderProps'] = {
+  const filterBuilderProps: FilterBuilderProps<TaskViewProperty> = {
     filter,
     fields: taskFilterFields,
     matchText: toMatchCountText(matchCount, queriedCount),
