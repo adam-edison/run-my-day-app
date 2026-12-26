@@ -42,21 +42,25 @@ Use a backup folder on another disk or copy the encrypted backups off this compu
 Run My Day reads Google Calendar through your own Google Cloud project. Without these settings, the app runs without a calendar.
 
 1. In the Google Cloud console, create a project, enable the Google Calendar API, and set up the OAuth consent screen.
-2. Create an OAuth client of type Web application. Add `<BETTER_AUTH_URL>/api/calendar/google/callback` as an authorized redirect URI, such as `http://localhost:3000/api/calendar/google/callback`.
+2. Create an OAuth client of type Web application. Add `<BETTER_AUTH_URL>/api/calendar/google/callback` as an authorized redirect URI, such as `http://localhost:3000/api/calendar/google/callback`. Any address other than `localhost` must start with `https://`.
 3. Put the client ID in `GOOGLE_CLIENT_ID` and the client secret in `GOOGLE_CLIENT_SECRET`.
 4. Run `openssl rand -base64 32` for `CALENDAR_TOKEN_ENCRYPTION_KEY`. Keep a copy of the key apart from the backups. Without the key, each user must connect Google Calendar again.
 5. Restart the containers, and connect Google Calendar in Settings.
+
+If Google shows "Error 400: redirect_uri_mismatch", the client does not list the address that you use. Add the redirect URI from step 2 with your exact `BETTER_AUTH_URL`. Google can take from 5 minutes to a few hours to apply the change.
 
 ### Follow calendar changes right away
 
 The server checks each blocks calendar every 5 minutes. Google can also report each change right away, when it can reach the server at a public HTTPS address. Tailscale Funnel gives the server such an address. This command makes only the path for Google's reports public.
 
-1. Install Tailscale on the computer that runs the server. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates, and allow Funnel for the computer.
+1. Install Tailscale on the computer that runs the server. In the Tailscale admin console, turn on MagicDNS and HTTPS certificates.
 2. Open the path. If you changed `PORT`, use your port in place of `3000`.
 
    ```sh
    tailscale funnel --bg --https=8443 --set-path=/api/calendar/google/notifications http://127.0.0.1:3000/api/calendar/google/notifications
    ```
+
+   If the command says that Funnel is not enabled, open the link that it prints, and allow Funnel. A new public address can take up to 10 minutes to work.
 
 3. Put the public address in `CALENDAR_PUSH_ADDRESS`, without the path, such as `https://my-machine.my-tailnet.ts.net:8443`.
 4. Restart the containers. The server asks Google to report changes at its next check.

@@ -6,6 +6,13 @@ Run My Day is an audio-guided assistant that runs your whole day from your calen
 
 The [self-hosting guide](docs/self-hosting.md) explains how to install, update, back up, and restore Run My Day with Docker Compose.
 
+### Connect your Google Calendar
+
+Run My Day works without a calendar. To connect one, set up these two parts yourself:
+
+1. **A Google OAuth client (required).** Google sends you back only to addresses that this client lists, so add the address of your server to it. Follow [Google Calendar](docs/self-hosting.md#google-calendar) in the guide.
+2. **A public address for Google's reports (optional).** With it, the server reads your calendar as soon as an event changes. Without it, the server checks your calendar every 5 minutes. Tailscale Funnel can give you this address. Follow [Follow calendar changes right away](docs/self-hosting.md#follow-calendar-changes-right-away) in the guide.
+
 ## Set up for development
 
 1. Install Node.js 24 and Docker.
