@@ -1,39 +1,44 @@
-import { Card } from '../../layout/components/Card.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
+import { PageSearchLine } from '../../layout/components/PageSearchLine.component';
 import { useHistoryScreen } from '../hooks/use-history-screen.hook';
-import { HistoryDays } from './HistoryDays.component';
 import { HistoryEntryDialog } from './HistoryEntryDialog.component';
-import { HistoryFilters } from './HistoryFilters.component';
+import { HistoryKindFilters } from './HistoryKindFilters.component';
+import { HistoryList } from './HistoryList.component';
+import { HistoryRangeTitle } from './HistoryRangeTitle.component';
 
 export function HistoryScreen() {
   const history = useHistoryScreen();
-  const { phase, days, hasEvents } = history;
+  const { phase, items, filter, hasEvents } = history;
+
+  if (phase === 'loadFailed') {
+    return (
+      <PageMessage
+        kind="failed"
+        message="Your history could not be loaded."
+        onRetry={history.retry}
+      />
+    );
+  }
+
+  if (!hasEvents) {
+    return phase === 'loading' ? (
+      <PageMessage kind="loading" message="Loading your history…" />
+    ) : (
+      <PageMessage kind="empty" message="Nothing has happened yet." />
+    );
+  }
 
   return (
     <>
-      <Card>
-        <HistoryFilters
-          filter={history.filter}
-          onSearch={history.search}
-          onChooseKind={history.chooseKind}
-          onChooseRange={history.chooseRange}
-        />
-      </Card>
-      {phase === 'loading' && <PageMessage kind="loading" message="Loading your history…" />}
-      {phase === 'loadFailed' && (
-        <PageMessage
-          kind="failed"
-          message="Your history could not be loaded."
-          onRetry={history.retry}
-        />
-      )}
-      {phase === 'ready' && !hasEvents && (
-        <PageMessage kind="empty" message="Nothing has happened yet." />
-      )}
-      {phase === 'ready' && hasEvents && days.length === 0 && (
+      <PageSearchLine label="Search history" search={filter.search} onSearch={history.search}>
+        <HistoryRangeTitle range={filter.range} onChoose={history.chooseRange} />
+      </PageSearchLine>
+      <HistoryKindFilters kind={filter.kind} onChoose={history.chooseKind} />
+      {items.length === 0 ? (
         <PageMessage kind="empty" message="Nothing matches the search and filters." />
+      ) : (
+        <HistoryList items={items} filter={filter} onOpenEntry={history.openEntry} />
       )}
-      {phase === 'ready' && <HistoryDays days={days} onOpenEntry={history.openEntry} />}
       <HistoryEntryDialog
         entry={history.openedEntry}
         isOpen={history.isEntryOpen}

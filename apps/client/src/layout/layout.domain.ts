@@ -96,6 +96,13 @@ export interface DialogScrollView {
   contentHeight: number;
 }
 
+export type PageSearchLineProps = PropsWithChildren<{
+  label: string;
+  search: string;
+  trailing?: ReactNode;
+  onSearch: (text: string) => void;
+}>;
+
 export interface MenuItemProps {
   label: string;
   spokenLabel?: string;

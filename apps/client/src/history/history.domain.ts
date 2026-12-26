@@ -4,13 +4,15 @@ import MessageSquare from 'lucide-react-native/icons/message-square';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type {
-  HistoryDay,
   HistoryEntry,
   HistoryFilter,
   HistoryKindFilter,
+  HistoryListItem,
+  HistoryLists,
   HistoryRange,
   HistoryValue,
 } from '@run-my-day/core/history-screen';
+import type { ReactNode } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -26,9 +28,32 @@ export interface HistoryApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-export interface HistoryDaysProps {
-  days: HistoryDay[];
+export const historyDayHeaderHeight = 31;
+
+export interface LastHistory {
+  lists: HistoryLists;
+  keep: (lists: HistoryLists) => void;
+}
+
+export interface LastHistoryProviderProps {
+  isShown: boolean;
+  children: ReactNode;
+}
+
+export interface HistoryListProps {
+  items: HistoryListItem[];
+  filter: HistoryFilter;
   onOpenEntry: (id: string) => void;
+}
+
+export interface HistoryDayHeaderProps {
+  label: string;
+}
+
+export interface HistoryRowProps {
+  entry: HistoryEntry;
+  isStriped: boolean;
+  onOpen: (id: string) => void;
 }
 
 export interface HistoryKindIconProps {
@@ -45,16 +70,12 @@ export interface HistoryEntryDialogProps {
   onClose: () => void;
 }
 
-export interface HistoryFiltersProps {
-  filter: HistoryFilter;
-  onSearch: (search: string) => void;
-  onChooseKind: (kind: HistoryKindFilter) => void;
-  onChooseRange: (range: HistoryRange) => void;
+export interface HistoryKindFiltersProps {
+  kind: HistoryKindFilter;
+  onChoose: (kind: HistoryKindFilter) => void;
 }
 
-export interface HistoryRangeMenuProps {
-  isOpen: boolean;
+export interface HistoryRangeTitleProps {
   range: HistoryRange;
   onChoose: (range: HistoryRange) => void;
-  onClose: () => void;
 }

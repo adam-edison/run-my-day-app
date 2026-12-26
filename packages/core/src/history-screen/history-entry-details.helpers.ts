@@ -11,7 +11,7 @@ import {
   type HistoryTaskEvent,
 } from './history-screen.domain';
 import { toText, toTextOr, toYesNo } from './history-value.helpers';
-import { toLoopFields, toRunFields } from './history-run-text.helpers';
+import { toKnownField, toLoopFields, toRunFields } from './history-run-text.helpers';
 import {
   toDueFormat,
   toLength,
@@ -25,34 +25,14 @@ import {
   toTaskStatus,
 } from './history-entry-format.helpers';
 
-export const historyEventTypeTexts = {
-  added: 'Added',
-  edited: 'Edited',
-  deleted: 'Deleted',
-  archived: 'Archived',
-  restored: 'Restored',
-  statusChanged: 'Status changed',
-  runStarted: 'Run started',
-  runEnded: 'Run ended',
-  run: 'Run',
-  loopEnded: 'Loop finished',
-} as const;
-
 export function toEntryDetails(
   event: ActivityEvent,
   moment: HistoryDetailsMoment
 ): HistoryEntryDetails {
   const kind = historyKindLabels[event.itemType];
-  const happened = historyEventTypeTexts[event.eventType];
-  const heading = [kind, happened, moment.dayLabel, moment.time].join(' · ');
-  const title = event.itemType === 'comment' ? toCommentTaskTitle(event, moment) : moment.title;
+  const heading = [kind, moment.dayLabel, moment.time].join(', ');
   const fields = toFields(event, moment);
-  return { title, heading, fields };
-}
-
-function toCommentTaskTitle(event: HistoryCommentEvent, moment: HistoryDetailsMoment): string {
-  const taskTitle = moment.relatedTitles.get(event.taskId) ?? '';
-  return taskTitle === '' ? moment.title : taskTitle;
+  return { title: moment.title, heading, fields };
 }
 
 function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryField[] {
@@ -61,7 +41,7 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
     event.eventType === 'runEnded' ||
     event.eventType === 'run'
   ) {
-    return toRunFields(event);
+    return toRunFields(event, moment);
   }
 
   const toField = toFieldMaker(event);
@@ -75,8 +55,7 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
   }
 
   if (event.itemType === 'comment') {
-    const toComment = toTextOr('No comment');
-    return toField('Comment', event.changes.text, toComment);
+    return toCommentFields(event, moment, toField);
   }
 
   if (event.itemType === 'group') {
@@ -84,6 +63,18 @@ function toFields(event: ActivityEvent, moment: HistoryDetailsMoment): HistoryFi
   }
 
   return toField('Archived', event.changes.isArchived, toYesNo);
+}
+
+function toCommentFields(
+  event: HistoryCommentEvent,
+  moment: HistoryDetailsMoment,
+  toField: HistoryFieldMaker
+): HistoryField[] {
+  const toComment = toTextOr('No comment');
+  return [
+    ...toKnownField('Task', moment.relatedTitles.get(event.taskId) ?? ''),
+    ...toField('Comment', event.changes.text, toComment),
+  ];
 }
 
 function toTaskFields(

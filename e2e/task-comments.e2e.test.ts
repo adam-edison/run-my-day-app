@@ -85,7 +85,9 @@ test.describe('task comments', () => {
     await expect(rows).toHaveText([/Called the plumber/, /Valve ordered, arrives Friday/]);
 
     await openHistory(page);
-    const commentEntries = entries.filter({ hasText: 'Comment' });
+    const commentEntries = entries.filter({
+      has: page.getByRole('button', { name: /, Comment$/ }),
+    });
     await expect(commentEntries.filter({ hasText: 'Called the plumber' })).toContainText(
       /\d+:\d\d.*Added/
     );

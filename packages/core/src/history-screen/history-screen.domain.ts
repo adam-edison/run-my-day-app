@@ -99,7 +99,6 @@ export interface HistoryEntry {
   time: string;
   title: string;
   kind: HistoryItemKind;
-  routineName: string | null;
   change: string;
   details: HistoryEntryDetails;
 }
@@ -109,12 +108,23 @@ export interface EventTitles {
   relatedTitles: Map<string, Map<string, string>>;
 }
 
+export interface HistoryRunFacts {
+  startedText: string | null;
+  doneStepCount: number;
+}
+
 export interface HistoryDetailsMoment {
   today: string;
   dayLabel: string;
   time: string;
   title: string;
   relatedTitles: Map<string, string>;
+  runFacts: HistoryRunFacts;
+}
+
+export interface HistorySearchTexts {
+  kind: HistoryItemKind;
+  texts: string[];
 }
 
 export interface HistoryDay {
@@ -123,11 +133,18 @@ export interface HistoryDay {
   entries: HistoryEntry[];
 }
 
-export interface HistoryDaysInput {
+export type HistoryListItem =
+  | { type: 'day'; id: string; label: string }
+  | { type: 'entry'; id: string; entry: HistoryEntry; isStriped: boolean };
+
+export interface HistoryLists {
   events: ActivityEvent[];
   tasks: Task[];
   routines: Routine[];
   dayAndTimeHistory: DayAndTimeVersion[];
+}
+
+export interface HistoryDaysInput extends HistoryLists {
   deviceTimeZone: string;
   now: string;
   filter: HistoryFilter;
@@ -136,14 +153,11 @@ export interface HistoryDaysInput {
 export interface HistoryMoment {
   history: DayAndTimeHistory;
   today: string;
+  runStarts: Map<string, string>;
   doneStepCounts: Map<string, number>;
 }
 
-export interface HistoryScreenContext {
-  events: ActivityEvent[];
-  tasks: Task[];
-  routines: Routine[];
-  dayAndTimeHistory: DayAndTimeVersion[];
+export interface HistoryScreenContext extends HistoryLists {
   filter: HistoryFilter;
   openEntryId: string | null;
   isEntryOpen: boolean;
@@ -156,13 +170,7 @@ export type HistoryScreenEvent =
   | { type: 'rangeChosen'; range: HistoryRange }
   | { type: 'entryOpened'; id: string }
   | { type: 'entryClosed' }
-  | {
-      type: 'loaded';
-      events: ActivityEvent[];
-      tasks: Task[];
-      routines: Routine[];
-      dayAndTimeHistory: DayAndTimeVersion[];
-    }
+  | ({ type: 'loaded' } & HistoryLists)
   | { type: 'loadFailed' };
 
 export interface HistoryScreenMachineTypes {
@@ -170,11 +178,14 @@ export interface HistoryScreenMachineTypes {
   events: HistoryScreenEvent;
 }
 
-export const initialHistoryScreenContext: HistoryScreenContext = {
+export const emptyHistoryLists: HistoryLists = {
   events: [],
   tasks: [],
   routines: [],
   dayAndTimeHistory: [],
+};
+
+export const initialHistoryScreenContext: Omit<HistoryScreenContext, keyof HistoryLists> = {
   filter: { search: '', kind: 'all', range: 'last7Days' },
   openEntryId: null,
   isEntryOpen: false,

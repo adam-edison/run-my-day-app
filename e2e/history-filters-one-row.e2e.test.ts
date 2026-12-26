@@ -26,7 +26,7 @@ test.describe('History filters on one row', () => {
     const filterRow = {
       row: filters,
       buttons: [all, routines, steps, tasks, metrics],
-      barParts: [search, filters, range],
+      barParts: [range, search, filters],
     };
     const phoneLayout = {
       areButtonsOnScreen: true,

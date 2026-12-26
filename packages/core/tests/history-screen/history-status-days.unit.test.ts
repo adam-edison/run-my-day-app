@@ -80,11 +80,10 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Errands',
         kind: 'task',
-        routineName: null,
-        change: 'Status changed',
+        change: 'Done',
         details: {
           title: 'Errands',
-          heading: 'Task · Status changed · Today · Sat 12 Dec · 15:00',
+          heading: 'Task, Today, Sat, Dec 12, 15:00',
           fields: [
             {
               label: 'Status',
@@ -100,11 +99,10 @@ describe('History days with status changes', () => {
         time: '15:00',
         title: 'Buy stamps',
         kind: 'step',
-        routineName: null,
-        change: 'Status changed',
+        change: 'Done',
         details: {
           title: 'Buy stamps',
-          heading: 'Step · Status changed · Today · Sat 12 Dec · 15:00',
+          heading: 'Step, Today, Sat, Dec 12, 15:00',
           fields: [
             {
               label: 'Status',

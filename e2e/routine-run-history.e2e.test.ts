@@ -1,3 +1,4 @@
+import { historyField, openHistorySearch } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
 import { addRoutine, addTask } from './_fixtures/routine-run';
 import { createAccount } from './_fixtures/account';
@@ -21,13 +22,9 @@ test.describe('routine runs in History', () => {
     const filters = page.getByRole('group', { name: 'Show' });
     const historyParts = { search, filters: filters.getByRole('button'), entries };
     const runStarted = entries.filter({ hasText: 'Run started' });
-    const makeBedRun = entries.filter({
-      hasText: /est 1 min · real 2\d s · Done/,
-    });
-    const showerRun = entries.filter({
-      hasText: 'est 1 min · real 1 min · Done',
-    });
-    const runComplete = entries.filter({ hasText: 'Done · 2 steps' });
+    const makeBedRun = entries.filter({ hasText: /Make bed2\d s$/ });
+    const showerRun = entries.filter({ hasText: /Shower1 min$/ });
+    const runEnded = entries.filter({ hasText: 'Run ended' });
     await page.clock.install();
     await createAccount(page, 'routine-run-history@example.com');
     const makeBed = await addTask(page, {
@@ -55,23 +52,34 @@ test.describe('routine runs in History', () => {
 
     await page.goto('/history');
     await expect(runStarted).toContainText('Morning routine');
-    await expect(runStarted).toContainText('Routine');
-    await expect(makeBedRun).toContainText('Make bed');
-    await expect(makeBedRun).toContainText('Step');
-    await expect(makeBedRun).toContainText('Morning routine');
-    await expect(showerRun).toContainText('Shower');
-    await expect(showerRun).toContainText('Morning routine');
-    await expect(runComplete).toContainText('Morning routine');
-    await expect(runComplete).toContainText('Routine');
-    const texts = await entries.allInnerTexts();
-    const runOrder = [/Done · 2 steps/, /real 1 min/, /real 2\d s/, /Run started/].map(text =>
+    await expect(runEnded).toHaveCount(1);
+    const texts = await entries.allTextContents();
+    const runOrder = [/Run ended$/, /Shower1 min$/, /Make bed2\d s$/, /Run started$/].map(text =>
       texts.findIndex(entry => text.test(entry))
     );
+    expect(runOrder[0]).toBe(0);
     expect(runOrder).toEqual([...runOrder].sort((first, second) => first - second));
+
+    await makeBedRun.getByRole('button').click();
+    const stepDetails = page.getByRole('dialog', { name: 'Make bed' });
+    await expect(historyField(stepDetails, 'Task')).toHaveText('TaskMake bed');
+    await expect(historyField(stepDetails, 'Routine')).toHaveText('RoutineMorning routine');
+    await expect(historyField(stepDetails, 'Length')).toHaveText('Length1 min');
+    await expect(historyField(stepDetails, 'Time spent')).toHaveText(/^Time spent2\d s$/);
+    await expect(historyField(stepDetails, 'Result')).toHaveText('ResultDone');
+    await page.keyboard.press('Escape');
+
+    await runEnded.getByRole('button').click();
+    const runDetails = page.getByRole('dialog', { name: 'Morning routine' });
+    await expect(historyField(runDetails, 'Started')).toHaveText(/^Started\d+:\d\d$/);
+    await expect(historyField(runDetails, 'Done')).toHaveText('Done2 steps');
+    await expect(historyField(runDetails, 'Result')).toHaveText('ResultComplete');
+    await page.keyboard.press('Escape');
+    await expect(runDetails).toBeHidden();
 
     await filters.getByRole('button', { name: 'Routines', exact: true }).click();
     await expect(entries).toHaveCount(2);
-    await expect(runComplete).toHaveCount(1);
+    await expect(runEnded).toHaveCount(1);
     await expect(runStarted).toHaveCount(1);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(laidOut);
 
@@ -79,7 +87,7 @@ test.describe('routine runs in History', () => {
     await expect(makeBedRun).toHaveCount(1);
     await expect(showerRun).toHaveCount(1);
 
-    await search.fill('est 1 min');
+    await (await openHistorySearch(page)).fill('est 1 min');
     await expect(entries).toHaveCount(2);
     await expect.poll(() => readHistoryLayout(page, historyParts)).toEqual(laidOut);
   });
