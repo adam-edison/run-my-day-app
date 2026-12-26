@@ -1,10 +1,10 @@
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toGymTask } from '../../_fixtures/task/gym-task';
-import { openStep } from '../../_fixtures/task/step-list';
+import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -15,21 +15,21 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('the settings of an open step', () => {
+describe('the page of a step', () => {
   it('opens "Pack gym bag", turns on its Wait for done, marks its row, and saves only that step', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Pack gym bag');
 
     await openStep(user, 'Pack gym bag');
-    const waitButton = screen.getByRole('button', { name: 'Wait for done' });
-    expect(waitButton).toHaveProp('aria-pressed', false);
-    await user.press(waitButton);
+    const waitSwitch = await screen.findByRole('switch', { name: 'Wait for done' });
+    expect(waitSwitch).not.toBeChecked();
+    await user.press(waitSwitch);
     await jest.runOnlyPendingTimersAsync();
 
-    expect(waitButton).toHaveProp('aria-pressed', true);
-    expect(screen.getByLabelText('Waits for done')).toBeOnTheScreen();
+    expect(waitSwitch).toBeChecked();
+    await closeStep(user);
+    expect(await screen.findByLabelText('Waits for done')).toBeOnTheScreen();
     expect(taskApi.savedRequests.at(-1)?.steps).toEqual([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -50,31 +50,50 @@ describe('the settings of an open step', () => {
     ]);
   });
 
-  it('opens one step at a time, and closes it with a second press', async () => {
+  it('renames "Pack gym bag", and shows the new name in the list after Back', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await openStep(user, 'Pack gym bag');
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of Pack gym bag, 1 loop' })
-    ).toBeOnTheScreen();
-    await openStep(user, 'Put on shoes');
-    expect(
-      screen.queryByRole('button', { name: 'Change the loop count of Pack gym bag, 1 loop' })
-    ).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of Put on shoes, 1 loop' })
-    ).toBeOnTheScreen();
-    await openStep(user, 'Put on shoes');
+    const name = await screen.findByLabelText('Step name');
+    await user.clear(name);
+    await user.type(name, 'Pack towel');
+    await closeStep(user);
+    await act(() => jest.advanceTimersByTimeAsync(1000));
 
-    expect(screen.queryByRole('button', { name: /^Change the loop count/ })).toBeNull();
+    expect(screen.getByLabelText('Step 1')).toHaveTextContent('Pack towel');
+    expect(taskApi.savedRequests.at(-1)?.steps.map(step => step.title)).toEqual([
+      'Pack towel',
+      'Put on shoes',
+    ]);
   });
 
-  it('offers no settings for a done step', async () => {
+  it('shows the settings of a done step as text', async () => {
+    const taskApi = new TaskApiFake([toGymTask('done')]);
+    await openTasks(
+      createAppClientsFake({ taskApi }),
+      '/tasks/a/steps/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f'
+    );
+
+    expect(await screen.findByLabelText('Step name')).toHaveTextContent('Pack gym bag');
+    expect(screen.getByLabelText('Length, 5 min')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Length, 5 min' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Loops, 1' })).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Wait for done' })).toBeDisabled();
+  });
+
+  it('says so when the step is no longer in the task', async () => {
+    const taskApi = new TaskApiFake([toGymTask('ready')]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a/steps/unknown');
+
+    expect(await screen.findByText('This step is no longer in the task.')).toBeOnTheScreen();
+  });
+
+  it('opens no page from the row of a done step', async () => {
     const taskApi = new TaskApiFake([toGymTask('done')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    await screen.findByDisplayValue('Put on shoes');
+    await screen.findByText('Put on shoes');
 
     expect(screen.queryByRole('button', { name: 'Settings of Pack gym bag' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Settings of Put on shoes' })).toBeOnTheScreen();

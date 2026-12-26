@@ -4,11 +4,13 @@ import { Sheet } from '../../layout/components/Sheet.component';
 import { FilterBuilder } from '../../list-query/components/FilterBuilder.component';
 import { SortList } from '../../list-query/components/SortList.component';
 import type { TaskQuerySheetsProps } from '../task-view.domain';
+import { OrderQuestion } from './OrderQuestion.component';
 
 export function TaskQuerySheets({
   openSheet,
   filterBuilderProps,
   sortListProps,
+  orderQuestionProps,
   onClose,
 }: TaskQuerySheetsProps) {
   return (
@@ -22,6 +24,7 @@ export function TaskQuerySheets({
         <View style={styles.contents}>
           <SortList {...sortListProps} />
         </View>
+        <OrderQuestion {...orderQuestionProps} />
       </Sheet>
     </>
   );

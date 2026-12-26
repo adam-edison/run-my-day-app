@@ -22,6 +22,7 @@ describe('saving a chosen task view on its own', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -70,6 +71,7 @@ describe('saving a chosen task view on its own', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -106,6 +108,7 @@ describe('saving a chosen task view on its own', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [{ property: 'due' as const, direction: 'ascending' as const }],
     };
@@ -142,6 +145,7 @@ describe('saving a chosen task view on its own', () => {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -172,11 +176,12 @@ describe('saving a chosen task view on its own', () => {
     expect(actor.getSnapshot().context.taskViews).toEqual([saved, bills]);
   });
 
-  it('tries again five seconds after a save fails, and not sooner', async () => {
+  it('tries again one second after the device fails to save, and not sooner', async () => {
     const replies = {
       id: '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c',
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Replies',
+      manualOrder: [],
       filter: { type: 'group' as const, match: 'all' as const, conditions: [] },
       sorts: [],
     };
@@ -186,7 +191,7 @@ describe('saving a chosen task view on its own', () => {
     };
     const updateTaskView = vi
       .fn<TaskViewApiInterface['updateTaskView']>()
-      .mockRejectedValueOnce(new Error('The server did not answer'))
+      .mockRejectedValueOnce(new Error('The device could not save'))
       .mockResolvedValue({ type: 'saved', view: saved });
     const actor = await startTaskViewPicker({ taskViews: [replies], updateTaskView });
 
@@ -194,11 +199,11 @@ describe('saving a chosen task view on its own', () => {
     actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'due' } });
     await vi.advanceTimersByTimeAsync(1000);
     const failed = actor.getSnapshot();
-    await vi.advanceTimersByTimeAsync(4999);
+    await vi.advanceTimersByTimeAsync(999);
     const callsBeforeRetry = updateTaskView.mock.calls.length;
     await vi.advanceTimersByTimeAsync(1);
 
-    expect(toTaskViewSaveStatus(failed)).toBe('retrying');
+    expect(toTaskViewSaveStatus(failed)).toBe('saving');
     expect(callsBeforeRetry).toBe(1);
     expect(updateTaskView).toHaveBeenCalledTimes(2);
     expect(toTaskViewSaveStatus(actor.getSnapshot())).toBe('saved');

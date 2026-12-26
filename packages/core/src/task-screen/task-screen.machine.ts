@@ -1,67 +1,75 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assign, setup } from 'xstate';
 
-import type {
-  DayAndTimeHistoryApiInterface,
-  DayAndTimeVersion,
-} from '../day-and-time/day-and-time.domain';
-import { listLoadStates } from '../list-load/list-load.states';
-import type { Task } from '../task/task.domain';
 import {
-  initialTaskScreenContents,
-  type TaskApiInterface,
-  type TaskScreenEvent,
+  createTaskListLoadRequest,
+  hasMoreTasks,
+  toListLoad,
+  toLoadedContext,
+  toLongerRowCount,
+  toMoreLoad,
+  toQueriedContext,
+} from './task-list-load.helpers';
+import {
+  initialTaskScreenContext,
+  type TaskListApiInterface,
   type TaskScreenMachineTypes,
-  type TaskScreenPieceInput,
 } from './task-screen.domain';
 
-export function createTaskScreenMachine(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface
-) {
+export function createTaskScreenMachine(taskListApi: TaskListApiInterface) {
   return setup({
     types: {} as TaskScreenMachineTypes,
-    actors: { loadList: createTaskLoadRequest(taskApi, dayAndTimeApi) },
-    actions: { recordLoadedList: assign(toLoadedContents) },
+    actors: { loadTaskList: createTaskListLoadRequest(taskListApi) },
+    guards: { hasMoreTasks },
+    actions: {
+      recordQuery: assign(toQueriedContext),
+      recordLoadedTasks: assign(toLoadedContext),
+      recordLongerRowCount: assign(toLongerRowCount),
+    },
   }).createMachine({
-    context: initialTaskScreenContents,
-    initial: 'loading',
-    states: listLoadStates,
+    context: initialTaskScreenContext,
+    initial: 'waiting',
+    on: { queried: { target: '.loading', reenter: true, actions: 'recordQuery' } },
+    states: {
+      waiting: {},
+      loading: {
+        invoke: { src: 'loadTaskList', input: toListLoad },
+        on: {
+          loaded: { target: 'ready', actions: 'recordLoadedTasks' },
+          loadFailed: 'loadFailed',
+          refreshed: { target: 'loading', reenter: true },
+          moreRequested: [
+            {
+              guard: 'hasMoreTasks',
+              target: 'loading',
+              reenter: true,
+              actions: 'recordLongerRowCount',
+            },
+            { actions: 'recordLongerRowCount' },
+          ],
+        },
+      },
+      loadingMore: {
+        invoke: { src: 'loadTaskList', input: toMoreLoad },
+        on: {
+          moreLoaded: { target: 'ready', actions: 'recordLoadedTasks' },
+          loadFailed: 'loadFailed',
+          refreshed: 'loading',
+        },
+      },
+      loadFailed: { on: { refreshed: 'loading' } },
+      ready: {
+        on: {
+          refreshed: 'loading',
+          moreRequested: [
+            {
+              guard: 'hasMoreTasks',
+              target: 'loadingMore',
+              actions: 'recordLongerRowCount',
+            },
+            { actions: 'recordLongerRowCount' },
+          ],
+        },
+      },
+    },
   });
-}
-
-function toLoadedContents({ event }: TaskScreenPieceInput) {
-  assertEvent(event, 'loaded');
-  return { tasks: event.tasks, dayAndTimeHistory: event.dayAndTimeHistory };
-}
-
-function createTaskLoadRequest(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface
-) {
-  return fromCallback<TaskScreenEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptTaskLoad(taskApi, dayAndTimeApi, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
-}
-
-async function attemptTaskLoad(
-  taskApi: TaskApiInterface,
-  dayAndTimeApi: DayAndTimeHistoryApiInterface,
-  signal: AbortSignal
-): Promise<TaskScreenEvent> {
-  try {
-    const taskList = taskApi.listTasks(signal);
-    const history = dayAndTimeApi.listDayAndTimeHistory(signal);
-    const [tasks, dayAndTimeHistory] = await Promise.all([taskList, history]);
-    return toLoadedEvent(tasks, dayAndTimeHistory);
-  } catch {
-    return { type: 'loadFailed' };
-  }
-}
-
-function toLoadedEvent(tasks: Task[], dayAndTimeHistory: DayAndTimeVersion[]): TaskScreenEvent {
-  return { type: 'loaded', tasks, dayAndTimeHistory };
 }

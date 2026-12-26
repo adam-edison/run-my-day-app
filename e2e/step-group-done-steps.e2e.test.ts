@@ -101,7 +101,7 @@ test.describe('groups beside done steps, other groups, and closed tasks', () => 
       await expect(page.getByLabel('Group name', { exact: true })).toHaveText('Round');
       await expect(page.getByRole('img', { name: 'Loops: 8' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Settings of Round' })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Add a step' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
     });
   }
 });

@@ -5,9 +5,8 @@ import type {
   StepListStepRow,
   StepPlace,
 } from '@run-my-day/core/task-editor';
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import type { IconProps } from '../form/form.domain';
 import type { StepListProps } from './step.domain';
 
 type StepRowMode = 'editing' | 'selecting' | 'inserting' | 'readOnly';
@@ -23,15 +22,12 @@ export interface StepRowsContext extends Pick<StepListProps, 'groups' | 'steps' 
   columns: StepRowColumns;
   selectedKeys: string[];
   openGroupKeys: string[];
-  openKey: string | null;
-  newKey: string | null;
-  onOpenRow: (key: string) => void;
-  onToggleRow: (key: string) => void;
-  onOpenEstimate: (key: string) => void;
-  onOpenLoops: (key: string) => void;
+  freshKey: string | null;
+  dropGroupKey: string | null;
+  onOpenItem: (key: string) => void;
   onOpenTimeSpent: (key: string) => void;
   onToggleGroupOpen: (key: string) => void;
-  onInsertStep: (place: StepPlace) => void;
+  onInsertAt: (place: StepPlace) => void;
 }
 
 export interface StepRowsProps {
@@ -65,16 +61,11 @@ export interface StepRowFrameProps {
   name: string;
   isDone: boolean;
   isInGroup: boolean;
-  actions: ReactNode;
   children: ReactNode;
 }
 
 export interface StepRowLeadProps extends Pick<StepRowFrameProps, 'list' | 'name' | 'isDone'> {
   rowKey: string;
-}
-
-export interface StepRowPressAreaProps extends StepRowLeadProps {
-  isOpen: boolean;
 }
 
 export interface StepRowMarksProps {
@@ -83,29 +74,11 @@ export interface StepRowMarksProps {
   isWaiting: boolean;
 }
 
-export interface StepRowButtonProps {
-  label: string;
-  text: string;
-  icon: ComponentType<IconProps>;
-  isPressed?: boolean;
-  onPress: () => void;
-}
-
-export interface StepLoopsButtonProps {
-  name: string;
-  loopCount: number;
-  onPress: () => void;
-}
-
-export interface RowTitleFieldProps {
+export interface RowTitleProps {
   label: string;
   placeholder: string;
   value: string;
-  canEdit: boolean;
   isStrong?: boolean;
-  isFocusedAtStart?: boolean;
-  onFocus: () => void;
-  onChange: (value: string) => void;
 }
 
 export interface DragEnd {

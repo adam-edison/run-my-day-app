@@ -19,10 +19,9 @@ export function useRunPages(): RunPage {
   const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
   const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
   useRefusedRunSteps(stepIds, send);
-  const isRunning = state.phase === 'running';
-  const isGoing = isRunning || state.phase === 'paused';
+  const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isGoing);
-  const screenOn = useKeptScreenOn(isRunning);
+  const screenOn = useKeptScreenOn(isGoing);
   return { state, now, screenOn, isGoing, send };
 }
 

@@ -144,10 +144,8 @@ test.describe('a Done or Canceled task is read-only', () => {
     await chooseDueDateWithRepeat(page, toIsoDate(dayFromToday(0)), 'Daily');
     await dueDateDialog(page).getByLabel('Time', { exact: true }).fill('09:30');
     await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Find the policy number');
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Send the photos');
+    await addToSteps(page, 'Step', 'Find the policy number');
+    await addToSteps(page, 'Step', 'Send the photos');
     await page.getByRole('button', { name: 'Status, Ready' }).click();
     await page.getByRole('menuitem', { name: 'Canceled' }).click();
     await page.getByRole('button', { name: 'Cancel task' }).click();

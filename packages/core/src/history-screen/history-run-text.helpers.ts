@@ -3,7 +3,12 @@ import type { RunEvent, StepRunEvent } from '../activity-log/run-event.domain';
 import type { RunEndRecord } from '../routine-run/run-record.domain';
 import { formatEstimate } from '../task/task-estimate.helpers';
 import { stepStatusLabels } from '../task/task.domain';
-import type { HistoryDetailsMoment, HistoryField, HistoryLoopEvent } from './history-screen.domain';
+import type {
+  HistoryDetailsMoment,
+  HistoryField,
+  HistoryLoopEvent,
+  HistoryStepOfRunEvent,
+} from './history-screen.domain';
 import { toKnownField, toTextField } from './history-value.helpers';
 
 const runOutcomeLabels = { complete: 'Complete', incomplete: 'Incomplete' };
@@ -36,6 +41,10 @@ export function toDoneStepCounts(events: ActivityEvent[]): Map<string, number> {
 export function toRunEndedSearchText(stepCount: number, outcome: RunEndRecord['outcome']): string {
   const label = outcome === 'complete' ? 'Done' : 'Incomplete';
   return `${label} · ${toStepCountText(stepCount)}`;
+}
+
+export function isStepOfRunEvent(event: ActivityEvent): event is HistoryStepOfRunEvent {
+  return ['run', 'paused', 'resumed', 'extended'].includes(event.eventType);
 }
 
 export function toStepRunText({ changes }: StepRunEvent): string {
@@ -90,11 +99,28 @@ export function toRunFields(event: RunEvent, moment: HistoryDetailsMoment): Hist
     ];
   }
 
-  const { taskId, estimateSeconds, realSeconds, outcome } = event.changes;
+  const task = toKnownField('Task', moment.relatedTitles.get(event.changes.taskId) ?? '');
+
+  if (event.eventType === 'resumed') {
+    return [...task, routine];
+  }
+
+  if (event.eventType === 'paused') {
+    const { lengthSeconds } = event.changes;
+    const lengthText = lengthSeconds === null ? '' : formatEstimate(lengthSeconds);
+    return [...task, routine, ...toKnownField('Length', lengthText)];
+  }
+
+  if (event.eventType === 'extended') {
+    const addedText = formatEstimate(event.changes.addedSeconds);
+    return [...task, routine, toTextField('Time added', addedText)];
+  }
+
+  const { estimateSeconds, realSeconds, outcome } = event.changes;
   const length = formatEstimate(estimateSeconds);
   const timeSpent = formatEstimate(realSeconds);
   return [
-    ...toKnownField('Task', moment.relatedTitles.get(taskId) ?? ''),
+    ...task,
     routine,
     toTextField('Length', length),
     toTextField('Time spent', timeSpent),

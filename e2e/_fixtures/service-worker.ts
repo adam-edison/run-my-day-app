@@ -11,10 +11,6 @@ export const READ_WAITING_WORKER =
   'navigator.serviceWorker.getRegistration()' +
   '.then(registration => registration.waiting !== null)';
 
-export const JOIN_SERVICE_WORKER_UPDATE =
-  'navigator.serviceWorker.getRegistration()' +
-  ".then(registration => registration.update().then(() => 'updated', () => 'failed'))";
-
 export async function openAppWithServiceWorker(page: Page): Promise<void> {
   await page.goto('/');
   await page.waitForFunction(SERVICE_WORKER_READY, undefined, {
@@ -35,35 +31,15 @@ export async function waitForUpdateBar(page: Page, webDirectory: string): Promis
 
 export async function stubLowestSupportedVersion(
   context: BrowserContext,
-  version: string,
-  serverPaths = SERVER_PATHS
+  version: string
 ): Promise<void> {
-  for (const serverPath of serverPaths) {
+  for (const serverPath of SERVER_PATHS) {
     await context.route(serverPath, route => answerWithVersion(route, version));
   }
-}
-
-export async function stubResponsesWithoutVersionHeader(context: BrowserContext): Promise<void> {
-  for (const serverPath of SERVER_PATHS) {
-    await context.route(serverPath, answerWithoutVersion);
-  }
-}
-
-export function subscribeRequestUrls(page: Page): string[] {
-  const requestUrls: string[] = [];
-  page.on('request', request => requestUrls.push(request.url()));
-  return requestUrls;
 }
 
 async function answerWithVersion(route: Route, version: string): Promise<void> {
   const response = await route.fetch();
   const headers = { ...response.headers(), [LOWEST_SUPPORTED_VERSION_HEADER]: version };
-  await route.fulfill({ response, headers });
-}
-
-async function answerWithoutVersion(route: Route): Promise<void> {
-  const response = await route.fetch();
-  const headers = response.headers();
-  delete headers[LOWEST_SUPPORTED_VERSION_HEADER];
   await route.fulfill({ response, headers });
 }

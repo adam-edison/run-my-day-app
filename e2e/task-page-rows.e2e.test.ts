@@ -48,24 +48,24 @@ test.describe('the task page', () => {
     await expect.poll(() => bottomEdge(page.getByRole('tablist', { name: 'Areas' }))).toBe(659);
   });
 
-  test('keeps the top bar in place at the end of a long task, with Add a step above the bottom bar and above the run bar', async ({
+  test('keeps the top bar in place at the end of a long task, with the last step above the bottom bar and above the run bar', async ({
     page,
   }) => {
     const { minimize, runBar } = keptRunControls(page);
-    const back = page.getByRole('button', { name: 'Back to tasks', exact: true });
-    const addStep = page.getByRole('button', { name: 'Add a step' });
+    const back = page.getByRole('button', { name: 'Back', exact: true });
+    const lastStep = page.getByLabel('Step 12', { exact: true });
     await createAccount(page, 'task-page-scroll@example.com');
     const task = await addCleaningTask(page);
     await addRoutine(page, 'Evening routine', [task]);
     await openTask(page, task);
-    await expect(addStep).toBeVisible();
+    await expect(lastStep).toBeVisible();
     const top = (await readBox(back)).y;
 
     await page.mouse.move(195, 400);
     await page.mouse.wheel(0, 5000);
     const areas = page.getByRole('tablist', { name: 'Areas' });
     const areasTop = (await readBox(areas)).y;
-    await expect.poll(() => bottomEdge(addStep)).toBeLessThanOrEqual(areasTop);
+    await expect.poll(() => bottomEdge(lastStep)).toBeLessThanOrEqual(areasTop);
     expect((await readBox(back)).y).toBe(top);
     expect(await isInsideScreen(page, back)).toBe(true);
 
@@ -73,11 +73,11 @@ test.describe('the task page', () => {
     await minimize.click();
     await openTask(page, task);
     await expect(runBar).toBeVisible();
-    await expect(addStep).toBeAttached();
+    await expect(lastStep).toBeAttached();
     await page.mouse.move(195, 400);
     await page.mouse.wheel(0, 5000);
     const runBarTop = (await readBox(runBar)).y;
-    await expect.poll(() => bottomEdge(addStep)).toBeLessThanOrEqual(runBarTop);
+    await expect.poll(() => bottomEdge(lastStep)).toBeLessThanOrEqual(runBarTop);
   });
 
   test('shows only the statuses in the status menu, and shows a late date in red and says that it is overdue', async ({

@@ -3,11 +3,18 @@ import { changeNextRequest } from './_fixtures/changed-request';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, moveRow, openStep } from './_fixtures/step-list';
+import {
+  addToSteps,
+  closeStep,
+  moveRow,
+  openStep,
+  renameItem,
+  setLength,
+} from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('collapsed step groups', () => {
-  test('opens a task with its groups collapsed again after going back, after a reload, and after an outline press', async ({
+  test('keeps a group open after the page of its step, and collapses it after leaving the task and after a reload', async ({
     page,
   }) => {
     await createAccount(page, 'collapse-open@example.com');
@@ -18,6 +25,10 @@ test.describe('collapsed step groups', () => {
     await expect(page.getByRole('img', { name: 'Loops: 8' })).toBeVisible();
     await expect(page.getByText('4 min', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Expand Round' }).click();
+    await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Work', 'Rest', 'Set break']);
+
+    await openStep(page, 'Work');
+    await closeStep(page);
     await expect.poll(() => readStepTitles(page)).toEqual(['Round', 'Work', 'Rest', 'Set break']);
 
     await page.getByRole('button', { name: 'Back' }).click();
@@ -39,8 +50,8 @@ test.describe('collapsed step groups', () => {
     await page.getByRole('button', { name: 'Group selected steps' }).click();
     await expect(page.getByRole('button', { name: 'Collapse Group 1' })).toBeVisible();
     await bar.getByRole('button', { name: 'Done' }).click();
-    await addToSteps(page, 'Step group');
-    await expect(page.getByRole('button', { name: 'Collapse Group 2' })).toBeVisible();
+    await addToSteps(page, 'Step group', 'Later');
+    await expect(page.getByRole('button', { name: 'Collapse Later' })).toBeVisible();
     await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select group Round' }).click();
     await bar.getByRole('button', { name: 'Copy' }).click();
@@ -71,7 +82,7 @@ test.describe('collapsed step groups', () => {
         steps: body.json.steps.map(step => ({ ...step, estimateSeconds: 2_147_483_648 })),
       },
     }));
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Sprint');
+    await renameItem(page, 'Work', 'Sprint');
     await page.getByRole('button', { name: 'Collapse Round' }).click();
     await expect(alert).toHaveText(
       'A step can be at most 24 hours. Shorten the step to save again.'
@@ -94,30 +105,27 @@ test.describe('collapsed step groups', () => {
     await openTask(page, task);
 
     await openStep(page, 'Round');
-    await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
+    await page.getByRole('button', { name: 'Loops, 8' }).click();
     await page.keyboard.type('0');
     await save.click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
-    await openStep(page, 'Round');
-    await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
+    await page.getByRole('button', { name: 'Loops, 8' }).click();
     await page.keyboard.type('1000');
     await expect(dialog.getByRole('textbox')).not.toHaveValue(/1000/);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
-    await openStep(page, 'Round');
-    await page.getByRole('button', { name: 'Change the loop count of Round, 8 loops' }).click();
+    await page.getByRole('button', { name: 'Loops, 8' }).click();
     await page.keyboard.type('999');
     await save.click();
+    await closeStep(page);
     await expect
       .poll(() => readOutline(page, task))
       .toEqual(['Round x 999: Work, Rest', 'Set break']);
 
     await page.getByRole('button', { name: 'Expand Round' }).click();
-    await page.getByRole('button', { name: 'Change the length of Work, 20 s' }).click();
-    await page.keyboard.type('200');
-    await page.keyboard.press('Enter');
+    await setLength(page, { name: 'Work', digits: '200' });
     await expect(page.getByRole('alert').first()).toBeVisible();
     await expect(page.getByText(/at most 24 hours/).first()).toBeVisible();
     expect(await readOutline(page, task)).toEqual(['Round x 999: Work, Rest', 'Set break']);

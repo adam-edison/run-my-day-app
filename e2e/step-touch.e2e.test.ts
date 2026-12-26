@@ -19,9 +19,9 @@ test.describe('the step rows on a touch screen', () => {
     await page
       .getByRole('button', { name: 'Settings of Load the dishwasher', exact: true })
       .tap({ position: { x: 265, y: 20 } });
-    await expect(
-      page.getByRole('button', { name: 'Change the loop count of Load the dishwasher, 1 loop' })
-    ).toBeVisible();
+    await expect(page.getByLabel('Step name')).toHaveValue('Load the dishwasher');
+    await page.getByRole('button', { name: 'Back to the task' }).tap();
+    await expect(heading).toBeVisible();
 
     const headingBefore = await readBox(heading);
     await touch.send('Input.synthesizeScrollGesture', { x: 200, y: 520, yDistance: -150 });

@@ -6,7 +6,6 @@ import ListPlus from 'lucide-react-native/icons/list-plus';
 import { View } from 'react-native';
 
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
-import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
@@ -16,14 +15,15 @@ import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
 import type { OpenTask } from '../open-task.domain';
 import { useOpenTask } from '../task-editor.context';
 import type { TaskEditorScreenProps } from '../task.domain';
-import { toTaskErrorMessage, toTaskLoadErrorMessage } from '../task.messages';
+import { toTaskErrorMessage } from '../task.messages';
 import { CompletionToast } from './CompletionToast.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
+import { TaskLoadMessage } from './TaskLoadMessage.component';
 
-export function TaskEditorScreen({ onDone, onOpenNotes }: TaskEditorScreenProps) {
+export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditorScreenProps) {
   const { editor, comments } = useOpenTask();
   const { state, completion, stepActions } = editor;
-  const { phase, saveStatus, rejection } = state;
+  const { phase, saveStatus } = state;
   const access = toEditAccess(state);
   const outline = useOutlineMenu();
   const backLabel = useBackLabel('tasks');
@@ -64,24 +64,11 @@ export function TaskEditorScreen({ onDone, onOpenNotes }: TaskEditorScreenProps)
     />
   );
 
-  if (phase === 'loading') {
+  if (phase === 'loading' || phase === 'loadFailed') {
     return (
       <>
         {header}
-        <PageMessage kind="loading" message="Loading your task…" />
-      </>
-    );
-  }
-
-  if (phase === 'loadFailed') {
-    return (
-      <>
-        {header}
-        <PageMessage
-          kind="failed"
-          message={toTaskLoadErrorMessage(state)}
-          onRetry={rejection === null ? editor.retryLoad : undefined}
-        />
+        <TaskLoadMessage state={state} onRetry={editor.retryLoad} />
       </>
     );
   }
@@ -129,6 +116,7 @@ export function TaskEditorScreen({ onDone, onOpenNotes }: TaskEditorScreenProps)
         canMarkStepDone={access.canMarkStepDone}
         selectedKeys={state.selectedKeys}
         stepActions={stepActions}
+        onOpenItem={onOpenItem}
         undoControls={undoControls}
       />
       <EditorOutline

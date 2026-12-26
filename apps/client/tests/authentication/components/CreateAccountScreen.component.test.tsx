@@ -67,7 +67,7 @@ describe('CreateAccountScreen', () => {
   });
 
   describe('when the request is still running', () => {
-    it('shows that the account is being created', async () => {
+    it('shows that the account is being created, and disables the link to sign-in', async () => {
       const authentication = new HeldAuthenticationFake();
       const clients = createAppClientsFake({ authentication });
 
@@ -80,6 +80,7 @@ describe('CreateAccountScreen', () => {
       expect(
         screen.getByRole('button', { name: 'Creating your account...', busy: true, disabled: true })
       ).toBeOnTheScreen();
+      expect(screen.getByRole('link', { name: 'Sign in' })).toBeDisabled();
 
       await act(async () => authentication.releaseAnswers());
     });

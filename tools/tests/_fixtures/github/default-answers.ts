@@ -9,6 +9,7 @@ const DEFAULT_ANSWERS: [RegExp, (number: number) => unknown][] = [
   [/^pulls\/(\d+)$/, number => makePull(number)],
   [/^compare\//, () => ({ commits: [] })],
   [/\/check-runs$/, () => ({ total_count: 0, check_runs: [] })],
+  [/\/workflows\/[^/]+\/runs$/, () => ({ total_count: 0, workflow_runs: [] })],
   [/\/status$/, () => ({ statuses: [] })],
 ];
 

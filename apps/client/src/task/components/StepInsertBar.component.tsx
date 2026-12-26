@@ -13,9 +13,9 @@ export function StepInsertBar({ onCancel }: StepInsertBarProps) {
   useCloseRequest(true, onCancel);
 
   return (
-    <View role="toolbar" aria-label="Insert a step" style={styles.bar}>
+    <View role="toolbar" aria-label="Insert between steps" style={styles.bar}>
       <Text aria-live="polite" style={styles.status}>
-        Tap where the new step goes.
+        Tap where to add.
       </Text>
       <Pressable role="button" style={styles.cancel} onPress={onCancel}>
         <X size={17} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />

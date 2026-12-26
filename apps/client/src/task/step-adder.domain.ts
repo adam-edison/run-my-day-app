@@ -1,0 +1,33 @@
+import type { StepPlace } from '@run-my-day/core/task-editor';
+
+export type StepKind = 'step' | 'group';
+
+export interface NewStepDraft {
+  title: string;
+  estimateSeconds: number;
+  loopCount: number;
+}
+
+export interface NewStep extends NewStepDraft {
+  kind: StepKind;
+}
+
+export interface StepAdder {
+  place: StepPlace | null;
+  onAdd: (step: NewStep, isEditorWanted: boolean) => void;
+  onClose: () => void;
+}
+
+export interface StepAdderInput {
+  isActive: boolean;
+  onAdd: (step: NewStep, place: StepPlace | null, isEditorWanted: boolean) => void;
+}
+
+export interface StepAddFormProps {
+  kind: StepKind;
+  isShown: boolean;
+  draft: NewStepDraft;
+  onChange: (changes: Partial<NewStepDraft>) => void;
+  onClear: () => void;
+  onAdd: (isEditorWanted: boolean) => void;
+}

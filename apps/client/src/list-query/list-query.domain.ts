@@ -27,6 +27,7 @@ export interface FilterFields<Property extends string> {
 export interface SortFields<Property extends string> {
   labels: Record<Property, string>;
   order: readonly Property[];
+  soleProperty?: Property;
   noSortText: string;
 }
 

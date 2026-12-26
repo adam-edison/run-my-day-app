@@ -38,13 +38,13 @@ test.describe('a new task whose server response is lost', () => {
     const lostSave = page.waitForEvent('requestfailed', request =>
       request.url().includes('/rpc/tasks/update')
     );
-    await addToSteps(page, 'Step');
+    await addToSteps(page, 'Step', 'Counters');
     await lostSave;
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Step 2', { exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 });
 
     await page.reload();
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Step 1', { exact: true })).toBeVisible();
     await expect(steps).toHaveCount(2);
   });
 

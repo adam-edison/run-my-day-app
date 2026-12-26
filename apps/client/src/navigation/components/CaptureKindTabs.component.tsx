@@ -1,5 +1,7 @@
+import Layers from 'lucide-react-native/icons/layers';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
+import Timer from 'lucide-react-native/icons/timer';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
@@ -7,18 +9,26 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth, radius } from '../../theme/theme.domain';
 import type { CaptureKindTabsProps } from '../capture.domain';
 
-const kinds = [
-  { kind: 'task', label: 'Task', icon: SquareCheck },
-  { kind: 'routine', label: 'Routine', icon: RefreshCw },
-] as const;
+const kindTabs = {
+  step: { label: 'Step', icon: Timer },
+  group: { label: 'Step group', icon: Layers },
+  task: { label: 'Task', icon: SquareCheck },
+  routine: { label: 'Routine', icon: RefreshCw },
+};
 
-export function CaptureKindTabs({ kind: chosenKind, canChoose, onChoose }: CaptureKindTabsProps) {
+export function CaptureKindTabs({
+  kinds,
+  kind: chosenKind,
+  canChoose,
+  onChoose,
+}: CaptureKindTabsProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 
   return (
     <View role="tablist" aria-label="What to add" style={styles.tabs}>
-      {kinds.map(({ kind, label, icon: Icon }) => {
+      {kinds.map(kind => {
+        const { label, icon: Icon } = kindTabs[kind];
         const isChosen = kind === chosenKind;
         return (
           <Pressable

@@ -1,18 +1,17 @@
-export interface QuickAddNameFieldProps {
-  isShown: boolean;
+import type { PropsWithChildren, ReactNode } from 'react';
+
+export type AddFormFrameProps = PropsWithChildren<{
   label: string;
+  fieldLabel: string;
   placeholder: string;
-  value: string;
-  errorMessage: string | null;
-  isSaving: boolean;
-  onChangeText: (value: string) => void;
+  addLabel: string;
+  isShown: boolean;
+  title: string;
+  titleError?: string | null;
+  isSaving?: boolean;
+  footer?: ReactNode;
+  onChangeTitle: (title: string) => void;
   onClear: () => void;
   onAdd: () => void;
-}
-
-export interface QuickAddActionsProps {
-  addLabel: string;
-  canAdd: boolean;
-  onAdd: () => void;
   onAddAndOpen: () => void;
-}
+}>;

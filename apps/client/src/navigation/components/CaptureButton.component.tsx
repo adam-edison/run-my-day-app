@@ -17,7 +17,7 @@ export function CaptureButton() {
       role="button"
       aria-label="Add"
       style={styles.button}
-      onPress={() => openCapture('task')}
+      onPress={() => openCapture(null)}
     >
       <Plus size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
       <Text style={styles.label}>Add</Text>

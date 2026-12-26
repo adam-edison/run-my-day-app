@@ -9,6 +9,7 @@ import { CapturedCountContext } from '../captured-count.context';
 import { useCapture } from '../hooks/use-capture.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { AppNavigationProps } from '../navigation.domain';
+import { HasStepAdderContext, StepAdderContext } from '../step-adder.context';
 import { ViewValuesContext } from '../view-values.context';
 import { BottomBar } from './BottomBar.component';
 import { CaptureDialog } from './CaptureDialog.component';
@@ -25,23 +26,28 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
 
   return (
     <CaptureContext value={capture.open}>
-      <View style={[styles.frame, !isPhone && styles.row]}>
-        {isSidebarShown && <Sidebar currentArea={currentArea} />}
-        <View style={styles.content}>
-          <CapturedCountContext value={capture.capturedCount}>
-            <BottomBarContext value={setIsBottomBarHidden}>
-              <ViewValuesContext value={capture.shareViewValues}>{children}</ViewValuesContext>
-            </BottomBarContext>
-          </CapturedCountContext>
+      <HasStepAdderContext value={capture.stepAdder !== null}>
+        <View style={[styles.frame, !isPhone && styles.row]}>
+          {isSidebarShown && <Sidebar currentArea={currentArea} />}
+          <View style={styles.content}>
+            <CapturedCountContext value={capture.capturedCount}>
+              <BottomBarContext value={setIsBottomBarHidden}>
+                <ViewValuesContext value={capture.shareViewValues}>
+                  <StepAdderContext value={capture.shareStepAdder}>{children}</StepAdderContext>
+                </ViewValuesContext>
+              </BottomBarContext>
+            </CapturedCountContext>
+          </View>
+          {isBottomBarShown && <BottomBar currentArea={currentArea} />}
         </View>
-        {isBottomBarShown && <BottomBar currentArea={currentArea} />}
-      </View>
+      </HasStepAdderContext>
       {isShown && (
         <CaptureDialog
           isOpen={capture.isOpen}
-          kind={capture.kind}
+          chosenKind={capture.chosenKind}
           viewValues={capture.viewValues}
           onChooseKind={capture.chooseKind}
+          stepAdder={capture.stepAdder}
           onClose={capture.close}
           onCaptured={capture.finish}
           onUnconfirmed={capture.refreshLists}

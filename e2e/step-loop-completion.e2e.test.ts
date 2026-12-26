@@ -173,7 +173,7 @@ test.describe('finishing loops in the task editor', () => {
     await expect(page.getByLabel('Group name', { exact: true })).toHaveText('Round');
     await expect(page.getByRole('img', { name: 'Loops: 2' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Settings of Round' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Add a step' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
     await expect(page.getByLabel('Move Round')).toHaveCount(0);
     await page.getByRole('button', { name: 'Expand Round' }).click();
     await expect(page.getByText('Work', { exact: true })).toBeVisible();

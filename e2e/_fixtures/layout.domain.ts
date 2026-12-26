@@ -172,3 +172,18 @@ export interface PartsLayout {
   arePartsInsideFrame: boolean;
   isEachPartOnOneLine: boolean;
 }
+
+export interface TaskRowParts {
+  row: Locator;
+  lines: Locator[][];
+}
+
+export interface TaskRowLayout {
+  isRowOnScreen: boolean;
+  isPageInsideScreenWidth: boolean;
+  arePartsInsideRow: boolean;
+  arePartsSideBySide: boolean;
+  areLinePartsCentered: boolean;
+  areLinesStacked: boolean;
+  isEachPartOnOneLine: boolean;
+}

@@ -50,7 +50,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(screen.getByLabelText('Title')).toHaveTextContent('Old report');
     expect(screen.queryByRole('button', { name: /^Priority, / })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Due, / })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add a step' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
   });
 
   it('shows a Done task as text, and Undo of its completion makes it editable again', async () => {
@@ -95,7 +95,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(screen.queryByRole('button', { name: /^Priority, / })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Due, / })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Pay rent done' })).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Add a step' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
     await openEditorMenu(user);
     expect(screen.queryByRole('menuitem', { name: 'Select steps' })).toBeNull();
     expect(screen.queryByRole('menuitem', { name: 'Insert between steps' })).toBeNull();
@@ -107,7 +107,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeEnabled();
     expect(screen.getByLabelText('Title')).toHaveDisplayValue('Pay rent');
     expect(screen.getByRole('button', { name: 'Priority, No priority' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Add a step' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled();
   });
 
   it('shows a Canceled task as text until its Status menu sets Ready, then saves a new title', async () => {
@@ -148,7 +148,7 @@ describe('a Done or Canceled task in the task editor', () => {
     expect(screen.queryByRole('button', { name: 'Priority, P2 - High' })).toBeNull();
     expect(screen.getByRole('checkbox', { name: 'Mark Call the bank done' })).toBeDisabled();
     expect(screen.getByLabelText('Step 1')).toHaveTextContent('Call the bank');
-    expect(screen.queryByRole('button', { name: /^Change the length/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Settings of/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Status, Canceled' })).toBeEnabled();
 
     await user.press(screen.getByRole('button', { name: 'Status, Canceled' }));

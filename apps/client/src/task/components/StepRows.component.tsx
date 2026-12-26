@@ -9,10 +9,12 @@ import type { StepRowsProps } from '../step-list-row.domain';
 import { StepListRowView } from './StepListRowView.component';
 
 export function StepRows({ list }: StepRowsProps) {
-  const { groups, steps, openGroupKeys, mode, stepActions } = list;
-  const { draggedKey, heldHeight, measureList, startRowDrag, endRowDrag } = useRowDrag(stepActions);
+  const { groups, steps, openGroupKeys, mode } = list;
   const pageScroll = useContext(PageScrollContext);
   const rows = toStepListRows({ groups, steps }, openGroupKeys);
+  const { strategy, draggedKey, dropGroupKey, heldHeight, measureList, startRowDrag, endRowDrag } =
+    useRowDrag(rows, list);
+  const shownList = { ...list, dropGroupKey };
 
   return (
     <View style={{ minHeight: heldHeight }} onLayout={measureList}>
@@ -22,6 +24,7 @@ export function StepRows({ list }: StepRowsProps) {
         rowGap={0}
         data={rows}
         keyExtractor={(row: StepListRow) => row.key}
+        strategy={strategy}
         customHandle
         dragActivationDelay={0}
         scrollableRef={pageScroll}
@@ -30,7 +33,7 @@ export function StepRows({ list }: StepRowsProps) {
           isInDraggedGroup(item, draggedKey) ? (
             <View style={styles.hiddenRow} />
           ) : (
-            <StepListRowView row={item} list={list} isDragging={draggedKey !== null} />
+            <StepListRowView row={item} list={shownList} isDragging={draggedKey !== null} />
           )
         }
         onDragStart={startRowDrag}

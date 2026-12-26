@@ -81,7 +81,7 @@ test.describe('task editor refusal placement', () => {
 
     await expect(page.getByRole('alert')).toHaveText(repeatedStepRefusal);
     await expect(title).toHaveValue('Morning vitamins today');
-    await expect(page.getByRole('textbox', { name: 'Step 10' })).not.toBeInViewport();
+    await expect(page.getByLabel('Step 10')).not.toBeInViewport();
     await expect.poll(() => readEditorRefusalLayout(page)).toEqual(shownUnderTitle);
   });
 });

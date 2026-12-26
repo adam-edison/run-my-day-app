@@ -65,7 +65,7 @@ describe('inserting a step in the task editor machine', () => {
     expect(taskApi.saveTask).not.toHaveBeenCalled();
   });
 
-  it('saves the inserted step, ends inserting, and undoes the insert in one step', async () => {
+  it('saves a step added after inserting ends, and undoes it in one step', async () => {
     const dishesId = '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f';
     const floorId = '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60';
     const newId = '9b3e4f5a-6d7c-4e8f-a0b1-2c3d4e5f6071';
@@ -147,8 +147,10 @@ describe('inserting a step in the task editor machine', () => {
     const { actor, taskApi } = await startReadyEditor({ task });
 
     actor.send({ type: 'insertStarted' });
+    actor.send({ type: 'insertEnded' });
     actor.send({
-      type: 'stepInserted',
+      type: 'stepsChanged',
+      timing: 'tapped',
       draft: {
         title: 'Clean kitchen',
         status: 'ready' as const,

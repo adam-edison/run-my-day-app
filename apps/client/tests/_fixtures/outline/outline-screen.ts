@@ -56,7 +56,7 @@ export async function toMarkedStepTitles() {
   const titles = await screen.findAllByLabelText(/^Step \d$/);
   return titles
     .filter(title => toStepRow(title)?.props['aria-current'] === 'step')
-    .map(title => title.props.value);
+    .map(title => title.props.children);
 }
 
 export async function openOutline(user: ReturnType<typeof userEvent.setup>) {

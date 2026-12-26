@@ -1,4 +1,10 @@
-import type { StepItem, StepMove, StepMovePlaces, StepPlace } from './step-draft.domain';
+import type {
+  StepGroupDrop,
+  StepItem,
+  StepMove,
+  StepMovePlaces,
+  StepPlace,
+} from './step-draft.domain';
 import {
   toItemKey,
   toItemSteps,
@@ -91,6 +97,15 @@ export function toDropPlace(
   const groupIndex = items.indexOf(openGroup);
   const outerIndex = index === 0 ? groupIndex : groupIndex + 1;
   return moving?.type === 'group' ? { groupKey: null, index: outerIndex } : { groupKey, index };
+}
+
+export function toGroupDropPlace(
+  draft: Pick<TaskDraft, 'groups' | 'steps'>,
+  key: string,
+  { groupKey, isOpen }: StepGroupDrop
+): StepPlace {
+  const otherSteps = draft.steps.filter(step => step.groupId === groupKey && step.key !== key);
+  return { groupKey, index: isOpen ? 0 : otherSteps.length };
 }
 
 function toPlacesFromGroup(items: StepItem[], place: StepPlace) {

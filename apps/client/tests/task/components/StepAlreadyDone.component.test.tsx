@@ -57,7 +57,7 @@ describe('marking a step that is already done', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
     await taskApi.markStepDone({
       id: 'a',
       stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',

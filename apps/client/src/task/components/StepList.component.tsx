@@ -8,16 +8,17 @@ import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import { cardPadding } from '../../layout/layout.domain';
 import { useOpenGroups } from '../hooks/use-open-groups.hook';
-import { useOpenRow } from '../hooks/use-open-row.hook';
+import { useFreshRow } from '../hooks/use-fresh-row.hook';
+import { useKeptDigits } from '../hooks/use-kept-digits.hook';
+import { useStepAdder } from '../hooks/use-step-adder.hook';
 import { useScrollIntoView } from '../hooks/use-scroll-into-view.hook';
 import type { StepListProps } from '../step.domain';
 import { toRowColumns, type StepRowsContext } from '../step-list-row.domain';
-import { AddStepRow } from './AddStepRow.component';
 import { StepInsertBar } from './StepInsertBar.component';
 import { StepInsertRows } from './StepInsertRows.component';
-import { StepListDialogs } from './StepListDialogs.component';
 import { StepRows } from './StepRows.component';
 import { StepSelectionTools } from './StepSelectionTools.component';
+import { StepTimeSpentDialog } from './StepTimeSpentDialog.component';
 
 export function StepList({
   steps,
@@ -29,14 +30,26 @@ export function StepList({
   canMarkStepDone,
   selectedKeys,
   stepActions,
+  onOpenItem,
   undoControls,
 }: StepListProps) {
-  const [estimateStepKey, setEstimateStepKey] = useState<string | null>(null);
-  const [loopsKey, setLoopsKey] = useState<string | null>(null);
   const [doneStepKey, setDoneStepKey] = useState<string | null>(null);
   const { openGroupKeys, toggleGroupOpen } = useOpenGroups({ groups, steps });
   const mode = toRowMode(isReadOnly, stepMode);
-  const { openKey, newKey, openRow, openNewRow, toggleRow } = useOpenRow(mode);
+  const { freshKey, markFresh } = useFreshRow();
+  const doneStep = steps.find(step => step.key === doneStepKey);
+  const keptDigits = useKeptDigits(() => setDoneStepKey(null))(`time ${doneStepKey ?? ''}`);
+  const openInsert = useStepAdder({
+    isActive: canEdit && mode === 'editing',
+    onAdd: (step, place, isEditorWanted) => {
+      const key = stepActions.addStep(step, place);
+      markFresh(key);
+
+      if (isEditorWanted) {
+        onOpenItem(key);
+      }
+    },
+  });
   const headerRef = useScrollIntoView(mode === 'selecting' || mode === 'inserting', 'start');
   const marks = toStepListRows({ groups, steps }, openGroupKeys).map(toRowMarks);
   const list: StepRowsContext = {
@@ -47,18 +60,15 @@ export function StepList({
     columns: toRowColumns(marks),
     selectedKeys,
     openGroupKeys,
-    openKey,
-    newKey,
+    freshKey,
+    dropGroupKey: null,
     stepActions,
-    onOpenRow: openRow,
-    onToggleRow: toggleRow,
-    onOpenEstimate: setEstimateStepKey,
-    onOpenLoops: setLoopsKey,
+    onOpenItem,
     onOpenTimeSpent: setDoneStepKey,
     onToggleGroupOpen: toggleGroupOpen,
-    onInsertStep: place => {
-      const key = stepActions.insertStep(place);
-      openNewRow(key);
+    onInsertAt: place => {
+      stepActions.stopInserting();
+      openInsert(place);
     },
   };
   const summaryGroups = groups.map(({ key, loopCount }) => ({ id: key, loopCount }));
@@ -90,31 +100,17 @@ export function StepList({
           <FormErrorMessage message={stepsError} />
         </View>
       )}
-      {mode === 'editing' && (
-        <AddStepRow
-          onAddStep={() => {
-            const key = stepActions.addStep();
-            openNewRow(key);
-          }}
-          onAddGroup={() => {
-            const key = stepActions.addGroup();
-            openNewRow(key);
+      {doneStep !== undefined && (
+        <StepTimeSpentDialog
+          {...keptDigits}
+          stepTitle={doneStep.title}
+          estimateSeconds={doneStep.estimateSeconds}
+          onChoose={timeSpentSeconds => {
+            stepActions.markStepDone(doneStep.key, timeSpentSeconds);
+            keptDigits.onClose();
           }}
         />
       )}
-      <StepListDialogs
-        steps={steps}
-        groups={groups}
-        stepActions={stepActions}
-        estimateStepKey={estimateStepKey}
-        loopsKey={loopsKey}
-        doneStepKey={doneStepKey}
-        onClose={() => {
-          setEstimateStepKey(null);
-          setLoopsKey(null);
-          setDoneStepKey(null);
-        }}
-      />
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
+import type { StepAdder } from '../../task/step-adder.domain';
 import type { CapturedItem, CaptureKind } from '../capture.domain';
 
 const editorPaths = { task: '/tasks/[id]', routine: '/routines/[id]' } as const;
@@ -13,23 +14,24 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
   const isOnTasks = usePathname() === '/tasks';
   const latestViewValues = useRef<NewTaskValues | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [kind, setKind] = useState<CaptureKind>('task');
+  const [chosenKind, setChosenKind] = useState<CaptureKind | null>(null);
   const [viewValues, setViewValues] = useState<NewTaskValues | null>(null);
+  const [stepAdder, setStepAdder] = useState<StepAdder | null>(null);
   const [capturedCount, setCapturedCount] = useState(0);
   const refreshLists = useCallback(() => setCapturedCount(count => count + 1), []);
   const open = useCallback(
-    (openedKind: CaptureKind) => {
-      setKind(openedKind);
+    (openedKind: CaptureKind | null) => {
+      setChosenKind(openedKind);
       setViewValues(isOnTasks ? latestViewValues.current : null);
       setIsOpen(true);
     },
     [isOnTasks]
   );
-  const openForTask = useCallback(() => open('task'), [open]);
+  const openForFirstKind = useCallback(() => open(null), [open]);
   const shareViewValues = useCallback((values: NewTaskValues | null) => {
     latestViewValues.current = values;
   }, []);
-  useCaptureKey(isShown && !isPhone && !isOpen, openForTask);
+  useCaptureKey(isShown && !isPhone && !isOpen, openForFirstKind);
 
   if (!isShown && isOpen && !isExpired) {
     setIsOpen(false);
@@ -37,15 +39,20 @@ export function useCapture(isShown: boolean, isPhone: boolean, isExpired: boolea
 
   return {
     isOpen: isShown && isOpen,
-    kind,
+    chosenKind,
     viewValues,
+    stepAdder,
     capturedCount,
     open,
-    chooseKind: setKind,
+    chooseKind: setChosenKind,
     shareViewValues,
+    shareStepAdder: setStepAdder,
     refreshLists,
-    close: () => setIsOpen(false),
-    finish: (capturedKind: CaptureKind, { id, isEditorWanted }: CapturedItem) => {
+    close: () => {
+      setIsOpen(false);
+      stepAdder?.onClose();
+    },
+    finish: (capturedKind: keyof typeof editorPaths, { id, isEditorWanted }: CapturedItem) => {
       setIsOpen(false);
       refreshLists();
 

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useHighlightedStep } from '../context/highlighted-step.context';
@@ -7,36 +7,40 @@ import { guideWidth, stepRowHeight, type StepRowFrameProps } from '../step-list-
 import { StepRowLead } from './StepRowLead.component';
 import { StepRowPressArea } from './StepRowPressArea.component';
 
-export function StepRowFrame({ row, isInGroup, actions, children, ...lead }: StepRowFrameProps) {
+export function StepRowFrame({ row, isInGroup, children, ...lead }: StepRowFrameProps) {
   const styles = useStyles();
   const { key, isStriped, type } = row;
-  const { list, isDone } = lead;
+  const { list } = lead;
   const isHighlighted = useHighlightedStep() === key;
-  const rowRef = useScrollIntoView(isHighlighted || list.newKey === key);
-  const isOpen = list.mode === 'editing' && list.openKey === key && !isDone;
+  const isFresh = list.freshKey === key;
+  const rowRef = useScrollIntoView(isFresh);
+  const isOutlined = isFresh || list.dropGroupKey === key;
 
   return (
     <View
       ref={rowRef}
       role={type === 'step' ? 'listitem' : undefined}
       aria-current={isHighlighted ? 'step' : undefined}
-      style={[styles.row, isStriped && styles.stripedRow, isOpen && styles.openRow]}
+      style={[styles.row, isStriped && styles.stripedRow, isFresh && styles.freshRow]}
     >
       <View style={styles.line}>
-        <StepRowPressArea {...lead} rowKey={key} isOpen={isOpen} />
+        <StepRowPressArea {...lead} rowKey={key} />
         <StepRowLead {...lead} rowKey={key} />
         {isInGroup && <View style={styles.guide} />}
         {children}
       </View>
-      {isOpen && <View style={styles.actions}>{actions}</View>}
+      {isOutlined && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.outline]} />
+      )}
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
   row: { borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  outline: { borderWidth: 2, borderColor: colors.primary },
   stripedRow: { backgroundColor: colors.stripe },
-  openRow: { backgroundColor: colors.now },
+  freshRow: { backgroundColor: colors.now },
   line: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -49,12 +53,5 @@ const useStyles = themedStyles(colors => ({
     width: guideWidth,
     marginHorizontal: 5,
     backgroundColor: colors.border,
-  },
-  actions: {
-    flexDirection: 'row',
-    height: stepRowHeight - 2,
-    paddingLeft: 6,
-    paddingRight: 3,
-    paddingBottom: 4,
   },
 }));

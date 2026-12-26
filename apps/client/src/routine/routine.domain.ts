@@ -2,10 +2,11 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, Ref } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { UndoControls } from '../form/editor.domain';
+import type { ViewElement } from '../layout/layout.domain';
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -114,6 +115,14 @@ export interface EntryRowProps {
   isSelected: boolean;
   onMoveEntry: (key: string, toIndex: number) => void;
   onToggleSelected: ((key: string) => void) | null;
+}
+
+export interface AddEntryOpenerProps {
+  ref: Ref<ViewElement>;
+  label: string;
+  isOpen: boolean;
+  canAdd: boolean;
+  onPress: () => void;
 }
 
 export interface EntrySelectionBarProps {

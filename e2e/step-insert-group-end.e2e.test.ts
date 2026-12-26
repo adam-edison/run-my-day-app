@@ -9,6 +9,7 @@ import {
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { openTask } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
+import { fillNewStep } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -25,14 +26,15 @@ test.describe('insert at the end of a group', () => {
     await scrollToBottom(page);
 
     await chooseInEditorMenu(page, 'Insert between steps');
-    await page.getByRole('button', { name: 'Insert a step at the end of the group Round' }).click();
-    await expect.poll(() => readStepTitles(page)).toEqual([...roundSteps, 'Step 8']);
+    await page.getByRole('button', { name: 'Insert at the end of the group Round' }).click();
+    await fillNewStep(page, { name: 'Shake' });
+    await expect.poll(() => readStepTitles(page)).toEqual([...roundSteps, 'Shake']);
     await expect(page.getByText('All changes saved')).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '01-new-step-at-the-end-of-the-group');
 
     await chooseInEditorMenu(page, 'Insert between steps');
     await expect(
-      page.getByRole('button', { name: 'Insert a step in the group Round before Step 8' })
+      page.getByRole('button', { name: 'Insert in the group Round before Shake' })
     ).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
 

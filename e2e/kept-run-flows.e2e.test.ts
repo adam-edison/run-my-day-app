@@ -1,88 +1,17 @@
-import { readHistoryFieldTexts } from './_fixtures/history';
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { isAbove } from './_fixtures/boxes';
 import {
   addMorningRoutine,
-  archiveRoutine,
   keptRunControls,
   readRunBarLayout,
   readTimerSeconds,
 } from './_fixtures/kept-run';
-import {
-  addRoutine,
-  addTask,
-  expectStepNumber,
-  saveTask,
-  startRoutine,
-} from './_fixtures/routine-run';
+import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
 
 test.describe('flows around a kept run', () => {
-  test('minimizes the run and opens it from the run bar with the keyboard alone, and keeps it through back and forward', async ({
-    page,
-  }) => {
-    const { current, minimize, runBar } = keptRunControls(page);
-    await addMorningRoutine(page, 'kept-run-keyboard@example.com');
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-
-    await minimize.focus();
-    await page.keyboard.press('Enter');
-
-    await expect(page).toHaveURL('/routines');
-    await expect(runBar).toBeVisible();
-
-    await runBar.focus();
-    await page.keyboard.press('Enter');
-
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await expect(runBar).toHaveCount(0);
-
-    await page.goBack();
-
-    await expect(page).toHaveURL('/routines');
-    await expect(runBar).toContainText('Make bed');
-
-    await page.goForward();
-
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-    await expect(runBar).toHaveCount(0);
-  });
-
-  test('keeps the run and its step titles when another device archives the routine and renames a step, and opens it from a new routine with the same name', async ({
-    page,
-  }) => {
-    const { current, done, minimize, runBar } = keptRunControls(page);
-    const morning = await addMorningRoutine(page, 'kept-run-elsewhere@example.com');
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-
-    await archiveRoutine(page, morning.id);
-    await saveTask(page, morning.shower, { title: 'Rinse off' });
-    await page.reload();
-
-    await expectStepNumber(page, 'Step 1 of 3');
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-
-    await done.click();
-
-    await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-
-    const read = await addTask(page, { title: 'Read' });
-    await addRoutine(page, 'Morning routine', [read]);
-    await startRoutine(page, 'Morning routine');
-
-    await expectStepNumber(page, 'Step 2 of 3');
-    await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-
-    await minimize.click();
-
-    await expect(runBar).toContainText('Shower');
-    await expect(runBar).toHaveAccessibleName(/^Open the run of Morning routine, Shower, /);
-  });
-
   test('keeps the run through a sign out, hides it from another account on the device, and resumes it with the time it had after signing in again', async ({
     page,
   }) => {
@@ -122,31 +51,6 @@ test.describe('flows around a kept run', () => {
     await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
     expect(secondsBeforeSignOut - (await readTimerSeconds(timeLeft))).toBeLessThan(10);
     await expect(minimize).toBeVisible();
-  });
-
-  test('records the run start once in History when its first send fails', async ({ page }) => {
-    const { current, done } = keptRunControls(page);
-    const entries = page.getByRole('listitem');
-    await addMorningRoutine(page, 'kept-run-start-retry@example.com');
-    await page.route('**/rpc/activityLog/recordRunStart', route => route.abort('failed'), {
-      times: 1,
-    });
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Make bed' })).toBeVisible();
-
-    await done.click();
-    await expect(current.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await done.click();
-    await expect(current.getByRole('heading', { name: 'Get dressed' })).toBeVisible();
-    await done.click();
-    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-
-    await page.goto('/history');
-
-    await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
-    const runEnd = { title: 'Morning routine', change: 'Run ended' };
-    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done3 steps']);
-    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultComplete']);
   });
 
   test('keeps the run bar clear of the last row of a long list, and the empty search result, and names a long routine in full', async ({

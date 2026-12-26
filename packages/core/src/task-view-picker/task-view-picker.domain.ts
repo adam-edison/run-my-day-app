@@ -4,9 +4,13 @@ import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
+  DeleteTaskViewRequest,
+  ManualOrderRequest,
+  OrderedTaskViewQuery,
+  PlacedTask,
   RenameTaskViewRequest,
+  TaskMove,
   TaskView,
-  TaskViewIdRequest,
   TaskViewQuery,
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
@@ -18,24 +22,35 @@ import type { createTaskViewPickerMachine } from './task-view-picker.machine';
 
 export interface TaskViewApiInterface {
   listTaskViews(signal: AbortSignal): Promise<TaskView[]>;
-  listRoutineTaskIds(signal: AbortSignal): Promise<string[]>;
   createTaskView(request: CreateTaskViewRequest, signal: AbortSignal): Promise<TaskView>;
   updateTaskView(request: UpdateTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
   renameTaskView(request: RenameTaskViewRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
-  deleteTaskView(request: TaskViewIdRequest, signal: AbortSignal): Promise<TaskViewDeleteResult>;
+  deleteTaskView(request: DeleteTaskViewRequest, signal: AbortSignal): Promise<void>;
+  saveManualOrder(request: ManualOrderRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
+  addToManualOrder(request: ManualOrderRequest, signal: AbortSignal): Promise<TaskViewSaveResult>;
 }
 
-export type TaskViewSaveResult =
-  { type: 'saved'; view: TaskView } | { type: 'missing' } | { type: 'refused' };
+export type TaskViewSaveResult = { type: 'saved'; view: TaskView } | { type: 'missing' };
 
-export type TaskViewDeleteResult = { type: 'deleted' } | { type: 'refused' };
+export interface TaskViewOrderChange {
+  type: 'saveManualOrder' | 'addToManualOrder';
+  request: ManualOrderRequest;
+}
+
+export interface TaskViewOrderQuestion {
+  lastOrder: string[];
+  screenOrder: string[];
+}
 
 export interface TaskViewPickerContext {
   taskViews: TaskView[];
-  routineTaskIds: string[];
   chosenViewId: string | null;
   draft: TaskViewQuery | null;
   openedQuery: TaskViewQuery | null;
+  openedOrder: string[];
+  keptOrder: string[];
+  unsavedOrders: TaskViewOrderChange[];
+  orderQuestion: TaskViewOrderQuestion | null;
   unsavedView: UpdateTaskViewRequest | null;
   search: string;
   find: string;
@@ -60,7 +75,7 @@ export interface TaskViewSaveProblem {
 }
 
 export type TaskViewPickerEvent =
-  | { type: 'loaded'; taskViews: TaskView[]; routineTaskIds: string[] }
+  | { type: 'loaded'; taskViews: TaskView[] }
   | { type: 'loadFailed' }
   | { type: 'refreshed' }
   | { type: 'viewChosen'; id: string | null }
@@ -69,10 +84,20 @@ export type TaskViewPickerEvent =
   | { type: 'filterEdited'; edit: TaskViewFilterEdit }
   | { type: 'sortsEdited'; edit: TaskViewSortEdit }
   | { type: 'draftChanged' }
+  | { type: 'manualChosen'; shownTasks: PlacedTask[] }
+  | { type: 'lastOrderUsed' }
+  | { type: 'screenOrderUsed' }
+  | { type: 'manualCanceled' }
+  | { type: 'taskMoved'; move: TaskMove }
+  | { type: 'tasksJoined'; request: ManualOrderRequest }
+  | { type: 'orderSaved' }
+  | { type: 'orderMissing' }
+  | { type: 'orderSaveFailed' }
   | { type: 'viewReset' }
   | { type: 'editRestored'; edit: KeptTaskViewEdit }
   | { type: 'viewAutosaved'; view: TaskView }
-  | { type: 'autosaveRefused' }
+  | { type: 'saveRefused' }
+  | { type: 'pageHidden' }
   | { type: 'autosaveFailed' }
   | { type: 'autosaveMissing' }
   | { type: 'saveOpened' }
@@ -80,7 +105,6 @@ export type TaskViewPickerEvent =
   | { type: 'saveNameChanged'; name: string }
   | { type: 'saveRequested' }
   | { type: 'viewCreated'; view: TaskView }
-  | { type: 'viewSaved'; view: TaskView }
   | { type: 'saveFailed' }
   | { type: 'renameOpened'; id: string }
   | { type: 'renameClosed' }
@@ -105,6 +129,7 @@ export interface KeptTaskViewEdit {
   viewId: string | null;
   draft: TaskViewQuery | null;
   saveName: string;
+  manualOrder?: string[];
   renaming?: TaskViewRenameInput;
 }
 
@@ -124,26 +149,13 @@ export type TaskViewPickerActorRef = ActorRefFrom<ReturnType<typeof createTaskVi
 
 export type TaskViewPickerPhase = 'loading' | 'loadFailed' | 'ready';
 
-export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'retrying' | 'refused';
+export type TaskViewSaveStatus = 'saved' | 'saving' | 'invalid' | 'refused';
 
 export const taskViewSaveDelayMilliseconds = 1000;
 
-export const taskViewRetryDelayMilliseconds = 5000;
-
-export interface TaskViewSaveInput {
-  name: string;
-  query: TaskViewQuery;
-}
-
-export interface TaskViewSaveRun {
-  taskViewApi: TaskViewApiInterface;
-  signal: AbortSignal;
-  sendBack: (event: TaskViewPickerEvent) => void;
-}
-
 export interface PickedTasksInput<PickedTask extends Task> {
   tasks: PickedTask[];
-  view: TaskViewQuery | null;
+  view: OrderedTaskViewQuery | null;
   search: string;
   routineTaskIds: string[];
   dayAndTimeHistory: DayAndTimeVersion[];
@@ -153,34 +165,8 @@ export interface PickedTasksInput<PickedTask extends Task> {
 
 export interface ShownTaskViewQuery {
   isQueried: boolean;
-  query: TaskViewQuery;
+  query: OrderedTaskViewQuery;
 }
-
-export type BuiltInTaskView = Pick<TaskView, 'id' | 'name' | 'filter' | 'sorts'>;
-
-export const inboxTaskView: BuiltInTaskView = {
-  id: 'inbox',
-  name: 'Inbox',
-  filter: {
-    type: 'group',
-    match: 'all',
-    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'inbox' }],
-  },
-  sorts: [],
-};
-
-export const archivedTaskView: BuiltInTaskView = {
-  id: 'archived',
-  name: 'Archived',
-  filter: {
-    type: 'group',
-    match: 'all',
-    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'archived' }],
-  },
-  sorts: [],
-};
-
-export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView, archivedTaskView];
 
 export interface TaskViewChoice {
   id: string;
@@ -190,10 +176,13 @@ export interface TaskViewChoice {
 
 export const initialTaskViewPickerContext: TaskViewPickerContext = {
   taskViews: [],
-  routineTaskIds: [],
   chosenViewId: null,
   draft: null,
   openedQuery: null,
+  openedOrder: [],
+  keptOrder: [],
+  unsavedOrders: [],
+  orderQuestion: null,
   unsavedView: null,
   search: '',
   find: '',

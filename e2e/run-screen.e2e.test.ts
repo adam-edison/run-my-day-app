@@ -41,7 +41,7 @@ test.describe('the run screen in the phone design', () => {
     await expect(page.getByText('ends 07:20')).toBeVisible();
     await expect(current.getByRole('heading', { name: 'Drink water' })).toBeVisible();
     await expect(nextStep).toHaveAccessibleName('Next Open curtains');
-    await expect(page.getByRole('button')).toHaveText(['', '', 'Done', 'Pause', /^Next/]);
+    await expect(page.getByRole('button')).toHaveText(['', '', '', 'Done', 'Pause', /^Next/]);
     await expect(page.getByRole('progressbar')).toHaveCount(0);
     await expect(runBar).toHaveCount(0);
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);

@@ -3,14 +3,16 @@ import ListFilter from 'lucide-react-native/icons/list-filter';
 import { View } from 'react-native';
 
 import { TextButton } from '../../form/components/TextButton.component';
-import { toFilterCountText, toSortCountText } from '../../list-query/list-query.messages';
+import { toFilterCountText } from '../../list-query/list-query.messages';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { TaskViewQueryLineProps } from '../task-view.domain';
+import { toSortText } from '../task-view.messages';
 
 export function TaskViewQueryLine({
   conditionCount,
   sortCount,
+  isManual,
   saveViewProps,
   viewAutosaveProps,
   onOpenSheet,
@@ -34,7 +36,7 @@ export function TaskViewQueryLine({
       )}
       {sortCount > 0 && (
         <TextButton
-          title={toSortCountText(sortCount)}
+          title={toSortText(sortCount, isManual)}
           icon={ArrowUpDown}
           onPress={() => onOpenSheet('sort')}
         />

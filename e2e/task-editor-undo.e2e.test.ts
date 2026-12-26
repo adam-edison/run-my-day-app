@@ -2,7 +2,7 @@ import { createAccount } from './_fixtures/account';
 import { addAndOpenTask, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { focusAtEnd } from './_fixtures/caret';
-import { addToSteps } from './_fixtures/step-list';
+import { addToSteps, renameItem } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('undo and redo in the task editor', () => {
@@ -52,11 +52,9 @@ test.describe('undo and redo in the task editor', () => {
   test('undoes the deletion of a selected step in its place and redoes it', async ({ page }) => {
     await createAccount(page, 'editor-undo-delete@example.com');
     await addAndOpenTask(page, 'Clean kitchen');
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Floor');
+    await renameItem(page, 'Clean kitchen', 'Dishes');
+    await addToSteps(page, 'Step', 'Counters');
+    await addToSteps(page, 'Step', 'Floor');
     await expect(page.getByText('All changes saved')).toBeVisible();
 
     await chooseInEditorMenu(page, 'Select steps');

@@ -4,7 +4,7 @@ import { screen } from 'expo-router/testing-library';
 import { FailingTaskSaveApiFake } from '../../_fakes/task/failing-task-save-api.fake';
 import { RoutinesTooLongTaskSaveApiFake } from '../../_fakes/task/routines-too-long-task-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { openStep } from '../../_fixtures/task/step-list';
+import { closeStep, openStep } from '../../_fixtures/task/step-list';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -61,20 +61,21 @@ describe('task length refusals in the task editor', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await openStep(user, 'Rest');
-    await user.press(
-      await screen.findByRole('button', { name: 'Change the loop count of Rest, 8 loops' })
-    );
+    await user.press(await screen.findByRole('button', { name: 'Loops, 8' }));
     await user.press(screen.getByRole('button', { name: '9' }));
     await user.press(screen.getByRole('button', { name: 'OK' }));
     await act(() => jest.advanceTimersByTimeAsync(1000));
+
+    expect(
+      await screen.findByText('A task can be at most 24 hours. Shorten the task to save again.')
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Loops, 9' })).toBeOnTheScreen();
+    await closeStep(user);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'A task can be at most 24 hours. Shorten the task to save again.'
     );
     expect(screen.getByText('Not saved.')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('button', { name: 'Change the loop count of Rest, 9 loops' })
-    ).toBeOnTheScreen();
     expect(screen.getByText('2 steps, 24 h 30 min')).toBeOnTheScreen();
   });
 

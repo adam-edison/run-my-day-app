@@ -1,10 +1,10 @@
-import { act } from '@testing-library/react-native';
+import { act, userEvent } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { RememberedSignInFake } from '../../_fakes/authentication/remembered-sign-in.fake';
 import { SessionFake } from '../../_fakes/authentication/session.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { openProtectedApp } from '../../_fixtures/authentication/app-routes';
+import { openProtectedApp, openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 
 describe('signed-in screens', () => {
   it('opens home when the session check confirms a sign-in', async () => {
@@ -70,6 +70,19 @@ describe('signed-in screens', () => {
   });
 
   describe('with an unconfirmed session', () => {
+    it('keeps the sign-in fields when the session check finds no session', async () => {
+      const session = new SessionFake('unconfirmed');
+      const user = userEvent.setup();
+      await openSignedInScreens(createAppClientsFake({ session }), '/sign-in');
+      await user.type(screen.getByLabelText('Email'), 'grace@example.com');
+      await user.type(screen.getByLabelText('Password'), 'a-long-test-password');
+
+      await act(async () => session.publish('signed-out'));
+
+      expect(screen.getByLabelText('Email')).toHaveDisplayValue('grace@example.com');
+      expect(screen.getByLabelText('Password')).toHaveDisplayValue('a-long-test-password');
+    });
+
     it('shows home with a remembered sign-in', async () => {
       const session = new SessionFake('unconfirmed');
       const rememberedSignIn = new RememberedSignInFake(true);

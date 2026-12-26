@@ -3,7 +3,14 @@ import { readDigitDialogLayout, readStepRowsLayout } from './_fixtures/step-layo
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, openHistory } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, openStep } from './_fixtures/step-list';
+import {
+  closeStep,
+  fillNewStep,
+  openAdd,
+  openStep,
+  setLength,
+  setLoops,
+} from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const fittingRows = {
@@ -32,8 +39,7 @@ test.describe('step loops', () => {
     const dialog = page.getByRole('dialog', { name: 'Step loops' });
     const loops = dialog.getByLabel('Loops', { exact: true });
     const steps = page.getByRole('list', { name: 'Steps' }).getByRole('listitem');
-    const firstLoop = steps.nth(0).getByRole('button', { name: /^Change the loop count of / });
-    const secondLoop = steps.nth(1).getByRole('button', { name: /^Change the loop count of / });
+    const loopRow = page.getByRole('button', { name: /^Loops, / });
     const saved = page.getByText('All changes saved');
 
     await page.goto('/create-account');
@@ -47,9 +53,9 @@ test.describe('step loops', () => {
     ).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
     await openStep(page, 'Push-ups');
-    await expect(firstLoop).toHaveAccessibleName('Change the loop count of Push-ups, 1 loop');
+    await expect(loopRow).toHaveAccessibleName('Loops, 1');
 
-    await firstLoop.click();
+    await loopRow.click();
 
     await expect(loops).toHaveValue('');
     await expect(loops).toBeFocused();
@@ -58,24 +64,28 @@ test.describe('step loops', () => {
     await dialog.getByRole('button', { name: 'OK' }).click();
 
     await expect(dialog).toBeHidden();
+    await closeStep(page);
     await expect(steps.nth(0).getByRole('img', { name: 'Loops: 3' })).toBeVisible();
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 15 min')
     ).toBeVisible();
 
-    await firstLoop.focus();
+    await openStep(page, 'Push-ups');
+    await loopRow.focus();
     await page.keyboard.press('Enter');
     await expect(loops).toBeFocused();
     await page.keyboard.type('12');
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
-    await expect(firstLoop).toHaveAccessibleName('Change the loop count of Push-ups, 12 loops');
+    await expect(loopRow).toHaveAccessibleName('Loops, 12');
+    await closeStep(page);
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('1 step, 1 h')
     ).toBeVisible();
 
-    await firstLoop.click();
+    await openStep(page, 'Push-ups');
+    await loopRow.click();
     await dialog.getByRole('button', { name: '0', exact: true }).click();
     await dialog.getByRole('button', { name: 'OK' }).click();
 
@@ -92,11 +102,10 @@ test.describe('step loops', () => {
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
     await expect(dialog).toBeHidden();
+    await closeStep(page);
     await expect(steps.nth(0).getByRole('img', { name: 'Loops: 12' })).toBeVisible();
 
-    await firstLoop.click();
-    await page.keyboard.type('1');
-    await dialog.getByRole('button', { name: 'OK' }).click();
+    await setLoops(page, { name: 'Push-ups', to: 1 });
 
     await expect(steps.nth(0).getByRole('img', { name: /^Loops: / })).toHaveCount(0);
     await expect(
@@ -118,16 +127,16 @@ test.describe('step loops', () => {
 
     await expect(steps.nth(0).getByRole('img', { name: 'Loops: 12' })).toBeVisible();
 
-    await addToSteps(page, 'Step');
-    await steps
-      .nth(1)
-      .getByRole('button', { name: /^Change the length of / })
-      .click();
+    await openAdd(page, 'Step');
+    const add = page.getByRole('form', { name: 'Add a step' });
+    await add.getByRole('button', { name: 'Length, 5 min' }).click();
     await page.keyboard.type('30');
     await page.keyboard.press('Enter');
-    await secondLoop.click();
+    await add.getByRole('button', { name: 'Loops, 1 loop' }).click();
     await page.keyboard.type('2');
     await page.keyboard.press('Enter');
+    await expect(add.getByRole('button', { name: 'Loops, 2 loops' })).toBeVisible();
+    await fillNewStep(page, { name: 'Plank' });
 
     await expect(
       page.getByRole('form', { name: 'Edit task' }).getByText('2 steps, 1 h 1 min')
@@ -147,7 +156,7 @@ test.describe('step loops', () => {
     await page.getByRole('link', { name: 'Push-ups', exact: true }).click();
     await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Push-ups' }).click();
-    await page.getByRole('checkbox', { name: 'Select Step 2' }).click();
+    await page.getByRole('checkbox', { name: 'Select Plank' }).click();
     await page.getByRole('button', { name: 'Copy' }).click();
     await page.getByRole('button', { name: 'Paste' }).click();
     await page.getByRole('button', { name: 'Paste at the end' }).click();
@@ -169,36 +178,28 @@ test.describe('step loops', () => {
       .click();
 
     await expect(steps.nth(0).getByText('1 of 12')).toBeVisible();
-    await steps.nth(0).getByRole('textbox').click();
-    await expect(firstLoop).toBeVisible();
 
-    await steps.nth(1).getByRole('textbox').fill('a'.repeat(200));
-    await steps
-      .nth(3)
-      .getByRole('button', { name: /^Change the length of / })
-      .click();
-    await page.keyboard.type('235959');
-    await page.keyboard.press('Enter');
-    await steps.nth(3).getByRole('textbox').click();
-    await steps
-      .nth(3)
-      .getByRole('button', { name: /^Change the loop count of / })
-      .click();
-    await page.keyboard.type('999');
-    await page.keyboard.press('Enter');
-    await steps.nth(2).getByRole('textbox').fill('');
+    await steps.nth(1).getByRole('button', { name: 'Settings of Plank' }).click();
+    await page.getByLabel('Step name').fill('a'.repeat(200));
+    await closeStep(page);
+    await setLength(page, { name: 'Plank', digits: '235959' });
+    await setLoops(page, { name: 'Plank', to: 999 });
+    await steps.nth(2).getByRole('button', { name: 'Settings of Push-ups' }).click();
+    await page.getByLabel('Step name').fill('');
+    await expect(page.getByRole('alert')).toHaveText('Step 3: Enter a title.');
+    await closeStep(page);
 
     await expect(steps.nth(3).getByRole('img', { name: 'Loops: 999' })).toBeVisible();
     await expect(page.getByText('Step 3: Enter a title.')).toBeVisible();
     await expect.poll(() => readStepRowsLayout(page)).toEqual(fittingRows);
 
+    await setLength(page, { name: 'Plank', digits: '100' });
     await steps
-      .nth(3)
-      .getByRole('button', { name: /^Change the length of / })
+      .nth(2)
+      .getByRole('button', { name: /^Settings of / })
       .click();
-    await page.keyboard.type('100');
-    await page.keyboard.press('Enter');
-    await steps.nth(2).getByRole('textbox').fill('Push-ups again');
+    await page.getByLabel('Step name').fill('Push-ups again');
+    await closeStep(page);
     await expect(saved).toBeVisible();
     await openHistory(page);
 

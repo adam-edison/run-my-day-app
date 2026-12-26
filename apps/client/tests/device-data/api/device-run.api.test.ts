@@ -49,6 +49,8 @@ describe('device run on SQLite', () => {
       endedAt,
       outcome: 'complete',
       stepRuns: [],
+      pauseChanges: [],
+      extensions: [],
     });
 
     const changes = outbox.readQueuedEntries().map(entry => entry.change);
@@ -73,6 +75,7 @@ describe('device run on SQLite', () => {
     store.replaceWithServerCopy({
       tasks: [],
       routines: [morning, evening],
+      taskViews: [],
       history: [],
       loadedAt: '2026-12-16T06:00:00.000Z',
     });

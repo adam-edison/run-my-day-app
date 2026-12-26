@@ -227,6 +227,17 @@ Pack gym bag, estimate 5 min, wait for done
                   |--- 5 ---| countdown ends at 12 min
 ```
 
+You can extend a step during a pause. The run stays paused, and a pause with a length still ends when it was set to end. No length is suggested when you enter your own, so the length is empty until you enter one.
+
+```text
+Dishes, estimate 10 min
+07:04  you pause for 10 minutes, with 6 min left  -> resumes at 07:14
+07:06  you extend by 5 min                        -> 11 min left, still paused
+07:14  the pause runs out                         -> Dishes resumes with 11 min left
+```
+
+An extension belongs only to the step that is current when you add it, and it never carries over to the next step. A step that does not wait for done ends when its time runs out, so you can no longer extend it then.
+
 ## How a task ends
 
 A step has one of six fixed statuses:
@@ -377,7 +388,16 @@ Dishes, estimate 10 min
 0 ---- 4 min [paused 6 min] ---- resume at 4 min elapsed, 6 min left
 ```
 
-A pause can have a length, any positive length in seconds, minutes, or hours. A timed pause ends when its length runs out, and the run resumes.
+A pause can have a length, any positive length in seconds, minutes, or hours. No length is suggested, so the length is empty until you enter one. During a timed pause, the run shows the time until it resumes, and counts it down. A timed pause ends when its length runs out, and the run resumes. You can pause again during a pause, with another length. The new length counts from that moment and replaces the old pause.
+
+```text
+Dishes, estimate 10 min
+07:00  Dishes starts
+07:04  you pause for 10 minutes  -> would resume at 07:14
+07:06  you pause for 20 minutes  -> resumes at 07:26 instead, with 6 min left
+```
+
+During a pause, the screen follows the "Keep screen awake" setting of the run. With it on, the screen stays on. With it off, the screen may turn off.
 
 An appointment pauses whatever is running with the same kind of pause. The pause lasts until you resume, even after the appointment ends.
 
@@ -576,6 +596,8 @@ Tue  Work block starts           -> Draft resumes at 12 min
 ```
 
 Pausing keeps your place, and stopping does not. When you stop a run yourself, the step you were on goes back to the Ready status with no elapsed time, so it starts over with its full estimate. Steps that were already done stay done, and loops that were already finished stay finished. The next run of the routine then plays its entries by the rules in routines.md.
+
+A timed pause can run out while the app asks you to confirm a stop. The run then resumes, and the question stays open until you answer it. Confirming still stops the run.
 
 ```text
 Morning routine: Shower, Pack gym bag, Vitamins, each 5 min, repeating daily

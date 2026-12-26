@@ -26,7 +26,7 @@ export function BottomBar({ currentArea }: AreaLinksProps) {
         role="button"
         aria-label="Add"
         style={styles.capture}
-        onPress={() => openCapture('task')}
+        onPress={() => openCapture(null)}
       >
         <Plus size={23} color={colors.primaryForeground} strokeWidth={2.25} aria-hidden />
       </Pressable>

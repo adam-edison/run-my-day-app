@@ -20,7 +20,7 @@ export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEdit
   const boxes = await Promise.all(parts.map(part => part.boundingBox()));
   const editingControls = form
     .getByRole('textbox')
-    .or(form.getByRole('button', { name: /^(Clear the due date|Add a step|Change |Settings of )/ }))
+    .or(form.getByRole('button', { name: /^(Clear the due date|Settings of )/ }))
     .or(form.getByLabel(/^Move /));
 
   return {

@@ -2,29 +2,50 @@ import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
 import type { View } from 'react-native';
 
+const settleMilliseconds = 700;
+
 export function useScrollIntoView(isActive: boolean, place: 'center' | 'start' = 'center') {
   const ref = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(() => {
-    if (!isActive) {
+    const element = ref.current as unknown as HTMLElement | null;
+    const scroller = isActive ? findScroller(element) : null;
+
+    if (element === null || scroller === null) {
       return;
     }
 
-    const element = ref.current as unknown as HTMLElement | null;
-    const frame = requestAnimationFrame(() => scrollToPlace(element, place));
-    return () => cancelAnimationFrame(frame);
+    return scrollWhileSettling(element, scroller, place);
   }, [isActive, place]);
 
   return ref;
 }
 
-function scrollToPlace(element: HTMLElement | null, place: 'center' | 'start'): void {
-  const scroller = findScroller(element);
+function scrollWhileSettling(
+  element: HTMLElement,
+  scroller: HTMLElement,
+  place: 'center' | 'start'
+): () => void {
+  const observer = new ResizeObserver(() => scrollToPlace(element, scroller, place));
+  const frame = requestAnimationFrame(() => {
+    for (const content of scroller.children) {
+      observer.observe(content);
+    }
+  });
+  const timer = setTimeout(() => observer.disconnect(), settleMilliseconds);
 
-  if (element === null || scroller === null) {
-    return;
-  }
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    observer.disconnect();
+  };
+}
 
+function scrollToPlace(
+  element: HTMLElement,
+  scroller: HTMLElement,
+  place: 'center' | 'start'
+): void {
   const row = element.getBoundingClientRect();
   const area = scroller.getBoundingClientRect();
   const roomAbove = place === 'center' ? (area.height - row.height) / 2 : 0;

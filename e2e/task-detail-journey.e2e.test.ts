@@ -7,7 +7,7 @@ import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { dragRow, openTask } from './_fixtures/step-groups';
 import { chooseStatus, completeAllSteps, readStepTitles } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, openStep } from './_fixtures/step-list';
+import { addToSteps, setLength, setLoops } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('task details from the editor to the task list', () => {
@@ -22,7 +22,6 @@ test.describe('task details from the editor to the task list', () => {
     const saved = page.getByText('All changes saved');
     const stamps = page.getByRole('link', { name: 'Buy stamps', exact: true });
     const water = page.getByRole('link', { name: /^Water plants/ });
-    const lengthDialog = page.getByRole('dialog', { name: 'Step length' });
     await createAccount(page, 'detail-journey@example.com');
     await addTask(page, { title: 'Buy stamps' });
     await addTask(page, { title: 'Water plants', status: 'ready' });
@@ -49,18 +48,12 @@ test.describe('task details from the editor to the task list', () => {
     await expect(saved).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '02-details-in-the-editor');
 
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Fill the can');
+    await addToSteps(page, 'Step', 'Fill the can');
     await expect(saved).toBeVisible();
     await dragRow(page, { name: 'Fill the can', to: 'Water plants', offset: -20 });
     await expect.poll(() => readStepTitles(page)).toEqual(['Fill the can', 'Water plants']);
-    await page.getByRole('button', { name: /^Change the length of Fill the can, / }).click();
-    await expect(lengthDialog.getByLabel('Length', { exact: true })).toBeFocused();
-    await page.keyboard.type('200');
-    await page.keyboard.press('Enter');
-    await expect(
-      page.getByRole('button', { name: 'Change the length of Fill the can, 2 min' })
-    ).toBeVisible();
+    await setLength(page, { name: 'Fill the can', digits: '200' });
+    await expect(page.getByText('2 min', { exact: true })).toBeVisible();
     await expect(page.getByText('2 steps, 7 min', { exact: true })).toBeVisible();
     await expect(saved).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '03-steps-after-the-drag-and-the-new-length');
@@ -110,10 +103,7 @@ test.describe('task details from the editor to the task list', () => {
     await page.getByRole('checkbox', { name: 'Select Hold' }).click();
     await page.getByRole('button', { name: 'Group selected steps' }).click();
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await openStep(page, 'Group 1');
-    await page.getByRole('button', { name: 'Change the loop count of Group 1, 1 loop' }).click();
-    await page.getByRole('button', { name: '3', exact: true }).click();
-    await page.getByRole('button', { name: 'OK' }).click();
+    await setLoops(page, { name: 'Group 1', to: 3 });
     await expect(page.getByText('2 steps, 21 min', { exact: true })).toBeVisible();
     await expect(page.getByText('All changes saved')).toBeVisible();
 

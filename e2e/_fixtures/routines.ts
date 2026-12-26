@@ -124,24 +124,6 @@ export async function removeEntry(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Done' }).click();
 }
 
-export async function openEmptyRoutine(page: Page, email: string): Promise<void> {
-  const account = { name: 'Ada', email, password: 'a-long-test-password' };
-  await page.goto('/create-account');
-  await fillNewAccount(page, account);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText('No tasks yet.')).toBeVisible();
-  await page.goto('/routines');
-  await addRoutine(page, 'Morning routine');
-  await page.getByRole('link', { name: 'Morning routine' }).click();
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Morning routine');
-}
-
-export async function openTasksPage(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back to routines' }).click();
-  await page.getByRole('tab', { name: /Tasks/ }).click();
-  await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
-}
-
 export async function openAddPicker(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Add a task or routine' }).click();
   await expect(page.getByRole('combobox', { name: 'Task or routine' })).toBeFocused();

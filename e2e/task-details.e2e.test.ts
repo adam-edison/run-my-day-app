@@ -74,8 +74,7 @@ test.describe('the same task details in the task list and the task editor', () =
     await expect(endsRow(page)).toHaveAccessibleName('Ends, After 3 times, 3 left');
     await expect(card.getByText('overdue', { exact: true })).toHaveCount(0);
 
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Send the photos');
+    await addToSteps(page, 'Step', 'Send the photos');
     await expect(card.getByText('2 steps, 10 min', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Priority, No priority' }).click();

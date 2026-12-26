@@ -8,39 +8,32 @@ import {
   finishRunSteps,
   openTask,
   readGroupedTask,
-  setGroupLoops,
   stopRun,
 } from './_fixtures/step-groups';
+import { setLoops } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('continuing loops after a stop', () => {
-  test('continues at Rest of round 3 after a stop there, ends after a lowered round 3, and shows each finished loop in History', async ({
+  test('ends after a lowered round 2, and shows each finished loop in History', async ({
     page,
   }) => {
     const current = page.getByRole('region', { name: 'Current step' });
-    const timer = page.getByRole('timer', { name: 'Time left' });
     const done = page.getByRole('button', { name: 'Done', exact: true });
-    await createAccount(page, 'loops-continue@example.com');
+    await createAccount(page, 'loops-lowered@example.com');
     const task = await addTabata(page, 8);
     await addRoutine(page, 'Morning routine', [task]);
     await startRoutine(page, 'Morning routine');
-    await finishRunSteps(page, 5);
+    await finishRunSteps(page, 3);
     await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();
-    await expect(current.getByText('3 of 8', { exact: true })).toBeVisible();
-    await stopRun(page, 'Morning routine');
-
-    await startRoutine(page, 'Morning routine');
-    await expect(current.getByRole('heading', { name: 'Rest' })).toBeVisible();
-    await expect(current.getByText('3 of 8', { exact: true })).toBeVisible();
-    await expect(timer).toHaveText(/^0:10$|^0:0\d$/);
+    await expect(current.getByText('2 of 8', { exact: true })).toBeVisible();
     await stopRun(page, 'Morning routine');
 
     await openTask(page, task);
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 3 });
+    await setLoops(page, { name: 'Round', to: 2 });
     await expect(page.getByText('All changes saved')).toBeVisible();
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('3 of 3', { exact: true })).toBeVisible();
+    await expect(current.getByText('2 of 2', { exact: true })).toBeVisible();
     await done.click();
     await expect(current.getByRole('heading', { name: 'Set break' })).toBeVisible();
     await done.click();
@@ -48,13 +41,13 @@ test.describe('continuing loops after a stop', () => {
     await expect.poll(async () => (await readGroupedTask(page, task)).status).toBe('done');
 
     await page.goto('/history');
-    await expect(stepRunRow(page, 'Work')).toHaveCount(3);
-    await expect(stepRunRow(page, 'Rest')).toHaveCount(3);
-    await expect(historyRow(page, { title: 'Rest', change: 'Interrupted' })).toHaveCount(2);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(2);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(2);
+    await expect(historyRow(page, { title: 'Rest', change: 'Interrupted' })).toHaveCount(1);
     await expect(historyRow(page, { title: 'Round', change: 'Edited' })).toHaveCount(1);
     const runEnd = { title: 'Morning routine', change: 'Run ended' };
     const results = await readHistoryFieldTexts(page, runEnd, 'Result');
-    expect(results).toEqual(['ResultComplete', 'ResultIncomplete', 'ResultIncomplete']);
+    expect(results).toEqual(['ResultComplete', 'ResultIncomplete']);
   });
 
   test('keeps the task open when no loops are left, and completes it at the next start', async ({
@@ -74,7 +67,7 @@ test.describe('continuing loops after a stop', () => {
     await checkOffStep(page, 'Rest', '10');
     await expect(page.getByText('2 of 8', { exact: true })).toHaveCount(2);
 
-    await setGroupLoops(page, { name: 'Round', from: 8, to: 2 });
+    await setLoops(page, { name: 'Round', to: 2 });
     await expect(page.getByText('All changes saved')).toBeVisible();
     expect((await readGroupedTask(page, task)).steps[0]?.status).toBe('ready');
 
@@ -155,7 +148,7 @@ test.describe('continuing loops after a stop', () => {
 
     const otherDevice = await openOtherDevice();
     await openTask(otherDevice, task);
-    await setGroupLoops(otherDevice, { name: 'Round', from: 3, to: 5 });
+    await setLoops(otherDevice, { name: 'Round', to: 5 });
     await expect(otherDevice.getByText('All changes saved')).toBeVisible();
     await done.click();
     await expect(current.getByText('2 of 3', { exact: true })).toBeVisible();

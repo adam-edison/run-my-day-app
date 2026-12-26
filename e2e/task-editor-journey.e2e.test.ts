@@ -17,11 +17,12 @@ import {
   openNotesPage,
   writeComment,
 } from './_fixtures/notes-page';
+import { readSettledTops } from './_fixtures/insert-place';
 import { addTask } from './_fixtures/routine-run';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { dragRowThroughEdge } from './_fixtures/step-drag';
 import { openTask, readOutline } from './_fixtures/step-groups';
-import { pressRow } from './_fixtures/step-list';
+import { closeStep, fillNewStep, openStep } from './_fixtures/step-list';
 import { completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -59,14 +60,14 @@ test.describe('the task editor from its rows to its notes', () => {
     await expect(rows).toHaveCount(12);
     await savePullRequestScreenshot(page, testInfo, '01-task-page');
 
-    await pressRow(page, 'Squats');
-    await page.getByRole('button', { name: 'Change the loop count of Squats, 1 loop' }).click();
+    await openStep(page, 'Squats');
+    await page.getByRole('button', { name: 'Loops, 1' }).click();
     await page.keyboard.type('3');
     await page.keyboard.press('Enter');
-    await rows.nth(1).getByRole('button', { name: 'Wait for done' }).click();
+    await page.getByRole('switch', { name: 'Wait for done' }).click();
+    await savePullRequestScreenshot(page, testInfo, '02-page-of-a-step');
+    await closeStep(page);
     await expect(saved).toBeVisible();
-    await savePullRequestScreenshot(page, testInfo, '02-open-step');
-    await pressRow(page, 'Squats');
     await expect(rows.nth(1).getByRole('img', { name: 'Loops: 3' })).toBeVisible();
     await expect(rows.nth(1).getByRole('img', { name: 'Waits for done' })).toBeVisible();
 
@@ -87,14 +88,16 @@ test.describe('the task editor from its rows to its notes', () => {
     await expect(page.getByText('12 min', { exact: true })).toBeVisible();
 
     await chooseInEditorMenu(page, 'Insert between steps');
-    await savePullRequestScreenshot(page, testInfo, '04-inserting-a-step');
-    await page.getByRole('button', { name: 'Insert a step before the group Group 1' }).click();
+    await savePullRequestScreenshot(page, testInfo, '04-inserting-between-steps');
+    await page.getByRole('button', { name: 'Insert before the group Group 1' }).click();
+    await savePullRequestScreenshot(page, testInfo, '05-adding-a-step');
+    await fillNewStep(page, { name: 'Drink water' });
     await expect(bottomBar).toBeVisible();
-    await page.getByRole('textbox', { name: 'Step 3', exact: true }).fill('Drink water');
     await expect
       .poll(async () => (await readOutline(page, task)).slice(0, 4))
       .toEqual(['Stretch', 'Warm up', 'Drink water', 'Group 1 x 1: Squats, Push-ups']);
-    await savePullRequestScreenshot(page, testInfo, '05-inserted-step-above-a-collapsed-group');
+    await readSettledTops(page);
+    await savePullRequestScreenshot(page, testInfo, '06-inserted-step-above-a-collapsed-group');
   });
 
   test('sets an optional date and a custom repeat, writes notes and a comment, shows the dark theme, and completes the task', async ({
@@ -118,7 +121,7 @@ test.describe('the task editor from its rows to its notes', () => {
     await dueRow(page).click();
     await dialog.getByRole('button', { name: 'Tomorrow', exact: true }).click();
     await dialog.getByRole('switch', { name: 'Optional' }).click();
-    await savePullRequestScreenshot(page, testInfo, '06-due-page');
+    await savePullRequestScreenshot(page, testInfo, '07-due-page');
     await setDate.click();
     await expect(dueRow(page)).toHaveAccessibleName('Due, Tomorrow, optional');
 
@@ -128,7 +131,7 @@ test.describe('the task editor from its rows to its notes', () => {
     await everyField(page).fill('2');
     await chooseInField(page, unitBox(page, 'Days'), 'Weeks');
     await dialog.getByRole('checkbox', { name: 'Thursday' }).click();
-    await savePullRequestScreenshot(page, testInfo, '07-custom-repeat-page');
+    await savePullRequestScreenshot(page, testInfo, '08-custom-repeat-page');
     await setRepeatButton(page).click();
     await setDate.click();
     await expect(repeatRow(page)).toHaveAccessibleName('Repeat, Every 2 weeks on Tue, Thu');
@@ -142,14 +145,14 @@ test.describe('the task editor from its rows to its notes', () => {
     const notes = page.getByRole('region', { name: 'Notes' });
     await expect(notes.getByRole('listitem')).toHaveText([/Use the blue mat/, /Keep the/]);
     await expect(notes.getByText('back straight')).toBeVisible();
-    await savePullRequestScreenshot(page, testInfo, '08-notes-and-comments');
+    await savePullRequestScreenshot(page, testInfo, '09-notes-and-comments');
     await leaveNotesPage(page);
     await expect(notesRow(page)).toHaveAccessibleName(
       'Notes, Go easy on the left knee., 1 comment'
     );
 
     await page.emulateMedia({ colorScheme: 'dark' });
-    await savePullRequestScreenshot(page, testInfo, '09-task-page-dark');
+    await savePullRequestScreenshot(page, testInfo, '10-task-page-dark');
     await page.emulateMedia({ colorScheme: 'light' });
 
     await completeAllSteps(page, 'Ready');
@@ -178,8 +181,8 @@ test.describe('the task editor from its rows to its notes', () => {
     await expect(page.getByText('Done, read-only')).toBeVisible();
     await expect(title.last()).toBeVisible();
     await expect(page.getByRole('textbox')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Add a step' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Status, Done' })).toBeEnabled();
-    await savePullRequestScreenshot(page, testInfo, '10-done-task');
+    await savePullRequestScreenshot(page, testInfo, '11-done-task');
   });
 });

@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
 import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { openDeviceDatabase } from './device-database';
-import { createOpenDeviceData } from './open-device-data';
+import { createOpenDeviceData, createOpenDeviceLoader } from './open-device-data';
 
 const routineId = '2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c6d';
 
@@ -13,11 +13,7 @@ export async function openDeviceRun() {
   const deviceData = createOpenDeviceData(database);
   const stores = await deviceData.whenOpen();
   const queueChange = vi.fn();
-  const deviceLoader = {
-    whenOpen: () => deviceData.whenOpen(),
-    whenLoaded: () => deviceData.whenOpen(),
-    queueChange,
-  };
+  const deviceLoader = createOpenDeviceLoader(deviceData, queueChange);
   const runs = new DeviceRunClient(deviceLoader, new IdClientFake());
   return { runs, store: stores.store, outbox: stores.outbox, queueChange };
 }

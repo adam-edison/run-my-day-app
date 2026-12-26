@@ -9,7 +9,7 @@
 
 - Each worked example in `docs/domain-model/` becomes a unit test of a pure engine in `packages/core`
 - Each adapter gets boundary tests
-- Each feature gets a few end-to-end journeys
+- A ticket never adds an end-to-end test unless the developer agrees first, even when its text asks for one. The whole app keeps fewer than 20.
 
 # Code
 

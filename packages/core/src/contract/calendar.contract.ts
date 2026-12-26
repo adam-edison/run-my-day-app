@@ -6,6 +6,7 @@ import {
   calendarEventsReadSchema,
   calendarStatusSchema,
   chooseBlocksCalendarSchema,
+  readAheadSchema,
 } from '../calendar/calendar.domain';
 
 export const calendarContract = {
@@ -41,6 +42,14 @@ export const calendarContract = {
     })
     .input(chooseBlocksCalendarSchema)
     .output(calendarStatusSchema),
+  saveReadAhead: oc
+    .route({
+      method: 'PUT',
+      path: '/settings/calendar/read-ahead',
+      summary: 'Save how many days ahead the calendar is read, from the next read on',
+    })
+    .input(readAheadSchema)
+    .output(readAheadSchema),
   readEvents: oc
     .route({
       method: 'POST',

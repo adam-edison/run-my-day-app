@@ -50,6 +50,7 @@ describe('tasks picked by a view and a search', () => {
       id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
       createdAt: '2026-12-01T15:00:00.000Z',
       name: 'Started',
+      manualOrder: [],
       filter: {
         type: 'group' as const,
         match: 'all' as const,
@@ -90,6 +91,7 @@ describe('tasks picked by a view and a search', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Not started',
+        manualOrder: [],
         filter: {
           type: 'group' as const,
           match: 'all' as const,
@@ -108,6 +110,7 @@ describe('tasks picked by a view and a search', () => {
         id: '8a2d3e4f-5c6b-4d7e-9fa0-1b2c3d4e5f60',
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Not ready',
+        manualOrder: [],
         filter: {
           type: 'group' as const,
           match: 'all' as const,

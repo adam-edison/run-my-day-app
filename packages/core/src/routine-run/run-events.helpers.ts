@@ -1,5 +1,11 @@
 import type { RunEvent } from '../activity-log/run-event.domain';
-import type { RunEndRecord, RunStartRecord, StepRunRecord } from './run-record.domain';
+import type {
+  PauseChange,
+  RunEndRecord,
+  RunStartRecord,
+  StepExtension,
+  StepRunRecord,
+} from './run-record.domain';
 
 export function toRunStartedEvent({
   runId,
@@ -18,6 +24,8 @@ export function toRunStartedEvent({
 
 export function toRunEndedEvents(record: RunEndRecord): RunEvent[] {
   const { runId, routineId, routineName, endedAt, outcome } = record;
+  const pauseEvents = record.pauseChanges.map(change => toPauseEvent(record, change));
+  const extendedEvents = record.extensions.map(extension => toExtendedEvent(record, extension));
   const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(record, stepRun));
   const endedEvent: RunEvent = {
     occurredAt: endedAt,
@@ -26,7 +34,36 @@ export function toRunEndedEvents(record: RunEndRecord): RunEvent[] {
     eventType: 'runEnded',
     changes: { runId, routineName, outcome },
   };
-  return [...stepRunEvents, endedEvent];
+  return [...pauseEvents, ...extendedEvents, ...stepRunEvents, endedEvent];
+}
+
+function toPauseEvent(
+  { runId, routineId, routineName }: RunEndRecord,
+  change: PauseChange
+): RunEvent {
+  const { taskId, stepId, occurredAt } = change;
+  const fields = { occurredAt, itemType: 'step', itemId: stepId } as const;
+  const changes = { runId, routineId, routineName, taskId };
+  return change.type === 'paused'
+    ? {
+        ...fields,
+        eventType: 'paused',
+        changes: { ...changes, lengthSeconds: change.lengthSeconds },
+      }
+    : { ...fields, eventType: 'resumed', changes };
+}
+
+function toExtendedEvent(
+  { runId, routineId, routineName }: RunEndRecord,
+  { taskId, stepId, occurredAt, addedSeconds }: StepExtension
+): RunEvent {
+  return {
+    occurredAt,
+    itemType: 'step',
+    itemId: stepId,
+    eventType: 'extended',
+    changes: { runId, routineId, routineName, taskId, addedSeconds },
+  };
 }
 
 function toStepRunEvent(

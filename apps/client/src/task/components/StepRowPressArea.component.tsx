@@ -1,16 +1,15 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import type { StepRowPressAreaProps } from '../step-list-row.domain';
+import type { StepRowLeadProps } from '../step-list-row.domain';
 
-export function StepRowPressArea({ rowKey, list, name, isDone, isOpen }: StepRowPressAreaProps) {
+export function StepRowPressArea({ rowKey, list, name, isDone }: StepRowLeadProps) {
   if (list.mode === 'editing' && !isDone) {
     return (
       <Pressable
         role="button"
         aria-label={`Settings of ${name}`}
-        aria-expanded={isOpen}
         style={StyleSheet.absoluteFill}
-        onPress={() => list.onToggleRow(rowKey)}
+        onPress={() => list.onOpenItem(rowKey)}
       />
     );
   }

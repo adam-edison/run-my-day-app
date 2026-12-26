@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
 import { addTask } from './_fixtures/tasks';
-import { addToSteps } from './_fixtures/step-list';
+import { addToSteps, renameItem } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('undo in the task editor', () => {
@@ -19,9 +19,8 @@ test.describe('undo in the task editor', () => {
 
     await page.getByRole('link', { name: 'Clean kitchen', exact: true }).click();
 
-    await page.getByRole('textbox', { name: 'Step 1', exact: true }).fill('Dishes');
-    await addToSteps(page, 'Step');
-    await page.getByRole('textbox', { name: 'Step 2', exact: true }).fill('Counters');
+    await renameItem(page, 'Clean kitchen', 'Dishes');
+    await addToSteps(page, 'Step', 'Counters');
 
     await chooseInEditorMenu(page, 'Select steps');
     await page.getByRole('checkbox', { name: 'Select Dishes' }).click();
@@ -39,10 +38,8 @@ test.describe('undo in the task editor', () => {
 
     await page.reload();
 
-    await expect(page.getByRole('textbox', { name: 'Step 1', exact: true })).toHaveValue('Dishes');
-    await expect(page.getByRole('textbox', { name: 'Step 2', exact: true })).toHaveValue(
-      'Counters'
-    );
-    await expect(page.getByRole('textbox', { name: 'Step 3', exact: true })).toHaveCount(0);
+    await expect(page.getByLabel('Step 1', { exact: true })).toHaveText('Dishes');
+    await expect(page.getByLabel('Step 2', { exact: true })).toHaveText('Counters');
+    await expect(page.getByLabel('Step 3', { exact: true })).toHaveCount(0);
   });
 });

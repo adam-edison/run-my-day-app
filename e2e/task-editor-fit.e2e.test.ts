@@ -7,6 +7,7 @@ import { addFullTask, addPlainTask } from './_fixtures/full-task';
 import { commentRows, openNotesPage } from './_fixtures/notes-page';
 import { expectFit } from './_fixtures/parts-fit';
 import { openTask } from './_fixtures/step-groups';
+import { closeStep, openAdd } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 
 const cases = [
@@ -16,7 +17,7 @@ const cases = [
 
 test.describe('the task editor at phone size', () => {
   for (const { size, email, addTask } of cases) {
-    test(`keeps the task page, its open rows, its tools, and its dialogs whole and apart with ${size}`, async ({
+    test(`keeps the task page, the page of a step, the add window, the tools, and the dialogs whole and apart with ${size}`, async ({
       page,
     }) => {
       const whole = page.locator('body');
@@ -26,22 +27,37 @@ test.describe('the task editor at phone size', () => {
       await expectFit(page, whole);
 
       await settings.last().press('Enter');
+      await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
       await expectFit(page, whole);
-      await page.getByRole('button', { name: /^Change the loop count of / }).click();
+      await page.getByRole('button', { name: /^Loops, / }).click();
       const loops = page.getByRole('dialog', { name: 'Step loops' });
       await expect.poll(() => isInsideScreen(page, loops)).toBe(true);
       await expectFit(page, loops);
       await loops.getByRole('button', { name: 'Cancel' }).click();
       await expect(loops).toBeHidden();
+      await closeStep(page);
       await settings.first().press('Enter');
+      await expect(page.getByRole('form', { name: /^Edit step/ })).toBeVisible();
       await expectFit(page, whole);
+      await closeStep(page);
+
+      for (const kind of ['Step', 'Step group', 'Task'] as const) {
+        await openAdd(page, kind);
+        const add = page.getByRole('dialog', {
+          name: /^(Add a step|Add a step group|Add a task)$/,
+        });
+        await expect.poll(() => isInsideScreen(page, add)).toBe(true);
+        await expectFit(page, add);
+        await page.keyboard.press('Escape');
+        await expect(add).toBeHidden();
+      }
 
       await chooseInEditorMenu(page, 'Select steps');
       await expect(page.getByRole('toolbar', { name: 'Selected steps' })).toBeVisible();
       await expectFit(page, whole);
       await page.getByRole('button', { name: 'Done', exact: true }).click();
       await chooseInEditorMenu(page, 'Insert between steps');
-      await expect(page.getByRole('toolbar', { name: 'Insert a step' })).toBeVisible();
+      await expect(page.getByRole('toolbar', { name: 'Insert between steps' })).toBeVisible();
       expect(await isPageInsideScreenWidth(page)).toBe(true);
       await page.getByRole('button', { name: 'Cancel' }).click();
 

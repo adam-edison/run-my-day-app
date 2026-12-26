@@ -57,7 +57,7 @@ describe('step list while selecting', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
     await user.press(screen.getByRole('checkbox', { name: 'Select Counters' }));
@@ -73,7 +73,7 @@ describe('step list while selecting', () => {
     expect(screen.getByText('Dishes')).toBeOnTheScreen();
   });
 
-  it('shows step titles and lengths as text while selecting', async () => {
+  it('opens no step page from the rows while selecting', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -115,18 +115,15 @@ describe('step list while selecting', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
 
-    expect(screen.queryByDisplayValue('Dishes')).toBeNull();
     expect(screen.getByLabelText('Step 1')).toHaveTextContent('Dishes');
-    expect(
-      screen.queryByRole('button', { name: 'Change the length of Dishes, 10 min' })
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Settings of Dishes' })).toBeNull();
 
     await user.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(screen.getByLabelText('Step 1')).toHaveDisplayValue('Dishes');
+    expect(screen.getByRole('button', { name: 'Settings of Dishes' })).toBeOnTheScreen();
   });
 });

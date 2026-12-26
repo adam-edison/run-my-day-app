@@ -46,6 +46,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         createdAt: '2026-12-01T15:00:00.000Z',
         name: 'Due soon',
+        manualOrder: [],
         filter: {
           type: 'group',
           match: 'all',

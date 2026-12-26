@@ -138,14 +138,11 @@ textarea.input{border:1px solid var(--edge)!important}
 #phone .title{font-size:19px;line-height:24px;font-weight:600;padding:9px 8px 9px 15px}
 #phone .write{border-bottom:1px solid var(--line);font-size:14px;line-height:19px;padding:9px 15px;user-select:text}
 #phone ::placeholder{color:var(--soft);opacity:1}
-.steptitle{border:0;background:transparent;height:34px;padding:0 3px;font-size:14.500px!important;font-weight:500!important;text-overflow:ellipsis;min-width:0;width:0;opacity:1}.steptitle.strong{font-weight:600!important}
+.steptitle{padding:0 3px;font-size:14.5px;line-height:34px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.steptitle.strong{font-weight:600}
 .steprow .fold:disabled,.steprow .len:disabled{opacity:1}
 .grip{width:22px;height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;flex:none}.grip.tall{height:50px}
 .steprow .tickbox{margin:0 3px 0 6px}
 .len{height:34px;min-width:46px;text-align:right}
-.openrow,.openrow+.stepmore{background:var(--now)!important}.openrow{border-bottom-color:transparent}
-.stepmore{height:40px;padding:0 3px 4px 6px;gap:0;border-bottom:1px solid var(--line)}
-.stepmore button{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 7px;font-size:13.5px;font-weight:500;color:var(--deep);border-radius:var(--corner)}.stepmore button.on{background:var(--tint);box-shadow:inset 0 0 0 1px var(--edge)}
 .dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
 .setrow{min-height:50px;padding:6px 15px;gap:10px;border-bottom:1px solid var(--line)}.setname{display:block;font-size:15px;line-height:20px;white-space:normal}.setnote{display:block;font-size:13.5px;line-height:18px;white-space:normal;margin-top:1px}.setinfo{margin:0;padding:13px 15px;font-size:14px;line-height:20px;white-space:normal}
 .planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
@@ -189,7 +186,7 @@ body:has(#phone.dark) .settings button{background:#474747;border-color:#777;colo
 body:has(#phone.dark) .settings button[aria-pressed="true"]{background:#DADADA;border-color:#DADADA;color:#2B2B2B}
 body:has(#phone.dark) #guide li{border-color:#777}
 body:has(#phone.dark) #guide li:hover{background:#666}
-.calm :is(.now-slot,.runbar,.live,.openrow,.stepmore){--deep:var(--glow)}
+.calm :is(.now-slot,.runbar,.live){--deep:var(--glow)}
 .calm .t{font-weight:600}
 .calm .tab.on{background:none;color:var(--ink);font-weight:700}
 .calm nav.nav>button.now{background:none;color:var(--ink);font-weight:700}
@@ -288,7 +285,7 @@ function nextDate(r, start) {
 const endLong = (ends) => !ends || ends.type === 'never' ? 'Endless' : ends.type === 'date' ? `On ${dateText(ends.date)}` : `After ${plural(ends.count, 'time')}, ${ends.count - (ends.done ?? 0)} left`;
 const state = {
   area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
-  chip: {}, metricList: 'My metrics', calm: true, run: null, ended: null, paused: [], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, openStep: null, copied: [], toast: null,
+  chip: {}, metricList: 'My metrics', calm: true, run: null, ended: null, paused: [], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, copied: [], toast: null,
   drafts: {}, theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, page: 1, calendar: true, blocksCalendar: 'Run My Day blocks', scan: null, comment: '', noteEditing: false, editingComment: null,
   folders: [{ name: 'Music', tracks: 2104 }, { name: 'Workout mixes', tracks: 314 }, { name: 'Old phone', problem: 'Not found', tracks: 0 }],
 };
@@ -428,7 +425,7 @@ const shareDone = (task) => { const all = allSteps(task); return all.filter((ent
 const statusIcon = (status, share = 0, size = 21) => ({ Ready: icon('circle', size, SOFT), Started: pie(share, size), Done: icon('doneCircle', size, DEEP), Canceled: icon('cancelCircle', size, SOFT), Archived: icon('archive', size - 2, SOFT) })[status];
 const dueWords = (task) => (task.due ? `${dateText(task.due.date)}${task.due.time ? ' ' + task.due.time : ''}` : 'No due date');
 const dueText = (task) => (isLate(task) ? `<span class="red" style="margin-left:-7px">${dueWords(task)}</span>` : `<span ${task.status === 'Done' && task.due ? 'style="text-decoration:line-through"' : ''}>${dueWords(task)}</span>`);
-const taskRow = (task) => `<div class="r row plain task ${state.fresh === 'Tasks|' + task.id ? 'fresh' : ''}" ${act('task', task.id)}><button class="circle" aria-label="${task.status}, complete ${esc(task.title)}" title="Complete" ${act('complete', task.id)}>${statusIcon(task.status, shareDone(task))}</button><span class="g t wrap" style="${isOpen(task) ? '' : 'color:' + SOFT}">${esc(task.title)}</span><span class="m side">${task.due ? dueText(task) : ''}</span></div>`;
+const taskRow = (task, index) => `<div class="r row plain task ${state.fresh === 'Tasks|' + task.id ? 'fresh' : ''}" data-row="${index}" ${act('task', task.id)}>${hasHandles() ? `<span class="grip m tall" style="width:28px;margin-left:-4px" data-grip="${index}" title="Drag to move">${icon('grip', 16)}</span>` : ''}<button class="circle" aria-label="${task.status}, complete ${esc(task.title)}" title="Complete" ${act('complete', task.id)}>${statusIcon(task.status, shareDone(task))}</button><span class="g t wrap" style="${isOpen(task) ? '' : 'color:' + SOFT}">${esc(task.title)}</span><span class="m side">${task.due ? dueText(task) : ''}</span></div>`;
 const blocks = [
   { name: 'Morning', next: 'Thu 6:30', plan: '2 h 2 min of 2 h, buffer 10 min', over: 'over by 12 min', entries: [['routine', 'Morning routine', '1 h 32 min'], ['check', 'Due today', '15 min'], ['view', 'Reading or journal', '15 min']] },
   { name: 'Deep work', next: 'today 14:00', plan: '2 h of 2 h 30 min', entries: [['check', 'Work › Focus', '2 h']] },
@@ -516,13 +513,24 @@ const savedView = () => views.find((view) => view.name === state.view);
 const countFilters = (group) => group.items.reduce((sum, item) => sum + (item.items ? countFilters(item) : 1), 0);
 const inView = (task, view = state.view) => view === 'Archived' ? task.status === 'Archived' : task.status !== 'Archived' && (view === 'Recently Added' ? task.added >= '2026-12-20' : view[0] === '#' ? task.tags.includes(view.slice(1)) : true);
 const isShownByStatus = (task) => state.showDone || isOpen(task) || task.justDone || state.view === 'Archived' || JSON.stringify(queries.tasks.filter).includes('"status"');
-const visibleTasks = () => sorted('tasks', tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)), queries.tasks.sorts);
+const isManual = (key) => queries[key].sorts[0]?.field === 'manual';
+const hasHandles = () => Boolean(savedView()) && isManual('tasks') && !state.query;
+const inOrder = (things, order) => [...things].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : order.length) - (order.includes(b.id) ? order.indexOf(b.id) : order.length));
+const visibleTasks = () => { const found = tasks.filter((task) => inView(task) && isShownByStatus(task) && match(task.title) && passes('tasks', task, queries.tasks.filter)); return isManual('tasks') ? inOrder(found, queries.tasks.order) : sorted('tasks', found, queries.tasks.sorts); };
+const makeManual = (order) => touch('tasks', () => { queries.tasks.sorts = [{ field: 'manual' }]; queries.tasks.order = order; });
+const chooseManual = () => {
+  const shown = visibleTasks().map((task) => task.id), last = queries.tasks.order && inOrder(visibleTasks(), queries.tasks.order).map((task) => task.id);
+  if (!last || last.join() === shown.join()) return makeManual(last ?? shown);
+  ask('Use your last manual order?', '', [['Use last order', '', () => makeManual(last)], ['Use this order', '', () => makeManual(shown)], cancelButton]);
+};
+const moveTask = (from, to) => { const order = visibleTasks().map((task) => task.id), [moved] = order.splice(from, 1); order.splice(to, 0, moved); touch('tasks', () => { queries.tasks.order = order; }); };
+const sortName = (key, name) => (name === 'manual' ? 'Manual' : FIELDS[key][name][0]);
 const viewCount = (name) => { const view = views.find((one) => one.name === name); return tasks.filter((task) => (name === 'Archived' || isOpen(task)) && inView(task, name) && (!view || passes('tasks', task, view.query.filter))).length; };
 const visibleTracks = () => { const found = tracks.filter((track) => match(track[0] + ' ' + track[1] + ' ' + track[5]) && passes('tracks', track, queries.tracks.filter)); return queries.tracks.sorts.length ? sorted('tracks', found, queries.tracks.sorts) : found; };
 const queryLine = (key) => {
   const { filter, sorts } = queries[key], count = countFilters(filter), view = key === 'tasks' && savedView();
   if (!count && !sorts.length) return '';
-  const words = `${count ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Filter')}>${icon('filter', 14, DEEP)}<b>${plural(count, 'filter')}</b></button>` : ''}${sorts.length ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Sort')}>${icon('sort', 14, DEEP)}<b>${plural(sorts.length, 'sort')}</b></button>` : ''}`;
+  const words = `${count ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Filter')}>${icon('filter', 14, DEEP)}<b>${plural(count, 'filter')}</b></button>` : ''}${sorts.length ? `<button class="r" style="gap:5px;height:36px" ${act('sheet', key + 'Sort')}>${icon('sort', 14, DEEP)}<b>${isManual(key) ? 'Manual' : plural(sorts.length, 'sort')}</b></button>` : ''}`;
   const end = view ? (view.base ? `<span class="m">All changes saved</span><button class="word deep" style="height:36px" ${act('resetView')}>Reset</button>` : '') : key === 'tasks' ? `<button class="word deep" style="height:36px" ${act('saveView')}>Save view</button>` : '';
   return `<div class="r queryline">${words}<span class="g"></span>${end || view ? end : `<button class="word" style="height:36px" ${act('clearQuery', key)}>Clear</button>`}</div>`;
 };
@@ -543,7 +551,7 @@ function filterRows(key, group, path) {
 }
 const adders = (key, path) => `<button class="word deep" style="height:38px;padding-left:0" ${act('fAdd', key + '|' + path.join('.'))}>${icon('plus', 15)}Add filter</button>${path.length < 2 ? `<button class="word deep" style="height:38px" ${act('gAdd', key + '|' + path.join('.'))}>${icon('plus', 15)}Add group</button>` : ''}`;
 const filterSheet = (key) => ['Filter', `<div style="padding:0 15px 6px">${queries[key].filter.items.length ? '<div class="m" style="padding-bottom:2px">Where</div>' : ''}${filterRows(key, queries[key].filter, [])}<div class="r">${adders(key, [])}<span class="g"></span><button class="word" style="height:38px;padding-right:0" ${act('fClear', key)}>Clear</button></div><div class="m" role="status" style="border-top:1px solid ${LINE};padding:9px 0 3px">${key === 'routines' ? `${visibleRoutines().length} of ${plural(routines.filter((one) => !one.archived).length, 'routine')} match` : key === 'tasks' ? `${visibleTasks().length} of ${plural(tasks.length, 'task')} match` : `${(key === 'tracks' ? visibleTracks() : tracks.filter((track) => passes(key, track, queries[key].filter))).length} of ${plural(tracks.length, 'track')} match`}</div></div>`];
-const sortSheet = (key) => ['Sort', `<div style="padding:0 15px 6px"><div class="m">${queries[key].sorts.length ? 'Sort by' : key === 'tasks' ? 'Sorted by date created.' : 'Sorted by title.'}</div>${queries[key].sorts.map((sort, index) => `<div class="r" style="gap:5px;height:40px">${box(FIELDS[key][sort.field][0], 'sField', key + '|' + index)}${box(sort.down ? 'Descending' : 'Ascending', 'sWay', key + '|' + index)}<span class="g"></span><button class="b" style="margin-right:-12px" aria-label="Remove sort" title="Remove sort" ${act('sRemove', key + '|' + index)}>${icon('close', 16)}</button></div>`).join('')}<button class="word deep" style="height:38px;padding-left:0" ${act('sAdd', key)}>${icon('plus', 15)}Add sort</button></div>`];
+const sortSheet = (key) => ['Sort', `<div style="padding:0 15px 6px"><div class="m">${queries[key].sorts.length ? 'Sort by' : key === 'tasks' ? 'Sorted by date created.' : 'Sorted by title.'}</div>${queries[key].sorts.map((sort, index) => `<div class="r" style="gap:5px;height:40px">${box(sortName(key, sort.field), 'sField', key + '|' + index)}${sort.field === 'manual' ? '' : box(sort.down ? 'Descending' : 'Ascending', 'sWay', key + '|' + index)}<span class="g"></span><button class="b" style="margin-right:-12px" aria-label="Remove sort" title="Remove sort" ${act('sRemove', key + '|' + index)}>${icon('close', 16)}</button></div>`).join('')}${isManual(key) ? '' : `<button class="word deep" style="height:38px;padding-left:0" ${act('sAdd', key)}>${icon('plus', 15)}Add sort</button>`}</div>`];
 const sortFields = (key) => Object.keys(FIELDS[key]).filter((name) => !['task', 'missing'].includes(name));
 const LIST_PAGES = {
   Tasks: () => { const found = visibleTasks(); return tabBar() + viewLine(state.view, found.length, ['drawer', 'tasks'], button('search', 'Search tasks', 'search') + button('more', 'More', 'menu', 'tasks')) + queryLine('tasks') + list(found.map(taskRow).join('') || empty('No tasks match.')); },
@@ -572,7 +580,7 @@ const LIST_ACTIONS = {
   fPick: (value, node) => { const [key, path] = split(value), item = conditionAt(key, path), [, kind, , options] = FIELDS[key][item.field]; openPick(node, 'Value', kind === 'bool' ? ['Yes', 'No'] : kind === 'date' ? [...Object.keys(DATE_VALUES), 'Exact date'] : options, item.value, (chosen) => { if (chosen === 'Exact date') { state.dialog = { type: 'calendar', title: 'Exact date', month: TODAY.slice(0, 7), date: '', save: (date) => touch(key, () => { item.value = date; }) }; return; } touch(key, () => { item.value = chosen; }); }); },
   fToggle: (value) => { const [key, path, name] = value.split('|'); touch(key, () => { const item = conditionAt(key, toPath(path)); item.value = item.value.includes(name) ? item.value.filter((one) => one !== name) : [...item.value, name]; }); },
   sAdd: (key) => touch(key, () => { const next = sortFields(key).find((name) => !queries[key].sorts.some((sort) => sort.field === name)); if (next) queries[key].sorts.push({ field: next }); }),
-  sField: (value, node) => { const [key, index] = value.split('|'); const sort = queries[key].sorts[index]; openPick(node, 'Sort field', sortFields(key).map((name) => ({ v: name, label: FIELDS[key][name][0] })), sort.field, (name) => touch(key, () => { sort.field = name; })); },
+  sField: (value, node) => { const [key, index] = value.split('|'); const sort = queries[key].sorts[index]; openPick(node, 'Sort field', [...(key === 'tasks' && savedView() ? ['manual'] : []), ...sortFields(key)].map((name) => ({ v: name, label: sortName(key, name) })), sort.field, (name) => (name === 'manual' ? chooseManual() : touch(key, () => { sort.field = name; }))); },
   sWay: (value, node) => { const [key, index] = value.split('|'); const sort = queries[key].sorts[index]; openPick(node, 'Direction', ['Ascending', 'Descending'], sort.down ? 'Descending' : 'Ascending', (way) => touch(key, () => { sort.down = way === 'Descending'; })); },
   sRemove: (value) => { const [key, index] = value.split('|'); touch(key, () => queries[key].sorts.splice(index, 1)); },
   clearQuery: (key) => { queries[key] = query(); },
@@ -624,19 +632,18 @@ function stepRows(task, off) {
   const mark = (glyph, on, label) => `<span class="r" ${on ? `title="${label}"` : ''}>${on ? icon(glyph, 14, SOFT) : ''}</span>`;
   const paint = (item, id, deep, isLastInList) => {
     if (!item.c) number += 1;
-    const isPicked = picked?.includes(id), isOpenRow = state.openStep === id && !picked && !state.inserting && !off, fixed = off || item.done || picked || state.inserting;
+    const isPicked = picked?.includes(id), isFixed = off || item.done || picked || state.inserting;
     const lead = picked ? `<span class="tickbox ${isPicked ? 'on' : ''}">${isPicked ? icon('tick', 14, ON, 3) : ''}</span>` : `<span class="grip m" ${off ? '' : `data-grip="${id}"`} title="Drag to move">${icon('grip', 15)}</span>`;
     const kind = item.c ? `<button class="fold" aria-label="${item.open ? 'Collapse' : 'Expand'} ${esc(item.n)}" title="${item.open ? 'Collapse' : 'Expand'}" ${act('fold', id)}>${icon(item.open ? 'down' : 'right', 16)}</button>` : `<button class="fold" aria-label="Mark ${esc(stepName(item, task))} done" title="${item.done ? 'Done' : 'Mark done'}" ${item.done || off || picked || state.inserting ? 'disabled' : act('check', id)}>${icon(item.done ? 'doneCircle' : 'circle', 19, item.done ? DEEP : SOFT)}</button>`;
     const total = item.c ? itemTime(item) : item.t;
     const loops = item.loops > 1 ? (item.loopsDone ? `${item.loopsDone} of ${item.loops}` : `${item.loops}`) : '';
-    const time = item.c ? `<span class="num">${hours(total)}</span>` : `<button class="num len" title="Change the length" aria-label="Change the length of ${esc(stepName(item, task))}" ${fixed ? 'disabled' : act('length', id)}>${mins(total)}</button>`;
-    const row = `<div class="r row steprow ${isOpenRow ? 'openrow' : ''}" data-row="${id}" ${picked ? act('pick', id) : state.inserting || off ? '' : act('openStep', id)}>${lead}${'<i class="guide"></i>'.repeat(pathOf(id).length - 1)}${item.c ? '' : `<span class="m num" style="width:12px;text-align:right;margin-right:2px">${number}</span>`}${kind}${field('st-' + id, item.n, item.c ? 'Group name' : `Step ${number}`, 'stepTitle', `data-v="${id}" class="steptitle g ${item.c ? 'strong' : ''}" placeholder="${item.c ? 'Group name' : 'Step title'}" ${fixed ? 'disabled' : ''}`)}<span class="slots" style="grid-template-columns:${columns}">${used.loops ? value('loop', loops, 'Loops') : ''}${used.metric ? value('gauge', item.metric, 'Metric') : ''}${used.music ? mark('music', item.music, 'Own music') : ''}${used.wait ? mark('wait', item.wait, 'Waits for done') : ''}${time}</span></div>`;
-    const more = !isOpenRow ? '' : `<div class="r stepmore">${item.done ? '' : `<button ${act('loops', id)}>${icon('loop', 15)}Loops ${item.loops ?? 1}</button>${item.c ? `<button ${act('ungroup', id)}>${icon('group', 15)}Ungroup</button>` : `<button class="${item.wait ? 'on' : ''}" aria-pressed="${Boolean(item.wait)}" ${act('wait', id)}>${icon('wait', 15)}Wait for done</button><button class="${item.metrics?.length ? 'on' : ''}" ${act('stepMetrics', id)}>${icon('gauge', 15)}${item.metrics?.length ? plural(item.metrics.length, 'metric') : 'Metric'}</button><button ${act('stepSettings', id)}>${icon('sliders', 15)}More</button>`}`}</div>`;
-    rows.push(gap(id, 'Add a step here') + row + more);
-    if (item.c && item.open) { item.c.forEach((child, index) => paint(child, `${id}.${index}`, true)); if (!item.c.length) rows.push(`<div class="r row m" style="height:36px;padding-left:44px">Empty group</div>`); if (state.inserting) rows.push(gap(`${id}.${item.c.length}`, 'Add a step at the end of the group')); }
+    const time = item.c ? `<span class="num">${hours(total)}</span>` : `<span class="num">${mins(total)}</span>`;
+    const row = `<div class="r row steprow ${state.fresh === 'Step|' + id ? 'fresh' : ''}" data-row="${id}" ${picked ? act('pick', id) : isFixed ? '' : act('stepSettings', id)}>${lead}${'<i class="guide"></i>'.repeat(pathOf(id).length - 1)}${item.c ? '' : `<span class="m num" style="width:12px;text-align:right;margin-right:2px">${number}</span>`}${kind}<span class="steptitle g ${item.c ? 'strong' : ''}">${esc(stepName(item, task))}</span><span class="slots" style="grid-template-columns:${columns}">${used.loops ? value('loop', loops, 'Loops') : ''}${used.metric ? value('gauge', item.metric, 'Metric') : ''}${used.music ? mark('music', item.music, 'Own music') : ''}${used.wait ? mark('wait', item.wait, 'Waits for done') : ''}${time}</span></div>`;
+    rows.push(gap(id, 'Add here') + row);
+    if (item.c && item.open) { item.c.forEach((child, index) => paint(child, `${id}.${index}`, true)); if (!item.c.length) rows.push(`<div class="r row m" style="height:36px;padding-left:44px">Empty group</div>`); if (state.inserting) rows.push(gap(`${id}.${item.c.length}`, 'Add at the end of the group')); }
   };
   task.steps.forEach((item, index) => paint(item, String(index), false));
-  if (state.inserting) rows.push(gap(String(task.steps.length), 'Add a step at the end'));
+  if (state.inserting) rows.push(gap(String(task.steps.length), 'Add at the end'));
   return rows.join('');
 }
 const selectedItems = () => everyItem(currentTask().steps).filter(({ id }) => state.selecting.includes(id)).map(({ item }) => item).filter((item, _, all) => !all.some((other) => holds(other, item)));
@@ -647,7 +654,7 @@ const selectionTools = () => {
   const words = groups ? [plural(groups, 'group'), steps && plural(steps, 'step')].filter(Boolean).join(' and ') : steps;
   return `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${words} selected${state.copied.length ? `, ${plural(state.copied.length, 'item')} copied` : ''}</div><div class="r">${tool(all ? 'none' : 'all', all ? 'None' : 'All', all ? 'selectNone' : 'selectAll')}${tool('copy', 'Copy', 'copy', undefined, !items.length)}${tool('paste', 'Paste', 'paste', undefined, !state.copied.length)}${groups && !steps && !(groups > 1 && canGroup) ? tool('group', 'Ungroup', 'ungroupPicked') : tool('group', 'Group', 'group', undefined, !canGroup)}${tool('trash', 'Delete', 'deletePicked', undefined, !items.length)}${historyTools(task)}${tool('close', 'Done', 'select')}</div></div>`;
 };
-const insertTools = () => `<div class="r nav" style="padding:0 6px 0 15px"><span class="g" style="font-size:14px">Tap where the new step goes.</span><button class="word" ${act('inserting')}>${icon('close', 17)}Cancel</button></div>`;
+const insertTools = () => `<div class="r nav" style="padding:0 6px 0 15px"><span class="g" style="font-size:14px">Tap where to add.</span><button class="word" ${act('inserting')}>${icon('close', 17)}Cancel</button></div>`;
 const entryTools = () => { const routine = current(), isAll = state.selecting.length === routine.entries.length; return `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${state.selecting.length} selected</div><div class="r">${tool(isAll ? 'none' : 'all', isAll ? 'None' : 'All', isAll ? 'selectNone' : 'selectAll')}${tool('trash', 'Remove', 'removeEntries', undefined, !state.selecting.length)}${historyTools(routine)}${tool('close', 'Done', 'select')}</div></div>`; };
 const EDITOR_PAGES = {};
 function finish(task) {
@@ -676,9 +683,9 @@ function dropOn(from, to) {
   if (here() === 'Routine') { const { entries } = current(); const [moved] = entries.splice(from, 1); entries.splice(to, 0, moved); return Number(to); }
   const task = currentTask(), item = findStep(from), target = findStep(to);
   if (item === target || holds(item, target)) return from;
-  const isInside = target.c && !target.c.length && target.open;
+  const isInside = Boolean(target.c) && homeOf(from, task) !== target.c;
   if (!fits(isInside ? to + '.0' : to, [item])) { pastOf(task).undo.pop(); toast('A group inside a group cannot hold another group.'); return from; }
-  if (isInside) { removeItem(task, item); target.c.push(item); return idOf(item, task); }
+  if (isInside) { removeItem(task, item); if (target.open) target.c.unshift(item); else target.c.push(item); return idOf(item, task); }
   const isDown = String(from).localeCompare(String(to), undefined, { numeric: true }) < 0;
   removeItem(task, item);
   const home = homeOf(idOf(target, task), task);
@@ -702,7 +709,7 @@ const outlineSheet = () => {
 };
 const showRow = (selector) => setTimeout(() => $(selector)?.scrollIntoView({ block: 'nearest' }));
 const EDITOR_ACTIONS = {
-  undo: () => { stepBack(current()); state.selecting &&= []; state.openStep = null; }, redo: () => { stepForward(current()); state.selecting &&= []; },
+  undo: () => { stepBack(current()); state.selecting &&= []; }, redo: () => { stepForward(current()); state.selecting &&= []; },
   undoDone: () => { stepBack(state.toast.undo); state.toast = null; },
   complete: (id) => { const task = tasks.find((one) => one.id === Number(id)); if (!isOpen(task)) return change(task, () => { task.status = 'Ready'; allSteps(task).forEach((item) => { delete item.done; }); }); if (allSteps(task).filter((item) => !item.done).length > 1) completeAsk(task); else change(task, finish); },
   pickStatus: (_, node) => { const task = currentTask(); openPick(node, 'Status', statusNames.map((name) => ({ v: name, label: name, lead: statusIcon(name, shareDone(task), 18) })), task.status, (name) => { if (name === task.status) return; if (name === 'Done') return completeAsk(task); if (name === 'Canceled' && task.repeat) return ask('Cancel this recurring task?', 'The task will not come back while it is Canceled.', [['Keep task', '', () => {}], ['Cancel task', 'danger', () => change(task, () => { task.status = name; })]]); change(task, () => { if (task.status === 'Done') allSteps(task).forEach((item) => { delete item.done; }); task.status = name; }); }); },
@@ -715,18 +722,11 @@ const EDITOR_ACTIONS = {
   addComment: () => { currentTask().comments.unshift({ date: 'Dec 23', text: state.comment.trim() }); state.comment = ''; },
   editComment: (index) => { const comment = currentTask().comments[index]; state.dialog = { type: 'text', title: 'Edit comment', value: comment.text, save: (text) => { comment.text = text; } }; focusLater('commentedit'); },
   deleteComment: (index) => ask('Delete this comment?', '', [cancelButton, ['Delete', 'danger', () => currentTask().comments.splice(index, 1)]]),
-  openStep: (id, node, event) => { const isTyping = event.target.matches('input'); state.openStep = state.openStep === id && !isTyping ? null : id; },
-  check: (id) => { const task = currentTask(), item = findStep(id); keypad('How long did it take?', `Suggested answer for ${esc(stepName(item, task))}: ${mins(item.t)}.`, 'time', toDigits(item.t), 'Mark done', () => change(task, () => { if (item.loops > 1) item.loopsDone = (item.loopsDone ?? 0) + 1; if (!(item.loops > 1) || item.loopsDone >= item.loops) { item.done = true; if (state.openStep === id) state.openStep = null; } if (allSteps(task).every((one) => one.done)) finish(task); })); },
-  length: (id) => { const item = findStep(id); keypad('Step length', esc(stepName(item, currentTask())), 'time', toDigits(item.t), 'OK', (seconds) => { if (seconds > 86400) return 'A step can be up to 24 hours long.'; change(currentTask(), () => { item.t = seconds; }); return null; }); },
-  loops: (id) => { const item = findStep(id); keypad(item.c ? 'Group loops' : 'Step loops', esc(stepName(item, currentTask())), 'count', String(item.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; change(currentTask(), () => { item.loops = n; }); return null; }); },
-  wait: (id) => { const item = findStep(id); change(currentTask(), () => { item.wait = !item.wait; }); },
+  check: (id) => { const task = currentTask(), item = findStep(id); keypad('How long did it take?', `Suggested answer for ${esc(stepName(item, task))}: ${mins(item.t)}.`, 'time', toDigits(item.t), 'Mark done', () => change(task, () => { if (item.loops > 1) item.loopsDone = (item.loopsDone ?? 0) + 1; if (!(item.loops > 1) || item.loopsDone >= item.loops) { item.done = true; } if (allSteps(task).every((one) => one.done)) finish(task); })); },
   fold: (id) => { const item = findStep(id); item.open = !item.open; },
-  ungroup: (id) => change(currentTask(), () => { const group = findStep(id); homeOf(id).splice(pathOf(id).at(-1), 1, ...group.c); state.openStep = null; }),
-  addStep: () => { change(currentTask(), (task) => task.steps.push(step('', 300))); const id = String(currentTask().steps.length - 1); state.openStep = id; focusLater('st-' + id); showRow(`[data-row="${id}"]`); },
-  addGroup: () => { change(currentTask(), (task) => task.steps.push({ n: '', loops: 1, open: true, c: [] })); const id = String(currentTask().steps.length - 1); state.openStep = id; focusLater('st-' + id); showRow(`[data-row="${id}"]`); },
-  inserting: () => { state.inserting = !state.inserting; state.selecting = null; state.openStep = null; if (state.inserting) showSteps(); },
-  insert: (id) => { change(currentTask(), (task) => insertAt(task, id, [step('', 300)])); state.inserting = false; state.openStep = id; focusLater('st-' + id); },
-  select: () => { state.selecting = state.selecting ? null : []; state.inserting = false; state.openStep = null; if (state.selecting && onTask()) showSteps(); },
+  inserting: () => { state.inserting = !state.inserting; state.selecting = null; if (state.inserting) showSteps(); },
+  insert: (id) => { state.inserting = false; openAdder('Step', id); },
+  select: () => { state.selecting = state.selecting ? null : []; state.inserting = false; if (state.selecting && onTask()) showSteps(); },
   selectAll: () => { state.selecting = here() === 'Routine' ? current().entries.map((_, index) => index) : everyItem(currentTask().steps).map(({ id }) => id); },
   selectNone: () => { state.selecting = []; },
   pick: (id) => {
@@ -749,7 +749,6 @@ const EDITOR_BINDS = {
   title: (value) => typed(currentTask(), 'title', (task) => { task.title = value.replace(/\n/g, ' '); }),
   routineName: (value) => typed(current(), 'title', (routine) => { const before = routine.name, name = value.replace(/\n/g, ' '); routines.forEach((one) => one.entries.forEach((entry) => { if (entry.routine === before) entry.routine = name; })); routine.name = name; }),
   notes: (value) => { state.noteEditing = true; typed(currentTask(), 'notes', (task) => { task.notes = value; }); },
-  stepTitle: (value, id) => typed(currentTask(), 'step' + id, () => { findStep(id).n = value; }),
   comment: (value) => { state.comment = value; },
   dialogText: (value) => { state.dialog.value = value; },
   named: (value) => { state.dialog.value = value; },
@@ -930,17 +929,19 @@ const SHEETS = {
   energy: () => ['Planned energy', line('bolt', 'Planned for today', '95') + line('bolt', 'Your limit', '100')],
   plan: () => ['Plan view, Thu, Dec 24', [['6:30', 'Morning', '2 h 25 min of 2 h', 'over by 35 min'], ['9:30', 'Deep work', '2 h of 2 h 30 min'], ['12:00', 'Movement', '35 min of 45 min'], ['20:30', 'Evening', '55 min of 1 h']].map(([time, name, plan, over]) => `<div class="r row" style="height:44px;gap:10px"><span class="num m" style="width:38px">${time}</span><span class="g t">${name}</span>${over ? `<span class="red">${over}</span>` : ''}<span class="m">${plan}</span></div>`).join('')],
 };
-const ADDS = { Tasks: 'a task', Routines: 'a routine', Blocks: 'a block', Metrics: 'a metric', Playlists: 'a playlist' };
+const ADDS = { Tasks: 'a task', Routines: 'a routine', Blocks: 'a block', Step: 'a step', StepGroup: 'a step group', Metrics: 'a metric', Playlists: 'a playlist' };
 const adder = () => {
   const page = state.adding, what = ADDS[page], isTask = page === 'Tasks', draft = draftOf(page), isMore = draft.more || draft.p || draft.repeat || draft.status !== 'Ready';
-  const dueName = draft.due ? dateText(draft.due.date) + (draft.due.time ? ' ' + draft.due.time : '') : 'Date', isPlan = ['Tasks', 'Routines', 'Blocks'].includes(page);
-  const kinds = isPlan ? `<div class="r kinds" role="tablist" aria-label="What to add">${[['Tasks', 'Task', 'check'], ['Routines', 'Routine', 'routine'], ['Blocks', 'Block', 'calendar']].map(([name, label, glyph]) => `<button role="tab" aria-selected="${name === page}" class="${name === page ? 'on' : ''}" ${act('addKind', name)}>${icon(glyph, 17)}${label}</button>`).join('')}</div>` : `<b style="display:block;font-size:17px;line-height:22px;font-weight:600;margin:0 0 10px">New ${what.slice(2)}</b>`;
-  return `<div class="scrim" ${act('close')}></div><div class="dialog" role="dialog" aria-label="Add ${what}">${kinds}<span class="r input" style="height:46px;padding:0 0 0 13px">${field('new', draft.title, 'Add ' + what, 'draftTitle', `class="bare g" style="font-size:16px" placeholder="Name ${what}"`)}<button class="b" aria-label="Clear" title="Clear" ${act('draftClear')}>${icon('close', 17)}</button></span><div class="r" style="gap:6px;margin-top:10px;flex-wrap:wrap">${isTask ? `<button class="chip r ${draft.due ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftDue')}>${icon('calendar', 15)}${dueName}</button>${isMore ? `<button class="chip r" style="gap:5px;height:38px" ${act('draftStatus')}>${statusIcon(draft.status, 0.3, 15)}${draft.status}${icon('down', 13)}</button><button class="chip r ${draft.repeat ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftDue')}>${icon('repeat', 14)}${repeatShort(draft.repeat, draft.due?.date ?? TODAY) || 'Repeat'}</button><button class="chip r ${draft.p ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftPriority')}>${flagIcon(draft.p, 15)}${draft.p ? 'P' + draft.p : 'Priority'}${icon('down', 13)}</button>` : `<button class="chip" style="height:38px" ${act('draftMore')}>More</button>`}` : ''}<span class="r" style="gap:6px;margin-left:auto">${isTask || page === 'Routines' ? `<button class="b" style="border:1px solid var(--edge);border-radius:4px;height:38px;width:42px" aria-label="Add and open the editor" title="Add and open the editor" ${act('addOpen')}>${icon('pencil', 17)}</button>` : ''}<button class="startbtn" style="height:38px" ${draft.title.trim() ? act('add') : 'disabled'}>Add</button></span></div></div>`;
+  const dueName = draft.due ? dateText(draft.due.date) + (draft.due.time ? ' ' + draft.due.time : '') : 'Date', isPlan = ['Tasks', 'Routines', 'Blocks'].includes(page), isInTask = canAddSteps(), isPart = ['Step', 'StepGroup'].includes(page);
+  const partKinds = [['Step', 'Step', 'timer'], ...(!isInTask || !state.addAt || fits(state.addAt, [{ c: [] }]) ? [['StepGroup', 'Step group', 'group']] : []), ...(state.addAt ? [] : [['Tasks', 'Task', 'check']])];
+  const kinds = isPlan || isPart ? `<div class="r kinds" role="tablist" aria-label="What to add">${(isInTask ? partKinds : [['Tasks', 'Task', 'check'], ['Routines', 'Routine', 'routine'], ['Blocks', 'Block', 'calendar']]).map(([name, label, glyph]) => `<button role="tab" aria-selected="${name === page}" class="${name === page ? 'on' : ''}" ${act('addKind', name)}>${icon(glyph, 17)}${label}</button>`).join('')}</div>` : `<b style="display:block;font-size:17px;line-height:22px;font-weight:600;margin:0 0 10px">New ${what.slice(2)}</b>`;
+  return `<div class="scrim" ${act('close')}></div><div class="dialog" role="dialog" aria-label="Add ${what}">${kinds}<span class="r input" style="height:46px;padding:0 0 0 13px">${field('new', draft.title, 'Add ' + what, 'draftTitle', `class="bare g" style="font-size:16px" placeholder="Name ${what}"`)}<button class="b" aria-label="Clear" title="Clear" ${act('draftClear')}>${icon('close', 17)}</button></span><div class="r" style="gap:6px;margin-top:10px;flex-wrap:wrap">${isPart ? `${page === 'Step' ? `<button class="chip r" style="gap:5px;height:38px" ${act('draftLength')}>${icon('timer', 15)}${mins(draft.t ?? 300)}</button>` : ''}<button class="chip r" style="gap:5px;height:38px" ${act('draftLoops')}>${icon('loop', 15)}${plural(draft.loops ?? 1, 'loop')}</button>` : ''}${isTask ? `<button class="chip r ${draft.due ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftDue')}>${icon('calendar', 15)}${dueName}</button>${isMore ? `<button class="chip r" style="gap:5px;height:38px" ${act('draftStatus')}>${statusIcon(draft.status, 0.3, 15)}${draft.status}${icon('down', 13)}</button><button class="chip r ${draft.repeat ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftDue')}>${icon('repeat', 14)}${repeatShort(draft.repeat, draft.due?.date ?? TODAY) || 'Repeat'}</button><button class="chip r ${draft.p ? 'on' : ''}" style="gap:5px;height:38px" ${act('draftPriority')}>${flagIcon(draft.p, 15)}${draft.p ? 'P' + draft.p : 'Priority'}${icon('down', 13)}</button>` : `<button class="chip" style="height:38px" ${act('draftMore')}>More</button>`}` : ''}<span class="r" style="gap:6px;margin-left:auto">${isTask || isPart || page === 'Routines' ? `<button class="b" style="border:1px solid var(--edge);border-radius:4px;height:38px;width:42px" aria-label="Add and open the editor" title="Add and open the editor" ${act('addOpen')}>${icon('pencil', 17)}</button>` : ''}<button class="startbtn" style="height:38px" ${draft.title.trim() ? act('add') : 'disabled'}>Add</button></span></div></div>`;
 };
 function addThing(isOpened) {
   const page = state.adding, draft = draftOf(page), title = draft.title.trim();
   if (!title) return;
   delete state.drafts[page];
+  if (['Step', 'StepGroup'].includes(page)) return addPart(page, title, draft, isOpened);
   let id = title;
   if (page === 'Tasks') { const { status, p, due: date, repeat, ends, missed } = draft; ({ id } = newTask({ title, status, p, due: date, repeat, ends, missed })); }
   if (page === 'Routines') { id = routines.length; routines.push({ id, name: title, entries: [] }); }
@@ -950,12 +951,24 @@ function addThing(isOpened) {
   goTo(page, id);
   if (isOpened) state.stack.push({ page: page === 'Tasks' ? 'Task' : 'Routine', id });
 }
-const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.openStep = null; state.noteEditing = false; state.comment = ''; };
+const canAddSteps = () => here() === 'Task' && !isLocked(currentTask());
+function addPart(page, title, draft, isOpened) {
+  const task = currentTask(), at = state.addAt ?? String(task.steps.length), loops = draft.loops ?? 1;
+  change(task, () => insertAt(task, at, [page === 'Step' ? step(title, draft.t ?? 300, { loops }) : { n: title, loops, open: true, c: [] }]));
+  state.overlay = null;
+  state.fresh = 'Step|' + at;
+  showRow('.fresh');
+  clearTimeout(freshTimer);
+  freshTimer = setTimeout(() => { state.fresh = null; render(); }, 5000);
+  if (isOpened) ACTIONS.stepSettings(at);
+}
+const openAdder = (page, at = null) => { state.adding = page; state.addAt = at; state.overlay = { kind: 'add' }; draftOf(page); focusLater('new'); };
+const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.noteEditing = false; state.comment = ''; };
 const REST_ACTIONS = {
-  area: (name) => { state.overlay = null; state.songPicks = null; state.area = name; state.stack = []; state.query = null; state.selecting = null; state.inserting = false; state.openStep = null; },
+  area: (name) => { state.overlay = null; state.songPicks = null; state.area = name; state.stack = []; state.query = null; state.selecting = null; state.inserting = false; },
   tab: (name) => { state.overlay = null; state.tab[state.area] = name; state.query = null; },
-  crumb: (index) => { state.overlay = null; if (here() === 'Session' && Number(index)) { state.stack = state.stack.slice(0, 1); return; } state.stack = state.stack.filter((page) => page.page !== 'Run').slice(0, Math.max(0, Number(index) - 1)); state.selecting = null; state.inserting = false; state.openStep = null; },
-  back: () => { state.overlay = null; state.songPicks = null; if (state.ended) return RUN_ACTIONS.leaveRun(); state.stack.pop(); state.selecting = null; state.inserting = false; state.openStep = null; },
+  crumb: (index) => { state.overlay = null; if (here() === 'Session' && Number(index)) { state.stack = state.stack.slice(0, 1); return; } state.stack = state.stack.filter((page) => page.page !== 'Run').slice(0, Math.max(0, Number(index) - 1)); state.selecting = null; state.inserting = false; },
+  back: () => { state.overlay = null; state.songPicks = null; if (state.ended) return RUN_ACTIONS.leaveRun(); state.stack.pop(); state.selecting = null; state.inserting = false; },
   close: () => { state.overlay = null; },  closePick: () => { state.pick = null; },
   pickOne: (index) => { const { options, choose } = state.pick; state.pick = null; choose(options[index].v); },
   askOne: (index) => { const { buttons } = state.dialog; state.dialog = null; buttons[index][2](); },
@@ -988,7 +1001,7 @@ const REST_ACTIONS = {
   sign: (kind) => { const { sign } = state; const missing = [kind === 'new' && !sign.name && 'Name', !sign.email && 'Email', !sign.password && 'Password'].filter(Boolean); if (missing.length) { sign.error = `Fill in: ${missing.join(', ')}`; return; } if (kind === 'new' && sign.password.length < 16) { sign.error = 'Use at least 16 characters.'; return; } state.signedOut = null; state.sign = undefined; },
   useHere: () => { state.otherTab = false; }, updateApp: () => { state.update = false; toast('Updated.'); },
 };
-const REST_BINDS = { draftTitle: (value) => { draftOf(state.adding).title = value; }, sign: (value, id) => { state.sign[id] = value; state.sign.error = null; } };
+const REST_BINDS = { stepName: (value, id) => { const { item: one, task } = stepAt(id); typed(task, 'name' + id, () => { one.n = value; }); }, draftTitle: (value) => { draftOf(state.adding).title = value; }, sign: (value, id) => { state.sign[id] = value; state.sign.error = null; } };
 function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
   return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] ? `<div class="e m">${track[1]}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
@@ -1147,7 +1160,6 @@ function band() {
   let odd = false;
   $$('#list > *').forEach((node) => {
     if (node.matches('.gap')) return;
-    if (node.matches('.stepmore')) { node.classList.toggle('band', !odd); return; }
     if (!node.matches('.row, .slot, .outline')) { odd = false; return; }
     node.classList.toggle('band', odd && !['Progress', 'Trophies'].includes(here()));
     odd = !odd;
@@ -1243,7 +1255,7 @@ PAGES.Task = () => {
     + dueRow + detail('repeat', 'Repeat', task.repeat ? repeatLong(task.repeat, start) : `<span class="m">Doesn't repeat</span>`, 'right', ['openDue', 'repeat'], off) + (task.repeat && task.ends.type !== 'never' ? detail('end', 'Ends', endLong(task.ends), 'right', ['openDue', 'ends'], off) : '') + (task.repeat && task.last ? detail('tick', 'Last done', `<span class="m">${task.last}</span>`, null) : '')
     + detail('tag', 'Tags', tagText(task) || '<span class="m">None</span>', 'right', ['tags'], off)
     + detail('note', 'Notes', `<span class="r"><span class="g e">${esc(note) || '<span class="m">None</span>'}</span><span class="m" style="padding-left:10px">${plural(comments, 'comment')}</span></span>`, 'right', ['taskNotes', task.id])
-    + sectionLine('Steps', stepText(task)) + stepRows(task, off) + (off || state.selecting || state.inserting ? '' : `<button class="r addrow" ${act('addMenu')}>${icon('plus', 17, DEEP)}Add a step</button>`));
+    + sectionLine('Steps', stepText(task)) + stepRows(task, off));
 };
 PAGES.TaskNotes = () => {
   const task = currentTask(), off = isLocked(task);
@@ -1276,7 +1288,7 @@ PAGES.Run = () => {
   const outer = rounds.filter((round) => round.of > 1 && round !== shown).map((round) => `${esc(round.node.n)} ${round.n} of ${round.of}`).join(', ');
   const middle = run.paused ? `<button class="ghost" ${act('pauseRun')}>${icon('play', 17)}Resume</button><button class="ghost danger" ${act('stopRun')}>${icon('stop', 16)}Stop</button>` : `<button class="ghost" ${act('pauseRun')}>${icon('pause', 17)}Pause</button><button class="ghost" ${act('skip')}>${icon('skip', 17)}Skip</button>`;
   return `<header class="r top"><button class="b" aria-label="Minimize routine" title="Minimize routine" ${act('minimize')}>${icon('down', 20)}</button><div class="g"><b class="e" style="display:block;font-weight:600;font-size:15px">${esc(run.name)}</b><span class="m" data-ends style="font-size:13px">ends ${endsAt(run)}</span></div><button class="b" aria-label="Keep screen awake" title="Keep screen awake" aria-pressed="${state.awake}" ${act('menu', 'awake')}>${icon('bulb', 18, state.awake ? INK : SOFT)}</button>${button('more', 'More', 'menu', 'run')}</header>
-    <div class="list runpage" id="list"><div class="runname wrap">${esc(item.n)}</div><div class="m" style="font-size:15px;line-height:20px;text-align:center;height:20px">${[outer, bars && `${bars[0]} ${bars[1]} of ${bars[2]}`].filter(Boolean).join(', ')}</div><div class="water num" data-water><span data-clock>${clock(run.left)}</span>${run.paused ? `<small>${run.pausedFor ? `Paused for ${run.pausedFor} min` : 'Paused'}</small>` : ''}</div><button class="done" ${act('done')}>${icon('tick', 20, ON, 2.25)}Done</button><div class="r" style="gap:8px">${middle}<span class="split"><button ${act('extend', 60)}>${icon('plus', 16)}1 min</button><button aria-label="Add more time" title="Add more time" aria-haspopup="menu" ${act('moreTime')}>${icon('down', 17)}</button></span></div><div class="g"></div>${more(next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
+    <div class="list runpage" id="list"><div class="runname wrap">${esc(item.n)}</div><div class="m" style="font-size:15px;line-height:20px;text-align:center;height:20px">${[outer, bars && `${bars[0]} ${bars[1]} of ${bars[2]}`].filter(Boolean).join(', ')}</div><div class="water num" data-water><span data-clock>${clock(run.left)}</span>${run.paused ? `<small>${run.pausedFor ? `Paused, resumes in <span data-pause>${clock(run.pausedFor)}</span>` : 'Paused'}</small>` : ''}</div><button class="done" ${act('done')}>${icon('tick', 20, ON, 2.25)}Done</button><div class="r" style="gap:8px">${middle}<span class="split"><button ${act('extend', 60)}>${icon('plus', 16)}1 min</button><button aria-label="Add more time" title="Add more time" aria-haspopup="menu" ${act('moreTime')}>${icon('down', 17)}</button></span></div><div class="g"></div>${more(next ? `<span class="m">Next</span>&nbsp; ${esc(next.item.n)}` : 'All steps', act('runSteps'))}</div>`;
 };
 const SETTING_PAGES = {
   Calendar: ['calendar', () => (state.calendar ? 'Connected' : 'Not connected'), () => (state.calendar ? setting('calendar', 'Google Calendar', 'Connected', '', '') + setting('routine', 'Blocks calendar', state.blocksCalendar, 'down', act('pickBlocks')) + setting('timer', 'Last read', 'today at 10:42', '', '') + `<div class="r detail"><button class="word" style="padding:0" ${act('disconnect')}>Disconnect Google Calendar</button></div>` : `<div class="r detail"><span class="m g" style="font-size:14px">Google Calendar is not connected.</span></div><div class="r detail"><button class="word deep" style="padding:0" ${act('connect')}>Connect Google Calendar</button></div>`)],
@@ -1297,7 +1309,7 @@ function goTo(page, id) {
   clearTimeout(freshTimer);
   state.area = { Metrics: 'Progress', Reports: 'Progress', Playlists: 'Music' }[page] ?? 'Plan';
   state.tab[state.area] = page;
-  state.stack = []; state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.openStep = null;
+  state.stack = []; state.query = null; state.overlay = null; state.selecting = null; state.inserting = false;
   if (page === 'Tasks') setView('All tasks');
   if (page === 'Metrics') { state.metricList = 'My metrics'; delete state.chip.Kind; }
   state.fresh = page + '|' + id;
@@ -1309,10 +1321,11 @@ Object.assign(ACTIONS, {
   day: (id) => enter('Day', Number(id)), dayMove: (way) => { top().id = Number(top().id) + Number(way); },  report: (id) => enter('Report', id),
   taskNotes: (id) => enter('TaskNotes', Number(id)), runSteps: () => { state.stack.push({ page: 'RunSteps' }); showNow(); }, settingPage: (id) => enter('Setting', id),
   select: closing(ACTIONS.select), inserting: closing(ACTIONS.inserting), archiveTask: closing(ACTIONS.archiveTask), archiveRoutine: closing(ACTIONS.archiveRoutine),
-  addMenu: (_, node) => openPick(node, 'Add', [['Step', 'timer'], ['Step group', 'group']].map(([name, glyph]) => ({ v: name, label: name, lead: icon(glyph, 17, SOFT) })), null, (name) => (name === 'Step' ? ACTIONS.addStep() : ACTIONS.addGroup())),
   commentImage: () => { state.comment = `${state.comment}${state.comment ? '\n' : ''}![photo.jpg](photo.jpg)`; },
   missedMore: (index, node) => openPick(node, 'Missed step', ['Run now', 'Make a task', 'Dismiss'], null, (choice) => { state.dismissed = [...(state.dismissed ?? []), Number(index)]; const name = ['Take vitamins', 'Check calendar'][index]; if (choice === 'Run now') startRun(name, [{ k: 'timer', n: name, s: 60 }]); if (choice === 'Make a task') { const task = newTask({ title: name, due: due(TODAY) }); goTo('Tasks', task.id); } }),
-  adder: () => { state.adding = ['Routines', 'Blocks'].includes(here()) ? here() : 'Tasks'; state.overlay = { kind: 'add' }; draftOf(state.adding); focusLater('new'); },
+  adder: () => openAdder(canAddSteps() ? 'Step' : ['Routines', 'Blocks'].includes(here()) ? here() : 'Tasks'),
+  draftLength: () => { const draft = draftOf(state.adding); keypad('Step length', '', 'time', toDigits(draft.t ?? 300), 'OK', (n) => { if (!n) return 'Enter at least 1 second.'; if (n > 86400) return 'A step can be up to 24 hours long.'; draft.t = n; return null; }); },
+  draftLoops: () => { const draft = draftOf(state.adding); keypad('Loops', '', 'count', String(draft.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; draft.loops = n; return null; }); },
   addKind: (page) => { const { title } = draftOf(state.adding); state.adding = page; draftOf(page).title = title; focusLater('new'); },
   addNew: (page) => { state.adding = page; state.overlay = { kind: 'add' }; focusLater('new'); },
 });
@@ -1324,7 +1337,7 @@ Object.assign(ACTIONS, {
     if (here() === 'Task' && String(top().id) === task) state.overlay = null; else enter('Task', Number(task));
     const parts = id.split('.');
     parts.slice(1).forEach((_, index) => { findStep(parts.slice(0, index + 1).join('.')).open = true; });
-    state.openStep = id;
+    state.fresh = 'Step|' + id;
     setTimeout(() => $(`[data-row="${id}"]`)?.scrollIntoView({ block: 'center' }));
   },
   deletePicked: () => {
@@ -1547,7 +1560,7 @@ function openCondition(key, index = null) {
 const stepAt = (id) => { const [taskId, path] = id.split('|'), task = tasks.find((one) => one.id === Number(taskId)) ?? sessionTasks.find((one) => one.id === Number(taskId)); return { task, item: findStep(path, task) }; };
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item } = stepAt(id), count = conditionsAt(key).length;
-  return subHeader(esc(task.title), stepName(item, task)) + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', `${stepName(item, task)}, ${mins(item.t)}`, true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
+  return subHeader(esc(task.title), 'Step') + list(`<h3>Say</h3>${sayRow(key + '/start', 'When it starts', `${stepName(item, task)}, ${mins(item.t)}`, true)}${sayRow(key + '/half', 'Halfway', `Halfway through ${stepName(item, task)}`)}${sayRow(key + '/left', 'Before the time is up', '1 minute left')}${pref(key + '/left', false) ? countRow(key + '/leftTime', 'How long before', 's', 60, 1, 3600) : ''}${sayRow(key + '/next', 'What comes next', 'Next: {next step name}')}${pref(key + '/next', false) ? countRow(key + '/nextTime', 'How long before', 's', 30, 1, 3600) : ''}
     <h3>While it waits for you</h3>${flipRow(key + '/nag', 'Repeat a reminder', 'Until you press Done or answer.')}${pref(key + '/nag', false) ? countRow(key + '/nagTime', 'Every', 's', 30, 30, 3600) : ''}
     <h3>Music and metrics</h3>${goRow('Music', pref(key + '/music', "The routine's music"), act('musicChoice', key + '/music'))}${goRow('Metrics', item.metrics?.length ? item.metrics.map((one) => esc(one.name)).join(', ') : 'None', act('stepSettingMetrics'))}
     <h3>Play it only when</h3>${count > 1 ? pickRow(key + '/join', 'Needs', ['All of these', 'Any one of these']) : ''}${conditionList(key)}`);
@@ -1639,7 +1652,7 @@ Object.assign(ACTIONS, {
   condPick: (name, node) => { const { values } = state.dialog, options = { type: ['A metric', 'Another task is done', 'Another task is due', 'A time window'], metric: metrics.map((one) => one[0]), window: WINDOWS, combine: COMBINE, task: tasks.filter(isOpen).map((task) => task.title), repeat: Object.keys(WINDOW_SPANS) }[name], choose = (value) => { values[name] = value; if (name === 'repeat') [values.from, values.to] = WINDOW_SPANS[value]; }; if (['metric', 'task'].includes(name)) searchPick(node, name === 'task' ? 'Task' : 'Metric', 'Search', options, values[name], choose); else openPick(node, 'Choose', options, values[name], choose); },
   condSave: () => { const { dialog } = state, { values, key, index } = dialog; if (values.type === 'A metric' && !values.least && !values.most) { dialog.error = 'Enter a number in one of the two fields.'; return; } if (index === null) conditionsAt(key).push(values); else conditionsAt(key)[index] = values; state.dialog = null; },
   stepSettings: (path) => enter('StepSettings', `${top().id}|${path}`), taskSettings: () => enter('TaskSettings', top().id),
-  stepSettingMetrics: () => { const [taskId, path] = top().id.split('|'); state.stack.pop(); state.openStep = path; if (String(top()?.id) !== taskId) enter('Task', Number(taskId)); openStepMetrics(path); },
+  stepSettingMetrics: () => { const [taskId, path] = top().id.split('|'); state.stack.pop(); if (String(top()?.id) !== taskId) enter('Task', Number(taskId)); openStepMetrics(path); },
   duplicate: (id) => { const task = tasks.find((one) => one.id === Number(id)), copy = newTask({ ...clone(task), id: undefined, title: task.title + ' (copy)' }); copy.id = Math.max(...tasks.map((one) => one.id ?? 0)) + 1; goTo('Tasks', copy.id); },
   musicChoice: (key) => { state.musicFind = ''; enter('MusicChoice', key); }, musicPick: (name) => { const key = top().id; state.stack.pop(); if (!key.startsWith('routine/')) { prefs[key] = name; return; } const mine = musicOf(routines[key.split('/')[1]]); if (!mine.includes(name)) mine.push(name); }, routineMusic: () => enter('RoutineMusic', top().id), routineMusicRemove: (index) => { musicOf(routines[top().id]).splice(index, 1); }, routineSays: () => enter('RoutineSays', top().id),
   stopTask: (_, node) => { const routine = routines[top().id], key = `routine/${routine.id}/stopTask`; openPick(node, 'Stop the music at', ['No task', ...routine.entries.map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title)], pref(key, 'No task'), (name) => { prefs[key] = name; }); },
@@ -1791,7 +1804,10 @@ PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/'
 const drawStepSettings = PAGES.StepSettings;
 PAGES.StepSettings = () => {
   const id = top().id, key = 'step/' + id, { task, item: one } = stepAt(id), page = drawStepSettings(), status = one.done ? 'Done' : pref(key + '/status', 'Ready');
-  const first = one.c ? '' : `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs on its own', 'The next step starts while this one goes on, like a dishwasher.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
+  const canEdit = !isLocked(task) && !one.done, name = `<div class="titlerow r">${area('stepname', one.n, one.c ? 'Group name' : 'Step name', 'stepName', `data-v="${id}" class="title g" ${canEdit ? '' : 'disabled'}`)}</div>`;
+  const loops = setRow('Loops', '', `<span class="m">${one.loops ?? 1}</span>${icon('down', 16, SOFT)}`, act('stepLoops', id));
+  if (one.c) return subHeader(esc(task.title), 'Step group') + list(name + loops + wideButton(`${icon('group', 17)}Ungroup`, act('stepUngroup', id)));
+  const first = name + `${task.status === 'Session' ? '' : setRow('Status', '', `<span class="m">${status}</span>${icon('down', 16, SOFT)}`, act('stepStatus', id))}${setRow('Length', '', `<span class="m">${mins(one.t)}</span>${icon('down', 16, SOFT)}`, act('stepLength', id))}${loops}${flipRow(key + '/learn', 'Learn the length', 'Uses the real time of past runs.')}${setRow('Wait for done', 'The timer goes on until you press Done.', toggle(one.wait), act('stepWait', id))}${flipRow(key + '/own', 'Runs on its own', 'The next step starts while this one goes on, like a dishwasher.')}${wideButton(`${icon('play', 16)}Start this step now`, act('stepStart', id))}`;
   return page.replace('<h3>Say</h3>', first + '<h3>Say</h3>');
 };
 const TRACK_FIELDS = [['Title', 0], ['Artist', 1], ['Album', 5], ['Genre', 6], ['Mood', 2], ['Year', 7], ['BPM', 3], ['Key', 8], ['Language', 9]];
@@ -1881,14 +1897,16 @@ document.addEventListener('click', (event) => { if (!held) return; held = false;
 const goBack = ACTIONS.back, addName = ACTIONS.signOut;
 Object.assign(ACTIONS, {
   back: () => { if (here() === 'Import' && state.importAt) { state.importAt -= 1; return; } if (here() === 'Task' && !currentTask().title.trim() || here() === 'Routine' && !current().name.trim()) { ask('Leave without your unsaved changes?', 'A field has an error, so your changes are not saved.', [['Keep editing', '', () => {}], ['Leave without them', 'danger', () => { const target = current(); while (pastOf(target).undo.length && !(target.title ?? target.name).trim()) stepBack(target); goBack(); }]]); return; } goBack(); },
-  pauseFor: (_, node) => { state.overlay = null; formDialog('Pause for', { n: '5' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Pause', 'pauseSet')}`); focusLater('f-n'); },
-  pauseSet: () => { const n = Number(state.dialog.values.n); if (!n) { state.dialog.error = 'Enter at least 1 minute.'; return; } state.dialog = null; state.run.paused = true; state.run.pausedFor = n; },
-  extendBy: () => { formDialog('Add more time', { n: '20' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Add', 'extendSet')}`); focusLater('f-n'); },
+  pauseFor: (_, node) => { state.overlay = null; formDialog('Pause for', { n: '' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Pause', 'pauseSet')}`); focusLater('f-n'); },
+  pauseSet: () => { const n = Number(state.dialog.values.n); if (!n) { state.dialog.error = 'Enter at least 1 minute.'; return; } state.dialog = null; state.run.paused = true; state.run.pausedFor = n * 60; },
+  extendBy: () => { formDialog('Add more time', { n: '' }, (dialog) => `<div class="r" style="gap:10px;margin-top:12px">${formField('n', dialog.values.n, 'Minutes', 'formNumber', 'inputmode="numeric" style="text-align:center;font-size:19px!important;font-weight:600"')}<span class="m" style="font-size:16px">min</span></div>${errorLine(dialog)}${bigButton('Add', 'extendSet')}`); focusLater('f-n'); },
   extendSet: () => { const n = Number(state.dialog.values.n); if (!n) { state.dialog.error = 'Enter at least 1 minute.'; return; } state.dialog = null; state.run.left += n * 60; },
   moreTime: (_, node) => openPick(node.parentElement, 'Add more time', [...[2, 5, 10, 15].map((n) => ({ v: n, label: `${n} min`, lead: icon('plus', 16, SOFT) })), { v: 'other', label: 'Another time', lead: icon('timer', 16, SOFT) }], null, (n) => (n === 'other' ? ACTIONS.extendBy() : (state.run.left += n * 60))),
   skipTask: () => { state.overlay = null; const { run } = state, taskOf = (play) => play.path.filter((node) => node.k === 'check').at(-1), task = taskOf(run.plays[run.i]); while (state.run && taskOf(run.plays[run.i]) === task) nextPlay('skipped'); },
   stepStatus: (id, node) => { const { item: one } = stepAt(id), key = `step/${id}/status`; openPick(node, 'Status', ['Ready', 'Done', 'Skipped'], one.done ? 'Done' : pref(key, 'Ready'), (name) => { one.done = name === 'Done' || undefined; prefs[key] = name; }); },
-  stepLength: (id) => { const { item: one } = stepAt(id); keypad('Step length', '', 'time', toDigits(one.t), 'OK', (n) => { if (!n) return 'Enter at least 1 second.'; one.t = n; return null; }); }, stepWait: (id) => { const { item: one } = stepAt(id); one.wait = !one.wait; }, stepStart: (id) => { const { item: one, task } = stepAt(id); startRun(stepName(one, task), [itemNode(one)]); },
+  stepLength: (id) => { const { item: one } = stepAt(id); keypad('Step length', '', 'time', toDigits(one.t), 'OK', (n) => { if (!n) return 'Enter at least 1 second.'; if (n > 86400) return 'A step can be up to 24 hours long.'; change(stepAt(id).task, () => { one.t = n; }); return null; }); }, stepWait: (id) => { const { item: one, task } = stepAt(id); change(task, () => { one.wait = !one.wait; }); },
+  stepLoops: (id) => { const { item: one, task } = stepAt(id); keypad('Loops', '', 'count', String(one.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; change(task, () => { one.loops = n; }); return null; }); },
+  stepUngroup: (id) => { const { item: group, task } = stepAt(id), path = id.split('|')[1]; change(task, () => homeOf(path, task).splice(pathOf(path).at(-1), 1, ...group.c)); state.stack.pop(); }, stepStart: (id) => { const { item: one, task } = stepAt(id); startRun(stepName(one, task), [itemNode(one)]); },
   duplicateRoutine: (id) => { const copy = { ...clone(routines[id]), id: routines.length, name: routines[id].name + ' (copy)', last: undefined }; routines.push(copy); goTo('Routines', copy.id); },
   trackEdit: (index) => { state.overlay = null; editTrack(Number(index)); }, trackSave: () => { const { dialog } = state; if (!dialog.values.Title.trim()) { dialog.error = 'Enter a title.'; return; } TRACK_FIELDS.forEach(([name, spot]) => { const text = dialog.values[name].trim(); tracks[dialog.index][spot] = ['Year', 'BPM'].includes(name) ? Number(text) || undefined : text; }); state.dialog = null; toast('Saved in the music file.'); },
   holdDate: (value) => { const [id, when] = value.split('|'), task = tasks.find((one) => one.id === Number(id)); state.overlay = null; if (when === 'pick') { state.dialog = { type: 'calendar', title: 'Due', month: (task.due?.date ?? TODAY).slice(0, 7), date: task.due?.date, save: (date) => change(task, (one) => { one.due = { ...(one.due ?? due(TODAY)), date }; }) }; return; } change(task, (one) => { one.due = when === 'none' ? null : { ...(one.due ?? due(TODAY)), date: when === 'skip' ? nextDate(one.repeat, one.due?.date ?? TODAY) : addDays(TODAY, Number(when)) }; if (when === 'none') one.repeat = null; }); toast(when === 'none' ? 'The date is removed.' : `Due ${dueWords(task)}.`, task); },
@@ -1907,7 +1925,7 @@ for (const name of ['loading', 'failed', 'empty', 'problems']) SETTINGS[name] = 
 SETTINGS.old = () => { state.old = !state.old; };
 Object.assign(PAGE_TITLES, { RoutineSays: 'One routine › Settings', Jot: 'Plan › Notes › One note', Import: 'Settings › Import tasks', QuickAdd: 'Settings › New tasks › Buttons', Passkeys: 'Settings › Passkeys', TwoStep: 'Settings › Multi-factor authentication', DeleteAccount: 'Settings › Delete your account', Brave: 'Settings › Music folders in Brave' });
 const HOW = {
-  StepSettings: 'Open a task, tap a step, then More', TaskSettings: 'Open a task, then the three-dot menu', RoutineSays: 'Open a routine, then the three-dot menu', RoutineMusic: 'Open a routine, then Music', MusicChoice: 'Music in a step or a routine, then add', BlockSays: 'Open a block, then Says', PlanView: 'Blocks, then the calendar button',
+  StepSettings: 'Open a task, then tap a step', TaskSettings: 'Open a task, then the three-dot menu', RoutineSays: 'Open a routine, then the three-dot menu', RoutineMusic: 'Open a routine, then Music', MusicChoice: 'Music in a step or a routine, then add', BlockSays: 'Open a block, then Says', PlanView: 'Blocks, then the calendar button',
   HabitLevel: 'A habit, then a level', Goal: 'Progress, then a goal', Habit: 'Progress, then a habit', Progression: 'Progress, then a progression', Level: 'A progression, then a level', Session: 'A level, then a session', ReportEdit: 'Reports, then + or the pencil', Notes: 'Plan in the bottom bar, then Notes at the top', Jot: 'Notes, then a note', Import: 'Settings, then Import tasks', QuickAdd: 'Settings, then New tasks',
   Passkeys: 'Settings, then Sign-in and security', TwoStep: 'Settings, then Sign-in and security', DeleteAccount: 'Settings, then Sign-in and security', Brave: 'Press "Problems" beside the phone, then open Settings and Music library',
 };
@@ -1940,9 +1958,15 @@ document.addEventListener('input', (event) => { const { bind, v } = event.target
 let dragged = null;
 document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-grip]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); dragged = { from: grip.dataset.grip, to: null }; grip.closest('[data-row]').classList.add('dragged'); });
 document.addEventListener('pointermove', (event) => { if (!dragged) return; const row = document.elementFromPoint(event.clientX, event.clientY)?.closest('#phone [data-row]'); $$('.droptarget').forEach((node) => node.classList.remove('droptarget')); dragged.to = row?.dataset.row ?? null; if (row && dragged.to !== dragged.from) row.classList.add('droptarget'); });
-document.addEventListener('pointerup', () => { if (!dragged) return; const { from, to } = dragged; dragged = null; if (to !== null && to !== from) { const items = reorderable(); if (items) { const [moved] = items.splice(from, 1); items.splice(to, 0, moved); } else change(current(), () => dropOn(from, to)); state.openStep = null; } render(); });
+document.addEventListener('pointerup', () => { if (!dragged) return; const { from, to } = dragged; dragged = null; if (to !== null && to !== from) { if (here() === 'Tasks') { moveTask(Number(from), Number(to)); render(); return; } const items = reorderable(); if (items) { const [moved] = items.splice(from, 1); items.splice(to, 0, moved); } else change(current(), () => dropOn(from, to)); } render(); });
 setInterval(() => {
   const run = state.run;
+  if (run?.paused && run.pausedFor) {
+    run.pausedFor -= 1;
+    if (run.pausedFor) $$('[data-pause]').forEach((node) => { node.textContent = clock(run.pausedFor); });
+    else { run.paused = false; delete run.pausedFor; render(); }
+    return;
+  }
   if (!run || run.paused || run.asking) return;
   run.left -= 1;
   $$('[data-clock]').forEach((node) => { node.textContent = clock(run.left); });

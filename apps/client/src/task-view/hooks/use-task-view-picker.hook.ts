@@ -1,88 +1,55 @@
-import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
-import { emptyNewTaskDraft } from '@run-my-day/core/task';
-import type { TaskListItem } from '@run-my-day/core/task-screen';
-import { toUnarchivedTasks } from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/list-query';
+import { emptyNewTaskDraft } from '@run-my-day/core/task';
+import { emptyTaskListPage, type TaskListCounts } from '@run-my-day/core/task-screen';
 import {
+  type BuiltInTaskView,
   builtInTaskViews,
-  createTaskViewPickerMachine,
   isCreatingTaskView,
   isNewViewEdited,
-  isTaskViewSavePending,
-  isViewChangedSinceOpened,
+  type TaskViewChoice,
+  type TaskViewPickerEvent,
+  type TaskViewPickerSnapshot,
   toDraftQuery,
   toFoundChoices,
   toKnownViews,
   toNewTaskValues,
-  toPickedTasks,
-  toShownQuery,
-  type ShownTaskViewQuery,
-  type TaskViewApiInterface,
-  type TaskViewPickerActorRef,
-  type TaskViewPickerEvent,
-  type TaskViewPickerSnapshot,
-  toPendingTaskViewSave,
-  toTaskViewChoices,
   toTaskViewPickerPhase,
-  toTaskViewSaveStatus,
 } from '@run-my-day/core/task-view-picker';
-import { useMachine } from '@xstate/react';
-import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { taskSortFields, toTaskFilterFields } from '../components/task-filter-fields';
-import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
-import { useTaskViewManage } from './use-task-view-manage.hook';
+import { taskFilterFields } from '../components/task-filter-fields';
 import {
   allTasksName,
+  type LoadedTaskList,
   type SaveViewProps,
-  type TaskViewListProps,
   type TaskQuerySheetsProps,
-  type ViewAutosaveProps,
+  type TaskViewListProps,
+  type TaskViews,
 } from '../task-view.domain';
-import {
-  SAVE_FAILED_MESSAGE,
-  VIEW_DELETED_ELSEWHERE_MESSAGE,
-  toMatchCountText,
-  VIEW_SAVE_STATUS_TEXTS,
-} from '../task-view.messages';
+import { SAVE_FAILED_MESSAGE, toMatchCountText } from '../task-view.messages';
+import { useManualOrder } from './use-manual-order.hook';
+import { useTaskViewManage } from './use-task-view-manage.hook';
 
-export function useTaskViewPicker(
-  allTasks: TaskListItem[],
-  shownTasks: TaskListItem[],
-  dayAndTimeHistory: DayAndTimeVersion[]
-) {
-  const { taskViewApi, deviceTimeZone, clock } = useAppClients();
-  const [machine] = useState(() => createTaskViewPickerMachine(taskViewApi));
-  const [snapshot, send, actorRef] = useMachine(machine);
-  useSaveOnLeave(actorRef, taskViewApi);
-  useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
-  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
-  useRefreshOnReturn(refresh);
+export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
+  const { snapshot, send, viewAutosaveProps, shownQuery } = taskViews;
+  const { deviceTimeZone, clock } = useAppClients();
   const manage = useTaskViewManage(snapshot, send);
+  const manualOrder = useManualOrder(taskViews, list);
   const { renameViewProps, deleteViewProps } = manage;
 
+  const page = list.page ?? emptyTaskListPage;
   const { context } = snapshot;
-  const { taskViews, routineTaskIds, chosenViewId, search, find } = context;
-  const chosenView = toKnownViews(taskViews).find(view => view.id === chosenViewId) ?? null;
-  const shownQuery = toShownQuery(context);
+  const { chosenViewId, search, find } = context;
+  const chosenView = toKnownViews(context.taskViews).find(view => view.id === chosenViewId) ?? null;
   const { isQueried } = shownQuery;
-  const input = {
-    ...toQueriedTasks(shownQuery, allTasks, shownTasks),
-    search,
-    routineTaskIds,
-    dayAndTimeHistory,
-    deviceTimeZone: deviceTimeZone.readTimeZone(),
-    now: clock.now().toISOString(),
-  };
-  const choices = toTaskViewChoices(taskViews, { ...input, tasks: allTasks });
-  const builtInChoices = toTaskViewChoices(builtInTaskViews, { ...input, tasks: allTasks });
+  const { viewCounts, matchCount, queriedCount, allTasksCount, dayAndTimeHistory } = page;
+  const builtInChoices = toChoices(builtInTaskViews, viewCounts);
+  const choices = toChoices(context.taskViews, viewCounts);
 
   const viewListProps: TaskViewListProps = {
     phase: toTaskViewPickerPhase(snapshot),
-    allTasksCount: toUnarchivedTasks(shownTasks).length,
+    allTasksCount,
     builtInChoices,
     choices: toFoundChoices(choices, find),
     chosenViewId: chosenView?.id ?? null,
@@ -93,28 +60,25 @@ export function useTaskViewPicker(
     onRename: manage.renameView,
     onDelete: manage.deleteView,
     onFocusReturned: manage.clearFocusReturn,
-    onRetry: refresh,
+    onRetry: taskViews.refresh,
   };
 
-  const { today } = toDueCalendarSettings(input);
+  const { today } = toDueCalendarSettings({
+    dayAndTimeHistory,
+    deviceTimeZone: deviceTimeZone.readTimeZone(),
+    now: clock.now().toISOString(),
+  });
   const newTaskQuery = { filter: shownQuery.query.filter, defaults: emptyNewTaskDraft, today };
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
-  const pickedTasks = toPickedTasks(input);
-  const { filter, sorts } = toDraftQuery(context);
+  const { filter } = toDraftQuery(context);
   const filterBuilderProps: TaskQuerySheetsProps['filterBuilderProps'] = {
     filter,
-    fields: toTaskFilterFields(allTasks),
-    matchText: toMatchCountText(pickedTasks.length, input.tasks.length),
+    fields: taskFilterFields,
+    matchText: toMatchCountText(matchCount, queriedCount),
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
 
-  const sortListProps: TaskQuerySheetsProps['sortListProps'] = {
-    sorts,
-    fields: taskSortFields,
-    onEdit: edit => send({ type: 'sortsEdited', edit }),
-  };
   const saveViewProps = toSaveViewProps(snapshot, send);
-  const viewAutosaveProps = toViewAutosaveProps(snapshot, send);
 
   return {
     isQueried,
@@ -123,10 +87,10 @@ export function useTaskViewPicker(
     newTaskValues,
     isNarrowed: isQueried || search.trim() !== '',
     search,
-    pickedTasks,
+    matchCount,
     viewListProps,
     filterBuilderProps,
-    sortListProps,
+    ...manualOrder,
     saveViewProps,
     viewAutosaveProps,
     renameViewProps,
@@ -137,19 +101,11 @@ export function useTaskViewPicker(
   };
 }
 
-function toViewAutosaveProps(
-  snapshot: TaskViewPickerSnapshot,
-  send: (event: TaskViewPickerEvent) => void
-): ViewAutosaveProps {
-  const status = toTaskViewSaveStatus(snapshot);
-  const isResetShown = isViewChangedSinceOpened(snapshot.context);
-  const isStatusShown = isResetShown || status !== 'saved';
-  const statusText = isStatusShown ? VIEW_SAVE_STATUS_TEXTS[status] : null;
-  return {
-    statusText: snapshot.context.isDeletedElsewhere ? VIEW_DELETED_ELSEWHERE_MESSAGE : statusText,
-    isResetShown,
-    onReset: () => send({ type: 'viewReset' }),
-  };
+function toChoices(
+  views: BuiltInTaskView[],
+  counts: TaskListCounts['viewCounts']
+): TaskViewChoice[] {
+  return views.map(({ id, name }) => ({ id, name, count: counts[id] ?? 0 }));
 }
 
 function toSaveViewProps(
@@ -172,27 +128,4 @@ function toSaveViewProps(
     onNameChange: name => send({ type: 'saveNameChanged', name }),
     onSave: () => send({ type: 'saveRequested' }),
   };
-}
-
-function toQueriedTasks(
-  { isQueried, query }: ShownTaskViewQuery,
-  allTasks: TaskListItem[],
-  shownTasks: TaskListItem[]
-) {
-  return isQueried ? { tasks: allTasks, view: query } : { tasks: shownTasks, view: null };
-}
-
-function useSaveOnLeave(actorRef: TaskViewPickerActorRef, taskViewApi: TaskViewApiInterface): void {
-  useEffect(
-    () => () => {
-      const snapshot = actorRef.getSnapshot();
-      const isPending = isTaskViewSavePending(snapshot);
-      const requests = toPendingTaskViewSave(snapshot.context, isPending);
-      const { signal } = new AbortController();
-      for (const request of requests) {
-        void taskViewApi.updateTaskView(request, signal).catch(() => undefined);
-      }
-    },
-    [actorRef, taskViewApi]
-  );
 }

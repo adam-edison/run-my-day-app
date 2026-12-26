@@ -1,6 +1,5 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { listLoadStates } from '../list-load/list-load.states';
 import type {
   RoutineApiInterface,
   RoutineScreenEvent,
@@ -11,12 +10,23 @@ import type {
 export function createRoutineScreenMachine(routineApi: RoutineApiInterface) {
   return setup({
     types: {} as RoutineScreenMachineTypes,
-    actors: { loadList: createRoutineLoadRequest(routineApi) },
-    actions: { recordLoadedList: assign(toLoadedContents) },
+    actors: { loadRoutines: createRoutineLoadRequest(routineApi) },
+    actions: { recordLoadedRoutines: assign(toLoadedContents) },
   }).createMachine({
     context: { routines: [] },
     initial: 'loading',
-    states: listLoadStates,
+    states: {
+      loading: {
+        invoke: { src: 'loadRoutines' },
+        on: {
+          loaded: { target: 'ready', actions: 'recordLoadedRoutines' },
+          loadFailed: 'loadFailed',
+          refreshed: { target: 'loading', reenter: true },
+        },
+      },
+      loadFailed: { on: { refreshed: 'loading' } },
+      ready: { on: { refreshed: 'loading' } },
+    },
   });
 }
 

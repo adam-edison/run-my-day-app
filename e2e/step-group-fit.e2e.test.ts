@@ -11,8 +11,9 @@ import {
   startRoutine,
 } from './_fixtures/routine-run';
 import { openTask, readStepListFit } from './_fixtures/step-groups';
+import { expectFit } from './_fixtures/parts-fit';
 import { expect, test } from './_fixtures/test-with-server';
-import { addToSteps, openStep } from './_fixtures/step-list';
+import { addToSteps, closeStep, openStep } from './_fixtures/step-list';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 const longText = `Round ${'of slow squats with a long hold '.repeat(8)}`.slice(0, 200).trim();
@@ -37,7 +38,6 @@ test.describe('step groups on a phone', () => {
     }) => {
       const list = page.getByRole('list', { name: 'Steps' });
       const card = page.getByRole('region', { name: 'Current step' });
-      const loops = `${loopCount} ${loopCount === 1 ? 'loop' : 'loops'}`;
       const groupId = randomUUID();
       await createAccount(page, `group-fit-${loopCount}@example.com`);
       const task = await addTask(page, {
@@ -50,23 +50,22 @@ test.describe('step groups on a phone', () => {
 
       await expect.poll(() => readStepListFit(page)).toEqual(fitting);
       await page.getByRole('button', { name: `Expand ${name}` }).click();
-      await expect(list.getByRole('textbox')).toHaveCount(2);
+      await expect(list.getByLabel(/^(Step \d+|Group name)$/)).toHaveCount(2);
       await expect.poll(() => readStepListFit(page)).toEqual(fitting);
       await chooseInEditorMenu(page, 'Insert between steps');
       await expect.poll(() => readStepListFit(page)).toEqual(fitting);
       await page.getByRole('button', { name: 'Cancel' }).click();
 
       await openStep(page, name);
-      await expect.poll(() => readStepListFit(page)).toEqual(fitting);
-      await page
-        .getByRole('button', { name: `Change the loop count of ${name}, ${loops}` })
-        .click();
+      await expectFit(page, page.locator('body'));
+      await page.getByRole('button', { name: `Loops, ${loopCount}` }).click();
       const loopDialog = page.getByRole('dialog', { name: 'Group loops' });
       await expect.poll(() => isInsideScreen(page, loopDialog)).toBe(true);
       await loopDialog.getByRole('button', { name: 'Cancel' }).click();
       await expect(loopDialog).toBeHidden();
+      await closeStep(page);
 
-      await addToSteps(page, 'Step');
+      await addToSteps(page, 'Step', 'Stretch');
       await chooseInEditorMenu(page, 'Select steps');
       await page.getByRole('checkbox', { name: `Select group ${name}` }).click();
       await expect.poll(() => readStepListFit(page)).toEqual(fitting);

@@ -15,9 +15,9 @@ import {
   openTask,
   readGroupedTask,
   readOutline,
-  setGroupLoops,
   stopRun,
 } from './_fixtures/step-groups';
+import { fillNewStep, setLoops } from './_fixtures/step-list';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -36,22 +36,23 @@ test.describe('changing a group between two runs', () => {
     await stopRun(page, 'Morning routine');
 
     await openTask(page, task);
-    await setGroupLoops(page, { name: 'Round', from: 2, to: 3 });
+    await setLoops(page, { name: 'Round', to: 3 });
     await page.getByRole('button', { name: 'Expand Round' }).click();
     await chooseInEditorMenu(page, 'Insert between steps');
-    await page.getByRole('button', { name: 'Insert a step at the end of the group Round' }).click();
+    await page.getByRole('button', { name: 'Insert at the end of the group Round' }).click();
+    await fillNewStep(page, { name: 'Shake' });
     await expect
       .poll(() => readOutline(page, task))
-      .toEqual(['Round x 3: Work, Rest, Step 3', 'Set break']);
+      .toEqual(['Round x 3: Work, Rest, Shake', 'Set break']);
 
     await startRoutine(page, 'Morning routine');
     for (const [name, round] of [
       ['Work', '2 of 3'],
       ['Rest', '2 of 3'],
-      ['Step 3', '2 of 3'],
+      ['Shake', '2 of 3'],
       ['Work', '3 of 3'],
       ['Rest', '3 of 3'],
-      ['Step 3', '3 of 3'],
+      ['Shake', '3 of 3'],
     ]) {
       await expect(current.getByRole('heading', { name })).toBeVisible();
       await expect(current.getByText(round ?? '', { exact: true })).toBeVisible();

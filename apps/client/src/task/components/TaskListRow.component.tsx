@@ -1,6 +1,7 @@
 import { isLockedStatus, taskStatusLabels, toShareDone } from '@run-my-day/core/task';
 import { StyleSheet, View } from 'react-native';
 
+import { RowDragHandle } from '../../form/components/RowDragHandle.component';
 import { RowLink } from '../../navigation/components/RowLink.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -10,14 +11,26 @@ import { toTaskRowLabel } from '../task.messages';
 import { OverduePill } from './OverduePill.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
-export function TaskListRow({ task, isStriped }: TaskListRowProps) {
+export function TaskListRow({ task, isStriped, onMove }: TaskListRowProps) {
   const styles = useStyles();
   const { id, title, status, steps, dueText, dueStatus } = task;
   const isLocked = isLockedStatus(status);
-  const rowStyle = StyleSheet.flatten([styles.row, isStriped && styles.stripedRow]);
+  const stripe = isStriped && styles.stripedRow;
+  const rowStyle = StyleSheet.flatten([styles.row, stripe, onMove !== null && styles.movableRow]);
 
   return (
-    <View role="listitem">
+    <View role="listitem" style={styles.item}>
+      {onMove !== null && (
+        <View style={[styles.handle, stripe]}>
+          <RowDragHandle
+            name={title}
+            height={rowMinHeight}
+            isDraggable
+            isSortable={false}
+            onMove={onMove}
+          />
+        </View>
+      )}
       <RowLink
         pathname="/tasks/[id]"
         id={id}
@@ -52,7 +65,16 @@ export function TaskListRow({ task, isStriped }: TaskListRowProps) {
 }
 
 const useStyles = themedStyles(colors => ({
+  item: { flexDirection: 'row' },
+  handle: {
+    height: rowMinHeight,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
   row: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     height: rowMinHeight,
@@ -62,6 +84,7 @@ const useStyles = themedStyles(colors => ({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
+  movableRow: { paddingLeft: 0 },
   stripedRow: { backgroundColor: colors.stripe },
   status: { alignItems: 'center', justifyContent: 'center', width: 44, height: 48 },
   title: {

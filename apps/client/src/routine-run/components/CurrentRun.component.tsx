@@ -9,6 +9,7 @@ import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreen
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { CurrentRunProps } from '../routine-run.domain';
 import { MinimizeButton } from './MinimizeButton.component';
+import { RunMenu } from './RunMenu.component';
 import { RunNextStep } from './RunNextStep.component';
 import { RunNotice } from './RunNotice.component';
 import { RunStepPanel } from './RunStepPanel.component';
@@ -20,7 +21,12 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
     start: <MinimizeButton onPress={onMinimize} />,
-    end: <KeepScreenOnButton screenOn={screenOn} />,
+    end: (
+      <>
+        <KeepScreenOnButton screenOn={screenOn} />
+        <RunMenu onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })} />
+      </>
+    ),
   });
   useScreenTools(
     <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />

@@ -9,9 +9,14 @@ import type { Task } from '../task/task.domain';
 
 export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
 
+export type HistoryStepOfRunEvent = Extract<
+  ActivityEvent,
+  { eventType: 'run' | 'paused' | 'resumed' | 'extended' }
+>;
+
 export type HistoryStepEvent = Exclude<
   Extract<ActivityEvent, { itemType: 'step' }>,
-  { eventType: 'run' }
+  HistoryStepOfRunEvent
 >;
 
 export type HistoryLoopEvent = Extract<ActivityEvent, { eventType: 'loopEnded' }>;

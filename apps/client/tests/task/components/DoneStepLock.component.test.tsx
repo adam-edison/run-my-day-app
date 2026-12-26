@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('a done step in the task editor', () => {
-  it('shows the title and the length of a done step as text', async () => {
+  it('opens the page of Counters, and no page of the done step Dishes', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -58,16 +58,10 @@ describe('a done step in the task editor', () => {
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
 
     expect(await screen.findByText('Dishes')).toBeOnTheScreen();
-    expect(screen.queryByDisplayValue('Dishes')).toBeNull();
     expect(screen.getByText('10 min')).toBeOnTheScreen();
-    expect(
-      screen.queryByRole('button', { name: 'Change the length of Dishes, 10 min' })
-    ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Settings of Dishes' })).toBeNull();
-    expect(screen.getByLabelText('Step 2')).toHaveDisplayValue('Counters');
-    expect(
-      screen.getByRole('button', { name: 'Change the length of Counters, 5 min' })
-    ).toBeEnabled();
+    expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
+    expect(screen.getByRole('button', { name: 'Settings of Counters' })).toBeEnabled();
   });
 
   it('deletes a selected done step', async () => {

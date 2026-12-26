@@ -23,6 +23,18 @@ export interface WorkflowRun {
   url: string;
 }
 
+export interface FinishedRun {
+  id: number;
+  attempt: number;
+  url: string;
+}
+
+export interface JobAnnotation {
+  level: string;
+  title: string;
+  message: string;
+}
+
 export interface FailedStep {
   job: string;
   step: string;
@@ -61,6 +73,52 @@ export async function listWorkflowRuns(
   }));
 }
 
+export async function listFinishedScheduledRuns(
+  { octokit, settings }: GitHub,
+  workflow: string
+): Promise<FinishedRun[]> {
+  const { data } = await explainMissing(
+    `workflow ${workflow}`,
+    octokit.rest.actions.listWorkflowRuns({
+      ...settings.repository,
+      ...FULL_PAGE,
+      workflow_id: workflow,
+      event: 'schedule',
+      status: 'completed',
+    })
+  );
+  return data.workflow_runs.map(run => ({
+    id: run.id,
+    attempt: run.run_attempt ?? 1,
+    url: run.html_url,
+  }));
+}
+
+export async function listJobAnnotations(
+  github: GitHub,
+  runId: number,
+  jobName: string
+): Promise<JobAnnotation[]> {
+  const { octokit, settings } = github;
+  const jobs = await listJobs(github, runId);
+  const job = jobs.find(({ name }) => name === jobName);
+
+  if (job === undefined) {
+    return [];
+  }
+
+  const annotations = await octokit.paginate(octokit.rest.checks.listAnnotations, {
+    ...settings.repository,
+    ...FULL_PAGE,
+    check_run_id: job.id,
+  });
+  return annotations.map(({ annotation_level: level, title, message }) => ({
+    level: level ?? '',
+    title: title ?? '',
+    message: message ?? '',
+  }));
+}
+
 export async function isForkRun({ octokit, settings }: GitHub, runId: number): Promise<boolean> {
   const { data } = await explainMissing(
     `workflow run ${runId}`,
@@ -71,14 +129,7 @@ export async function isForkRun({ octokit, settings }: GitHub, runId: number): P
 
 export async function readFailedSteps(github: GitHub, runId: number): Promise<FailedStep[]> {
   const { octokit, settings } = github;
-  const jobs = await explainMissing(
-    `workflow run ${runId}`,
-    octokit.paginate(octokit.rest.actions.listJobsForWorkflowRun, {
-      ...settings.repository,
-      ...FULL_PAGE,
-      run_id: runId,
-    })
-  );
+  const jobs = await listJobs(github, runId);
   const failedSteps: FailedStep[] = [];
 
   for (const job of jobs) {
@@ -122,6 +173,17 @@ export async function startWorkflow(
   });
   await explainMissing(`workflow ${workflow}, or no branch ${ref}`, start);
   return ref;
+}
+
+async function listJobs({ octokit, settings }: GitHub, runId: number) {
+  return explainMissing(
+    `workflow run ${runId}`,
+    octokit.paginate(octokit.rest.actions.listJobsForWorkflowRun, {
+      ...settings.repository,
+      ...FULL_PAGE,
+      run_id: runId,
+    })
+  );
 }
 
 function isFromFork({ repository, head_repository: source }: RunSource): boolean {

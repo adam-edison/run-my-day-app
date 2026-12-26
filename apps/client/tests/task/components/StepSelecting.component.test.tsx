@@ -56,7 +56,7 @@ describe('selecting steps in the task editor', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     await chooseInEditorMenu(user, 'Select steps');
 
@@ -111,7 +111,7 @@ describe('selecting steps in the task editor', () => {
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await screen.findByDisplayValue('Dishes');
+    await screen.findByText('Dishes');
 
     expect(screen.queryByLabelText('Selected steps')).toBeNull();
 
