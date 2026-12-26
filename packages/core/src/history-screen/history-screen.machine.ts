@@ -1,13 +1,14 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
 import {
+  type HistoryLists,
   type HistoryScreenApis,
   type HistoryScreenEvent,
   type HistoryScreenMachineTypes,
   initialHistoryScreenContext,
 } from './history-screen.domain';
 
-export function createHistoryScreenMachine(apis: HistoryScreenApis) {
+export function createHistoryScreenMachine(apis: HistoryScreenApis, lastLoaded: HistoryLists) {
   return setup({
     types: {} as HistoryScreenMachineTypes,
     actors: { loadHistory: createHistoryLoadRequest(apis) },
@@ -36,7 +37,7 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis) {
       closeEntry: assign({ isEntryOpen: false }),
     },
   }).createMachine({
-    context: initialHistoryScreenContext,
+    context: { ...initialHistoryScreenContext, ...lastLoaded },
     initial: 'loading',
     on: {
       searched: { actions: 'recordSearch' },

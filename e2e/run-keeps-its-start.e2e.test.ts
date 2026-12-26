@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { stepRunRow } from './_fixtures/history';
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import {
@@ -166,8 +167,8 @@ test.describe('a run follows what was defined when it started', () => {
     await page.goto('/history');
     const entries = page.getByRole('listitem');
     await expect(entries.filter({ hasText: 'Morning routine' }).first()).toBeVisible();
-    await expect(entries.filter({ hasText: /Work.*real .*Done/s })).toHaveCount(3);
-    await expect(entries.filter({ hasText: /Rest.*real .*Done/s })).toHaveCount(3);
+    await expect(stepRunRow(page, 'Work')).toHaveCount(3);
+    await expect(stepRunRow(page, 'Rest')).toHaveCount(3);
     expect((await readTask(page, task)).due?.date).toBe(today);
     const saved = await readGroupedTask(page, task);
     expect(saved.steps.map(step => step.finishedRounds)).toEqual([0, 0, 0]);

@@ -6,20 +6,21 @@ import {
   type HistoryKindFilter,
   historyKindLabels,
   type HistoryRange,
+  type HistorySearchTexts,
 } from './history-screen.domain';
 
 const rangeDays = { today: 1, last7Days: 7, last30Days: 30 };
 
 export function isShown(
-  entry: Pick<HistoryEntry, 'title' | 'kind' | 'change' | 'routineName'>,
+  { kind, texts }: HistorySearchTexts,
   date: string,
   { filter, today }: { filter: HistoryFilter; today: string }
 ): boolean {
   const search = filter.search.trim().toLowerCase();
-  const kindLabel = historyKindLabels[entry.kind];
-  const shownTexts = [entry.title, entry.routineName ?? '', entry.change, kindLabel];
-  const matchesSearch = shownTexts.some(text => text.toLowerCase().includes(search));
-  const matchesKind = filter.kind === 'all' || filter.kind === toFilterKind(entry.kind);
+  const matchesSearch = [...texts, historyKindLabels[kind]].some(text =>
+    text.toLowerCase().includes(search)
+  );
+  const matchesKind = filter.kind === 'all' || filter.kind === toFilterKind(kind);
   return matchesSearch && matchesKind && isInRange(date, filter.range, today);
 }
 

@@ -70,6 +70,7 @@ test.describe('the Tasks page', () => {
     await expect(rows.nth(3).getByText(shortDay)).toHaveCSS('color', 'rgb(116, 103, 79)');
 
     const bars = [planPages, viewTitle, areas];
+    await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
     const places = await Promise.all(bars.map(bar => bar.boundingBox()));
     await page.mouse.move(200, 300);
     await page.mouse.wheel(0, 5000);

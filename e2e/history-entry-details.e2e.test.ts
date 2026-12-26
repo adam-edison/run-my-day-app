@@ -1,6 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
-import { dayFromToday, toHistoryDayText, toIsoDate } from './_fixtures/dates';
+import { dayFromToday, toShortDayLabel, toIsoDate } from './_fixtures/dates';
 import { typeDueDateAndTime } from './_fixtures/due';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
 import { addAndOpenTask, openHistory, openPlan } from './_fixtures/tasks';
@@ -39,9 +39,12 @@ test.describe('History entry details', () => {
     await expect(saved).toBeVisible();
     await openHistory(page);
 
-    const edit = await openHistoryEntry(page, { title: 'Pay December rent', change: 'Edited' });
+    const edit = await openHistoryEntry(page, {
+      title: 'Pay December rent',
+      change: 'Steps changed',
+    });
     await expect(edit).toHaveAccessibleName('Pay December rent');
-    await expect(edit.getByText(/^Task · Edited · Today · /)).toBeVisible();
+    await expect(edit.getByText(/^Task, Today, /)).toBeVisible();
     await expect(historyField(edit, 'Step order')).toHaveText(
       'Step orderBefore1. Log in to the bank2. Check the amount' +
         'After1. Check the amount2. Log in to the bank'
@@ -56,7 +59,7 @@ test.describe('History entry details', () => {
       'TitleBeforePay rentAfterPay December rent'
     );
     await expect(historyField(firstVisit, 'Due')).toHaveText(
-      `DueBeforeNo due dateAfter${toHistoryDayText(today)} 09:30`
+      `DueBeforeNo due dateAfter${toShortDayLabel(today)} 09:30`
     );
     await expect(historyField(firstVisit, 'Notes')).toHaveText(
       'NotesBeforeNo notesAfterTransfer from checking.'
@@ -67,7 +70,7 @@ test.describe('History entry details', () => {
     await expect(firstVisit).toBeHidden();
 
     const loops = await openHistoryEntry(page, { title: 'Check the amount', change: 'Edited' });
-    await expect(loops.getByText(/^Step · Edited · Today · /)).toBeVisible();
+    await expect(loops.getByText(/^Step, Today, /)).toBeVisible();
     await expect(historyField(loops, 'Loops')).toHaveText('LoopsBefore1After3');
     await page.mouse.click(196, 8);
     await expect(loops).toBeHidden();
@@ -79,7 +82,7 @@ test.describe('History entry details', () => {
     await page.keyboard.press('Escape');
 
     const taskAdded = await openHistoryEntry(page, { title: 'Pay rent', change: 'Added' });
-    await expect(taskAdded.getByText(/^Task · Added · Today · /)).toBeVisible();
+    await expect(taskAdded.getByText(/^Task, Today, /)).toBeVisible();
     await expect(historyField(taskAdded, 'Steps').getByRole('listitem')).toHaveCount(1);
     await page.keyboard.press('Escape');
 
@@ -110,11 +113,11 @@ test.describe('History entry details', () => {
     await openHistory(page);
 
     const entry = await openHistoryEntry(page, { title: longText, change: 'Edited' });
-    await expect(entry).toHaveAccessibleName('Call the bank');
+    await expect(historyField(entry, 'Task')).toHaveText('TaskCall the bank');
     expect(await isInsideScreen(page, entry)).toBe(true);
     await expect(entry.getByRole('button', { name: 'Scroll to the bottom' })).toBeVisible();
     await entry.getByRole('button', { name: 'Scroll to the bottom' }).click();
-    await expect(entry.getByText(/end text$/)).toBeInViewport();
+    await expect(historyField(entry, 'Comment').getByText(/end text$/)).toBeInViewport();
     expect(await isPageInsideScreenWidth(page)).toBe(true);
   });
 });

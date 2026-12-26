@@ -21,7 +21,11 @@ export function HistoryEntryDialog({ entry, isOpen, onClose }: HistoryEntryDialo
           <View style={styles.header}>
             <View style={styles.titleRow}>
               <HistoryKindIcon kind={entry.kind} />
-              <ThemedText role="heading" style={styles.title}>
+              <ThemedText
+                role="heading"
+                numberOfLines={entry.kind === 'comment' ? 2 : undefined}
+                style={styles.title}
+              >
                 {title}
               </ThemedText>
             </View>
@@ -40,7 +44,7 @@ export function HistoryEntryDialog({ entry, isOpen, onClose }: HistoryEntryDialo
           {field.type === 'value' ? (
             <HistoryFieldValue value={field.value} />
           ) : (
-            <View style={styles.pairs}>
+            <View>
               <View style={styles.pair}>
                 <ThemedText variant="muted" style={styles.which}>
                   Before
@@ -62,18 +66,19 @@ export function HistoryEntryDialog({ entry, isOpen, onClose }: HistoryEntryDialo
 }
 
 const useStyles = themedStyles(colors => ({
-  header: { gap: spacing.xs },
+  header: { gap: spacing.xxs },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: {
     flex: 1,
+    minWidth: 0,
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
-    fontSize: fontSize.cardTitle,
+    fontSize: 18,
+    lineHeight: 23,
   },
   heading: { fontSize: fontSize.caption },
   field: {
-    gap: spacing.xs,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
@@ -82,7 +87,6 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.caption,
   },
-  pairs: { gap: spacing.xs },
-  pair: { flexDirection: 'row', gap: spacing.sm },
-  which: { width: 52, paddingTop: 1, fontSize: fontSize.caption },
+  pair: { flexDirection: 'row' },
+  which: { width: 52, fontSize: fontSize.caption, lineHeight: 20 },
 }));

@@ -41,11 +41,10 @@ describe('routine archives and restores in History', () => {
         time: '15:05',
         title: 'Cleaning routine',
         kind: 'routine',
-        routineName: null,
         change: 'Restored',
         details: {
           title: 'Cleaning routine',
-          heading: 'Routine · Restored · Today · Wed 16 Dec · 15:05',
+          heading: 'Routine, Today, Wed, Dec 16, 15:05',
           fields: [
             {
               label: 'Archived',
@@ -61,11 +60,10 @@ describe('routine archives and restores in History', () => {
         time: '15:00',
         title: 'Cleaning routine',
         kind: 'routine',
-        routineName: null,
         change: 'Archived',
         details: {
           title: 'Cleaning routine',
-          heading: 'Routine · Archived · Today · Wed 16 Dec · 15:00',
+          heading: 'Routine, Today, Wed, Dec 16, 15:00',
           fields: [
             {
               label: 'Archived',

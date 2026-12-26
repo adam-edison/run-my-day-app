@@ -1,3 +1,4 @@
+import { readHistoryFieldTexts } from './_fixtures/history';
 import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
 import { isAbove } from './_fixtures/boxes';
 import {
@@ -142,8 +143,10 @@ test.describe('flows around a kept run', () => {
 
     await page.goto('/history');
 
-    await expect(entries.filter({ hasText: 'Done · 3 steps' })).toHaveCount(1);
     await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done3 steps']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultComplete']);
   });
 
   test('keeps the run bar clear of the last row of a long list, and the empty search result, and names a long routine in full', async ({

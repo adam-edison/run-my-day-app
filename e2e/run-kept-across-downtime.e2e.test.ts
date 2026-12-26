@@ -1,3 +1,4 @@
+import { readHistoryFieldTexts, stepRunRow } from './_fixtures/history';
 import { fillSignIn } from './_fixtures/account';
 import {
   addMorningRoutine,
@@ -160,17 +161,14 @@ test.describe('a run kept across downtime', () => {
     await context.setOffline(false);
     await page.goto('/history');
 
-    await expect(entries.filter({ hasText: 'Incomplete · 2 steps' })).toHaveCount(1);
     await expect(entries.filter({ hasText: 'Run started' })).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Make bed' }).filter({ hasText: /est 5 min · real .* · Done/ })
-    ).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Shower' }).filter({ hasText: /est 5 min · real .* · Done/ })
-    ).toHaveCount(1);
-    await expect(
-      entries.filter({ hasText: 'Get dressed' }).filter({ hasText: /real 30 s · Interrupted/ })
-    ).toHaveCount(1);
+    await expect(stepRunRow(page, 'Make bed')).toHaveCount(1);
+    await expect(stepRunRow(page, 'Shower')).toHaveCount(1);
+    const stopped = { title: 'Get dressed', change: 'Interrupted' };
+    const runEnd = { title: 'Morning routine', change: 'Run ended' };
+    expect(await readHistoryFieldTexts(page, stopped, 'Time spent')).toEqual(['Time spent30 s']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Done')).toEqual(['Done2 steps']);
+    expect(await readHistoryFieldTexts(page, runEnd, 'Result')).toEqual(['ResultIncomplete']);
     await expect(page.getByText('Connecting…', { exact: true })).toBeHidden();
     await savePullRequestScreenshot(page, testInfo, '02-history-shows-the-stopped-run-once');
 

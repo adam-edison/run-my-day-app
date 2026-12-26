@@ -76,18 +76,17 @@ describe('History days', () => {
     expect(days).toEqual([
       {
         date: '2026-12-12',
-        label: 'Today · Sat 12 Dec',
+        label: 'Today, Sat, Dec 12',
         entries: [
           {
             id: '6e8a0c2d-4f6b-4d8e-a0b1-c2d3e4f5a6b7',
             time: '09:30',
             title: 'Pay December rent',
             kind: 'task',
-            routineName: null,
             change: 'Deleted',
             details: {
               title: 'Pay December rent',
-              heading: 'Task · Deleted · Today · Sat 12 Dec · 09:30',
+              heading: 'Task, Today, Sat, Dec 12, 09:30',
               fields: [
                 { label: 'Status', type: 'value', value: { type: 'text', text: 'Ready' } },
                 { label: 'Priority', type: 'value', value: { type: 'text', text: 'No priority' } },
@@ -103,11 +102,10 @@ describe('History days', () => {
             time: '09:00',
             title: 'Pay December rent',
             kind: 'task',
-            routineName: null,
             change: 'Edited',
             details: {
               title: 'Pay December rent',
-              heading: 'Task · Edited · Today · Sat 12 Dec · 09:00',
+              heading: 'Task, Today, Sat, Dec 12, 09:00',
               fields: [
                 {
                   label: 'Title',
@@ -122,18 +120,17 @@ describe('History days', () => {
       },
       {
         date: '2026-12-10',
-        label: 'Thu 10 Dec',
+        label: 'Thu, Dec 10',
         entries: [
           {
             id: '3c5e7a9b-2d4f-4b6c-8d0e-1f2a3b4c5d6e',
             time: '10:00',
             title: 'Pay rent',
             kind: 'task',
-            routineName: null,
             change: 'Added',
             details: {
               title: 'Pay rent',
-              heading: 'Task · Added · Thu 10 Dec · 10:00',
+              heading: 'Task, Thu, Dec 10, 10:00',
               fields: [
                 { label: 'Steps', type: 'value', value: { type: 'list', items: ['Pay · 5 min'] } },
               ],

@@ -32,9 +32,7 @@ describe('History entry dialog', () => {
     const dialog = screen.getByLabelText('Pay December rent');
     const title = within(dialog).getByLabelText('Title');
     const notes = within(dialog).getByLabelText('Notes');
-    expect(
-      within(dialog).getByText('Task · Edited · Today · Fri 18 Dec · 09:00')
-    ).toBeOnTheScreen();
+    expect(within(dialog).getByText('Task, Today, Fri, Dec 18, 09:00')).toBeOnTheScreen();
     expect(within(title).getByText('Pay rent')).toBeOnTheScreen();
     expect(within(title).getByText('Pay December rent')).toBeOnTheScreen();
     expect(within(notes).getByText('No notes')).toBeOnTheScreen();

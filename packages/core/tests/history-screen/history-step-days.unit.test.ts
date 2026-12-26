@@ -105,14 +105,14 @@ describe('History days with step edits', () => {
     });
 
     expect(days[0]?.entries.map(({ title, kind, change }) => [title, kind, change])).toEqual([
-      ['Clean kitchen', 'task', 'Edited'],
+      ['Clean kitchen', 'task', 'Steps changed'],
       ['Wash dishes', 'step', 'Edited'],
       ['Mop floor', 'step', 'Added'],
     ]);
     expect(days[0]?.entries.map(({ details }) => details)).toEqual([
       {
         title: 'Clean kitchen',
-        heading: 'Task · Edited · Today · Sat 12 Dec · 11:03',
+        heading: 'Task, Today, Sat, Dec 12, 11:03',
         fields: [
           {
             label: 'Step order',
@@ -124,7 +124,7 @@ describe('History days with step edits', () => {
       },
       {
         title: 'Wash dishes',
-        heading: 'Step · Edited · Today · Sat 12 Dec · 11:02',
+        heading: 'Step, Today, Sat, Dec 12, 11:02',
         fields: [
           {
             label: 'Title',
@@ -148,7 +148,7 @@ describe('History days with step edits', () => {
       },
       {
         title: 'Mop floor',
-        heading: 'Step · Added · Today · Sat 12 Dec · 11:01',
+        heading: 'Step, Today, Sat, Dec 12, 11:01',
         fields: [
           { label: 'Length', type: 'value', value: { type: 'text', text: '5 min' } },
           { label: 'Loops', type: 'value', value: { type: 'text', text: '1' } },

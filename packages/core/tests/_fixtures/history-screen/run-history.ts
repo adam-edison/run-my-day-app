@@ -28,13 +28,7 @@ export function toRunHistoryDetails({ events, tasks, kind, search }: RunHistoryI
 export function toRunHistoryRows({ events, tasks, kind, search }: RunHistoryInput) {
   const days = toRunHistoryDays({ events, tasks, kind, search });
   return days.flatMap(day =>
-    day.entries.map(({ time, title, kind: rowKind, routineName, change }) => [
-      time,
-      title,
-      rowKind,
-      routineName,
-      change,
-    ])
+    day.entries.map(({ time, title, kind: rowKind, change }) => [time, title, rowKind, change])
   );
 }
 

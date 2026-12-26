@@ -43,6 +43,9 @@ function toRelatedIds(event: ActivityEvent): string[] {
   if (event.itemType === 'comment') {
     return [event.taskId];
   }
+  if (event.eventType === 'run') {
+    return [event.changes.taskId];
+  }
   if (event.itemType !== 'task' || event.eventType !== 'edited') {
     return [];
   }
