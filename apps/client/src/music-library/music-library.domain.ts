@@ -11,7 +11,7 @@ import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
-import type { ListToolsProps } from '../list-query/list-query.domain';
+import type { QueryMenuProps, QuerySheetsProps } from '../list-query/list-query.domain';
 
 export interface MusicCatalogClientInput {
   deviceData: DeviceDataInterface;
@@ -57,6 +57,7 @@ export interface MusicLibraryButtonProps {
   label?: string;
   icon?: ComponentType<IconProps>;
   variant: 'primary' | 'secondary' | 'plain';
+  isSmall?: boolean;
   isDisabled: boolean;
   isBusy?: boolean;
   onPress: () => void;
@@ -71,7 +72,6 @@ export interface MusicFolderListProps {
 
 export interface MusicFolderRowProps {
   folder: MusicFolder;
-  index: number;
   isDisabled: boolean;
   onRemove: () => void;
 }
@@ -88,25 +88,47 @@ export interface TracksPerPageState {
 
 export type LibraryView = 'loading' | 'loadFailed' | 'empty' | 'noMatch' | 'tracks';
 
-export type LibraryToolsProps = ListToolsProps<TrackProperty, TrackSortProperty>;
+type LibraryQueryProps = Pick<
+  QuerySheetsProps<TrackProperty, TrackSortProperty>,
+  'filterBuilderProps' | 'sortListProps'
+>;
 
-export interface LibraryHeaderProps {
-  view: LibraryView;
-  countText: string;
-  toolsProps: LibraryToolsProps;
+export interface LibraryQuery extends LibraryQueryProps {
+  search: string;
+  conditionCount: number;
+  onSearch: (text: string) => void;
+  onClear: () => void;
 }
 
-export interface LibraryFooterProps {
-  view: LibraryView;
-  page: TrackPage;
+export interface LibraryLineProps extends Omit<QueryMenuProps, 'renderOtherItems'> {
   foundCount: number;
-  onChoosePage: (pageNumber: number) => void;
+  trackCount: number;
+  search: string;
+  onSearch: (text: string) => void;
+}
+
+export interface LibraryMessageProps {
+  view: Exclude<LibraryView, 'tracks'>;
   onRetry: () => void;
 }
 
-export type TrackPagerProps = Omit<LibraryFooterProps, 'view' | 'onRetry'>;
+export interface TrackPagerProps {
+  page: TrackPage;
+  foundCount: number;
+  onChoosePage: (pageNumber: number) => void;
+}
 
 export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
 }
+
+export type MusicNoticeProps = PropsWithChildren<{
+  text: string;
+  isAlert?: boolean;
+}>;
+
+export type MusicSettingRowProps = PropsWithChildren<{
+  icon: ComponentType<IconProps>;
+  label: string;
+}>;

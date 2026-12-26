@@ -4,7 +4,7 @@ import { PageMessage } from '../../layout/components/PageMessage.component';
 import { RowListItem } from '../../layout/components/RowListItem.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, spacing } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
 import { REASON_TEXTS } from '../music-library.messages';
 
@@ -37,7 +37,7 @@ export function UnaddedFilesScreen() {
     <View role="list" aria-label="Files not added">
       {unaddedFiles.map(({ folderId, path, reason }, index) => (
         <RowListItem key={`${folderId}/${path}`} index={index} style={styles.file}>
-          <ThemedText>{`${folderNames.get(folderId)}/${path}`}</ThemedText>
+          <ThemedText style={styles.path}>{`${folderNames.get(folderId)}/${path}`}</ThemedText>
           <ThemedText variant="muted" style={styles.reason}>
             {REASON_TEXTS[reason]}
           </ThemedText>
@@ -48,6 +48,7 @@ export function UnaddedFilesScreen() {
 }
 
 const useStyles = themedStyles(() => ({
-  file: { justifyContent: 'center', gap: spacing.xxs, paddingVertical: spacing.sm },
-  reason: { fontSize: fontSize.caption },
+  file: { justifyContent: 'center', paddingVertical: 7 },
+  path: { fontFamily: fontFamily.semibold, lineHeight: 20 },
+  reason: { fontSize: 13.5, lineHeight: 18 },
 }));

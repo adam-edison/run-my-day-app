@@ -1,13 +1,9 @@
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
+import type { TaskViewProperty } from '@run-my-day/core/task-view';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
-import type {
-  FilterBuilderProps,
-  FilterIdsProps,
-  SortListProps,
-} from '../list-query/list-query.domain';
+import type { FilterIdsProps, QueryCounts } from '../list-query/list-query.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export const allTasksName = 'All tasks';
@@ -110,14 +106,9 @@ export interface DeleteViewProps {
   onDismiss: () => void;
 }
 
-export type TaskQuerySheet = 'filter' | 'sort';
-
-export interface TaskListMenuProps {
-  conditionCount: number;
-  sortCount: number;
+export interface TaskListMenuProps extends QueryCounts {
   areDoneAndCanceledShown: boolean | null;
   onShowDoneAndCanceled: (areShown: boolean) => void;
-  onOpenSheet: (sheet: TaskQuerySheet) => void;
 }
 
 export interface TaskViewLineProps extends TaskListMenuProps {
@@ -128,23 +119,9 @@ export interface TaskViewLineProps extends TaskListMenuProps {
   onSearch: (text: string) => void;
 }
 
-export interface MenuCountProps {
-  count: number;
-}
-
-export interface TaskViewQueryLineProps {
-  conditionCount: number;
-  sortCount: number;
+export interface TaskViewQueryLineProps extends QueryCounts {
   saveViewProps: SaveViewProps;
   viewAutosaveProps: ViewAutosaveProps;
-  onOpenSheet: (sheet: TaskQuerySheet) => void;
-}
-
-export interface TaskQuerySheetsProps {
-  openSheet: TaskQuerySheet | null;
-  filterBuilderProps: FilterBuilderProps<TaskViewProperty>;
-  sortListProps: SortListProps<TaskViewSort['property']>;
-  onClose: () => void;
 }
 
 export interface TaskViewDialogsProps {

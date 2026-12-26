@@ -2,9 +2,9 @@ import { Text } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, radius } from '../../theme/theme.domain';
-import type { MenuCountProps } from '../task-view.domain';
+import type { QueryCountProps } from '../list-query.domain';
 
-export function MenuCount({ count }: MenuCountProps) {
+export function QueryCount({ count }: QueryCountProps) {
   const styles = useStyles();
   return count === 0 ? null : <Text style={styles.count}>{count}</Text>;
 }

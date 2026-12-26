@@ -188,3 +188,8 @@ export interface ElementKeyDownInput {
   elementRef: RefObject<ViewElement | null>;
   onKeyDown: ((event: KeyboardEvent) => void) | undefined;
 }
+
+export interface MoreMenuProps {
+  buttonRef?: Ref<ViewElement>;
+  renderItems: (closeMenu: () => void) => ReactNode;
+}

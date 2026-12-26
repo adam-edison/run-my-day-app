@@ -1,61 +1,60 @@
-import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
-import { Card } from '../../layout/components/Card.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
-import { spacing } from '../../theme/theme.domain';
+import { TextButton } from '../../form/components/TextButton.component';
+import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
-import { SUPPORT_TEXTS } from '../music-library.messages';
+import { SUPPORT_TEXTS, toNoticeText } from '../music-library.messages';
 import { BraveSettingLink } from './BraveSettingLink.component';
 import { MusicFolderList } from './MusicFolderList.component';
-import { MusicLoadFailure } from './MusicLoadFailure.component';
+import { MusicNotice } from './MusicNotice.component';
+import { TracksPerPageRow } from './TracksPerPageRow.component';
 
 export function MusicFoldersScreen() {
-  const { state, support, retryLoad, ...actions } = useMusicLibrary();
+  const { state, support, retryLoad, requestAccess, ...actions } = useMusicLibrary();
+  const { phase, notice } = state;
 
   if (support !== 'supported') {
     return (
-      <MusicLibraryCard>
-        <ThemedText variant="muted">{SUPPORT_TEXTS[support]}</ThemedText>
-        {support === 'needsBraveSetting' && <BraveSettingLink />}
-      </MusicLibraryCard>
+      <>
+        <MusicNotice text={SUPPORT_TEXTS[support]}>
+          {support === 'needsBraveSetting' && <BraveSettingLink />}
+        </MusicNotice>
+        <TracksPerPageRow />
+      </>
     );
   }
 
-  if (state.phase === 'closed' || state.phase === 'loading') {
-    return (
-      <MusicLibraryCard>
-        <ThemedText aria-live="polite">Loading your music folders…</ThemedText>
-      </MusicLibraryCard>
-    );
+  if (phase === 'closed' || phase === 'loading') {
+    return <PageMessage kind="loading" message="Loading your music folders…" />;
   }
 
-  if (state.phase === 'loadFailed') {
+  if (phase === 'loadFailed') {
     return (
-      <MusicLibraryCard>
-        <MusicLoadFailure retryLoad={retryLoad} />
-      </MusicLibraryCard>
+      <PageMessage
+        kind="failed"
+        message="Your music folders could not be loaded."
+        onRetry={retryLoad}
+      />
     );
   }
 
   return (
-    <MusicLibraryCard>
-      <MusicFolderList state={state} {...actions} />
-    </MusicLibraryCard>
-  );
-}
-
-function MusicLibraryCard({ children }: { children: ReactNode }) {
-  return (
-    <Card role="region" aria-label="Music Library" style={styles.card}>
-      <ThemedText role="heading" aria-level={2} variant="sectionTitle">
-        Music Library
-      </ThemedText>
-      {children}
-    </Card>
+    <>
+      {notice !== null && (
+        <MusicNotice text={toNoticeText(notice)} isAlert>
+          {notice.type === 'listedNotAllowed' && (
+            <TextButton title="Allow" onPress={() => requestAccess(notice.folderId)} />
+          )}
+        </MusicNotice>
+      )}
+      <ScrollView style={styles.settings}>
+        <MusicFolderList state={state} {...actions} />
+        <TracksPerPageRow />
+      </ScrollView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.lg },
+  settings: { flex: 1, minHeight: 0 },
 });

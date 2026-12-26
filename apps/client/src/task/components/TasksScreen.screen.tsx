@@ -1,14 +1,14 @@
 import type { TaskScreenState } from '@run-my-day/core/task-screen';
 import { useState } from 'react';
 
+import { QuerySheets } from '../../list-query/components/QuerySheets.component';
+import type { QuerySheet } from '../../list-query/list-query.domain';
 import { useShareViewValues } from '../../navigation/hooks/use-share-view-values.hook';
 import { PageList } from '../../navigation/components/PageList.component';
-import { TaskQuerySheets } from '../../task-view/components/TaskQuerySheets.component';
 import { TaskViewDialogs } from '../../task-view/components/TaskViewDialogs.component';
 import { TaskViewLine } from '../../task-view/components/TaskViewLine.component';
 import { TaskViewQueryLine } from '../../task-view/components/TaskViewQueryLine.component';
 import { useTaskViewPicker } from '../../task-view/hooks/use-task-view-picker.hook';
-import type { TaskQuerySheet } from '../../task-view/task-view.domain';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { useTaskScreen } from '../hooks/use-task-screen.hook';
 import type { TaskListView } from '../task.domain';
@@ -19,7 +19,7 @@ export function TasksScreen() {
   const { state, allItems, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } =
     useTaskScreen();
   const picker = useTaskViewPicker(allItems, items, state.dayAndTimeHistory);
-  const [openSheet, setOpenSheet] = useState<TaskQuerySheet | null>(null);
+  const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { pickedTasks, conditionCount, sortListProps } = picker;
   const view = toTaskListView(state, pickedTasks.length, picker.isNarrowed);
@@ -60,7 +60,7 @@ export function TasksScreen() {
       ) : (
         <TaskListMessage view={view} onRetry={refreshTasks} />
       )}
-      <TaskQuerySheets
+      <QuerySheets
         openSheet={openSheet}
         filterBuilderProps={picker.filterBuilderProps}
         sortListProps={sortListProps}

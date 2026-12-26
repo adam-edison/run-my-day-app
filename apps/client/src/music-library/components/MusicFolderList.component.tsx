@@ -1,20 +1,23 @@
-import FolderPlus from 'lucide-react-native/icons/folder-plus';
+import Folder from 'lucide-react-native/icons/folder';
+import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
-import { RowList } from '../../layout/components/RowList.component';
+import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { fontSize, spacing } from '../../theme/theme.domain';
+import { themedStyles } from '../../theme/themed-styles.hook';
+import { fontSize } from '../../theme/theme.domain';
 import type { MusicFolderListProps } from '../music-library.domain';
-import { toNoticeText, toTrackCountText } from '../music-library.messages';
+import { toTrackCountText } from '../music-library.messages';
 import { MusicFolderRow } from './MusicFolderRow.component';
 import { MusicLibraryButton } from './MusicLibraryButton.component';
+import { MusicSettingRow } from './MusicSettingRow.component';
 import { ScanStatus } from './ScanStatus.component';
 import { UnaddedFilesLink } from './UnaddedFilesLink.component';
 
 export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicFolderListProps) {
-  const { phase, summary, progress, notice } = state;
+  const styles = useStyles();
+  const { phase, summary, progress } = state;
   const { folders, trackCount, unaddedFiles } = summary;
 
   const isBusy = phase !== 'ready';
@@ -22,22 +25,21 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
   return (
     <>
       {folders.length > 0 && (
-        <RowList label="Music folders">
-          {folders.map((folder, index) => (
+        <View role="list" aria-label="Music folders">
+          {folders.map(folder => (
             <MusicFolderRow
               key={folder.id}
               folder={folder}
-              index={index}
               isDisabled={isBusy}
               onRemove={() => removeFolder(folder.id)}
             />
           ))}
-        </RowList>
+        </View>
       )}
       <View style={styles.actions}>
         <MusicLibraryButton
           title="Add folder"
-          icon={FolderPlus}
+          icon={Folder}
           variant="secondary"
           isDisabled={isBusy}
           onPress={addFolder}
@@ -52,25 +54,29 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
         />
       </View>
       {progress === null ? (
-        <ThemedText variant="muted" aria-live="polite" style={styles.count}>
-          {phase === 'scanning' ? 'Finding your music files…' : toTrackCountText(trackCount)}
-        </ThemedText>
+        <MusicSettingRow icon={Music} label="Library">
+          <ThemedText variant="muted" aria-live="polite" style={styles.count}>
+            {phase === 'scanning' ? 'Finding your music files…' : toTrackCountText(trackCount)}
+          </ThemedText>
+        </MusicSettingRow>
       ) : (
         <ScanStatus progress={progress} />
       )}
       {phase !== 'scanning' && unaddedFiles.length > 0 && (
         <UnaddedFilesLink fileCount={unaddedFiles.length} />
       )}
-      <FormErrorMessage message={notice === null ? null : toNoticeText(notice)} />
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: spacing.md },
-  count: {
-    paddingHorizontal: spacing.xs,
-    fontSize: fontSize.caption,
-    fontVariant: ['tabular-nums'],
+const useStyles = themedStyles(colors => ({
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: cardPadding,
+    paddingVertical: 7,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
   },
-});
+  count: { fontSize: fontSize.label, fontVariant: ['tabular-nums'] },
+}));

@@ -1,12 +1,11 @@
 import type { ScanProgress } from '@run-my-day/core/music-library-screen';
 import { View } from 'react-native';
 
+import { OptionLine } from '../../layout/components/OptionLine.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontSize, radius } from '../../theme/theme.domain';
 import { toProgressText } from '../music-library.messages';
-
-const trackHeight = 8;
 
 export function ScanStatus({ progress }: { progress: ScanProgress }) {
   const styles = useStyles();
@@ -14,7 +13,7 @@ export function ScanStatus({ progress }: { progress: ScanProgress }) {
   const share = fileCount === 0 ? 0 : readCount / fileCount;
 
   return (
-    <View style={styles.status}>
+    <OptionLine>
       <View
         role="progressbar"
         aria-label="Scan progress"
@@ -28,16 +27,17 @@ export function ScanStatus({ progress }: { progress: ScanProgress }) {
       <ThemedText variant="muted" style={styles.text}>
         {toProgressText(progress)}
       </ThemedText>
-    </View>
+    </OptionLine>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  status: { gap: spacing.sm, paddingHorizontal: spacing.xs },
   track: {
-    height: trackHeight,
+    flex: 1,
+    minWidth: 48,
+    height: 6,
     borderRadius: radius.base,
-    backgroundColor: colors.stripe,
+    backgroundColor: colors.border,
     overflow: 'hidden',
   },
   fill: { height: '100%', borderRadius: radius.base, backgroundColor: colors.primary },

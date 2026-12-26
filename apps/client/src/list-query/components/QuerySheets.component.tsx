@@ -1,16 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Sheet } from '../../layout/components/Sheet.component';
-import { FilterBuilder } from '../../list-query/components/FilterBuilder.component';
-import { SortList } from '../../list-query/components/SortList.component';
-import type { TaskQuerySheetsProps } from '../task-view.domain';
+import type { QuerySheetsProps } from '../list-query.domain';
+import { FilterBuilder } from './FilterBuilder.component';
+import { SortList } from './SortList.component';
 
-export function TaskQuerySheets({
+export function QuerySheets<Property extends string, SortProperty extends string>({
   openSheet,
   filterBuilderProps,
   sortListProps,
   onClose,
-}: TaskQuerySheetsProps) {
+}: QuerySheetsProps<Property, SortProperty>) {
   return (
     <>
       <Sheet title="Filter" isOpen={openSheet === 'filter'} onClose={onClose}>

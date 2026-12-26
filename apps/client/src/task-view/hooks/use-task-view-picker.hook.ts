@@ -2,7 +2,11 @@ import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import { emptyNewTaskDraft } from '@run-my-day/core/task';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
-import { toUnarchivedTasks } from '@run-my-day/core/task-view';
+import {
+  toUnarchivedTasks,
+  type TaskViewProperty,
+  type TaskViewSort,
+} from '@run-my-day/core/task-view';
 import { toConditionCount } from '@run-my-day/core/list-query';
 import {
   builtInTaskViews,
@@ -31,6 +35,7 @@ import { useMachine } from '@xstate/react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import type { FilterBuilderProps, SortListProps } from '../../list-query/list-query.domain';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { taskSortFields, toTaskFilterFields } from '../components/task-filter-fields';
 import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
@@ -39,7 +44,6 @@ import {
   allTasksName,
   type SaveViewProps,
   type TaskViewListProps,
-  type TaskQuerySheetsProps,
   type ViewAutosaveProps,
 } from '../task-view.domain';
 import {
@@ -101,14 +105,14 @@ export function useTaskViewPicker(
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const pickedTasks = toPickedTasks(input);
   const { filter, sorts } = toDraftQuery(context);
-  const filterBuilderProps: TaskQuerySheetsProps['filterBuilderProps'] = {
+  const filterBuilderProps: FilterBuilderProps<TaskViewProperty> = {
     filter,
     fields: toTaskFilterFields(allTasks),
     matchText: toMatchCountText(pickedTasks.length, input.tasks.length),
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
 
-  const sortListProps: TaskQuerySheetsProps['sortListProps'] = {
+  const sortListProps: SortListProps<TaskViewSort['property']> = {
     sorts,
     fields: taskSortFields,
     onEdit: edit => send({ type: 'sortsEdited', edit }),
