@@ -34,14 +34,14 @@ jobs:
               continue
             fi
             commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .sha)
-            result=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$commit/statuses" \
-              --jq '.[] | select(.context == "Browser tests") | .state')
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/status?per_page=100" \
+              --jq '.statuses[] | select(.context == "Browser tests") | .state')
             if [ -n "$result" ]; then
               echo "The newest commit on $branch, $commit, already has a finished run: $result."
             else
               echo "The newest commit on $branch, $commit, has no finished run."
               targets=$(jq --compact-output --arg branch "$branch" --arg commit "$commit" \
-                '. + [{branch: $branch, commit: $commit}]' <<< "$targets")
+                'if any(.commit == $commit) then . else . + [{branch: $branch, commit: $commit}] end' <<< "$targets")
             fi
           done
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
