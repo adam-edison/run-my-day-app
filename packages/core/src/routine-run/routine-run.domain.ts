@@ -13,7 +13,7 @@ import type {
 import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
-import type { RunLogApiInterface, StepRunRecord } from './run-record.domain';
+import type { PauseChange, RunLogApiInterface, StepRunRecord } from './run-record.domain';
 
 export interface RunGroup {
   id: string;
@@ -76,9 +76,11 @@ export interface SavedRun {
   currentIndex: number;
   currentStartedAt: number;
   pausedAt: number | null;
+  pauseSeconds?: number | null;
   pausedMilliseconds: number;
   runStartedAt: string;
   stepRuns: StepRunRecord[];
+  pauseChanges?: PauseChange[];
   saves: StepSave[];
   savedAt: number;
 }
@@ -106,10 +108,17 @@ interface RoutineRunInput {
 }
 
 export interface RoutineRunContext extends RoutineRunInput, Omit<SavedRun, 'savedAt'> {
+  pauseSeconds: number | null;
+  pauseChanges: PauseChange[];
   isRunRequested: boolean;
   isRestored: boolean;
   notes: SaveNote[];
 }
+
+export type PausedStep = Pick<
+  RoutineRunContext,
+  'steps' | 'currentIndex' | 'pausedAt' | 'pauseSeconds' | 'pausedMilliseconds' | 'pauseChanges'
+>;
 
 export type RoutineRunEvent =
   | { type: 'opened' }
@@ -123,7 +132,7 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
-  | { type: 'paused' }
+  | { type: 'paused'; lengthSeconds?: number }
   | { type: 'resumed' }
   | { type: 'stopConfirmed' }
   | { type: 'noteClosed' }
@@ -153,6 +162,7 @@ export interface RoutineRunState {
   currentIndex: number;
   currentEndsAt: number;
   pausedAt: number | null;
+  pauseSeconds: number | null;
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];

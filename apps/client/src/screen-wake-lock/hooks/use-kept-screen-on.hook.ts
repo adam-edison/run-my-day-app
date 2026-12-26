@@ -7,12 +7,12 @@ import type {
   ScreenWakeLockInterface,
 } from '../screen-wake-lock.domain';
 
-export function useKeptScreenOn(isRunning: boolean): KeptScreenOn {
+export function useKeptScreenOn(isRunGoing: boolean): KeptScreenOn {
   const { screenWakeLock } = useAppClients();
   const [isWanted, setIsWanted] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [isRefused, setIsRefused] = useState(false);
-  const isKeptOn = isRunning && isWanted;
+  const isKeptOn = isRunGoing && isWanted;
 
   useEffect(() => {
     if (!isKeptOn) {

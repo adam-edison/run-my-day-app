@@ -50,6 +50,7 @@ test.describe('task editor bars', () => {
       .filter({ has: page.getByLabel('Step 9', { exact: true }) });
     await expect(lastStep).toBeVisible();
     await page.mouse.move(195, 300);
+    await page.mouse.wheel(0, -10000);
 
     await expect.poll(() => bottomEdge(lastStep)).toBeGreaterThan(659);
     await expect.poll(() => bottomEdge(appBar)).toBe(659);

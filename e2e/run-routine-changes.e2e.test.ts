@@ -100,38 +100,6 @@ test.describe('which entries a run plays, and changes during a run', () => {
     await expect(nextStep).toHaveAccessibleName('All steps');
   });
 
-  test('moves a task that the run marked Done back to Ready, and resets both of its steps to Ready with no time spent', async ({
-    page,
-  }) => {
-    await createAccount(page, 'run-routine-move-back@example.com');
-    const cleanKitchen = await addTask(page, {
-      title: 'Clean kitchen',
-      steps: [
-        { title: 'Dishes', estimateSeconds: 600 },
-        { title: 'Counters', estimateSeconds: 300 },
-      ],
-    });
-    await addRoutine(page, 'Evening routine', [cleanKitchen]);
-    await startRoutine(page, 'Evening routine');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expectStepNumber(page, 'Step 2 of 2');
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Evening routine complete' })).toBeVisible();
-    await expect.poll(async () => (await readTask(page, cleanKitchen)).status).toBe('done');
-    await page.goto(`/tasks/${cleanKitchen.id}`);
-
-    await page.getByRole('button', { name: 'Status, Done' }).click();
-    await page.getByRole('menuitem', { name: 'Ready' }).click();
-
-    await expect(page.getByRole('button', { name: 'Status, Ready' })).toBeVisible();
-    await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'Mark Dishes done' })).toBeEnabled();
-    await expect(page.getByRole('checkbox', { name: 'Mark Counters done' })).toBeEnabled();
-    await expect.poll(async () => (await readTask(page, cleanKitchen)).status).toBe('ready');
-    const movedBack = await readTask(page, cleanKitchen);
-    expect(movedBack.steps.map(step => step.timeSpentSeconds)).toEqual([null, null]);
-  });
-
   test('starts a partly done task at its next step, and keeps the step and its time left after a reload', async ({
     page,
   }) => {

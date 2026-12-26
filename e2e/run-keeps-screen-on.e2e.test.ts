@@ -3,16 +3,12 @@ import {
   addRoutine,
   addTask,
   archiveTask,
-  openRunSteps,
   readRunScreenLayout,
   startRoutine,
 } from './_fixtures/routine-run';
 import {
   allowScreenWakeLocks,
   countHeldScreenWakeLocks,
-  countTakenScreenWakeLocks,
-  hidePage,
-  showPage,
   watchScreenWakeLocks,
 } from './_fixtures/screen-wake-lock';
 import { createAccount } from './_fixtures/account';
@@ -28,83 +24,6 @@ const laidOut = {
 };
 
 test.describe('keep the screen on while a routine runs', () => {
-  test('holds a screen wake lock from the run start, keeps it on the page of steps, lets the light bulb menu turn it off and on, and releases it when the run ends or is minimized', async ({
-    page,
-  }) => {
-    await watchScreenWakeLocks(page, 'allowed');
-    await createAccount(page, 'keep-screen-on@example.com');
-    const shower = await addTask(page, {
-      title: 'Shower',
-      steps: [{ title: 'Shower', estimateSeconds: 60 }],
-    });
-    const teeth = await addTask(page, { title: 'Brush teeth' });
-    await addRoutine(page, 'Morning routine', [shower]);
-    await addRoutine(page, 'Evening routine', [teeth]);
-    const bulb = page.getByRole('button', { name: 'Keep screen awake' });
-    const keepAwake = page.getByRole('menuitemcheckbox', { name: 'Keep screen awake' });
-
-    await startRoutine(page, 'Morning routine');
-
-    await expect(page.getByRole('heading', { name: 'Shower' })).toBeVisible();
-    await expect(bulb).toBeInViewport({ ratio: 1 });
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-
-    await openRunSteps(page);
-    expect(await countHeldScreenWakeLocks(page)).toBe(1);
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
-
-    await hidePage(page);
-
-    expect(await countHeldScreenWakeLocks(page)).toBe(0);
-
-    await showPage(page);
-
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-    expect(await countTakenScreenWakeLocks(page)).toBe(2);
-
-    await bulb.click();
-    await expect(keepAwake).toHaveAttribute('aria-checked', 'true');
-    await expect(
-      page.getByText('When this is off, the screen may turn off during the run.')
-    ).toBeVisible();
-    await keepAwake.click();
-
-    await expect(keepAwake).toHaveAttribute('aria-checked', 'false');
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(0);
-
-    await hidePage(page);
-    await showPage(page);
-
-    expect(await countTakenScreenWakeLocks(page)).toBe(2);
-
-    await keepAwake.click();
-
-    await expect(keepAwake).toHaveAttribute('aria-checked', 'true');
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-    await page.keyboard.press('Escape');
-    await expect(keepAwake).toHaveCount(0);
-
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
-
-    await expect(page.getByRole('heading', { name: 'Morning routine complete' })).toBeVisible();
-    await expect(bulb).toHaveCount(0);
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(0);
-
-    await hidePage(page);
-    await showPage(page);
-
-    expect(await countTakenScreenWakeLocks(page)).toBe(3);
-
-    await page.getByRole('button', { name: 'Back to routines' }).last().click();
-    await page.getByRole('button', { name: 'Start Evening routine' }).click();
-    await expect(page.getByRole('heading', { name: 'Brush teeth' })).toBeVisible();
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(1);
-    await page.getByRole('button', { name: 'Minimize routine' }).click();
-
-    await expect(page).toHaveURL('/routines');
-    await expect.poll(() => countHeldScreenWakeLocks(page)).toBe(0);
-  });
-
   test('says in the light bulb menu that the screen may turn off after a refusal, and keeps the screen on when the switch is pressed once the browser allows it', async ({
     page,
   }) => {

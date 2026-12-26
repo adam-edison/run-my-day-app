@@ -143,6 +143,10 @@ export type PageSearchLineProps = PropsWithChildren<{
   onSearch: (text: string) => void;
 }>;
 
+export interface MenuIconProps {
+  icon: ComponentType<IconProps>;
+}
+
 export interface MenuItemProps {
   label: string;
   spokenLabel?: string;

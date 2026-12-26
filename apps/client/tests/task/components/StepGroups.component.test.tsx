@@ -122,4 +122,23 @@ describe('step groups in the task editor', () => {
     expect(screen.queryByText('Round')).toBeNull();
     expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
   });
+
+  it('undoes the ungrouping of Round and redoes it, saving each time', async () => {
+    const taskApi = new TaskApiFake([toTabataTask(true)]);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await openStep(user, 'Round');
+    await user.press(await screen.findByRole('button', { name: 'Ungroup' }));
+    await screen.findByLabelText('Step 1');
+
+    await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(screen.getByLabelText('Group name')).toHaveTextContent('Round');
+    expect(taskApi.savedRequests.at(-1)?.groups).toMatchObject([{ name: 'Round', loopCount: 8 }]);
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(screen.queryByLabelText('Group name')).toBeNull();
+    expect(taskApi.savedRequests.at(-1)?.groups).toEqual([]);
+  });
 });

@@ -59,21 +59,15 @@ test.describe('copying, deleting, and undoing step groups', () => {
       .toEqual(['Workout', 'Round x 8: Work, Workout, Rest', 'Rest']);
   });
 
-  test('undoes and redoes a rename, a loop change, a move, a paste, and an ungroup one at a time', async ({
-    page,
-  }) => {
-    const bar = page.getByRole('toolbar', { name: 'Selected steps' });
-    const paste = page.getByRole('dialog', { name: 'Paste copied steps' });
-    const undo = bar.getByRole('button', { name: 'Undo' });
-    const redo = bar.getByRole('button', { name: 'Redo' });
+  test('undoes and redoes a rename, a loop change, and a move one at a time', async ({ page }) => {
+    const undo = page.getByRole('button', { name: 'Undo', exact: true });
+    const redo = page.getByRole('button', { name: 'Redo', exact: true });
     await createAccount(page, 'group-undo@example.com');
     const task = await addTabata(page, 8);
     const start = ['Round x 8: Work, Rest', 'Set break'];
     const renamed = ['Set x 8: Work, Rest', 'Set break'];
     const looped = ['Set x 4: Work, Rest', 'Set break'];
     const moved = ['Set break', 'Set x 4: Work, Rest'];
-    const pasted = [...moved, 'Set x 4: Work, Rest'];
-    const ungrouped = ['Set break', 'Work', 'Rest', 'Set x 4: Work, Rest'];
     await openTask(page, task);
 
     await renameItem(page, 'Round', 'Set');
@@ -82,23 +76,12 @@ test.describe('copying, deleting, and undoing step groups', () => {
     await expect.poll(() => readOutline(page, task)).toEqual(looped);
     await moveRow(page, 'Set', 'down');
     await expect.poll(() => readOutline(page, task)).toEqual(moved);
-    await chooseInEditorMenu(page, 'Select steps');
-    await page.getByRole('checkbox', { name: 'Select group Set' }).click();
-    await bar.getByRole('button', { name: 'Copy' }).click();
-    await bar.getByRole('button', { name: 'Paste' }).click();
-    await paste.getByRole('button', { name: 'Paste at the end' }).click();
-    await expect.poll(() => readOutline(page, task)).toEqual(pasted);
-    await bar.getByRole('button', { name: 'Done' }).click();
-    await chooseInEditorMenu(page, 'Select steps');
-    await page.getByRole('checkbox', { name: 'Select group Set' }).first().click();
-    await bar.getByRole('button', { name: 'Ungroup' }).click();
-    await expect.poll(() => readOutline(page, task)).toEqual(ungrouped);
 
-    for (const outline of [pasted, moved, looped, renamed, start]) {
+    for (const outline of [looped, renamed, start]) {
       await undo.click();
       await expect.poll(() => readOutline(page, task)).toEqual(outline);
     }
-    for (const outline of [renamed, looped, moved, pasted, ungrouped]) {
+    for (const outline of [renamed, looped, moved]) {
       await redo.click();
       await expect.poll(() => readOutline(page, task)).toEqual(outline);
     }

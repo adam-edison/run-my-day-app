@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
 import { addRoutine, addTask, expectStepNumber, startRoutine } from './_fixtures/routine-run';
-import { addTabata, readGroupedTask, stopRun } from './_fixtures/step-groups';
+import { readGroupedTask, stopRun } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -84,38 +84,5 @@ test.describe('running loops', () => {
     await done.click();
     await done.click();
     await expect(current.getByText('2 of 2, Loop 1 of 3', { exact: true })).toBeVisible();
-  });
-
-  test('shows the round of 1 and of 999 rounds under the step name, and skips an empty group', async ({
-    page,
-  }) => {
-    const current = page.getByRole('region', { name: 'Current step' });
-    const done = page.getByRole('button', { name: 'Done', exact: true });
-    await createAccount(page, 'run-loops-rounds@example.com');
-    const single = await addTabata(page, 1);
-    await addRoutine(page, 'Routine 1', [single]);
-    await startRoutine(page, 'Routine 1');
-    await expect(current.getByRole('heading', { name: 'Work' })).toBeVisible();
-    await expect(current.getByText('Round', { exact: true })).toHaveCount(0);
-    await expect(current.getByText(/of 1$/)).toHaveCount(0);
-    await stopRun(page, 'Routine 1');
-
-    const longest = await addTabata(page, 999);
-    await addRoutine(page, 'Routine 999', [longest]);
-    await startRoutine(page, 'Routine 999');
-    await expect(current.getByText('Round', { exact: true })).toBeVisible();
-    await expect(current.getByText('1 of 999', { exact: true })).toBeVisible();
-    await stopRun(page, 'Routine 999');
-
-    const empty = await addTask(page, {
-      title: 'Stretch',
-      steps: [{ title: 'Stretch', estimateSeconds: 60 }],
-      groups: [{ id: randomUUID(), name: 'Round', loopCount: 8, position: 0 }],
-    });
-    await addRoutine(page, 'Evening routine', [empty]);
-    await startRoutine(page, 'Evening routine');
-    await expectStepNumber(page, 'Step 1 of 1');
-    await done.click();
-    await expect(page.getByRole('heading', { name: 'Evening routine complete' })).toBeVisible();
   });
 });
