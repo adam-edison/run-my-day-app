@@ -50,7 +50,7 @@ export async function updateHandTest(harness: Harness, ticketNumber: number): Pr
   }
 
   const isPrepared = work.mayChange
-    ? await hasNewestMain(harness, work, handTest.app)
+    ? await isBranchReady(harness, work, handTest.app)
     : handTest.app.refusedMain === null;
 
   if (!isPrepared) {
@@ -89,7 +89,7 @@ async function findWork(harness: Harness, handTest: ListedHandTest): Promise<Tes
   };
 }
 
-async function hasNewestMain(
+async function isBranchReady(
   harness: Harness,
   { held, folder, environment }: TestWork,
   { refusedMain, commit }: HandTestApp
@@ -102,7 +102,9 @@ async function hasNewestMain(
     return false;
   }
 
-  if (await isPushedWithMain(harness, folder)) {
+  const isUnchanged = refusedMain === null && (await isPushed(harness, folder));
+
+  if (isUnchanged && (await isMainMergeable(harness, folder))) {
     return true;
   }
 
@@ -122,13 +124,21 @@ async function hasNewestMain(
   return true;
 }
 
-async function isPushedWithMain(harness: Harness, folder: string): Promise<boolean> {
-  const missing = await runGit(harness, folder, ['rev-list', '--count', 'HEAD..origin/main']);
+async function isPushed(harness: Harness, folder: string): Promise<boolean> {
   const branch = await runGit(harness, folder, ['branch', '--show-current']);
   const pushedArgs = ['for-each-ref', '--format=%(objectname)', `refs/remotes/origin/${branch}`];
   const pushedCommit = await runGit(harness, folder, pushedArgs);
   const commit = await runGit(harness, folder, ['rev-parse', 'HEAD']);
-  return missing === '0' && pushedCommit === commit;
+  return pushedCommit === commit;
+}
+
+async function isMainMergeable(harness: Harness, folder: string): Promise<boolean> {
+  try {
+    await runGit(harness, folder, ['merge-tree', '--write-tree', 'HEAD', 'origin/main']);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function keepAppOpen(harness: Harness, work: TestWork): Promise<void> {
