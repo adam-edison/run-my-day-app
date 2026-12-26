@@ -13,13 +13,17 @@ import { trackFieldSet } from './track-fields.helpers';
 
 const FIRST_PAGE = 1;
 
+const emptyQuery: Pick<LibraryScreenContext, 'filter' | 'sorts' | 'pageNumber'> = {
+  filter: { type: 'group', match: 'all', conditions: [] },
+  sorts: [],
+  pageNumber: FIRST_PAGE,
+};
+
 const initialContext: LibraryScreenContext = {
   tracks: [],
   dayAndTimeHistory: [],
   search: '',
-  filter: { type: 'group', match: 'all', conditions: [] },
-  sorts: [{ property: 'title', direction: 'ascending' }],
-  pageNumber: FIRST_PAGE,
+  ...emptyQuery,
 };
 
 export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
@@ -45,6 +49,7 @@ export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
         assertEvent(event, 'sortsEdited');
         return { sorts: toEditedSorts(context.sorts, event.edit), pageNumber: FIRST_PAGE };
       }),
+      clearQuery: assign(emptyQuery),
       recordPage: assign(({ event }) => {
         assertEvent(event, 'pageChosen');
         return { pageNumber: event.pageNumber };
@@ -58,6 +63,7 @@ export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
       searched: { actions: 'recordSearch' },
       filterEdited: { actions: 'recordFilter' },
       sortsEdited: { actions: 'recordSorts' },
+      queryCleared: { actions: 'clearQuery' },
       pageChosen: { actions: 'recordPage' },
       tracksPerPageChanged: { actions: 'returnToFirstPage' },
     },

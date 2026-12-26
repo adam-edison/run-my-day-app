@@ -81,10 +81,8 @@ function toAddedDates(tracks: LibraryTrack[], history: DayAndTimeHistory): Map<s
 
 function toSearchedTracks(tracks: LibraryTrack[], search: string): LibraryTrack[] {
   const text = search.trim().normalize('NFC').toLocaleLowerCase();
-  return tracks.filter(({ shownTitle, artist, album, genre, mood }) =>
-    [shownTitle, artist, album, genre, mood].some(value =>
-      (value ?? '').toLocaleLowerCase().includes(text)
-    )
+  return tracks.filter(({ shownTitle, artist, album }) =>
+    [shownTitle, artist, album].some(value => (value ?? '').toLocaleLowerCase().includes(text))
   );
 }
 

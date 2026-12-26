@@ -37,6 +37,35 @@ describe('music catalog on SQLite', () => {
     ]);
   });
 
+  it('lists each of 1,201 tracks and 1,201 files not added once, and keeps their added dates after a second scan', async () => {
+    const database = await openDeviceDatabase();
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+    const paths = Array.from({ length: 1201 }, (_, index) => `${1000 + index}.mp3`);
+    const result = {
+      type: 'read' as const,
+      folderId: 'music',
+      tracks: paths.map(path => toScannedTrack('music', path)),
+      unaddedFiles: paths.map(path => ({
+        folderId: 'music',
+        path: `live ${path}`,
+        reason: 'noLength' as const,
+      })),
+    };
+    await catalog.addFolder({ id: 'music', name: 'Music' });
+    await catalog.saveScan([result], '2026-12-01T08:00:00.000Z');
+
+    await catalog.saveScan([result], '2026-12-21T09:00:00.000Z');
+
+    const tracks = await catalog.listTracks();
+    const { trackCount, unaddedFiles } = await catalog.readSummary();
+    expect(tracks.map(track => track.path)).toEqual(paths);
+    expect(new Set(tracks.map(track => track.addedAt))).toEqual(
+      new Set(['2026-12-01T08:00:00.000Z'])
+    );
+    expect(trackCount).toBe(1201);
+    expect(unaddedFiles.map(file => file.path)).toEqual(paths.map(path => `live ${path}`));
+  });
+
   it('keeps the tracks of a folder that is not found, and clears its mark after the next scan', async () => {
     const database = await openDeviceDatabase();
     const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });

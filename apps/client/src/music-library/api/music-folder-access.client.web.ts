@@ -1,5 +1,6 @@
 import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-library';
 import type {
+  FolderAccessAnswer,
   MusicFolderAccessInterface,
   MusicFolderPick,
   MusicFolderSupport,
@@ -62,7 +63,7 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
       const access = await this.askForAccess(listed.id);
 
       if (access.type === 'refused') {
-        return { type: 'listedNotAllowed', folderName: listed.name };
+        return { type: 'listedNotAllowed', folderId: listed.id, folderName: listed.name };
       }
 
       const overlap = access.type === 'allowed' ? await readOverlap(picked, access.handle) : 'none';
@@ -79,6 +80,11 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
 
   async forgetFolder(folderId: string): Promise<void> {
     await this.handles.remove(folderId);
+  }
+
+  async requestAccess(folderId: string): Promise<FolderAccessAnswer> {
+    const access = await this.askForAccess(folderId);
+    return access.type === 'refused' ? 'refused' : 'allowed';
   }
 
   async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {

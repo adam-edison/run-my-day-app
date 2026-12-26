@@ -2,6 +2,7 @@ import { assertEvent, assign, setup } from 'xstate';
 
 import { hasRoomForMusicFolder } from '../music-library/music-library.helpers';
 import {
+  createAccessRequest,
   createFolderChangeRequest,
   createFolderPickRequest,
   createLibraryLoadRequest,
@@ -26,10 +27,12 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
     actors: {
       loadLibrary: createLibraryLoadRequest(ports),
       pickFolder: createFolderPickRequest(ports),
+      askForAccess: createAccessRequest(ports),
       changeFolders: createFolderChangeRequest(ports),
       scanFolders: createScanRequest(ports),
     },
     guards: {
+      isAccessAllowed: ({ event }) => event.type === 'accessAnswered' && event.answer === 'allowed',
       folderLimitReached: ({ context }) => !hasRoomForMusicFolder(context.summary.folders),
     },
     actions: {
@@ -63,6 +66,7 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
             { guard: 'folderLimitReached', actions: 'recordFolderLimit' },
             { target: 'picking', actions: 'clearNotice' },
           ],
+          accessRequested: 'askingForAccess',
           removeRequested: { target: 'saving', actions: 'clearNotice' },
           scanRequested: { target: 'scanning', actions: 'clearNotice' },
         },
@@ -74,6 +78,15 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
           pickCanceled: 'ready',
           pickRefused: { target: 'ready', actions: 'recordPickRefusal' },
           changeFailed: { target: 'ready', actions: 'recordChangeFailed' },
+        },
+      },
+      askingForAccess: {
+        invoke: { src: 'askForAccess', input: toAskedFolderId },
+        on: {
+          accessAnswered: [
+            { guard: 'isAccessAllowed', target: 'ready', actions: 'clearNotice' },
+            { target: 'ready' },
+          ],
         },
       },
       saving: {
@@ -93,6 +106,11 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
       },
     },
   });
+}
+
+function toAskedFolderId({ event }: MusicLibraryScreenPieceInput): string {
+  assertEvent(event, 'accessRequested');
+  return event.folderId;
 }
 
 function toFolderChange({ event }: MusicLibraryScreenPieceInput): MusicFolderChange {
