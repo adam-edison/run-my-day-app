@@ -119,7 +119,11 @@ describe('undo and redo in the routine editor', () => {
     const { actor } = await startReadyRoutineEditor({ routine, tasks: [shower] });
 
     actor.send({ type: 'nameChanged', name: 'Early routine' });
-    actor.send({ type: 'draftRestored', draft: { name: 'Kept routine', entries: [] } });
+    actor.send({
+      type: 'draftRestored',
+      saved: { name: 'Morning routine', entries: [] },
+      draft: { name: 'Kept routine', entries: [] },
+    });
 
     const state = toRoutineEditorState(actor.getSnapshot());
     expect(state.name).toBe('Kept routine');

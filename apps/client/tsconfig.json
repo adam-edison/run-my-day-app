@@ -11,6 +11,7 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "app.config.ts",
-    "generate-service-worker.script.ts"
+    "generate-service-worker.script.ts",
+    "../server/settings.d.ts"
   ]
 }

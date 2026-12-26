@@ -151,24 +151,13 @@ describe('undoing step changes in the task editor machine', () => {
     expect(actor.getSnapshot().context.draft.steps).toEqual([dishes, floor]);
     expect(taskApi.saveTask).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        steps: [
-          {
-            id: dishesId,
-            title: 'Dishes',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
+        stepChanges: expect.objectContaining({
+          steps: {
+            added: [],
+            changed: [{ id: dishesId, estimateSeconds: 300 }],
+            deletedIds: [],
           },
-          {
-            id: floorId,
-            title: 'Floor',
-            estimateSeconds: 300,
-            loopCount: 1,
-            waitForDone: false,
-            groupId: null,
-          },
-        ],
+        }),
       }),
       expect.any(AbortSignal)
     );

@@ -15,10 +15,12 @@ describe('History when it loads again', () => {
   it('loads after a failed load when Try again is pressed', async () => {
     const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
-    jest.spyOn(historyApi, 'listActivityLog').mockRejectedValueOnce(new Error('Offline'));
+    const load = jest.spyOn(historyApi, 'listActivityLog');
+    load.mockRejectedValue(new Error('Offline'));
     const session = new SessionFake('signed-in');
     await openSignedInScreens(createAppClientsFake({ historyApi, session, clock }), '/history');
     await screen.findByText('Your history could not be loaded.');
+    load.mockRestore();
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
 
@@ -57,7 +59,8 @@ describe('History when it loads again', () => {
   it('loads by itself when the connection returns after a failed load', async () => {
     const historyApi = new HistoryApiFake([toTaskAdded('Pay rent', '2026-12-18T14:00:00.000Z')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
-    jest.spyOn(historyApi, 'listActivityLog').mockRejectedValueOnce(new Error('Offline'));
+    const load = jest.spyOn(historyApi, 'listActivityLog');
+    load.mockRejectedValue(new Error('Offline'));
     const session = new SessionFake('signed-in');
     const connectionEvents = new ConnectionEventsFake(false);
     const clients = createAppClientsFake({ historyApi, session, connectionEvents, clock });
@@ -66,6 +69,7 @@ describe('History when it loads again', () => {
       .mockImplementation(async () => clients.deviceData.notify('copyReplaced'));
     await openSignedInScreens(clients, '/history');
     await screen.findByText('Your history could not be loaded.');
+    load.mockRestore();
 
     await act(async () => connectionEvents.change(true));
 

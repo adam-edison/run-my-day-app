@@ -5,6 +5,8 @@ import type { TaskView } from '@run-my-day/core/task-view';
 import type { DeviceServerApis } from '../../../src/device-data/device-data.domain';
 import { SessionFake } from '../authentication/session.fake';
 import { ConnectionEventsFake } from '../connection/connection-events.fake';
+import { ChangeStreamFake } from './change-stream.fake';
+import { DeviceCopyApiFake } from './device-copy-api.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
@@ -29,6 +31,7 @@ export class DeviceServerFake {
   readonly session = new SessionFake('signed-in');
   readonly connectionEvents = new ConnectionEventsFake();
   readonly ids = new IdClientFake();
+  readonly changeStream = new ChangeStreamFake();
   readonly taskApi: TaskApiFake;
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
@@ -43,13 +46,14 @@ export class DeviceServerFake {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
-    this.apis = {
+    const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
-      runLogApi: this.toAnswering(this.runLogApi),
     };
+    const deviceCopyApi = new DeviceCopyApiFake(listApis);
+    this.apis = { ...listApis, deviceCopyApi, runLogApi: this.toAnswering(this.runLogApi) };
   }
 
   fail(method: ServerMethod): void {

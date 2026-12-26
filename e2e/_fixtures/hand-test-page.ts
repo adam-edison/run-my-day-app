@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { test as base } from '@playwright/test';
+import { type Locator, test as base } from '@playwright/test';
 
 import type { HandTestApp } from '../../tools/harness/hand-tests/hand-test.domain';
 import { readHandTestText } from '../../tools/harness/hand-tests/hand-test-format.domain';
@@ -88,5 +88,15 @@ export const test = base.extend<{ handTestPage: HandTestPage }>({
     await rm(folder, { recursive: true });
   },
 });
+
+export function pasteScreenshot(field: Locator): Promise<void> {
+  return field.evaluate(async element => {
+    const canvas = document.createElement('canvas');
+    const picture = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([picture ?? ''], 'pasted.png', { type: 'image/png' }));
+    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }));
+  });
+}
 
 export { expect } from '@playwright/test';

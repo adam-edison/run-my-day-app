@@ -52,7 +52,7 @@ describe('time spent question', () => {
     ).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
     expect(screen.queryByText('Unsaved changes')).toBeNull();
-    expect(taskApi.stepDoneRequests).toEqual([
+    expect(taskApi.stepDoneRequests).toMatchObject([
       { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 1200 },
     ]);
   });
@@ -103,7 +103,7 @@ describe('time spent question', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Buy stamps done', checked: true })
     ).toBeOnTheScreen();
-    expect(taskApi.stepDoneRequests).toEqual([
+    expect(taskApi.stepDoneRequests).toMatchObject([
       { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: 2100 },
     ]);
   });
@@ -166,7 +166,7 @@ describe('time spent question', () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Mark Floor done', checked: false })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
-    expect(taskApi.stepDoneRequests).toEqual([
+    expect(taskApi.stepDoneRequests).toMatchObject([
       { id: 'a', stepId: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', timeSpentSeconds: null },
     ]);
   });

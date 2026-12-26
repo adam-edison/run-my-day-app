@@ -52,14 +52,20 @@ describe('step refusals from the server', () => {
     expect(toStepRefusals({ issues })).toEqual(['timeSpentTooLong']);
   });
 
-  it('reads no steps, a 0-second estimate, and a 0-second time spent as no step refusal', () => {
-    const noSteps = updateTaskRequestSchema.safeParse({
+  it('reads no steps as a last step that was deleted', () => {
+    const parsed = updateTaskRequestSchema.safeParse({
       id,
       title: 'Clean kitchen',
       due: null,
       repeat: null,
       steps: [],
     });
+    const issues = parsed.error?.issues.map(toPublicSchemaIssue);
+
+    expect(toStepRefusals({ issues })).toEqual(['lastStepDeleted']);
+  });
+
+  it('reads a 0-second estimate and a 0-second time spent as no step refusal', () => {
     const zeroEstimate = updateTaskRequestSchema.safeParse({
       id,
       title: 'Clean kitchen',
@@ -68,15 +74,13 @@ describe('step refusals from the server', () => {
       steps: [{ id: stepId, title: 'Dishes', estimateSeconds: 0, groupId: null }],
     });
     const zeroTimeSpent = markStepDoneRequestSchema.safeParse({ id, stepId, timeSpentSeconds: 0 });
-    const noStepsIssues = noSteps.error?.issues.map(toPublicSchemaIssue);
     const zeroEstimateIssues = zeroEstimate.error?.issues.map(toPublicSchemaIssue);
     const zeroTimeSpentIssues = zeroTimeSpent.error?.issues.map(toPublicSchemaIssue);
 
     expect([
-      toStepRefusals({ issues: noStepsIssues }),
       toStepRefusals({ issues: zeroEstimateIssues }),
       toStepRefusals({ issues: zeroTimeSpentIssues }),
-    ]).toEqual([[], [], []]);
+    ]).toEqual([[], []]);
   });
 
   it('reads an empty title, missing data, and no issues as no step refusal', () => {

@@ -1,22 +1,30 @@
-import { noFieldErrors, type TaskEditorContext, type TaskEditorInput } from './task-editor.domain';
+import {
+  noFieldErrors,
+  type TaskDraft,
+  type TaskEditorContext,
+  type TaskEditorInput,
+} from './task-editor.domain';
+
+const emptyDraft: TaskDraft = {
+  title: '',
+  status: 'ready',
+  priority: 'none',
+  notes: '',
+  groups: [],
+  steps: [],
+  due: { date: '', time: '', isOptional: false },
+  repeat: null,
+};
 
 export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): TaskEditorContext {
   return {
     ...noFieldErrors,
     taskId: id,
-    draft: {
-      title: '',
-      status: 'ready',
-      priority: 'none',
-      notes: '',
-      groups: [],
-      steps: [],
-      due: { date: '', time: '', isOptional: false },
-      repeat: null,
-    },
-    savedStatus: 'ready',
+    draft: emptyDraft,
+    savedDraft: emptyDraft,
+    sentDraft: null,
+    heldTask: null,
     editEventId,
-    hasPendingChange: false,
     undoRepeatRemoval: false,
     isLeaving: false,
     retryCount: 0,
@@ -34,6 +42,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
       completionCount: 0,
     },
     pendingAction: { type: 'completeTask' },
+    pendingCompletionId: '',
     isReplaying: false,
     undoEntries: [],
     redoEntries: [],

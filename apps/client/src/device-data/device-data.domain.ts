@@ -1,13 +1,14 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
+import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
-import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type { SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type { Task } from '@run-my-day/core/task';
-import type { TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { Task, UndoCompletionRequest } from '@run-my-day/core/task';
+import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -46,11 +47,7 @@ export interface TaskQueryMoment {
   routineTaskIds: string[];
 }
 
-export interface ServerCopy {
-  tasks: Task[];
-  routines: Routine[];
-  taskViews: TaskView[];
-  history: DayAndTimeVersion[];
+export interface ServerCopy extends DeviceCopy {
   loadedAt: string;
 }
 
@@ -83,6 +80,7 @@ export interface DeviceOutboxInterface {
   refuseEntry(entry: OutboxEntry, rejection: string): void;
   readRefusals(itemId: string): string[];
   readRefusedEntries(): StoredOutboxEntry[];
+  forgetDroppedUndos(itemId: string): void;
   startVersion(version: string): void;
 }
 
@@ -101,15 +99,33 @@ export interface DeviceDataInterface {
 }
 
 export type DeviceDataEvent =
-  'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded' | 'calendarRead';
+  | 'changeQueued'
+  | 'changeSent'
+  | 'copyReplaced'
+  | 'refusalRecorded'
+  | 'calendarRead'
+  | 'commentsChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
   remember(userId: string): void;
 }
 
+interface TaskServerInterface
+  extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
+  undoCompletion(
+    request: UndoCompletionRequest,
+    signal: AbortSignal
+  ): Promise<RestoreProgressResult>;
+}
+
+export interface DeviceCopyApiInterface {
+  readCopy(signal: AbortSignal): Promise<DeviceCopy>;
+}
+
 export interface DeviceServerApis {
-  taskApi: TaskApiInterface & TaskEditorApiInterface;
+  deviceCopyApi: DeviceCopyApiInterface;
+  taskApi: TaskServerInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;

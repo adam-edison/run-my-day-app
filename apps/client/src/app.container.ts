@@ -29,6 +29,7 @@ import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
 import { readAppVersion } from './device-data/app-version.config';
 import { SyncOutboxClient } from './device-data/api/sync-outbox.client';
+import { ChangeStreamClient } from './device-data/api/change-stream.client';
 import { SyncServerClient } from './device-data/api/sync-server.client';
 import { TabLockClient } from './device-data/api/tab-lock.client';
 import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client';
@@ -51,8 +52,10 @@ const REQUEST_TIMEOUT_MILLISECONDS = 10_000;
 export function createAppClients(): AppClients {
   const serverOrigin = readServerOrigin();
   const contractVersionCheck = new ContractVersionCheckClient();
+  const ids = new IdClient();
   const serverConnection = new ServerConnectionClient({
     serverOrigin,
+    clientId: ids.createId(),
     requestTimeoutMilliseconds: REQUEST_TIMEOUT_MILLISECONDS,
     contractVersionCheck,
   });
@@ -72,7 +75,6 @@ export function createAppClients(): AppClients {
   );
 
   const clock = new ClockClient();
-  const ids = new IdClient();
   const serverApis = createDeviceServerApis(serverConnection);
   const deviceTimeZone = new DeviceTimeZoneClient();
   const momentSource = { clock, deviceTimeZone };
@@ -111,6 +113,7 @@ export function createAppClients(): AppClients {
     deviceData,
     tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
+    changeStream: new ChangeStreamClient({ serverConnection }),
     clock,
     clipboard: new ClipboardClient(),
     screenWakeLock: new ScreenWakeLockClient(),

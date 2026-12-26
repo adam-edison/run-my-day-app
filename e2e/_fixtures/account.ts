@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, type Page, request } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import type { Account } from './account.domain';
 import { openPlan } from './tasks';
@@ -41,23 +41,4 @@ export async function chooseFromAccountMenu(
   await page.getByRole('button', { name: 'Account', exact: true }).click();
   const menu = page.getByRole('menu', { name: 'Account' });
   await menu.getByRole('menuitem', { name: item, exact: true }).click();
-}
-
-export async function endAccountSessions(baseURL: string, account: Account): Promise<void> {
-  const client = await request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL } });
-  await revokeSessionsAndDispose(client, account);
-}
-
-async function revokeSessionsAndDispose(
-  client: APIRequestContext,
-  account: Account
-): Promise<void> {
-  try {
-    const credentials = { email: account.email, password: account.password };
-    await client.post('/api/auth/sign-in/email', { data: credentials, failOnStatusCode: true });
-
-    await client.post('/api/auth/revoke-sessions', { data: {}, failOnStatusCode: true });
-  } finally {
-    await client.dispose();
-  }
 }

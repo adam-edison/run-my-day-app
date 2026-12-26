@@ -1,7 +1,5 @@
 import type { Locator } from '@playwright/test';
 
-import type { CreatedTask } from './routine-run.domain';
-
 export interface RunBarLayout {
   isRunBarOnScreen: boolean;
   isRunBarAboveTheBar: boolean;
@@ -21,11 +19,4 @@ export interface KeptRunControls {
   tasksTab: Locator;
   bottomBar: Locator;
   runBar: Locator;
-}
-
-export interface MorningRoutine {
-  id: string;
-  makeBed: CreatedTask;
-  shower: CreatedTask;
-  getDressed: CreatedTask;
 }

@@ -1,0 +1,128 @@
+import { createAccount } from './_fixtures/account';
+import { dayFromToday, toIsoDate } from './_fixtures/dates';
+import { chooseSortField } from './_fixtures/manual-order';
+import { createManualView } from './_fixtures/manual-views';
+import { addTask } from './_fixtures/routine-run';
+import { checkScreen } from './_fixtures/screen-fit';
+import {
+  chooseView,
+  closeSheet,
+  openFilters,
+  openSorts,
+  openViews,
+  showDoneAndCanceled,
+} from './_fixtures/task-view-tools';
+import { completeTaskThroughApi, openAddWindow } from './_fixtures/tasks';
+import { expect, test } from './_fixtures/test-with-server';
+
+test('nothing on the Tasks page, in its views, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const longTitle = `Call ${'the insurance company about the cracked windshield '.repeat(4)}`
+    .slice(0, 200)
+    .trim();
+  const longView = `Errands ${'on the way home from the office '.repeat(7)}`.slice(0, 200).trim();
+  const late = { date: toIsoDate(dayFromToday(-400)), time: '13:55', isOptional: false };
+  const viewDialog = page.getByRole('dialog', { name: 'Choose a view' });
+  const viewMenu = viewDialog.getByRole('button', { name: `More for ${longView}` });
+
+  await checkScreen(page, 'the Tasks page without tasks', async () => {
+    await createAccount(page, 'tasks-layout@example.com');
+    await expect(page.getByText('No tasks yet.')).toBeVisible();
+  });
+
+  await checkScreen(page, 'the Tasks page with 14 tasks in five statuses', async () => {
+    const statuses = ['inbox', 'ready', 'started', 'canceled'] as const;
+    for (let number = 1; number <= 11; number += 1) {
+      const status = statuses[number % 4] ?? 'ready';
+      await addTask(page, { title: `Task ${number}`, status, due: late, priority: 'high' });
+    }
+    const taxes = await addTask(page, { title: 'File taxes', status: 'ready', due: late });
+    await completeTaskThroughApi(page, taxes.id);
+    const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
+    const last = await addTask(page, { title: longTitle, status: 'ready', due: late });
+    await createManualView(page, longView, [first.id, last.id]);
+    await page.reload();
+    await showDoneAndCanceled(page);
+    await expect(page.getByRole('list', { name: 'Tasks', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^View, / })).toHaveAccessibleName(
+      'View, All tasks, 14 tasks'
+    );
+  });
+
+  await checkScreen(page, 'a search that finds nothing', async () => {
+    await page.getByRole('button', { name: 'Search tasks' }).click();
+    await page.getByRole('textbox', { name: 'Search tasks' }).fill(longTitle.repeat(2));
+    await expect(page.getByText(/No tasks match/)).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Close search' }).click();
+
+  await checkScreen(page, 'the window to capture a task', async () => {
+    const dialog = await openAddWindow(page);
+    await dialog.getByLabel('Task title').fill(longTitle);
+  });
+
+  await checkScreen(page, 'the status menu of the capture window', async () => {
+    await page.getByRole('button', { name: 'Status, Inbox' }).click();
+    await expect(page.getByRole('menu', { name: 'Status' })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the menu of the Tasks page', async () => {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the list of views with a name of 200 letters', () => openViews(page));
+
+  await checkScreen(page, 'the menu of a view', async () => {
+    await viewMenu.click();
+    await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the window to rename a view, with an error', async () => {
+    const dialog = page.getByRole('dialog', { name: 'Rename view' });
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    await dialog.getByLabel('Name').fill('');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog.getByText('Enter a name.')).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the question before a view is deleted', async () => {
+    await openViews(page);
+    await viewMenu.click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog', { name: 'Delete this view?' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'a view in manual order', async () => {
+    await chooseView(page, longView);
+    await expect(page.getByLabel(`Move ${longTitle}`, { exact: true })).toBeAttached();
+  });
+
+  await checkScreen(page, 'the Filter sheet with a filter', async () => {
+    const filters = await openFilters(page);
+    await filters.getByRole('button', { name: 'Add filter' }).click();
+    await filters.getByLabel('Value').fill('a');
+  });
+
+  await checkScreen(page, 'the manual view with a filter', async () => {
+    await closeSheet(page);
+    await expect(page.getByRole('button', { name: '1 filter' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));
+  await closeSheet(page);
+
+  await checkScreen(page, 'the question about the last manual order', async () => {
+    const sorts = await chooseSortField(page, 'Manual', 'Title');
+    await sorts.getByRole('button', { name: 'Sort field, Title' }).click();
+    await page.getByRole('menuitem', { name: 'Manual', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Use your last manual order?' })).toBeVisible();
+  });
+});

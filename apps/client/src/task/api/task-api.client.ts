@@ -8,6 +8,7 @@ import type {
   TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
+  UndoCompletionRequest,
   UpdateTaskRequest,
 } from '@run-my-day/core/task';
 import {
@@ -53,6 +54,11 @@ const SAVE_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
 const MARK_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
   ...TASK_REJECTION_BY_CODE,
   CONFLICT: 'alreadyDone',
+};
+
+const UNDO_REJECTION_BY_CODE: Partial<Record<string, TaskEditorRejection>> = {
+  ...TASK_REJECTION_BY_CODE,
+  CONFLICT: 'undoOutdated',
 };
 
 export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
@@ -127,6 +133,19 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'completed', task };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async undoCompletion(
+    { id, completionId, changeId }: UndoCompletionRequest,
+    signal: AbortSignal
+  ): Promise<RestoreProgressResult> {
+    try {
+      const request = { id, completionId, changeId };
+      const task = await this.serverConnection.rpc.tasks.undoCompletion(request, { signal });
+      return { type: 'restored', task };
+    } catch (error) {
+      return toRejection(error, UNDO_REJECTION_BY_CODE);
     }
   }
 

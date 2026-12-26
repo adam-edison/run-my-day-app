@@ -1,4 +1,6 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+
+import { readBox } from './boxes';
 
 export async function scrollDownUntilVisible(page: Page, title: string): Promise<number> {
   const list = page.getByRole('list', { name: 'Tasks', exact: true });
@@ -16,4 +18,23 @@ export async function scrollDownUntilVisible(page: Page, title: string): Promise
   await target.scrollIntoViewIfNeeded();
 
   return mostRows;
+}
+
+export async function holdTaskAtBottomEdge(page: Page, title: string): Promise<void> {
+  const list = page.getByRole('list', { name: 'Tasks', exact: true });
+  const listBox = await readBox(list);
+  const handle = await readBox(page.getByLabel(`Move ${title}`, { exact: true }));
+  const x = handle.x + handle.width / 2;
+  await page.mouse.move(x, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, listBox.y + listBox.height - 10, { steps: 10 });
+  await expect.poll(() => readScrollTop(list), { timeout: 15_000 }).toBeGreaterThan(2000);
+  await page.mouse.move(x, listBox.y + listBox.height / 2, { steps: 5 });
+  const stopped = await readScrollTop(list);
+  await page.waitForTimeout(500);
+  expect(await readScrollTop(list)).toBe(stopped);
+}
+
+function readScrollTop(list: Locator): Promise<number> {
+  return list.evaluate(scroller => scroller.scrollTop);
 }
