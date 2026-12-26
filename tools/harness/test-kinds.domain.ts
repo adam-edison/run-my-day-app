@@ -9,25 +9,33 @@ const SCRIPT_ORDER = [
   'test:self-hosting',
   'test:e2e',
 ];
-const HARNESS_SCRIPTS = ['test:boundary', 'test:e2e'];
 
 export interface TestRun {
   script: string;
   files: string[];
-  isRunByHarness: boolean;
 }
 
-export function planTestRuns(changedFiles: string[]): TestRun[] {
-  const tests = changedFiles.flatMap(file => {
-    const script = findScript(file);
-    return script === undefined ? [] : [{ script, file: toScriptPath(script, file) }];
-  });
+export function planTestRuns(files: string[]): TestRun[] {
   const runs = SCRIPT_ORDER.map(script => ({
     script,
-    files: tests.filter(test => test.script === script).map(test => test.file),
-    isRunByHarness: HARNESS_SCRIPTS.includes(script),
+    files: files.filter(file => findScript(file) === script),
   }));
   return runs.filter(run => run.files.length > 0);
+}
+
+export function isTestFile(file: string): boolean {
+  return TEST_KIND.test(file);
+}
+
+export function toScriptPath(file: string): string {
+  return file.startsWith(CLIENT_FOLDER) && file.includes('.component.test.')
+    ? file.slice(CLIENT_FOLDER.length)
+    : file;
+}
+
+export function toRepositoryPath(file: string): string {
+  const isFromClientFolder = file.includes('.component.test.') && !file.startsWith(CLIENT_FOLDER);
+  return isFromClientFolder ? `${CLIENT_FOLDER}${file}` : file;
 }
 
 function findScript(file: string): string | undefined {
@@ -38,8 +46,4 @@ function findScript(file: string): string | undefined {
   }
 
   return file.startsWith(SELF_HOSTING_FOLDER) ? 'test:self-hosting' : `test:${kind}`;
-}
-
-function toScriptPath(script: string, file: string): string {
-  return script === 'test:component' ? file.replace(CLIENT_FOLDER, '') : file;
 }

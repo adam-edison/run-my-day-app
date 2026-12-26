@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { RowListItem } from '../../layout/components/RowListItem.component';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
@@ -14,6 +15,8 @@ export function UnaddedFilesScreen() {
   const { folders, unaddedFiles } = state.summary;
   const pairs = folders.map(folder => [folder.id, folder.name] as const);
   const folderNames = new Map(pairs);
+
+  useScreenTitleNote({ text: 'Settings › Music library', place: 'above' });
 
   if (state.phase === 'closed' || state.phase === 'loading') {
     return <PageMessage kind="loading" message="Loading your files…" />;

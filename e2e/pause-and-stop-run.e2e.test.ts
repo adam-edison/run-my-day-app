@@ -4,6 +4,7 @@ import { isInsideScreen } from './_fixtures/boxes';
 import {
   addRoutine,
   addTask,
+  expectStepNumber,
   readRunScreenLayout,
   readTask,
   startRoutine,
@@ -43,7 +44,7 @@ test.describe('pausing and stopping a run', () => {
     const vitamins = await addTask(page, { title: 'Vitamins' });
     await addRoutine(page, 'Morning routine', [shower, packGymBag, vitamins]);
     await startRoutine(page, 'Morning routine');
-    await expect(current.getByText('Step 1 of 3')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 3');
     await expect(stop).toHaveCount(0);
     await done.click();
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
@@ -55,8 +56,8 @@ test.describe('pausing and stopping a run', () => {
     await pause.click();
 
     await expect(pause).toHaveCount(0);
-    await expect(current.getByText('Paused')).toHaveCount(2);
-    await expect(current.getByText(/^ends /)).toHaveCount(0);
+    await expect(current.getByText('Paused')).toHaveCount(1);
+    await expect(page.getByText('ends 07:10')).toBeVisible();
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runLaidOut);
     expect(await isInsideScreen(page, resume)).toBe(true);
     expect(await isInsideScreen(page, stop)).toBe(true);
@@ -65,6 +66,7 @@ test.describe('pausing and stopping a run', () => {
 
     await page.clock.fastForward('10:00');
     await expect(timeLeft).toHaveText(firstTimeLeft);
+    await expect(page.getByText('ends 07:20')).toBeVisible();
 
     await stop.click();
     await expect(dialog).toBeVisible();
@@ -86,7 +88,7 @@ test.describe('pausing and stopping a run', () => {
     await page.getByRole('button', { name: 'Back to routines' }).last().click();
     await page.getByRole('button', { name: 'Start Morning routine' }).click();
 
-    await expect(current.getByText('Step 1 of 2')).toBeVisible();
+    await expectStepNumber(page, 'Step 1 of 2');
     await expect(current.getByRole('heading', { name: 'Pack gym bag' })).toBeVisible();
     await expect(timeLeft).toHaveText(/^5:00$|^4:5\d$/);
     await savePullRequestScreenshot(page, testInfo, '05-started-again-with-the-full-time');

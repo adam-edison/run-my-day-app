@@ -58,7 +58,7 @@ export function TaskComments({
               icon={Image}
               isInBar
               disabled={image.isUploading}
-              onPressIn={image.holdPlace}
+              onPressStart={image.holdPlace}
               onPress={image.chooseImage}
             />
             <WordButton text="Add comment" isStrong onPress={() => comments.startComment('')} />

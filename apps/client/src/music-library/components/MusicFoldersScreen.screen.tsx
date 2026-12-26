@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet } from 'react-native';
 
 import { TextButton } from '../../form/components/TextButton.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { useMusicLibrary } from '../hooks/use-music-library.hook';
 import { SUPPORT_TEXTS, toNoticeText } from '../music-library.messages';
 import { BraveSettingLink } from './BraveSettingLink.component';
@@ -12,6 +13,8 @@ import { TracksPerPageRow } from './TracksPerPageRow.component';
 export function MusicFoldersScreen() {
   const { state, support, retryLoad, requestAccess, ...actions } = useMusicLibrary();
   const { phase, notice } = state;
+
+  useScreenTitleNote({ text: 'Settings', place: 'above' });
 
   if (support !== 'supported') {
     return (

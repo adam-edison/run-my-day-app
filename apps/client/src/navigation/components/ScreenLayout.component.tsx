@@ -1,40 +1,29 @@
-import { type ReactNode, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
-import type {
-  ScreenHeaderActions,
-  ScreenSaveStatus,
-  ScreenToast,
-} from '../../layout/layout.domain';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { RunBar } from '../../routine-run/components/RunBar.component';
+import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useHiddenBottomBar } from '../hooks/use-hidden-bottom-bar.hook';
+import { useScreenParts } from '../hooks/use-screen-parts.hook';
 import type { ScreenLayoutProps } from '../navigation.domain';
-import { PageBody } from './PageBody.component';
 import { ScreenHeader } from './ScreenHeader.component';
+import { ScreenPage } from './ScreenPage.component';
 
 export function ScreenLayout({
   title,
   isWide = false,
   breadcrumbs,
-  parentName,
   hasList = false,
   hidesRunBar = false,
+  isOnPageColor = false,
   children,
 }: ScreenLayoutProps) {
   const styles = useStyles();
-  const [tools, setTools] = useState<ReactNode>(null);
-  const [toast, setToast] = useState<ScreenToast | null>(null);
-  const [headerActions, setHeaderActions] = useState<ScreenHeaderActions | null>(null);
-  const [shownTitle, setTitle] = useState<string | null>(null);
-  const [saveStatus, setSaveStatus] = useState<ScreenSaveStatus | null>(null);
-  const slots = useMemo(
-    () => ({ setTools, setToast, setHeaderActions, setTitle, setSaveStatus }),
-    []
-  );
+  const { slots, tools, toast, headerActions, shownTitle, titleNote, saveStatus } =
+    useScreenParts();
   const hidesBottomBar = hidesRunBar || tools !== null;
   useHiddenBottomBar(hidesBottomBar);
   const paddingBottom = useBottomRoom(hidesBottomBar);
@@ -45,15 +34,16 @@ export function ScreenLayout({
       <View style={[styles.screen, { paddingBottom }]}>
         <ScreenHeader
           title={shownTitle ?? title}
+          titleNote={titleNote}
           breadcrumbs={breadcrumbs}
-          parentName={parentName}
           saveStatus={saveStatus}
           actions={headerActions}
+          hasLine={!isOnPageColor}
         />
         <ScreenSlotsContext value={slots}>
-          <PageBody hasList={hasList} columnStyle={columnStyle} toast={toast}>
+          <ScreenPage hasList={hasList} isWide={isWide} isOnPageColor={isOnPageColor} toast={toast}>
             {children}
-          </PageBody>
+          </ScreenPage>
         </ScreenSlotsContext>
         <RunBar isShown={!hidesRunBar} />
         {tools !== null && (
@@ -74,7 +64,7 @@ function useBottomRoom(hidesBottomBar: boolean): number {
 
 const useStyles = themedStyles(colors => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  column: { flexGrow: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  column: pageColumn,
   wideColumn: { maxWidth: 1000 },
   tools: { borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.background },
 }));

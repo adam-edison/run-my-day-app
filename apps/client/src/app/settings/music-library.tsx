@@ -4,7 +4,7 @@ import { ScreenLayout } from '../../navigation/components/ScreenLayout.component
 
 export default function MusicLibrary() {
   return (
-    <ScreenLayout title="Music library" parentName="Settings" hasList>
+    <ScreenLayout title="Music library" hasList>
       <BackButton fallback="/settings" />
       <MusicFoldersScreen />
     </ScreenLayout>

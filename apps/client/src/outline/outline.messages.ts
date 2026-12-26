@@ -8,7 +8,7 @@ export const outlineMessages = {
   open: 'Outline',
 };
 
-export const outlineKindLabels: Record<OutlineLine['kind'], string> = {
+const outlineKindLabels: Record<OutlineLine['kind'], string> = {
   routine: 'Routine',
   task: 'Task',
   group: 'Step group',

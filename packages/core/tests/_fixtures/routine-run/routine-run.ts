@@ -12,6 +12,8 @@ import {
   type RunLogApiInterface,
   type RunStoreInterface,
   type SavedRun,
+  toRoutineRunState,
+  toRunEndText,
 } from '../../../src/routine-run/routine-run';
 import { toRunSteps } from '../../../src/routine-run/run-plan.helpers';
 import {
@@ -156,6 +158,11 @@ export function reopenKeptRun(runStore: RunStoreInterface) {
   const runLogApi = toRunLogApi();
   const apis = toApis({ getRoutine: vi.fn(), markStepDone: vi.fn(), runLogApi });
   return { actor: openRunActor({ ...apis, runStore }), runLogApi };
+}
+
+export function readEndText(actor: ReturnType<typeof startRun>): string {
+  const state = toRoutineRunState(actor.getSnapshot());
+  return toRunEndText(state, Date.now());
 }
 
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {

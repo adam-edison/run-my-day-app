@@ -3,7 +3,7 @@ export default {
     'eslint --fix --max-warnings 0 --no-warn-ignored',
     'prettier --write',
     () => 'npm run typecheck',
-    'vitest related --run --project unit --passWithNoTests',
+    'tsx tools/harness/run-related-unit-tests.script.ts',
   ],
   '!(*.ts|*.tsx|*.js|*.cjs|*.mjs)': 'prettier --write --ignore-unknown',
 };

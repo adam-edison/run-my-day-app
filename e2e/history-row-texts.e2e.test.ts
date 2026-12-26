@@ -1,3 +1,10 @@
+import {
+  commentField,
+  commentRows,
+  leaveNotesPage,
+  openNotesPage,
+  writeComment,
+} from './_fixtures/notes-page';
 import { createAccount } from './_fixtures/account';
 import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { historyField, historyRow, openHistoryEntry } from './_fixtures/history';
@@ -58,18 +65,20 @@ test.describe('texts of History rows', () => {
   }, testInfo) => {
     const longText = 'Ask about the fees. '.repeat(100).trim();
     const list = page.getByRole('list', { name: 'History' });
-    const comments = page.getByRole('group', { name: 'Comments' });
     await createAccount(page, 'history-long-comment-rows@example.com');
     const bank = await addTask(page, { title: 'Call the bank' });
     await openTask(page, bank);
-    await comments.getByLabel('New comment').fill(longText);
-    await comments.getByRole('button', { name: 'Add comment' }).click();
-    await expect(comments.getByRole('listitem')).toHaveCount(1);
+    await openNotesPage(page);
+    await writeComment(page, longText);
     await openTask(page, bank);
-    await comments.getByRole('button', { name: 'Edit comment' }).click();
-    await comments.getByRole('textbox', { name: 'Comment text' }).fill(`Tomorrow: ${longText}`);
-    await comments.getByRole('button', { name: 'Save' }).click();
-    await expect(comments.getByRole('listitem')).toContainText('Tomorrow: ');
+    await openNotesPage(page);
+    await commentRows(page).getByRole('region').click();
+    const saved = page.waitForResponse('**/rpc/taskComments/edit');
+    await commentField(page).fill(`Tomorrow: ${longText}`);
+    await commentField(page).press('Escape');
+    await saved;
+    await expect(commentRows(page)).toContainText('Tomorrow: ');
+    await leaveNotesPage(page);
     await openHistory(page);
 
     await expect(historyRow(page, { title: longText, change: 'Added' })).toBeVisible();

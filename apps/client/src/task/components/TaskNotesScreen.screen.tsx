@@ -2,13 +2,14 @@ import { isLockedStatus } from '@run-my-day/core/task';
 import type { TaskEditorState } from '@run-my-day/core/task-editor';
 import type { TaskCommentListState } from '@run-my-day/core/task-comment-list';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { SAVE_STATUS_TEXTS } from '../../form/autosave.messages';
 import { IconButton } from '../../form/components/IconButton.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { Toast } from '../../layout/components/Toast.component';
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
 import { TaskComments } from '../../task-comment/components/TaskComments.component';
 import { COMMENT_SAVE_ERRORS } from '../../task-comment/task-comment.messages';
@@ -23,11 +24,19 @@ export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
   const { phase, rejection } = state;
   const { closeComments } = comments;
   useEffect(() => closeComments, [closeComments]);
+  useScreenTitleNote({ text: state.title, place: 'above' });
   useScreenHeaderActions({
     start: <IconButton label="Back to the task" icon={ArrowLeft} isInBar onPress={onBack} />,
     end: null,
   });
-  const problem = toSaveProblem(state, comments.state);
+  const [lastProblem, setLastProblem] = useState<string | null>(null);
+  const isSaving = state.saveStatus === 'saving' || comments.state.saveStatus === 'saving';
+  const problem = toSaveProblem(state, comments.state) ?? (isSaving ? lastProblem : null);
+
+  if (problem !== lastProblem) {
+    setLastProblem(problem);
+  }
+
   useScreenToast({ edge: 'top', contents: <Toast message={problem} /> });
 
   if (phase === 'loading') {

@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -22,8 +22,8 @@ export function IconButton({
   menuState,
   isPressed,
   isInBar = false,
-  tone = 'muted',
-  onPressIn,
+  tone = isInBar ? 'plain' : 'muted',
+  onPressStart,
   onPress,
 }: IconButtonProps) {
   const styles = useStyles();
@@ -43,18 +43,22 @@ export function IconButton({
         hasCaption ? styles.captionedButton : styles.button,
         ...toLookStyles(styles, { isInBar, isPressed, disabled }),
       ]}
-      onPressIn={onPressIn}
+      {...toPressStartProps(onPressStart)}
       onPress={onPress}
     >
       <Icon
         size={isInBar ? 19 : 18}
-        color={toIconColor(colors, isInBar ? 'plain' : tone, isPressed)}
+        color={toIconColor(colors, tone, isPressed)}
         strokeWidth={iconStrokeWidth}
         aria-hidden
       />
       {hasCaption && <Text style={styles.caption}>{caption}</Text>}
     </Pressable>
   );
+}
+
+function toPressStartProps(onPressStart: IconButtonProps['onPressStart']) {
+  return Platform.OS === 'web' ? { onPointerDown: onPressStart } : { onPressIn: onPressStart };
 }
 
 function toMenuProps(menuState: IconButtonProps['menuState']) {
@@ -76,7 +80,7 @@ function toLookStyles(
 
 function toIconColor(
   colors: ThemeColors,
-  tone: 'plain' | NonNullable<IconButtonProps['tone']>,
+  tone: NonNullable<IconButtonProps['tone']>,
   isPressed: boolean | undefined
 ): string {
   const toneColors = {

@@ -1,20 +1,34 @@
 import { Pressable, Text } from 'react-native';
 
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, radius, spacing } from '../../theme/theme.domain';
 import type { ButtonProps } from '../button.domain';
 
 export function Button({
   title,
   variant = 'secondary',
+  icon: Icon,
+  isLarge = false,
   disabled,
   'aria-busy': isBusy,
   'aria-label': label,
   onPress,
 }: ButtonProps) {
   const styles = useStyles();
-  const buttonStyle = [styles.button, styles[variant], disabled && styles.disabledButton];
-  const titleStyle = styles[`${variant}Title`];
+  const colors = useThemeColors();
+  const buttonStyle = [
+    styles.button,
+    styles[variant],
+    isLarge && styles.largeButton,
+    disabled && styles.disabledButton,
+  ];
+  const titleStyle = [styles[`${variant}Title`], isLarge && styles.largeTitle];
+  const iconColors = {
+    primary: colors.primaryForeground,
+    secondary: colors.foreground,
+    destructive: colors.destructive,
+  };
 
   return (
     <Pressable
@@ -25,6 +39,14 @@ export function Button({
       style={buttonStyle}
       onPress={onPress}
     >
+      {Icon !== undefined && (
+        <Icon
+          size={isLarge ? 20 : 17}
+          color={iconColors[variant]}
+          strokeWidth={isLarge ? 2.25 : iconStrokeWidth}
+          aria-hidden
+        />
+      )}
       <Text style={titleStyle}>{title}</Text>
     </Pressable>
   );
@@ -32,6 +54,8 @@ export function Button({
 
 const useStyles = themedStyles((colors, sizes) => ({
   button: {
+    flexDirection: 'row',
+    gap: 5,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: sizes.buttonHeight,
@@ -41,6 +65,8 @@ const useStyles = themedStyles((colors, sizes) => ({
   primary: { backgroundColor: colors.primary },
   secondary: { borderWidth: 1, borderColor: colors.input },
   destructive: { borderWidth: 1, borderColor: colors.destructive },
+  largeButton: { minHeight: 52, gap: spacing.sm },
+  largeTitle: { fontSize: fontSize.cardTitle },
   disabledButton: { opacity: 0.42 },
   primaryTitle: {
     color: colors.primaryForeground,

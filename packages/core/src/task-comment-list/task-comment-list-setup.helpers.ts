@@ -3,6 +3,7 @@ import { and, assign, emit, not, or, setup, stateIn } from 'xstate';
 import { toRetryDelay } from '../editor/editor-regions.helpers';
 import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import {
+  hasSendableDraft,
   hasUnsavedDraft,
   isShownComment,
   isTypedText,
@@ -13,11 +14,13 @@ import {
   toDeleteStartedContents,
   toLeftContents,
   toLoadedContents,
+  toLoadRefusalContents,
   toOpenDeleteContents,
-  toRefusalContents,
   toRestoredContents,
   toSavedContents,
+  toSaveRefusalContents,
   toSentContents,
+  toShownRefusalContents,
   toStartedContents,
 } from './comment-list-changes.helpers';
 import type {
@@ -53,6 +56,7 @@ export function setupTaskCommentList(commentApi: TaskCommentApiInterface) {
     guards: {
       isTypedText,
       isShownComment,
+      hasSendableDraft,
       hasUnsavedDraft,
       hasNoUnsavedDraft: not('hasUnsavedDraft'),
       isSettled,
@@ -60,8 +64,10 @@ export function setupTaskCommentList(commentApi: TaskCommentApiInterface) {
     },
     actions: {
       recordLoadedComments: assign(toLoadedContents),
-      recordRefusal: assign(toRefusalContents),
-      clearRefusal: assign({ rejection: null }),
+      recordLoadRefusal: assign(toLoadRefusalContents),
+      recordSaveRefusal: assign(toSaveRefusalContents),
+      showRefusal: assign(toShownRefusalContents),
+      clearRefusal: assign({ rejection: null, refusals: [] }),
       recordStart: assign(toStartedContents),
       recordText: assign(toChangedTextContents),
       recordLeft: assign(toLeftContents),

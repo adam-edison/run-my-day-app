@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { toRoutineRunState, toRunEndText } from '../../src/routine-run/routine-run';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { startRun, startRunWithSettings, toMarkedDone } from '../_fixtures/routine-run/routine-run';
+import {
+  readEndText,
+  startRun,
+  startRunWithSettings,
+  toMarkedDone,
+} from '../_fixtures/routine-run/routine-run';
 
 const MINUTE = 60 * 1000;
 
@@ -31,6 +36,24 @@ describe('the end time of a run', () => {
 
     expect([atStart, afterDone, afterShower]).toEqual(['07:50', '07:48', '07:48']);
     expect(state.steps[state.currentIndex]?.taskTitle).toBe('Dress');
+    actor.stop();
+  });
+
+  it('moves from 07:50 to 07:56 during a pause of 6 min, and stays 07:56 after it resumes', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-16T12:30:00.000Z') });
+    const dishes = toTask('Dishes', 10 * 60);
+    const counters = toTask('Counters', 10 * 60);
+    const actor = startRun([dishes, counters], toMarkedDone(dishes));
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+
+    actor.send({ type: 'paused' });
+    const atPause = readEndText(actor);
+    await vi.advanceTimersByTimeAsync(6 * MINUTE);
+    const afterPause = readEndText(actor);
+    actor.send({ type: 'resumed' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    expect([atPause, afterPause, readEndText(actor)]).toEqual(['07:50', '07:56', '07:56']);
     actor.stop();
   });
 
@@ -77,6 +100,7 @@ describe('the end time of a run', () => {
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:52:59.000Z'),
+      pausedAt: null,
       timeZone: 'America/New_York',
     };
 
@@ -119,6 +143,7 @@ describe('the end time of a run', () => {
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-16T12:05:00.000Z'),
+      pausedAt: null,
       timeZone: 'America/New_York',
     };
 
@@ -147,6 +172,7 @@ describe('the end time of a run', () => {
       ],
       currentIndex: 0,
       currentEndsAt: Date.parse('2026-12-17T05:05:00.000Z'),
+      pausedAt: null,
       timeZone: 'America/New_York',
     };
 

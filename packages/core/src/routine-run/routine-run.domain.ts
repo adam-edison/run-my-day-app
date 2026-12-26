@@ -126,6 +126,7 @@ export type RoutineRunEvent =
   | { type: 'paused' }
   | { type: 'resumed' }
   | { type: 'stopConfirmed' }
+  | { type: 'noteClosed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason }
   | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
