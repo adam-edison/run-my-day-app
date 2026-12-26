@@ -36,6 +36,7 @@ describe('Google Calendar config', () => {
           'CALENDAR_TOKEN_ENCRYPTION_KEY',
         ],
         redirectUri: 'http://localhost:3100/api/calendar/google/callback',
+        notificationsAddress: null,
         endpoints: {
           authorization: 'https://accounts.google.com/o/oauth2/v2/auth',
           token: 'https://oauth2.googleapis.com/token',

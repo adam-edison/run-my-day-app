@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import type { ApiMiddleware } from './api/api.middleware';
 import type { AuthenticationMiddleware } from './authentication/authentication.middleware';
 import type { CalendarCallbackMiddleware } from './calendar/calendar-callback.middleware';
+import type { CalendarNotificationMiddleware } from './calendar/calendar-notification.middleware';
 import { TRUSTED_PROXY } from './client-address/client-address.domain';
 import type { ContractVersionMiddleware } from './contract-version/contract-version.middleware';
 import type { InternalErrorMiddleware } from './error-handling/internal-error.middleware';
@@ -19,6 +20,7 @@ interface AppRouterInput {
   rateLimitMiddleware: RateLimitMiddleware;
   authenticationMiddleware: AuthenticationMiddleware;
   calendarCallbackMiddleware: CalendarCallbackMiddleware;
+  calendarNotificationMiddleware: CalendarNotificationMiddleware;
   apiMiddleware: ApiMiddleware;
   unknownRouteMiddleware: UnknownRouteMiddleware;
   webHostingMiddleware: WebHostingMiddleware;
@@ -60,6 +62,7 @@ export class AppRouter {
     const {
       authenticationMiddleware,
       calendarCallbackMiddleware,
+      calendarNotificationMiddleware,
       apiMiddleware,
       unknownRouteMiddleware,
       webHostingMiddleware,
@@ -67,6 +70,7 @@ export class AppRouter {
 
     authenticationMiddleware.register(app);
     calendarCallbackMiddleware.register(app);
+    calendarNotificationMiddleware.register(app);
     apiMiddleware.register(app);
     unknownRouteMiddleware.register(app);
     webHostingMiddleware.register(app);

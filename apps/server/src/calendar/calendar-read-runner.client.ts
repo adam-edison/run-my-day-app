@@ -3,7 +3,11 @@ import { sql } from 'drizzle-orm';
 
 import type { DatabaseClientInterface } from '../database/database.domain';
 
-import type { CalendarReadRunnerInput, CalendarReadRunnerInterface } from './calendar.domain';
+import type {
+  CalendarReadRunnerInput,
+  CalendarReadRunnerInterface,
+  CalendarReadServices,
+} from './calendar-check.domain';
 
 export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
   private readonly appContainer: CalendarReadRunnerInput['appContainer'];
@@ -21,7 +25,25 @@ export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
     return result.rows.map(toUserId);
   }
 
-  async readCalendarForUser(userId: string): Promise<void> {
+  async isReadUser(userId: string): Promise<boolean> {
+    const result = await this.databaseClient.database.execute(
+      sql`select user_id from list_calendar_read_user_ids() where user_id = ${userId}`
+    );
+    return result.rows.length > 0;
+  }
+
+  readCalendarForUser(userId: string): Promise<void> {
+    return this.runForUser(userId, services => services.calendarEventsReadService.readEvents());
+  }
+
+  keepWatchForUser(userId: string): Promise<void> {
+    return this.runForUser(userId, services => services.calendarWatchService.keepWatch());
+  }
+
+  private async runForUser(
+    userId: string,
+    run: (services: CalendarReadServices) => Promise<unknown>
+  ): Promise<void> {
     const scope = this.appContainer.createScope();
     try {
       await this.databaseClient.runAsUser({
@@ -31,7 +53,7 @@ export class CalendarReadRunnerClient implements CalendarReadRunnerInterface {
             databaseTransaction: asValue(databaseTransaction),
             signedInUser: asValue({ id: userId }),
           });
-          await scope.cradle.calendarEventsReadService.readEvents();
+          await run(scope.cradle);
         },
       });
     } finally {
