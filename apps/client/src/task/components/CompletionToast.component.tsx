@@ -1,48 +1,42 @@
 import X from 'lucide-react-native/icons/x';
-import { Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
-import { Button } from '../../form/components/Button.component';
-import { IconButton } from '../../form/components/IconButton.component';
+import { Toast } from '../../layout/components/Toast.component';
+import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
+import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import type { CompletionToastProps } from '../completion.domain';
 
 export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: CompletionToastProps) {
   const styles = useStyles();
+  const colors = useThemeColors();
 
   return (
-    <View role="status" aria-live="polite">
-      {nextDueText !== null && (
-        <View style={styles.toast}>
-          <Text style={styles.text}>{`Completed. Next due ${nextDueText}.`}</Text>
-          <Button
-            title="Undo"
-            aria-label="Undo the completion"
-            disabled={!canUndo}
-            onPress={onUndo}
-          />
-          <IconButton label="Close" icon={X} onPress={onClose} />
-        </View>
-      )}
-    </View>
+    <Toast message={nextDueText === null ? null : `Completed. Next due ${nextDueText}.`}>
+      <Pressable
+        role="button"
+        aria-label="Undo the completion"
+        disabled={!canUndo}
+        style={[styles.button, !canUndo && styles.disabled]}
+        onPress={onUndo}
+      >
+        <Text style={styles.action}>Undo</Text>
+      </Pressable>
+      <Pressable role="button" aria-label="Close" style={styles.button} onPress={onClose}>
+        <X size={17} color={colors.onToast} strokeWidth={iconStrokeWidth} aria-hidden />
+      </Pressable>
+    </Toast>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  toast: {
-    flexDirection: 'row',
+  button: {
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    justifyContent: 'center',
+    minWidth: 42,
+    height: 42,
+    paddingHorizontal: 10,
   },
-  text: {
-    flexShrink: 1,
-    flexGrow: 1,
-    color: colors.foreground,
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.body,
-  },
+  disabled: { opacity: 0.42 },
+  action: { color: colors.toastAction, fontFamily: fontFamily.semibold, fontSize: 14 },
 }));

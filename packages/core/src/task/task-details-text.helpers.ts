@@ -1,7 +1,4 @@
-import { Temporal } from 'temporal-polyfill';
-
 import { shortDayNames, shortMonthNames } from '../day-and-time/day-and-time.domain';
-import { toShortDayName } from '../day-and-time/user-date.helpers';
 import { toMonthDayText } from './due-text.helpers';
 import type { CalendarRule, Repeat } from './repeat.domain';
 import {
@@ -10,39 +7,21 @@ import {
   toSentence,
   toShortRepeatText,
 } from './repeat-text.helpers';
-import type { DueTextInput } from './task.domain';
-
-export function toFullDueText({ due, calendarToday }: DueTextInput): string {
-  const day = toFullDayText(due.date, calendarToday);
-  return due.time === null ? day : `${day}, ${due.time}`;
-}
-
-export function toFullDayText(date: string, calendarToday: string): string {
-  const { year, month, day } = Temporal.PlainDate.from(date);
-  const isThisYear = year === Temporal.PlainDate.from(calendarToday).year;
-  const monthDay = `${shortMonthNames[month - 1] ?? ''} ${day}`;
-  return `${toShortDayName(date)}, ${monthDay}${isThisYear ? '' : `, ${year}`}`;
-}
 
 export function toRepeatPatternLabel(repeat: Repeat): string {
   const text = toRepeatPatternText(repeat);
   return toSentence(text);
 }
 
-export function toRepeatEndLabel(repeat: Repeat): string {
-  if (repeat.type === 'specificDates') {
+export function toRepeatEndLabel(repeat: Repeat, calendarToday: string): string {
+  if (repeat.type === 'specificDates' || repeat.ends.type === 'never') {
     return '';
   }
 
   const { ends } = repeat;
 
-  if (ends.type === 'never') {
-    return 'Never';
-  }
-
   if (ends.type === 'onDate') {
-    const date = Temporal.PlainDate.from(ends.date);
-    return `On ${date.toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+    return `On ${toMonthDayText(ends.date, calendarToday)}`;
   }
 
   const times = ends.count === 1 ? 'time' : 'times';

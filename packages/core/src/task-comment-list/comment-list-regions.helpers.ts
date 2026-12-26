@@ -1,0 +1,94 @@
+import { readDeleteRequest, readSaveRequest } from './comment-list-changes.helpers';
+
+export const autosaveRegion = {
+  initial: 'saved',
+  on: {
+    commentStarted: { target: '.settling', actions: 'recordStart' },
+    draftsRestored: { target: '.settling', actions: 'recordRestored' },
+    textChanged: [
+      { guard: 'isTypedText', target: '.waiting', reenter: true, actions: 'recordText' },
+      { target: '.settling', actions: 'recordText' },
+    ],
+    commentLeft: { actions: 'recordLeft' },
+    commentsClosed: { actions: 'recordClosed' },
+  },
+  states: {
+    saved: {},
+    waiting: {
+      after: { typedChangeSaveDelay: 'settling' },
+      on: { leaveRequested: 'settling' },
+    },
+    settling: {
+      always: [
+        { guard: 'hasUnsavedDraft', target: 'saving' },
+        { target: 'saved', actions: 'clearRefusal' },
+      ],
+    },
+    saving: {
+      entry: 'recordSent',
+      invoke: { src: 'saveComment', input: readSaveRequest },
+      on: {
+        commentStarted: { actions: 'recordStart' },
+        draftsRestored: { actions: 'recordRestored' },
+        textChanged: { actions: 'recordText' },
+        saved: { target: 'settling', actions: 'recordSaved' },
+        saveRefused: { target: 'refused', actions: 'recordRefusal' },
+        saveUnconfirmed: 'retrying',
+      },
+    },
+    retrying: {
+      after: { retryDelay: 'settling' },
+      exit: 'countRetry',
+      on: {
+        commentStarted: { actions: 'recordStart' },
+        textChanged: { actions: 'recordText' },
+      },
+    },
+    refused: { always: { guard: 'hasNoUnsavedDraft', target: 'settling' } },
+  },
+} as const;
+
+export const deletionRegion = {
+  initial: 'closed',
+  states: {
+    closed: {
+      on: {
+        deleteRequested: { guard: 'isShownComment', target: 'confirming', actions: 'openDelete' },
+      },
+    },
+    confirming: {
+      on: {
+        deleteCanceled: { target: 'closed', actions: 'closeDelete' },
+        deleteConfirmed: { target: 'deleting', actions: 'startDelete' },
+      },
+    },
+    deleting: {
+      invoke: { src: 'deleteComment', input: readDeleteRequest },
+      on: {
+        deleted: { target: 'closed', actions: ['recordDeleted', 'closeDelete'] },
+        deleteRefused: { target: 'closed', actions: ['recordDeleteProblem', 'closeDelete'] },
+        deleteUnconfirmed: { target: 'closed', actions: ['recordDeleteProblem', 'closeDelete'] },
+      },
+    },
+  },
+} as const;
+
+export const leaveRegion = {
+  initial: 'staying',
+  states: {
+    staying: { on: { leaveRequested: 'leaving' } },
+    leaving: {
+      always: [
+        { guard: 'isSettled', target: 'staying', actions: 'announceReadyToLeave' },
+        { guard: 'isUnsent', target: 'confirming' },
+      ],
+    },
+    confirming: {
+      always: { guard: 'isSettled', target: 'staying', actions: 'announceReadyToLeave' },
+      on: {
+        leaveCanceled: 'staying',
+        changesDiscarded: { target: 'staying', actions: ['dropDrafts', 'announceReadyToLeave'] },
+      },
+    },
+  },
+} as const;

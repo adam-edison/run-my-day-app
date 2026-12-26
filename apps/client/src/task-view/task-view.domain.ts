@@ -3,9 +3,6 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { TaskViewProperty, TaskViewSort } from '@run-my-day/core/task-view';
 import type { TaskViewChoice, TaskViewPickerPhase } from '@run-my-day/core/task-view-picker';
 
-import type { ComponentType } from 'react';
-
-import type { IconProps } from '../form/form.domain';
 import type {
   FilterBuilderProps,
   FilterIdsProps,
@@ -129,10 +126,6 @@ export interface TaskViewLineProps extends TaskListMenuProps {
   viewListProps: TaskViewListProps;
   search: string;
   onSearch: (text: string) => void;
-}
-
-export interface MenuIconProps {
-  icon: ComponentType<IconProps>;
 }
 
 export interface MenuCountProps {

@@ -39,6 +39,7 @@ type OpenRowProps = Required<Pick<DetailRowProps, 'arrow' | 'canPress' | 'onPres
 
 export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOverdue'> {
   openProps: OpenRowProps;
+  isOptional: boolean;
   isCompleted: boolean;
   isSlidingIn: boolean;
   errorMessage: string | null;

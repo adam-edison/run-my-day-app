@@ -1,17 +1,30 @@
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { ComponentRef, PropsWithChildren, ReactNode, Ref } from 'react';
+import type { ComponentRef, ComponentType, PropsWithChildren, ReactNode, Ref } from 'react';
 import type { GestureResponderEvent, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
+
+import type { IconProps } from '../form/form.domain';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
   end: ReactNode;
 }
 
+export interface ScreenToast {
+  edge: 'top' | 'bottom';
+  contents: ReactNode;
+}
+
+export interface ScreenSaveStatus {
+  status: SaveStatus;
+  savedText: string | null;
+}
+
 export interface ScreenSlots {
-  setFooter: (footer: ReactNode) => void;
+  setTools: (tools: ReactNode) => void;
+  setToast: (toast: ScreenToast | null) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setTitle: (title: string | null) => void;
-  setSaveStatus: (status: SaveStatus | null) => void;
+  setSaveStatus: (status: ScreenSaveStatus | null) => void;
 }
 
 export interface PageMessageProps {
@@ -115,6 +128,24 @@ export interface MenuItemProps {
   onPress: () => void;
 }
 
+export type SectionHeaderProps = PropsWithChildren<{
+  ref?: Ref<ViewElement>;
+  title: string;
+  detail?: string;
+}>;
+
+export interface AddRowProps {
+  label: string;
+  isMenuOpen: boolean;
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export type ToastProps = PropsWithChildren<{ message: string | null }>;
+
+export interface MenuIconProps {
+  icon: ComponentType<IconProps>;
+}
+
 export interface MenuTriggerBox {
   x: number;
   y: number;
@@ -154,7 +185,6 @@ export type MenuFieldProps = PropsWithChildren<{
   valueLabel: string;
   leading: ReactNode;
   isEmpty?: boolean;
-  isFirst?: boolean;
   canChoose: boolean;
   isSlidingIn?: boolean;
   isOpen: boolean;

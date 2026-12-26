@@ -23,6 +23,7 @@ export function IconButton({
   isPressed,
   isInBar = false,
   tone = 'muted',
+  onPressIn,
   onPress,
 }: IconButtonProps) {
   const styles = useStyles();
@@ -42,6 +43,7 @@ export function IconButton({
         hasCaption ? styles.captionedButton : styles.button,
         ...toLookStyles(styles, { isInBar, isPressed, disabled }),
       ]}
+      onPressIn={onPressIn}
       onPress={onPress}
     >
       <Icon

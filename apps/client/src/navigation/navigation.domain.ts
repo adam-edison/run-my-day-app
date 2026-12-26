@@ -5,13 +5,12 @@ import LibraryBig from 'lucide-react-native/icons/library';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
-import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
-import type { ScreenHeaderActions } from '../layout/layout.domain';
+import type { ScreenHeaderActions, ScreenSaveStatus, ScreenToast } from '../layout/layout.domain';
 
 interface NavigationPage {
   name: string;
@@ -29,7 +28,6 @@ export interface NavigationArea {
 export interface CurrentPlace {
   area: NavigationArea | null;
   page: NavigationPage | null;
-  hasBottomBar: boolean;
 }
 
 export const navigationAreas: NavigationArea[] = [
@@ -62,8 +60,15 @@ export type ScreenLayoutProps = PropsWithChildren<{
   title: string;
   isWide?: boolean;
   breadcrumbs?: ReactNode;
+  parentName?: string;
   hasList?: boolean;
   hidesRunBar?: boolean;
+}>;
+
+export type PageBodyProps = PropsWithChildren<{
+  hasList: boolean;
+  columnStyle: StyleProp<ViewStyle>;
+  toast: ScreenToast | null;
 }>;
 
 export interface PageListProps<Item> {
@@ -80,13 +85,12 @@ export interface PageListProps<Item> {
 export interface ScreenHeaderProps {
   title: string;
   breadcrumbs: ReactNode;
-  saveStatus: SaveStatus | null;
+  parentName: string | undefined;
+  saveStatus: ScreenSaveStatus | null;
   actions: ScreenHeaderActions | null;
 }
 
-export interface HeaderSaveStatusProps {
-  status: SaveStatus;
-}
+export type HeaderSaveStatusProps = ScreenSaveStatus;
 
 export interface AreaLinksProps {
   currentArea: NavigationArea | null;

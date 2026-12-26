@@ -1,11 +1,14 @@
 import type { ChosenTaskStatus, NewTaskDraft, TaskStatus } from '@run-my-day/core/task';
 import type { CapturedTask } from '@run-my-day/core/task-capture';
+import type { TaskEditorActor } from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
+import type { PropsWithChildren } from 'react';
 
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
+import type { TaskCommentControls } from '../task-comment/task-comment.domain';
 import type { DueFieldsProps } from './due.domain';
-import type { TaskNotesProps } from './notes.domain';
+import type { NotesRowProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
 import type { StepListProps } from './step.domain';
 
@@ -20,9 +23,23 @@ export interface KeptNewTaskDraft {
 
 export type TaskListView = 'loading' | 'loadFailed' | 'empty' | 'allHidden' | 'noMatch' | 'tasks';
 
-export interface TaskEditorScreenProps {
-  id: string;
+export type TaskEditorProviderProps = PropsWithChildren<{ id: string; onDone: () => void }>;
+
+export interface TaskLeaveInput {
+  actor: TaskEditorActor;
+  comments: TaskCommentControls;
+  isLeaveBlocked: boolean;
+  isDone: boolean;
   onDone: () => void;
+}
+
+export interface TaskEditorScreenProps {
+  onDone: () => void;
+  onOpenNotes: () => void;
+}
+
+export interface TaskNotesScreenProps {
+  onBack: () => void;
 }
 
 export interface TaskEditorFormProps
@@ -30,14 +47,14 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
-    Omit<TaskNotesProps, 'canEdit' | 'isReadOnly'>,
+    Omit<NotesRowProps, 'onPress'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
-  isReadOnly: boolean;
   title: string;
   titleError: string | null;
   errorMessage: string | null;
   onChangeTitle: (title: string) => void;
+  onOpenNotes: () => void;
 }
 
 export interface TaskTitleFieldProps {

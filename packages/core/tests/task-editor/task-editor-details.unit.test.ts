@@ -28,15 +28,15 @@ describe('task details in the editor', () => {
     );
 
     expect(details).toEqual({
-      dueText: 'Fri, Dec 18, 08:00',
+      dueText: 'Fri 08:00',
       isOverdue: true,
       repeatText: 'Daily',
       repeatEndText: 'After 3 times, 2 left',
-      lastDoneText: 'Sun, Dec 20',
+      lastDoneText: 'Sun',
     });
   });
 
-  it('names the year of a date in another year, and the end date or Never of a repeat', () => {
+  it('names the year of a date in another year, the end date of a repeat, and no end for an endless repeat', () => {
     const task = {
       due: { date: '2027-01-14', time: '', isOptional: false },
       completedDue: null,
@@ -47,15 +47,15 @@ describe('task details in the editor', () => {
       { ...task, repeat: { ...daily, ends: { type: 'onDate', date: '2027-12-31' } } },
       moment
     );
-    const never = toTaskEditorDetails(
+    const endless = toTaskEditorDetails(
       { ...task, repeat: { ...daily, ends: { type: 'never' } } },
       moment
     );
 
-    expect(onDate.dueText).toBe('Thu, Jan 14, 2027');
-    expect(onDate.repeatEndText).toBe('On December 31, 2027');
-    expect(never.repeatEndText).toBe('Never');
-    expect(never.lastDoneText).toBe('');
+    expect(onDate.dueText).toBe('Jan 14 2027');
+    expect(onDate.repeatEndText).toBe('On Dec 31 2027');
+    expect(endless.repeatEndText).toBe('');
+    expect(endless.lastDoneText).toBe('');
   });
 
   it('has no text for a task without a due date or a repeat, even when it was done before', () => {
@@ -91,7 +91,7 @@ describe('task details in the editor', () => {
       moment
     );
 
-    expect(details.dueText).toBe('Fri, Dec 18');
+    expect(details.dueText).toBe('Fri');
     expect(details.isOverdue).toBe(false);
   });
 });

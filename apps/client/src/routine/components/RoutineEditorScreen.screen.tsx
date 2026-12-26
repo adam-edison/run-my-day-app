@@ -9,9 +9,12 @@ import { Card } from '../../layout/components/Card.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
+import { EditorOutline } from '../../outline/components/EditorOutline.component';
+import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
 import { spacing } from '../../theme/theme.domain';
 import { useRoutineEditor } from '../hooks/use-routine-editor.hook';
 import type { RoutineEditorScreenProps } from '../routine.domain';
+import { toRoutineMenuItems } from '../routine-menu.helpers';
 import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../routine.messages';
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
@@ -22,16 +25,16 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   const { phase, saveStatus, rejection } = state;
   useScreenTitle(state.name);
   useScreenSaveStatus(saveStatus);
+  const canEdit = phase === 'ready' && !state.isArchived;
+  const outline = useOutlineMenu();
   const header = (
     <EditorHeaderActions
       phase={phase}
       backLabel="Back to routines"
-      archiveLabel={state.isArchived ? 'Restore routine' : 'Archive routine'}
-      isArchived={state.isArchived}
-      canArchive
+      undoControls={editor.undoControls}
+      menuItems={toRoutineMenuItems(editor, outline.menuItem)}
       onLeave={editor.requestLeave}
       onClose={onDone}
-      onArchive={state.isArchived ? editor.restore : editor.requestArchive}
     />
   );
 
@@ -61,7 +64,6 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
     return null;
   }
 
-  const canEdit = phase === 'ready' && !state.isArchived;
   const errors = toShownErrors(state, editor.isPickerOpen);
 
   return (
@@ -105,6 +107,11 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
         <FormErrorMessage message={errors.screen} />
         <FormErrorMessage message={errors.createdTask} />
       </View>
+      <EditorOutline
+        isOpen={outline.isOpen}
+        isSaving={saveStatus === 'saving'}
+        onClose={outline.close}
+      />
       <EditorConfirmations
         archiveTitle="Archive this routine?"
         phase={phase}

@@ -20,12 +20,13 @@ export function useGroupActions(actor: TaskEditorActor) {
   const { ids } = useAppClients();
 
   return {
-    addGroup(): void {
+    addGroup(): string {
       const groupKey = ids.createId();
       const stepKey = ids.createId();
       const draft = readDraft(actor);
       const added = addGroupDraft(draft, groupKey, stepKey);
       changeDraft(actor, added, 'tapped');
+      return groupKey;
     },
     renameGroup(key: string, name: string): void {
       const draft = readDraft(actor);
@@ -64,6 +65,11 @@ export function useGroupActions(actor: TaskEditorActor) {
       const keys = groupKeys.filter(key => selectedKeys.includes(key));
       const ungrouped = ungroupDrafts(draft, keys);
       actor.send({ type: 'draftReplaced', draft: ungrouped });
+    },
+    ungroup(key: string): void {
+      const draft = readDraft(actor);
+      const ungrouped = ungroupDrafts(draft, [key]);
+      changeDraft(actor, ungrouped, 'tapped');
     },
     deleteSelectedSteps(): void {
       const { selectedKeys } = actor.getSnapshot().context;

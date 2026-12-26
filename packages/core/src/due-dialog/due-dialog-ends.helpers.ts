@@ -69,7 +69,7 @@ export function toEndsBoxText({ choice, date, count }: RepeatEndsDraft, today: s
     return toEndCountBoxText(count);
   }
 
-  return 'Never';
+  return 'Endless';
 }
 
 export function readEndsIssues(input: EndsIssueInput): string[] {

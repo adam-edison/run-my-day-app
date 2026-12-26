@@ -1,5 +1,10 @@
+import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
 import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
-import type { TaskEditorRejection } from '@run-my-day/core/task-editor';
+import type {
+  TaskEditorRejection,
+  TaskEditorState,
+  UnconfirmedTaskChange,
+} from '@run-my-day/core/task-editor';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import type { TaskListMessageProps } from './task.domain';
@@ -68,4 +73,33 @@ export const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineToo
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
   return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+}
+
+const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
+  stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
+  complete: 'The server did not confirm that the task is done. Open the task again to check.',
+  restore: 'The server did not confirm the undo. Open the task again to check.',
+};
+
+export function toTaskLoadErrorMessage(state: TaskEditorState): string {
+  return toRejectionMessage(state) ?? 'Your task could not be loaded.';
+}
+
+export function toTaskErrorMessage(state: TaskEditorState): string | null {
+  const { unconfirmedChange } = state;
+  const unconfirmedMessage =
+    unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
+  return toRejectionMessage(state) ?? unconfirmedMessage;
+}
+
+function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {
+  if (rejection === 'routineTooLong') {
+    const routineMessage =
+      tooLongRoutineNames.length === 0
+        ? routineTooLongMessage
+        : toContainerTooLongMessage(tooLongRoutineNames);
+    return `${routineMessage} ${SHORTEN_TASK_MESSAGE}`;
+  }
+
+  return rejection === null ? null : TASK_EDITOR_ERRORS[rejection];
 }

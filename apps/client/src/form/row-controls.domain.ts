@@ -26,8 +26,6 @@ export interface SelectAllToggleProps {
   onSelectNone: () => void;
 }
 
-export const INSERT_LINE_HEIGHT = 44;
-
 export interface InsertLineProps {
   label: string;
   onPress: () => void;

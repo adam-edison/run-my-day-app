@@ -2,7 +2,7 @@ import type { ComponentRef } from 'react';
 import { useEffect, useRef } from 'react';
 import type { View } from 'react-native';
 
-export function useScrollIntoView(isActive: boolean) {
+export function useScrollIntoView(isActive: boolean, place: 'center' | 'start' = 'center') {
   const ref = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(() => {
@@ -11,14 +11,14 @@ export function useScrollIntoView(isActive: boolean) {
     }
 
     const element = ref.current as unknown as HTMLElement | null;
-    const frame = requestAnimationFrame(() => centerInScroller(element));
+    const frame = requestAnimationFrame(() => scrollToPlace(element, place));
     return () => cancelAnimationFrame(frame);
-  }, [isActive]);
+  }, [isActive, place]);
 
   return ref;
 }
 
-function centerInScroller(element: HTMLElement | null): void {
+function scrollToPlace(element: HTMLElement | null, place: 'center' | 'start'): void {
   const scroller = findScroller(element);
 
   if (element === null || scroller === null) {
@@ -27,7 +27,8 @@ function centerInScroller(element: HTMLElement | null): void {
 
   const row = element.getBoundingClientRect();
   const area = scroller.getBoundingClientRect();
-  const offset = row.top - area.top - (area.height - row.height) / 2;
+  const roomAbove = place === 'center' ? (area.height - row.height) / 2 : 0;
+  const offset = row.top - area.top - roomAbove;
   scroller.scrollTo({ top: scroller.scrollTop + offset });
 }
 

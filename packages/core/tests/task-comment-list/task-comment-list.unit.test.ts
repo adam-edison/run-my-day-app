@@ -1,154 +1,177 @@
 import { describe, expect, it, vi } from 'vitest';
 import { waitFor } from 'xstate';
 
+import {
+  type AddCommentResult,
+  toTaskCommentListState,
+} from '../../src/task-comment-list/task-comment-list';
 import { startCommentList } from '../_fixtures/task-comment-list/started-comment-list';
 
 describe('task comment list', () => {
-  it('adds a trimmed comment on top and clears the typed text', async () => {
-    const worn = {
-      id: '11111111-1111-4111-8111-111111111111',
-      createdAt: '2026-12-03T15:00:00.000Z',
-      text: 'Plumber says the valve is worn',
-    };
-    const bought = {
-      id: '22222222-2222-4222-8222-222222222222',
-      createdAt: '2026-12-04T15:00:00.000Z',
-      text: 'Bought a new valve',
-    };
-    const addComment = vi.fn().mockResolvedValue({ type: 'added', comment: bought });
-    const { actor, clearNewText } = await startCommentList([worn], { addComment });
-
-    actor.send({
-      type: 'submitted',
-      text: '  Bought a new valve  ',
-      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+  it('saves a new comment trimmed and on top when the user leaves the Notes page', async () => {
+    const addComment = vi.fn().mockResolvedValue({
+      type: 'added',
+      comment: { id: 'bought', createdAt: '2026-12-04T15:00:00.000Z', text: 'Bought a new valve' },
     });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
+    const { actor } = await startCommentList(
+      [{ id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is worn' }],
+      { addComment }
+    );
 
-    expect(addComment).toHaveBeenCalledWith(
+    actor.send({ type: 'commentStarted', key: 'operation-1', text: '' });
+    actor.send({
+      type: 'textChanged',
+      key: 'operation-1',
+      text: '  Bought a new valve  ',
+      timing: 'typed',
+    });
+    actor.send({ type: 'commentsClosed' });
+    actor.send({ type: 'leaveRequested' });
+    await waitFor(actor, snapshot => snapshot.context.comments.length === 2);
+
+    expect(addComment).toHaveBeenCalledExactlyOnceWith(
       {
         taskId: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
         editEventId: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
         text: 'Bought a new valve',
-        operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
+        operationId: 'operation-1',
       },
       expect.any(AbortSignal)
     );
-    expect(actor.getSnapshot().context.comments).toEqual([bought, worn]);
-    expect(clearNewText).toHaveBeenCalledOnce();
+    const { rows } = toTaskCommentListState(actor.getSnapshot());
+    expect(rows.map(row => row.text)).toEqual(['Bought a new valve', 'The valve is worn']);
   });
 
-  it('shows "Enter a comment." for spaces and sends nothing', async () => {
-    const addComment = vi.fn();
-    const { actor } = await startCommentList([], { addComment });
+  it('drops a new comment that is left empty and sends nothing', async () => {
+    const { actor, commentApi } = await startCommentList([]);
 
-    actor.send({
-      type: 'submitted',
-      text: '   ',
-      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-    });
+    actor.send({ type: 'commentStarted', key: 'operation-1', text: '' });
+    expect(toTaskCommentListState(actor.getSnapshot()).rows).toHaveLength(1);
+    actor.send({ type: 'textChanged', key: 'operation-1', text: '   ', timing: 'tapped' });
+    actor.send({ type: 'commentLeft', key: 'operation-1' });
 
-    expect(actor.getSnapshot().context.textError).toBe('Enter a comment.');
-    expect(addComment).not.toHaveBeenCalled();
+    expect(toTaskCommentListState(actor.getSnapshot()).rows).toEqual([]);
+    expect(commentApi.addComment).not.toHaveBeenCalled();
   });
 
-  it('keeps the typed text and records an unconfirmed add when the server does not answer', async () => {
-    const addComment = vi.fn().mockRejectedValue(new Error('offline'));
-    const { actor, clearNewText } = await startCommentList([], { addComment });
-
-    actor.send({
-      type: 'submitted',
-      text: 'Bought a new valve',
-      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-    });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
-
-    expect(actor.getSnapshot().context.unconfirmedChange).toBe('add');
-    expect(clearNewText).not.toHaveBeenCalled();
-  });
-
-  it('sends the first operation ID again when the unconfirmed text is sent again', async () => {
-    const addComment = vi.fn().mockRejectedValue(new Error('offline'));
-    const { actor } = await startCommentList([], { addComment });
-
-    actor.send({
-      type: 'submitted',
-      text: 'Called the plumber',
-      operationId: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-    });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
-    actor.send({
-      type: 'submitted',
-      text: 'Called the plumber',
-      operationId: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
-    });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
-    actor.send({
-      type: 'submitted',
-      text: 'Called the plumber twice',
-      operationId: '2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a',
-    });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
-
-    const operationIds = addComment.mock.calls.map(([request]) => request.operationId);
-    expect(operationIds).toEqual([
-      '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-      '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e',
-      '2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a',
+  it('gives an emptied saved comment its last text back when the user leaves it', async () => {
+    const { actor, commentApi } = await startCommentList([
+      { id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is worn' },
     ]);
+
+    actor.send({ type: 'textChanged', key: 'worn', text: '', timing: 'tapped' });
+    expect(toTaskCommentListState(actor.getSnapshot()).rows[0]?.text).toBe('');
+    actor.send({ type: 'commentLeft', key: 'worn' });
+
+    expect(toTaskCommentListState(actor.getSnapshot()).rows[0]?.text).toBe('The valve is worn');
+    expect(commentApi.editComment).not.toHaveBeenCalled();
   });
 
-  it('opens an edit with the saved text, then replaces the comment and closes the edit', async () => {
-    const worn = {
-      id: '11111111-1111-4111-8111-111111111111',
-      createdAt: '2026-12-03T15:00:00.000Z',
-      text: 'Plumber says the valve is worn',
-    };
-    const old = { ...worn, text: 'Plumber says the valve is old' };
-    const editComment = vi.fn().mockResolvedValue({ type: 'edited', comment: old });
-    const { actor, setEditText } = await startCommentList([worn], { editComment });
+  it('saves the changed text of a saved comment as an edit', async () => {
+    const editComment = vi.fn().mockResolvedValue({
+      type: 'edited',
+      comment: { id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is old' },
+    });
+    const { actor } = await startCommentList(
+      [{ id: 'worn', createdAt: '2026-12-03T15:00:00.000Z', text: 'The valve is worn' }],
+      { editComment }
+    );
 
-    actor.send({ type: 'editRequested', commentId: worn.id });
-    expect(setEditText).toHaveBeenCalledWith('Plumber says the valve is worn');
-    actor.send({ type: 'editSubmitted', text: 'Plumber says the valve is old' });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
+    actor.send({ type: 'textChanged', key: 'worn', text: 'The valve is old', timing: 'tapped' });
+    await waitFor(actor, snapshot => snapshot.context.comments[0]?.text === 'The valve is old');
 
-    expect(actor.getSnapshot().context).toMatchObject({ comments: [old], editingCommentId: null });
+    expect(editComment.mock.calls[0]?.[0]).toMatchObject({ id: 'worn', text: 'The valve is old' });
+    expect(toTaskCommentListState(actor.getSnapshot()).saveStatus).toBe('saved');
+  });
+
+  it('adds a comment once and sends the text typed during the add as an edit', async () => {
+    let answerAdd: (result: AddCommentResult) => void = vi.fn();
+    const addComment = vi.fn().mockReturnValue(
+      new Promise<AddCommentResult>(resolve => {
+        answerAdd = resolve;
+      })
+    );
+    const editComment = vi.fn().mockResolvedValue({
+      type: 'edited',
+      comment: { id: 'bought', createdAt: '2026-12-04T15:00:00.000Z', text: 'Bought a valve' },
+    });
+    const { actor } = await startCommentList([], { addComment, editComment });
+
+    actor.send({ type: 'commentStarted', key: 'operation-1', text: 'Bought' });
+    actor.send({
+      type: 'textChanged',
+      key: 'operation-1',
+      text: 'Bought a valve',
+      timing: 'typed',
+    });
+    answerAdd({
+      type: 'added',
+      comment: { id: 'bought', createdAt: '2026-12-04T15:00:00.000Z', text: 'Bought' },
+    });
+    await waitFor(actor, snapshot => snapshot.context.comments[0]?.text === 'Bought a valve');
+
+    expect(addComment).toHaveBeenCalledOnce();
+    expect(editComment.mock.calls[0]?.[0]).toMatchObject({ id: 'bought', text: 'Bought a valve' });
+  });
+
+  it('keeps an unsaved comment and asks before leaving when the server does not answer', async () => {
+    const addComment = vi.fn().mockRejectedValue(new Error('offline'));
+    const { actor } = await startCommentList([], { addComment });
+
+    actor.send({ type: 'commentStarted', key: 'operation-1', text: 'Bought a new valve' });
+    await waitFor(actor, snapshot => snapshot.matches({ open: { autosave: 'retrying' } }));
+    actor.send({ type: 'leaveRequested' });
+
+    expect(toTaskCommentListState(actor.getSnapshot())).toMatchObject({
+      saveStatus: 'retrying',
+      isConfirmingLeave: true,
+      rows: [{ key: 'operation-1', text: 'Bought a new valve' }],
+    });
+  });
+
+  it('allows leaving after the user discards an unsaved comment', async () => {
+    const addComment = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'taskLocked' });
+    const { actor } = await startCommentList([], { addComment });
+    const leave = vi.fn();
+    actor.on('readyToLeave', leave);
+
+    actor.send({ type: 'commentStarted', key: 'operation-1', text: 'Bought a new valve' });
+    await waitFor(actor, snapshot => snapshot.matches({ open: { autosave: 'refused' } }));
+    actor.send({ type: 'leaveRequested' });
+    expect(leave).not.toHaveBeenCalled();
+    actor.send({ type: 'changesDiscarded' });
+
+    expect(leave).toHaveBeenCalledOnce();
+    expect(toTaskCommentListState(actor.getSnapshot()).rows).toEqual([]);
   });
 
   it('keeps a comment on a canceled delete and removes it after a confirmed delete', async () => {
-    const bought = {
-      id: '22222222-2222-4222-8222-222222222222',
-      createdAt: '2026-12-04T15:00:00.000Z',
-      text: 'Bought a new valve',
-    };
-    const { actor, commentApi } = await startCommentList([bought]);
+    const { actor, commentApi } = await startCommentList([
+      { id: 'bought', createdAt: '2026-12-04T15:00:00.000Z', text: 'Bought a new valve' },
+    ]);
 
-    actor.send({ type: 'deleteRequested', commentId: bought.id });
+    actor.send({ type: 'deleteRequested', commentId: 'bought' });
     actor.send({ type: 'deleteCanceled' });
-    expect(actor.getSnapshot().context.comments).toEqual([bought]);
+    expect(actor.getSnapshot().context.comments).toHaveLength(1);
 
-    actor.send({ type: 'deleteRequested', commentId: bought.id });
+    actor.send({ type: 'deleteRequested', commentId: 'bought' });
     actor.send({ type: 'deleteConfirmed' });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
+    await waitFor(actor, snapshot => snapshot.context.comments.length === 0);
 
     expect(commentApi.deleteComment).toHaveBeenCalledOnce();
-    expect(actor.getSnapshot().context.comments).toEqual([]);
   });
 
   it('removes a comment that was already deleted elsewhere when its delete is confirmed', async () => {
-    const bought = {
-      id: '22222222-2222-4222-8222-222222222222',
-      createdAt: '2026-12-04T15:00:00.000Z',
-      text: 'Bought a new valve',
-    };
     const deleteComment = vi.fn().mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
-    const { actor } = await startCommentList([bought], { deleteComment });
+    const { actor } = await startCommentList(
+      [{ id: 'bought', createdAt: '2026-12-04T15:00:00.000Z', text: 'Bought a new valve' }],
+      { deleteComment }
+    );
 
-    actor.send({ type: 'deleteRequested', commentId: bought.id });
+    actor.send({ type: 'deleteRequested', commentId: 'bought' });
     actor.send({ type: 'deleteConfirmed' });
-    await waitFor(actor, snapshot => snapshot.value === 'ready');
+    await waitFor(actor, snapshot => snapshot.context.comments.length === 0);
 
-    expect(actor.getSnapshot().context).toMatchObject({ comments: [], rejection: null });
+    expect(toTaskCommentListState(actor.getSnapshot()).deleteProblem).toBeNull();
   });
 });

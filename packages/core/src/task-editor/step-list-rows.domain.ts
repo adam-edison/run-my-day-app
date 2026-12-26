@@ -3,26 +3,29 @@ import type { TaskDraft } from './task-editor.domain';
 
 export type StepListDraft = Pick<TaskDraft, 'groups' | 'steps'>;
 
-export interface StepListStepRow {
-  type: 'step';
+interface StepListRowBase {
   key: string;
+  isStriped: boolean;
+}
+
+export interface StepListStepRow extends StepListRowBase {
+  type: 'step';
   step: StepDraft;
   index: number;
   groupKey: string | null;
-  progressText: string;
+  loopsText: string;
 }
 
-export interface StepListGroupRow {
+export interface StepListGroupRow extends StepListRowBase {
   type: 'group';
-  key: string;
   group: StepGroupDraft;
   isOpen: boolean;
 }
 
-interface StepListGroupEndRow {
+export interface StepListGroupEndRow extends StepListRowBase {
   type: 'groupEnd';
-  key: string;
   groupKey: string;
+  isGroupEmpty: boolean;
 }
 
 export interface StepListGapRow {
