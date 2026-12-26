@@ -51,6 +51,16 @@ export async function searchTickets(github: GitHub, text: string): Promise<Ticke
   return items.map(toTicket);
 }
 
+export async function listDeveloperTickets({ octokit, settings }: GitHub): Promise<Ticket[]> {
+  const items = await octokit.paginate(octokit.rest.issues.listForRepo, {
+    ...settings.repository,
+    ...FULL_PAGE,
+    creator: settings.developerAccount,
+    state: 'all',
+  });
+  return items.filter(item => item.pull_request === undefined).map(toTicket);
+}
+
 export async function createTicket(github: GitHub, ticket: NewTicket): Promise<Ticket> {
   const { octokit, settings } = github;
   const { title, body, labels } = ticket;

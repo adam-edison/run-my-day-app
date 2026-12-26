@@ -1,19 +1,26 @@
+import { fileFlakyTests } from './flaky-tickets';
 import { restartPage } from './hand-tests/page-program';
 import type { Harness } from './harness.domain';
 import { isExpectedError } from './harness.error';
 import { checkStreams } from './stream-check';
 
 export async function checkStreamsForLog(harness: Harness): Promise<string> {
-  const lines = await listCheckLines(harness);
+  const streamLines = await listCheckLines(() => checkPageAndStreams(harness));
+  const flakyTestLines = await listCheckLines(() => fileFlakyTests(harness));
+  const lines = [...streamLines, ...flakyTestLines];
   const time = new Date().toISOString();
   return lines.map(line => `${time} ${line}\n`).join('');
 }
 
-async function listCheckLines(harness: Harness): Promise<string[]> {
+async function checkPageAndStreams(harness: Harness): Promise<string[]> {
+  const pageLines = await restartPage(harness);
+  const lines = await checkStreams(harness);
+  return [...pageLines, ...lines];
+}
+
+async function listCheckLines(check: () => Promise<string[]>): Promise<string[]> {
   try {
-    const pageLines = await restartPage(harness);
-    const lines = await checkStreams(harness);
-    return [...pageLines, ...lines];
+    return await check();
   } catch (error) {
     return [describeCheckFailure(error)];
   }

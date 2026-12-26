@@ -23,11 +23,12 @@ export function useCalendarScreen() {
     return createCalendarScreenMachine(calendarApi, authorizationPage, result);
   });
   const [snapshot, send] = useMachine(machine);
-  const { status, lastReadAt, message } = snapshot.context;
+  const { status, lastReadAt, message, readAheadDraft } = snapshot.context;
   const state: CalendarScreenState = {
     phase: snapshot.value,
     status: status === null ? null : toStatusWithLastRead(status, lastReadAt),
     message,
+    readAheadDraft,
   };
 
   const calendarRead = useContext(CalendarReadContext);
@@ -58,6 +59,18 @@ export function useCalendarScreen() {
     },
     chooseBlocksCalendar(calendarId: string): void {
       send({ type: 'chosen', calendarId });
+    },
+    openReadAhead(): void {
+      send({ type: 'readAheadOpened' });
+    },
+    changeReadAhead(text: string): void {
+      send({ type: 'readAheadChanged', text });
+    },
+    closeReadAhead(): void {
+      send({ type: 'readAheadClosed' });
+    },
+    saveReadAhead(): void {
+      send({ type: 'readAheadSaveRequested' });
     },
   };
 }

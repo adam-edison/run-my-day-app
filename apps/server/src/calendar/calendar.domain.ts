@@ -6,6 +6,7 @@ import type {
   CalendarStatus,
   ChooseBlocksCalendarRequest,
   GoogleCalendar,
+  ReadAhead,
 } from '@run-my-day/core/calendar';
 
 import type { api } from '../api/api.domain';
@@ -80,6 +81,11 @@ export interface CalendarEventRepositoryInterface {
   deleteEvents(userId: string): Promise<void>;
 }
 
+export interface CalendarSettingsRepositoryInterface {
+  findDaysAhead(userId: string): Promise<number>;
+  saveDaysAhead(userId: string, daysAhead: number): Promise<void>;
+}
+
 export interface ConnectionAttempt {
   codeVerifier: string;
   expiresAt: number;
@@ -134,6 +140,8 @@ export interface GoogleCalendarEventsClientInterface {
   listEvents(request: CalendarEventsReadRequest): Promise<CalendarEvent[]>;
 }
 
+export type UnlistedCalendarsState = 'clientRefused' | 'reconnectNeeded' | 'calendarsUnavailable';
+
 export interface CalendarListServiceInterface {
   findConnectedStatus(connection: StoredCalendarConnection): Promise<CalendarStatus>;
 }
@@ -141,6 +149,7 @@ export interface CalendarListServiceInterface {
 export interface CalendarListServiceInput {
   signedInUser: SignedInUser;
   loggerClient: LoggerClientInterface;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarListClient: GoogleCalendarListClientInterface;
 }
@@ -169,6 +178,7 @@ export interface CalendarEventsReadServiceInput {
   signedInUser: SignedInUser;
   calendarConnectionRepository: CalendarConnectionRepositoryInterface;
   calendarEventRepository: CalendarEventRepositoryInterface;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
   calendarAccessTokenService: CalendarAccessTokenServiceInterface;
   googleCalendarEventsClient: GoogleCalendarEventsClientInterface;
   dayAndTimeRepository: DayAndTimeRepositoryInterface;
@@ -189,6 +199,19 @@ export interface CalendarConnectionRepositoryInput {
 }
 
 export interface CalendarEventRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+}
+
+export interface CalendarSettingsServiceInterface {
+  saveReadAhead(readAhead: ReadAhead): Promise<ReadAhead>;
+}
+
+export interface CalendarSettingsServiceInput {
+  signedInUser: SignedInUser;
+  calendarSettingsRepository: CalendarSettingsRepositoryInterface;
+}
+
+export interface CalendarSettingsRepositoryInput {
   databaseTransaction: DatabaseTransaction;
 }
 
