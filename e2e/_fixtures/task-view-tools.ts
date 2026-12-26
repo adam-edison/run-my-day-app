@@ -41,3 +41,11 @@ export async function showDoneAndCanceled(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu', { name: 'More' })).toBeHidden();
 }
+
+export async function tabToClose(page: Page, sheetName: string): Promise<void> {
+  const sheet = page.getByRole('dialog', { name: sheetName });
+  await expect(async () => {
+    await page.keyboard.press('Tab');
+    await expect(sheet.getByRole('button', { name: 'Close' })).toBeFocused({ timeout: 300 });
+  }).toPass({ timeout: 10_000 });
+}

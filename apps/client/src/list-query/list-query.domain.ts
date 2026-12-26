@@ -8,7 +8,9 @@ import type {
   ListSort,
   ListSortEdit,
 } from '@run-my-day/core/list-query';
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
+
+import type { MoreMenuProps } from '../form/form.domain';
 
 export interface FilterIdsProps<Property extends string> {
   condition: ListCondition<Property>;
@@ -69,13 +71,32 @@ export interface SortListProps<Property extends string> {
   onEdit: (edit: ListSortEdit<Property>) => void;
 }
 
-export interface ListToolsProps<Property extends string, SortProperty extends string> {
-  searchLabel: string;
-  search: string;
-  onSearch: (text: string) => void;
+export type QuerySheet = 'filter' | 'sort';
+
+export interface QueryCounts {
   conditionCount: number;
+  sortCount: number;
+  onOpenSheet: (sheet: QuerySheet) => void;
+}
+
+export interface QueryCountProps {
+  count: number;
+}
+
+export interface QueryMenuProps extends QueryCounts, Pick<MoreMenuProps, 'buttonRef'> {
+  renderOtherItems: (closeMenu: () => void) => ReactNode;
+}
+
+export interface QueryLineProps extends PropsWithChildren<QueryCounts> {
+  sortText?: string;
+}
+
+export interface QuerySheetsProps<Property extends string, SortProperty extends string> {
+  openSheet: QuerySheet | null;
   filterBuilderProps: FilterBuilderProps<Property>;
   sortListProps: SortListProps<SortProperty>;
+  sortDialog?: ReactNode;
+  onClose: () => void;
 }
 
 export interface ChoiceMenuButtonProps<Value extends string> {
@@ -103,15 +124,6 @@ export interface FilterTextInputProps {
   value: string;
   placeholder?: string;
   onChangeText: (text: string) => void;
-}
-
-export interface PanelToggleProps {
-  label: string;
-  accessibleLabel: string;
-  icon: ReactNode;
-  count: number;
-  isOpen: boolean;
-  onToggle: () => void;
 }
 
 export interface FilterAddButtonProps {

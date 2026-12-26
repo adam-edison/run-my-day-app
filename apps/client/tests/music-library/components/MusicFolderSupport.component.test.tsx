@@ -11,7 +11,7 @@ describe('music folders in a browser without a folder picker', () => {
   it('offers the instructions, and no folder buttons, in Brave on a computer', async () => {
     const musicFolderAccess = new MusicFolderAccessFake();
     jest.spyOn(musicFolderAccess, 'readSupport').mockReturnValue('needsBraveSetting');
-    await openSettings(createAppClientsFake({ musicFolderAccess }));
+    await openSettings(createAppClientsFake({ musicFolderAccess }), '/settings/music-library');
 
     expect(await screen.findByText('Show me how')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Add folder' })).not.toBeOnTheScreen();
@@ -27,7 +27,7 @@ describe('music folders in a browser without a folder picker', () => {
   ])('says which browser to use, with no buttons, when support is %s', async (support, text) => {
     const musicFolderAccess = new MusicFolderAccessFake();
     jest.spyOn(musicFolderAccess, 'readSupport').mockReturnValue(support);
-    await openSettings(createAppClientsFake({ musicFolderAccess }));
+    await openSettings(createAppClientsFake({ musicFolderAccess }), '/settings/music-library');
 
     expect(await screen.findByText(text)).toBeOnTheScreen();
     expect(screen.queryByText('Show me how')).not.toBeOnTheScreen();

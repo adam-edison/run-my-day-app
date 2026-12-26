@@ -25,7 +25,7 @@ type MusicFolderRefusal =
   | { type: 'alreadyAdded'; folderName: string }
   | { type: 'insideListed'; folderName: string }
   | { type: 'containsListed'; folderName: string }
-  | { type: 'listedNotAllowed'; folderName: string };
+  | { type: 'listedNotAllowed'; folderId: string; folderName: string };
 
 export type MusicFolderPick =
   { type: 'picked'; folder: PickedMusicFolder } | { type: 'canceled' } | MusicFolderRefusal;
@@ -44,10 +44,13 @@ export type OpenedMusicFolder =
 export type MusicFolderSupport =
   'supported' | 'needsBraveSetting' | 'needsChromeOnAndroid' | 'unsupported';
 
+export type FolderAccessAnswer = 'allowed' | 'refused';
+
 export interface MusicFolderAccessInterface {
   readSupport(): MusicFolderSupport;
   pickFolder(listedFolders: MusicFolder[]): Promise<MusicFolderPick>;
   forgetFolder(folderId: string): Promise<void>;
+  requestAccess(folderId: string): Promise<FolderAccessAnswer>;
   openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]>;
 }
 
@@ -69,7 +72,14 @@ export type MusicLibraryNotice =
   MusicFolderRefusal | { type: 'folderLimit' } | { type: 'changeFailed' } | { type: 'scanFailed' };
 
 type MusicLibraryScreenPhase =
-  'closed' | 'loading' | 'loadFailed' | 'ready' | 'picking' | 'saving' | 'scanning';
+  | 'closed'
+  | 'loading'
+  | 'loadFailed'
+  | 'ready'
+  | 'picking'
+  | 'askingForAccess'
+  | 'saving'
+  | 'scanning';
 
 interface MusicLibraryScreenContext {
   summary: MusicLibrarySummary;
@@ -87,6 +97,7 @@ export type MusicLibraryRequestEvent =
   | { type: 'picked'; folder: PickedMusicFolder }
   | { type: 'pickCanceled' }
   | { type: 'pickRefused'; refusal: MusicFolderRefusal }
+  | { type: 'accessAnswered'; answer: FolderAccessAnswer }
   | { type: 'changed'; summary: MusicLibrarySummary }
   | { type: 'changeFailed' }
   | { type: 'progressed'; progress: ScanProgress }
@@ -98,6 +109,7 @@ type MusicLibraryScreenEvent =
   | { type: 'closed' }
   | { type: 'retried' }
   | { type: 'addRequested' }
+  | { type: 'accessRequested'; folderId: string }
   | { type: 'removeRequested'; folderId: string }
   | { type: 'scanRequested' }
   | MusicLibraryRequestEvent;

@@ -8,6 +8,7 @@ import type {
 } from '../../../src/music-library/music-library.domain';
 import { toCatalogTracks } from '../../../src/music-library/music-library.helpers';
 import type {
+  FolderAccessAnswer,
   FolderScanResult,
   MusicCatalogInterface,
   MusicFolderAccessInterface,
@@ -68,6 +69,8 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
   pickCount = 0;
   nextPick: MusicFolderPick = { type: 'canceled' };
   forgottenIds: string[] = [];
+  accessAnswer: FolderAccessAnswer = 'allowed';
+  askedIds: string[] = [];
   private readonly folders = new Map<string, OpenedMusicFolder>();
 
   setFolder(
@@ -98,6 +101,11 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
 
   async forgetFolder(folderId: string): Promise<void> {
     this.forgottenIds.push(folderId);
+  }
+
+  async requestAccess(folderId: string): Promise<FolderAccessAnswer> {
+    this.askedIds.push(folderId);
+    return this.accessAnswer;
   }
 
   async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {

@@ -1,5 +1,6 @@
-import { chooseFromAccountMenu, createAccount, fillSignIn } from './_fixtures/account';
+import { createAccount, fillSignIn } from './_fixtures/account';
 import { isPageInsideScreenWidth } from './_fixtures/boxes';
+import { leaveMusicLibrary, openMusicLibrary, shownText } from './_fixtures/library';
 import {
   chooseNextMusicFolder,
   pickMusicFolder,
@@ -26,10 +27,10 @@ test.describe('music folder flows', () => {
     await page.evaluate(() => localStorage.clear());
     await createAccount(page, 'music-first@example.com');
     await writeMusicFile(page, 'Music/one.flac', 'song');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await pickMusicFolder(page, 'Music');
     await expect(page.getByRole('button', { name: 'Remove Music' })).toBeVisible();
-    await page.getByRole('button', { name: 'Back' }).click();
+    await leaveMusicLibrary(page);
     await page.getByRole('tab', { name: 'Tasks' }).click();
 
     await context.clearCookies();
@@ -37,9 +38,9 @@ test.describe('music folder flows', () => {
     await expect(page).toHaveURL('/sign-in');
     await fillSignIn(page, second);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
 
-    await expect(page.getByText('No tracks yet')).toBeVisible();
+    await expect(shownText(page, 'No tracks yet')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove Music' })).toHaveCount(0);
   });
 
@@ -50,7 +51,7 @@ test.describe('music folder flows', () => {
     await createAccount(page, 'music-keyboard@example.com');
     await writeMusicFile(page, 'Music/one.flac', 'song');
     await writeMusicFile(page, 'Music/live.flac', 'noLength');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     await chooseNextMusicFolder(page, 'Music');
     const remove = page.getByRole('button', { name: 'Remove Music' });
     const add = page.getByRole('button', { name: 'Add folder' });
@@ -66,7 +67,7 @@ test.describe('music folder flows', () => {
     await page.keyboard.press('Tab');
     await expect(scan).toBeFocused();
     await page.keyboard.press('Space');
-    await expect(page.getByText('1 track', { exact: true })).toBeVisible();
+    await expect(shownText(page, '1 track')).toBeVisible();
     await scan.focus();
     await page.keyboard.press('Tab');
     await expect(notAdded).toBeFocused();
@@ -76,7 +77,7 @@ test.describe('music folder flows', () => {
     await remove.focus();
     await page.keyboard.press('Enter');
 
-    await expect(page.getByText('No tracks yet')).toBeVisible();
+    await expect(shownText(page, 'No tracks yet')).toBeVisible();
     await expect(remove).toHaveCount(0);
   });
 
@@ -87,7 +88,7 @@ test.describe('music folder flows', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await useMusicFolders(page, 'brave');
     await createAccount(page, 'music-brave@example.com');
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
     const link = page.getByRole('link', { name: 'Show me how' });
     await expect(link).toBeVisible();
     await savePullRequestScreenshot(page, testInfo, '01-brave-needs-one-setting');
@@ -120,7 +121,7 @@ test.describe('music folder flows', () => {
     await useMusicFolders(page, 'unsupported');
     await createAccount(page, 'music-unsupported@example.com');
 
-    await chooseFromAccountMenu(page, 'Settings');
+    await openMusicLibrary(page);
 
     await expect(
       page.getByText("This browser can't read music folders. Use Chrome or Brave on a computer.")
