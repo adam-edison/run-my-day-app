@@ -96,8 +96,8 @@ describe('due dates in the task list', () => {
 
     await openTasks(clients);
 
-    const dueTodayRow = await screen.findByRole('link', { name: 'Submit form, Today 02:00' });
-    expect(within(dueTodayRow).getByText('Today 02:00')).toHaveStyle({ color: '#74674F' });
+    const dueTodayRow = await screen.findByRole('link', { name: 'Submit form, Fri 02:00' });
+    expect(within(dueTodayRow).getByText('Fri 02:00')).toHaveStyle({ color: '#74674F' });
 
     const overdueRow = screen.getByRole('link', { name: 'Pay rent, Wed, overdue' });
     expect(within(overdueRow).getByText('Wed')).toHaveStyle({ color: '#A8321F' });

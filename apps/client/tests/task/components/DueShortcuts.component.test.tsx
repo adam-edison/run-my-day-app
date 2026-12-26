@@ -1,6 +1,7 @@
 import { act, userEvent, within } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
@@ -44,15 +45,18 @@ describe('date shortcuts in the due date dialog', () => {
       ],
     };
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
     const dateField = within(dialog).getByLabelText('Date');
-    await user.press(within(dialog).getByRole('button', { name: 'Today' }));
+    expect(within(dialog).getByText('Fri 18th')).toBeOnTheScreen();
+    expect(within(dialog).getByText('Sat 19th')).toBeOnTheScreen();
+    await user.press(within(dialog).getByRole('button', { name: 'Today (Fri 18th)' }));
     expect(dateField).toHaveDisplayValue('2026-12-18');
-    await user.press(within(dialog).getByRole('button', { name: 'Tomorrow' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Tomorrow (Sat 19th)' }));
     expect(dateField).toHaveDisplayValue('2026-12-19');
     await user.press(within(dialog).getByRole('button', { name: 'Next week' }));
     expect(dateField).toHaveDisplayValue('2026-12-25');
@@ -108,7 +112,7 @@ describe('date shortcuts in the due date dialog', () => {
 
     await user.press(await screen.findByRole('button', { name: /^Due, / }));
     const dialog = screen.getByLabelText('Choose the due date');
-    await user.press(within(dialog).getByRole('button', { name: 'Today' }));
+    await user.press(within(dialog).getByRole('button', { name: 'Today (Thu 17th)' }));
 
     expect(within(dialog).getByLabelText('Date')).toHaveDisplayValue('2026-12-17');
     expect(within(dialog).getByRole('button', { name: 'November 29, 2026' })).toBeOnTheScreen();

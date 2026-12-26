@@ -154,7 +154,11 @@ export type DueStatus = 'overdue' | 'dueToday' | 'dueLater';
 
 export interface DueTextInput {
   due: Due;
-  calendarToday: string;
+  today: string;
+}
+
+export interface RowDueTextInput extends DueTextInput {
+  dayStartsAt: string;
 }
 
 export interface DueStatusInput {

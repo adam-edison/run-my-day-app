@@ -96,7 +96,7 @@ describe('opening and closing the due dialogs in the task editor', () => {
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Tomorrow 17:00' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Sat 17:00' })).toBeOnTheScreen();
     expect(taskApi.savedRequests).toEqual([]);
   });
 

@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { dueDateDialog, dueTimeDialog } from './due';
 import {
   hasLevelCenters,
+  hasNoOverlaps,
   isBoxLeftOf,
   isEachInside,
   isEachRoundedInItsCell,
@@ -118,6 +119,14 @@ export async function readDueClockLayout(page: Page): Promise<DueClockLayout> {
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
     isSetTimeBelowDial: await isStacked([dial, setTime]),
   };
+}
+
+export async function hasDateButtonsInOneRow(page: Page): Promise<boolean> {
+  const buttons = dueDateDialog(page)
+    .getByRole('toolbar', { name: 'Date shortcuts' })
+    .getByRole('button');
+  const boxes = await Promise.all((await buttons.all()).map(button => button.boundingBox()));
+  return boxes.length === 4 && hasLevelCenters(boxes) && hasNoOverlaps(boxes);
 }
 
 async function isFillingScreen(page: Page, locator: Locator): Promise<boolean> {
