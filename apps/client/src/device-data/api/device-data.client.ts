@@ -6,6 +6,7 @@ import deviceMigrations from '../../../drizzle/migrations';
 import type {
   DeviceDataEvent,
   DeviceDataInterface,
+  DeviceMomentSource,
   DeviceStores,
   DeviceUserInterface,
 } from '../device-data.domain';
@@ -15,13 +16,19 @@ import { DeviceStoreClient } from './device-store.client';
 export class DeviceDataClient implements DeviceDataInterface {
   private readonly deviceUser: DeviceUserInterface;
   private readonly appVersion: string;
+  private readonly momentSource: DeviceMomentSource;
   private readonly waiters = new Set<(stores: Promise<DeviceStores>) => void>();
   private readonly listeners = new Set<(event: DeviceDataEvent) => void>();
   private opened: { userId: string; stores: Promise<DeviceStores> } | null = null;
 
-  constructor(deviceUser: DeviceUserInterface, appVersion: string) {
+  constructor(
+    deviceUser: DeviceUserInterface,
+    appVersion: string,
+    momentSource: DeviceMomentSource
+  ) {
     this.deviceUser = deviceUser;
     this.appVersion = appVersion;
+    this.momentSource = momentSource;
   }
 
   readRememberedUser(): string | null {
@@ -43,7 +50,7 @@ export class DeviceDataClient implements DeviceDataInterface {
       return this.opened.stores;
     }
 
-    const stores = openDeviceStores(userId, this.appVersion);
+    const stores = openDeviceStores(userId, this.appVersion, this.momentSource);
     this.opened = { userId, stores };
     this.deviceUser.remember(userId);
     this.waiters.forEach(resolve => resolve(stores));
@@ -64,11 +71,15 @@ export class DeviceDataClient implements DeviceDataInterface {
   }
 }
 
-async function openDeviceStores(userId: string, appVersion: string): Promise<DeviceStores> {
+async function openDeviceStores(
+  userId: string,
+  appVersion: string,
+  momentSource: DeviceMomentSource
+): Promise<DeviceStores> {
   const sqlite = await openDatabaseAsync(`run-my-day-${userId}.db`);
   const database = drizzle(sqlite);
   await migrate(database, deviceMigrations);
   const outbox = new DeviceOutboxClient(database);
   outbox.startVersion(appVersion);
-  return { database, store: new DeviceStoreClient(database), outbox };
+  return { database, store: new DeviceStoreClient(database, momentSource), outbox };
 }

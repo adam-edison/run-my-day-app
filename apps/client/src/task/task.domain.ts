@@ -158,6 +158,7 @@ export interface TaskListMessageProps {
 export interface TaskListProps {
   tasks: TaskListItem[];
   moveTask: TaskMoveHandler | null;
+  onEndReached: () => void;
 }
 
 export interface TaskListRowProps {

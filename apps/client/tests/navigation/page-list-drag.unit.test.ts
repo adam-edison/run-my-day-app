@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   toEdgeScrollOffset,
   toEdgeScrollSpeed,
+  toItemsDuringDrag,
   toRowShift,
   toTargetIndex,
 } from '../../src/navigation/page-list-drag.helpers';
@@ -49,5 +50,21 @@ describe('page list drag', () => {
     const inside = toEdgeScrollOffset({ ...list, scrollOffset: 200, pointerY: 600 });
 
     expect([nearTop, nearBottom, inside]).toEqual([0, 600, 300]);
+  });
+
+  it('grows the list when only more items load during a drag', () => {
+    const items = toItemsDuringDrag(['a', 'b'], ['a', 'b', 'c'], item => item);
+
+    expect(items).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps the items from the start of the drag when the loaded items change', () => {
+    const reordered = toItemsDuringDrag(['a', 'b'], ['b', 'a', 'c'], item => item);
+    const shorter = toItemsDuringDrag(['a', 'b'], ['a'], item => item);
+
+    expect([reordered, shorter]).toEqual([
+      ['a', 'b'],
+      ['a', 'b'],
+    ]);
   });
 });

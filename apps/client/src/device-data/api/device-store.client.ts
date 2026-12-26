@@ -6,7 +6,7 @@ import {
   toSendableEntries,
   toKeptCopy,
 } from '@run-my-day/core/sync';
-import { optionalDueSchema, optionalRepeatSchema, type Task } from '@run-my-day/core/task';
+import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { asc, eq, inArray } from 'drizzle-orm';
 
@@ -14,6 +14,7 @@ import type {
   CopyReplacement,
   DeviceChange,
   DeviceDatabase,
+  DeviceMomentSource,
   DeviceStoreInterface,
   DeviceTransaction,
   ServerCopy,
@@ -31,18 +32,26 @@ import {
   readTaskRows,
   readTaskViewRows,
   toNextPosition,
+  toTaskFields,
   writeHistory,
   writeRoutines,
   writeTasks,
   writeTaskViews,
 } from '../device-store-rows.helpers';
+import {
+  toTaskValuesMoment,
+  replaceTaskValues,
+  writeTaskValues,
+} from '../device-task-values.helpers';
 import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
   private readonly database: DeviceDatabase;
+  private readonly momentSource: DeviceMomentSource;
 
-  constructor(database: DeviceDatabase) {
+  constructor(database: DeviceDatabase, momentSource: DeviceMomentSource) {
     this.database = database;
+    this.momentSource = momentSource;
   }
 
   hasLoaded(): boolean {
@@ -55,15 +64,20 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return loads.some(load => load.hasTaskViews);
   }
 
+  hasTasks(): boolean {
+    const row = this.database.select({ id: deviceTask.id }).from(deviceTask).limit(1).get();
+    return row !== undefined;
+  }
+
   readTasks(): Task[] {
     const rows = readTaskRows(this.database);
-    return rows.map(row => readTaskFields(row.task));
+    return rows.map(row => toTaskFields(row.task));
   }
 
   readTask(id: string): Task | null {
     const matchesTask = eq(deviceTask.id, id);
     const row = this.database.select().from(deviceTask).where(matchesTask).get();
-    return row === undefined ? null : readTaskFields(row.task);
+    return row === undefined ? null : toTaskFields(row.task);
   }
 
   readSavedEntries(): SavedEntries {
@@ -86,7 +100,10 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   saveTask(task: Task, change: DeviceChange): void {
+    const history = this.readHistory();
+    const moment = toTaskValuesMoment(history, this.momentSource);
     this.database.transaction(transaction => {
+      writeTaskValues(transaction, task, moment);
       const position = toNextPosition(transaction, deviceTask);
       const values = { id: task.id, position, task };
       const update = { set: { task }, target: deviceTask.id };
@@ -156,30 +173,15 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       writeRoutines(transaction, kept.routines);
       writeTaskViews(transaction, kept.taskViews);
       writeHistory(transaction, copy.history);
+      const moment = toTaskValuesMoment(copy.history, this.momentSource);
+      const replacement = { before: device.tasks, after: kept.tasks };
+      replaceTaskValues(transaction, replacement, moment);
       transaction.delete(deviceLoad).run();
       const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true };
       transaction.insert(deviceLoad).values(load).run();
       return 'replaced';
     });
   }
-}
-
-function readTaskFields(task: Task): Task {
-  const steps = task.steps.map(step => ({
-    ...step,
-    groupId: step.groupId ?? null,
-    finishedRounds: step.finishedRounds ?? 0,
-    finishedLoops: step.finishedLoops ?? 0,
-  }));
-  const groups = (task.groups ?? []).map(group => ({ ...group, position: group.position ?? 0 }));
-  return {
-    ...task,
-    completionCount: task.completionCount ?? 0,
-    groups,
-    steps,
-    due: optionalDueSchema.parse(task.due),
-    repeat: optionalRepeatSchema.parse(task.repeat),
-  };
 }
 
 function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceChange): void {

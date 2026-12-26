@@ -22,6 +22,7 @@ import { DeviceLoaderClient } from './device-data/api/device-loader.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
+import { DeviceTaskListClient } from './device-data/api/device-task-list.client';
 import { DeviceTaskViewClient } from './device-data/api/device-task-view.client';
 import { DeviceUserClient } from './device-data/api/device-user.client';
 import { createDeviceServerApis } from './device-data/device-server-apis';
@@ -72,13 +73,16 @@ export function createAppClients(): AppClients {
   const clock = new ClockClient();
   const ids = new IdClient();
   const serverApis = createDeviceServerApis(serverConnection);
-  const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion());
+  const deviceTimeZone = new DeviceTimeZoneClient();
+  const momentSource = { clock, deviceTimeZone };
+  const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
+    taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
@@ -95,7 +99,7 @@ export function createAppClients(): AppClients {
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
     musicFolderAccess: new MusicFolderAccessClient(),
-    deviceTimeZone: new DeviceTimeZoneClient(),
+    deviceTimeZone,
     deviceData,
     tabLock: new TabLockClient(),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
