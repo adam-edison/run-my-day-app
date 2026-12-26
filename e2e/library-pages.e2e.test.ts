@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isPageInsideScreenWidth, isTextWholeOnOneLine } from './_fixtures/boxes';
+import { isPageInsideScreenWidth, isTextWholeOnOneLine, readBox } from './_fixtures/boxes';
 import { bottomEdge } from './_fixtures/layout';
 import {
   chooseInMenu,
@@ -7,8 +7,14 @@ import {
   openMusicLibrary,
   openTrackSearch,
   scanMusicFolder,
+  shownText,
 } from './_fixtures/library';
-import { useMusicFolders, writeNumberedSongs, writeTaggedSong } from './_fixtures/music-folders';
+import {
+  pickMusicFolder,
+  useMusicFolders,
+  writeNumberedSongs,
+  writeTaggedSong,
+} from './_fixtures/music-folders';
 import { laidOut, readPartsLayout } from './_fixtures/parts-layout';
 import { savePullRequestScreenshot } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
@@ -86,7 +92,16 @@ test.describe('library pages', () => {
       title: 'Zebra Song About Every Morning '.repeat(5),
       artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
     });
-    await scanMusicFolder(page, '12,000 tracks');
+    await openMusicLibrary(page);
+    await pickMusicFolder(page, 'Music');
+    await page.getByRole('button', { name: 'Scan', exact: true }).click();
+    const timeLeft = page.getByText(/min left$/);
+    await expect(timeLeft).toBeVisible({ timeout: 30_000 });
+    const progress = page.getByRole('progressbar', { name: 'Scan progress' });
+    expect(await readPartsLayout(page, [progress, timeLeft])).toEqual(laidOut);
+    expect((await readBox(progress)).width).toBeGreaterThanOrEqual(48);
+    await savePullRequestScreenshot(page, testInfo, '14-scan-with-its-time-left');
+    await expect(shownText(page, '12,000 tracks')).toBeVisible({ timeout: 60_000 });
     await openLibrary(page);
     const pager = page.getByRole('group', { name: 'Track pages' });
     const rows = page.getByRole('list', { name: 'Tracks' }).getByRole('listitem');
