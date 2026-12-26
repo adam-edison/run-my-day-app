@@ -12,6 +12,7 @@ import { AccountMenu } from './AccountMenu.component';
 import { AreaTabs } from './AreaTabs.component';
 import { CaptureButton } from './CaptureButton.component';
 import { HeaderSaveStatus } from './HeaderSaveStatus.component';
+import { HomeTitle } from './HomeTitle.component';
 import { ScreenTitles } from './ScreenTitles.component';
 
 export function ScreenHeader({
@@ -31,10 +32,16 @@ export function ScreenHeader({
   if (area !== null && page !== null) {
     return (
       <View style={[barStyle, styles.areaBar]}>
-        <ThemedText role="heading" aria-level={1} style={styles.hiddenHeading}>
-          {title}
-        </ThemedText>
-        <AreaTabs area={area} currentPage={page} />
+        {page.path === '/' ? (
+          <HomeTitle title={title} titleNote={titleNote} />
+        ) : (
+          <>
+            <ThemedText role="heading" aria-level={1} style={styles.hiddenHeading}>
+              {title}
+            </ThemedText>
+            <AreaTabs area={area} currentPage={page} />
+          </>
+        )}
         {!isPhone && <CaptureButton />}
         <ConnectionBadge />
         <AccountMenu />

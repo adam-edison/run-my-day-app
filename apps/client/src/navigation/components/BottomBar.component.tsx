@@ -10,8 +10,8 @@ import { CaptureContext } from '../capture.context';
 import { type AreaLinksProps, type NavigationArea, navigationAreas } from '../navigation.domain';
 import { AreaLink } from './AreaLink.component';
 
-const firstAreas = navigationAreas.slice(0, 1);
-const lastAreas = navigationAreas.slice(1);
+const firstAreas = navigationAreas.slice(0, 2);
+const lastAreas = navigationAreas.slice(2);
 
 export function BottomBar({ currentArea }: AreaLinksProps) {
   const styles = useStyles();

@@ -1,3 +1,4 @@
+import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { SavedRun } from '@run-my-day/core/routine-run';
@@ -27,6 +28,11 @@ export const deviceTaskView = sqliteTable('task_view', {
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   position: integer('position').primaryKey(),
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
+});
+
+export const deviceCalendarRead = sqliteTable('calendar_read', {
+  id: integer('id').primaryKey(),
+  read: text('read', { mode: 'json' }).$type<CalendarEventsRead>().notNull(),
 });
 
 export const outboxEntry = sqliteTable('outbox_entry', {

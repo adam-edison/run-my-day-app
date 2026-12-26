@@ -1,3 +1,4 @@
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
@@ -70,7 +71,8 @@ export interface DeviceDataInterface {
   notify(event: DeviceDataEvent): void;
 }
 
-export type DeviceDataEvent = 'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded';
+export type DeviceDataEvent =
+  'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded' | 'calendarRead';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -97,6 +99,11 @@ export interface DeviceClientInput {
   deviceLoader: DeviceLoaderInterface;
   ids: IdClientInterface;
   clock: ClockClientInterface;
+}
+
+export interface DeviceCalendarClientInput {
+  deviceData: DeviceDataInterface;
+  serverApi: CalendarApiInterface;
 }
 
 export type ChangeSenders = {

@@ -1,5 +1,6 @@
 import type {
   CalendarConnectionStart,
+  CalendarEvent,
   CalendarEventsRead,
   CalendarStatus,
   ChooseBlocksCalendarRequest,
@@ -9,10 +10,11 @@ import type {
   CalendarApiInterface,
   ChooseBlocksCalendarResult,
 } from '@run-my-day/core/calendar-screen';
+import type { CalendarEventsApiInterface } from '@run-my-day/core/day-timeline';
 
 export const FAKE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/auth?state=fake';
 
-export class CalendarApiFake implements CalendarApiInterface {
+export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiInterface {
   status: CalendarStatus;
   failsStart = false;
   failsDisconnect = false;
@@ -21,6 +23,8 @@ export class CalendarApiFake implements CalendarApiInterface {
   losesReadAheadAnswer = false;
   disconnectCount = 0;
   readCount = 0;
+  failsRead = false;
+  events: CalendarEvent[] = [];
   private heldRead: Promise<CalendarEventsRead> | null = null;
   private readonly heldReadAnswers: ((read: CalendarEventsRead) => void)[] = [];
   readonly chosenCalendarIds: string[] = [];
@@ -111,9 +115,18 @@ export class CalendarApiFake implements CalendarApiInterface {
       return this.heldRead;
     }
 
+    return this.findEvents();
+  }
+
+  async findEvents(): Promise<CalendarEventsRead> {
+    if (this.failsRead) {
+      throw new Error('The server did not answer');
+    }
+
     return {
-      events: [],
+      events: this.events,
       lastReadAt: this.status.state === 'connected' ? this.status.lastReadAt : null,
+      daysAhead: 'daysAhead' in this.status ? this.status.daysAhead : 2,
     };
   }
 }

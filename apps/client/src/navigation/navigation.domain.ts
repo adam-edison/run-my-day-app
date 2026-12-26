@@ -1,5 +1,6 @@
 import Calendar from 'lucide-react-native/icons/calendar';
 import ChartLine from 'lucide-react-native/icons/chart-line';
+import House from 'lucide-react-native/icons/house';
 import History from 'lucide-react-native/icons/history';
 import LibraryBig from 'lucide-react-native/icons/library';
 import Music from 'lucide-react-native/icons/music';
@@ -15,7 +16,7 @@ import type { ScreenHeaderActions, ScreenTitleNote } from '../layout/layout.doma
 
 interface NavigationPage {
   name: string;
-  path: '/routines' | '/tasks' | '/history' | '/library';
+  path: '/' | '/routines' | '/tasks' | '/history' | '/library';
   icon: ComponentType<IconProps>;
 }
 
@@ -24,6 +25,7 @@ export interface NavigationArea {
   icon: ComponentType<IconProps>;
   landingPath: NavigationPage['path'];
   pages: [NavigationPage, ...NavigationPage[]];
+  innerPaths?: string[];
 }
 
 export interface CurrentPlace {
@@ -33,6 +35,13 @@ export interface CurrentPlace {
 }
 
 export const navigationAreas: NavigationArea[] = [
+  {
+    name: 'Home',
+    icon: House,
+    landingPath: '/',
+    pages: [{ name: 'Home', path: '/', icon: House }],
+    innerPaths: ['/day'],
+  },
   {
     name: 'Plan',
     icon: Calendar,
@@ -97,6 +106,8 @@ export interface ScreenTitlesProps {
   breadcrumbs: ReactNode;
 }
 
+export type HomeTitleProps = Pick<ScreenTitlesProps, 'title' | 'titleNote'>;
+
 export interface ScreenHeaderProps extends ScreenTitlesProps {
   saveStatus: SaveStatus | null;
   actions: ScreenHeaderActions | null;
@@ -143,6 +154,7 @@ export interface RowLinkProps extends PropsWithChildren {
 export interface BackButtonProps {
   fallback?: Href;
   onBack?: () => void;
+  end?: ReactNode;
 }
 
 export interface CrumbRoot {

@@ -6,7 +6,7 @@ import { AppNavigation } from '../../../src/navigation/components/AppNavigation.
 import { createAppClientsWrapper } from '../app-clients-provider';
 import { renderAppRoutes } from '../app-router';
 
-export async function openTasks(clients: AppClients, initialUrl = '/') {
+export async function openTasks(clients: AppClients, initialUrl = '/tasks') {
   const Wrapper = createAppClientsWrapper(clients);
 
   await renderAppRoutes(

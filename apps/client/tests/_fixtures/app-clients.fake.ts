@@ -1,5 +1,4 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
-import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -78,7 +77,7 @@ interface AppClientFakes {
   dayAndTimeApi?: DayAndTimeApiInterface;
   musicCatalog?: AppClients['musicCatalog'];
   musicFolderAccess?: AppClients['musicFolderAccess'];
-  calendarApi?: CalendarApiInterface;
+  calendarApi?: AppClients['calendarApi'];
   authorizationPage?: AuthorizationPageInterface;
   deviceTimeZone?: DeviceTimeZoneInterface;
   clock?: ClockClientInterface;

@@ -11,7 +11,7 @@ export interface ScreenHeaderActions {
 
 export interface ScreenTitleNote {
   text: string;
-  place: 'above' | 'below';
+  place: 'above' | 'below' | 'beside';
 }
 
 export interface ScreenSlots {
@@ -48,7 +48,11 @@ export const hiddenHeading = {
 
 export type RowListProps = PropsWithChildren<{ label: string }>;
 
-export type RowListItemProps = PropsWithChildren<{ index: number; style?: StyleProp<ViewStyle> }>;
+export type RowListItemProps = PropsWithChildren<{
+  index: number;
+  isCurrent?: boolean;
+  style?: StyleProp<ViewStyle>;
+}>;
 
 export type ViewElement = ComponentRef<typeof View>;
 

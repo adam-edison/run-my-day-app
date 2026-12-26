@@ -16,6 +16,7 @@ import { AuthorizationPageClient } from './calendar/api/authorization-page.clien
 import { CalendarApiClient } from './calendar/api/calendar-api.client';
 import { ClockClient } from './clock/api/clock.client';
 import { ConnectionEventsClient } from './connection/api/connection-events.client';
+import { DeviceCalendarClient } from './device-data/api/device-calendar.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
@@ -91,7 +92,10 @@ export function createAppClients(): AppClients {
     healthApi: new HealthApiClient({ serverConnection }),
     connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
-    calendarApi: new CalendarApiClient({ serverConnection }),
+    calendarApi: new DeviceCalendarClient({
+      deviceData,
+      serverApi: new CalendarApiClient({ serverConnection }),
+    }),
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
     musicFolderAccess: new MusicFolderAccessClient(),
