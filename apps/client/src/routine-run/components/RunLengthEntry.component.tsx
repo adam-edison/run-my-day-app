@@ -6,11 +6,11 @@ import { Button } from '../../form/components/Button.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { DigitKeypad } from '../../task/components/DigitKeypad.component';
 import { useTimeSpentEntry } from '../../task/hooks/use-time-spent-entry.hook';
-import type { PauseLengthEntryProps } from '../routine-run.domain';
+import type { RunLengthEntryProps } from '../routine-run.domain';
 
 const NO_DIGITS = '';
 
-export function PauseLengthEntry({ isShown, onChoose }: PauseLengthEntryProps) {
+export function RunLengthEntry({ chooseLabel, isShown, onChoose }: RunLengthEntryProps) {
   const inputRef = useRef<TextInputInstance>(null);
   const [error, setError] = useState<string | null>(null);
   const entry = useTimeSpentEntry(0, NO_DIGITS, lengthSeconds => {
@@ -44,7 +44,7 @@ export function PauseLengthEntry({ isShown, onChoose }: PauseLengthEntryProps) {
       />
       <FormErrorMessage message={error} />
       <Button
-        title="Pause"
+        title={chooseLabel}
         variant="primary"
         onPress={() => {
           inputRef.current?.focus();

@@ -65,10 +65,20 @@ export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
 }
 
 export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
-  const { runId, routineId, routineName, steps, currentIndex, stepRuns, pauseChanges } = context;
+  const { runId, routineId, routineName, steps, currentIndex } = context;
+  const { stepRuns, pauseChanges, extensions } = context;
   const outcome = currentIndex < steps.length ? 'incomplete' : 'complete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
-  return { runId, routineId, routineName, endedAt, outcome, stepRuns, pauseChanges };
+  return {
+    runId,
+    routineId,
+    routineName,
+    endedAt,
+    outcome,
+    stepRuns,
+    pauseChanges,
+    extensions,
+  };
 }
 
 export function readFirstSave(context: RoutineRunContext): StepSave {
@@ -108,6 +118,7 @@ function toStepRunContents(context: RoutineRunContext, { outcome, realSeconds, e
     pausedAt: null,
     pauseSeconds: null,
     pausedMilliseconds: 0,
+    extendedMilliseconds: 0,
     stepRuns: [...context.stepRuns, stepRun],
     pauseChanges: context.pauseChanges,
   };

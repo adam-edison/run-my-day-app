@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
+import { addLongestTime, checkAddTimeLayout, readRunButtonsLayout } from './_fixtures/add-time';
 import { isInsideScreen, readBox } from './_fixtures/boxes';
 import { keptRunControls } from './_fixtures/kept-run';
+import { laidOut } from './_fixtures/parts-layout';
 import {
   addRoutine,
   addTask,
@@ -77,7 +79,7 @@ test.describe('the run screen when saves fail and the device is offline', () => 
     expect((await readTask(page, drinks)).steps.map(step => step.status)).toEqual(['done']);
   });
 
-  test('fits the longest names with an hour of overtime, a pause, the offline badge, and a notice, and still finishes and stops offline', async ({
+  test('fits the longest names with an hour of overtime, a pause, the offline badge, a notice, and the menu and dialog for more time, and still finishes and stops offline', async ({
     page,
     context,
   }) => {
@@ -88,7 +90,7 @@ test.describe('the run screen when saves fail and the device is offline', () => 
     const longText = `Squats ${'with a slow count and a long hold '.repeat(8)}`
       .slice(0, 200)
       .trim();
-    const { current, overtime, done, pause, resume } = keptRunControls(page);
+    const { current, overtime, done, pause } = keptRunControls(page);
     const stop = page.getByRole('button', { name: 'Stop', exact: true });
     const question = page.getByRole('dialog', { name: `Stop ${longName}?` });
     const groupId = randomUUID();
@@ -114,13 +116,13 @@ test.describe('the run screen when saves fail and the device is offline', () => 
     await expect(current.getByText('1 of 100, Loop 1 of 20', { exact: true })).toBeVisible();
     await context.setOffline(true);
     await expect(page.getByRole('button', { name: /^Offline/ })).toBeVisible();
+    await expect.poll(() => readRunButtonsLayout(page)).toEqual(laidOut);
     await page.clock.fastForward('01:00:31');
     await pause.click();
     await expect(overtime).toHaveText(/^\+1:00:0\d$/);
 
     await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
-    expect(await isInsideScreen(page, resume)).toBe(true);
-    expect(await isInsideScreen(page, stop)).toBe(true);
+    await expect.poll(() => readRunButtonsLayout(page)).toEqual(laidOut);
     const badge = await readBox(page.getByRole('button', { name: /^Offline/ }));
     const title = await readBox(page.getByRole('heading', { level: 1 }));
     expect(title.x + title.width).toBeLessThanOrEqual(badge.x);
@@ -128,6 +130,11 @@ test.describe('the run screen when saves fail and the device is offline', () => 
     await openRunSteps(page);
     await expect.poll(() => readRunStepsLayout(page)).toEqual(runStepsLaidOut);
     await page.getByRole('button', { name: 'Back', exact: true }).click();
+
+    await checkAddTimeLayout(page);
+    await addLongestTime(page);
+    await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText('100:40:39');
+    await expect.poll(() => readRunScreenLayout(page)).toEqual(runScreenLaidOut);
 
     await done.click();
     await expect(current.getByText('1 of 100, Loop 2 of 20', { exact: true })).toBeVisible();

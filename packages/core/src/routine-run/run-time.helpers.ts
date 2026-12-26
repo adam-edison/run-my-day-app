@@ -10,13 +10,21 @@ const SECONDS_PER_HOUR = 3600;
 export function toCurrentEndsAt(
   context: Pick<
     RoutineRunContext,
-    'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedMilliseconds'
+    'steps' | 'currentIndex' | 'currentStartedAt' | 'pausedMilliseconds' | 'extendedMilliseconds'
   >
 ): number {
   const step = context.steps[context.currentIndex];
   const estimateSeconds = step?.estimateSeconds ?? 0;
-  const startedAt = context.currentStartedAt + context.pausedMilliseconds;
-  return startedAt + estimateSeconds * MILLISECONDS_PER_SECOND;
+  const { currentStartedAt, pausedMilliseconds, extendedMilliseconds } = context;
+  const estimateMilliseconds = estimateSeconds * MILLISECONDS_PER_SECOND;
+  return currentStartedAt + pausedMilliseconds + estimateMilliseconds + extendedMilliseconds;
+}
+
+export function toStepTimeLeft(
+  state: Pick<RoutineRunState, 'currentCountsFrom' | 'currentEndsAt' | 'pausedAt'>,
+  now: number
+): number {
+  return state.currentEndsAt - (state.pausedAt ?? Math.max(now, state.currentCountsFrom));
 }
 
 export function toRunEndText(
