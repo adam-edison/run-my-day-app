@@ -120,7 +120,7 @@ describe('Overlapping calendar reads with PostgreSQL and a fake Google service',
     await agent.delete('/api/settings/calendar/connection');
     held.release();
 
-    expect((await earlierRead).body).toEqual({ events: [], lastReadAt: null });
+    expect((await earlierRead).body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
   });
 
   it('keeps the newer events when an earlier read gets its answer last', async () => {

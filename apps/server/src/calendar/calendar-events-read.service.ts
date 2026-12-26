@@ -160,6 +160,7 @@ export class CalendarEventsReadService implements CalendarEventsReadServiceInter
   private async readStored(): Promise<CalendarEventsRead> {
     const [connection] = await this.calendarConnectionRepository.findConnections(this.userId);
     const events = await this.calendarEventRepository.listEvents(this.userId);
-    return { events, lastReadAt: connection?.lastReadAt?.toISOString() ?? null };
+    const daysAhead = await this.calendarSettingsRepository.findDaysAhead(this.userId);
+    return { events, lastReadAt: connection?.lastReadAt?.toISOString() ?? null, daysAhead };
   }
 }

@@ -65,6 +65,15 @@ export function toCalendarDate(history: DayAndTimeHistory, moment: string): stri
   return zoned.toPlainDate().toString();
 }
 
+export function toDayStart(history: DayAndTimeHistory, moment: string): Temporal.Instant {
+  const instant = Temporal.Instant.from(moment);
+  const userDate = toUserDate(history, moment);
+  const date = Temporal.PlainDate.from(userDate);
+  const settings = toVersionAt(history, moment);
+  const dayStart = toSettingsDayStart(settings, date);
+  return Temporal.Instant.compare(dayStart, instant) > 0 ? instant : dayStart;
+}
+
 export function toShortDayName(date: string): string {
   const day = toDayOfTheWeek(date);
   return shortDayNames[day];
@@ -130,8 +139,15 @@ function hasDayStarted(
   date: Temporal.PlainDate,
   instant: Temporal.Instant
 ): boolean {
+  const dayStart = toSettingsDayStart(settings, date);
+  return Temporal.Instant.compare(dayStart, instant) <= 0;
+}
+
+function toSettingsDayStart(
+  settings: DayAndTimeSettings,
+  date: Temporal.PlainDate
+): Temporal.Instant {
   const plainTime = Temporal.PlainTime.from(settings.dayStartsAt);
   const dayStart = date.toZonedDateTime({ timeZone: settings.timeZone, plainTime });
-  const dayStartInstant = dayStart.toInstant();
-  return Temporal.Instant.compare(dayStartInstant, instant) <= 0;
+  return dayStart.toInstant();
 }

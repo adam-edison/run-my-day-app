@@ -72,6 +72,7 @@ export const calendarEventSchema = z.discriminatedUnion('kind', [
 export const calendarEventsReadSchema = z.strictObject({
   events: z.array(calendarEventSchema),
   lastReadAt: z.iso.datetime().nullable(),
+  daysAhead: daysAheadSchema,
 });
 
 export type GoogleCalendarSetting = (typeof googleCalendarSettings)[number];
