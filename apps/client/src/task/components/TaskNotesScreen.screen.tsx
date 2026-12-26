@@ -18,7 +18,7 @@ import { TaskNotes } from './TaskNotes.component';
 
 export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
   const { editor, comments, notesImage, commentImage } = useOpenTask();
-  const { state, dayAndTimeHistory, calendarSettings } = editor;
+  const { state, dayAndTimeHistory, calendarDate } = editor;
   const { phase } = state;
   const { closeComments } = comments;
   useEffect(() => closeComments, [closeComments]);
@@ -50,7 +50,7 @@ export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
         comments={comments}
         image={commentImage}
         dayAndTimeHistory={dayAndTimeHistory}
-        today={calendarSettings.today}
+        today={calendarDate}
         canEdit={canEdit}
       />
     </>

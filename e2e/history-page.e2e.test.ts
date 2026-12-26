@@ -1,7 +1,7 @@
 import { moveTaskEventsBack } from '../apps/server/tests/_fixtures/activity-log/earlier-events';
 import { createAccount } from './_fixtures/account';
 import { hasNoOverlaps, isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
-import { dayFromUserToday, toWeekdayAndDayLabel } from './_fixtures/dates';
+import { dayFromToday, toWeekdayAndDayLabel } from './_fixtures/dates';
 import { readHistoryRows, readTopDay, scrollList } from './_fixtures/history-layout';
 import { bottomEdge } from './_fixtures/layout';
 import { readMenuLayout } from './_fixtures/menu-layout';
@@ -29,9 +29,7 @@ test.describe('History page', () => {
     const range = page.getByRole('button', { name: /^Date range, / });
     const kinds = page.getByRole('group', { name: 'Show' });
     const menu = page.getByRole('menu', { name: 'Date range' });
-    const [today, yesterday, longAgo] = [0, -1, -400]
-      .map(dayFromUserToday)
-      .map(toWeekdayAndDayLabel);
+    const [today, yesterday, longAgo] = [0, -1, -400].map(dayFromToday).map(toWeekdayAndDayLabel);
     await createAccount(page, 'history-page@example.com');
     await page.goto('/history');
     await expect(page.getByText('Nothing has happened yet.')).toBeVisible();

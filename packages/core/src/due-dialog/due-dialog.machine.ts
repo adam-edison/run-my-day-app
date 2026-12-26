@@ -32,6 +32,7 @@ import {
   toShiftedEndMonthContents,
 } from './due-dialog-ends-context.helpers';
 import {
+  toDayStartContents,
   toDraftContents,
   toIfMissedContents,
   toOpenContents,
@@ -65,6 +66,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     },
     actions: {
       openDialog: assign(toOpenContents),
+      recordDayStart: assign(toDayStartContents),
       recordDraft: assign(toDraftContents),
       clearDate: assign(toDateClearedContents),
       recordRepeatDateError: assign(toRepeatDateErrorContents),
@@ -100,9 +102,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
     initial: 'closed',
     states: {
       closed: {
-        on: {
-          opened: { target: 'open', actions: 'openDialog' },
-        },
+        on: { opened: { target: 'open', actions: 'openDialog' } },
       },
       open: {
         initial: 'date',
@@ -182,6 +182,7 @@ export function createDueDialogMachine(effects: DueDialogEffects) {
           },
         },
         on: {
+          dayStarted: { actions: 'recordDayStart' },
           draftChanged: { actions: 'recordDraft' },
           dateCleared: { actions: 'clearDate' },
           timeChanged: { actions: 'recordTime' },

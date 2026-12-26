@@ -13,14 +13,9 @@ const monthNames = [
   'December',
 ];
 
-export function dayFromToday(offset: number): Date {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-}
-
 const defaultDayStartsAtHour = 4;
 
-export function dayFromUserToday(offset: number): Date {
+export function dayFromToday(offset: number): Date {
   const now = new Date();
   now.setHours(now.getHours() - defaultDayStartsAtHour);
   return addDays(now, offset);
@@ -42,12 +37,21 @@ export function toMonthLabel(date: Date): string {
 
 const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+const ordinalSuffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
+
 export function toWeekdayName(date: Date): string {
   return weekdayNames[date.getDay()] ?? '';
 }
 
 export function toShortWeekdayName(date: Date): string {
   return toWeekdayName(date).slice(0, 3);
+}
+
+export function toWeekdayAndOrdinalLabel(date: Date): string {
+  const day = date.getDate();
+  const isTeen = day >= 11 && day <= 13;
+  const suffix = isTeen ? undefined : ordinalSuffixes[day % 10];
+  return `${toShortWeekdayName(date)} ${day}${suffix ?? 'th'}`;
 }
 
 export function addDays(date: Date, days: number): Date {
@@ -60,7 +64,8 @@ export function addMonths(date: Date, months: number): Date {
 
 export function toShortDayLabel(date: Date): string {
   const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
-  const year = date.getFullYear() === new Date().getFullYear() ? '' : ` ${date.getFullYear()}`;
+  const isThisYear = date.getFullYear() === dayFromToday(0).getFullYear();
+  const year = isThisYear ? '' : ` ${date.getFullYear()}`;
   return `${month} ${date.getDate()}${year}`;
 }
 

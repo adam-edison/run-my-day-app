@@ -31,7 +31,7 @@ describe('changes in the due date dialog before Set date', () => {
 
     const dialog = await openDueDialog(user);
     const shortcuts = within(dialog.getByLabelText('Date shortcuts'));
-    const names = ['Today', 'Tomorrow', 'Next week', 'Next month'];
+    const names = ['Today (Sun 31st)', 'Tomorrow (Mon 1st)', 'Next week', 'Next month'];
     expect(shortcuts.getAllByRole('button')).toHaveLength(names.length);
     names.forEach((name, index) => {
       expect(shortcuts.getAllByRole('button')[index]).toHaveAccessibleName(name);
@@ -47,7 +47,7 @@ describe('changes in the due date dialog before Set date', () => {
       'aria-pressed',
       true
     );
-    await user.press(shortcuts.getByRole('button', { name: 'Tomorrow' }));
+    await user.press(shortcuts.getByRole('button', { name: 'Tomorrow (Mon 1st)' }));
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2027-02-01');
     await user.press(shortcuts.getByRole('button', { name: 'Next week' }));
     expect(dialog.getByLabelText('Date')).toHaveDisplayValue('2027-02-07');
@@ -81,12 +81,12 @@ describe('changes in the due date dialog before Set date', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
-    await user.press(dialog.getByRole('button', { name: 'Today' }));
+    await user.press(dialog.getByRole('button', { name: 'Today (Sun 31st)' }));
     await user.type(dialog.getByLabelText('Date'), '', { submitEditing: true });
     await act(() => jest.advanceTimersByTimeAsync(1000));
 
     expect(screen.queryByLabelText('Choose the due date')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Due, Today' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Due, Today (Sun 31st)' })).toBeOnTheScreen();
     expect(taskApi.savedRequests.map(request => request.due)).toEqual([
       { date: '2027-01-31', time: null, isOptional: false },
     ]);
@@ -105,7 +105,8 @@ describe('changes in the due date dialog before Set date', () => {
     };
     const message = 'A repeating task needs a due date. Enter a date, or remove the repeat.';
     const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}`);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
@@ -135,7 +136,8 @@ describe('changes in the due date dialog before Set date', () => {
 
   it('keeps the date and the time after Back on the custom repeat page, and takes If missed away for an optional due date', async () => {
     const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Water the plants', 'ready')]);
-    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}`);
+    const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
+    await openTasks(createAppClientsFake({ taskApi, clock }), `/tasks/${taskId}`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
     const dialog = await openDueDialog(user);
@@ -156,7 +158,9 @@ describe('changes in the due date dialog before Set date', () => {
     expect(dialog.queryByRole('button', { name: /^If missed, / })).toBeNull();
     await setDueDate(user);
 
-    expect(screen.getByRole('button', { name: 'Due, Today 09:30, optional' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Due, Today (Fri 18th) 09:30, optional' })
+    ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Repeat, Every 4 days' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Ends, / })).toBeNull();
   });

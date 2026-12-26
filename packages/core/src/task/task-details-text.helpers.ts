@@ -14,7 +14,7 @@ export function toRepeatPatternLabel(repeat: Repeat): string {
   return toSentence(text);
 }
 
-export function toRepeatEndLabel(repeat: Repeat, calendarToday: string): string {
+export function toRepeatEndLabel(repeat: Repeat, today: string): string {
   if (repeat.type === 'specificDates' || repeat.ends.type === 'never') {
     return '';
   }
@@ -22,7 +22,7 @@ export function toRepeatEndLabel(repeat: Repeat, calendarToday: string): string 
   const { ends } = repeat;
 
   if (ends.type === 'onDate') {
-    return `On ${toMonthDayText(ends.date, calendarToday)}`;
+    return `On ${toMonthDayText(ends.date, today)}`;
   }
 
   const times = ends.count === 1 ? 'time' : 'times';
@@ -44,14 +44,14 @@ export function toRowRepeatText(repeat: Repeat): string {
   return days === '' ? every : `${every}, ${days}`;
 }
 
-export function toRowRepeatEndText(repeat: Repeat, calendarToday: string): string {
+export function toRowRepeatEndText(repeat: Repeat, today: string): string {
   if (repeat.type === 'specificDates' || repeat.ends.type === 'never') {
     return '';
   }
 
   const { ends } = repeat;
   return ends.type === 'onDate'
-    ? `until ${toMonthDayText(ends.date, calendarToday)}`
+    ? `until ${toMonthDayText(ends.date, today)}`
     : `${ends.count - ends.completedCount} left`;
 }
 
