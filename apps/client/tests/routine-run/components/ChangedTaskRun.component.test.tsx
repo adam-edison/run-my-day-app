@@ -15,6 +15,7 @@ import {
   openRunRows,
   passSeconds,
   startAgain,
+  toRunTask,
 } from '../../_fixtures/routine-run/timed-run';
 
 beforeEach(() => {
@@ -72,6 +73,35 @@ describe('a run whose task changes on another device', () => {
       expect(screen.getByRole('heading', { name: `Step 1 of ${loopCount + 1}` })).toBeOnTheScreen();
     }
   );
+
+  it('completes Workout after the 4 loops of its start when Push-ups changes to 2 loops, and keeps the 2 loops', async () => {
+    const user = userEvent.setup();
+    const pushUps = { title: 'Push-ups', estimateSeconds: 60, loopCount: 4 };
+    const { server } = await openServerRun([toRunTask('Workout', [pushUps])]);
+    await finishSteps(user, 1);
+    await passSeconds(1);
+
+    await changeOnOtherDevice(server, 'Workout', ({ steps }) => ({
+      steps: steps.map(step => ({ ...step, loopCount: 2 })),
+    }));
+    await finishSteps(user, 2);
+    await passSeconds(1);
+
+    expect(readServerTask(server, 'Workout')).toMatchObject({
+      status: 'ready',
+      steps: [{ loopCount: 2, finishedLoops: 3 }],
+    });
+
+    await finishSteps(user, 1);
+    await passSeconds(1);
+
+    expect(screen.getByText('Morning routine complete')).toBeOnTheScreen();
+    expect(readServerTask(server, 'Workout')).toMatchObject({
+      status: 'done',
+      completionCount: 1,
+      steps: [{ status: 'done', loopCount: 2 }],
+    });
+  });
 
   it('completes Tabata without the step Stretch that is added during the run, and plays Stretch last in the next run', async () => {
     const user = userEvent.setup();
