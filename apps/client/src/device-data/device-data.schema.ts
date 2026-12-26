@@ -49,4 +49,5 @@ export const deviceAppVersion = sqliteTable('app_version', {
 export const deviceLoad = sqliteTable('device_load', {
   id: integer('id').primaryKey(),
   loadedAt: text('loaded_at').notNull(),
+  hasTaskViews: integer('has_task_views', { mode: 'boolean' }).notNull().default(false),
 });

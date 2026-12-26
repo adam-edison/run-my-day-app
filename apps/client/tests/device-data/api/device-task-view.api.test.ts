@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { deviceLoad } from '../../../src/device-data/device-data.schema';
 import { openDeviceTaskViews } from '../../_fixtures/device-data/device-task-views';
 
 const viewId = '0b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
@@ -40,6 +41,17 @@ describe('device task views on SQLite', () => {
       },
     ]);
     expect(queueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails to list views on a device that loaded its copy before views were part of it', async () => {
+    const { taskViews, database } = await openDeviceTaskViews();
+    const { signal } = new AbortController();
+    database.delete(deviceLoad).run();
+    database.insert(deviceLoad).values({ id: 1, loadedAt: '2026-12-16T08:00:00.000Z' }).run();
+
+    await expect(taskViews.listTaskViews(signal)).rejects.toThrow(
+      'This device has no copy of the task views yet'
+    );
   });
 
   it('saves each change of a view on the device, and queues them in order', async () => {

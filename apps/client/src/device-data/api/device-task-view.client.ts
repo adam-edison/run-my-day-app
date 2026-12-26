@@ -23,6 +23,11 @@ export class DeviceTaskViewClient implements TaskViewApiInterface {
 
   async listTaskViews(signal: AbortSignal): Promise<TaskView[]> {
     const { store } = await this.device.deviceLoader.whenLoaded(signal);
+
+    if (!store.hasLoadedTaskViews()) {
+      throw new Error('This device has no copy of the task views yet');
+    }
+
     return store.readTaskViews();
   }
 

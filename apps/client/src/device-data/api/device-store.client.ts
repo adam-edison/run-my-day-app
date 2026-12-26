@@ -50,6 +50,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return loads.length > 0;
   }
 
+  hasLoadedTaskViews(): boolean {
+    const loads = this.database.select().from(deviceLoad).all();
+    return loads.some(load => load.hasTaskViews);
+  }
+
   readTasks(): Task[] {
     const rows = readTaskRows(this.database);
     return rows.map(row => readTaskFields(row.task));
@@ -152,7 +157,8 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       writeTaskViews(transaction, kept.taskViews);
       writeHistory(transaction, copy.history);
       transaction.delete(deviceLoad).run();
-      transaction.insert(deviceLoad).values({ id: 1, loadedAt: copy.loadedAt }).run();
+      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true };
+      transaction.insert(deviceLoad).values(load).run();
       return 'replaced';
     });
   }
