@@ -49,6 +49,8 @@ mockup are samples.
   highlights the new item.
 - A page's less common actions are in its three-dot menu.
 - Steps move by dragging. They have no up and down buttons.
+- A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
+  no handles.
 
 ## Parts that wait for a rule
 
