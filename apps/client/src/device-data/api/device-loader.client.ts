@@ -9,7 +9,7 @@ import type {
 export class DeviceLoaderClient implements DeviceLoaderInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly syncServer: SyncServerInterface;
-  private sessionRefresh: Promise<void> | null = null;
+  private sessionRefresh: { stores: DeviceStores; done: Promise<void> } | null = null;
 
   constructor(deviceData: DeviceDataInterface, syncServer: SyncServerInterface) {
     this.deviceData = deviceData;
@@ -27,7 +27,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
       return this.whenLoaded();
     }
 
-    void this.startRefresh().catch(() => undefined);
+    void this.startRefresh(stores).catch(() => undefined);
     return stores;
   }
 
@@ -35,7 +35,7 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     const stores = await this.deviceData.whenOpen();
 
     try {
-      await this.startRefresh();
+      await this.startRefresh(stores);
     } catch (error) {
       this.keepLastLoad(stores, error);
     }
@@ -47,9 +47,13 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     this.deviceData.notify('changeQueued');
   }
 
-  private startRefresh(): Promise<void> {
-    this.sessionRefresh ??= this.syncServer.refresh(new AbortController().signal);
-    return this.sessionRefresh;
+  private startRefresh(stores: DeviceStores): Promise<void> {
+    if (this.sessionRefresh?.stores !== stores) {
+      const done = this.syncServer.refresh(new AbortController().signal);
+      this.sessionRefresh = { stores, done };
+    }
+
+    return this.sessionRefresh.done;
   }
 
   private keepLastLoad({ store }: DeviceStores, error: unknown): void {

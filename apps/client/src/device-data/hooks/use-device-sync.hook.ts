@@ -12,9 +12,15 @@ export function useDeviceSync(isShown: boolean): void {
   const [machine] = useState(() => createSyncMachine(syncApis));
   const actor = useActorRef(machine);
   const userId = useSignedInUserId();
-  useChangeStream(isShown ? userId : null, area =>
-    area === 'copy' ? actor.send({ type: 'changeNoticed' }) : deviceData.notify('commentsChanged')
-  );
+  useChangeStream(isShown ? userId : null, area => {
+    if (area === 'comments') {
+      deviceData.notify('commentsChanged');
+      return;
+    }
+
+    deviceData.notify('changeNoticed');
+    actor.send({ type: 'changeNoticed' });
+  });
 
   useEffect(() => {
     if (isShown && userId !== null) {
