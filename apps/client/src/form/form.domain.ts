@@ -137,7 +137,7 @@ interface ChoiceSearch {
 }
 
 export interface ChoiceSearchFieldProps {
-  search: ChoiceSearch;
+  search: Pick<ChoiceSearch, 'label' | 'toNoMatchMessage'>;
   text: string;
   hasMatches: boolean;
   hasIcon: boolean;

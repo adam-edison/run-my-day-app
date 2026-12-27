@@ -81,7 +81,7 @@ function toValueText(value: ListOperand | undefined, scale: number): string {
   return typeof value === 'string' ? ` ${value}` : '';
 }
 
-const LIST_VALUE_KINDS: readonly string[] = ['options', 'ids'];
+const LIST_VALUE_KINDS: readonly string[] = ['options', 'ids', 'values'];
 
 const useStyles = themedStyles(() => ({
   condition: { gap: 5 },

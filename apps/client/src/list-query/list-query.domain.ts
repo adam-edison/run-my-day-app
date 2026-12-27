@@ -24,6 +24,7 @@ export interface FilterFields<Property extends string> {
   minuteFields: readonly Property[];
   optionLabels: Record<string, string>;
   renderIds?: (props: FilterIdsProps<Property>) => ReactNode;
+  listValues?: (property: Property) => string[];
 }
 
 export interface SortFields<Property extends string> {
@@ -119,6 +120,20 @@ export interface ToggleChoicesProps {
   onChange: (values: string[]) => void;
 }
 
+export interface FilterValuePickerProps {
+  title: string;
+  values: string[];
+  chosenValues: string[];
+  onToggle: (value: string) => void;
+  onClose: () => void;
+}
+
+export interface FilterValueRowProps {
+  value: string;
+  isChosen: boolean;
+  onToggle: () => void;
+}
+
 export interface FilterTextInputProps {
   label: string;
   value: string;
@@ -128,6 +143,7 @@ export interface FilterTextInputProps {
 
 export interface FilterAddButtonProps {
   label: string;
+  accessibleLabel?: string;
   onPress: () => void;
 }
 

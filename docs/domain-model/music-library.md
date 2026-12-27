@@ -19,6 +19,15 @@ AC_DC live.mp3                -> AC DC Live
 
 Search in the library finds text in the title, artist, and album. The library filters and sorts by title, artist, album, genre, mood, year, BPM, key, language, length, and date added. Search, filters, and sorts use the title that the library shows. A filter is a group of conditions, the same as in a task view. A sort is an ordered list of fields, and each field sorts ascending or descending. Tracks with no value for a field come last when sorted by it, in both directions. Tracks that tie on every field are sorted by title, then by the date they were added.
 
+The artist, album, genre, mood, key, and language filters list the values that the tracks have, and you choose one or more. "is any of" matches a track that has at least one of the chosen values. "is none of" matches every other track, including a track with no value. "is empty" matches a track with no value, and "is not empty" matches a track with a value. A track with several genres has each genre as its own value. Values that differ only in capital letters are one value, with the most common spelling. When a scan removes the last track with a chosen value, the value stays in the filter until you remove it.
+
+```text
+"Slow Kettle" has the genres Rock and Pop. "Green Hour" has the genre Jazz. "First Coffee" has no genre.
+genre is any of Rock       -> matches "Slow Kettle"
+genre is any of Pop, Jazz  -> matches "Slow Kettle" and "Green Hour"
+genre is none of Rock      -> matches "Green Hour" and "First Coffee"
+```
+
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.
 
 ```text

@@ -1,15 +1,11 @@
-import { useRef } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import type { ViewElement } from '../../layout/layout.domain';
-
 import type { RowSelectToggleProps } from '../row-controls.domain';
-import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
+import { useSpaceToggle } from '../hooks/use-space-toggle.hook';
 import { TickBox } from './TickBox.component';
 
 export function RowSelectToggle({ name, isSelected, height, onToggle }: RowSelectToggleProps) {
-  const toggleRef = useRef<ViewElement>(null);
-  useElementKeyDown({ elementRef: toggleRef, onKeyDown: toSpaceToggle(onToggle) });
+  const toggleRef = useSpaceToggle(onToggle);
 
   return (
     <Pressable
@@ -23,15 +19,6 @@ export function RowSelectToggle({ name, isSelected, height, onToggle }: RowSelec
       <TickBox isChecked={isSelected} />
     </Pressable>
   );
-}
-
-function toSpaceToggle(onToggle: () => void) {
-  return (event: KeyboardEvent) => {
-    if (event.key === ' ') {
-      event.preventDefault();
-      onToggle();
-    }
-  };
 }
 
 const styles = StyleSheet.create({

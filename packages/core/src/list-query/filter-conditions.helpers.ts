@@ -7,7 +7,7 @@ import type {
   ListValueKind,
 } from './list-query.domain';
 
-const emptyListKinds: readonly ListValueKind[] = ['options', 'ids'];
+const emptyListKinds: readonly ListValueKind[] = ['options', 'ids', 'values'];
 
 export function toListOperators<Property extends string>(
   { fields }: ListFieldSet<Property>,

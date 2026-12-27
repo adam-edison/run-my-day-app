@@ -26,6 +26,20 @@ describe('library order and pages', () => {
     expect(found.map(track => track.shownTitle)).toEqual(titles);
   });
 
+  it('sorts by the genres of a track in the order of its file, with no genre last', () => {
+    const tracks = [
+      toCatalogTrack('a.mp3', { title: 'No Genre' }),
+      toCatalogTrack('b.mp3', { title: 'Rock First', genres: ['Rock', 'Ambient'] }),
+      toCatalogTrack('c.mp3', { title: 'Pop Only', genres: ['Pop'] }),
+    ];
+
+    const found = toFoundTracks(
+      toFoundTracksInput(tracks, { sorts: [{ property: 'genre', direction: 'ascending' }] })
+    );
+
+    expect(found.map(track => track.shownTitle)).toEqual(['Pop Only', 'Rock First', 'No Genre']);
+  });
+
   it('orders tracks by title and then by date added when no sort is chosen', () => {
     const tracks = [
       toCatalogTrack('late.mp3', { title: 'Same', addedAt: '2026-12-03T08:00:00.000Z' }),
