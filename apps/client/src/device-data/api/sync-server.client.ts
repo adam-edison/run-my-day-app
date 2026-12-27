@@ -95,6 +95,11 @@ export class SyncServerClient implements SyncServerInterface {
     });
     const read = this.serverApis.deviceCopyApi.readCopy(signal);
     const copy = await read.finally(stopWatching);
+    const { store: openStore } = await this.deviceData.whenOpen();
+
+    if (openStore !== store) {
+      return this.refresh(signal);
+    }
 
     if (isChangeSent || readNumber < this.newestSavedRead) {
       return;

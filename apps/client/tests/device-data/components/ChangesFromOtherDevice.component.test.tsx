@@ -7,6 +7,8 @@ import { watchAppState } from '../../_fixtures/app-state';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { toSaveEntry } from '../../_fixtures/device-data/device-entries';
+import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
 import { readEntryNames, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
@@ -35,6 +37,34 @@ describe('open screens while another device makes changes', () => {
     await act(() => jest.advanceTimersByTimeAsync(2000));
 
     expect(readTaskTitles()).toEqual(['Pay March rent']);
+  });
+
+  it('reads again for a change that arrives while the first read runs and a refused save is sent', async () => {
+    const milkId = '7f0e8d2a-0f5c-4c65-8f40-2c3b6b9c1e33';
+    const rent = toOneStepTask(rentId, 'Pay rent', 'ready');
+    const milk = toOneStepTask(milkId, 'Buy milk', 'ready');
+    const server = new DeviceServerFake({ tasks: [rent, milk] });
+    const database = await openDeviceDatabase();
+    const { store } = await createOpenDeviceData(database).whenOpen();
+    const noLists = { routines: [], taskViews: [], history: [] };
+    const loadedAt = '2026-12-17T08:00:00.000Z';
+    store.replaceWithServerCopy({ ...noLists, tasks: [rent, milk], loadedAt });
+    const entry = toSaveEntry('a1b2c3d4-0000-4000-8000-000000000001', milkId, 'Buy oat milk');
+    store.saveTask({ ...milk, title: 'Buy oat milk' }, { entry, itemId: milkId });
+    server.refuse('saveTask', 'routineTooLong');
+    const readCopy = jest.spyOn(server.apis.deviceCopyApi, 'readCopy');
+    readCopy.mockReturnValueOnce(new Promise(() => undefined));
+    await openSignedInScreens(createDeviceAppClients(database, server), '/tasks');
+    await screen.findByRole('link', { name: 'Pay rent' });
+    expect(readCopy).toHaveBeenCalledTimes(1);
+    const request = { id: rentId, title: 'Pay March rent', editEventId: null };
+    await server.taskApi.saveTask(request);
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(readCopy).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('link', { name: 'Pay March rent' })).toBeOnTheScreen();
   });
 
   it('connects to the changes again when the app is at the front again', async () => {

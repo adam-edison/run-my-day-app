@@ -97,24 +97,22 @@ describe('one read of the server copy when the app opens', () => {
     expect(device.readTitles()).toEqual(['Pay March rent']);
   });
 
-  it('keeps the tasks on the device when the shared read fails, and the sync asks again', async () => {
+  it('keeps the tasks on the device when the shared read fails, and the sync asks again after a second', async () => {
     const device = await openHeldCopies([toDeviceTask('a', 'Pay rent')]);
     const pageLoad = device.loader.whenLoaded();
-    const sync = device.startSync();
+    device.startSync();
     await letRequestsStart();
 
     device.reads[0]?.reject(new Error('Server error'));
     await pageLoad;
     const afterFailure = device.readTitles();
-    await letRequestsStart();
-    sync.send({ type: 'refreshRequested' });
-    await letRequestsStart();
+    await vi.waitFor(() => expect(device.reads).toHaveLength(2), { timeout: 3000 });
     device.reads[1]?.resolve(toCopy([toDeviceTask('a', 'Pay March rent')]));
     await letRequestsStart();
 
     expect(afterFailure).toEqual(['Pay rent']);
     expect(device.readTitles()).toEqual(['Pay March rent']);
-  });
+  }, 4000);
 
   it('fails the first load of a device without a copy when the read fails, and loads on the second try', async () => {
     const device = await openHeldCopies(null);
@@ -132,8 +130,24 @@ describe('one read of the server copy when the app opens', () => {
     expect(device.readTitles()).toEqual(['Pay rent']);
   });
 
-  it('gives an account that signs in during a read its own copy, and keeps the old copy out of it', async () => {
-    const ada = await openHeldCopies(null);
+  it('keeps the tasks of an account that signs in during a read out of the old account, and reads them again for the new one', async () => {
+    const ada = await openHeldCopies([toDeviceTask('a', 'Pay rent')]);
+    const pageLoad = ada.loader.whenLoaded();
+    await letRequestsStart();
+    const lin = await openAccount();
+
+    ada.deviceData.signInWith(lin);
+    ada.reads[0]?.resolve(toCopy([toDeviceTask('b', 'Buy milk')]));
+    await letRequestsStart();
+    ada.reads[1]?.resolve(toCopy([toDeviceTask('b', 'Buy milk')]));
+    await pageLoad;
+
+    expect(ada.readTitles()).toEqual(['Pay rent']);
+    expect(lin.store.readTasks().map(task => task.title)).toEqual(['Buy milk']);
+  });
+
+  it('shares the read of the new account with an older read that ends after the sign-in', async () => {
+    const ada = await openHeldCopies([toDeviceTask('a', 'Pay rent')]);
     const adaLoad = ada.loader.whenLoaded();
     await letRequestsStart();
     const lin = await openAccount();
@@ -141,10 +155,12 @@ describe('one read of the server copy when the app opens', () => {
     ada.deviceData.signInWith(lin);
     const linLoad = ada.loader.whenLoaded();
     await letRequestsStart();
-    ada.reads[1]?.resolve(toCopy([toDeviceTask('b', 'Buy milk')]));
     ada.reads[0]?.resolve(toCopy([toDeviceTask('a', 'Pay rent')]));
+    await letRequestsStart();
+    ada.reads[1]?.resolve(toCopy([toDeviceTask('b', 'Buy milk')]));
     await Promise.all([adaLoad, linLoad]);
 
+    expect(ada.reads).toHaveLength(2);
     expect(lin.store.readTasks().map(task => task.title)).toEqual(['Buy milk']);
   });
 });
