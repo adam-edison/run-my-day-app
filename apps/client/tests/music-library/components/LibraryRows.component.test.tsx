@@ -22,11 +22,13 @@ describe('the rows of the library list', () => {
       const themeChoice = new ThemeChoiceFake(theme);
       await openTasks(createAppClientsFake({ musicCatalog, themeChoice }), '/library');
 
-      const firstTitle = await screen.findByText('Burning Heart');
+      const first = await screen.findByLabelText('Add Burning Heart to a playlist');
+      const second = screen.getByLabelText('Add Green Hour to a playlist');
+      const third = screen.getByLabelText('Add Slow Kettle to a playlist');
 
-      expect(firstTitle.parent).toHaveStyle({ backgroundColor: plain });
-      expect(screen.getByText('Green Hour').parent).toHaveStyle({ backgroundColor: striped });
-      expect(screen.getByText('Slow Kettle').parent).toHaveStyle({ backgroundColor: plain });
+      expect(first.parent).toHaveStyle({ backgroundColor: plain });
+      expect(second.parent).toHaveStyle({ backgroundColor: striped });
+      expect(third.parent).toHaveStyle({ backgroundColor: plain });
     }
   );
 });
