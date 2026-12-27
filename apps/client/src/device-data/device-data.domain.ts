@@ -209,6 +209,13 @@ export interface RefusalRead {
   onRefusal: (refusal: string) => void;
 }
 
+export interface SaveRefusalInput<Rejection extends string> {
+  itemId: string;
+  isOpen: boolean;
+  isRejection: (refusal: string) => refusal is Rejection;
+  send: (event: { type: 'saveRefused'; rejection: Rejection }) => void;
+}
+
 export type TabLockState = 'checking' | 'held' | 'heldElsewhere';
 
 export type TabLockListener = (state: TabLockState) => void;

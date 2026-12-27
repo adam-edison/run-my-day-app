@@ -94,8 +94,8 @@ export function CaptureDialog({
           isSaving={routine.isSaving}
           onChangeName={routine.changeName}
           onClear={() => routine.changeName('')}
-          onAdd={() => routine.submitRoutine(false)}
-          onAddAndOpen={() => routine.submitRoutine(true)}
+          onAdd={() => routine.submit(false)}
+          onAddAndOpen={() => routine.submit(true)}
         />
       )}
       {isStepKind(kind) && (

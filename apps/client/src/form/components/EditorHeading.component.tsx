@@ -1,20 +1,20 @@
 import { useId } from 'react';
 import { View } from 'react-native';
 
-import { EditorTitleField } from '../../form/components/EditorTitleField.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import type { RoutineTitleProps } from '../routine.domain';
+import type { EditorHeadingProps } from '../editor.domain';
+import { EditorTitleField } from './EditorTitleField.component';
+import { FormErrorMessage } from './FormErrorMessage.component';
 
-export function RoutineTitle({
+export function EditorHeading({
   name,
   nameError,
   reasons,
   canEdit,
   onChangeName,
   children,
-}: RoutineTitleProps) {
+}: EditorHeadingProps) {
   const styles = useStyles();
   const nameErrorId = useId();
   const hasReason = nameError !== null || reasons.some(reason => reason !== null);

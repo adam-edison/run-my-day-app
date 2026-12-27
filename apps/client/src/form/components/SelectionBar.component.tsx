@@ -2,25 +2,24 @@ import Trash2 from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
 import { StyleSheet, View } from 'react-native';
 
-import { LabeledIconButton } from '../../form/components/LabeledIconButton.component';
-import { SelectAllToggle } from '../../form/components/SelectAllToggle.component';
-import { UndoRedoButtons } from '../../form/components/UndoRedoButtons.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { spacing } from '../../theme/theme.domain';
-import type { EntrySelectionBarProps } from '../routine.domain';
+import type { SelectionBarProps } from '../row-controls.domain';
+import { LabeledIconButton } from './LabeledIconButton.component';
+import { SelectAllToggle } from './SelectAllToggle.component';
+import { UndoRedoButtons } from './UndoRedoButtons.component';
 
-export function EntrySelectionBar({
+export function SelectionBar({
+  label,
+  removeLabel,
   undoControls,
   selectedCount,
   entryCount,
   canEdit,
-  onSelectAll,
-  onSelectNone,
-  onRemove,
-  onDone,
-}: EntrySelectionBarProps) {
+  entryActions,
+}: SelectionBarProps) {
   return (
-    <View role="toolbar" aria-label="Selected tasks and routines" style={styles.bar}>
+    <View role="toolbar" aria-label={label} style={styles.bar}>
       <ThemedText variant="muted" aria-live="polite" style={styles.status}>
         {`${selectedCount} selected`}
       </ThemedText>
@@ -28,18 +27,23 @@ export function EntrySelectionBar({
         <SelectAllToggle
           isAllSelected={entryCount > 0 && selectedCount === entryCount}
           canSelect={canEdit && entryCount > 0}
-          onSelectAll={onSelectAll}
-          onSelectNone={onSelectNone}
+          onSelectAll={entryActions.selectAll}
+          onSelectNone={entryActions.selectNone}
         />
         <LabeledIconButton
-          label="Remove from routine"
+          label={removeLabel}
           shortLabel="Remove"
           icon={Trash2}
           disabled={!canEdit || selectedCount === 0}
-          onPress={onRemove}
+          onPress={entryActions.removeSelected}
         />
-        <UndoRedoButtons {...undoControls} />
-        <LabeledIconButton label="Done" shortLabel="Done" icon={X} onPress={onDone} />
+        {undoControls !== null && <UndoRedoButtons {...undoControls} />}
+        <LabeledIconButton
+          label="Done"
+          shortLabel="Done"
+          icon={X}
+          onPress={entryActions.stopSelecting}
+        />
       </View>
     </View>
   );

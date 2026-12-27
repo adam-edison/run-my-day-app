@@ -3,12 +3,13 @@ import ChartLine from 'lucide-react-native/icons/chart-line';
 import House from 'lucide-react-native/icons/house';
 import History from 'lucide-react-native/icons/history';
 import LibraryBig from 'lucide-react-native/icons/library';
+import ListMusic from 'lucide-react-native/icons/list-music';
 import Music from 'lucide-react-native/icons/music';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
 import type { Href } from 'expo-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { IconProps } from '../form/form.domain';
 import type {
@@ -20,7 +21,7 @@ import type {
 
 interface NavigationPage {
   name: string;
-  path: '/' | '/routines' | '/tasks' | '/history' | '/library';
+  path: '/' | '/routines' | '/tasks' | '/history' | '/library' | '/playlists';
   icon: ComponentType<IconProps>;
 }
 
@@ -64,7 +65,10 @@ export const navigationAreas: NavigationArea[] = [
     name: 'Music',
     icon: Music,
     landingPath: '/library',
-    pages: [{ name: 'Library', path: '/library', icon: LibraryBig }],
+    pages: [
+      { name: 'Library', path: '/library', icon: LibraryBig },
+      { name: 'Playlists', path: '/playlists', icon: ListMusic },
+    ],
   },
 ];
 
@@ -86,30 +90,6 @@ export type ScreenPageProps = PropsWithChildren<{
   isOnPageColor: boolean;
   toast: ScreenToast | null;
 }>;
-
-export interface PageListViewport {
-  top: number;
-  height: number;
-}
-
-export interface PageListItemLayout {
-  length: number;
-  offset: number;
-  index: number;
-}
-
-export interface PageListProps<Item> {
-  label: string;
-  itemHeight: number | ((item: Item) => number);
-  data: Item[];
-  isSticky?: (item: Item) => boolean;
-  header?: ReactNode;
-  footer?: ReactNode;
-  scrollResetKey?: number | string;
-  onEndReached?: () => void;
-  keyExtractor: (item: Item) => string;
-  renderItem: (item: Item, index: number) => ReactNode;
-}
 
 export interface ScreenTitlesProps {
   title: string;
@@ -158,13 +138,23 @@ export interface BlockedLeaveInput {
 }
 
 export interface RowLinkProps extends PropsWithChildren {
-  pathname: '/routines/[id]' | '/tasks/[id]';
+  pathname: '/routines/[id]' | '/tasks/[id]' | '/playlists/[id]';
   id: string;
   label: string;
   isDisabled: boolean;
   style: StyleProp<ViewStyle>;
   onHold?: () => void;
 }
+
+export type ItemRowProps = PropsWithChildren<
+  Pick<RowLinkProps, 'pathname' | 'id' | 'label'> & {
+    name: string;
+    text: string;
+    textStyle?: StyleProp<TextStyle>;
+    isHighlighted?: boolean;
+    style: StyleProp<ViewStyle>;
+  }
+>;
 
 export interface SettingsLinkProps {
   index: number;
@@ -185,7 +175,7 @@ export interface BackButtonProps {
 
 export interface CrumbRoot {
   name: string;
-  path: '/routines' | '/tasks';
+  path: '/routines' | '/tasks' | '/playlists';
 }
 
 export interface Crumb {

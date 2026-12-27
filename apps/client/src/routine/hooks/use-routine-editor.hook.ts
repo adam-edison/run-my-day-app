@@ -17,12 +17,12 @@ import {
   useRestoreKeptInput,
 } from '../../authentication/hooks/use-kept-input.hook';
 import type { UndoControls } from '../../form/editor.domain';
+import { toEntryActions } from '../../form/entry-actions.helpers';
 import { useAddFieldText } from '../../form/hooks/use-add-field-text.hook';
-import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
+import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnCapture } from '../../navigation/hooks/use-refresh-on-capture.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import type { EntryActions } from '../routine.domain';
 import { isRoutineEditorRejection } from '../routine.messages';
 
 export function useRoutineEditor(id: string, onDone: () => void) {
@@ -50,15 +50,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
   useRefreshOnCapture(refresh);
   const state = toRoutineEditorState(snapshot);
   const isOpen = snapshot.matches('open');
-  const showRefusal = useCallback(
-    (refusal: string) => {
-      if (isRoutineEditorRejection(refusal)) {
-        send({ type: 'saveRefused', rejection: refusal });
-      }
-    },
-    [send]
-  );
-  useRecordedRefusal(id, isOpen, showRefusal);
+  useSaveRefusal({ itemId: id, isOpen, isRejection: isRoutineEditorRejection, send });
   const { draft, savedDraft } = snapshot.context;
   const unsaved = { saved: savedDraft, draft };
   useKeepOnExpiry(draftKey, isOpen && state.saveStatus !== 'saved' ? unsaved : null);
@@ -86,20 +78,7 @@ export function useRoutineEditor(id: string, onDone: () => void) {
     onUndo: () => send({ type: 'undoRequested' }),
     onRedo: () => send({ type: 'redoRequested' }),
   };
-  const entryActions: EntryActions = {
-    moveEntry: (key: string, toIndex: number) => send({ type: 'entryMoved', key, toIndex }),
-    startDrag: () => send({ type: 'dragStarted' }),
-    endDrag(key: string, toIndex: number): void {
-      send({ type: 'entryMoved', key, toIndex });
-      send({ type: 'dragEnded' });
-    },
-    startSelecting: () => send({ type: 'selectStarted' }),
-    stopSelecting: () => send({ type: 'selectEnded' }),
-    toggleEntry: (key: string) => send({ type: 'entryToggled', key }),
-    selectAll: () => send({ type: 'allSelected' }),
-    selectNone: () => send({ type: 'noneSelected' }),
-    removeSelected: () => send({ type: 'selectedRemoved' }),
-  };
+  const entryActions = toEntryActions(send);
 
   return {
     ...leaveActions,

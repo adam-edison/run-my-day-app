@@ -1,18 +1,15 @@
-import type { EntryDraft } from '@run-my-day/core/routine-editor';
-import { useContext } from 'react';
 import { View } from 'react-native';
-import Sortable from 'react-native-sortables';
 
+import { SelectionBar } from '../../form/components/SelectionBar.component';
+import { SortableEntryList } from '../../form/components/SortableEntryList.component';
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import { cardPadding } from '../../layout/layout.domain';
-import { PageScrollContext } from '../../layout/page-scroll.context';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { EntryListProps } from '../routine.domain';
 import { toEntriesLength } from '../routine.messages';
 import { EntryRow } from './EntryRow.component';
-import { EntrySelectionBar } from './EntrySelectionBar.component';
 
 export function EntryList({
   undoControls,
@@ -23,20 +20,18 @@ export function EntryList({
   entryActions,
 }: EntryListProps) {
   const styles = useStyles();
-  const pageScroll = useContext(PageScrollContext);
   const isSelecting = entryMode === 'selecting';
   const canEditEntries = canEdit && !isSelecting;
   useScreenTools(
     isSelecting ? (
-      <EntrySelectionBar
+      <SelectionBar
+        label="Selected tasks and routines"
+        removeLabel="Remove from routine"
         undoControls={undoControls}
         selectedCount={selectedKeys.length}
         entryCount={entries.length}
         canEdit={canEdit}
-        onSelectAll={entryActions.selectAll}
-        onSelectNone={entryActions.selectNone}
-        onRemove={entryActions.removeSelected}
-        onDone={entryActions.stopSelecting}
+        entryActions={entryActions}
       />
     ) : null
   );
@@ -49,32 +44,22 @@ export function EntryList({
           No tasks or routines yet.
         </ThemedText>
       ) : (
-        <View role="list" aria-label="Tasks and routines in this routine">
-          <Sortable.Grid
-            activeItemScale={1}
-            columns={1}
-            data={entries}
-            keyExtractor={(entry: EntryDraft) => entry.key}
-            customHandle
-            scrollableRef={pageScroll}
-            dragActivationDelay={0}
-            dragActivationFailOffset={Infinity}
-            itemsLayoutTransitionMode="reorder"
-            sortEnabled={canEdit}
-            renderItem={({ item, index }) => (
-              <EntryRow
-                entry={item}
-                index={index}
-                canEdit={canEditEntries}
-                isSelected={selectedKeys.includes(item.key)}
-                onMoveEntry={entryActions.moveEntry}
-                onToggleSelected={isSelecting ? entryActions.toggleEntry : null}
-              />
-            )}
-            onDragStart={entryActions.startDrag}
-            onDragEnd={({ key, toIndex }) => entryActions.endDrag(key, toIndex)}
-          />
-        </View>
+        <SortableEntryList
+          label="Tasks and routines in this routine"
+          entries={entries}
+          canSort={canEdit}
+          entryActions={entryActions}
+          renderEntry={(entry, index) => (
+            <EntryRow
+              entry={entry}
+              index={index}
+              canEdit={canEditEntries}
+              isSelected={selectedKeys.includes(entry.key)}
+              onMoveEntry={entryActions.moveEntry}
+              onToggleSelected={isSelecting ? entryActions.toggleEntry : null}
+            />
+          )}
+        />
       )}
     </View>
   );

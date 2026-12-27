@@ -1,11 +1,11 @@
 import X from 'lucide-react-native/icons/x';
 import { Pressable } from 'react-native';
 
-import { Toast } from '../../layout/components/Toast.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
-import type { ClosableToastProps } from '../completion.domain';
+import type { ClosableToastProps } from '../screen.domain';
+import { Toast } from './Toast.component';
 
 export function ClosableToast({ message, onClose, children }: ClosableToastProps) {
   const styles = useStyles();

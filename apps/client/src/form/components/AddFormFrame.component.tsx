@@ -20,6 +20,7 @@ export function AddFormFrame({
   title,
   titleError = null,
   isSaving = false,
+  canAddWithoutTitle = false,
   footer,
   onChangeTitle,
   onClear,
@@ -29,7 +30,7 @@ export function AddFormFrame({
 }: AddFormFrameProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const canAdd = !isSaving && title.trim() !== '';
+  const canAdd = !isSaving && (canAddWithoutTitle || title.trim() !== '');
   const enterProps = useEnterKey(() => {
     if (!isSaving) {
       onAdd();
@@ -74,15 +75,22 @@ export function AddFormFrame({
       <View style={styles.choices}>
         {children}
         <View style={styles.actions}>
-          <Pressable
-            role="button"
-            aria-label="Add and open the editor"
-            disabled={!canAdd}
-            style={[styles.open, !canAdd && styles.disabled]}
-            onPress={onAddAndOpen}
-          >
-            <Pencil size={17} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
-          </Pressable>
+          {onAddAndOpen !== undefined && (
+            <Pressable
+              role="button"
+              aria-label="Add and open the editor"
+              disabled={!canAdd}
+              style={[styles.open, !canAdd && styles.disabled]}
+              onPress={onAddAndOpen}
+            >
+              <Pencil
+                size={17}
+                color={colors.foreground}
+                strokeWidth={iconStrokeWidth}
+                aria-hidden
+              />
+            </Pressable>
+          )}
           <Pressable
             role="button"
             aria-label={addLabel}

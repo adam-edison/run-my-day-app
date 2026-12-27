@@ -45,6 +45,7 @@ export interface WordButtonProps {
   icon?: ComponentType<IconProps>;
   isStrong?: boolean;
   isBusy?: boolean;
+  isDisabled?: boolean;
   onPress: () => void;
 }
 

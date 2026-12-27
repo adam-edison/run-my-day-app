@@ -1,5 +1,5 @@
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { ReactNode } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 export interface ScreenHeaderActions {
   start: ReactNode;
@@ -9,6 +9,12 @@ export interface ScreenHeaderActions {
 export interface ScreenToast {
   edge: 'top' | 'bottom';
   contents: ReactNode;
+}
+
+export type ToastProps = PropsWithChildren<{ message: string | null }>;
+
+export interface ClosableToastProps extends ToastProps {
+  onClose: () => void;
 }
 
 export interface ScreenSaveStatus {

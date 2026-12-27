@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { EditorConfirmations } from '../../form/components/EditorConfirmations.component';
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
+import { EditorHeading } from '../../form/components/EditorHeading.component';
 import { PageMessage } from '../../layout/components/PageMessage.component';
 import { useScreenSaveStatus } from '../../layout/hooks/use-screen-save-status.hook';
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
@@ -17,7 +18,6 @@ import { toCreatedTaskError, toRoutineEditorError, toTaskAddError } from '../rou
 import { AddEntryForm } from './AddEntryForm.component';
 import { EntryList } from './EntryList.component';
 import { RoutineLastRun } from './RoutineLastRun.component';
-import { RoutineTitle } from './RoutineTitle.component';
 import { RoutineTitleAction } from './RoutineTitleAction.component';
 
 export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
@@ -72,7 +72,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
   return (
     <View role="form" aria-label="Edit routine">
       {header}
-      <RoutineTitle
+      <EditorHeading
         name={state.name}
         nameError={state.nameError}
         reasons={reasons.page}
@@ -87,7 +87,7 @@ export function RoutineEditorScreen({ id, onDone }: RoutineEditorScreenProps) {
           isSettled={!state.isLeaveBlocked}
           onRestore={editor.restore}
         />
-      </RoutineTitle>
+      </EditorHeading>
       <RoutineLastRun text={editor.lastRunText} />
       <EntryList
         undoControls={editor.undoControls}
