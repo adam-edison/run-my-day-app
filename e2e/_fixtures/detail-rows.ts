@@ -15,10 +15,6 @@ export function repeatRow(page: Page): Locator {
   return readRow(page, /^Repeat, /);
 }
 
-export function endsRow(page: Page): Locator {
-  return readRow(page, /^Ends, /);
-}
-
 export function toRowDayText(date: Date): string {
   const daysAway = Math.round((toMidnight(date) - toMidnight(dayFromToday(0))) / 86_400_000);
   const nearbyWord = daysAway === 0 ? 'Today' : 'Tomorrow';
@@ -33,11 +29,6 @@ export function toRowDayText(date: Date): string {
 export function toDueRowName(date: Date, time?: string): string {
   const day = `Due, ${toRowDayText(date)}`;
   return time === undefined ? day : `${day} ${time}`;
-}
-
-export function toDueRowPattern(date: Date, time?: string): RegExp {
-  const name = toDueRowName(date, time).replace(/[()]/g, '\\$&');
-  return new RegExp(`^${name}`);
 }
 
 function readRow(page: Page, name: RegExp): Locator {

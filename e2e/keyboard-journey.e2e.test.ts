@@ -13,6 +13,7 @@ import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { moveRow } from './_fixtures/step-list';
 import { chooseView } from './_fixtures/task-view-tools';
+import { useTasksByKeyboard } from './_fixtures/tasks-keyboard';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect } from './_fixtures/test-with-server';
 import { pauseLengthDialog } from './_fixtures/timed-pause';
@@ -96,6 +97,10 @@ calendarTest(
       await expect(question).toBeHidden();
       await expect(viewTitle).toBeFocused();
     });
+
+    await calendarTest.step('use the Tasks page, a task, and History', () =>
+      useTasksByKeyboard(page)
+    );
 
     await calendarTest.step('open, close, and move a group of steps', async () => {
       const task = await addTabata(page, 8);

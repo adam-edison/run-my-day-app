@@ -37,12 +37,6 @@ export async function closeStep(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Steps', exact: true })).toBeVisible();
 }
 
-export async function renameItem(page: Page, from: string, to: string): Promise<void> {
-  await openStep(page, from);
-  await page.getByRole('textbox', { name: /^(Step|Group) name$/ }).fill(to);
-  await closeStep(page);
-}
-
 export async function setLength(
   page: Page,
   { name, digits }: { name: string; digits: string }

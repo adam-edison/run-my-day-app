@@ -1,5 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
+import { dueDateDialog } from './_fixtures/due';
 import { chooseSortField } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
 import { addTask } from './_fixtures/routine-run';
@@ -68,6 +69,16 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('menu', { name: 'Status' })).toBeVisible();
   });
   await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the capture window with a date and a repeat', async () => {
+    const form = page.getByRole('dialog', { name: 'Add a task' });
+    const dialog = dueDateDialog(page);
+    await form.getByRole('button', { name: 'Repeat', exact: true }).click();
+    await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
+    await page.getByRole('menuitem', { name: 'Every weekday' }).click();
+    await dialog.getByRole('button', { name: 'Set date' }).click();
+    await expect(form.getByRole('button', { name: /^Repeat, / })).toBeVisible();
+  });
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the menu of the Tasks page', async () => {
@@ -75,6 +86,18 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
   });
   await page.keyboard.press('Escape');
+
+  await checkScreen(page, 'the window to save a view', async () => {
+    const filters = await openFilters(page);
+    await filters.getByRole('button', { name: 'Add filter' }).click();
+    await filters.getByLabel('Value').fill('Task');
+    await closeSheet(page);
+    await page.getByRole('button', { name: 'Save view' }).click();
+    await page.getByRole('dialog', { name: 'Save view' }).getByLabel('Name').fill(longView);
+  });
+  await page.keyboard.press('Escape');
+  await (await openFilters(page)).getByRole('button', { name: 'Clear' }).click();
+  await closeSheet(page);
 
   await checkScreen(page, 'the list of views with a name of 200 letters', () => openViews(page));
 
@@ -114,6 +137,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await checkScreen(page, 'the manual view with a filter', async () => {
     await closeSheet(page);
     await expect(page.getByRole('button', { name: '1 filter' })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reset' })).toBeVisible();
   });
 
   await checkScreen(page, 'the Sort sheet with Manual', () => openSorts(page));

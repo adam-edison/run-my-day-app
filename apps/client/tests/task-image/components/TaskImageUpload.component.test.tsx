@@ -44,6 +44,39 @@ describe('images in task notes and comments', () => {
     });
   });
 
+  it('brings an image back with Undo after its line is removed from the notes', async () => {
+    const task = {
+      ...toOneStepTask('7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', 'Fix the bike light', 'ready'),
+      notes: 'Old light\n\n![bike-light](/api/images/00000000-0000-4000-9000-000000000001)',
+    };
+    const taskApi = new TaskApiFake([task]);
+    const clients = createAppClientsFake({ taskApi });
+    await openTasks(clients, '/tasks/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f/notes');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(await screen.findByRole('region', { name: 'Notes' }));
+    await user.clear(screen.getByPlaceholderText('Write notes in Markdown'));
+    await user.type(screen.getByPlaceholderText('Write notes in Markdown'), 'Old light');
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    const notesWithoutImage = taskApi.tasks.map(saved => saved.notes);
+    const shownNotes = within(screen.getByRole('region', { name: 'Notes' }));
+    const imageAfterRemoval = shownNotes.queryByLabelText('bike-light');
+    await user.press(screen.getByRole('button', { name: 'Back to the task' }));
+    await user.press(await screen.findByRole('button', { name: 'Undo' }));
+    await act(() => jest.advanceTimersByTimeAsync(5000));
+    await user.press(screen.getByRole('button', { name: /^Notes, / }));
+
+    expect(notesWithoutImage).toEqual(['Old light']);
+    expect(imageAfterRemoval).toBeNull();
+    expect(taskApi.tasks.map(saved => saved.notes)).toEqual([
+      'Old light\n\n![bike-light](/api/images/00000000-0000-4000-9000-000000000001)',
+    ]);
+    const notes = await screen.findByRole('region', { name: 'Notes' });
+    expect(within(notes).getByLabelText('bike-light')).toHaveProp('source', {
+      uri: '/api/images/00000000-0000-4000-9000-000000000001',
+    });
+  });
+
   it('shows "This image is larger than 20 MB." for a larger image and uploads nothing', async () => {
     const taskApi = new TaskApiFake([toOneStepTask('a', 'Fix the bike light', 'ready')]);
     const taskImageApi = new TaskImageApiFake();

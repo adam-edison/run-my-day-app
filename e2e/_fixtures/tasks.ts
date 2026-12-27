@@ -68,38 +68,8 @@ export async function completeTaskThroughApi(page: Page, id: string): Promise<vo
   await page.request.post(`/api/tasks/${id}/complete`, { headers: csrf, failOnStatusCode: true });
 }
 
-export async function markStepDoneThroughApi(
-  page: Page,
-  { id, stepId, timeSpentSeconds }: { id: string; stepId: string; timeSpentSeconds: number }
-): Promise<void> {
-  await page.request.post(`/api/tasks/${id}/steps/${stepId}/done`, {
-    headers: csrf,
-    data: { timeSpentSeconds },
-    failOnStatusCode: true,
-  });
-}
-
-export async function saveTaskStepsThroughApi(
-  page: Page,
-  { id, title, steps }: { id: string; title: string; steps: object[] }
-): Promise<void> {
-  const data = { title, steps, due: null, repeat: null, editEventId: null };
-  await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
-}
-
 export async function changeTaskThroughApi(page: Page, id: string, data: object): Promise<void> {
   await page.request.patch('/api/tasks/' + id, { headers: csrf, data, failOnStatusCode: true });
-}
-
-export async function addTaskWithLoopedStepsThroughApi(
-  page: Page,
-  title: string,
-  steps: object[]
-): Promise<string> {
-  const created = await page.request.post('/api/tasks', { headers: csrf, data: { title } });
-  const { id } = await created.json();
-  await saveTaskStepsThroughApi(page, { id, title, steps });
-  return id;
 }
 
 export function readStepTitles(page: Page): Promise<string[]> {

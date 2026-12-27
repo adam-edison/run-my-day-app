@@ -29,6 +29,7 @@ import {
   openNotesPage,
   writeComment,
 } from './_fixtures/notes-page';
+import { addImagesToNotesAndComment, editNotesWhereTheyAreClicked } from './_fixtures/notes-steps';
 import { checkScreen } from './_fixtures/screen-fit';
 import { chooseStatus, completeAllSteps } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -177,6 +178,13 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
   });
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(commentRows(page)).toHaveCount(2);
+
+  await test.step('a click in the notes puts the cursor there', () =>
+    editNotesWhereTheyAreClicked(page));
+
+  await checkScreen(page, 'images in the notes and in a comment after a reload', () =>
+    addImagesToNotesAndComment(page)
+  );
 
   await test.step('the message about a comment that is not saved yet', async () => {
     const message = page.getByText('Your comment is not saved yet. Trying again…');

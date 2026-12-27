@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isInsideScreen, isPageInsideScreenWidth, isStacked } from './_fixtures/boxes';
+import { isAbove, isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
 import { dueRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
@@ -109,7 +109,7 @@ test.describe('the task editor at phone size', () => {
       await expect(page.getByText(/^Due Tomorrow \(/)).toBeVisible();
       const undo = page.getByRole('button', { name: 'Undo', exact: true });
       const areas = page.getByRole('tablist', { name: 'Areas' });
-      await expect.poll(() => isStacked([undo, areas])).toBe(true);
+      await expect.poll(() => isAbove(undo, areas)).toBe(true);
     });
   }
 
