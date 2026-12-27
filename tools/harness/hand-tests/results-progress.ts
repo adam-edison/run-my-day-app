@@ -10,12 +10,9 @@ import { listStreamMessages } from './stream-messages';
 
 type ResultsState = Pick<TestInList, 'progress' | 'chatAddress'>;
 
-const UNKNOWN: ResultsState = { progress: undefined, chatAddress: undefined };
-
 export async function listTestsWithProgress(harness: PageHarness): Promise<TestInList[]> {
   const tests = withProgressStore(harness.databasePath, listHandTests);
-  const hasSubmitted = tests.some(test => !test.isWaiting);
-  const sessions = hasSubmitted ? await readSessions(harness) : [];
+  const sessions = tests.length === 0 ? [] : await readSessions(harness);
   return Promise.all(
     tests.map(async test => ({ ...test, ...(await readState(harness, test, sessions)) }))
   );
@@ -35,10 +32,6 @@ async function readState(
   { ticketNumber, isWaiting, submission }: ListedHandTest,
   sessions: ClaudeSession[]
 ): Promise<ResultsState> {
-  if (isWaiting || submission === undefined) {
-    return UNKNOWN;
-  }
-
   const { messages, held, savedSessions } = withProgressStore(harness.databasePath, database => ({
     messages: listStreamMessages(database, ticketNumber),
     held: listHeldTickets(database).find(ticket => ticket.ticketNumber === ticketNumber),
@@ -48,7 +41,9 @@ async function readState(
   const session = sessions.find(({ sessionId }) => sessionId === saved?.sessionId);
   const chatAddress =
     session?.pid === undefined ? undefined : await findChatAddress(harness, session.pid);
-  return { progress: chooseProgress(session, messages.length > 0), chatAddress };
+  const hasResults = !isWaiting && submission !== undefined;
+  const progress = hasResults ? chooseProgress(session, messages.length > 0) : undefined;
+  return { progress, chatAddress };
 }
 
 function chooseProgress(

@@ -50,7 +50,7 @@ function makeGroup(title: string, rows: HTMLElement[]): HTMLElement {
   return make('section', { 'aria-label': title }, make('h2', { class: 'group' }, title), ...rows);
 }
 
-function makeWaitingRow(test: ListedHandTest): HTMLElement {
+function makeWaitingRow(test: TestInList): HTMLElement {
   const revised = `Steps revised ${describeTime(test.revisedAt)} (${describeAge(test.revisedAt)})`;
   const lines = [countCases(test), APP_LINES[test.app.state] ?? revised];
   return makeRow(
@@ -77,10 +77,11 @@ function makeSubmittedRow(test: TestInList): HTMLElement {
 
   const progressLine = test.progress && PROGRESS_LINES[test.progress];
   const progressLines = progressLine === undefined ? [] : [make('span', {}, progressLine)];
-  return makeRow(test, [line, ...progressLines], test.chatAddress);
+  return makeRow(test, [line, ...progressLines]);
 }
 
-function makeRow(test: ListedHandTest, lines: HTMLElement[], chatAddress?: string): HTMLElement {
+function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
+  const { chatAddress } = test;
   const title = make('b', {}, writeTestTitle(test));
   const testAddress = `#${test.ticketNumber}`;
 
@@ -91,10 +92,10 @@ function makeRow(test: ListedHandTest, lines: HTMLElement[], chatAddress?: strin
 
   const chatPlace = { href: chatAddress, target: '_blank', rel: 'noopener' };
   const chatLink = make('a', { class: 'test', ...chatPlace }, title, ...lines);
-  const label = `See your results of #${test.ticketNumber}`;
-  const resultsPlace = { href: testAddress, 'aria-label': label };
-  const resultsLink = make('a', { class: 'results', ...resultsPlace }, 'See your results');
-  return make('div', { class: 'row' }, chatLink, resultsLink);
+  const text = test.isWaiting ? 'Open the hand test' : 'See your results';
+  const testPlace = { href: testAddress, 'aria-label': `${text} of #${test.ticketNumber}` };
+  const testLink = make('a', { class: 'steps', ...testPlace }, text);
+  return make('div', { class: 'row' }, chatLink, testLink);
 }
 
 function countCases({ cases }: ListedHandTest): string {

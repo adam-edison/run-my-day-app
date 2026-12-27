@@ -47,7 +47,7 @@ describe('what the list says about a hand test', () => {
     expect(afterAnswer).toBe('answered');
   });
 
-  it('gives the address of the chat on the web while the session is connected', async () => {
+  it('gives the address of the chat before and after the submission, while the session is connected', async () => {
     const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES);
     const address = await openPage(harness);
@@ -56,12 +56,12 @@ describe('what the list says about a hand test', () => {
     await submitTest(address, requireHandTest(harness));
     const { id } = await findFakeSession(harness, SESSION);
 
-    const whileConnected = await readListedTest(address);
+    const afterSubmission = await readListedTest(address);
     await disconnectFromPhone(harness, SESSION);
     const whileDisconnected = await readListedTest(address);
 
-    expect(beforeSubmission.chatAddress).toBeUndefined();
-    expect(whileConnected.chatAddress).toBe(`https://claude.ai/code/session_${id}`);
+    expect(beforeSubmission.chatAddress).toBe(`https://claude.ai/code/session_${id}`);
+    expect(afterSubmission.chatAddress).toBe(`https://claude.ai/code/session_${id}`);
     expect(whileDisconnected.chatAddress).toBeUndefined();
   });
 

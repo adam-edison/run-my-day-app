@@ -165,8 +165,9 @@ a {
 .row:nth-of-type(even) {
   background: var(--stripe);
 }
-.results {
+.steps {
   display: inline-flex;
+  margin-top: -12px;
   align-items: center;
   min-height: 44px;
   padding: 0 15px;
