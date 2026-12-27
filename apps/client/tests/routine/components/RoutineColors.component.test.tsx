@@ -28,11 +28,11 @@ describe('the colors of routines', () => {
   );
 
   it.each([
-    { theme: 'light', ink: '#2A2116', softInk: '#74674F' },
-    { theme: 'dark', ink: '#D8D8D6', softInk: '#B0B0AE' },
+    { theme: 'light', ink: '#2A2116', softInk: '#74674F', striped: '#F9F4E9' },
+    { theme: 'dark', ink: '#D8D8D6', softInk: '#B0B0AE', striped: '#434343' },
   ] as const)(
-    'show a Ready task in $ink, and a Done task in $softInk, in the $theme theme',
-    async ({ theme, ink, softInk }) => {
+    'show a Ready task in $ink, and a Done task in $softInk on a second row in $striped, in the $theme theme',
+    async ({ theme, ink, softInk, striped }) => {
       const stretch = toTask('stretch', 'Stretch', [5]);
       const shower = { ...toTask('shower', 'Shower', [5]), status: 'done' as const };
       const morning = toRoutine('morning', 'Morning routine', [stretch, shower]);
@@ -43,6 +43,8 @@ describe('the colors of routines', () => {
 
       expect(await screen.findByText('Stretch')).toHaveStyle({ color: ink });
       expect(screen.getByText('Shower')).toHaveStyle({ color: softInk });
+      expect(screen.getByLabelText('Shower')).toHaveStyle({ backgroundColor: striped });
+      expect(screen.getByLabelText('Stretch')).not.toHaveStyle({ backgroundColor: striped });
     }
   );
 });
