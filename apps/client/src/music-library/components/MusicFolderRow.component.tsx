@@ -7,14 +7,14 @@ import { fontSize } from '../../theme/theme.domain';
 import type { MusicFolderRowProps } from '../music-library.domain';
 import { PROBLEM_TEXTS } from '../music-library.messages';
 import { MusicLibraryButton } from './MusicLibraryButton.component';
-import { MusicSettingRow } from './MusicSettingRow.component';
+import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
 
 export function MusicFolderRow({ folder, isDisabled, onRemove }: MusicFolderRowProps) {
   const styles = useStyles();
 
   return (
     <View role="listitem">
-      <MusicSettingRow icon={Folder} label={folder.name}>
+      <IconSettingRow icon={Folder} label={folder.name}>
         {folder.problem !== null && (
           <ThemedText variant="error" style={styles.problem}>
             {PROBLEM_TEXTS[folder.problem]}
@@ -27,7 +27,7 @@ export function MusicFolderRow({ folder, isDisabled, onRemove }: MusicFolderRowP
           isDisabled={isDisabled}
           onPress={onRemove}
         />
-      </MusicSettingRow>
+      </IconSettingRow>
     </View>
   );
 }

@@ -33,7 +33,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         title="Done"
         variant="primary"
         icon={Check}
-        isLarge
+        size="large"
         onPress={() => send({ type: 'doneConfirmed' })}
       />
       <RunControls

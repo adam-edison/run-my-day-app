@@ -1,6 +1,6 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { forgetOpenApps, listWaitingTickets, updateHandTest } from './hand-tests/app-updates';
+import { forgetOpenApps, listTestedTickets, updateHandTest } from './hand-tests/app-updates';
 import { startPageServer } from './hand-tests/page-server';
 import { readHarness } from './harness-settings';
 import { describeHarnessError } from './harness.error';
@@ -15,7 +15,7 @@ forgetOpenApps(harness);
 await startPageServer(harness);
 
 while (true) {
-  const tickets = listWaitingTickets(harness).filter(ticket => !runningUpdates.has(ticket));
+  const tickets = listTestedTickets(harness).filter(ticket => !runningUpdates.has(ticket));
   tickets.forEach(ticket => void updateAndLog(ticket));
   await wait(UPDATE_INTERVAL_MILLISECONDS);
 }

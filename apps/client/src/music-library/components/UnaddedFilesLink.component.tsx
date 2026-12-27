@@ -6,7 +6,7 @@ import { Pressable } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import { toUnaddedCountText } from '../music-library.messages';
-import { MusicSettingRow } from './MusicSettingRow.component';
+import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
 
 export function UnaddedFilesLink({ fileCount }: { fileCount: number }) {
   const { mutedForeground } = useThemeColors();
@@ -14,14 +14,14 @@ export function UnaddedFilesLink({ fileCount }: { fileCount: number }) {
   return (
     <Link href="/settings/files-not-added" asChild>
       <Pressable>
-        <MusicSettingRow icon={TriangleAlert} label={toUnaddedCountText(fileCount)}>
+        <IconSettingRow icon={TriangleAlert} label={toUnaddedCountText(fileCount)}>
           <ChevronRight
             size={16}
             color={mutedForeground}
             strokeWidth={iconStrokeWidth}
             aria-hidden
           />
-        </MusicSettingRow>
+        </IconSettingRow>
       </Pressable>
     </Link>
   );

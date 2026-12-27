@@ -55,9 +55,12 @@ export type DrawerProps = PropsWithChildren<
   PanelHeaderProps & { isOpen: boolean; onDismiss?: () => void }
 >;
 
-export type SheetProps = DrawerProps;
+export type SheetProps = DrawerProps & {
+  header?: ReactNode;
+  isTall?: boolean;
+};
 
-export type EdgePanelProps = SheetProps & {
+export type EdgePanelProps = Omit<SheetProps, 'isTall'> & {
   shape: 'drawer' | 'sheet';
   scrimStyle: StyleProp<ViewStyle>;
   style: StyleProp<ViewStyle>;
@@ -119,11 +122,6 @@ export type OptionRowProps = PropsWithChildren<{
   label: string;
   info?: string;
   isTall?: boolean;
-}>;
-
-export type SettingRowProps = PropsWithChildren<{
-  label: string;
-  note?: string;
 }>;
 
 export type RowNoteProps = PropsWithChildren;

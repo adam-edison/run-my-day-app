@@ -9,7 +9,7 @@ export function Button({
   title,
   variant = 'secondary',
   icon: Icon,
-  isLarge = false,
+  size = 'normal',
   disabled,
   'aria-busy': isBusy,
   'aria-label': label,
@@ -17,13 +17,14 @@ export function Button({
 }: ButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
+  const isLarge = size === 'large';
   const buttonStyle = [
     styles.button,
     styles[variant],
-    isLarge && styles.largeButton,
+    styles[`${size}Button`],
     disabled && styles.disabledButton,
   ];
-  const titleStyle = [styles[`${variant}Title`], isLarge && styles.largeTitle];
+  const titleStyle = [styles[`${variant}Title`], styles[`${size}Title`]];
   const iconColors = {
     primary: colors.primaryForeground,
     secondary: colors.foreground,
@@ -65,7 +66,11 @@ const useStyles = themedStyles((colors, sizes) => ({
   primary: { backgroundColor: colors.primary },
   secondary: { borderWidth: 1, borderColor: colors.input },
   destructive: { borderWidth: 1, borderColor: colors.destructive },
+  normalButton: {},
   largeButton: { minHeight: 52, gap: spacing.sm },
+  wideButton: { paddingHorizontal: 24 },
+  normalTitle: {},
+  wideTitle: { fontSize: fontSize.label },
   largeTitle: { fontSize: fontSize.cardTitle },
   disabledButton: { opacity: 0.42 },
   primaryTitle: {

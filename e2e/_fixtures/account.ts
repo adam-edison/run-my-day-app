@@ -34,6 +34,14 @@ export async function fillSignIn(page: Page, { email, password }: Account): Prom
   await passwordField.fill(password);
 }
 
+export async function openSettingsGroup(
+  page: Page,
+  group: 'Calendar' | 'Day and time' | 'Display'
+): Promise<void> {
+  await chooseFromAccountMenu(page, 'Settings');
+  await page.getByRole('link', { name: new RegExp(`^${group}`) }).click();
+}
+
 export async function chooseFromAccountMenu(
   page: Page,
   item: 'Settings' | 'Sign out'

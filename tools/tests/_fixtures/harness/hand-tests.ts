@@ -132,3 +132,21 @@ export function requireHandTest(harness: Harness): ListedHandTest {
 export function readApp(harness: Harness): HandTestApp {
   return requireHandTest(harness).app;
 }
+
+export async function readProgress(address: string): Promise<string | undefined> {
+  const { progress } = await readListedTest(address);
+  return progress;
+}
+
+export async function readListedTest(
+  address: string
+): Promise<{ progress?: string; chatAddress?: string }> {
+  const response = await fetch(`${address}/api/tests`);
+  const [listed] = (await response.json()) as { progress?: string; chatAddress?: string }[];
+
+  if (listed === undefined) {
+    throw new Error('The page lists no hand test');
+  }
+
+  return listed;
+}

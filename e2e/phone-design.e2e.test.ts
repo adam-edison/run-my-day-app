@@ -1,4 +1,4 @@
-import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
+import { createAccount, openSettingsGroup } from './_fixtures/account';
 import { isEachInside, isInsideScreen, isPageInsideScreenWidth, readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { keptRunControls, readRunBarLayout, runBarLaidOut } from './_fixtures/kept-run';
@@ -115,7 +115,7 @@ test.describe('the phone design from the Tasks page to every other page', () => 
     await createAccount(page, 'phone-design-dark@example.com');
     const plants = await addTask(page, { title: 'Water plants' });
     await addRoutine(page, 'Morning routine', [plants]);
-    await chooseFromAccountMenu(page, 'Settings');
+    await openSettingsGroup(page, 'Display');
     const theme = page.getByRole('group', { name: 'Theme' });
     await theme.getByRole('button', { name: 'Dark' }).click();
     await savePullRequestScreenshot(page, testInfo, '10-settings-dark');
@@ -133,7 +133,7 @@ test.describe('the phone design from the Tasks page to every other page', () => 
       expect(await isPageInsideScreenWidth(page)).toBe(true);
     }
 
-    await chooseFromAccountMenu(page, 'Settings');
+    await openSettingsGroup(page, 'Display');
     await theme.getByRole('button', { name: 'System' }).click();
     await expect.poll(() => readPageBackground(page)).toBe('rgb(251, 247, 239)');
   });

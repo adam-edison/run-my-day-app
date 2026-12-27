@@ -30,7 +30,7 @@ describe('CreateAccountScreen password', () => {
       const page = JSON.stringify(screen.toJSON());
       const fieldAt = page.indexOf('"aria-label":"Password"');
       expect(page.indexOf('Use at least 16 characters.')).toBeLessThan(fieldAt);
-      expect(page.indexOf('"Strength:"')).toBeLessThan(fieldAt);
+      expect(page.indexOf('"Strength"')).toBeLessThan(fieldAt);
     });
   });
 
@@ -93,7 +93,8 @@ describe('CreateAccountScreen password', () => {
       await openAuthenticationForm(clients, '/create-account');
       await typePassword('password');
 
-      expect(await screen.findByText('Strength: Very weak')).toBeOnTheScreen();
+      expect(await screen.findByText('Very weak')).toBeOnTheScreen();
+      expect(screen.getByRole('img', { name: 'Strength: Very weak' })).toBeOnTheScreen();
     });
 
     it('shows Very strong for a password the estimator scores 4', async () => {
@@ -103,7 +104,7 @@ describe('CreateAccountScreen password', () => {
       await openAuthenticationForm(clients, '/create-account');
       await typePassword('correct horse battery staple');
 
-      expect(await screen.findByText('Strength: Very strong')).toBeOnTheScreen();
+      expect(await screen.findByText('Very strong')).toBeOnTheScreen();
     });
 
     it('shows the meter with no strength before a password is typed', async () => {
@@ -111,7 +112,7 @@ describe('CreateAccountScreen password', () => {
 
       await openAuthenticationForm(clients, '/create-account');
 
-      expect(screen.getByText('Strength:')).toBeOnTheScreen();
+      expect(screen.getByText('Strength')).toBeOnTheScreen();
     });
 
     it('shows the meter with no strength again after the password is cleared', async () => {
@@ -120,11 +121,11 @@ describe('CreateAccountScreen password', () => {
 
       await openAuthenticationForm(clients, '/create-account');
       await typePassword('password');
-      expect(await screen.findByText('Strength: Very weak')).toBeOnTheScreen();
+      expect(await screen.findByText('Very weak')).toBeOnTheScreen();
       await userEvent.setup().clear(screen.getByLabelText('Password'));
 
-      expect(await screen.findByText('Strength:')).toBeOnTheScreen();
-      expect(screen.queryByText('Strength: Very weak')).toBeNull();
+      expect(await screen.findByText('Strength')).toBeOnTheScreen();
+      expect(screen.queryByText('Very weak')).toBeNull();
     });
   });
 

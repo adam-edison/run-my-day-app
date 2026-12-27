@@ -1,10 +1,9 @@
 import { AuthenticationLayout } from './AuthenticationLayout.component';
+import { AuthenticationSubmit } from './AuthenticationSubmit.component';
 import { EmailField } from './EmailField.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { FormField } from '../../form/components/FormField.component';
 import { PasswordField } from './PasswordField.component';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter.component';
-import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useCreateAccountForm } from '../hooks/use-create-account-form.hook';
 
 export function CreateAccountScreen() {
@@ -15,9 +14,11 @@ export function CreateAccountScreen() {
       title="Create an account"
       alternateRoute={{ prompt: 'Already have an account?', href: '/sign-in', label: 'Sign in' }}
       isSending={form.isSending}
+      isLong
     >
       <FormField
         label="Name"
+        isCompact
         value={form.account.name}
         onChangeText={form.changeName}
         autoComplete="name"
@@ -32,10 +33,10 @@ export function CreateAccountScreen() {
         hint={form.passwordHint}
         aboveInput={<PasswordStrengthMeter score={form.passwordScore} />}
       />
-      <FormErrorMessage message={form.errorMessage} />
-      <SubmitButton
+      <AuthenticationSubmit
         title="Create account"
         busyTitle="Creating your account..."
+        errorMessage={form.errorMessage}
         isBusy={form.isSending}
         onPress={form.submit}
       />
