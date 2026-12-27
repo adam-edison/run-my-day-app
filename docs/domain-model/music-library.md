@@ -28,6 +28,17 @@ genre is any of Pop, Jazz  -> matches "Slow Kettle" and "Green Hour"
 genre is none of Rock      -> matches "Green Hour" and "First Coffee"
 ```
 
+The BPM, length, and year filters can match a range with "is between", which takes a lowest and a highest value. Both ends are in the range. A range with only one end has no limit on the other side. A range whose lowest value is above its highest matches no track. A track with no value is never in a range.
+
+```text
+"Slow Kettle" has 120 BPM. "Green Hour" has 140 BPM. "First Coffee" has no BPM.
+BPM is between 120 and 140         -> matches "Slow Kettle" and "Green Hour"
+BPM is between 121 and 139         -> matches no track
+BPM is between 130 and no highest  -> matches "Green Hour"
+BPM is between no lowest and 130   -> matches "Slow Kettle"
+BPM is between 140 and 120         -> matches no track
+```
+
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.
 
 ```text

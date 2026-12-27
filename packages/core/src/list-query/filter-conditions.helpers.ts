@@ -87,6 +87,7 @@ function toFirstCondition<Property extends string>(
     text: '',
     date: { daysFromToday: 0 },
     boolean: true,
+    numberRange: {},
   };
   const firstValue = emptyListKinds.includes(valueKind) ? [] : firstValues[valueKind];
   return firstValue === undefined ? condition : { ...condition, value: firstValue };

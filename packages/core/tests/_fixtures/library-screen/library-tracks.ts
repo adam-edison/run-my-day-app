@@ -1,8 +1,10 @@
 import type {
   FoundTracksInput,
   TrackFilter,
+  TrackProperty,
 } from '../../../src/library-screen/library-screen.domain';
 import { toLibraryTracks } from '../../../src/library-screen/library-tracks.helpers';
+import type { ListNumberRange } from '../../../src/list-query/list-query.domain';
 import type { CatalogTrack } from '../../../src/music-library/music-library.domain';
 
 export function toCatalogTrack(path: string, tags: Partial<CatalogTrack> = {}): CatalogTrack {
@@ -26,6 +28,10 @@ export function toCatalogTrack(path: string, tags: Partial<CatalogTrack> = {}): 
 
 export function toFilter(...conditions: TrackFilter['conditions']): TrackFilter {
   return { type: 'group', match: 'all', conditions };
+}
+
+export function toRangeCondition(property: TrackProperty, value: ListNumberRange) {
+  return { type: 'condition' as const, property, operator: 'isBetween' as const, value };
 }
 
 export function toFoundTracksInput(

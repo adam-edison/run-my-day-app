@@ -1,4 +1,10 @@
-import { type ListOperand, toListOperators, toListValueKind } from '@run-my-day/core/list-query';
+import {
+  type ListOperand,
+  type ListValueKind,
+  toListOperators,
+  toListValueKind,
+  toNumberRange,
+} from '@run-my-day/core/list-query';
 import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -37,12 +43,12 @@ export function FilterConditionRow<Property extends string>({
     />
   );
   const valueKind = toListValueKind(fieldSet, condition.property, condition.operator);
-  const isListValue = LIST_VALUE_KINDS.includes(valueKind);
+  const isOnOwnLine = OWN_LINE_VALUE_KINDS.includes(valueKind);
 
   return (
     <View style={styles.condition}>
       <View style={styles.row}>
-        <View style={isListValue ? styles.wrappingChoices : styles.choices}>
+        <View style={isOnOwnLine ? styles.wrappingChoices : styles.choices}>
           <View style={styles.field}>
             <ChoiceMenuButton
               label="Field"
@@ -61,14 +67,14 @@ export function FilterConditionRow<Property extends string>({
               onEdit({ type: 'conditionChanged', place, change: { type: 'operator', operator } })
             }
           />
-          {!isListValue && <View style={styles.value}>{valueField}</View>}
+          {!isOnOwnLine && <View style={styles.value}>{valueField}</View>}
         </View>
         <RemoveButton
           label={`Remove filter ${propertyLabel} ${operatorLabel}${valueText}`}
           onPress={() => onEdit({ type: 'itemRemoved', place })}
         />
       </View>
-      {isListValue && valueField}
+      {isOnOwnLine && valueField}
     </View>
   );
 }
@@ -78,10 +84,22 @@ function toValueText(value: ListOperand | undefined, scale: number): string {
     return ` ${value / scale}`;
   }
 
-  return typeof value === 'string' ? ` ${value}` : '';
+  if (typeof value === 'string') {
+    return ` ${value}`;
+  }
+
+  const { lowest, highest } = toNumberRange(value);
+
+  if (lowest === undefined && highest === undefined) {
+    return '';
+  }
+
+  const lowestText = lowest === undefined ? 'no lowest' : String(lowest / scale);
+  const highestText = highest === undefined ? 'no highest' : String(highest / scale);
+  return ` ${lowestText} and ${highestText}`;
 }
 
-const LIST_VALUE_KINDS: readonly string[] = ['options', 'ids', 'values'];
+const OWN_LINE_VALUE_KINDS: readonly ListValueKind[] = ['options', 'ids', 'values', 'numberRange'];
 
 const useStyles = themedStyles(() => ({
   condition: { gap: 5 },

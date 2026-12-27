@@ -24,6 +24,7 @@ import {
 } from './_fixtures/music-folders';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
@@ -75,6 +76,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   });
   await page.keyboard.press('Escape');
 
+  await checkEmptyRangeScreen(page);
+
   await checkScreen(page, 'three levels of filters', async () => {
     await openFilters(page);
     await filters.getByRole('button', { name: 'Add group' }).click();
@@ -106,6 +109,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(filters.getByRole('button', { name: longAlbum })).toBeVisible();
     await expect(filters.getByRole('button', { name: 'Dawn' })).toBeVisible();
   });
+
+  await checkLongRangesScreen(page);
   await closeSheet(page);
 
   await checkScreen(page, 'all eleven sorts', async () => {
