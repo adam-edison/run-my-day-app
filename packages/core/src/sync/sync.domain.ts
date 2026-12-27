@@ -15,6 +15,7 @@ import type { TaskChangeRequest } from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   UndoCompletionRequest,
   UpdateTaskRequest,
@@ -26,6 +27,7 @@ export type OutboxChange =
   | { type: 'markStepDone'; request: MarkStepDoneRequest }
   | { type: 'completeTask'; request: TaskChangeRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
+  | { type: 'moveToNextDate'; request: NextDateRequest }
   | { type: 'undoCompletion'; request: UndoCompletionRequest }
   | { type: 'createRoutine'; request: CreateRoutineRequest }
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }

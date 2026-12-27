@@ -33,21 +33,21 @@ export function toLastProgressEventIds(
 
 export function toUndoneEventIds(
   events: ActivityEvent[],
-  { occurredAt, changedStepIds, isTaskCompletion, isReopened }: UndoneCompletion
+  { occurredAt, changedStepIds, isWholeTask, isReopened }: UndoneCompletion
 ): string[] {
-  if (isTaskCompletion && hasLaterDueMove(events, occurredAt)) {
+  if (isWholeTask && hasLaterDueMove(events, occurredAt)) {
     return [];
   }
 
   const completing = events.filter(isTaskDoneEvent).at(-1);
   const taskTimes = [
-    ...(isTaskCompletion ? [occurredAt] : []),
+    ...(isWholeTask ? [occurredAt] : []),
     ...(isReopened && completing !== undefined ? [completing.occurredAt] : []),
   ];
   const undone = events.filter(event => {
     const isProgress = event.eventType !== 'added' && event.eventType !== 'deleted';
     const isTaskEvent = event.itemType === 'task' && taskTimes.includes(event.occurredAt);
-    const isStepOfTask = isTaskCompletion || changedStepIds.includes(event.itemId);
+    const isStepOfTask = isWholeTask || changedStepIds.includes(event.itemId);
     const isStepEvent =
       event.itemType === 'step' && event.occurredAt === occurredAt && isStepOfTask;
     return isProgress && (isTaskEvent || isStepEvent);

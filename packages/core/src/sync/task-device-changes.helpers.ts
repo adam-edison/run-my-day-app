@@ -1,3 +1,4 @@
+import { toUserDate } from '../day-and-time/user-date.helpers';
 import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
@@ -15,9 +16,18 @@ import {
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
 import { toCompletionUndo } from '../task/completion-undo.helpers';
-import { defaultStepEstimateSeconds, type Step, type Task } from '../task/task.domain';
+import type { NextDateMove } from '../task/next-date.domain';
+import { moveToNextDate, toNextDate } from '../task/next-date.helpers';
+import { isPostponement } from '../task/postpone.helpers';
+import {
+  type CompletionMoment,
+  defaultStepEstimateSeconds,
+  type Step,
+  type Task,
+} from '../task/task.domain';
 import type {
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   UpdateTaskRequest,
 } from '../task/task-request.domain';
@@ -103,7 +113,7 @@ export function applyTaskCompletion(before: Task, moment: DeviceMoment): DeviceT
 
 export function applyProgressRestore(
   before: Task,
-  { status, steps, due, repeat, lastCompletedAt, completionCount }: RestoreProgressRequest
+  { status, steps, due, repeat, lastCompletedAt, ...counts }: RestoreProgressRequest
 ): DeviceTaskChange {
   if (isLockedStatus(before.status) && status === before.status) {
     return { type: 'rejected', rejection: 'taskLocked' };
@@ -112,10 +122,59 @@ export function applyProgressRestore(
   const restoredSteps = applyStepProgress(before.steps, steps);
   const completion = {
     lastCompletedAt,
-    completionCount: completionCount ?? before.completionCount,
+    completionCount: counts.completionCount ?? before.completionCount,
+    postponeCount: counts.postponeCount ?? before.postponeCount,
   };
   const restored = { status, steps: restoredSteps, due, repeat, ...completion };
   return { type: 'changed', task: { ...before, ...restored } };
+}
+
+export function applyNextDate(before: Task, request: NextDateRequest): DeviceTaskChange {
+  const result = moveToNextDate(before, request);
+  return result.type === 'refused'
+    ? { type: 'rejected', rejection: result.refusal }
+    : { type: 'changed', task: result.task };
+}
+
+export function withPostponeChange(
+  before: Task,
+  request: UpdateTaskRequest,
+  { history, now }: Pick<DeviceMoment, 'history' | 'now'>
+): UpdateTaskRequest {
+  const [first, ...later] = history;
+
+  if (first === undefined || request.due === undefined || request.postponeChange !== undefined) {
+    return request;
+  }
+
+  const today = toUserDate([first, ...later], now);
+  return isPostponement(before.due, request.due, today)
+    ? { ...request, postponeChange: 1 }
+    : request;
+}
+
+export function toNextDateRequest(
+  before: Task,
+  { history, now }: Pick<DeviceMoment, 'history' | 'now'>
+): NextDateMove {
+  const [first, ...later] = history;
+
+  if (first === undefined) {
+    return { type: 'none' };
+  }
+
+  const moment: CompletionMoment = { history: [first, ...later], now };
+  const next = toNextDate(before, moment);
+
+  if (next.type === 'none') {
+    return next;
+  }
+
+  const { dueDate } = next;
+  const today = toUserDate(moment.history, now);
+  const request = { id: before.id, dueDate };
+  const isPostponed = isPostponement(before.due, { date: dueDate }, today);
+  return { type: 'found', request: isPostponed ? { ...request, postponeChange: 1 } : request };
 }
 
 export function applyCompletionUndo(before: Task, completion: Completion): DeviceTaskChange {

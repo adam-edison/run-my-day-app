@@ -2,6 +2,7 @@ import type {
   CreateTaskRequest,
   Due,
   MarkStepDoneRequest,
+  NextDateRequest,
   Repeat,
   RestoreProgressRequest,
   SavedTask,
@@ -77,6 +78,7 @@ export interface TaskUpdate extends TaskIdRequest {
   removedRepeat?: Repeat | null;
   lastCompletedAt: string | null;
   completionCount: number;
+  postponeCount?: number;
 }
 
 export interface TaskRepositoryInterface {
@@ -113,6 +115,7 @@ export interface TaskRecurrenceServiceInput {
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
   completeTask(request: TaskChangeRequest): Promise<Task>;
+  moveToNextDate(request: NextDateRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }
 
@@ -121,6 +124,15 @@ export interface CompletionUndoServiceInterface {
 }
 
 export interface TaskProgressServiceInput {
+  signedInUser: SignedInUser;
+  taskRepository: TaskRepositoryInterface;
+  activityLogRepository: ActivityLogRepositoryInterface;
+  appliedChangeService: AppliedChangeServiceInterface;
+  taskRecurrenceService: TaskRecurrenceServiceInterface;
+  clockClient: ClockClientInterface;
+}
+
+export interface CompletionUndoServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
@@ -148,6 +160,7 @@ export interface TaskServiceInput {
   signedInUser: SignedInUser;
   taskRepository: TaskRepositoryInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
+  appliedChangeService: AppliedChangeServiceInterface;
   stepEditLogService: StepEditLogServiceInterface;
   groupEditLogService: GroupEditLogServiceInterface;
   taskEditLogService: TaskEditLogServiceInterface;

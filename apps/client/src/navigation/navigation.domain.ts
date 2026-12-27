@@ -148,6 +148,7 @@ export interface RowLinkProps extends PropsWithChildren {
   label: string;
   isDisabled: boolean;
   style: StyleProp<ViewStyle>;
+  onHold?: () => void;
 }
 
 export interface BackButtonProps {

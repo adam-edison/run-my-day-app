@@ -8,12 +8,15 @@ export { createSyncMachine } from './sync.machine';
 export { toSyncState } from './sync-state.helpers';
 export {
   applyCompletionUndo,
+  applyNextDate,
   applyProgressRestore,
   applyStepDone,
   applyTaskCompletion,
   applyTaskSave,
   toCreateTaskRequest,
   toNewDeviceTask,
+  toNextDateRequest,
+  withPostponeChange,
   withStepIds,
 } from './task-device-changes.helpers';
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';

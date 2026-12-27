@@ -78,7 +78,7 @@ test.describe('the task editor at phone size', () => {
       await expectFit(page, outline);
     });
 
-    test(`keeps the task page with a title from another device, the due page, and the Notes page whole and apart with ${size}`, async ({
+    test(`keeps the task page with a title from another device, the due page, the Notes page, and the menu of the held task whole and apart with ${size}`, async ({
       page,
     }) => {
       const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
@@ -98,6 +98,13 @@ test.describe('the task editor at phone size', () => {
       await openNotesPage(page);
       await expect(commentRows(page).first().or(page.getByText('No comments yet.'))).toBeVisible();
       await expectFit(page, page.locator('body'));
+
+      await page.goto('/tasks');
+      const rows = page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
+      await rows.first().click({ button: 'right' });
+      const taskMenu = page.getByRole('dialog', { name: titleFromOtherDevice.trim() });
+      await expect(taskMenu.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
+      await expectFit(page, taskMenu);
     });
   }
 

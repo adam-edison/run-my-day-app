@@ -27,8 +27,10 @@ import { toGroupEstimateSeconds } from './task-estimate.helpers';
 import { taskPrioritySchema } from './task-priority.domain';
 import {
   completionCountSchema,
+  dueDateSchema,
   dueDraftSchema,
   optionalDueSchema,
+  postponeCountSchema,
   taskNotesSchema,
   taskStatusSchema,
   taskTitleSchema,
@@ -69,10 +71,13 @@ export const taskDraftSchema = withRepeatRules(taskDraftWithGroups);
 
 const chosenTaskStatusSchema = taskStatusSchema.exclude(['done']);
 
+const postponeShape = { postponeChange: z.literal([1, 0, -1]).optional() };
+
 const saveShape = {
   status: chosenTaskStatusSchema.optional(),
   editEventId: z.uuid().nullable().default(null),
   undoRepeatRemoval: z.literal(true).optional(),
+  ...postponeShape,
   ...changeIdShape,
 };
 
@@ -103,6 +108,7 @@ const taskProgressShape = {
   repeat: optionalRepeatSchema,
   lastCompletedAt: lastCompletedAtSchema,
   completionCount: completionCountSchema.optional(),
+  postponeCount: postponeCountSchema.optional(),
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
@@ -114,6 +120,12 @@ export const restoreProgressRequestSchema = taskIdRequestSchema
 
 export const undoCompletionRequestSchema = taskIdRequestSchema.extend({
   completionId: z.uuid(),
+  ...changeIdShape,
+});
+
+export const nextDateRequestSchema = taskIdRequestSchema.extend({
+  dueDate: dueDateSchema,
+  ...postponeShape,
   ...changeIdShape,
 });
 
@@ -140,6 +152,8 @@ export type TaskProgress = z.infer<typeof taskProgressSchema>;
 export type RestoreProgressRequest = z.infer<typeof restoreProgressRequestSchema>;
 export type UpdateTaskRequest = z.infer<typeof updateTaskRequestSchema>;
 export type WholeTaskRequest = z.infer<typeof wholeTaskRequestSchema>;
+export type NextDateRequest = z.infer<typeof nextDateRequestSchema>;
+export type PostponeChange = NextDateRequest['postponeChange'];
 export type UndoCompletionRequest = z.infer<typeof undoCompletionRequestSchema>;
 
 export function withRepeatRules<T extends z.ZodType<RepeatDueInput>>(schema: T): T {

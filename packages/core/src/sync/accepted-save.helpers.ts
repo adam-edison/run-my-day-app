@@ -17,7 +17,7 @@ const taskViewSaveTypes: OutboxChange['type'][] = [
   'saveManualOrder',
 ];
 
-const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval'];
+const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval', 'postponeChange'];
 
 const stepFields = ['groups', 'steps', 'stepChanges'];
 
@@ -66,7 +66,8 @@ function toTaskFieldsLeft(
   refused: UpdateTaskRequest,
   accepted: UpdateTaskRequest
 ): UpdateTaskRequest {
-  const replacedFields = listReplacedFields(accepted, stepFields);
+  const fields = listReplacedFields(accepted, stepFields);
+  const replacedFields = fields.includes('due') ? [...fields, 'postponeChange'] : fields;
   const left = withoutFields(refused, replacedFields);
 
   if (refused.stepChanges === undefined || accepted.stepChanges === undefined) {

@@ -1,16 +1,17 @@
 import { vi } from 'vitest';
 
-import { applyTaskSave } from '../../../src/sync/task-device-changes.helpers';
+import type { DeviceMoment } from '../../../src/sync/sync';
+import { applyTaskSave, withPostponeChange } from '../../../src/sync/task-device-changes.helpers';
 import type { Task } from '../../../src/task/task';
 import type { TaskEditorApiInterface } from '../../../src/task-editor/task-editor';
 
-const moment = { history: [], now: '2026-12-16T15:00:00.000Z', routines: [] };
+const defaultMoment: DeviceMoment = { history: [], now: '2026-12-16T15:00:00.000Z', routines: [] };
 
-export function createSavingTask(task: Task) {
+export function createSavingTask(task: Task, moment = defaultMoment) {
   let saved = task;
 
   return vi.fn<TaskEditorApiInterface['saveTask']>().mockImplementation(async request => {
-    const result = applyTaskSave(saved, request, moment);
+    const result = applyTaskSave(saved, withPostponeChange(saved, request, moment), moment);
 
     if (result.type !== 'changed') {
       return result;

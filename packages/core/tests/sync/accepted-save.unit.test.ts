@@ -46,6 +46,32 @@ describe('refused saves after a newer save of the same item is accepted', () => 
     expect(outbox.readRefusals(vitamins)).toEqual([]);
   });
 
+  it('drops the postpone change of a refused save together with its due date', () => {
+    const due = { date: '2026-12-17', time: null, isOptional: false };
+    const details = { id: vitamins, editEventId: null };
+    const accepted: OutboxEntry = {
+      id: newer,
+      change: { type: 'updateTask', request: { ...details, due } },
+    };
+    const refused: StoredOutboxEntry = {
+      id: older,
+      refusal: 'other',
+      change: {
+        type: 'updateTask',
+        request: { ...details, due, notes: 'With food', postponeChange: 1 },
+      },
+    };
+
+    const result = toAcceptance([refused, { ...accepted, refusal: null }], accepted);
+
+    expect(result.shortened).toEqual([
+      {
+        id: older,
+        change: { type: 'updateTask', request: { ...details, notes: 'With food' } },
+      },
+    ]);
+  });
+
   it('keeps only the notes of a refused save when its title is accepted from a newer save', () => {
     const accepted: OutboxEntry = {
       id: newer,

@@ -159,10 +159,12 @@ export interface TaskListProps {
   tasks: TaskListItem[];
   moveTask: TaskMoveHandler | null;
   onEndReached: () => void;
+  onHoldTask: (task: TaskListItem) => void;
 }
 
 export interface TaskListRowProps {
   task: TaskListItem;
   isStriped: boolean;
   onMove: ((offset: number) => void) | null;
+  onHold: () => void;
 }

@@ -7,8 +7,12 @@ import {
 import {
   applyStepProgress,
   completeAllSteps,
+  endBeforeDueMessage,
   isLockedStatus,
   type MarkStepDoneRequest,
+  moveToNextDate,
+  type NextDateRequest,
+  type NextDateRefusal,
   type RestoreProgressRequest,
   type Task,
   type TaskChangeRequest,
@@ -16,11 +20,10 @@ import {
   type StepDoneRefusal,
   toStatusAfterSteps,
   toStepDone,
-  toTaskProgress,
 } from '@run-my-day/core/task';
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
-import type { AppliedChangeRepositoryInterface } from '../applied-change/applied-change.domain';
+import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskProgressServiceInput,
@@ -28,12 +31,17 @@ import type {
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
-import { StepAlreadyDoneError, StepNotFoundError, TaskLockedError } from './task.error';
+import {
+  InvalidTaskSaveError,
+  StepAlreadyDoneError,
+  StepNotFoundError,
+  TaskLockedError,
+} from './task.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
-  private readonly appliedChangeRepository: AppliedChangeRepositoryInterface;
+  private readonly appliedChangeService: AppliedChangeServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly userId: string;
@@ -42,7 +50,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     this.userId = input.signedInUser.id;
     this.taskRepository = input.taskRepository;
     this.activityLogRepository = input.activityLogRepository;
-    this.appliedChangeRepository = input.appliedChangeRepository;
+    this.appliedChangeService = input.appliedChangeService;
     this.clockClient = input.clockClient;
     this.taskRecurrenceService = input.taskRecurrenceService;
   }
@@ -70,9 +78,32 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.saveProgress(before, { steps, status, changeId }, toStepsFinishedEvents);
   }
 
+  async moveToNextDate(request: NextDateRequest): Promise<Task> {
+    const before = await this.lockCurrentTask(request.id);
+    const result = moveToNextDate(before, request);
+
+    if (result.type === 'refused') {
+      throw toNextDateError(result.refusal);
+    }
+
+    const occurredAt = this.readTime();
+    const after = await this.taskRepository.updateTask(result.task, this.userId);
+    const events = [
+      ...toStatusChangedEvents(before, after, occurredAt),
+      ...toTaskEditedEvents(before, after, occurredAt),
+    ];
+    await this.activityLogRepository.addEvents(events, this.userId);
+    await this.appliedChangeService.recordTaskChange(request.changeId, {
+      before,
+      after,
+      occurredAt,
+    });
+    return after;
+  }
+
   async restoreProgress(request: RestoreProgressRequest): Promise<Task> {
     const { id, status, steps, due, repeat, lastCompletedAt } = request;
-    const { completionCount: requestedCount } = request;
+    const { completionCount: requestedCount, postponeCount } = request;
     const before = await this.lockCurrentTask(id);
 
     if (isLockedStatus(before.status) && status === before.status) {
@@ -93,6 +124,7 @@ export class TaskProgressService implements TaskProgressServiceInterface {
       repeat,
       lastCompletedAt,
       completionCount: requestedCount ?? before.completionCount,
+      postponeCount: postponeCount ?? before.postponeCount,
     };
     const after = await this.taskRepository.updateTask(update, this.userId);
     const itemIds = [id, ...before.steps.map(step => step.id)];
@@ -151,19 +183,25 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     const events = toEvents(before, after, occurredAt);
     await this.activityLogRepository.addEvents(events, this.userId);
     const current = await this.taskRecurrenceService.restartIfRecurring(after, occurredAt);
-
-    if (changeId !== undefined) {
-      const progress = { before: toTaskProgress(before), after: toTaskProgress(current) };
-      const appliedCompletion = { taskId: id, occurredAt, ...progress };
-      await this.appliedChangeRepository.recordCompletion(changeId, appliedCompletion, this.userId);
-    }
-
+    await this.appliedChangeService.recordTaskChange(changeId, {
+      before,
+      after: current,
+      occurredAt,
+    });
     return current;
   }
 
   private readTime(): string {
     return this.clockClient.now().toISOString();
   }
+}
+
+function toNextDateError(refusal: NextDateRefusal): Error {
+  if (refusal === 'taskLocked') {
+    return new TaskLockedError();
+  }
+
+  return new InvalidTaskSaveError([{ message: endBeforeDueMessage, path: ['due', 'date'] }]);
 }
 
 function toStepDoneError(refusal: StepDoneRefusal): Error {

@@ -97,6 +97,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       removedRepeat,
       lastCompletedAt,
       completionCount,
+      postponeCount,
     }: TaskUpdate,
     userId: string
   ): Promise<Task> {
@@ -115,6 +116,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.repeat = repeat;
     task.lastCompletedAt = lastCompletedAt;
     task.completionCount = completionCount;
+    task.postponeCount = postponeCount ?? task.postponeCount;
     return { ...task };
   }
 

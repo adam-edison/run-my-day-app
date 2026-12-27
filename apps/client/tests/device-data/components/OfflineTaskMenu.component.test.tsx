@@ -1,0 +1,67 @@
+import { act, screen, userEvent } from '@testing-library/react-native';
+
+import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
+import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
+import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
+import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
+
+const id = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('menu of a held task while the server does not answer', () => {
+  it('moves a daily task on the device, and sends the date and the postpone change once the server answers', async () => {
+    const task = {
+      ...toOneStepTask(id, 'Vitamins', 'ready'),
+      due: { date: '2026-12-16', time: null, isOptional: false },
+      repeat: {
+        type: 'dueDates' as const,
+        ifMissed: 'oweAll' as const,
+        rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
+        ends: { type: 'never' as const },
+      },
+    };
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const server = new DeviceServerFake({ tasks: [task] });
+    const moveToNextDate = jest.spyOn(server.taskApi, 'moveToNextDate');
+    const saveTask = jest.spyOn(server.taskApi, 'saveTask');
+    const clock = new ClockClientFake(new Date('2026-12-16T15:00:00.000Z'));
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server, clock), '/tasks');
+    const row = await screen.findByRole('link', { name: 'Vitamins, Today' });
+
+    server.fail('moveToNextDate');
+    server.fail('saveTask');
+    await user.longPress(row, { duration: 600 });
+    await user.press(screen.getByRole('menuitem', { name: 'Next date' }));
+    const moved = await screen.findByRole('link', { name: 'Vitamins, Tomorrow' });
+    await user.longPress(moved, { duration: 600 });
+    await user.press(screen.getByRole('menuitem', { name: 'Next week' }));
+    expect(await screen.findByText('Due Wed, Dec 23.')).toBeOnTheScreen();
+    expect(moveToNextDate).not.toHaveBeenCalled();
+
+    server.accept('moveToNextDate');
+    server.accept('saveTask');
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+
+    expect(moveToNextDate.mock.calls.map(([request]) => request)).toEqual([
+      { id, dueDate: '2026-12-17', postponeChange: 1, changeId: expect.any(String) },
+    ]);
+    expect(saveTask.mock.calls.map(([request]) => request)).toEqual([
+      {
+        id,
+        due: { date: '2026-12-23', time: null, isOptional: false },
+        editEventId: null,
+        changeId: expect.any(String),
+      },
+    ]);
+  });
+});

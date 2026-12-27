@@ -9,12 +9,14 @@ import {
   defaultStepLoopCount,
   defaultStepWaitForDone,
   freshProgress,
+  isWholeTaskChange,
   parseWholeTaskRequest,
   type SavedTask,
   type Task,
   type TaskEditRefusal,
   type TaskIdRequest,
   toRepeatBeforeEdit,
+  toTaskProgress,
   toTaskUpdate,
   type UpdateTaskRequest,
 } from '@run-my-day/core/task';
@@ -25,6 +27,10 @@ import type {
   StepEditLogServiceInterface,
   TaskEditLogServiceInterface,
 } from '../activity-log/activity-log.domain';
+import type {
+  AppliedChangeServiceInterface,
+  AppliedTaskChange,
+} from '../applied-change/applied-change.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskEditRefusalServiceInterface,
@@ -43,6 +49,7 @@ import {
 export class TaskService implements TaskServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
+  private readonly appliedChangeService: AppliedChangeServiceInterface;
   private readonly stepEditLogService: StepEditLogServiceInterface;
   private readonly groupEditLogService: GroupEditLogServiceInterface;
   private readonly taskEditLogService: TaskEditLogServiceInterface;
@@ -55,6 +62,7 @@ export class TaskService implements TaskServiceInterface {
     signedInUser,
     taskRepository,
     activityLogRepository,
+    appliedChangeService,
     stepEditLogService,
     groupEditLogService,
     taskEditLogService,
@@ -65,6 +73,7 @@ export class TaskService implements TaskServiceInterface {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
     this.activityLogRepository = activityLogRepository;
+    this.appliedChangeService = appliedChangeService;
     this.stepEditLogService = stepEditLogService;
     this.groupEditLogService = groupEditLogService;
     this.taskEditLogService = taskEditLogService;
@@ -150,7 +159,19 @@ export class TaskService implements TaskServiceInterface {
     const restarted = wasOpen
       ? await this.taskRecurrenceService.restartIfRecurring(task, occurredAt)
       : task;
+    await this.recordQuickChange(request, { before, after: restarted, occurredAt });
     return { task: restarted, editEventId: taskEditEventId };
+  }
+
+  private async recordQuickChange(
+    { changeId, editEventId }: UpdateTaskRequest,
+    { before, after, occurredAt }: AppliedTaskChange
+  ): Promise<void> {
+    const progress = { before: toTaskProgress(before), after: toTaskProgress(after) };
+
+    if (editEventId === null && isWholeTaskChange(progress)) {
+      await this.appliedChangeService.recordTaskChange(changeId, { before, after, occurredAt });
+    }
   }
 
   private readTime(): string {

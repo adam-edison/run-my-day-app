@@ -69,7 +69,8 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'saved');
   const { task } = event.savedTask;
   const editEventId = event.savedTask.editEventId ?? context.editEventId;
-  const settled = { editEventId, retryCount: 0, rejection: null };
+  const postponedDates = toPostponedDates(context, task);
+  const settled = { editEventId, postponedDates, retryCount: 0, rejection: null };
 
   if (context.heldTask !== null) {
     const drafts = settleSentDraft(context);
@@ -97,8 +98,31 @@ export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequ
     ...(Object.fromEntries(pairs) as Partial<UpdateTaskRequest>),
     ...(hasStepChanges(stepChanges) ? { stepChanges } : {}),
     ...(isRemovalUndone ? { undoRepeatRemoval: true as const } : {}),
+    ...(context.isDueUndone && 'due' in fields ? toPostponeUndo(context, sent) : {}),
     editEventId: context.editEventId,
   };
+}
+
+function toPostponeUndo(
+  { savedDraft, postponedDates }: TaskEditorContext,
+  sent: TaskDraft
+): Pick<UpdateTaskRequest, 'postponeChange'> {
+  const isMoved = savedDraft.due.date !== sent.due.date;
+  const isPostponeUndone = isMoved && postponedDates.includes(sent.due.date);
+  return { postponeChange: isPostponeUndone ? -1 : 0 };
+}
+
+function toPostponedDates(
+  { savedDraft, savedProgress, postponedDates }: TaskEditorContext,
+  task: Task
+): string[] {
+  const change = (task.postponeCount ?? 0) - (savedProgress.postponeCount ?? 0);
+
+  if (change > 0) {
+    return [...postponedDates, savedDraft.due.date];
+  }
+
+  return change < 0 ? postponedDates.filter(date => date !== task.due?.date) : postponedDates;
 }
 
 function toRebasedDrafts(context: TaskEditorContext, task: Task) {

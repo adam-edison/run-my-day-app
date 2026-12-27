@@ -53,7 +53,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
   const { titleError, notesError, stepsError, dueDateError, dueTimeError } = snapshot.context;
   const { rejection, unconfirmedChange, selectedKeys, dayAndTimeHistory } = snapshot.context;
   const { completedDue, tooLongRoutineNames } = snapshot.context;
-  const { lastCompletedAt } = snapshot.context.savedProgress;
+  const { lastCompletedAt, postponeCount = 0 } = snapshot.context.savedProgress;
   const timeZone = deviceTimeZone.readTimeZone();
   const moment = {
     dayAndTimeHistory,
@@ -117,7 +117,7 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     dayAndTimeHistory: history,
     completion,
     details: toTaskEditorDetails(
-      { ...draft, completedDue: completion.completedDue, lastCompletedAt },
+      { ...draft, completedDue: completion.completedDue, lastCompletedAt, postponeCount },
       moment
     ),
     retryLoad(): void {

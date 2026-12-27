@@ -45,6 +45,7 @@ export const task = pgTable(
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
     completionCount: integer('completion_count').notNull().default(0),
+    postponeCount: integer('postpone_count').notNull().default(0),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),

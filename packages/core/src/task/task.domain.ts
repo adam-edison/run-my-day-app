@@ -109,6 +109,8 @@ export const stepSchema = z.strictObject({
 
 export const completionCountSchema = z.int().nonnegative();
 
+export const postponeCountSchema = z.int().nonnegative();
+
 export const taskSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
@@ -122,6 +124,7 @@ export const taskSchema = z.strictObject({
   repeat: optionalRepeatSchema,
   lastCompletedAt: z.iso.datetime().nullable(),
   completionCount: completionCountSchema.default(0),
+  postponeCount: postponeCountSchema.optional(),
 });
 
 export const taskListSchema = z.array(taskSchema);

@@ -40,6 +40,8 @@ export interface CompletionUndoInput extends UndoCompletionRequest {
   completion: Completion;
 }
 
+export type MoveToNextDateResult = { type: 'moved'; task: Task } | TaskEditorRefusal;
+
 export interface TaskEditorApiInterface {
   getTask(request: TaskIdRequest, signal: AbortSignal): Promise<LoadTaskResult>;
   saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult>;

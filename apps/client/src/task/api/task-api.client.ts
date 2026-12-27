@@ -3,6 +3,7 @@ import type {
   CreateTaskInput,
   CreateTaskResult,
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   Task,
   TaskChangeRequest,
@@ -15,6 +16,7 @@ import {
   type CompleteTaskResult,
   type LoadTaskResult,
   type MarkStepDoneResult,
+  type MoveToNextDateResult,
   type RestoreProgressResult,
   type SaveTaskResult,
   type TaskEditorApiInterface,
@@ -133,6 +135,18 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'completed', task };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async moveToNextDate(
+    request: NextDateRequest,
+    signal: AbortSignal
+  ): Promise<MoveToNextDateResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.moveToNextDate(request, { signal });
+      return { type: 'moved', task };
+    } catch (error) {
+      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 

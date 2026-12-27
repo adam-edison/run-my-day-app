@@ -89,6 +89,8 @@ export interface TaskEditorContext extends TaskEditorContents, EditorDrafts<Task
   heldTask: Task | null;
   editEventId: string;
   undoRepeatRemoval: boolean;
+  isDueUndone: boolean;
+  postponedDates: string[];
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];

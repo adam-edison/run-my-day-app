@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+
+import { applyTaskCompletion } from '../../src/sync/task-device-changes.helpers';
+import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
+import { isPostponement } from '../../src/task/postpone.helpers';
+import { toMoment } from '../_fixtures/task/device-moment';
+import { moveDue } from '../_fixtures/task/due-move';
+import { complete, toCleanKitchen } from '../_fixtures/task/task-completion';
+
+describe('postpone count of a task', () => {
+  it('counts "Pay rent" as postponed twice when it moves on two days that it is due, and goes back to 0 on completion', () => {
+    const task = toCleanKitchen({
+      title: 'Pay rent',
+      due: { date: '2026-12-16', time: null, isOptional: false },
+    });
+
+    const first = moveDue(task, '2026-12-17', '2026-12-16T12:00:00.000Z');
+    const second = moveDue(first.task, '2026-12-20', '2026-12-16T13:00:00.000Z');
+    const third = moveDue(second.task, '2026-12-21', '2026-12-20T12:00:00.000Z');
+    const completed = applyTaskCompletion(third.task, toMoment('2026-12-21T12:00:00.000Z'));
+
+    expect(first.task.postponeCount).toBe(1);
+    expect(second.task.postponeCount).toBe(1);
+    expect(third.task.postponeCount).toBe(2);
+    expect(completed).toMatchObject({ type: 'changed', task: { postponeCount: 0 } });
+  });
+
+  it('counts a move from today or an earlier day to a later day, and no other move', () => {
+    const today = '2026-12-16';
+
+    expect(isPostponement({ date: '2026-12-16' }, { date: '2026-12-17' }, today)).toBe(true);
+    expect(isPostponement({ date: '2026-12-10' }, { date: '2026-12-17' }, today)).toBe(true);
+    expect(isPostponement({ date: '2026-12-10' }, { date: '2026-12-16' }, today)).toBe(false);
+    expect(isPostponement({ date: '2026-12-20' }, { date: '2026-12-25' }, today)).toBe(false);
+    expect(isPostponement({ date: '2026-12-16' }, null, today)).toBe(false);
+    expect(isPostponement(null, { date: '2026-12-17' }, today)).toBe(false);
+  });
+
+  it('takes the count back when a move is undone, and brings it back when a completion is undone', () => {
+    const task = toCleanKitchen({
+      due: { date: '2026-12-16', time: null, isOptional: false },
+      postponeCount: 2,
+    });
+
+    const moved = moveDue(task, '2026-12-17', '2026-12-16T12:00:00.000Z');
+    const undoneMove = toCompletionUndo(moved.task, moved.completion);
+    const completed = complete(task);
+    const undoneCompletion = toCompletionUndo(completed.task, completed.completion);
+
+    expect(moved.task.postponeCount).toBe(3);
+    expect(undoneMove).toMatchObject({
+      type: 'undone',
+      task: { postponeCount: 2, due: { date: '2026-12-16' } },
+    });
+    expect(completed.task.postponeCount).toBe(0);
+    expect(undoneCompletion).toMatchObject({ type: 'undone', task: { postponeCount: 2 } });
+  });
+});

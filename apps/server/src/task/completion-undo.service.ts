@@ -4,7 +4,7 @@ import {
   toUndoneEventIds,
 } from '@run-my-day/core/activity-log';
 import {
-  isTaskCompletion,
+  isWholeTaskChange,
   type Task,
   toCompletionUndo,
   type UndoCompletionRequest,
@@ -18,7 +18,7 @@ import type {
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   CompletionUndoServiceInterface,
-  TaskProgressServiceInput,
+  CompletionUndoServiceInput,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
@@ -32,7 +32,7 @@ export class CompletionUndoService implements CompletionUndoServiceInterface {
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
 
-  constructor(input: TaskProgressServiceInput) {
+  constructor(input: CompletionUndoServiceInput) {
     this.userId = input.signedInUser.id;
     this.taskRepository = input.taskRepository;
     this.activityLogRepository = input.activityLogRepository;
@@ -59,7 +59,7 @@ export class CompletionUndoService implements CompletionUndoServiceInterface {
     const undoneEventIds = toUndoneEventIds(events, {
       occurredAt: completion.occurredAt,
       changedStepIds: result.changedStepIds,
-      isTaskCompletion: isTaskCompletion(completion),
+      isWholeTask: isWholeTaskChange(completion),
       isReopened: result.isReopened,
     });
     await this.removeFromLog(undoneEventIds, before, after);

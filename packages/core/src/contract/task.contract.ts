@@ -5,6 +5,7 @@ import { taskChangeRequestSchema } from '../task/task-change.domain';
 import { createTaskRequestSchema } from '../task/task-create.domain';
 import {
   markStepDoneRequestSchema,
+  nextDateRequestSchema,
   restoreProgressRequestSchema,
   taskIdRequestSchema,
   undoCompletionRequestSchema,
@@ -49,11 +50,19 @@ export const taskContract = {
     })
     .input(restoreProgressRequestSchema)
     .output(taskSchema),
+  moveToNextDate: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/next-date',
+      summary: 'Move a recurring task to its next due date without completing it',
+    })
+    .input(nextDateRequestSchema)
+    .output(taskSchema),
   undoCompletion: oc
     .route({
       method: 'POST',
       path: '/tasks/{id}/completions/{completionId}/undo',
-      summary: 'Undo one step done or one completion, and keep every other change',
+      summary: 'Undo one step done, completion, date move, or archive, and keep other changes',
     })
     .input(undoCompletionRequestSchema)
     .output(taskSchema),

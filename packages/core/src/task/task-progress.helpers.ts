@@ -69,20 +69,22 @@ export function toTaskProgress({
   repeat,
   lastCompletedAt,
   completionCount,
+  postponeCount,
 }: Omit<TaskProgress, 'steps'> & Pick<Task, 'steps'>): TaskProgress {
   const stepProgress = steps.map(step => ({ id: step.id, ...toStepProgress(step) }));
-  return { status, steps: stepProgress, due, repeat, lastCompletedAt, completionCount };
+  const counts = { completionCount, postponeCount };
+  return { status, steps: stepProgress, due, repeat, lastCompletedAt, ...counts };
 }
 
 export function toCompletionRecord(
-  { status: statusBefore, lastCompletedAt, completionCount }: TaskCompletionState,
+  { status: statusBefore, lastCompletedAt, completionCount, postponeCount }: TaskCompletionState,
   status: TaskStatus,
   now: string
 ): CompletionRecord {
   const isCompleted = status === 'done' && statusBefore !== 'done';
   return isCompleted
-    ? { lastCompletedAt: now, completionCount: completionCount + 1 }
-    : { lastCompletedAt, completionCount };
+    ? { lastCompletedAt: now, completionCount: completionCount + 1, postponeCount: 0 }
+    : { lastCompletedAt, completionCount, postponeCount };
 }
 
 export function isMovingBack(

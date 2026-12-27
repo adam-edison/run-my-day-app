@@ -15,6 +15,7 @@ export type {
   RestoreProgressResult,
   LoadTaskResult,
   MarkStepDoneResult,
+  MoveToNextDateResult,
   SaveTaskResult,
   TaskEditorApiInterface,
   TaskEditorRefusal,
