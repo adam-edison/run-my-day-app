@@ -1,4 +1,4 @@
-import type { Repeat, Task } from '@run-my-day/core/task';
+import type { Task } from '@run-my-day/core/task';
 import { describe, expect, it } from 'vitest';
 
 import { toDeviceTask } from '../../_fixtures/device-data/device-entries';
@@ -7,20 +7,18 @@ import { openDeviceRoutine, toDeviceStep } from '../../_fixtures/device-data/dev
 const { signal } = new AbortController();
 const morningId = '3c9b8d4f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
 
-const mondayWednesdayFriday: Repeat = {
-  type: 'dueDates',
-  rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
-  ifMissed: 'oweAll',
-  ends: { type: 'never' },
-};
-
 describe('tasks of a routine on the device', () => {
   it('moves an optional repeating task to its next date with fresh steps once the day ends, and leaves the saved task as it was', async () => {
     const stretch: Task = {
       ...toDeviceTask('stretch', 'Stretch'),
       status: 'started',
       due: { date: '2026-12-14', time: null, isOptional: true },
-      repeat: mondayWednesdayFriday,
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+        ifMissed: 'oweAll',
+        ends: { type: 'never' },
+      },
       steps: [
         toDeviceStep('Neck', 'done'),
         toDeviceStep('Back', 'ready'),
@@ -109,7 +107,12 @@ describe('tasks of a routine on the device', () => {
     const stretch: Task = {
       ...toDeviceTask('stretch', 'Stretch'),
       due: { date: '2026-12-14', time: null, isOptional: true },
-      repeat: mondayWednesdayFriday,
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+        ifMissed: 'oweAll',
+        ends: { type: 'never' },
+      },
     };
     const { routineApi } = await openDeviceRoutine(morningId, stretch, '2026-12-15T15:00:00.000Z');
 

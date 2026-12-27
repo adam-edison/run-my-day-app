@@ -1,29 +1,27 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
-import type { Repeat, Task } from '@run-my-day/core/task';
+import type { Task } from '@run-my-day/core/task';
 
 import { openOfflineApp } from '../../_fixtures/routine-run/offline-app';
 import { morningId } from '../../_fixtures/routine-run/signed-in-run';
 import { getCurrentStep, openRunRows, toRunTask } from '../../_fixtures/routine-run/timed-run';
-
-const mondayWednesdayFriday: Repeat = {
-  type: 'dueDates',
-  rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
-  ifMissed: 'oweAll',
-  ends: { type: 'never' },
-};
 
 afterEach(() => {
   jest.useRealTimers();
 });
 
 describe('an optional task in a routine, without a connection', () => {
-  it('passes over a task that moved to a later date and a task whose repeat ended, and plays the open step of a one-time task', async () => {
+  it('passes over a task that moved to a later date and a task whose repeat ended, then plays the open step of a one-time task and an overdue task that is not optional', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-15T15:00:00.000Z') });
     const user = userEvent.setup();
     const stretch: Task = {
       ...toRunTask('Stretch'),
       due: { date: '2026-12-14', time: null, isOptional: true },
-      repeat: mondayWednesdayFriday,
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+        ifMissed: 'oweAll',
+        ends: { type: 'never' },
+      },
     };
     const lecture: Task = {
       ...toRunTask('Watch the lecture'),
@@ -65,7 +63,12 @@ describe('an optional task in a routine, without a connection', () => {
       ]),
       status: 'started',
       due: { date: '2026-12-14', time: null, isOptional: true },
-      repeat: mondayWednesdayFriday,
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'weekly', interval: 1, days: ['monday', 'wednesday', 'friday'] },
+        ifMissed: 'oweAll',
+        ends: { type: 'never' },
+      },
     };
     await openOfflineApp([stretch], '/routines');
 

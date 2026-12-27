@@ -7,7 +7,7 @@ import { openTaskApiWithClock } from '../_fixtures/task/task-api';
 const userId = '7a1c5e3d-2b4f-4d6a-9c8e-0f1a2b3c4d5e';
 
 describe('optional tasks inside routines through the API', () => {
-  it('returns the date of a missed optional task that the task list returns, in its routine and in the routine that includes it', async () => {
+  it('returns the same new date as the task list once the day ends, in the routine of the task, in the routine that includes it, and in the answer to a rename', async () => {
     const clock = new ClockClientFake(new Date('2026-12-14T15:00:00.000Z'));
     const client = openTaskApiWithClock(userId, clock).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/dayAndTime/save').send({
