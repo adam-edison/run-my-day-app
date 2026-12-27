@@ -22,12 +22,13 @@ import {
   writeNumberedSongs,
   writeTaggedSong,
 } from './_fixtures/music-folders';
+import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
 
-test('nothing in the Library, in its filters and sorts, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
+test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -64,6 +65,9 @@ test('nothing in the Library, in its filters and sorts, or on the pages for musi
     await scanAgain(page);
     await expect(rows).toHaveCount(2);
   });
+
+  await checkEmptyPlaylistScreens(page);
+  await checkFullPlaylistScreens(page);
 
   await checkScreen(page, 'the menu of the Library', async () => {
     await page.getByRole('button', { name: 'More', exact: true }).click();
