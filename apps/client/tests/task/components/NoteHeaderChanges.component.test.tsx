@@ -119,7 +119,7 @@ describe('headers of a task after a change', () => {
     expect(screen.getByRole('button', { name: 'Did not work' })).toBeExpanded();
 
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
-    await user.press(await screen.findByRole('button', { name: 'Back' }));
+    await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
     await user.press(await screen.findByRole('link', { name: 'Fix sink' }));
     await user.press(await screen.findByRole('button', { name: /^Notes, / }));
     expect(await screen.findByRole('button', { name: 'Did not work' })).toBeCollapsed();
