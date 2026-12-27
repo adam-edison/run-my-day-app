@@ -127,7 +127,7 @@ function toRangeTest(value: SQLWrapper, operand: SqlOperand): SQL {
   const { lowest, highest } = toNumberRange(operand);
   const isAboveLowest = lowest === undefined ? sql`1` : sql`${value} >= ${lowest}`;
   const isBelowHighest = highest === undefined ? sql`1` : sql`${value} <= ${highest}`;
-  return sql`(${isAboveLowest} and ${isBelowHighest})`;
+  return sql`(${value} is not null and ${isAboveLowest} and ${isBelowHighest})`;
 }
 
 function toListTest(value: SQLWrapper, operand: SqlOperand): SQL {

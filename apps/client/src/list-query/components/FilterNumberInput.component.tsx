@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { FilterNumberInputProps } from '../list-query.domain';
+import { toShownNumber, toStoredNumber } from '../number-scale.helpers';
 import { FilterTextInput } from './FilterTextInput.component';
 
 export function FilterNumberInput({
@@ -10,11 +11,11 @@ export function FilterNumberInput({
   scale,
   onChange,
 }: FilterNumberInputProps) {
-  const valueText = value === undefined ? '' : String(value / scale);
+  const valueText = value === undefined ? '' : `${toShownNumber(value, scale)}`;
   const [text, setText] = useState(valueText);
   const typedNumber = toTypedNumber(text);
   const isTextCurrent =
-    typedNumber === undefined ? valueText === '' : typedNumber * scale === value;
+    typedNumber === undefined ? valueText === '' : toStoredNumber(typedNumber, scale) === value;
 
   return (
     <FilterTextInput
@@ -24,7 +25,7 @@ export function FilterNumberInput({
       onChangeText={nextText => {
         setText(nextText);
         const number = toTypedNumber(nextText);
-        onChange(number === undefined ? undefined : number * scale);
+        onChange(number === undefined ? undefined : toStoredNumber(number, scale));
       }}
     />
   );

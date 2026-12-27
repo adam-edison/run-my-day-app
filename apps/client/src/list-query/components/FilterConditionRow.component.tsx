@@ -11,6 +11,7 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { FilterConditionRowProps } from '../list-query.domain';
 import { toNumberScale, toOperatorChoice } from '../list-query.messages';
+import { toShownNumber } from '../number-scale.helpers';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
 import { FilterValueField } from './FilterValueField.component';
 import { RemoveButton } from './RemoveButton.component';
@@ -81,7 +82,7 @@ export function FilterConditionRow<Property extends string>({
 
 function toValueText(value: ListOperand | undefined, scale: number): string {
   if (typeof value === 'number') {
-    return ` ${value / scale}`;
+    return ` ${toShownNumber(value, scale)}`;
   }
 
   if (typeof value === 'string') {
@@ -94,8 +95,8 @@ function toValueText(value: ListOperand | undefined, scale: number): string {
     return '';
   }
 
-  const lowestText = lowest === undefined ? 'no lowest' : String(lowest / scale);
-  const highestText = highest === undefined ? 'no highest' : String(highest / scale);
+  const lowestText = lowest === undefined ? 'no lowest' : `${toShownNumber(lowest, scale)}`;
+  const highestText = highest === undefined ? 'no highest' : `${toShownNumber(highest, scale)}`;
   return ` ${lowestText} and ${highestText}`;
 }
 

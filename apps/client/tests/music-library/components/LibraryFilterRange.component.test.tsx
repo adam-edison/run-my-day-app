@@ -65,6 +65,33 @@ describe('range of a library filter', () => {
     ).toBeOnTheScreen();
   });
 
+  it.each([
+    ['4.15', 249],
+    ['2.05', 123],
+    ['1.17', 70.2],
+  ])('includes a track of exactly %s minutes, and shows %s again', async (minutes, seconds) => {
+    const user = await openLibraryWith([toCatalogTrack('a.mp3', { lengthInSeconds: seconds })]);
+    await addFilter(user, 'Length');
+    await chooseCondition(user, 'is between');
+    await user.type(screen.getByLabelText('Highest minutes'), minutes);
+    expect(screen.getByText('1 of 1 track matches')).toBeOnTheScreen();
+
+    await closeSheet(user);
+    await openFilters(user);
+
+    expect(screen.getByLabelText('Highest minutes')).toHaveDisplayValue(minutes);
+  });
+
+  it('includes a track of exactly 4:09 for a lowest length of 4.15 minutes', async () => {
+    const user = await openLibraryWith([toCatalogTrack('a.mp3', { lengthInSeconds: 249 })]);
+    await addFilter(user, 'Length');
+    await chooseCondition(user, 'is between');
+
+    await user.type(screen.getByLabelText('Lowest minutes'), '4.15');
+
+    expect(screen.getByText('1 of 1 track matches')).toBeOnTheScreen();
+  });
+
   it('keeps both years after the sheet is closed and opened again', async () => {
     const user = await openLibraryWith([toCatalogTrack('a.mp3', { year: 1985 })]);
     await addFilter(user, 'Year');
