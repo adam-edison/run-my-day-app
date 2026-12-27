@@ -7,7 +7,7 @@ import { expect, test } from './_fixtures/test-with-server';
 test.describe('the Tasks page by touch', () => {
   test.use({ hasTouch: true });
 
-  test('adds two tasks with the same title, closes the drawer and the menu with a tap outside, opens a task that browser back and forward leave and open again, and keeps the date from its right-click menu after a reload', async ({
+  test('adds two tasks with the same title, closes the drawer and the menu with a tap outside, opens a task that browser back and forward leave and open again, and keeps the date from its right-click menu after a visit to the task, an Undo, a Redo, and a reload', async ({
     page,
   }) => {
     const rows = page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
@@ -55,6 +55,13 @@ test.describe('the Tasks page by touch', () => {
     await rows.last().click({ button: 'right' });
     await taskMenu.getByRole('menuitem', { name: 'Tomorrow' }).click();
     await expect(page.getByText(/^Due Tomorrow \(/)).toBeVisible();
+    await rows.last().tap();
+    await expect(editorTitle).toHaveValue('Buy milk');
+    await page.goBack();
+    await page.getByRole('button', { name: 'Undo', exact: true }).tap();
+    await expect(rows).toHaveText(['Buy milk', 'Buy milk']);
+    await page.getByRole('button', { name: 'Redo', exact: true }).tap();
+    await expect(rows).toHaveText(['Buy milk', 'Buy milkTomorrow']);
     await page.reload();
     await expect(rows).toHaveText(['Buy milk', 'Buy milkTomorrow']);
   });

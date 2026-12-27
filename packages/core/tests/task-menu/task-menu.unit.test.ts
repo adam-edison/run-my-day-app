@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { hasUndo } from '../../src/task-menu/task-menu';
 import { toCleanKitchen } from '../_fixtures/task/task-completion';
 import { startMenu } from '../_fixtures/task-menu/started-menu';
 
@@ -14,7 +15,7 @@ afterEach(() => {
 });
 
 describe('task menu machine', () => {
-  it('saves a chosen date with its own change id, closes, and offers an undo for 6 seconds', async () => {
+  it('saves a chosen date with its own change id, closes, and shows a message for 6 seconds', async () => {
     const due = { date: '2026-12-17', time: null, isOptional: false };
     const task = toCleanKitchen({ due: { ...due, date: '2026-12-16' } });
     const { actor, taskApi, refreshTasks } = startMenu(changeId);
@@ -33,11 +34,7 @@ describe('task menu machine', () => {
       expect.any(AbortSignal)
     );
     expect(actor.getSnapshot().matches({ menu: 'closed' })).toBe(true);
-    expect(actor.getSnapshot().context.notice).toMatchObject({
-      type: 'dueMoved',
-      due,
-      undo: { taskId: task.id, completionId: changeId },
-    });
+    expect(actor.getSnapshot().context.notice).toEqual({ type: 'dueMoved', due });
     expect(refreshTasks).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(5999);
@@ -122,6 +119,7 @@ describe('task menu machine', () => {
     actor.send({ type: 'changeChosen', change: { type: 'save', fields: { due } } });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(actor.getSnapshot().context.notice).toEqual({ type: 'dueMoved', due, undo: null });
+    expect(actor.getSnapshot().context.notice).toEqual({ type: 'dueMoved', due });
+    expect(hasUndo(actor.getSnapshot())).toBe(false);
   });
 });

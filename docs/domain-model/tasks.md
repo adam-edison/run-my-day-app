@@ -446,6 +446,19 @@ Next date, Stay overdue  -> due next Monday, 0 of 3 steps done, postpone count 1
                          -> it has no Next date
 ```
 
+The Tasks page has its own Undo and Redo. They cover the changes that you make there to a held task: each move of its due date, a removed date, and an archive. Undo reverses the latest change first, and there is no time limit. Opening a task and coming back keeps them. Leaving for another page, such as Routines, or a reload forgets them, the same as leaving an editor. Redo makes the latest undone change again. A new change clears what Redo could make again. When a change can no longer be undone, because the task changed elsewhere, the page says so, and the next Undo reverses the change before it.
+
+```text
+"Pay rent" and "Fix sink" are due Dec 16, today is Dec 16
+
+you move "Pay rent" to Dec 17   -> due Dec 17, postpone count 1
+you archive "Fix sink"          -> Archived
+you undo                        -> "Fix sink" is Ready again
+you undo                        -> "Pay rent" is due Dec 16, postpone count 0
+you redo                        -> "Pay rent" is due Dec 17, postpone count 1
+you move "Fix sink" to Dec 18   -> due Dec 18; Redo has nothing to make again
+```
+
 Skipping a task exists only during a run, and it means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date and its postpone count stay the same, and a task without a due date stays without one.
 
 ```text

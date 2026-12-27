@@ -3,7 +3,8 @@ import { toDueCalendarSettings } from '@run-my-day/core/due-dialog';
 import type { Task } from '@run-my-day/core/task';
 import {
   createTaskMenuMachine,
-  isUndoable,
+  hasRedo,
+  hasUndo,
   type TaskMenuChange,
   toPickedDateChange,
   toTaskMenuChoices,
@@ -26,6 +27,7 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
   );
   const [snapshot, send] = useMachine(machine);
   const { task, notice } = snapshot.context;
+  const isIdle = snapshot.matches({ change: 'idle' }) || snapshot.matches({ change: 'noticed' });
   const shownTask = task ?? closedTask;
   const dayAndTimeHistory = page?.dayAndTimeHistory ?? [];
   const timeZone = deviceTimeZone.readTimeZone();
@@ -61,11 +63,13 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
     },
     toastProps: {
       message: notice === null ? null : toTaskMenuNoticeText(notice, calendarSettings.today),
-      undoLabel: 'Undo',
-      hasUndo: isUndoable(notice),
-      canUndo: snapshot.matches({ change: 'noticed' }),
-      onUndo: () => send({ type: 'undoPressed' }),
       onClose: () => send({ type: 'noticeClosed' }),
+    },
+    undoControls: {
+      canUndo: isIdle && hasUndo(snapshot),
+      canRedo: isIdle && hasRedo(snapshot),
+      onUndo: () => send({ type: 'undoPressed' }),
+      onRedo: () => send({ type: 'redoPressed' }),
     },
     dueDialogProps: dueDialog.isOpen ? dueDialog.dialogProps : null,
   };

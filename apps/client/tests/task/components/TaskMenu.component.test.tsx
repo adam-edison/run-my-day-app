@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe('menu of a held task', () => {
-  it('opens on press and hold, moves a task that is due today to tomorrow, and brings the date back with Undo', async () => {
+  it('opens on press and hold, moves a task that is due today to tomorrow, and changes the date back and forth with Undo and Redo long after the message is gone', async () => {
     const task = {
       ...toOneStepTask('a', 'Pay rent', 'ready'),
       due: { date: '2026-12-16', time: '20:00', isOptional: false },
@@ -47,11 +47,19 @@ describe('menu of a held task', () => {
       postponeCount: 1,
     });
 
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+    expect(screen.queryByText('Due Tomorrow (Thu 17th) 20:00.')).toBeNull();
     await user.press(screen.getByRole('button', { name: 'Undo' }));
 
     expect(await screen.findByRole('link', { name: 'Pay rent, Today 20:00' })).toBeOnTheScreen();
     expect(taskApi.tasks[0]).toMatchObject({ due: { date: '2026-12-16' }, postponeCount: 0 });
-    expect(screen.queryByText('Due Tomorrow (Thu 17th) 20:00.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+
+    await user.press(screen.getByRole('button', { name: 'Redo' }));
+
+    expect(await screen.findByRole('link', { name: 'Pay rent, Tomorrow 20:00' })).toBeOnTheScreen();
+    expect(taskApi.tasks[0]).toMatchObject({ due: { date: '2026-12-17' }, postponeCount: 1 });
   });
 
   it('opens on a right-click, and closes with no change', async () => {
@@ -157,32 +165,7 @@ describe('menu of a held task', () => {
     ]);
   });
 
-  it('offers only Archive for a Done task, archives it with no question, and brings it back with Undo', async () => {
-    const task = toOneStepTask('a', 'Pay rent', 'done');
-    const taskApi = new TaskApiFake([task], wednesday);
-    const clock = new ClockClientFake(new Date(wednesday));
-    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.press(await screen.findByRole('button', { name: 'More' }));
-    await user.press(
-      screen.getByRole('menuitemcheckbox', { name: 'Show Done and Canceled tasks' })
-    );
-
-    await user.longPress(await screen.findByRole('link', { name: 'Pay rent' }), { duration: 600 });
-    expect(screen.queryByRole('menuitem', { name: 'Today' })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Pick a date' })).toBeNull();
-    await user.press(screen.getByRole('menuitem', { name: 'Archive' }));
-
-    expect(await screen.findByText('Archived.')).toBeOnTheScreen();
-    expect(taskApi.tasks[0]?.status).toBe('archived');
-
-    await user.press(screen.getByRole('button', { name: 'Undo' }));
-
-    expect(await screen.findByRole('link', { name: 'Pay rent' })).toBeOnTheScreen();
-    expect(taskApi.tasks[0]?.status).toBe('done');
-  });
-
-  it('says why a date is refused, and offers no Undo', async () => {
+  it('says why a date is refused, and has nothing to undo', async () => {
     const taskApi = new TaskApiFake([toOneStepTask('a', 'Pay rent', 'ready')], wednesday);
     jest.spyOn(taskApi, 'saveTask').mockResolvedValue({
       type: 'rejected',
@@ -200,7 +183,7 @@ describe('menu of a held task', () => {
         'The repeat of this task does not allow this date. Your change is not saved.'
       )
     ).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 
   it('cancels the click that follows when the finger lifts after a hold, and keeps the click of a short press', async () => {

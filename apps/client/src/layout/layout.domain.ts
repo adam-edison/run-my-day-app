@@ -143,6 +143,7 @@ export interface ChosenMarkProps {
 export type PageSearchLineProps = PropsWithChildren<{
   label: string;
   search: string;
+  tools?: ReactNode;
   trailing?: ReactNode;
   onSearch: (text: string) => void;
 }>;

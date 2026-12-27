@@ -30,26 +30,18 @@ export type TaskMenuChange =
   | { type: 'save'; fields: Pick<UpdateTaskRequest, 'due' | 'repeat' | 'status'> }
   | { type: 'nextDate' };
 
-export interface TaskMenuUndo {
-  taskId: string;
-  completionId: string;
-  completion: Completion;
-}
-
 export type TaskMenuNotice =
-  | { type: 'dueMoved'; due: Due; undo: TaskMenuUndo | null }
-  | { type: 'dateRemoved'; undo: TaskMenuUndo }
-  | { type: 'archived'; undo: TaskMenuUndo }
+  | { type: 'dueMoved'; due: Due }
+  | { type: 'dateRemoved' }
+  | { type: 'archived' }
   | { type: 'refused'; rejection: TaskEditorRejection }
   | { type: 'failed' };
-
-export type UndoableNotice = TaskMenuNotice & { undo: TaskMenuUndo };
 
 export type MoveToNextDateResult = { type: 'moved'; task: Task } | TaskEditorRefusal;
 
 export interface TaskMenuApiInterface extends Pick<
   TaskEditorApiInterface,
-  'saveTask' | 'undoCompletion'
+  'getTask' | 'saveTask' | 'undoCompletion'
 > {
   moveToNextDate(request: TaskChangeRequest, signal: AbortSignal): Promise<MoveToNextDateResult>;
 }
@@ -65,9 +57,16 @@ export interface TaskMenuRequest {
   change: TaskMenuChange;
 }
 
+export interface TaskMenuEntry {
+  request: TaskMenuRequest;
+  completion: Completion;
+}
+
 interface TaskMenuContext {
   task: Task | null;
   request: TaskMenuRequest | null;
+  undoEntries: TaskMenuEntry[];
+  redoEntries: TaskMenuEntry[];
   notice: TaskMenuNotice | null;
 }
 
@@ -76,8 +75,9 @@ export type TaskMenuEvent =
   | { type: 'closed' }
   | { type: 'changeChosen'; change: TaskMenuChange }
   | { type: 'undoPressed' }
+  | { type: 'redoPressed' }
   | { type: 'noticeClosed' }
-  | { type: 'changed'; task: Task }
+  | { type: 'changed'; before: Task; task: Task }
   | { type: 'undone' }
   | { type: 'refused'; rejection: TaskEditorRejection }
   | { type: 'failed' };

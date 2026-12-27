@@ -1,15 +1,10 @@
 import { assertEvent } from 'xstate';
 
-import { isWholeTaskChange } from '../task/completion-undo.helpers';
-import { toTaskProgress } from '../task/task-progress.helpers';
-import type { CompletionUndoInput } from '../task-editor/task-editor-api.domain';
 import type {
   TaskMenuEffects,
   TaskMenuNotice,
   TaskMenuPieceInput,
   TaskMenuRequest,
-  TaskMenuUndo,
-  UndoableNotice,
 } from './task-menu.domain';
 
 export function isOpenable({ event }: TaskMenuPieceInput): boolean {
@@ -36,13 +31,15 @@ export function toRequestContents(
   return { request: { task: context.task, changeId: effects.createId(), change }, notice: null };
 }
 
-export function toChangedContents({ context, event }: TaskMenuPieceInput) {
+export function toChangedNotice({ event }: TaskMenuPieceInput): { notice: TaskMenuNotice } {
   assertEvent(event, 'changed');
-  const { task, changeId } = readRequest({ context });
-  const completion = { before: toTaskProgress(task), after: toTaskProgress(event.task) };
-  const undo = { taskId: task.id, completionId: changeId, completion };
-  const isNoticed = isWholeTaskChange(completion) || event.task.due !== null;
-  return { notice: isNoticed ? toChangeNotice(undo) : null };
+  const { status, due } = event.task;
+
+  if (status === 'archived') {
+    return { notice: { type: 'archived' } };
+  }
+
+  return { notice: due === null ? { type: 'dateRemoved' } : { type: 'dueMoved', due } };
 }
 
 export function toRefusedContents({ event }: TaskMenuPieceInput) {
@@ -51,47 +48,10 @@ export function toRefusedContents({ event }: TaskMenuPieceInput) {
   return { notice: { type: 'refused' as const, rejection } };
 }
 
-export function hasUndo({ context }: Pick<TaskMenuPieceInput, 'context'>): boolean {
-  return isUndoable(context.notice);
-}
-
 export function readRequest({ context }: Pick<TaskMenuPieceInput, 'context'>): TaskMenuRequest {
   if (context.request === null) {
     throw new Error('A change is sent only after it is chosen');
   }
 
   return context.request;
-}
-
-export function readUndoRequest({
-  context,
-}: Pick<TaskMenuPieceInput, 'context'>): CompletionUndoInput {
-  if (!isUndoable(context.notice)) {
-    throw new Error('Only a change that was made can be undone');
-  }
-
-  const { undo } = context.notice;
-  return { id: undo.taskId, completionId: undo.completionId, completion: undo.completion };
-}
-
-export function isUndoable(notice: TaskMenuNotice | null): notice is UndoableNotice {
-  return notice !== null && 'undo' in notice && notice.undo !== null;
-}
-
-function toChangeNotice(undo: TaskMenuUndo): TaskMenuNotice {
-  const { after } = undo.completion;
-
-  if (after.status === 'archived') {
-    return { type: 'archived', undo };
-  }
-
-  if (after.due === null) {
-    return { type: 'dateRemoved', undo };
-  }
-
-  return {
-    type: 'dueMoved',
-    due: after.due,
-    undo: isWholeTaskChange(undo.completion) ? undo : null,
-  };
 }

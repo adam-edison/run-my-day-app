@@ -1,6 +1,22 @@
 import { assign, setup } from 'xstate';
 
-import { createTaskMenuRequest, sendMenuChange, sendMenuUndo } from './task-menu-requests.helpers';
+import {
+  hasRedo,
+  hasUndo,
+  readUndoEntry,
+  toChangedHistory,
+  toRedoDroppedHistory,
+  toRedoneHistory,
+  toRedoRequestContents,
+  toUndoDroppedHistory,
+  toUndoneHistory,
+} from './task-menu-history.helpers';
+import {
+  createTaskMenuRequest,
+  sendMenuChange,
+  sendMenuRedo,
+  sendMenuUndo,
+} from './task-menu-requests.helpers';
 import {
   type TaskMenuApiInterface,
   type TaskMenuEffects,
@@ -8,15 +24,18 @@ import {
   taskMenuNoticeMilliseconds,
 } from './task-menu.domain';
 import {
-  hasUndo,
   isOpenable,
   readRequest,
-  readUndoRequest,
-  toChangedContents,
+  toChangedNotice,
   toOpenedContents,
   toRefusedContents,
   toRequestContents,
 } from './task-menu.helpers';
+
+const historyPresses = {
+  undoPressed: { guard: 'hasUndo', target: 'undoing' },
+  redoPressed: { guard: 'hasRedo', target: 'redoing', actions: 'recordRedoRequest' },
+} as const;
 
 export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: TaskMenuEffects) {
   return setup({
@@ -24,20 +43,27 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
     actors: {
       sendChange: createTaskMenuRequest(taskApi, sendMenuChange),
       sendUndo: createTaskMenuRequest(taskApi, sendMenuUndo),
+      sendRedo: createTaskMenuRequest(taskApi, sendMenuRedo),
     },
     delays: { noticeDelay: taskMenuNoticeMilliseconds },
-    guards: { hasUndo, isOpenable },
+    guards: { hasUndo, hasRedo, isOpenable },
     actions: {
       recordTask: assign(toOpenedContents),
       recordRequest: assign(input => toRequestContents(effects, input)),
-      recordChanged: assign(toChangedContents),
+      recordRedoRequest: assign(input => toRedoRequestContents(effects, input)),
+      recordNotice: assign(toChangedNotice),
+      recordChanged: assign(toChangedHistory),
+      recordUndone: assign(toUndoneHistory),
+      recordRedone: assign(toRedoneHistory),
+      dropUndo: assign(toUndoDroppedHistory),
+      dropRedo: assign(toRedoDroppedHistory),
       recordRefused: assign(toRefusedContents),
       recordFailed: assign({ notice: { type: 'failed' } }),
       clearNotice: assign({ notice: null }),
       refreshTasks: () => effects.refreshTasks(),
     },
   }).createMachine({
-    context: { task: null, request: null, notice: null },
+    context: { task: null, request: null, undoEntries: [], redoEntries: [], notice: null },
     type: 'parallel',
     states: {
       menu: {
@@ -53,24 +79,43 @@ export function createTaskMenuMachine(taskApi: TaskMenuApiInterface, effects: Ta
         initial: 'idle',
         on: { changeChosen: { target: '.sending', actions: 'recordRequest' } },
         states: {
-          idle: { entry: 'clearNotice' },
+          idle: { entry: 'clearNotice', on: historyPresses },
           sending: {
             invoke: { src: 'sendChange', input: readRequest },
             on: {
-              changed: { target: 'noticed', actions: ['recordChanged', 'refreshTasks'] },
+              changed: {
+                target: 'noticed',
+                actions: ['recordChanged', 'recordNotice', 'refreshTasks'],
+              },
               refused: { target: 'noticed', actions: ['recordRefused', 'refreshTasks'] },
               failed: { target: 'noticed', actions: 'recordFailed' },
             },
           },
           noticed: {
             after: { noticeDelay: 'idle' },
-            on: { noticeClosed: 'idle', undoPressed: { guard: 'hasUndo', target: 'undoing' } },
+            on: { noticeClosed: 'idle', ...historyPresses },
           },
           undoing: {
-            invoke: { src: 'sendUndo', input: readUndoRequest },
+            entry: 'clearNotice',
+            invoke: { src: 'sendUndo', input: readUndoEntry },
             on: {
-              undone: { target: 'idle', actions: 'refreshTasks' },
-              refused: { target: 'noticed', actions: ['recordRefused', 'refreshTasks'] },
+              undone: { target: 'idle', actions: ['recordUndone', 'refreshTasks'] },
+              refused: {
+                target: 'noticed',
+                actions: ['dropUndo', 'recordRefused', 'refreshTasks'],
+              },
+              failed: { target: 'noticed', actions: 'recordFailed' },
+            },
+          },
+          redoing: {
+            entry: 'clearNotice',
+            invoke: { src: 'sendRedo', input: readRequest },
+            on: {
+              changed: { target: 'idle', actions: ['recordRedone', 'refreshTasks'] },
+              refused: {
+                target: 'noticed',
+                actions: ['dropRedo', 'recordRefused', 'refreshTasks'],
+              },
               failed: { target: 'noticed', actions: 'recordFailed' },
             },
           },

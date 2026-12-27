@@ -12,6 +12,7 @@ import type { PageSearchLineProps, ViewElement } from '../layout.domain';
 export function PageSearchLine({
   label,
   search,
+  tools = null,
   trailing = null,
   onSearch,
   children,
@@ -39,6 +40,7 @@ export function PageSearchLine({
           style={styles.search}
           onChangeText={onSearch}
         />
+        {tools}
         <IconButton
           label="Close search"
           icon={X}
@@ -56,6 +58,7 @@ export function PageSearchLine({
   return (
     <View style={styles.line}>
       {children}
+      {tools}
       <IconButton
         ref={button => focusWhenWanted(button, isFocusWanted)}
         label={label}

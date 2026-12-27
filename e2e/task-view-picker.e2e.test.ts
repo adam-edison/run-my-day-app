@@ -91,6 +91,8 @@ test.describe('task view picker', () => {
         readTaskViewsLayout(page, {
           parts: [
             viewTitle,
+            page.getByRole('button', { name: 'Undo', exact: true }),
+            page.getByRole('button', { name: 'Redo', exact: true }),
             page.getByRole('button', { name: 'Search tasks' }),
             page.getByRole('button', { name: 'More', exact: true }),
             taskLinks.first(),

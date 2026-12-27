@@ -7,5 +7,5 @@ export type {
   TaskMenuShortcut,
 } from './task-menu.domain';
 export { toPickedDateChange, toTaskMenuChoices } from './task-menu-choices.helpers';
-export { isUndoable } from './task-menu.helpers';
+export { hasRedo, hasUndo } from './task-menu-history.helpers';
 export { createTaskMenuMachine } from './task-menu.machine';
