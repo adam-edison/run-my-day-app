@@ -46,7 +46,7 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     await page.goto(handTestPage.address);
     await expect(page.getByText('Nothing waits for you.')).toBeVisible();
     handTestPage.publish(HAND_TEST);
-    const row = page.getByRole('region', { name: 'Waiting for you' }).getByRole('link');
+    const row = page.getByRole('region', { name: 'Waiting for you' }).getByRole('link').first();
     await expect(row).toContainText('2 test cases', { timeout: 8000 });
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
     await row.click();
@@ -71,7 +71,7 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
   await test.step('notes stay when the page is left or reloaded right after typing', async () => {
     await firstNotes.fill('Left at once');
     await page.getByRole('link', { name: 'All hand tests' }).click();
-    await page.getByRole('region', { name: 'Waiting for you' }).getByRole('link').click();
+    await page.getByRole('link', { name: 'Test steps of #140' }).click();
     await expect(firstNotes).toHaveValue('Left at once');
     await firstNotes.fill(`${LONG_WORD}\n${LONG_WORD} ${LONG_WORD}`);
     await page.reload();
@@ -116,7 +116,7 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
 
   await test.step('the list shows the test under Working until its results are delivered', async () => {
     await page.getByRole('link', { name: 'All hand tests' }).click();
-    const row = page.getByRole('region', { name: 'Working' }).getByRole('link');
+    const row = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
     await expect(row).toContainText('Not delivered yet');
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
     await row.click();

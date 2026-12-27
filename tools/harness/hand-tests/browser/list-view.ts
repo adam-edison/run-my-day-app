@@ -5,7 +5,7 @@ import {
   type ResultsProgress,
   type TestInList,
 } from '../hand-test.domain';
-import { make, writeTestTitle } from './elements';
+import { make, makeIcon, writeTestTitle } from './elements';
 import { describeAge, describeTime } from './times';
 
 const APP_LINES: Partial<Record<AppState, string>> = {
@@ -81,21 +81,29 @@ function makeSubmittedRow(test: TestInList): HTMLElement {
 }
 
 function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
-  const { chatAddress } = test;
+  const { chatAddress, isWaiting, ticketNumber } = test;
+  const stepsAddress = `#${ticketNumber}`;
   const title = make('b', {}, writeTestTitle(test));
-  const testAddress = `#${test.ticketNumber}`;
+  const stepsButton = {
+    class: isWaiting ? 'main' : 'main plain',
+    href: stepsAddress,
+    'aria-label': `Test steps of #${ticketNumber}`,
+  };
+  const buttons = [make('a', stepsButton, 'Test steps')];
 
-  if (chatAddress === undefined) {
-    const link = make('a', { class: 'test', href: testAddress }, title, ...lines);
-    return make('div', { class: 'row' }, link);
+  if (chatAddress !== undefined) {
+    const chatButton = {
+      class: isWaiting ? 'main plain' : 'main',
+      href: chatAddress,
+      target: '_blank',
+      rel: 'noopener',
+      'aria-label': `Claude chat of #${ticketNumber}`,
+    };
+    buttons.push(make('a', chatButton, 'Claude chat', makeIcon('open', 16)));
   }
 
-  const chatPlace = { href: chatAddress, target: '_blank', rel: 'noopener' };
-  const chatLink = make('a', { class: 'test', ...chatPlace }, title, ...lines);
-  const text = test.isWaiting ? 'Open the hand test' : 'See your results';
-  const testPlace = { href: testAddress, 'aria-label': `${text} of #${test.ticketNumber}` };
-  const testLink = make('a', { class: 'steps', ...testPlace }, text);
-  return make('div', { class: 'row' }, chatLink, testLink);
+  const link = make('a', { class: 'test', href: stepsAddress }, title, ...lines);
+  return make('div', { class: 'row' }, link, make('div', { class: 'choices' }, ...buttons));
 }
 
 function countCases({ cases }: ListedHandTest): string {

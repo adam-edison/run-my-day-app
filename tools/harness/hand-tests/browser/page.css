@@ -160,20 +160,27 @@ a {
   padding: 11px 15px 12px;
 }
 .row {
+  position: relative;
   border-bottom: 1px solid var(--line);
 }
 .row:nth-of-type(even) {
   background: var(--stripe);
 }
-.steps {
-  display: inline-flex;
-  margin-top: -12px;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 15px;
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.test::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.choices {
+  display: flex;
+  gap: 10px;
+  padding: 0 15px 14px;
+}
+.choices .main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
 }
 .test b {
   display: block;
@@ -216,6 +223,11 @@ a {
   font-weight: 600;
   font-size: 16px;
   width: 100%;
+}
+.main.plain {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
 }
 .main:disabled {
   opacity: 0.42;
