@@ -13,7 +13,13 @@ import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from './device-database';
 import { deviceMomentSource } from './open-device-data';
 
-const emptyCopy: DeviceCopy = { tasks: [], routines: [], taskViews: [], history: [] };
+const emptyCopy: DeviceCopy = {
+  tasks: [],
+  routines: [],
+  taskViews: [],
+  playlists: [],
+  history: [],
+};
 
 export async function openHeldCopies(onDevice: Task[] | null) {
   const stores = await openAccount();
