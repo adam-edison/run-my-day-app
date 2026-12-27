@@ -5,7 +5,10 @@ import { toNoteBlocks } from './task-notes.helpers';
 export const noExpandedHeaders: ExpandedHeaders = {};
 
 export function expandAllHeaders(expanded: ExpandedHeaders, texts: NoteText[]): ExpandedHeaders {
-  const keys = texts.map(({ place, text }) => [place, readHeaders(text).map(({ key }) => key)]);
+  const keys = texts.map(({ place, text }) => {
+    const textKeys = readHeaders(text).map(({ key }) => key);
+    return [place, [...new Set([...(expanded[place] ?? []), ...textKeys])]];
+  });
   return { ...expanded, ...Object.fromEntries(keys) };
 }
 

@@ -32,6 +32,8 @@ test.describe('task notes layout', () => {
     const notes = page.getByRole('region', { name: 'Notes' });
     const sectionHeading = page.getByRole('heading', { name: 'Notes', exact: true });
     const longLink = `https://example.com/${'a'.repeat(160)}`;
+    const shops = Array.from({ length: 40 }, (_, index) => `Shop ${index + 1}`);
+    const linkList = `Shops\n\n${shops.map(shop => `- [${shop}](https://example.com)`).join('\n')}`;
     const longNotes = [
       `# ${'Replace the kitchen sink washer and check the trap for leaks '.repeat(3)}`,
       '',
@@ -102,5 +104,12 @@ test.describe('task notes layout', () => {
     await sectionHeading.click();
     await expect(field).toHaveCount(0);
     await expect(notes.getByText(/and glue$/)).toBeInViewport({ ratio: 1 });
+
+    await notes.click({ position: { x: 4, y: 4 } });
+    await field.fill(linkList);
+    await page.mouse.wheel(0, -5000);
+    await expect(sectionHeading).toBeInViewport();
+    await field.press('Escape');
+    await expect(notes.getByRole('link', { name: 'Shop 40' })).toBeInViewport({ ratio: 1 });
   });
 });

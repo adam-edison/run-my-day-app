@@ -30,6 +30,7 @@ export function NoteHeader({ heading, children }: NoteHeaderProps) {
     return <NoteText role="heading" aria-level={level} spans={spans} style={textStyle} />;
   }
 
+  const hasText = spans.some(span => span.text.trim() !== '');
   const isExpanded = headers?.expandedKeys.includes(key) ?? false;
   const Arrow = isExpanded ? ChevronDown : ChevronRight;
 
@@ -38,6 +39,7 @@ export function NoteHeader({ heading, children }: NoteHeaderProps) {
       <View role="heading" aria-level={level}>
         <Pressable
           role="button"
+          aria-label={hasText ? undefined : 'Header without text'}
           aria-expanded={isExpanded}
           style={styles.header}
           onPress={() => headers?.switchHeader(key)}

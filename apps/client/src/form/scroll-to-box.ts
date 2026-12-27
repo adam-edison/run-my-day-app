@@ -1,18 +1,28 @@
 export function scrollToBox(box: DOMRect, parent: HTMLElement | null): void {
   const scroller = findScroller(parent);
 
-  if (scroller === null) {
-    return;
-  }
-
-  const view = scroller.getBoundingClientRect();
-  const padding = Number.parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0;
-  const viewBottom = view.bottom - padding;
-
-  if (box.top < view.top || box.bottom > viewBottom) {
-    const distance = (box.top + box.bottom) / 2 - (view.top + viewBottom) / 2;
+  if (scroller !== null && !isBoxInView(box, parent)) {
+    const { top, bottom } = readVisibleRange(scroller);
+    const distance = (box.top + box.bottom) / 2 - (top + bottom) / 2;
     scroller.scrollBy({ top: distance });
   }
+}
+
+export function isBoxInView(box: DOMRect, parent: HTMLElement | null): boolean {
+  const scroller = findScroller(parent);
+
+  if (scroller === null) {
+    return true;
+  }
+
+  const { top, bottom } = readVisibleRange(scroller);
+  return box.top >= top && box.bottom <= bottom;
+}
+
+function readVisibleRange(scroller: HTMLElement) {
+  const view = scroller.getBoundingClientRect();
+  const padding = Number.parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0;
+  return { top: view.top, bottom: view.bottom - padding };
 }
 
 function findScroller(element: HTMLElement | null): HTMLElement | null {

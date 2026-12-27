@@ -21,7 +21,7 @@ describe('headers of a task that stay as they are', () => {
     const notes = '## Read the [manual](https://example.com/sink)\n\nPage 12';
     const taskApi = new TaskApiFake([{ ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes }]);
     await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
-    const link = await screen.findByText('manual');
+    const link = await screen.findByRole('link', { name: 'manual' });
     const stopPropagation = jest.fn();
 
     await fireEvent.press(link, { stopPropagation, preventDefault: jest.fn() });
@@ -32,7 +32,7 @@ describe('headers of a task that stay as they are', () => {
     expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
   });
 
-  it('keeps the headers of the notes expanded when the last edit is undone', async () => {
+  it('keeps the headers of the notes expanded when an edit that renamed a header is undone', async () => {
     const notes = '## Parts\n\nWasher\n\n## Did not work\n\nTape around the pipe.';
     const taskApi = new TaskApiFake([{ ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes }]);
     await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
@@ -40,7 +40,7 @@ describe('headers of a task that stay as they are', () => {
     await user.press(await screen.findByRole('region', { name: 'Notes' }));
     const field = screen.getByPlaceholderText('Write notes in Markdown');
     await fireEvent(field, 'focus');
-    await fireEvent.changeText(field, `${notes}\n\nGlue did not hold.`);
+    await fireEvent.changeText(field, notes.replace('## Parts', '## Tools'));
     await fireEvent(field, 'blur');
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
@@ -51,7 +51,8 @@ describe('headers of a task that stay as they are', () => {
 
     expect(await screen.findByText('Tape around the pipe.')).toBeOnTheScreen();
     expect(screen.getByText('Washer')).toBeOnTheScreen();
-    expect(screen.queryByText('Glue did not hold.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Parts' })).toBeExpanded();
+    expect(screen.queryByRole('button', { name: 'Tools' })).toBeNull();
   });
 
   it('keeps the header of the other comment expanded when a comment is deleted', async () => {

@@ -125,6 +125,29 @@ describe('headers of a task after a change', () => {
     expect(await screen.findByRole('button', { name: 'Did not work' })).toBeCollapsed();
   });
 
+  it('expands a header that arrives from another device while the notes are open for editing', async () => {
+    const task = { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes };
+    const sendAppState = watchAppState();
+    const server = new DeviceServerFake({ tasks: [task] });
+    const clients = createDeviceAppClients(await openDeviceDatabase(), server);
+    await openSignedInScreens(clients, `/tasks/${taskId}/notes`);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.press(await screen.findByRole('region', { name: 'Notes' }));
+    const field = screen.getByPlaceholderText('Write notes in Markdown');
+    await fireEvent(field, 'focus');
+
+    const notes = `## Tools\n\nWrench\n\n${sinkNotes}`;
+    await server.taskApi.saveTask({ id: taskId, notes, editEventId: null });
+    await sendAppState('background');
+    await sendAppState('active');
+    await act(() => jest.advanceTimersByTimeAsync(1000));
+    expect(field).toHaveDisplayValue(notes);
+    await fireEvent(field, 'blur');
+
+    expect(screen.getByRole('button', { name: 'Tools' })).toBeExpanded();
+    expect(screen.getByText('Wrench')).toBeOnTheScreen();
+  });
+
   it('shows a comment that you just wrote with its header expanded', async () => {
     const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Fix sink', 'ready')]);
     const taskCommentApi = new TaskCommentApiFake([]);

@@ -125,6 +125,18 @@ describe('headers in the notes and comments of a task', () => {
     expect(screen.getByPlaceholderText('Write notes in Markdown')).toHaveDisplayValue('## Parts');
   });
 
+  it('names the button of a header without text', async () => {
+    const taskApi = new TaskApiFake([
+      { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: '##\n\nWasher' },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.press(await screen.findByRole('button', { name: 'Header without text' }));
+
+    expect(screen.getByText('Washer')).toBeOnTheScreen();
+  });
+
   it.each(['done', 'canceled', 'archived'] as const)(
     'expands the headers of a task that is %s, and keeps its notes closed to typing',
     async status => {

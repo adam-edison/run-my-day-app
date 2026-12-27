@@ -68,7 +68,8 @@ export function MarkdownField({
       onBlur={cursor => {
         setIsEditing(false);
         setCaret(null);
-        setEditEnd(cursor);
+        setEditEnd(isEmpty ? null : cursor);
+        headers.expandAll(text);
         onLeave?.();
       }}
     />

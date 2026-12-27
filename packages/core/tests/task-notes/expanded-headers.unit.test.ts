@@ -41,6 +41,16 @@ describe('expanded headers of the Fix sink notes', () => {
     ]);
   });
 
+  it('keeps Parts expanded for an undo after it is renamed to Tools', () => {
+    const before = expandAllHeaders(noExpandedHeaders, [
+      { place: 'notes', text: '## Parts\nWasher' },
+    ]);
+
+    const renamed = expandAllHeaders(before, [{ place: 'notes', text: '## Tools\nWasher' }]);
+
+    expect(renamed['notes']).toEqual(['1 2 Parts', '1 2 Tools']);
+  });
+
   it('expands and collapses every header at once', () => {
     const texts = [{ place: 'notes', text: sinkNotes }];
     const partsExpanded = switchHeader(noExpandedHeaders, { place: 'notes', key: '1 2 Parts' });

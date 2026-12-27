@@ -1,7 +1,7 @@
 import { type RefObject, useEffect } from 'react';
 import { Platform, type TextInputInstance } from 'react-native';
 
-import { scrollToBox } from '../scroll-to-box';
+import { isBoxInView } from '../scroll-to-box';
 
 const copiedStyles = [
   'boxSizing',
@@ -61,6 +61,8 @@ function scrollToCaret(input: HTMLTextAreaElement, caret: number): void {
   mirror.append(marker);
   input.after(mirror);
   const box = marker.getBoundingClientRect();
-  scrollToBox(box, input.parentElement);
+  if (!isBoxInView(box, input.parentElement)) {
+    marker.scrollIntoView({ block: 'center' });
+  }
   mirror.remove();
 }

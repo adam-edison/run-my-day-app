@@ -38,7 +38,7 @@ export function NoteText({ spans, ...textProps }: NoteTextProps) {
             style={[spanStyle, styles.link]}
             onPress={event => event.stopPropagation()}
           >
-            {span.text}
+            <Text ref={toSourceRef(span)}>{span.text}</Text>
           </Link>
         );
       })}
