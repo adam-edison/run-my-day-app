@@ -402,7 +402,7 @@ Clean kitchen (estimate 25 min)
 
 ## Pause
 
-You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
+You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. Starting something else also pauses what is running, and it then waits until you resume it, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
 
 ```text
 Dishes, estimate 10 min
@@ -607,7 +607,7 @@ you send the task to the background for 30 min  ->  [background step 30 min, tem
 
 ## Interruptions
 
-Each step has an elapsed time. A block end, an appointment, the start of another run, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
+Each step has an elapsed time. A block end, an appointment, or a background step with "interrupt when done" can interrupt a running step. A view limit never does. An interrupted step resumes later with its elapsed time. To determine whether a step could be completed within the remaining time, Run My Day uses the step's estimate minus its elapsed time, not its full estimate. A loop's real time, which learned estimates use, is its total elapsed time across interruptions, excluding paused time.
 
 ```text
 Write report, step "Draft" (estimate 30 min)
