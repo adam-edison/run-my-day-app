@@ -1,8 +1,7 @@
 import { useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import { cardPadding } from '../../layout/layout.domain';
-import { ThemedText } from '../../theme/components/ThemedText.component';
+import { PageNote } from '../../layout/components/PageNote.component';
 import { useHealthMessage } from '../hooks/use-health-message.hook';
 
 export function HealthMessage() {
@@ -18,9 +17,5 @@ export function HealthMessage() {
 
 function ServerHealthMessage() {
   const message = useHealthMessage();
-  return (
-    <ThemedText aria-live="polite" variant="muted" style={{ padding: cardPadding }}>
-      {message}
-    </ThemedText>
-  );
+  return <PageNote isLive>{message}</PageNote>;
 }

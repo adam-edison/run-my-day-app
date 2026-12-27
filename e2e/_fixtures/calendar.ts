@@ -6,7 +6,7 @@ import {
   FAKE_TOKEN_ENCRYPTION_KEY,
   GoogleServiceFake,
 } from '../../apps/server/tests/_fakes/google/google-service.fake';
-import { chooseFromAccountMenu, fillNewAccount } from './account';
+import { fillNewAccount, openSettingsGroup } from './account';
 import type { Account } from './account.domain';
 import { test } from './test-with-server';
 
@@ -31,19 +31,15 @@ export const calendarTest = test.extend<{ google: GoogleServiceFake }>({
   serverScript: 'tests/_fixtures/fake-google-server.script.ts',
 });
 
-export function calendarCard(page: Page): Locator {
-  return page.getByRole('region', { name: 'Calendar' });
-}
-
-export async function openSettingsAsNewUser(page: Page, account: Account): Promise<void> {
+export async function openCalendarPageAsNewUser(page: Page, account: Account): Promise<void> {
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await chooseFromAccountMenu(page, 'Settings');
+  await openSettingsGroup(page, 'Calendar');
 }
 
-export function blocksCalendarDialog(page: Page): Locator {
-  return page.getByRole('dialog', { name: 'Blocks calendar' });
+export function blocksCalendarMenu(page: Page): Locator {
+  return page.getByRole('menu', { name: 'Blocks calendar' });
 }
 
 export function readAheadDialog(page: Page): Locator {

@@ -18,6 +18,7 @@ export const FAKE_AUTHORIZATION_URL = 'https://accounts.google.com/o/oauth2/v2/a
 
 export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiInterface {
   status: CalendarStatus;
+  failsStatus = false;
   failsStart = false;
   failsDisconnect = false;
   failsChoose = false;
@@ -39,6 +40,10 @@ export class CalendarApiFake implements CalendarApiInterface, CalendarEventsApiI
   }
 
   async findCalendarStatus(): Promise<CalendarStatus> {
+    if (this.failsStatus) {
+      throw new Error('The server did not answer');
+    }
+
     return this.status;
   }
 

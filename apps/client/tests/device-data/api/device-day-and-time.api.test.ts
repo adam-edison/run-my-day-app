@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import { expect, it, vi } from 'vitest';
 
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
 import type { DeviceDataEvent } from '../../../src/device-data/device-data.domain';
@@ -21,15 +22,36 @@ it('tells the pages about a new time zone after it is saved on the device', asyn
   const seen: [DeviceDataEvent, string | undefined][] = [];
   deviceData.subscribe(event => seen.push([event, store.readHistory().at(-1)?.timeZone]));
 
-  await dayAndTime.saveDayAndTime(
-    {
-      dayStartsAt: '04:00',
-      timeZoneMode: 'automatic',
-      timeZone: 'America/Los_Angeles',
-      firstDayOfWeek: 'monday',
-    },
-    new AbortController().signal
-  );
+  await dayAndTime.saveDayAndTime({
+    dayStartsAt: '04:00',
+    timeZoneMode: 'automatic',
+    timeZone: 'America/Los_Angeles',
+    firstDayOfWeek: 'monday',
+  });
 
   expect(seen).toEqual([['copyReplaced', 'America/Los_Angeles']]);
+});
+
+it('saves a day start on the device when its page closed before the server answered', async () => {
+  const database = await openDeviceDatabase();
+  const deviceData = createOpenDeviceData(database);
+  const serverApi = new DayAndTimeApiFake();
+  const save = vi.spyOn(serverApi, 'saveDayAndTime');
+  const dayAndTime: DayAndTimeApiInterface = new DeviceDayAndTimeClient({
+    deviceData,
+    deviceLoader: createOpenDeviceLoader(deviceData, () => undefined),
+    serverApi,
+  });
+  const { store } = await deviceData.whenOpen();
+  const request = {
+    dayStartsAt: '05:00',
+    timeZoneMode: 'fixed',
+    timeZone: 'UTC',
+    firstDayOfWeek: 'monday',
+  } as const;
+
+  await dayAndTime.saveDayAndTime(request, AbortSignal.abort());
+
+  expect(save).toHaveBeenCalledWith(request, expect.objectContaining({ aborted: false }));
+  expect(store.readHistory().at(-1)?.dayStartsAt).toBe('05:00');
 });

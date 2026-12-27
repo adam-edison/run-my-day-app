@@ -27,6 +27,7 @@ const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 export function FormField({
   label,
   isLabelShown = true,
+  isCompact,
   leading,
   trailing,
   errorMessage = null,
@@ -53,7 +54,7 @@ export function FormField({
   const messages = toMessageSlots({ hint, errorMessage, id: messageId });
 
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, isCompact && styles.compactField]}>
       {isLabelShown && <ThemedText variant="label">{label}</ThemedText>}
       {messages.aboveInput}
       {aboveInput}
@@ -125,6 +126,7 @@ function describeField({ hint, errorMessage, id, isRequired }: FieldDescriptionI
 
 const useStyles = themedStyles((colors, sizes) => ({
   field: { gap: spacing.sm },
+  compactField: { gap: spacing.xs },
   control: { justifyContent: 'center' },
   input: {
     height: sizes.inputHeight,

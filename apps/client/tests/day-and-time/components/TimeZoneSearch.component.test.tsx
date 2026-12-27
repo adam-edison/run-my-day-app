@@ -11,7 +11,10 @@ describe('time zone search', () => {
     const dayAndTimeApi = new DayAndTimeApiFake();
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
-    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    await openSettings(
+      createAppClientsFake({ dayAndTimeApi, deviceTimeZone }),
+      '/settings/day-and-time'
+    );
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
@@ -39,7 +42,7 @@ describe('time zone search', () => {
   it('says no time zone matches "xyzzy" and lists no time zone', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
-    await openSettings(createAppClientsFake({ deviceTimeZone }));
+    await openSettings(createAppClientsFake({ deviceTimeZone }), '/settings/day-and-time');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
     await user.type(screen.getByLabelText('Search time zones'), 'xyzzy');
@@ -51,7 +54,7 @@ describe('time zone search', () => {
   it('lists only GMT-11 zones, including Midway, Pago Pago, and Niue, after typing "-11"', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
-    await openSettings(createAppClientsFake({ deviceTimeZone }));
+    await openSettings(createAppClientsFake({ deviceTimeZone }), '/settings/day-and-time');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
     await user.type(screen.getByLabelText('Search time zones'), '-11');
@@ -71,7 +74,7 @@ describe('time zone search', () => {
   it('lists Automatic first, then only GMT+0 zones including UTC and Abidjan, after typing "UTC" on a UTC device', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('UTC');
 
-    await openSettings(createAppClientsFake({ deviceTimeZone }));
+    await openSettings(createAppClientsFake({ deviceTimeZone }), '/settings/day-and-time');
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
@@ -105,7 +108,10 @@ describe('time zone search', () => {
     ]);
     const deviceTimeZone = new DeviceTimeZoneFake('UTC');
 
-    await openSettings(createAppClientsFake({ dayAndTimeApi, deviceTimeZone }));
+    await openSettings(
+      createAppClientsFake({ dayAndTimeApi, deviceTimeZone }),
+      '/settings/day-and-time'
+    );
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', {
@@ -135,20 +141,41 @@ describe('time zone search', () => {
     ]);
   });
 
-  it('shows the whole list with an empty search after the dialog is cancelled and opened again', async () => {
+  it('shows the whole list with an empty search after the sheet is closed and opened again', async () => {
     const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
 
-    await openSettings(createAppClientsFake({ deviceTimeZone }));
+    await openSettings(createAppClientsFake({ deviceTimeZone }), '/settings/day-and-time');
     const user = userEvent.setup();
     const timeZoneButton = await screen.findByRole('button', { name: /^Time zone, / });
     await user.press(timeZoneButton);
     await user.type(screen.getByLabelText('Search time zones'), 'mumbai');
-    await user.press(screen.getByRole('button', { name: 'Cancel' }));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
     await user.press(screen.getByRole('button', { name: /^Time zone, / }));
 
     expect(screen.getByLabelText('Search time zones')).toHaveDisplayValue('');
     expect(
       screen.getByRole('radio', { name: '(GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
+  });
+
+  it('keeps the time zone and saves nothing when the sheet is closed after a search', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
+
+    await openSettings(
+      createAppClientsFake({ dayAndTimeApi, deviceTimeZone }),
+      '/settings/day-and-time'
+    );
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
+    await user.type(screen.getByLabelText('Search time zones'), 'mumbai');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
+      })
+    ).toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([]);
   });
 });

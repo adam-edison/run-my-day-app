@@ -8,9 +8,9 @@ import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 import { withColorScheme } from '../../_fixtures/theme/color-scheme';
 
-describe('display settings', () => {
+describe('display page', () => {
   it('shows System as the chosen theme on a new device', async () => {
-    await openSettings(createAppClientsFake());
+    await openSettings(createAppClientsFake(), '/settings/display');
 
     const system = await screen.findByRole('button', { name: 'System' });
 
@@ -22,7 +22,7 @@ describe('display settings', () => {
   it('turns the colors dark and keeps Dark on the device when Dark is pressed', async () => {
     await withColorScheme('light', async () => {
       const themeChoice = new ThemeChoiceFake();
-      await openSettings(createAppClientsFake({ themeChoice }));
+      await openSettings(createAppClientsFake({ themeChoice }), '/settings/display');
       const user = userEvent.setup();
 
       await user.press(await screen.findByRole('button', { name: 'Dark' }));
@@ -37,7 +37,7 @@ describe('display settings', () => {
     await withColorScheme('light', async () => {
       const themeChoice = new ThemeChoiceFake('dark');
 
-      await openSettings(createAppClientsFake({ themeChoice }));
+      await openSettings(createAppClientsFake({ themeChoice }), '/settings/display');
 
       const heading = await screen.findByRole('heading', { name: 'Display' });
       expect(heading).toHaveStyle({ color: '#D8D8D6' });
@@ -46,7 +46,7 @@ describe('display settings', () => {
 
   it('keeps the light colors on a dark device when Light is pressed', async () => {
     await withColorScheme('dark', async () => {
-      await openSettings(createAppClientsFake());
+      await openSettings(createAppClientsFake(), '/settings/display');
       const user = userEvent.setup();
 
       await user.press(await screen.findByRole('button', { name: 'Light' }));
@@ -57,15 +57,15 @@ describe('display settings', () => {
 
   it('follows a dark device with System', async () => {
     await withColorScheme('dark', async () => {
-      await openSettings(createAppClientsFake());
+      await openSettings(createAppClientsFake(), '/settings/display');
       const heading = await screen.findByRole('heading', { name: 'Display' });
       expect(heading).toHaveStyle({ color: '#D8D8D6' });
     });
   });
 
-  it('follows the device with System when its theme changes while Settings is open', async () => {
+  it('follows the device with System when its theme changes while the page is open', async () => {
     await withColorScheme('dark', async changeColorScheme => {
-      await openSettings(createAppClientsFake());
+      await openSettings(createAppClientsFake(), '/settings/display');
       const heading = await screen.findByRole('heading', { name: 'Display' });
       expect(heading).toHaveStyle({ color: '#D8D8D6' });
 
@@ -79,7 +79,7 @@ describe('display settings', () => {
     await withColorScheme('light', async () => {
       const session = new SessionFake('signed-in');
       const clients = createAppClientsFake({ session, themeChoice: new ThemeChoiceFake('dark') });
-      await openSignedInScreens(clients, '/settings');
+      await openSignedInScreens(clients, '/settings/display');
       await screen.findByRole('heading', { name: 'Display' });
 
       await act(async () => session.publish('signed-out'));
@@ -90,6 +90,7 @@ describe('display settings', () => {
       const user = userEvent.setup();
       await user.press(await screen.findByRole('button', { name: 'Account' }));
       await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+      await user.press(await screen.findByRole('link', { name: /^Display/ }));
       const displayHeading = await screen.findByRole('heading', { name: 'Display' });
       expect(displayHeading).toHaveStyle({ color: '#D8D8D6' });
       expect(screen.getByRole('button', { name: 'Dark' })).toHaveProp('aria-pressed', true);

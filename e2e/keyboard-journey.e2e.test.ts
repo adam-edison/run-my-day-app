@@ -1,9 +1,4 @@
-import {
-  blocksCalendarDialog,
-  calendarCard,
-  calendarTest,
-  openSettingsAsNewUser,
-} from './_fixtures/calendar';
+import { blocksCalendarMenu, calendarTest, openCalendarPageAsNewUser } from './_fixtures/calendar';
 import { setRepeatButton } from './_fixtures/custom-repeat';
 import { dueRow, repeatRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
@@ -35,19 +30,24 @@ calendarTest(
         { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
         { id: 'workouts-id', summary: 'Workouts' },
       ];
-      const card = calendarCard(page);
-      await openSettingsAsNewUser(page, {
+      await openCalendarPageAsNewUser(page, {
         name: 'Ada',
         email: 'keyboard-journey@example.com',
         password: 'a-long-test-password',
       });
-      await card.getByRole('button', { name: 'Connect Google Calendar' }).focus();
+      await page.getByRole('button', { name: 'Connect Google Calendar' }).focus();
       await page.keyboard.press('Enter');
-      await card.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }).focus();
+      await page.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }).focus();
       await page.keyboard.press('Enter');
-      await blocksCalendarDialog(page).getByRole('radio', { name: 'Workouts' }).focus();
+      await expect(
+        blocksCalendarMenu(page).getByRole('menuitem', { name: 'ada@example.com' })
+      ).toBeFocused();
+      await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
-      await expect(card.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
+      await page.getByRole('button', { name: 'Back' }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL('/settings');
     });
 
     await calendarTest.step('scan and search the Library', () => useLibraryByKeyboard(page));

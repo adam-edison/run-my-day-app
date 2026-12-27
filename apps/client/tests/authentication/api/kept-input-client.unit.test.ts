@@ -17,11 +17,11 @@ describe('kept input client', () => {
   it('forgets every kept value when cleared', () => {
     const keptInput = new KeptInputClient();
     keptInput.keep('/tasks task-title', 'Call the bank');
-    keptInput.keep('/settings day-and-time-draft', { dayStartsAt: '06:00' });
+    keptInput.keep('/settings/day-and-time day-and-time-draft', { dayStartsAt: '06:00' });
 
     keptInput.clear();
 
     expect(keptInput.read('/tasks task-title')).toBeUndefined();
-    expect(keptInput.read('/settings day-and-time-draft')).toBeUndefined();
+    expect(keptInput.read('/settings/day-and-time day-and-time-draft')).toBeUndefined();
   });
 });

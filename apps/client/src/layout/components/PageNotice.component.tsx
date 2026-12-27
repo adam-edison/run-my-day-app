@@ -1,14 +1,14 @@
 import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
 import { View } from 'react-native';
 
-import { cardPadding } from '../../layout/layout.domain';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, iconStrokeWidth } from '../../theme/theme.domain';
-import type { MusicNoticeProps } from '../music-library.domain';
+import { cardPadding } from '../layout.domain';
+import type { PageNoticeProps } from '../setting-row.domain';
 
-export function MusicNotice({ text, isAlert = false, children }: MusicNoticeProps) {
+export function PageNotice({ text, isAlert = false, children }: PageNoticeProps) {
   const styles = useStyles();
   const { destructive } = useThemeColors();
 

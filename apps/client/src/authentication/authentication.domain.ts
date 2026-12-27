@@ -25,6 +25,14 @@ export interface PasswordFieldProps {
   aboveInput?: ReactNode;
 }
 
+export interface AuthenticationSubmitProps {
+  title: string;
+  busyTitle: string;
+  errorMessage: string;
+  isBusy: boolean;
+  onPress: () => void;
+}
+
 export type PasswordScore = 0 | 1 | 2 | 3 | 4;
 
 export interface PasswordStrengthMeterProps {

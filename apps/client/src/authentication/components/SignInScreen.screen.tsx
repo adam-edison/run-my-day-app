@@ -1,8 +1,7 @@
 import { AuthenticationLayout } from './AuthenticationLayout.component';
+import { AuthenticationSubmit } from './AuthenticationSubmit.component';
 import { EmailField } from './EmailField.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { PasswordField } from './PasswordField.component';
-import { SubmitButton } from '../../form/components/SubmitButton.component';
 import { useSignInForm } from '../hooks/use-sign-in-form.hook';
 
 export function SignInScreen() {
@@ -21,10 +20,10 @@ export function SignInScreen() {
         onChangeText={form.changePassword}
         onSubmit={form.submit}
       />
-      <FormErrorMessage message={form.errorMessage} />
-      <SubmitButton
+      <AuthenticationSubmit
         title="Sign in"
         busyTitle="Authenticating..."
+        errorMessage={form.errorMessage}
         isBusy={form.isSending}
         onPress={form.submit}
       />

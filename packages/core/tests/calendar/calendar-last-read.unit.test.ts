@@ -25,7 +25,7 @@ describe('calendar last read text', () => {
       now: '2026-12-18T11:00:00Z',
     });
 
-    expect(text).toBe('Last read at 10:42');
+    expect(text).toBe('today at 10:42');
   });
 
   it('shows the date and time for a read on an earlier day', () => {
@@ -37,7 +37,7 @@ describe('calendar last read text', () => {
       now: '2026-12-18T11:00:00Z',
     });
 
-    expect(text).toBe('Last read Dec 17 at 10:42');
+    expect(text).toBe('Dec 17 at 10:42');
   });
 
   it('uses the user time zone', () => {
@@ -60,6 +60,6 @@ describe('calendar last read text', () => {
       now: '2026-12-18T05:00:00Z',
     });
 
-    expect(text).toBe('Last read Dec 17 at 22:30');
+    expect(text).toBe('Dec 17 at 22:30');
   });
 });
