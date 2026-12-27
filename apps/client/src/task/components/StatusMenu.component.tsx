@@ -69,9 +69,9 @@ export function StatusMenu({
       </Menu>
       <CompleteTaskConfirmation
         isOpen={isConfirmingComplete}
-        onConfirm={() => {
+        onChoose={openSteps => {
           setIsConfirmingComplete(false);
-          onCompleteTask();
+          onCompleteTask(openSteps);
         }}
         onCancel={() => setIsConfirmingComplete(false)}
       />

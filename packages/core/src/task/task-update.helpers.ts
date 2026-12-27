@@ -8,11 +8,11 @@ import type {
 } from './task-edit.domain';
 import { toPlacedGroups } from './step-group-rules.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
+import { toCompletionRecord } from './completion-record.helpers';
 import {
   isDoneStepChanged,
   keepStepProgress,
   keepStepSettings,
-  toCompletionRecord,
   toStatusAfterSteps,
 } from './task-progress.helpers';
 import type { Task } from './task.domain';

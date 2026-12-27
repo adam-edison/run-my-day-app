@@ -45,10 +45,16 @@ export const task = pgTable(
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
     completionCount: integer('completion_count').notNull().default(0),
+    statusBeforeDone: text('status_before_done').$type<TaskStatus>(),
   },
   table => [
     check('task_title_is_nonblank', sql`${table.title} <> ''`),
     createKnownValueCheck('task_status_is_known', table.status, taskStatusSchema.options),
+    createKnownValueCheck(
+      'task_status_before_done_is_known',
+      table.statusBeforeDone,
+      taskStatusSchema.options
+    ),
     createKnownValueCheck('task_priority_is_known', table.priority, taskPrioritySchema.options),
     check(
       'task_due_time_has_a_due_date',

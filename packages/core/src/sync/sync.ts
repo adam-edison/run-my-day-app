@@ -10,6 +10,7 @@ export {
   applyCompletionUndo,
   applyProgressRestore,
   applyStepDone,
+  applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
   toCreateTaskRequest,

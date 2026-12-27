@@ -4,7 +4,7 @@ import {
   toUndoneEventIds,
 } from '@run-my-day/core/activity-log';
 import {
-  isTaskCompletion,
+  isTaskChange,
   type Task,
   toCompletionUndo,
   type UndoCompletionRequest,
@@ -59,7 +59,7 @@ export class CompletionUndoService implements CompletionUndoServiceInterface {
     const undoneEventIds = toUndoneEventIds(events, {
       occurredAt: completion.occurredAt,
       changedStepIds: result.changedStepIds,
-      isTaskCompletion: isTaskCompletion(completion),
+      isTaskChange: isTaskChange(completion),
       isReopened: result.isReopened,
     });
     await this.removeFromLog(undoneEventIds, before, after);

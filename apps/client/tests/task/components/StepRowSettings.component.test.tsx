@@ -106,12 +106,14 @@ describe('the page of a step', () => {
     ).toBeOnTheScreen();
   });
 
-  it('opens no page from the row of a done step', async () => {
+  it('opens the page of a done step from its row', async () => {
     const taskApi = new TaskApiFake([toGymTask('done')]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    await screen.findByText('Put on shoes');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    expect(screen.queryByRole('button', { name: 'Settings of Pack gym bag' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Settings of Put on shoes' })).toBeOnTheScreen();
+    await openStep(user, 'Pack gym bag');
+
+    expect(await screen.findByLabelText('Step name')).toHaveTextContent('Pack gym bag');
+    expect(screen.getByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
   });
 });
