@@ -55,6 +55,16 @@ describe('signed-in screens', () => {
       expect(screen.queryByText('Task editor screen')).toBeNull();
     });
 
+    it('shows sign-in when the user opens the media button settings', async () => {
+      const session = new SessionFake('signed-out');
+      const clients = createAppClientsFake({ session });
+
+      await openProtectedApp(clients, '/settings/media-buttons');
+
+      expect(screen.getByText('Sign-in screen')).toBeOnTheScreen();
+      expect(screen.queryByText('Loading your settings…')).toBeNull();
+    });
+
     it('shows the sign-in screen and forgets the sign-in', async () => {
       const session = new SessionFake('signed-out');
       const rememberedSignIn = new RememberedSignInFake(true);

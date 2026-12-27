@@ -55,8 +55,10 @@ export class SyncServerClient implements SyncServerInterface {
 
   async refresh(signal: AbortSignal): Promise<void> {
     let isChangeSent = false;
+    let areButtonsSaved = false;
     const stopWatching = this.deviceData.subscribe(event => {
       isChangeSent ||= event === 'changeSent';
+      areButtonsSaved ||= event === 'mediaButtonsSaved';
     });
     const read = this.serverApis.deviceCopyApi.readCopy(signal);
     const copy = await read.finally(stopWatching);
@@ -67,7 +69,8 @@ export class SyncServerClient implements SyncServerInterface {
 
     const { store } = await this.deviceData.whenOpen();
     const loadedAt = this.clock.now().toISOString();
-    const replacement = store.replaceWithServerCopy({ ...copy, loadedAt });
+    const mediaButtons = areButtonsSaved ? store.readMediaButtons() : copy.mediaButtons;
+    const replacement = store.replaceWithServerCopy({ ...copy, mediaButtons, loadedAt });
 
     if (replacement === 'replaced') {
       this.deviceData.notify('copyReplaced');

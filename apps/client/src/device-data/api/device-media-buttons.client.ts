@@ -24,11 +24,8 @@ export class DeviceMediaButtonsClient implements MediaButtonsApiInterface {
     return store.readMediaButtons();
   }
 
-  async saveMediaButton(
-    request: SaveMediaButtonRequest,
-    signal: AbortSignal
-  ): Promise<MediaButtons> {
-    const buttons = await this.serverApi.saveMediaButton(request, signal);
+  async saveMediaButton(request: SaveMediaButtonRequest): Promise<MediaButtons> {
+    const buttons = await this.serverApi.saveMediaButton(request);
     const { store } = await this.deviceLoader.whenOpen();
     store.saveMediaButtons(buttons);
     this.deviceData.notify('mediaButtonsSaved');

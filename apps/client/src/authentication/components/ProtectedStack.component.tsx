@@ -52,6 +52,7 @@ export function ProtectedStack() {
                     <Stack.Screen name="library" />
                     <Stack.Screen name="settings/index" />
                     <Stack.Screen name="settings/music-library" />
+                    <Stack.Screen name="settings/media-buttons" />
                     <Stack.Screen name="settings/files-not-added" />
                   </Stack.Protected>
                   <Stack.Protected guard={isSupportedBuild && !isSignedIn}>

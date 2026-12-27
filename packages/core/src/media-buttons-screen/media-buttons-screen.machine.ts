@@ -18,8 +18,8 @@ export function createMediaButtonsScreenMachine(mediaButtonsApi: MediaButtonsApi
       readButtons: fromPromise<MediaButtons>(({ signal }) =>
         mediaButtonsApi.readMediaButtons(signal)
       ),
-      saveButton: fromPromise<MediaButtons, SaveMediaButtonRequest>(({ input, signal }) =>
-        mediaButtonsApi.saveMediaButton(input, signal)
+      saveButton: fromPromise<MediaButtons, SaveMediaButtonRequest>(({ input }) =>
+        mediaButtonsApi.saveMediaButton(input)
       ),
     },
   }).createMachine({

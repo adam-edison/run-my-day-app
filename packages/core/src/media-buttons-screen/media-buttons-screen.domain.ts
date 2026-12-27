@@ -5,7 +5,7 @@ import type { createMediaButtonsScreenMachine } from './media-buttons-screen.mac
 
 export interface MediaButtonsApiInterface {
   readMediaButtons(signal: AbortSignal): Promise<MediaButtons>;
-  saveMediaButton(request: SaveMediaButtonRequest, signal: AbortSignal): Promise<MediaButtons>;
+  saveMediaButton(request: SaveMediaButtonRequest): Promise<MediaButtons>;
 }
 
 export interface MediaButtonsScreenContext {

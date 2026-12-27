@@ -11,7 +11,7 @@ export class MediaButtonsApiClient implements MediaButtonsServerInterface {
     this.serverConnection = serverConnection;
   }
 
-  saveMediaButton(request: SaveMediaButtonRequest, signal: AbortSignal): Promise<MediaButtons> {
-    return this.serverConnection.rpc.mediaButtons.save(request, { signal });
+  saveMediaButton(request: SaveMediaButtonRequest): Promise<MediaButtons> {
+    return this.serverConnection.rpc.mediaButtons.save(request);
   }
 }
