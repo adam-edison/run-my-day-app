@@ -24,7 +24,10 @@ export async function startSyncedDevice(serverOrigin: string) {
   const outbox = new SyncOutboxClient(deviceData);
   const sync = startSync(outbox, syncServer);
   const changeStream = new ChangeStreamClient({ serverConnection });
-  const watch = startWatching(changeStream, () => sync.send({ type: 'changeNoticed' }));
+  const watch = startWatching(changeStream, () => {
+    deviceData.notify('changeNoticed');
+    sync.send({ type: 'changeNoticed' });
+  });
   watch.send({ type: 'connectRequested' });
   const { store } = await deviceData.whenOpen();
   return { store };

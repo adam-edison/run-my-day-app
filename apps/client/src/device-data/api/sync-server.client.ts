@@ -9,13 +9,17 @@ import {
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type {
   ChangeSenders,
+  DeviceDataEvent,
   DeviceDataInterface,
   DeviceServerApis,
+  DeviceStoreInterface,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
+
+const OUTDATING_EVENTS = new Set<DeviceDataEvent>(['changeSent', 'changeNoticed']);
 
 const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string>> = {
   markStepDone: 'alreadyDone',
@@ -31,6 +35,9 @@ export class SyncServerClient implements SyncServerInterface {
   private readonly deviceData: DeviceDataInterface;
   private readonly serverApis: DeviceServerApis;
   private readonly clock: ClockClientInterface;
+  private sharedRead: { store: DeviceStoreInterface; done: Promise<void> } | null = null;
+  private startedReads = 0;
+  private newestSavedRead = 0;
 
   constructor(input: SyncServerClientInput) {
     this.deviceData = input.deviceData;
@@ -54,6 +61,34 @@ export class SyncServerClient implements SyncServerInterface {
   }
 
   async refresh(signal: AbortSignal): Promise<void> {
+    const { store } = await this.deviceData.whenOpen();
+
+    if (this.sharedRead?.store === store) {
+      return this.sharedRead.done;
+    }
+
+    const stopSharing = () => {
+      if (this.sharedRead === read) {
+        this.sharedRead = null;
+      }
+    };
+    const stopWatching = this.deviceData.subscribe(event => {
+      if (OUTDATING_EVENTS.has(event)) {
+        stopSharing();
+      }
+    });
+    const done = this.replaceCopy(store, signal).finally(() => {
+      stopWatching();
+      stopSharing();
+    });
+    const read = { store, done };
+    this.sharedRead = read;
+    return done;
+  }
+
+  private async replaceCopy(store: DeviceStoreInterface, signal: AbortSignal): Promise<void> {
+    this.startedReads += 1;
+    const readNumber = this.startedReads;
     let isChangeSent = false;
     const stopWatching = this.deviceData.subscribe(event => {
       isChangeSent ||= event === 'changeSent';
@@ -61,15 +96,15 @@ export class SyncServerClient implements SyncServerInterface {
     const read = this.serverApis.deviceCopyApi.readCopy(signal);
     const copy = await read.finally(stopWatching);
 
-    if (isChangeSent) {
+    if (isChangeSent || readNumber < this.newestSavedRead) {
       return;
     }
 
-    const { store } = await this.deviceData.whenOpen();
     const loadedAt = this.clock.now().toISOString();
     const replacement = store.replaceWithServerCopy({ ...copy, loadedAt });
 
     if (replacement === 'replaced') {
+      this.newestSavedRead = readNumber;
       this.deviceData.notify('copyReplaced');
     }
   }

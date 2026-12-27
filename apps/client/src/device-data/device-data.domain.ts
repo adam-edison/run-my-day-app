@@ -102,6 +102,7 @@ export interface DeviceDataInterface {
 export type DeviceDataEvent =
   | 'changeQueued'
   | 'changeSent'
+  | 'changeNoticed'
   | 'copyReplaced'
   | 'refusalRecorded'
   | 'calendarRead'
