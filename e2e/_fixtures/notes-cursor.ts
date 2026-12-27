@@ -16,6 +16,16 @@ export async function clickBeforeCharacter(text: Locator, index: number): Promis
   await text.click({ position });
 }
 
+export async function moveCaret(field: Locator, place: 'start' | 'end'): Promise<void> {
+  await field.evaluate((element, target) => {
+    if (!(element instanceof HTMLTextAreaElement)) {
+      throw new Error('The caret moves only in a text field');
+    }
+    const index = target === 'start' ? 0 : element.value.length;
+    element.setSelectionRange(index, index);
+  }, place);
+}
+
 export async function readCaret(field: Locator): Promise<number | null> {
   return field.evaluate(element =>
     element instanceof HTMLTextAreaElement ? element.selectionStart : null
