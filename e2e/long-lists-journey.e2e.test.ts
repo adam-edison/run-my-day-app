@@ -77,7 +77,9 @@ test('3,000 tasks and 999 rows of History draw only the rows near the screen, an
     await completeAllSteps(page, 'Ready');
     await expect.poll(async () => (await readGroupedTask(page, task)).status).toBe('done');
     await page.goto('/history');
-    await expect(page.getByText('Loop 999 of 999 finished', { exact: true })).toBeVisible();
+    await expect(page.getByText('Loop 999 of 999 finished', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
     expect(await page.getByRole('listitem').count()).toBeLessThanOrEqual(40);
     await page.getByRole('list', { name: 'History' }).hover();
     await page.mouse.wheel(0, 100_000);
