@@ -1,10 +1,12 @@
 import {
   chmodSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { delimiter, join } from 'node:path';
@@ -115,6 +117,30 @@ describe('the script that creates the settings file', () => {
       expect(settingsText).toBe(
         `PORT=4000\nLOG_LEVEL=info\nCALENDAR_TOKEN_ENCRYPTION_KEY=${key}\n`
       );
+    });
+
+    it('adds the key to a file that has text outside UTF-8', () => {
+      const settingsBytes = Buffer.from('# café\nCALENDAR_TOKEN_ENCRYPTION_KEY=\n', 'latin1');
+      writeFileSync(settingsPath, settingsBytes);
+
+      const { exitCode } = runCreateSettings(folder);
+
+      const settingsText = readFileSync(settingsPath, 'latin1');
+      const key = readNewKey(settingsText);
+      expect(exitCode).toBe(0);
+      expect(settingsText).toBe(`# café\nCALENDAR_TOKEN_ENCRYPTION_KEY=${key}\n`);
+    });
+
+    it('adds the key to the linked file when the settings file is a link', () => {
+      const linkedPath = join(folder, 'linked-settings');
+      writeFileSync(linkedPath, 'CALENDAR_TOKEN_ENCRYPTION_KEY=\n');
+      symlinkSync(linkedPath, settingsPath);
+
+      runCreateSettings(folder);
+
+      const key = readNewKey(readFileSync(linkedPath, 'utf8'));
+      expect(lstatSync(settingsPath).isSymbolicLink()).toBe(true);
+      expect(readFileSync(settingsPath, 'utf8')).toBe(`CALENDAR_TOKEN_ENCRYPTION_KEY=${key}\n`);
     });
 
     it('takes away the access of other users', () => {
