@@ -5,6 +5,7 @@ import {
   createTaskMenuMachine,
   isUndoable,
   type TaskMenuChange,
+  toPickedDateChange,
   toTaskMenuChoices,
 } from '@run-my-day/core/task-menu';
 import { toDueDraft } from '@run-my-day/core/task-editor';
@@ -41,7 +42,7 @@ export function useTaskMenu(page: TaskListPage | null, refreshTasks: () => void)
     calendarSettings,
     onChangeDue: ({ date, time, isOptional }, _timing, repeat) => {
       const due = date === '' ? null : { date, time: time === '' ? null : time, isOptional };
-      send({ type: 'changeChosen', change: { type: 'save', fields: { due, repeat } } });
+      send({ type: 'changeChosen', change: toPickedDateChange(shownTask, { due, repeat }) });
     },
   });
 

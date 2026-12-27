@@ -423,7 +423,7 @@ another user opens the image's address     -> not found
 you add a 25 MB photo                      -> refused, larger than 20 MB
 ```
 
-A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. Removing the due date does not count, and it keeps the count. An optional task that moves on by itself does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
+A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. An optional task that moves on by itself does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
 
 ```text
 "Pay rent", due Dec 16, today is Dec 16

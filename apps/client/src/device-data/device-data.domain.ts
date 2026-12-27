@@ -11,11 +11,8 @@ import type {
   TaskChangeRequest,
   UndoCompletionRequest,
 } from '@run-my-day/core/task';
-import type {
-  MoveToNextDateResult,
-  RestoreProgressResult,
-  TaskEditorApiInterface,
-} from '@run-my-day/core/task-editor';
+import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { SQL, SQLWrapper } from 'drizzle-orm';

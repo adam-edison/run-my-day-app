@@ -18,8 +18,12 @@ describe('moving a recurring task to its next due date', () => {
   it('moves "Push-ups" with "Owe all" from Monday to Wednesday, which is still overdue, and does not count it as postponed', () => {
     const task = toCleanKitchen({
       title: 'Push-ups',
-      due: { date: '2026-12-14', time: '07:00', isOptional: true },
-      steps: [{ ...dishes, status: 'done', timeSpentSeconds: 60 }, floor],
+      due: { date: '2026-12-14', time: null, isOptional: false },
+      steps: [
+        { ...dishes, status: 'done', timeSpentSeconds: 60 },
+        floor,
+        { ...floor, id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e03', title: 'Trash' },
+      ],
       repeat: {
         type: 'dueDates',
         ifMissed: 'oweAll',
@@ -31,12 +35,32 @@ describe('moving a recurring task to its next due date', () => {
     const moved = moveToNextDueDate(task, friday);
 
     expect(moved.task).toMatchObject({
-      due: { date: '2026-12-16', time: '07:00', isOptional: true },
-      steps: [{ status: 'ready', timeSpentSeconds: null }, { status: 'ready' }],
+      due: { date: '2026-12-16' },
+      steps: [
+        { status: 'ready', timeSpentSeconds: null },
+        { status: 'ready' },
+        { status: 'ready' },
+      ],
       completionCount: 0,
       lastCompletedAt: null,
     });
     expect(moved.task.postponeCount ?? 0).toBe(0);
+  });
+
+  it('keeps the due time and the optional setting', () => {
+    const task = toCleanKitchen({
+      due: { date: '2026-12-18', time: '07:00', isOptional: true },
+      repeat: {
+        type: 'dueDates',
+        ifMissed: 'oweAll',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+    });
+
+    const moved = moveToNextDueDate(task, friday);
+
+    expect(moved.task.due).toEqual({ date: '2026-12-19', time: '07:00', isOptional: true });
   });
 
   it('moves "Push-ups" with "Stay overdue" from Monday to next Monday, and counts it as postponed', () => {

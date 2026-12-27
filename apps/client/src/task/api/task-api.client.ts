@@ -16,7 +16,6 @@ import {
   type CompleteTaskResult,
   type LoadTaskResult,
   type MarkStepDoneResult,
-  type MoveToNextDateResult,
   type RestoreProgressResult,
   type SaveTaskResult,
   type TaskEditorApiInterface,
@@ -25,6 +24,7 @@ import {
   toStepRefusals,
   toTooLongRoutineNames,
 } from '@run-my-day/core/task-editor';
+import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';

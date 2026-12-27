@@ -7,7 +7,7 @@ import { openDeviceDatabase } from '../../_fixtures/device-data/device-database'
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 
 const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
-const message = 'This task changed elsewhere after you checked it off, so it cannot be undone.';
+const message = 'This task changed elsewhere after your change, so it cannot be undone.';
 
 beforeEach(() => {
   jest.useFakeTimers();

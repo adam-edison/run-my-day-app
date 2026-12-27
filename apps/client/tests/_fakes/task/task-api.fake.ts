@@ -29,12 +29,11 @@ import type {
   CompletionUndoInput,
   LoadTaskResult,
   MarkStepDoneResult,
-  MoveToNextDateResult,
   RestoreProgressResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
-import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
+import type { MoveToNextDateResult, TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import { toNextDateRequest } from '@run-my-day/core/sync';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 

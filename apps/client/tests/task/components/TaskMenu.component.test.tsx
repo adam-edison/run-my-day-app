@@ -127,6 +127,36 @@ describe('menu of a held task', () => {
     expect(taskApi.tasks[0]?.due).toEqual({ date: '2026-12-24', time: null, isOptional: false });
   });
 
+  it('sends only the date that is picked for a task that repeats 3 times', async () => {
+    const task = {
+      ...toOneStepTask('a', 'Vitamins', 'ready'),
+      due: { date: '2026-12-16', time: null, isOptional: false },
+      repeat: { ...daily, ends: { type: 'afterCount' as const, count: 3, completedCount: 1 } },
+    };
+    const taskApi = new TaskApiFake([task], wednesday);
+    const clock = new ClockClientFake(new Date(wednesday));
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.longPress(await screen.findByRole('link', { name: 'Vitamins, Today' }), {
+      duration: 600,
+    });
+    await user.press(screen.getByRole('menuitem', { name: 'Pick a date' }));
+    await user.clear(await screen.findByLabelText('Date'));
+    await user.type(screen.getByLabelText('Date'), '2026-12-24');
+    await user.press(screen.getByRole('button', { name: 'Set date' }));
+
+    expect(await screen.findByText('Due Thu, Dec 24.')).toBeOnTheScreen();
+    expect(taskApi.savedRequests).toEqual([
+      {
+        id: task.id,
+        due: { date: '2026-12-24', time: null, isOptional: false },
+        editEventId: null,
+        changeId: expect.any(String),
+      },
+    ]);
+  });
+
   it('offers only Archive for a Done task, archives it with no question, and brings it back with Undo', async () => {
     const task = toOneStepTask('a', 'Pay rent', 'done');
     const taskApi = new TaskApiFake([task], wednesday);

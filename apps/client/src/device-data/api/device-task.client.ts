@@ -31,12 +31,11 @@ import type {
   CompletionUndoInput,
   LoadTaskResult,
   MarkStepDoneResult,
-  MoveToNextDateResult,
   RestoreProgressResult,
   SaveTaskResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
-import type { TaskMenuApiInterface } from '@run-my-day/core/task-menu';
+import type { MoveToNextDateResult, TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { applyTaskCompletion } from '../../src/sync/task-device-changes.helpers';
 import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
 import { toCurrentTask } from '../../src/task/optional-due.helpers';
-import { isPostponement } from '../../src/task/postpone.helpers';
+import { isPostponement, toPostponeCount } from '../../src/task/postpone.helpers';
 import { toMoment } from '../_fixtures/task/device-moment';
 import { moveDue } from '../_fixtures/task/due-move';
 import { complete, toCleanKitchen } from '../_fixtures/task/task-completion';
@@ -35,6 +35,16 @@ describe('postpone count of a task', () => {
     expect(isPostponement({ date: '2026-12-20' }, { date: '2026-12-25' }, today)).toBe(false);
     expect(isPostponement({ date: '2026-12-16' }, null, today)).toBe(false);
     expect(isPostponement(null, { date: '2026-12-17' }, today)).toBe(false);
+  });
+
+  it('does not count a move again when another device already moved the task to the same day', () => {
+    const task = toCleanKitchen({
+      due: { date: '2026-12-17', time: null, isOptional: false },
+      postponeCount: 1,
+    });
+
+    expect(toPostponeCount(task, { dueDate: '2026-12-17', change: 1 })).toBe(1);
+    expect(toPostponeCount(task, { dueDate: '2026-12-18', change: 1 })).toBe(2);
   });
 
   it('stays the same when an optional daily task moves on by itself', () => {

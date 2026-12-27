@@ -81,7 +81,7 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   repeatDoesNotFit:
     'The due date or the repeat changed elsewhere, and they no longer fit together. ' +
     'Change one of them to save.',
-  undoOutdated: 'This task changed elsewhere after you checked it off, so it cannot be undone.',
+  undoOutdated: 'This task changed elsewhere after your change, so it cannot be undone.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
@@ -96,7 +96,6 @@ export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRej
 const TASK_MENU_ERRORS = {
   ...TASK_EDITOR_ERRORS,
   routineTooLong: `${routineTooLongMessage} ${SHORTEN_TASK_MESSAGE}`,
-  undoOutdated: 'This task changed elsewhere after your change, so it cannot be undone.',
   repeatDoesNotFit: 'The repeat of this task does not allow this date. Your change is not saved.',
 };
 

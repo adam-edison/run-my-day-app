@@ -42,6 +42,8 @@ export type OutboxChange =
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
 
+export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
+
 export interface OutboxEntry {
   id: string;
   change: OutboxChange;

@@ -15,8 +15,10 @@ export function isPostponement(
 }
 
 export function toPostponeCount(
-  { postponeCount }: Pick<Task, 'postponeCount'>,
-  change: PostponeChange
+  { due, postponeCount }: Pick<Task, 'due' | 'postponeCount'>,
+  { dueDate, change }: { dueDate: string | undefined; change: PostponeChange }
 ): Task['postponeCount'] {
-  return change === undefined ? postponeCount : Math.max(0, (postponeCount ?? 0) + change);
+  const isMovedElsewhere = change === 1 && due?.date === dueDate;
+  const isKept = change === undefined || isMovedElsewhere;
+  return isKept ? postponeCount : Math.max(0, (postponeCount ?? 0) + change);
 }

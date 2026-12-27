@@ -27,7 +27,7 @@ export function createTaskEditorContext({ id, editEventId }: TaskEditorInput): T
     editEventId,
     undoRepeatRemoval: false,
     isDueUndone: false,
-    postponedDates: [],
+    postponements: [],
     isLeaving: false,
     retryCount: 0,
     rejection: null,

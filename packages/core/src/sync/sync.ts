@@ -26,6 +26,7 @@ export {
   findItemRefusals,
   findRefusedEntryIds,
   findRefusedItemIds,
+  findUndoneRefusalIds,
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,

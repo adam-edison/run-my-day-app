@@ -3,8 +3,8 @@ import type { TaskChangeRequest } from '../task/task-change.domain';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import type { Due, Task } from '../task/task.domain';
 import type {
-  MoveToNextDateResult,
   TaskEditorApiInterface,
+  TaskEditorRefusal,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
 
@@ -44,6 +44,8 @@ export type TaskMenuNotice =
   | { type: 'failed' };
 
 export type UndoableNotice = TaskMenuNotice & { undo: TaskMenuUndo };
+
+export type MoveToNextDateResult = { type: 'moved'; task: Task } | TaskEditorRefusal;
 
 export interface TaskMenuApiInterface extends Pick<
   TaskEditorApiInterface,

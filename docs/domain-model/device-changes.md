@@ -6,9 +6,9 @@ A change that the server accepts shows on every other open device within 2 secon
 
 A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task, routine, or task view shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
-A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
+A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. "Next date" counts as a save of the due date. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
 
-An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the completion cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first.
+An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the change cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first. When the server refused the change itself, the device forgets both the change and its undo, because the server never made the change.
 
 ```text
 Waiting: save "Vitamins" with 1 time, then rename "Pay rent" to "Pay March rent"

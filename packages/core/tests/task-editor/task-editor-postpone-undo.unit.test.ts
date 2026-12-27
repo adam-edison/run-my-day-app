@@ -39,6 +39,45 @@ describe('postpone count in the task editor machine', () => {
     expect(actor.getSnapshot().context.savedProgress.postponeCount).toBe(2);
   });
 
+  it('goes back to 0 when two postponements with a move back between them are undone one by one', async () => {
+    const task = toCleanKitchen({ due: { date: '2026-12-16', time: null, isOptional: false } });
+    const saveTask = createSavingTask(task, toMoment('2026-12-16T12:00:00.000Z'));
+    const { actor } = await startReadyEditor({ task, saveTask });
+
+    for (const date of ['2026-12-17', '2026-12-16', '2026-12-17']) {
+      const { draft } = actor.getSnapshot().context;
+      const due = { date, time: '', isOptional: false };
+      actor.send({ type: 'dueChanged', draft: { ...draft, due }, timing: 'tapped' });
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    const counts = [actor.getSnapshot().context.savedProgress.postponeCount];
+    for (let undo = 1; undo <= 3; undo += 1) {
+      actor.send({ type: 'undoRequested' });
+      await vi.advanceTimersByTimeAsync(1000);
+      counts.push(actor.getSnapshot().context.savedProgress.postponeCount);
+    }
+
+    expect(counts).toEqual([2, 1, 1, 0]);
+  });
+
+  it('stays the same when a cleared date comes back on undo', async () => {
+    const task = toCleanKitchen({ due: { date: '2026-12-16', time: null, isOptional: false } });
+    const saveTask = createSavingTask(task, toMoment('2026-12-16T12:00:00.000Z'));
+    const { actor } = await startReadyEditor({ task, saveTask });
+
+    for (const date of ['2026-12-17', '2026-12-16', '']) {
+      const { draft } = actor.getSnapshot().context;
+      const due = { date, time: '', isOptional: false };
+      actor.send({ type: 'dueChanged', draft: { ...draft, due }, timing: 'tapped' });
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    actor.send({ type: 'undoRequested' });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(actor.getSnapshot().context.savedDraft.due.date).toBe('2026-12-16');
+    expect(actor.getSnapshot().context.savedProgress.postponeCount).toBe(1);
+  });
+
   it('stays the same when the undo of a move to an earlier day makes the task due later again', async () => {
     const task = toCleanKitchen({
       due: { date: '2026-12-20', time: null, isOptional: false },

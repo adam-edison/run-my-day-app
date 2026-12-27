@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { toTaskMenuChoices } from '../../src/task-menu/task-menu-choices.helpers';
+import {
+  toPickedDateChange,
+  toTaskMenuChoices,
+} from '../../src/task-menu/task-menu-choices.helpers';
 
 const settings = {
   effectiveFrom: '2026-01-01T00:00:00.000Z',
@@ -90,5 +93,19 @@ describe('choices for a held task', () => {
         { ...moment, history: [settings] }
       )
     ).toEqual(locked);
+  });
+
+  it('sends the repeat with a picked date only when the repeat changed', () => {
+    const due = { date: '2026-12-20', time: null, isOptional: false };
+    const everyOtherDay = { ...daily, rule: { ...daily.rule, interval: 2 } };
+
+    expect(toPickedDateChange({ repeat: daily }, { due, repeat: daily })).toEqual({
+      type: 'save',
+      fields: { due },
+    });
+    expect(toPickedDateChange({ repeat: daily }, { due, repeat: everyOtherDay })).toEqual({
+      type: 'save',
+      fields: { due, repeat: everyOtherDay },
+    });
   });
 });

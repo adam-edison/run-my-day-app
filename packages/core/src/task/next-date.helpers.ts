@@ -44,6 +44,6 @@ export function moveToNextDate(
 
   const status = task.status === 'started' ? 'ready' : task.status;
   const steps = toFreshSteps(task.steps);
-  const postponeCount = toPostponeCount(task, postponeChange);
+  const postponeCount = toPostponeCount(task, { dueDate, change: postponeChange });
   return { type: 'moved', task: { ...task, status, steps, due, postponeCount } };
 }

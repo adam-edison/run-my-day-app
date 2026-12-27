@@ -34,6 +34,16 @@ export function findDroppedUndoIds(entries: StoredOutboxEntry[], itemId: string)
   return dropped.map(entry => entry.id);
 }
 
+export function findUndoneRefusalIds(entries: StoredOutboxEntry[], undo: OutboxEntry): string[] {
+  if (undo.change.type !== 'undoCompletion') {
+    return [];
+  }
+
+  const { completionId } = undo.change.request;
+  const isRefused = entries.some(({ id, refusal }) => id === completionId && refusal !== null);
+  return isRefused ? [completionId, undo.id] : [];
+}
+
 export function findItemRefusals(entries: StoredOutboxEntry[], itemId: string): string[] {
   const itemEntries = entries.filter(entry => toItemId(entry) === itemId);
   const isWaiting = itemEntries.some(entry => entry.refusal === null);
