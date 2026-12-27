@@ -40,8 +40,9 @@ export class DeviceCalendarClient implements CalendarApiInterface, CalendarEvent
     return this.serverApi.startCalendarConnection(signal);
   }
 
-  async disconnectCalendar(signal: AbortSignal): Promise<CalendarStatus> {
-    const status = await this.serverApi.disconnectCalendar(signal);
+  async disconnectCalendar(): Promise<CalendarStatus> {
+    const status = await this.serverApi.disconnectCalendar(new AbortController().signal);
+    this.deviceData.notify('calendarDisconnected');
     await this.replaceSavedRead();
     return status;
   }

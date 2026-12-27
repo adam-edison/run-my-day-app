@@ -36,7 +36,11 @@ export function EdgePanel({
         <RaisedSurface shape={shape} role="dialog" aria-label={title} aria-modal style={style}>
           <PanelHeader title={title} closeLabel={closeLabel} onClose={onClose} />
           {header}
-          <ScrollView style={styles.contents} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+            style={styles.contents}
+          >
             {children}
           </ScrollView>
         </RaisedSurface>

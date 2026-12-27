@@ -23,6 +23,7 @@ export function SettingValueButton({
       aria-label={`${label}, ${valueText}`}
       aria-haspopup={popup}
       aria-expanded={isOpen}
+      aria-busy={isDisabled}
       aria-disabled={isDisabled}
       style={isDisabled && styles.disabled}
       onPress={isDisabled ? undefined : onPress}

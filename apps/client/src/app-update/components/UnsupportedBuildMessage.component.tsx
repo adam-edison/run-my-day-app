@@ -1,9 +1,10 @@
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useAppClients } from '../../app.context';
+import { Button } from '../../form/components/Button.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import type { AppUpdateInterface } from '../app-update.domain';
 
 export function UnsupportedBuildMessage() {
@@ -26,14 +27,8 @@ export function UnsupportedBuildMessage() {
 
 function ReloadButton() {
   const { appUpdate } = useAppClients();
-  const styles = useStyles();
   const reload = keepMessageAfterFailedReload.bind(undefined, appUpdate);
-
-  return (
-    <Pressable role="button" style={styles.button} onPress={reload}>
-      <ThemedText style={styles.buttonTitle}>Reload</ThemedText>
-    </Pressable>
-  );
+  return <Button title="Reload" variant="primary" size="wide" onPress={reload} />;
 }
 
 function keepMessageAfterFailedReload(appUpdate: AppUpdateInterface): void {
@@ -51,16 +46,4 @@ const useStyles = themedStyles(colors => ({
   },
   title: { textAlign: 'center', fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26 },
   text: { textAlign: 'center', fontSize: 15.5, lineHeight: 22 },
-  button: {
-    justifyContent: 'center',
-    height: 44,
-    paddingHorizontal: 24,
-    borderRadius: radius.base,
-    backgroundColor: colors.primary,
-  },
-  buttonTitle: {
-    color: colors.primaryForeground,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.label,
-  },
 }));

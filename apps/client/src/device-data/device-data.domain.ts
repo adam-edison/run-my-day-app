@@ -104,6 +104,7 @@ export type DeviceDataEvent =
   | 'copyReplaced'
   | 'refusalRecorded'
   | 'calendarRead'
+  | 'calendarDisconnected'
   | 'commentsChanged';
 
 export interface DeviceUserInterface {

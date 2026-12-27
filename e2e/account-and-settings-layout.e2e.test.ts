@@ -74,7 +74,8 @@ calendarTest(
 
     await checkScreen(page, 'the Display page', async () => {
       await page.getByRole('link', { name: /^Display/ }).click();
-      await expect(page.getByRole('group', { name: 'Theme' })).toBeVisible();
+      const dark = page.getByRole('button', { name: 'Dark', exact: true });
+      expect((await readBox(dark)).height).toBe(44);
     });
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {
@@ -95,7 +96,8 @@ calendarTest(
       const zones = await page.getByRole('radio').allTextContents();
       const longest = zones.slice(1).reduce((a, b) => (b.length > a.length ? b : a));
       await page.getByRole('radio', { name: longest, exact: true }).click();
-      await expect(page.getByRole('button', { name: `Time zone, ${longest}` })).toBeEnabled();
+      await expect(page.getByRole('button', { name: `Time zone, ${longest}` })).toBeVisible();
+      await expect(page.getByText('Saving…')).toBeHidden();
       const icon = page.getByRole('button', { name: /^Time zone, / }).locator('svg');
       expect((await readBox(icon.first())).width).toBe(16);
     });

@@ -47,7 +47,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     });
   });
 
-  it('connects, returns to Settings, and reads back as connected', async () => {
+  it('connects, returns to the Calendar page, and reads back as connected', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
     const { agent } = await signUpCalendarUser(app, '203.0.113.82');

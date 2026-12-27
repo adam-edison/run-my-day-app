@@ -26,16 +26,17 @@ export function DisplayScreen() {
               key={option}
               role="button"
               aria-pressed={isChosen}
-              hitSlop={6}
-              style={[styles.option, isChosen && styles.chosenOption]}
+              style={styles.pressArea}
               onPress={() => choose(option)}
             >
-              <ThemedText
-                numberOfLines={1}
-                style={[styles.optionLabel, isChosen && styles.chosenOptionLabel]}
-              >
-                {themeLabels[option]}
-              </ThemedText>
+              <View style={[styles.option, isChosen && styles.chosenOption]}>
+                <ThemedText
+                  numberOfLines={1}
+                  style={[styles.optionLabel, isChosen && styles.chosenOptionLabel]}
+                >
+                  {themeLabels[option]}
+                </ThemedText>
+              </View>
             </Pressable>
           );
         })}
@@ -57,6 +58,7 @@ const useStyles = themedStyles(colors => ({
   },
   label: { flex: 1, minWidth: 0, fontSize: fontSize.button },
   options: { flexDirection: 'row', gap: 6 },
+  pressArea: { justifyContent: 'center', height: 44 },
   option: {
     justifyContent: 'center',
     height: 32,

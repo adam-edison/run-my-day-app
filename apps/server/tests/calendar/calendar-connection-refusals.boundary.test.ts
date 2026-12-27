@@ -169,7 +169,7 @@ describe('Google Calendar connections that do not finish', () => {
     expect(address).toBe('/settings/calendar?calendar=failed');
   });
 
-  it('returns to Settings and stores nothing when the session ended before Google answered', async () => {
+  it('returns to the Calendar page and stores nothing when the session ended before Google answered', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google);
     const { agent, userId } = await signUpCalendarUser(app, '203.0.113.98');

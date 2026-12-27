@@ -94,6 +94,7 @@ describe('CreateAccountScreen password', () => {
       await typePassword('password');
 
       expect(await screen.findByText('Very weak')).toBeOnTheScreen();
+      expect(screen.getByRole('img', { name: 'Strength: Very weak' })).toBeOnTheScreen();
     });
 
     it('shows Very strong for a password the estimator scores 4', async () => {

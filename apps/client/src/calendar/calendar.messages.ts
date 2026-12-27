@@ -48,6 +48,10 @@ export function toProblemText(
   status: CalendarStatus,
   message: CalendarMessage | null
 ): string | null {
+  if (status.state === 'clientRefused' && message === 'clientRefused') {
+    return null;
+  }
+
   if (status.state !== 'connected') {
     return problemTexts[status.state] ?? null;
   }

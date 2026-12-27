@@ -1,4 +1,5 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DeviceCalendarClient } from '../../../src/device-data/api/device-calendar.client';
@@ -85,9 +86,23 @@ describe('device calendar events on SQLite', () => {
     await calendar.readEvents();
     server.failsRead = true;
 
-    await calendar.disconnectCalendar(new AbortController().signal);
+    await calendar.disconnectCalendar();
 
     await expect(calendar.findEvents()).rejects.toThrow('The server did not answer');
+  });
+
+  it('tells the pages about a disconnect that finishes after its page closed', async () => {
+    const { calendar, server, deviceData } = await openDeviceCalendar([morning]);
+    server.failsRead = true;
+    const page: CalendarApiInterface = calendar;
+    const disconnect = vi.spyOn(server, 'disconnectCalendar');
+    const listener = vi.fn();
+    deviceData.subscribe(listener);
+
+    await page.disconnectCalendar(AbortSignal.abort());
+
+    expect(disconnect).toHaveBeenCalledWith(expect.objectContaining({ aborted: false }));
+    expect(listener.mock.calls).toEqual([['calendarDisconnected']]);
   });
 
   it('ignores a read of the earlier calendar that finishes after another calendar is chosen', async () => {

@@ -21,9 +21,10 @@ export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
   const styles = useStyles();
   const filledScore = score ?? noScore;
   const label = score === null ? 'Strength' : strengthLabels[score];
+  const spokenLabel = score === null ? 'Strength' : `Strength: ${label}`;
 
   return (
-    <View style={styles.meter}>
+    <View role="img" aria-label={spokenLabel} accessible style={styles.meter}>
       <View style={styles.segments} aria-hidden>
         {segmentScores.map(segmentScore => (
           <View

@@ -1,5 +1,5 @@
 import type { CalendarStatus } from '@run-my-day/core/calendar';
-import { userEvent } from '@testing-library/react-native';
+import { act, userEvent, waitFor } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
@@ -120,6 +120,32 @@ describe('settings page', () => {
       expect(screen).toHavePathname('/settings');
     }
   );
+
+  it('shows the end of a disconnect that finishes after the return to Settings', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'calendarsUnavailable', daysAhead: 2 });
+    const clients = createAppClientsFake({ calendarApi });
+
+    await openSettings(clients);
+    expect(await screen.findByText('Connected')).toBeOnTheScreen();
+    calendarApi.status = { state: 'notConnected' };
+    await act(async () => clients.deviceData.notify('calendarDisconnected'));
+
+    expect(await screen.findByText('Not connected')).toBeOnTheScreen();
+  });
+
+  it('clears a value that the server no longer sends on the return to Settings', async () => {
+    const calendarApi = new CalendarApiFake({ state: 'calendarsUnavailable', daysAhead: 2 });
+
+    await openSettings(createAppClientsFake({ calendarApi }));
+    const user = userEvent.setup();
+    expect(await screen.findByText('Connected')).toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: /^Display/ }));
+    calendarApi.failsStatus = true;
+    await user.press(await screen.findByRole('button', { name: 'Back' }));
+
+    await waitFor(() => expect(screen.queryByText('Connected')).toBeNull());
+    expect(screen.getAllByRole('link')[0]).toHaveTextContent(/^Calendar$/);
+  });
 
   it('shows the new values after changes on the pages', async () => {
     await openSettings(createAppClientsFake({ dayAndTimeApi: new DayAndTimeApiFake() }));
