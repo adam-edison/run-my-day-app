@@ -39,7 +39,10 @@ calendarTest(
       await page.keyboard.press('Enter');
       await page.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }).focus();
       await page.keyboard.press('Enter');
-      await blocksCalendarMenu(page).getByRole('menuitem', { name: 'Workouts' }).focus();
+      await expect(
+        blocksCalendarMenu(page).getByRole('menuitem', { name: 'ada@example.com' })
+      ).toBeFocused();
+      await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
       await expect(page.getByRole('button', { name: 'Blocks calendar, Workouts' })).toBeVisible();
       await page.getByRole('button', { name: 'Back' }).focus();

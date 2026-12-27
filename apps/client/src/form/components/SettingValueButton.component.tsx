@@ -23,9 +23,9 @@ export function SettingValueButton({
       aria-label={`${label}, ${valueText}`}
       aria-haspopup={popup}
       aria-expanded={isOpen}
-      disabled={isDisabled}
+      aria-disabled={isDisabled}
       style={isDisabled && styles.disabled}
-      onPress={onPress}
+      onPress={isDisabled ? undefined : onPress}
     >
       <IconSettingRow icon={icon} label={label} value={valueText}>
         <ChevronDown

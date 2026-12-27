@@ -157,4 +157,25 @@ describe('time zone search', () => {
       screen.getByRole('radio', { name: '(GMT-8) Pacific Time - Los Angeles' })
     ).toBeOnTheScreen();
   });
+
+  it('keeps the time zone and saves nothing when the sheet is closed after a search', async () => {
+    const dayAndTimeApi = new DayAndTimeApiFake();
+    const deviceTimeZone = new DeviceTimeZoneFake('America/New_York');
+
+    await openSettings(
+      createAppClientsFake({ dayAndTimeApi, deviceTimeZone }),
+      '/settings/day-and-time'
+    );
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: /^Time zone, / }));
+    await user.type(screen.getByLabelText('Search time zones'), 'mumbai');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Time zone, Automatic: (GMT-5) Eastern Time - New York City',
+      })
+    ).toBeOnTheScreen();
+    expect(dayAndTimeApi.savedRequests).toEqual([]);
+  });
 });

@@ -1,9 +1,10 @@
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, waitFor } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
 import { FailingDayAndTimeApiFake } from '../../_fakes/day-and-time/failing-day-and-time-api.fake';
+import { PendingDayAndTimeSaveApiFake } from '../../_fakes/day-and-time/pending-day-and-time-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
@@ -113,5 +114,25 @@ describe('day and time page', () => {
     await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('button', { name: 'Day starts at, 04:00' })).toBeOnTheScreen();
+  });
+
+  it('opens no menu while a choice is saved, and opens it again after the save', async () => {
+    const dayAndTimeApi = new PendingDayAndTimeSaveApiFake();
+
+    await openSettings(createAppClientsFake({ dayAndTimeApi }), '/settings/day-and-time');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Day starts at, 04:00' }));
+    await user.press(screen.getByRole('menuitem', { name: '06:00' }));
+    const firstDay = screen.getByRole('button', { name: 'First day of the week, Monday' });
+    await user.press(firstDay);
+
+    expect(firstDay).toBeDisabled();
+    expect(screen.queryByRole('menuitem', { name: 'Sunday' })).toBeNull();
+
+    dayAndTimeApi.finishSave();
+    await waitFor(() => expect(firstDay).toBeEnabled());
+    await user.press(firstDay);
+
+    expect(screen.getByRole('menuitem', { name: 'Sunday' })).toBeOnTheScreen();
   });
 });
