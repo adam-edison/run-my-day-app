@@ -78,6 +78,29 @@ describe('opening the app of a stream', { timeout: TIMEOUT_MILLISECONDS }, () =>
     });
   });
 
+  describe('when the app starts', () => {
+    it('answers on its published port through the entrance, and moves the server to another port', async () => {
+      const harness = await startWithTickets(
+        { 38: 'Scan folders', 267: 'Show tasks' },
+        ON_MAC_MINI
+      );
+
+      await openStreamApp(harness, '1');
+
+      const containers = await listParts(harness, 'macMini', 'container');
+      const app = containers.find(name => name.endsWith('-app')) ?? '';
+      const appCopyId = app.replace('run-my-day-app-1-', '').replace('-app', '');
+      const command = await readPart(harness, 'macMini', `container/${app}/command`);
+      const calls = await listContainerCalls(harness);
+      const creation = calls.find(call => call.includes('docker create') && call.includes(app));
+      expect(command.replaceAll('\\', '')).toContain(
+        `{"port":3200,"appPort":3000,"appCopyId":"${appCopyId}","startPath":"/api/start-hand-test"}`
+      );
+      expect(creation).toContain('--publish 127.0.0.1:3200:3200 ');
+      expect(creation).toContain('--env PORT=3000 ');
+    });
+  });
+
   describe('when the ticket has its own worktree in the clone', () => {
     it('opens the app with the files of that worktree', async () => {
       const harness = await startWithTickets(

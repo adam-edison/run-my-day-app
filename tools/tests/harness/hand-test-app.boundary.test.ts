@@ -30,7 +30,10 @@ describe('the app of a hand test', { timeout: TIMEOUT_MILLISECONDS }, () => {
     const allCalls = await listContainerCalls(harness);
     const appStart = / docker start .*-app/;
     expect(stateBefore).toBe('starting');
-    expect(appAfterOpening).toMatchObject({ state: 'ready', address: 'http://localhost:3200' });
+    expect(appAfterOpening).toMatchObject({
+      state: 'ready',
+      address: 'http://localhost:3200/api/start-hand-test',
+    });
     expect(firstCalls.filter(call => appStart.test(call))).toHaveLength(1);
     expect(allCalls.filter(call => appStart.test(call))).toHaveLength(2);
     expect(readApp(harness).state).toBe('ready');

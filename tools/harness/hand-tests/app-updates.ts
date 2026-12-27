@@ -1,4 +1,5 @@
 import { isAppCopyOpen } from '../app-copy';
+import { START_HAND_TEST_PATH } from '../app-copy-entrance';
 import { runGit } from '../git-folder';
 import type { Harness, HeldTicket } from '../harness.domain';
 import { openHeldApp } from '../open-app';
@@ -181,7 +182,7 @@ async function openNewestApp(
   }
 
   const address = await openHeldApp(harness, held, place);
-  return { address, commit };
+  return { address: `${address}${START_HAND_TEST_PATH}`, commit };
 }
 
 function isWaitingForRetry({ state, triedAt }: HandTestApp): boolean {
