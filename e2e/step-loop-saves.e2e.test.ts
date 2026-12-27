@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { closeStep, openStep, setLoops } from './_fixtures/step-list';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('step loop saves', () => {
@@ -19,6 +19,7 @@ test.describe('step loop saves', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Plank');
     await page.route('**/rpc/tasks/update', async route => {
       if (failedSaves.length === 0) {

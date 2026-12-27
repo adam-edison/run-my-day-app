@@ -42,7 +42,11 @@ describe('calendar read when the app opens', () => {
     await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings');
     expect(await screen.findByText('Last read at 10:42')).toBeOnTheScreen();
     await act(async () =>
-      calendarApi.finishHeldRead({ events: [], lastReadAt: '2026-12-18T15:45:00.000Z' })
+      calendarApi.finishHeldRead({
+        events: [],
+        lastReadAt: '2026-12-18T15:45:00.000Z',
+        daysAhead: 2,
+      })
     );
 
     expect(await screen.findByText('Last read at 10:45')).toBeOnTheScreen();

@@ -1,12 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
 import type { Account } from './account.domain';
+import { openPlan } from './tasks';
 
 export async function createAccount(page: Page, email: string): Promise<void> {
   await page.goto('/create-account');
   await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
+  await openPlan(page);
 }
 
 export async function fillNewAccount(page: Page, account: Account): Promise<void> {

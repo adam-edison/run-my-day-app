@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
 import { dayFromToday, toDayLabel } from './dates';
-import { addAndOpenTask } from './tasks';
+import { addAndOpenTask, openPlan } from './tasks';
 import { dueRow } from './detail-rows';
 
 export function dueDateDialog(page: Page): Locator {
@@ -140,6 +140,7 @@ async function openDueDialogOnDate(page: Page, email: string, date: string): Pro
   await page.goto('/create-account');
   await fillNewAccount(page, { name: 'Ada', email, password: 'a-long-test-password' });
   await page.getByRole('button', { name: 'Create account' }).click();
+  await openPlan(page);
   await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
   await addAndOpenTask(page, 'Call the bank');
 

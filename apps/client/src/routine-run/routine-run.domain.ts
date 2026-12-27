@@ -1,13 +1,15 @@
 import type {
   RoutineRunEvent,
   RoutineRunState,
+  RunBarTime,
   RunOutlineLine,
   RunStep,
   SaveNote,
 } from '@run-my-day/core/routine-run';
 
 import type { Href } from 'expo-router';
-import type { ComponentType, PropsWithChildren } from 'react';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
@@ -45,6 +47,13 @@ export interface CurrentRunProps {
 export interface RunStepsScreenProps {
   runPath: Href;
   onLeave: () => void;
+}
+
+export interface RunLinkProps {
+  state: RoutineRunState;
+  now: number;
+  style?: StyleProp<ViewStyle>;
+  children: (stepTitle: string, time: RunBarTime) => ReactNode;
 }
 
 export interface RunBarProps {

@@ -18,7 +18,7 @@ export interface ScreenSaveStatus {
 
 export interface ScreenTitleNote {
   text: string;
-  place: 'above' | 'below';
+  place: 'above' | 'below' | 'beside';
 }
 
 export interface ScreenSlots {

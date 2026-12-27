@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { completeAllSteps } from './_fixtures/tasks';
+import { completeAllSteps, openPlan } from './_fixtures/tasks';
 import { createTaskView } from './_fixtures/task-views';
 import { expect, test } from './_fixtures/test-with-server';
 import { addReadyTask } from './_fixtures/tasks';
@@ -20,6 +20,7 @@ test.describe('task view after tasks change', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Reply to boss', 'Reply to Sam', 'Reply to Ann', 'Pay rent']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
