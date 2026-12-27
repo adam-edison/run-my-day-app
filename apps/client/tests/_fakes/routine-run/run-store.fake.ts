@@ -8,7 +8,7 @@ export class RunStoreFake implements RunStoreInterface {
   }
 
   async saveRun(run: SavedRun): Promise<void> {
-    this.runs = [run];
+    this.runs = [...this.runs.filter(({ runId }) => runId !== run.runId), run];
   }
 
   async removeRun(runId: string): Promise<void> {

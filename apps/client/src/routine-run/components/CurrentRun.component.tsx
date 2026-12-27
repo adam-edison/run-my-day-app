@@ -13,10 +13,11 @@ import { RunMenu } from './RunMenu.component';
 import { RunNextStep } from './RunNextStep.component';
 import { RunNotice } from './RunNotice.component';
 import { RunStepPanel } from './RunStepPanel.component';
+import { WaitingRunLine } from './WaitingRunLine.component';
 
 export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const styles = useStyles();
-  const { state, now, screenOn, send } = run;
+  const { state, waitingRuns, now, screenOn, send } = run;
   useScreenTitle(state.routineName);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
@@ -32,7 +33,13 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     ),
   });
   useScreenTools(
-    <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />
+    <>
+      <WaitingRunLine
+        waitingRuns={waitingRuns}
+        onResume={runId => send({ type: 'runResumed', runId })}
+      />
+      <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />
+    </>
   );
 
   return (

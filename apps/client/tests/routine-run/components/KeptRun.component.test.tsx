@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe('a run that the app keeps while it is closed', () => {
-  it('goes on with Make bed after the app was closed, shows it in the run bar, and opens it when another routine starts', async () => {
+  it('goes on with Make bed after the app was closed, shows it in the run bar, and pauses it when another routine starts', async () => {
     const user = userEvent.setup();
     const sendAppState = watchAppState();
     const makeBed = toRunnableTask(1, 'Make bed');
@@ -67,8 +67,9 @@ describe('a run that the app keeps while it is closed', () => {
     await testRouter.push('/routines');
     await user.press(await screen.findByRole('button', { name: 'Start Evening routine' }));
 
-    expect(getCurrentStep().getByRole('heading', { name: 'Make bed' })).toBeOnTheScreen();
-    expect(screen.getByRole('heading', { name: 'Morning routine' })).toBeOnTheScreen();
+    expect(getCurrentStep().getByRole('heading', { name: 'Read' })).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Evening routine' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Paused Morning routine')).toBeOnTheScreen();
   });
 
   it('stays paused with its time left while the app is closed for 20 minutes, and then goes on to Shower', async () => {

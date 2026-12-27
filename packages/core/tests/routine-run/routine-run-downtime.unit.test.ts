@@ -155,24 +155,4 @@ describe('a run across app downtime', () => {
     expect(await runStore.readRuns()).toEqual([]);
     actor.stop();
   });
-
-  it('keeps showing Morning routine when Evening routine is requested during the run', async () => {
-    const runStore = toRunStore();
-    const { actor } = startKeptRun([toTask('Shower', 5 * 60)], runStore);
-    await vi.advanceTimersByTimeAsync(MINUTE);
-    const { routineId } = toRoutineRunState(actor.getSnapshot());
-
-    actor.send({
-      type: 'runRequested',
-      routineId: '0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f',
-      runId: '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a',
-    });
-    await vi.advanceTimersByTimeAsync(0);
-    const state = toRoutineRunState(actor.getSnapshot());
-
-    expect(state.phase).toBe('running');
-    expect(state.routineId).toBe(routineId);
-    expect(state.routineName).toBe('Morning routine');
-    actor.stop();
-  });
 });

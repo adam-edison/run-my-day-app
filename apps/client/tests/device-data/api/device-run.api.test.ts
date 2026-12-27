@@ -16,14 +16,30 @@ describe('device run on SQLite', () => {
     expect(await runs.readRuns()).toEqual([run]);
   });
 
-  it('keeps only the newest saved run', async () => {
+  it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
     const { runs } = await openDeviceRun();
-    await runs.saveRun(toSavedRun(morningRunId, 'Morning routine'));
+    const morning = toSavedRun(morningRunId, 'Morning routine');
+    const evening = toSavedRun(eveningRunId, 'Evening routine');
+    const pausedMorning = { ...morning, pausedAt: Date.parse('2026-12-16T07:02:00.000Z') };
+    await runs.saveRun(morning);
+    await runs.saveRun(evening);
 
-    await runs.saveRun(toSavedRun(eveningRunId, 'Evening routine'));
+    await runs.saveRun(pausedMorning);
     const kept = await runs.readRuns();
 
-    expect(kept.map(run => run.routineName)).toEqual(['Evening routine']);
+    expect(kept).toHaveLength(2);
+    expect(kept).toEqual(expect.arrayContaining([pausedMorning, evening]));
+  });
+
+  it('keeps the other run when one run is removed', async () => {
+    const { runs } = await openDeviceRun();
+    await runs.saveRun(toSavedRun(morningRunId, 'Morning routine'));
+    await runs.saveRun(toSavedRun(eveningRunId, 'Evening routine'));
+
+    await runs.removeRun(eveningRunId);
+    const kept = await runs.readRuns();
+
+    expect(kept.map(run => run.routineName)).toEqual(['Morning routine']);
   });
 
   it('reads no run after the run is removed', async () => {

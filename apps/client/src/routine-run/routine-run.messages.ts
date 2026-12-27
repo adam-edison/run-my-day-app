@@ -1,4 +1,19 @@
-import type { SaveNote } from '@run-my-day/core/routine-run';
+import type { RunMessage, SaveNote } from '@run-my-day/core/routine-run';
+
+export function toRunMessageText(message: RunMessage): string {
+  if (message.type === 'runEnded') {
+    const { routineName, outcome, waitingName } = message;
+    return `${routineName} ${outcome}. ${waitingName} is waiting.`;
+  }
+
+  if (message.type === 'nothingPlays') {
+    return `No task in ${message.routineName} plays now.`;
+  }
+
+  return message.type === 'notFound'
+    ? 'This routine could not be found.'
+    : 'The routine could not be loaded.';
+}
 
 export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
   if (reason === 'deleted') {

@@ -3,6 +3,7 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 
 import { pageColumn } from '../../layout/layout.domain';
 import { PageScrollContext } from '../../layout/page-scroll.context';
+import { RunMessage } from '../../routine-run/components/RunMessage.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
 import type { ScreenPageProps } from '../navigation.domain';
@@ -29,14 +30,15 @@ export function ScreenPage({ hasList, isWide, isOnPageColor, toast, children }: 
           </Animated.ScrollView>
         )}
       </PageScrollContext>
-      {toast !== null && (
-        <View
-          pointerEvents="box-none"
-          style={[styles.toast, toast.edge === 'top' ? styles.topToast : styles.bottomToast]}
-        >
+      {toast?.edge === 'top' && (
+        <View pointerEvents="box-none" style={[styles.toast, styles.topToast]}>
           {toast.contents}
         </View>
       )}
+      <View pointerEvents="box-none" style={[styles.toast, styles.bottomToast]}>
+        <RunMessage />
+        {toast?.edge === 'bottom' && toast.contents}
+      </View>
     </View>
   );
 }

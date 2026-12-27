@@ -68,5 +68,5 @@ export function toRestoredContents(
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
   const downtime = run.pausedAt === null ? Math.max(0, now - downtimeStart) : 0;
   const pausedMilliseconds = run.pausedMilliseconds + downtime;
-  return { ...run, pausedMilliseconds, isRestored: true, isRunRequested: false, notes: [] };
+  return { ...run, pausedMilliseconds, isRestored: true, notes: [] };
 }

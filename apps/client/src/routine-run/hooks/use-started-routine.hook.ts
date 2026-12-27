@@ -2,29 +2,29 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import type { StartedRunPhase } from '../routine-run.domain';
-import { useRunningRoutine, useRunStart } from './use-routine-run.hook';
+import { useRunningRoutine, useRunStart, useWaitingRuns } from './use-routine-run.hook';
 
 export function useStartedRoutine() {
-  const { state, isGoing, resume } = useRunningRoutine(false);
+  const { state, isGoing } = useRunningRoutine(false);
+  const waitingRuns = useWaitingRuns();
   const startRun = useRunStart();
-  const { phase, routineId: startedId } = state;
-  const isPaused = phase === 'paused';
-  const goingPhase: StartedRunPhase = isPaused ? 'paused' : 'running';
+  const goingPhase: StartedRunPhase = state.phase === 'paused' ? 'paused' : 'running';
   const openRun = useCallback(
     (routineId: string) => {
-      if (isPaused && startedId === routineId) {
-        resume();
-      } else {
-        startRun(routineId);
-      }
+      startRun(routineId);
       router.push({ pathname: '/routines/[id]/run', params: { id: routineId } });
     },
-    [isPaused, startedId, resume, startRun]
+    [startRun]
   );
 
   return {
-    toRunPhase: (routineId: string): StartedRunPhase =>
-      isGoing && startedId === routineId ? goingPhase : 'none',
+    toRunPhase: (routineId: string): StartedRunPhase => {
+      if (isGoing && state.routineId === routineId) {
+        return goingPhase;
+      }
+
+      return waitingRuns.some(run => run.routineId === routineId) ? 'paused' : 'none';
+    },
     openRun,
   };
 }

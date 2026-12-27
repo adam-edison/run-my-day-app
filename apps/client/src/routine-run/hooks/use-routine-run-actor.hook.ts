@@ -1,4 +1,4 @@
-import { createRoutineRunMachine, type RoutineRunActor } from '@run-my-day/core/routine-run';
+import { createRunListMachine, type RunListActor } from '@run-my-day/core/routine-run';
 import { useActorRef } from '@xstate/react';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
@@ -6,12 +6,12 @@ import { AppState } from 'react-native';
 import { useAppClients } from '../../app.context';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 
-export function useRoutineRunActor(isShown: boolean): RoutineRunActor {
+export function useRoutineRunActor(isShown: boolean): RunListActor {
   const clients = useAppClients();
   const { routineApi, taskApi, dayAndTimeApi, runLogApi, runStore } = clients;
   const { deviceData, deviceTimeZone, clock } = clients;
   const [machine] = useState(() =>
-    createRoutineRunMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi, runStore }, clock)
+    createRunListMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi, runStore }, clock)
   );
   const actor = useActorRef(machine, {
     input: { deviceTimeZone: deviceTimeZone.readTimeZone() },

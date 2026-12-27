@@ -1,4 +1,4 @@
-import type { ActorRefFrom, SnapshotFrom } from 'xstate';
+import type { SnapshotFrom } from 'xstate';
 
 import type {
   DayAndTimeHistoryApiInterface,
@@ -111,17 +111,20 @@ export interface RoutineRunClock {
   now(): Date;
 }
 
-interface RoutineRunInput {
+export interface RoutineRunInput {
   deviceTimeZone: string;
+  runId: string;
+  routineId: string;
+  savedRun: SavedRun | null;
 }
 
-export interface RoutineRunContext extends RoutineRunInput, Omit<SavedRun, 'savedAt'> {
+export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
+  deviceTimeZone: string;
   pauseSeconds: number | null;
   pauseChanges: PauseChange[];
   extendedMilliseconds: number;
   extensions: StepExtension[];
   skippedIndexes: number[];
-  isRunRequested: boolean;
   isRestored: boolean;
   notes: SaveNote[];
 }
@@ -131,16 +134,8 @@ export type PausedStep = Pick<
   'steps' | 'currentIndex' | 'pausedAt' | 'pauseSeconds' | 'pausedMilliseconds' | 'pauseChanges'
 >;
 
-export type RoutineRunEvent =
-  | { type: 'opened' }
-  | { type: 'closed' }
+export type RunCommand =
   | { type: 'pageHidden' }
-  | { type: 'runRequested'; routineId: string; runId: string }
-  | { type: 'restored'; run: SavedRun }
-  | { type: 'nothingSaved' }
-  | { type: 'loaded'; routine: Routine; dayAndTimeHistory: DayAndTimeVersion[] }
-  | { type: 'loadRefused' }
-  | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
   | { type: 'stepSkipped' }
@@ -150,9 +145,15 @@ export type RoutineRunEvent =
   | { type: 'extended'; addedSeconds: number }
   | { type: 'stopConfirmed' }
   | { type: 'noteClosed' }
-  | { type: 'saved' }
-  | { type: 'saveRefused'; reason: SaveNoteReason }
   | { type: 'stepRefused'; stepId: string; rejection: TaskEditorRejection };
+
+export type RoutineRunEvent =
+  | RunCommand
+  | { type: 'loaded'; routine: Routine; dayAndTimeHistory: DayAndTimeVersion[] }
+  | { type: 'loadRefused' }
+  | { type: 'loadFailed' }
+  | { type: 'saved' }
+  | { type: 'saveRefused'; reason: SaveNoteReason };
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -198,5 +199,3 @@ export interface RunBarTime {
   label: string;
   fillPercent: number;
 }
-
-export type RoutineRunActor = ActorRefFrom<ReturnType<typeof createRoutineRunMachine>>;
