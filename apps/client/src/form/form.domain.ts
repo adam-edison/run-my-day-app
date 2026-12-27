@@ -1,5 +1,13 @@
-import type { ComponentProps, ComponentRef, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type {
+  Animated,
+  GestureResponderEvent,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 
 import type { MenuControls, ViewElement } from '../layout/layout.domain';
 
@@ -21,6 +29,7 @@ export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   isLabelShown?: boolean;
+  isCompact?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
@@ -82,6 +91,22 @@ export interface ChoiceRowProps extends ChoiceBoxProps {
   buttonRef?: Ref<ViewElement>;
 }
 
+export interface SettingValueButtonProps {
+  icon: ComponentType<IconProps>;
+  label: string;
+  valueText: string;
+  popup: 'menu' | 'dialog';
+  isOpen: boolean;
+  isDisabled: boolean;
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface SettingChoiceRowProps extends ChoiceMenuContents {
+  icon: ComponentType<IconProps>;
+  valueText: string;
+  isDisabled?: boolean;
+}
+
 export interface SwitchRowProps {
   label: string;
   info?: string;
@@ -99,14 +124,11 @@ export interface ChoiceOptionProps {
 
 export interface ChoiceFieldProps {
   label: string;
-  description?: string;
   choices: Choice[];
   selectedValue: string | null;
   emptyLabel: string;
-  errorMessage?: string | null;
   disabled: boolean;
-  search?: ChoiceSearch;
-  isOneLine?: boolean;
+  search: ChoiceSearch;
   onChoose: (value: string) => void;
 }
 
@@ -120,12 +142,8 @@ export interface ChoiceSearchFieldProps {
   search: ChoiceSearch;
   text: string;
   hasMatches: boolean;
+  hasIcon: boolean;
   onChangeText: (text: string) => void;
-}
-
-export interface ChoiceFieldLabelProps {
-  label: string;
-  description: string | undefined;
 }
 
 export interface TickBoxProps {

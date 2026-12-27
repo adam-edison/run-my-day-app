@@ -7,7 +7,7 @@ import { useMusicLibrary } from '../hooks/use-music-library.hook';
 import { SUPPORT_TEXTS, toNoticeText } from '../music-library.messages';
 import { BraveSettingLink } from './BraveSettingLink.component';
 import { MusicFolderList } from './MusicFolderList.component';
-import { MusicNotice } from './MusicNotice.component';
+import { PageNotice } from '../../layout/components/PageNotice.component';
 import { TracksPerPageRow } from './TracksPerPageRow.component';
 
 export function MusicFoldersScreen() {
@@ -19,9 +19,9 @@ export function MusicFoldersScreen() {
   if (support !== 'supported') {
     return (
       <>
-        <MusicNotice text={SUPPORT_TEXTS[support]}>
+        <PageNotice text={SUPPORT_TEXTS[support]}>
           {support === 'needsBraveSetting' && <BraveSettingLink />}
-        </MusicNotice>
+        </PageNotice>
         <TracksPerPageRow />
       </>
     );
@@ -44,11 +44,11 @@ export function MusicFoldersScreen() {
   return (
     <>
       {notice !== null && (
-        <MusicNotice text={toNoticeText(notice)} isAlert>
+        <PageNotice text={toNoticeText(notice)} isAlert>
           {notice.type === 'listedNotAllowed' && (
             <TextButton title="Allow" onPress={() => requestAccess(notice.folderId)} />
           )}
-        </MusicNotice>
+        </PageNotice>
       )}
       <ScrollView style={styles.settings}>
         <MusicFolderList state={state} {...actions} />

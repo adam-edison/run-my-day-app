@@ -1,4 +1,8 @@
-import type { CalendarStatus, GoogleCalendarSetting } from '@run-my-day/core/calendar';
+import {
+  type CalendarStatus,
+  type GoogleCalendarSetting,
+  isBlocksCalendarMissing,
+} from '@run-my-day/core/calendar';
 import type { CalendarMessage } from '@run-my-day/core/calendar-screen';
 
 export const calendarMessages: Record<CalendarMessage, string> = {
@@ -19,27 +23,47 @@ export const calendarMessages: Record<CalendarMessage, string> = {
   chosenCalendarMissing: 'That calendar is no longer in your Google calendars. Choose another.',
 };
 
-export function toCalendarStatusText(status: CalendarStatus): string {
-  if (status.state === 'connected' || status.state === 'calendarsUnavailable') {
-    return 'Google Calendar is connected.';
+const choiceMessages = new Set<CalendarMessage | null>(['chooseFailed', 'chosenCalendarMissing']);
+
+const problemTexts: Partial<Record<CalendarStatus['state'], string>> = {
+  calendarsUnavailable: 'Your Google calendars could not be loaded. Try again.',
+  reconnectNeeded: 'Google no longer accepts the connection. Connect Google Calendar again.',
+  clientRefused:
+    "Google does not accept this server's Google client ID or secret. " +
+    'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.',
+};
+
+export const connectElsewhereText = 'Connect Google Calendar from the web app.';
+
+export const connectionTexts: Record<CalendarStatus['state'], string> = {
+  notConfigured: 'Not connected',
+  notConnected: 'Not connected',
+  connected: 'Connected',
+  calendarsUnavailable: 'Connected',
+  reconnectNeeded: 'Reconnect needed',
+  clientRefused: 'Not working',
+};
+
+export function toProblemText(
+  status: CalendarStatus,
+  message: CalendarMessage | null
+): string | null {
+  if (status.state !== 'connected') {
+    return problemTexts[status.state] ?? null;
   }
 
-  if (status.state === 'clientRefused') {
-    return (
-      "Google does not accept this server's Google client ID or secret. " +
-      'Check GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the server settings.'
-    );
+  if (!isBlocksCalendarMissing(status) || choiceMessages.has(message)) {
+    return null;
   }
 
-  if (status.state === 'reconnectNeeded') {
-    return 'Google no longer accepts the connection. Connect Google Calendar again.';
-  }
+  return (
+    `Your blocks calendar "${status.blocksCalendar?.name ?? ''}" is no longer in your Google ` +
+    'calendars. Choose another blocks calendar.'
+  );
+}
 
-  if (status.state === 'notConnected') {
-    return 'Google Calendar is not connected.';
-  }
-
-  const settingList = toListText(status.missingSettings);
+export function toMissingSettingsText(missingSettings: GoogleCalendarSetting[]): string {
+  const settingList = toListText(missingSettings);
   return `Google Calendar needs these server settings: ${settingList}.`;
 }
 

@@ -100,7 +100,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
       google.refusedClientError = refusedClientError;
       const address = await connectCalendar(agent);
 
-      expect(address).toBe('/settings?calendar=clientRefused');
+      expect(address).toBe('/settings/calendar?calendar=clientRefused');
       expect(await storedRows.findStoredRows(userId)).toEqual([]);
     }
   );
@@ -118,6 +118,6 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
 
     const address = await connectCalendar(agent);
 
-    expect(address).toBe('/settings?calendar=clientRefused');
+    expect(address).toBe('/settings/calendar?calendar=clientRefused');
   });
 });

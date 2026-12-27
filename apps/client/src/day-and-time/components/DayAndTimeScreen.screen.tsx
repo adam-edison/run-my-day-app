@@ -1,131 +1,73 @@
-import {
-  type DayAndTimeRejection,
-  type DayOfTheWeek,
-  daysOfTheWeek,
-  filterTimeZoneChoices,
-} from '@run-my-day/core/day-and-time';
-import {
-  automaticTimeZone,
-  type DayAndTimeDraft,
-  type TimeZoneOption,
-  toTimeZoneChange,
-} from '@run-my-day/core/day-and-time-screen';
+import { type DayOfTheWeek, daysOfTheWeek } from '@run-my-day/core/day-and-time';
+import { toTimeZoneChange } from '@run-my-day/core/day-and-time-screen';
+import Calendar from 'lucide-react-native/icons/calendar';
+import Timer from 'lucide-react-native/icons/timer';
 
-import { Button } from '../../form/components/Button.component';
-import { ChoiceField } from '../../form/components/ChoiceField.component';
-import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { SettingChoiceRow } from '../../form/components/SettingChoiceRow.component';
 import type { Choice } from '../../form/form.domain';
-import { Card } from '../../layout/components/Card.component';
-import { ThemedText } from '../../theme/components/ThemedText.component';
+import { PageMessage } from '../../layout/components/PageMessage.component';
+import { PageNote } from '../../layout/components/PageNote.component';
+import { PageNotice } from '../../layout/components/PageNotice.component';
+import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
+import { dayLabels, firstDayChoices, toErrorMessage } from '../day-and-time.messages';
 import { useDayAndTimeScreen } from '../hooks/use-day-and-time-screen.hook';
+import { TimeZoneRow } from './TimeZoneRow.component';
 
 const HOURS_PER_DAY = 24;
-
-const dayLabels: Record<DayOfTheWeek, string> = {
-  monday: 'Monday',
-  tuesday: 'Tuesday',
-  wednesday: 'Wednesday',
-  thursday: 'Thursday',
-  friday: 'Friday',
-  saturday: 'Saturday',
-  sunday: 'Sunday',
-};
-
-const errorMessages: Record<DayAndTimeRejection | 'saveUnconfirmed', string> = {
-  invalidSettings: 'The server does not accept this time zone. Choose another time zone.',
-  unauthorized: 'Your session expired, so your settings were not saved. Choose them again.',
-  forbidden: 'You do not have permission to change these settings.',
-  saveUnconfirmed: 'The server did not confirm your change. Choose it again to keep it.',
-};
-
-const firstDayChoices: Choice[] = daysOfTheWeek.map(day => ({ value: day, label: dayLabels[day] }));
 
 export function DayAndTimeScreen() {
   const { state, deviceTimeZone, timeZoneOptions, retryLoad, choose } = useDayAndTimeScreen();
   const { phase, draft, timeZoneError, rejection, saveUnconfirmed } = state;
 
+  useScreenTitleNote({ text: 'Settings', place: 'above' });
+
   if (phase === 'loading') {
-    return (
-      <Card>
-        <ThemedText aria-live="polite">Loading your settings…</ThemedText>
-      </Card>
-    );
+    return <PageMessage kind="loading" message="Loading your settings…" />;
   }
 
   if (phase === 'loadFailed') {
     return (
-      <Card>
-        <FormErrorMessage message="Your settings could not be loaded." />
-        <Button title="Try again" onPress={retryLoad} />
-      </Card>
+      <PageMessage kind="failed" message="Your settings could not be loaded." onRetry={retryLoad} />
     );
   }
 
   const isSaving = phase === 'saving';
-  const errorMessage = toErrorMessage(rejection, saveUnconfirmed);
+  const errorMessage = timeZoneError ?? toErrorMessage(rejection, saveUnconfirmed);
 
   return (
-    <Card>
-      <ThemedText role="heading" aria-level={2} variant="sectionTitle">
-        Day and time
-      </ThemedText>
-      <ChoiceField
+    <>
+      {errorMessage !== null && <PageNotice text={errorMessage} isAlert />}
+      <SettingChoiceRow
+        icon={Timer}
         label="Day starts at"
-        description="Home and routines roll over at this time."
+        valueText={draft.dayStartsAt}
         choices={toDayStartChoices(draft.dayStartsAt)}
         selectedValue={draft.dayStartsAt}
-        emptyLabel="Choose a time"
-        disabled={isSaving}
+        isDisabled={isSaving}
         onChoose={dayStartsAt => choose({ dayStartsAt })}
       />
-      <ChoiceField
-        label="Time zone"
-        choices={timeZoneOptions.map(toChoice)}
-        selectedValue={toSelectedTimeZone(draft, timeZoneOptions)}
-        emptyLabel="Choose a time zone"
-        isOneLine
-        errorMessage={timeZoneError}
-        disabled={isSaving}
-        search={{
-          label: 'Search time zones',
-          filter: text => filterTimeZoneChoices(timeZoneOptions, text).map(toChoice),
-          toNoMatchMessage: text => `No time zone matches "${text}".`,
-        }}
+      <TimeZoneRow
+        options={timeZoneOptions}
+        draft={draft}
+        isDisabled={isSaving}
         onChoose={value => {
           const change = toTimeZoneChange(value, deviceTimeZone);
           choose(change);
         }}
       />
-      <ChoiceField
+      <SettingChoiceRow
+        icon={Calendar}
         label="First day of the week"
+        valueText={dayLabels[draft.firstDayOfWeek]}
         choices={firstDayChoices}
         selectedValue={draft.firstDayOfWeek}
-        emptyLabel="Choose a day"
-        disabled={isSaving}
+        isDisabled={isSaving}
         onChoose={day => choose({ firstDayOfWeek: toDayOfTheWeek(day) })}
       />
-      {isSaving && (
-        <ThemedText variant="muted" aria-live="polite">
-          Saving…
-        </ThemedText>
-      )}
-      <FormErrorMessage message={errorMessage} />
-    </Card>
+      <PageNote>Home and routines start their new day at the time above.</PageNote>
+      {isSaving && <PageNote isLive>Saving…</PageNote>}
+    </>
   );
-}
-
-function toChoice({ timeZone, label, isChoosable }: TimeZoneOption): Choice {
-  return { value: timeZone, label, isDisabled: !isChoosable };
-}
-
-function toSelectedTimeZone(
-  draft: DayAndTimeDraft,
-  timeZoneOptions: TimeZoneOption[]
-): string | null {
-  const followsDevice = timeZoneOptions.some(option => option.timeZone === automaticTimeZone);
-  const isAutomatic =
-    draft.timeZoneMode === 'automatic' && draft.timeZone !== null && followsDevice;
-  return isAutomatic ? automaticTimeZone : draft.timeZone;
 }
 
 function toDayStartChoices(dayStartsAt: string): Choice[] {
@@ -147,19 +89,4 @@ function toDayOfTheWeek(value: string): DayOfTheWeek {
   }
 
   return day;
-}
-
-function toErrorMessage(
-  rejection: DayAndTimeRejection | null,
-  saveUnconfirmed: boolean
-): string | null {
-  if (rejection !== null) {
-    return errorMessages[rejection];
-  }
-
-  if (saveUnconfirmed) {
-    return errorMessages.saveUnconfirmed;
-  }
-
-  return null;
 }

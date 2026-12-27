@@ -167,6 +167,17 @@ export interface RowLinkProps extends PropsWithChildren {
   style: StyleProp<ViewStyle>;
 }
 
+export interface SettingsLinkProps {
+  index: number;
+  href: Href;
+  icon: ComponentType<IconProps>;
+  name: string;
+  value: string;
+  hasProblem?: boolean;
+}
+
+export type SettingsGroupProps = Pick<SettingsLinkProps, 'index'>;
+
 export interface BackButtonProps {
   fallback?: Href;
   onBack?: () => void;

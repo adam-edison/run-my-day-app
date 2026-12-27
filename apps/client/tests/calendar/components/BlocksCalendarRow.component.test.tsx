@@ -20,19 +20,19 @@ describe('blocks calendar choice', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
     );
-    const radios = screen.getAllByRole('radio');
+    const calendars = screen.getAllByRole('menuitem');
 
-    expect(radios).toHaveLength(3);
-    expect(radios[0]).toHaveTextContent('ada@example.com');
-    expect(radios[1]).toHaveTextContent('Errands');
-    expect(radios[2]).toHaveTextContent('Workouts');
+    expect(calendars).toHaveLength(3);
+    expect(calendars[0]).toHaveTextContent('ada@example.com');
+    expect(calendars[1]).toHaveTextContent('Errands');
+    expect(calendars[2]).toHaveTextContent('Workouts');
 
-    await user.press(screen.getByRole('radio', { name: 'Workouts' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Workouts' }));
 
     expect(
       await screen.findByRole('button', { name: 'Blocks calendar, Workouts' })
@@ -40,7 +40,7 @@ describe('blocks calendar choice', () => {
     expect(calendarApi.chosenCalendarIds).toEqual(['workouts']);
   });
 
-  it('shows the saved blocks calendar when Settings opens', async () => {
+  it('shows the saved blocks calendar when the Calendar page opens', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
@@ -52,7 +52,7 @@ describe('blocks calendar choice', () => {
       blocksCalendar: { id: 'workouts', name: 'Workouts' },
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
 
     expect(
       await screen.findByRole('button', { name: 'Blocks calendar, Workouts' })
@@ -72,7 +72,7 @@ describe('blocks calendar choice', () => {
       blocksCalendar: { id: 'workouts', name: 'Workouts' },
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
 
     expect(
@@ -82,7 +82,7 @@ describe('blocks calendar choice', () => {
       )
     ).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Blocks calendar, Choose a calendar' }));
-    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Errands' }));
 
     expect(
       await screen.findByRole('button', { name: 'Blocks calendar, Errands' })
@@ -102,7 +102,7 @@ describe('blocks calendar choice', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
@@ -114,7 +114,7 @@ describe('blocks calendar choice', () => {
       calendars: [{ id: 'primary', name: 'ada@example.com' }],
       blocksCalendar: null,
     };
-    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Errands' }));
 
     expect(
       await screen.findByText(
@@ -124,7 +124,7 @@ describe('blocks calendar choice', () => {
     await user.press(
       await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
     );
-    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
   });
 
   it('keeps the earlier choice and shows a message when the server does not save', async () => {
@@ -140,12 +140,12 @@ describe('blocks calendar choice', () => {
     });
     calendarApi.failsChoose = true;
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', { name: 'Blocks calendar, ada@example.com' })
     );
-    await user.press(screen.getByRole('radio', { name: 'Errands' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Errands' }));
 
     expect(
       await screen.findByText('Your blocks calendar was not saved. Try again.')
@@ -158,7 +158,7 @@ describe('blocks calendar choice', () => {
   it('offers Try again when Google does not send the calendar list', async () => {
     const calendarApi = new CalendarApiFake({ state: 'calendarsUnavailable', daysAhead: 2 });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     expect(
       await screen.findByText('Your Google calendars could not be loaded. Try again.')
@@ -182,16 +182,18 @@ describe('blocks calendar choice', () => {
     await withWebPlatform(async () => {
       const calendarApi = new CalendarApiFake({ state: 'reconnectNeeded', daysAhead: 2 });
 
-      await openSettings(createAppClientsFake({ calendarApi }));
+      await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
 
       expect(
         await screen.findByText(
           'Google no longer accepts the connection. Connect Google Calendar again.'
         )
       ).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Connect Google Calendar' })).toBeOnTheScreen();
+      expect(screen.getByText('Reconnect needed')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Connect' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Disconnect Google Calendar' })).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: /Blocks calendar/ })).toBeNull();
+      expect(screen.queryByText('Last read')).toBeNull();
     });
   });
 
@@ -204,13 +206,13 @@ describe('blocks calendar choice', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(
       await screen.findByRole('button', { name: 'Blocks calendar, Choose a calendar' })
     );
     calendarApi.status = { state: 'reconnectNeeded', daysAhead: 2 };
-    await user.press(screen.getByRole('radio', { name: 'Workouts' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Workouts' }));
 
     expect(
       await screen.findByText(

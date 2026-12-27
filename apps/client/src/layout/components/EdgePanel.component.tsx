@@ -12,6 +12,7 @@ export function EdgePanel({
   title,
   closeLabel,
   isOpen,
+  header,
   scrimStyle,
   style,
   onDismiss,
@@ -34,6 +35,7 @@ export function EdgePanel({
         <Pressable aria-hidden tabIndex={-1} style={StyleSheet.absoluteFill} onPress={onClose} />
         <RaisedSurface shape={shape} role="dialog" aria-label={title} aria-modal style={style}>
           <PanelHeader title={title} closeLabel={closeLabel} onClose={onClose} />
+          {header}
           <ScrollView style={styles.contents} keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>

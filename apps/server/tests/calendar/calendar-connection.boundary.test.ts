@@ -55,7 +55,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     const address = await connectCalendar(agent);
     const status = await agent.get('/api/settings/calendar');
 
-    expect(address).toBe('/settings?calendar=connected');
+    expect(address).toBe('/settings/calendar?calendar=connected');
     expect(status.body).toMatchObject({ state: 'connected', lastReadAt: null });
   });
 
@@ -137,7 +137,7 @@ describe('Google Calendar connection with PostgreSQL and a fake Google service',
     const [firstToken, secondToken] = google.issuedRefreshTokens;
     const rows = await storedRows.findStoredRows(userId);
 
-    expect(address).toBe('/settings?calendar=connected');
+    expect(address).toBe('/settings/calendar?calendar=connected');
     expect(google.revokedTokens).toEqual([]);
     expect(rows).toHaveLength(1);
     expect(rows[0]).not.toContain(firstToken);

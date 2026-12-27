@@ -28,7 +28,7 @@ describe('calendar read when the app opens', () => {
     expect(calendarApi.readCount).toBe(0);
   });
 
-  it('shows the new time in Settings when the read finishes after the card loaded', async () => {
+  it('shows the new time on the Calendar page when the read finishes after the page loaded', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
@@ -39,8 +39,8 @@ describe('calendar read when the app opens', () => {
     calendarApi.holdRead();
     const session = new SessionFake('signed-in');
 
-    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings');
-    expect(await screen.findByText('Last read at 10:42')).toBeOnTheScreen();
+    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
+    expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
     await act(async () =>
       calendarApi.finishHeldRead({
         events: [],
@@ -49,7 +49,7 @@ describe('calendar read when the app opens', () => {
       })
     );
 
-    expect(await screen.findByText('Last read at 10:45')).toBeOnTheScreen();
+    expect(await screen.findByText('today at 10:45')).toBeOnTheScreen();
   });
 
   it('shows no last read time after a disconnect when the earlier read had finished', async () => {
@@ -63,16 +63,19 @@ describe('calendar read when the app opens', () => {
       });
       const session = new SessionFake('signed-in');
 
-      await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings');
+      await openSignedInScreens(
+        createAppClientsFake({ calendarApi, session }),
+        '/settings/calendar'
+      );
       const user = userEvent.setup();
       await user.press(await screen.findByRole('button', { name: 'Disconnect Google Calendar' }));
 
       expect(await screen.findByText('Google Calendar is not connected.')).toBeOnTheScreen();
-      expect(screen.queryByText('Last read at 10:42')).toBeNull();
+      expect(screen.queryByText('today at 10:42')).toBeNull();
     });
   });
 
-  it('shows the newest last read time without another read when Settings opens again', async () => {
+  it('shows the newest last read time without another read when the Calendar page opens again', async () => {
     const calendarApi = new CalendarApiFake({
       state: 'connected',
       daysAhead: 2,
@@ -82,9 +85,9 @@ describe('calendar read when the app opens', () => {
     });
     const session = new SessionFake('signed-in');
 
-    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings');
+    await openSignedInScreens(createAppClientsFake({ calendarApi, session }), '/settings/calendar');
     const user = userEvent.setup();
-    expect(await screen.findByText('Last read at 10:42')).toBeOnTheScreen();
+    expect(await screen.findByText('today at 10:42')).toBeOnTheScreen();
     await user.press(screen.getByRole('tab', { name: 'Plan' }));
     calendarApi.status = {
       state: 'connected',
@@ -95,8 +98,9 @@ describe('calendar read when the app opens', () => {
     };
     await user.press(await screen.findByRole('button', { name: 'Account' }));
     await user.press(screen.getByRole('menuitem', { name: 'Settings' }));
+    await user.press(await screen.findByRole('link', { name: /^Calendar/ }));
 
-    expect(await screen.findByText('Last read at 10:50')).toBeOnTheScreen();
+    expect(await screen.findByText('today at 10:50')).toBeOnTheScreen();
     expect(calendarApi.readCount).toBe(1);
   });
 });

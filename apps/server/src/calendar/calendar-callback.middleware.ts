@@ -14,7 +14,7 @@ import type { DatabaseClientInterface } from '../database/database.domain';
 import { GOOGLE_CALENDAR_CALLBACK_PATH } from './calendar.domain';
 import { parseCallbackQuery } from './calendar.request';
 
-const SETTINGS_ADDRESS = '/settings';
+const CALENDAR_PAGE_ADDRESS = '/settings/calendar';
 
 interface CalendarCallbackMiddlewareInput {
   authenticationClient: AuthenticationClientInterface;
@@ -41,13 +41,13 @@ export class CalendarCallbackMiddleware {
       const signedInUser = await this.authenticationClient.findSignedInUserOrThrow(request.headers);
       const result = await this.finishAsUser(request, signedInUser);
       const search = new URLSearchParams({ [CALENDAR_RESULT_PARAMETER]: result });
-      response.redirect(`${SETTINGS_ADDRESS}?${search.toString()}`);
+      response.redirect(`${CALENDAR_PAGE_ADDRESS}?${search.toString()}`);
     } catch (error) {
       if (!(error instanceof UnauthorizedError)) {
         throw error;
       }
 
-      response.redirect(SETTINGS_ADDRESS);
+      response.redirect(CALENDAR_PAGE_ADDRESS);
     }
   }
 

@@ -26,7 +26,7 @@ describe('Google Calendar connections that do not finish', () => {
 
     const address = await connectCalendar(agent);
 
-    expect(address).toBe('/settings?calendar=denied');
+    expect(address).toBe('/settings/calendar?calendar=denied');
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 
@@ -41,7 +41,7 @@ describe('Google Calendar connections that do not finish', () => {
 
     const address = await connectCalendar(agent);
 
-    expect(address).toBe('/settings?calendar=permissionMissing');
+    expect(address).toBe('/settings/calendar?calendar=permissionMissing');
     expect(google.revokedTokens).toEqual(google.issuedRefreshTokens);
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
@@ -56,7 +56,7 @@ describe('Google Calendar connections that do not finish', () => {
     const address = await connectCalendar(agent);
     const status = await agent.get('/api/settings/calendar');
 
-    expect(address).toBe('/settings?calendar=permissionMissing');
+    expect(address).toBe('/settings/calendar?calendar=permissionMissing');
     expect(google.revokedTokens).toEqual([]);
     expect(status.body).toMatchObject({ state: 'connected', lastReadAt: null });
   });
@@ -77,7 +77,7 @@ describe('Google Calendar connections that do not finish', () => {
     callback.searchParams.set('state', `${state.slice(0, -2)}${changed}${state.slice(-1)}`);
     const address = await finishConnection(agent, `${callback.pathname}${callback.search}`);
 
-    expect(address).toBe('/settings?calendar=expired');
+    expect(address).toBe('/settings/calendar?calendar=expired');
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 
@@ -92,7 +92,7 @@ describe('Google Calendar connections that do not finish', () => {
     clockClient.currentTime = new Date('2026-12-16T09:10:01.000Z');
     const address = await finishConnection(agent, callbackPath);
 
-    expect(address).toBe('/settings?calendar=expired');
+    expect(address).toBe('/settings/calendar?calendar=expired');
   });
 
   it('accepts a connection attempt finished just under 10 minutes after it started', async () => {
@@ -106,7 +106,7 @@ describe('Google Calendar connections that do not finish', () => {
     clockClient.currentTime = new Date('2026-12-16T09:09:59.000Z');
     const address = await finishConnection(agent, callbackPath);
 
-    expect(address).toBe('/settings?calendar=connected');
+    expect(address).toBe('/settings/calendar?calendar=connected');
   });
 
   it("refuses another user's connection attempt and connects neither user", async () => {
@@ -121,7 +121,7 @@ describe('Google Calendar connections that do not finish', () => {
     const aliceStatus = await alice.agent.get('/api/settings/calendar');
     const bobStatus = await bob.agent.get('/api/settings/calendar');
 
-    expect(address).toBe('/settings?calendar=expired');
+    expect(address).toBe('/settings/calendar?calendar=expired');
     expect([aliceStatus.body, bobStatus.body]).toEqual([
       { state: 'notConnected' },
       { state: 'notConnected' },
@@ -139,7 +139,7 @@ describe('Google Calendar connections that do not finish', () => {
 
     const address = await connectCalendar(agent);
 
-    expect(address).toBe('/settings?calendar=failed');
+    expect(address).toBe('/settings/calendar?calendar=failed');
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 
@@ -166,7 +166,7 @@ describe('Google Calendar connections that do not finish', () => {
 
     const address = await finishConnection(agent, '/api/calendar/google/callback?code=a&state=b');
 
-    expect(address).toBe('/settings?calendar=failed');
+    expect(address).toBe('/settings/calendar?calendar=failed');
   });
 
   it('returns to Settings and stores nothing when the session ended before Google answered', async () => {
@@ -182,7 +182,7 @@ describe('Google Calendar connections that do not finish', () => {
     await agent.post('/api/auth/sign-out').set('Origin', 'http://localhost:3100').send({});
     const address = await finishConnection(agent, callbackPath);
 
-    expect(address).toBe('/settings');
+    expect(address).toBe('/settings/calendar');
     expect(await storedRows.findStoredRows(userId)).toEqual([]);
   });
 });

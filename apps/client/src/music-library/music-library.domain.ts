@@ -122,13 +122,3 @@ export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
 }
-
-export type MusicNoticeProps = PropsWithChildren<{
-  text: string;
-  isAlert?: boolean;
-}>;
-
-export type MusicSettingRowProps = PropsWithChildren<{
-  icon: ComponentType<IconProps>;
-  label: string;
-}>;

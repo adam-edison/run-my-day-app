@@ -4,11 +4,11 @@ import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
-describe('calendar settings after a connection that did not finish', () => {
+describe('calendar page after a connection that did not finish', () => {
   it('explains that the user did not allow access', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
 
-    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=denied');
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar?calendar=denied');
 
     expect(
       await screen.findByText(
@@ -16,7 +16,7 @@ describe('calendar settings after a connection that did not finish', () => {
       )
     ).toBeOnTheScreen();
     expect(screen.getByText('Google Calendar is not connected.')).toBeOnTheScreen();
-    expect(screen).toHavePathnameWithParams('/settings');
+    expect(screen).toHavePathnameWithParams('/settings/calendar');
   });
 
   it('explains that one permission was not allowed', async () => {
@@ -24,7 +24,7 @@ describe('calendar settings after a connection that did not finish', () => {
 
     await openSettings(
       createAppClientsFake({ calendarApi }),
-      '/settings?calendar=permissionMissing'
+      '/settings/calendar?calendar=permissionMissing'
     );
 
     expect(
@@ -34,25 +34,28 @@ describe('calendar settings after a connection that did not finish', () => {
       )
     ).toBeOnTheScreen();
     expect(screen.getByText('Google Calendar is not connected.')).toBeOnTheScreen();
-    expect(screen).toHavePathnameWithParams('/settings');
+    expect(screen).toHavePathnameWithParams('/settings/calendar');
   });
 
   it('explains that Google did not finish the connection', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
 
-    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=failed');
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar?calendar=failed');
 
     expect(
       await screen.findByText('Google did not finish the connection. Try again.')
     ).toBeOnTheScreen();
     expect(screen.getByText('Google Calendar is not connected.')).toBeOnTheScreen();
-    expect(screen).toHavePathnameWithParams('/settings');
+    expect(screen).toHavePathnameWithParams('/settings/calendar');
   });
 
   it('explains an attempt that took too long or that another account started', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
 
-    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=expired');
+    await openSettings(
+      createAppClientsFake({ calendarApi }),
+      '/settings/calendar?calendar=expired'
+    );
 
     expect(
       await screen.findByText(
@@ -61,13 +64,16 @@ describe('calendar settings after a connection that did not finish', () => {
       )
     ).toBeOnTheScreen();
     expect(screen.getByText('Google Calendar is not connected.')).toBeOnTheScreen();
-    expect(screen).toHavePathnameWithParams('/settings');
+    expect(screen).toHavePathnameWithParams('/settings/calendar');
   });
 
   it('names the server settings to check when Google refused the Google client', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
 
-    await openSettings(createAppClientsFake({ calendarApi }), '/settings?calendar=clientRefused');
+    await openSettings(
+      createAppClientsFake({ calendarApi }),
+      '/settings/calendar?calendar=clientRefused'
+    );
 
     expect(
       await screen.findByText(
@@ -77,6 +83,6 @@ describe('calendar settings after a connection that did not finish', () => {
       )
     ).toBeOnTheScreen();
     expect(screen.getByText('Google Calendar is not connected.')).toBeOnTheScreen();
-    expect(screen).toHavePathnameWithParams('/settings');
+    expect(screen).toHavePathnameWithParams('/settings/calendar');
   });
 });
