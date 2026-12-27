@@ -1,4 +1,5 @@
 import { createAccount } from './_fixtures/account';
+import { readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseSortField } from './_fixtures/manual-order';
@@ -30,7 +31,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
 
   await checkScreen(page, 'the Tasks page without tasks', async () => {
     await createAccount(page, 'tasks-layout@example.com');
-    await expect(page.getByText('No tasks yet.')).toBeVisible();
+    const emptyText = await readBox(page.getByText('No tasks yet.'));
+    expect(emptyText.x + emptyText.width / 2).toBeCloseTo(393 / 2, 0);
   });
 
   await checkScreen(page, 'the Tasks page with 14 tasks in five statuses', async () => {
@@ -79,7 +81,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await dialog.getByRole('button', { name: 'Set date' }).click();
     await expect(form.getByRole('button', { name: /^Repeat, / })).toBeVisible();
   });
-  await page.keyboard.press('Escape');
+  await page.mouse.click(200, 640);
+  await expect(page.getByRole('dialog', { name: 'Add a task' })).toBeHidden();
 
   await checkScreen(page, 'the menu of the Tasks page', async () => {
     await page.getByRole('button', { name: 'More', exact: true }).click();
@@ -133,6 +136,16 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await filters.getByRole('button', { name: 'Add filter' }).click();
     await filters.getByLabel('Value').fill('a');
   });
+
+  await checkScreen(page, 'the Filter sheet with groups on three levels', async () => {
+    const filters = page.getByLabel('Filters', { exact: true });
+    const groups = filters.getByLabel('Filter group');
+    await filters.getByRole('button', { name: 'Add group' }).click();
+    await groups.first().getByRole('button', { name: 'Add group' }).click();
+    await expect(groups).toHaveCount(2);
+  });
+  await page.getByRole('button', { name: 'Remove group' }).first().click();
+  await page.getByRole('button', { name: 'Remove group' }).click();
 
   await checkScreen(page, 'the manual view with a filter', async () => {
     await closeSheet(page);

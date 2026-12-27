@@ -20,14 +20,6 @@ export const cleaningSteps = [
   'Put out fresh towels',
 ];
 
-export function addCleaningTask(page: Page): Promise<CreatedTask> {
-  return addTask(page, {
-    title: 'Clean the kitchen',
-    status: 'ready',
-    steps: cleaningSteps.map(title => ({ title, estimateSeconds: 300 })),
-  });
-}
-
 export function addCleaningTaskWithGroupAtTheEnd(page: Page): Promise<CreatedTask> {
   const groupId = randomUUID();
   return addTask(page, {

@@ -1,21 +1,7 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { hasNoOverlaps, isBoxWithin, isInsideScreen } from './boxes';
 import type { ConfirmationDialogLayout } from './routine-archive.domain';
-import { chooseInEditorMenu } from './editor-menu';
-
-export function readVisibleName(page: Page): Locator {
-  return page.getByLabel('Name', { exact: true }).filter({ visible: true });
-}
-
-export function readRoutineLinks(page: Page): Locator {
-  return page.getByRole('list', { name: 'Routines' }).getByRole('link');
-}
-
-export async function archiveOpenRoutine(page: Page): Promise<void> {
-  await chooseInEditorMenu(page, 'Archive routine');
-  await page.getByRole('button', { name: 'Archive', exact: true }).click();
-}
 
 export async function readConfirmationDialogLayout(
   page: Page,

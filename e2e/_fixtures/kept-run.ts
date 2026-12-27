@@ -1,15 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { hasNoOverlaps, isAbove, isEachInside, isInsideScreen } from './boxes';
-import type { KeptRunControls, RunBarLayout } from './kept-run.domain';
-
-export const runBarLaidOut = {
-  isRunBarOnScreen: true,
-  isRunBarAboveTheBar: true,
-  areTextsInsideRunBar: true,
-  areTextsApart: true,
-  isStepTitleCut: false,
-};
+import type { KeptRunControls } from './kept-run.domain';
 
 export function keptRunControls(page: Page): KeptRunControls {
   return {
@@ -23,26 +14,6 @@ export function keptRunControls(page: Page): KeptRunControls {
     tasksTab: page.getByRole('tab', { name: 'Tasks' }),
     bottomBar: page.getByRole('tablist', { name: 'Areas' }),
     runBar: findRunBar(page),
-  };
-}
-
-export async function readRunBarLayout(page: Page, bar: Locator): Promise<RunBarLayout> {
-  const runBar = findRunBar(page);
-  const texts = runBar.getByText(/./);
-  const boxes = await Promise.all((await texts.all()).map(text => text.boundingBox()));
-
-  return {
-    isRunBarOnScreen: await isInsideScreen(page, runBar),
-    isRunBarAboveTheBar: await isAbove(runBar, bar),
-    areTextsInsideRunBar: await isEachInside(texts, runBar),
-    areTextsApart: hasNoOverlaps(boxes),
-    isStepTitleCut: await texts
-      .first()
-      .evaluate(
-        element =>
-          element.scrollWidth > element.clientWidth &&
-          getComputedStyle(element).textOverflow === 'ellipsis'
-      ),
   };
 }
 

@@ -89,9 +89,33 @@ test('the device keeps a run for its account, opens the app without a network, a
       .toEqual(['Cold shower']);
   });
 
+  await test.step('a change after the session ends is saved after signing in again', async () => {
+    const title = page.getByLabel('Title', { exact: true });
+    await expect(badge).toBeHidden({ timeout: 10_000 });
+    await page.getByRole('link', { name: 'Cold shower', exact: true }).click();
+    await expect(title).toHaveValue('Cold shower');
+    const refusedSave = page.waitForResponse('**/rpc/tasks/update');
+    await context.clearCookies();
+    await title.fill('Warm shower');
+    expect((await refusedSave).status()).toBe(401);
+    await expect(page).toHaveURL('/sign-in');
+    await page.reload();
+    await fillSignIn(page, account);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(title).toHaveValue('Warm shower');
+    await expect.poll(() => readTaskTitlesThroughApi(page)).toEqual(['Warm shower']);
+    await page.getByRole('button', { name: 'Back to tasks' }).click();
+  });
+
   await checkScreen(page, 'the bar of a new build', async () => {
     await expect(badge).toBeHidden({ timeout: 10_000 });
     await waitForUpdateBar(page, webDirectory);
+  });
+
+  await checkScreen(page, 'the bar of a new build over a task', async () => {
+    await page.getByRole('link', { name: 'Warm shower', exact: true }).click();
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Warm shower');
+    await expect(page.getByRole('button', { name: 'Click Here to Update' })).toBeVisible();
   });
 
   await test.step('the bar reloads the app into the new build', async () => {

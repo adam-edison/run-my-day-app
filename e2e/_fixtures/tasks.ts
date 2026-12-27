@@ -1,7 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import type { TaskProgress } from './saved-task.domain';
-
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
 export async function addAndOpenTask(page: Page, title: string): Promise<void> {
@@ -44,11 +42,6 @@ export async function completeAllSteps(page: Page, status: string): Promise<void
   await page.getByRole('button', { name: 'Complete all steps' }).click();
 }
 
-export async function openHistory(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back' }).click();
-  await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Progress' }).click();
-}
-
 export async function openPlan(page: Page): Promise<void> {
   await page.getByRole('tablist', { name: 'Areas' }).getByRole('tab', { name: 'Plan' }).click();
 }
@@ -57,11 +50,6 @@ export async function readTaskTitlesThroughApi(page: Page): Promise<string[]> {
   const response = await page.request.get('/api/tasks', { headers: csrf });
   const tasks: { title: string }[] = await response.json();
   return tasks.map(task => task.title);
-}
-
-export async function readTaskThroughApi(page: Page, id: string): Promise<TaskProgress> {
-  const response = await page.request.get('/api/tasks/' + id, { headers: csrf });
-  return response.json();
 }
 
 export async function completeTaskThroughApi(page: Page, id: string): Promise<void> {
@@ -77,10 +65,4 @@ export function readStepTitles(page: Page): Promise<string[]> {
     .getByRole('list', { name: 'Steps' })
     .getByLabel(/^(Step \d+|Group name)$/)
     .allTextContents();
-}
-
-export async function readTaskStatusesThroughApi(page: Page): Promise<Record<string, string>> {
-  const response = await page.request.get('/api/tasks', { headers: csrf });
-  const tasks: { title: string; status: string }[] = await response.json();
-  return Object.fromEntries(tasks.map(task => [task.title, task.status]));
 }

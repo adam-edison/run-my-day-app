@@ -25,17 +25,6 @@ export function isBoxWithin(inner: Box | null, outer: Box | null): boolean {
   return inner !== null && outer !== null && isBoxInside(inner, outer);
 }
 
-export function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
-  return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
-}
-
-export async function isPointOn(locator: Locator, x: number, y: number): Promise<boolean> {
-  const box = await locator.boundingBox();
-  return (
-    box !== null && x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
-  );
-}
-
 export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> {
   const upperBox = await upper.boundingBox();
   const lowerBox = await lower.boundingBox();
@@ -91,13 +80,6 @@ export async function isEachInsideWidth(items: Locator, outer: Locator): Promise
   );
 }
 
-export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {
-  const buttons = await page.getByRole('toolbar', { name }).getByRole('button').all();
-  const boxes = await Promise.all(buttons.map(button => readBox(button)));
-  const inside = await Promise.all(buttons.map(button => isInsideScreen(page, button)));
-  return hasNoOverlaps(boxes) && inside.every(Boolean);
-}
-
 async function isEachBox(
   items: Locator,
   outer: Locator,
@@ -121,4 +103,8 @@ function isBoxInside(inner: Box, outer: Box): boolean {
 function isOverlap(first: Box, second: Box): boolean {
   const isAcross = first.x < second.x + second.width && second.x < first.x + first.width;
   return isAcross && first.y < second.y + second.height && second.y < first.y + first.height;
+}
+
+function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
+  return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }

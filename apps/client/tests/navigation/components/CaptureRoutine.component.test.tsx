@@ -8,7 +8,7 @@ import { goBackFromAddWindow } from '../../_fixtures/task/add-window';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('adding a routine from the add window', () => {
-  it.each(['/tasks', '/routines', '/history'])(
+  it.each(['/tasks', '/routines', '/history', '/library'])(
     'opens with Task chosen, and offers Task and Routine, on %s',
     async path => {
       await openTasks(createAppClientsFake(), path);
@@ -43,6 +43,7 @@ describe('adding a routine from the add window', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Add' }));
     await user.press(screen.getByRole('tab', { name: 'Routine' }));
+    expect(screen.queryByRole('button', { name: /^(Status|Date|Repeat|Priority)/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add routine' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Add and open the editor' })).toBeDisabled();
     await user.type(screen.getByLabelText('Routine name'), 'Morning routine');

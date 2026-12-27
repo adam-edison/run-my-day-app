@@ -29,26 +29,6 @@ export function toIsoDate(date: Date): string {
 
 const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const ordinalSuffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
-
-export function toShortWeekdayName(date: Date): string {
-  return toWeekdayName(date).slice(0, 3);
-}
-
-export function toWeekdayAndOrdinalLabel(date: Date): string {
-  const day = date.getDate();
-  const isTeen = day >= 11 && day <= 13;
-  const suffix = isTeen ? undefined : ordinalSuffixes[day % 10];
-  return `${toShortWeekdayName(date)} ${day}${suffix ?? 'th'}`;
-}
-
-export function toShortDayLabel(date: Date): string {
-  const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
-  const isThisYear = date.getFullYear() === dayFromToday(0).getFullYear();
-  const year = isThisYear ? '' : ` ${date.getFullYear()}`;
-  return `${month} ${date.getDate()}${year}`;
-}
-
 export function toWeekdayAndDayLabel(date: Date): string {
   return `${toShortWeekdayName(date)}, ${toShortDayLabel(date)}`;
 }
@@ -59,4 +39,15 @@ function toWeekdayName(date: Date): string {
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function toShortWeekdayName(date: Date): string {
+  return toWeekdayName(date).slice(0, 3);
+}
+
+function toShortDayLabel(date: Date): string {
+  const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
+  const isThisYear = date.getFullYear() === dayFromToday(0).getFullYear();
+  const year = isThisYear ? '' : ` ${date.getFullYear()}`;
+  return `${month} ${date.getDate()}${year}`;
 }

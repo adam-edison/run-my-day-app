@@ -6,6 +6,7 @@ import { addFullTask } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
 import { FLAG_COLORS, readFlagColors } from './_fixtures/priority-flags';
+import { readOnlyLaidOut, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
@@ -179,5 +180,17 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await chooseStatus(page, 'Ready', 'Done');
     await expect(page.getByRole('button', { name: 'Complete all steps' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Complete task' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'the question before a repeating task is canceled', async () => {
+    await chooseStatus(page, 'Ready', 'Canceled');
+    await expect(page.getByRole('button', { name: 'Keep task' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the task while it is canceled and read-only', async () => {
+    await page.getByRole('button', { name: 'Cancel task' }).click();
+    await expect(page.getByText('Canceled, read-only')).toBeVisible();
+    await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(readOnlyLaidOut);
   });
 });
