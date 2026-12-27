@@ -3,10 +3,9 @@ import Sunrise from 'lucide-react-native/icons/sunrise';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useScreenSizes } from '../../theme/hooks/use-screen-sizes.hook';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
+import { fontFamily, fontSize, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import type { AuthenticationLayoutProps } from './authentication-layout.domain';
 
 export function AuthenticationLayout({
@@ -14,16 +13,19 @@ export function AuthenticationLayout({
   children,
   alternateRoute,
   isSending,
+  isLong = false,
 }: AuthenticationLayoutProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const sizes = useScreenSizes();
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, isLong && styles.longContent]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.brandRow}>
-          <Sunrise size={sizes.brandIcon} color={colors.foreground} aria-hidden />
+          <Sunrise size={27} color={colors.foreground} strokeWidth={iconStrokeWidth} aria-hidden />
           <ThemedText style={styles.brand}>Run My Day</ThemedText>
         </View>
         <View role="form" aria-label={title} style={styles.form}>
@@ -32,7 +34,7 @@ export function AuthenticationLayout({
           </ThemedText>
           {children}
         </View>
-        <ThemedText variant="muted">
+        <ThemedText variant="muted" style={styles.alternate}>
           {`${alternateRoute.prompt} `}
           {isSending ? (
             <ThemedText role="link" aria-disabled style={styles.disabledLink}>
@@ -49,26 +51,25 @@ export function AuthenticationLayout({
   );
 }
 
-const useStyles = themedStyles((colors, sizes) => ({
+const useStyles = themedStyles(colors => ({
   screen: { flex: 1 },
-  content: { alignItems: 'center', gap: 20, paddingHorizontal: 22, paddingVertical: 26 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  brand: { fontFamily: fontFamily.semibold, fontSize: sizes.brand, letterSpacing: -0.25 },
-  form: { width: '100%', maxWidth: 420, gap: spacing.md },
-  title: {
-    fontFamily: fontFamily.semibold,
-    fontSize: sizes.authenticationTitle,
-    letterSpacing: -0.6,
-  },
+  content: { alignItems: 'center', paddingTop: 74, paddingHorizontal: 22, paddingBottom: 16 },
+  longContent: { paddingTop: 26 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brand: { fontFamily: fontFamily.semibold, fontSize: 21, lineHeight: 27 },
+  form: { width: '100%', maxWidth: 420, gap: spacing.md, marginTop: 24 },
+  title: { fontFamily: fontFamily.semibold, fontSize: 24, lineHeight: 30 },
+  alternate: { marginTop: 16, textAlign: 'center', fontSize: fontSize.label },
   link: {
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
-    fontSize: fontSize.body,
+    fontSize: fontSize.label,
     textDecorationLine: 'underline',
   },
   disabledLink: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.semibold,
+    fontSize: fontSize.label,
     textDecorationLine: 'underline',
   },
 }));

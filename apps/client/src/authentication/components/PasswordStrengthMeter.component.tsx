@@ -1,9 +1,8 @@
 import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { radius, spacing } from '../../theme/theme.domain';
+import { fontSize, radius } from '../../theme/theme.domain';
 import type { PasswordScore, PasswordStrengthMeterProps } from '../authentication.domain';
 
 const strengthLabels: Record<PasswordScore, string> = {
@@ -16,16 +15,12 @@ const strengthLabels: Record<PasswordScore, string> = {
 
 const segmentScores: PasswordScore[] = [0, 1, 2, 3, 4];
 
-const lowestFairScore = 2;
-
 const noScore = -1;
 
 export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
   const filledScore = score ?? noScore;
-  const fillColor = filledScore < lowestFairScore ? colors.destructive : colors.primary;
-  const label = score === null ? 'Strength:' : `Strength: ${strengthLabels[score]}`;
+  const label = score === null ? 'Strength' : strengthLabels[score];
 
   return (
     <View style={styles.meter}>
@@ -33,17 +28,21 @@ export function PasswordStrengthMeter({ score }: PasswordStrengthMeterProps) {
         {segmentScores.map(segmentScore => (
           <View
             key={segmentScore}
-            style={[styles.segment, segmentScore <= filledScore && { backgroundColor: fillColor }]}
+            style={[styles.segment, segmentScore <= filledScore && styles.filledSegment]}
           />
         ))}
       </View>
-      <ThemedText variant="muted">{label}</ThemedText>
+      <ThemedText variant="muted" style={styles.label}>
+        {label}
+      </ThemedText>
     </View>
   );
 }
 
 const useStyles = themedStyles(colors => ({
-  meter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  segments: { flex: 1, flexDirection: 'row', gap: spacing.xs },
-  segment: { flex: 1, height: 4, borderRadius: radius.base, backgroundColor: colors.border },
+  meter: { flexDirection: 'row', alignItems: 'center', gap: 3, marginVertical: 1 },
+  segments: { flex: 1, flexDirection: 'row', gap: 3 },
+  segment: { flex: 1, height: 5, borderRadius: radius.base, backgroundColor: colors.border },
+  filledSegment: { backgroundColor: colors.primary },
+  label: { width: 92, textAlign: 'right', fontSize: fontSize.caption },
 }));

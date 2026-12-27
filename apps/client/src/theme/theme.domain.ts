@@ -46,9 +46,6 @@ export type ThemeColorsName = ColorSchemeName | 'darkRaised';
 
 export interface ScreenSizes {
   pageTitle: number;
-  brand: number;
-  brandIcon: number;
-  authenticationTitle: number;
   inputHeight: number;
   buttonHeight: number;
 }
@@ -155,17 +152,11 @@ export const phoneWidthLimit = 600;
 export const screenSizes: Record<ScreenSizeName, ScreenSizes> = {
   desktop: {
     pageTitle: 19,
-    brand: 26,
-    brandIcon: 34,
-    authenticationTitle: 32,
     inputHeight: 42,
     buttonHeight: 44,
   },
   phone: {
     pageTitle: 19,
-    brand: 24,
-    brandIcon: 32,
-    authenticationTitle: 28,
     inputHeight: 42,
     buttonHeight: 44,
   },

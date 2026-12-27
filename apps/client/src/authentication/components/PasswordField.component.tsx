@@ -35,13 +35,14 @@ export function PasswordField({
       style={styles.toggle}
       onPress={() => setIsShown(!isShown)}
     >
-      <Icon size={18} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} />
+      <Icon size={18} color={colors.foreground} strokeWidth={iconStrokeWidth} />
     </Pressable>
   );
 
   return (
     <FormField
       label="Password"
+      isCompact
       value={value}
       onChangeText={onChangeText}
       autoCapitalize="none"
