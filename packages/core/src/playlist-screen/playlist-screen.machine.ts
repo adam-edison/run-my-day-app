@@ -1,6 +1,6 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
-import { toScreenLoadingStates } from '../screen/screen-loading.helpers';
+import { toScreenRefreshingStates } from '../screen/screen-loading.helpers';
 import type {
   PlaylistListApiInterface,
   PlaylistScreenEvent,
@@ -20,7 +20,7 @@ export function createPlaylistScreenMachine(playlistApi: PlaylistListApiInterfac
   }).createMachine({
     context: { playlists: [] },
     initial: 'loading',
-    states: toScreenLoadingStates('loadPlaylists', 'recordPlaylists'),
+    states: toScreenRefreshingStates('loadPlaylists', 'recordPlaylists'),
   });
 }
 

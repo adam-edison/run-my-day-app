@@ -60,4 +60,30 @@ describe('adding a track to a playlist from the Library', () => {
     });
     expect(finishAdding).not.toHaveBeenCalled();
   });
+
+  it('keeps the shown playlists while it loads them again, and then shows the new one', async () => {
+    const focus = toTestPlaylist('Focus', []);
+    const kitchen = toTestPlaylist('Kitchen', []);
+    const listPlaylists = vi
+      .fn()
+      .mockResolvedValueOnce([focus])
+      .mockResolvedValueOnce([focus, kitchen]);
+    const actor = createActor(
+      createPlaylistPickerMachine(
+        { listPlaylists, savePlaylist: vi.fn() },
+        { finishAdding: vi.fn() },
+        toTestTrack('Second Cup')
+      )
+    ).start();
+    onTestFinished(() => void actor.stop());
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
+
+    actor.send({ type: 'refreshed' });
+    const during = actor.getSnapshot();
+    await vi.waitFor(() => expect(actor.getSnapshot().value).toBe('ready'));
+
+    expect(during.value).toBe('refreshing');
+    expect(during.context.playlists).toEqual([focus]);
+    expect(actor.getSnapshot().context.playlists).toEqual([focus, kitchen]);
+  });
 });

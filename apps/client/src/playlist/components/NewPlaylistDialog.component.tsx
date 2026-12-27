@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { AddFormFrame } from '../../form/components/AddFormFrame.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
 import { Dialog } from '../../layout/components/Dialog.component';
@@ -13,19 +15,23 @@ export function NewPlaylistDialog({
   onAdd,
   onClose,
 }: NewPlaylistDialogProps) {
+  const [isShown, setIsShown] = useState(false);
+
   return (
     <Dialog
       title="New playlist"
       isOpen={isOpen}
       isDismissible={!isSaving}
       isNearTop
+      onShow={() => setIsShown(true)}
+      onDismiss={() => setIsShown(false)}
       onClose={onClose}
     >
       <AddFormFrame
         fieldLabel="Playlist name"
         placeholder="Name a playlist"
         addLabel="Add playlist"
-        isShown={isOpen}
+        isShown={isShown}
         title={name}
         titleError={nameError}
         isSaving={isSaving}

@@ -2,6 +2,7 @@ import { assertEvent, assign, setup } from 'xstate';
 
 import { toActivePlaylists } from '../playlist/playlist-list.helpers';
 import type { PlaylistTrack } from '../playlist/playlist.domain';
+import { toScreenRefreshingStates } from '../screen/screen-loading.helpers';
 import {
   createPickedPlaylistsRequest,
   createTrackAddRequest,
@@ -43,17 +44,12 @@ export function createPlaylistPickerMachine(
     context: { playlists: [], problem: null },
     initial: 'loading',
     states: {
-      loading: {
-        invoke: { src: 'loadPlaylists' },
-        on: {
-          loaded: { target: 'ready', actions: 'recordPlaylists' },
-          loadFailed: 'loadFailed',
-          refreshed: { target: 'loading', reenter: true },
-        },
-      },
-      loadFailed: { on: { refreshed: 'loading' } },
+      ...toScreenRefreshingStates('loadPlaylists', 'recordPlaylists'),
       ready: {
-        on: { refreshed: 'loading', playlistChosen: { target: 'adding', actions: 'clearProblem' } },
+        on: {
+          refreshed: 'refreshing',
+          playlistChosen: { target: 'adding', actions: 'clearProblem' },
+        },
       },
       adding: {
         invoke: {
@@ -66,8 +62,8 @@ export function createPlaylistPickerMachine(
         },
         on: {
           trackAdded: { target: 'done', actions: 'finishAdding' },
-          addRefused: { target: 'loading', actions: 'recordRefusal' },
-          addUnconfirmed: { target: 'loading', actions: 'recordUnconfirmed' },
+          addRefused: { target: 'refreshing', actions: 'recordRefusal' },
+          addUnconfirmed: { target: 'refreshing', actions: 'recordUnconfirmed' },
         },
       },
       done: { type: 'final' },
