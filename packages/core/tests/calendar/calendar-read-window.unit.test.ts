@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { toCalendarReadWindow } from '../../src/calendar/calendar-read-window.helpers';
+import {
+  toCalendarDayWindow,
+  toCalendarReadWindow,
+} from '../../src/calendar/calendar-read-window.helpers';
 
 describe('calendar read window', () => {
   it('uses 48 hours back and 2 days ahead', () => {
@@ -57,6 +60,15 @@ describe('calendar read window', () => {
     expect(window).toEqual({
       timeMin: '2026-03-05T18:00:00Z',
       timeMax: '2026-03-09T17:00:00Z',
+    });
+  });
+});
+
+describe('calendar day window', () => {
+  it('holds the whole of December 25 in every time zone', () => {
+    expect(toCalendarDayWindow('2026-12-25')).toEqual({
+      timeMin: '2026-12-24T00:00:00Z',
+      timeMax: '2026-12-28T00:00:00Z',
     });
   });
 });

@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
+import { openPlan } from './_fixtures/tasks';
 
 test.describe('Capture', () => {
   test('adds a task with Capture from History and finds it on the Tasks page', async ({ page }) => {
@@ -34,6 +35,7 @@ test.describe('Capture', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Quick capture a task' }).click();

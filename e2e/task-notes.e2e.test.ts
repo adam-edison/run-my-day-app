@@ -2,7 +2,7 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { historyField, openHistoryEntry } from './_fixtures/history';
 import { readNotesLayout } from './_fixtures/notes-layout';
 import { leaveNotesPage, notesRow, openNotesPage } from './_fixtures/notes-page';
-import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -35,6 +35,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await expect(notesRow(page)).toHaveAccessibleName('Notes, None, 0 comments');
     await openNotesPage(page);
@@ -120,6 +121,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await openNotesPage(page);
     await field.fill('- Washer');
@@ -166,6 +168,7 @@ test.describe('task notes', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addAndOpenTask(page, 'Fix the sink');
     await openNotesPage(page);
     await expect(field).toBeVisible();

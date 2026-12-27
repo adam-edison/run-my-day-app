@@ -72,7 +72,12 @@ export const calendarEventSchema = z.discriminatedUnion('kind', [
 export const calendarEventsReadSchema = z.strictObject({
   events: z.array(calendarEventSchema),
   lastReadAt: z.iso.datetime().nullable(),
+  daysAhead: daysAheadSchema,
 });
+
+export const calendarDaySchema = z.strictObject({ date: z.iso.date() });
+
+export const calendarDayReadSchema = z.strictObject({ events: z.array(calendarEventSchema) });
 
 export type GoogleCalendarSetting = (typeof googleCalendarSettings)[number];
 
@@ -91,6 +96,10 @@ export type CalendarConnectionStart = z.infer<typeof calendarConnectionStartSche
 export type CalendarEvent = z.infer<typeof calendarEventSchema>;
 
 export type CalendarEventsRead = z.infer<typeof calendarEventsReadSchema>;
+
+export type CalendarDay = z.infer<typeof calendarDaySchema>;
+
+export type CalendarDayRead = z.infer<typeof calendarDayReadSchema>;
 
 export interface CalendarReadWindow {
   timeMin: string;

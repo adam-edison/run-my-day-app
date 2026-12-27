@@ -5,7 +5,7 @@ import {
   readDueDialogFrame,
   readDueDialogLayout,
 } from './_fixtures/due-layout';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow } from './_fixtures/detail-rows';
 
@@ -57,6 +57,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');
@@ -164,6 +165,7 @@ test.describe('due time inside the date dialog', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Call the bank');

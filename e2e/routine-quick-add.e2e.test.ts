@@ -2,6 +2,7 @@ import { fillNewAccount, fillSignIn } from './_fixtures/account';
 import { readRoutineListLayout } from './_fixtures/layout';
 import { readQuickAddBoxLayout } from './_fixtures/quick-add';
 import { expect, test } from './_fixtures/test-with-server';
+import { openPlan } from './_fixtures/tasks';
 
 const csrf = { 'X-CSRF-Token': 'orpc' };
 
@@ -42,6 +43,7 @@ test.describe('Routine quick add', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await page.getByRole('tablist', { name: 'Plan pages' }).getByRole('tab').first().click();
 
     await expect(page.getByText('No routines yet.')).toBeVisible();
@@ -120,6 +122,7 @@ test.describe('Routine quick add', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await page.getByRole('tablist', { name: 'Plan pages' }).getByRole('tab').first().click();
     await expect(page.getByText('No routines yet.')).toBeVisible();
 

@@ -148,7 +148,7 @@ describe('music catalog on SQLite', () => {
   });
 
   it('keeps the joined genre "Rock, Pop" of an older catalog as one genre until the next scan', async () => {
-    const migrationCountBeforeGenreLists = 6;
+    const migrationCountBeforeGenreLists = 7;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforeGenreLists);
     database.run(

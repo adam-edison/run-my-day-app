@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "00041772-ae17-4c50-b33c-a848f4441298",
+  "id": "50cdd800-4239-4a3e-9afb-49fc49617378",
   "prevId": "e24cfdcf-0dea-480a-b552-7b947ce31eac",
   "tables": {
     "app_version": {
@@ -16,6 +16,30 @@
         },
         "version": {
           "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "calendar_read": {
+      "name": "calendar_read",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "read": {
+          "name": "read",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -480,14 +504,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "genres": {
-          "name": "genres",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'[]'"
         },
         "year": {
           "name": "year",
