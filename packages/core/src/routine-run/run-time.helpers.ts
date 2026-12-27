@@ -80,6 +80,20 @@ export function toTimeLeftLabel(leftMilliseconds: number): string {
   return `${toSpokenDuration(totalSeconds)} left`;
 }
 
+export function toDurationText(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
+  const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
+  const secondsText = String(totalSeconds % SECONDS_PER_MINUTE);
+  const seconds = secondsText.padStart(2, '0');
+
+  if (hours === 0) {
+    return `${minutes}:${seconds}`;
+  }
+
+  const minutesText = String(minutes);
+  return `${hours}:${minutesText.padStart(2, '0')}:${seconds}`;
+}
+
 function toSpokenDuration(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
   const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
@@ -103,18 +117,4 @@ function toUnitText(value: number, unit: string): string {
   }
 
   return value === 1 ? `1 ${unit}` : `${value} ${unit}s`;
-}
-
-function toDurationText(totalSeconds: number): string {
-  const hours = Math.floor(totalSeconds / SECONDS_PER_HOUR);
-  const minutes = Math.floor((totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
-  const secondsText = String(totalSeconds % SECONDS_PER_MINUTE);
-  const seconds = secondsText.padStart(2, '0');
-
-  if (hours === 0) {
-    return `${minutes}:${seconds}`;
-  }
-
-  const minutesText = String(minutes);
-  return `${hours}:${minutesText.padStart(2, '0')}:${seconds}`;
 }

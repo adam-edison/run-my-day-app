@@ -92,6 +92,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isRefusedEntryLost,
       isTaskPending: ({ context }) => context.isTaskPending,
       isArchived: ({ context }) => context.isArchived,
+      isUnlocked: ({ context }) => !context.isArchived,
       isRecordedChange,
       canUndo: and([hasUndo, isEditable]),
       canRedo: and([hasRedo, isEditable]),

@@ -1,6 +1,7 @@
 import { assertEvent } from 'xstate';
 
-import { moveKeyedDraft, toggleKey } from '../editor/keyed-draft.helpers';
+import { moveKeyedDraft, removeKeyedDrafts, toggleKey } from '../editor/keyed-draft.helpers';
+import { mergeListDrafts } from '../editor/list-draft-changes.helpers';
 import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpers';
 import { toPresetRepeat } from '../task/repeat-preset.helpers';
 import {
@@ -11,8 +12,7 @@ import {
 } from '../task/task-save.helpers';
 import { type Task, taskTitleSchema } from '../task/task.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
-import { addEntryDraft, refreshEntryDrafts, removeEntryDrafts } from './entry-draft.helpers';
-import { mergeRoutineDrafts } from './routine-draft-changes.helpers';
+import { addEntryDraft, refreshEntryDrafts } from './entry-draft.helpers';
 import type {
   EntryDraft,
   RoutineEditorContext,
@@ -30,7 +30,7 @@ export function toNameChange({ context, event }: RoutineEditorPieceInput): Routi
 
 export function toRestoredChange({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent {
   assertEvent(event, 'draftRestored');
-  const draft = mergeRoutineDrafts(event.saved, event.draft, context.draft);
+  const draft = mergeListDrafts(event.saved, event.draft, context.draft);
   return { type: 'draftChanged', draft, timing: 'tapped', recorded: null };
 }
 
@@ -41,7 +41,7 @@ export function toMoveChange({ context, event }: RoutineEditorPieceInput): Routi
 }
 
 export function toRemovalChange({ context }: RoutineEditorPieceInput): RoutineEditorEvent {
-  const entries = removeEntryDrafts(context.draft.entries, context.selectedKeys);
+  const entries = removeKeyedDrafts(context.draft.entries, context.selectedKeys);
   return toEntriesEvent(context, entries);
 }
 

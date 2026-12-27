@@ -102,7 +102,7 @@ A playlist follows the rules of a routine in this whole document. Its name is on
 "Kitchen" has the tracks Sunday Socks, Second Cup. The phone is offline.
 laptop  you add First Coffee
 phone   you move Second Cup to the top
-the phone is online again  -> Second Cup, Sunday Socks, First Coffee on both
+the phone is online again  -> Second Cup, First Coffee, Sunday Socks on both
 ```
 
 ## Open editors

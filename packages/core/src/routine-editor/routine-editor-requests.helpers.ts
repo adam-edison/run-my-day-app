@@ -1,9 +1,7 @@
-import { fromCallback } from 'xstate';
-
+import { fromAttempt } from '../editor/attempt.helpers';
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import type {
-  AttemptRoutineEditorRequest,
   RoutineEditorApiInterface,
   RoutineEditorApis,
   RoutineEditorEvent,
@@ -17,7 +15,7 @@ export function createRoutineEditorRequests({
   dayAndTimeApi,
 }: RoutineEditorApis) {
   return {
-    loadRoutine: fromAttempt<RoutineIdRequest>(async (request, signal) => {
+    loadRoutine: fromAttempt<RoutineEditorEvent, RoutineIdRequest>(async (request, signal) => {
       try {
         const [result, tasks, routines, dayAndTimeHistory] = await Promise.all([
           routineApi.getRoutine(request, signal),
@@ -32,7 +30,7 @@ export function createRoutineEditorRequests({
         return { type: 'loadFailed' };
       }
     }),
-    refreshTasks: fromAttempt<null>(async (_request, signal) => {
+    refreshTasks: fromAttempt<RoutineEditorEvent, null>(async (_request, signal) => {
       try {
         const [tasks, routines, dayAndTimeHistory] = await Promise.all([
           taskApi.listTasks(signal),
@@ -44,7 +42,7 @@ export function createRoutineEditorRequests({
         return { type: 'refreshFailed' };
       }
     }),
-    saveRoutine: fromAttempt<UpdateRoutineRequest>(async (request, signal) => {
+    saveRoutine: fromAttempt<RoutineEditorEvent, UpdateRoutineRequest>(async (request, signal) => {
       try {
         const result = await routineApi.saveRoutine(request, signal);
         return result.type === 'saved'
@@ -54,20 +52,20 @@ export function createRoutineEditorRequests({
         return { type: 'saveUnconfirmed' };
       }
     }),
-    archiveRoutine: fromAttempt<RoutineIdRequest>((request, signal) =>
+    archiveRoutine: fromAttempt<RoutineEditorEvent, RoutineIdRequest>((request, signal) =>
       attemptArchiveChange({ request, change: 'archive' }, signal, (...args) =>
         routineApi.archiveRoutine(...args)
       )
     ),
-    restoreRoutine: fromAttempt<RoutineIdRequest>((request, signal) =>
+    restoreRoutine: fromAttempt<RoutineEditorEvent, RoutineIdRequest>((request, signal) =>
       attemptArchiveChange({ request, change: 'restore' }, signal, (...args) =>
         routineApi.restoreRoutine(...args)
       )
     ),
-    saveCreatedTask: fromAttempt<CreatedTaskInput>((input, signal) =>
+    saveCreatedTask: fromAttempt<RoutineEditorEvent, CreatedTaskInput>((input, signal) =>
       attemptCreatedTaskChange(taskApi, input, signal)
     ),
-    createTask: fromAttempt<CreateTaskInput>(async (request, signal) => {
+    createTask: fromAttempt<RoutineEditorEvent, CreateTaskInput>(async (request, signal) => {
       try {
         const result = await taskApi.createTask(request, signal);
         return result.type === 'created'
@@ -117,14 +115,4 @@ async function attemptArchiveChange(
   } catch {
     return { type: 'archiveUnconfirmed', change };
   }
-}
-
-function fromAttempt<Input>(attempt: AttemptRoutineEditorRequest<Input>) {
-  return fromCallback<RoutineEditorEvent, Input>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attempt(input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
 }

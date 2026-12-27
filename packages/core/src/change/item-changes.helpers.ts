@@ -1,5 +1,6 @@
 import { toSortedJson } from '../task/sorted-json.helpers';
 import type {
+  EntryListChanges,
   Identified,
   ItemChanges,
   ItemEdit,
@@ -65,6 +66,14 @@ export function applyItemChanges<Item extends Identified>(
   const editsById = toItemsById([...added, ...changed]);
   const kept = items.filter(item => !deletedIds.includes(item.id));
   return [...kept, ...newItems].map(item => ({ ...item, ...editsById.get(item.id) }));
+}
+
+export function applyEntryListChanges<Entry extends Identified>(
+  saved: Entry[],
+  { order, ...changes }: EntryListChanges<Entry>
+): Entry[] {
+  const entries = applyItemChanges(saved, { ...changes, changed: [] });
+  return toOrderedItems(saved, entries, order);
 }
 
 export function toItemOrder(beforeIds: string[], afterIds: string[]): ItemOrder {

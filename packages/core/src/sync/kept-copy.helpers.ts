@@ -17,7 +17,8 @@ export function toKeptCopy(
     .map(routine => routine.id);
   const routines = withRefusedItemsKept(server.routines, device.routines, fittingRoutineIds);
   const taskViews = withRefusedItemsKept(server.taskViews, device.taskViews, refusedItemIds);
-  return { tasks, routines, taskViews };
+  const playlists = withRefusedItemsKept(server.playlists, device.playlists, refusedItemIds);
+  return { tasks, routines, taskViews, playlists };
 }
 
 function isFittingRoutine(routine: SavedRoutine, serverEntries: SavedEntries): boolean {
