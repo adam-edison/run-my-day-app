@@ -96,6 +96,15 @@ phone   you rename Floor to "Mop floor"
 the phone is online again  -> Dishes; Floor stays deleted
 ```
 
+A playlist follows the rules of a routine in this whole document. Its name is one field, and each place in its list is an item of its own, the same as a routine entry. This includes refused changes, open editors, and changes made offline. A playlist has no undo and redo yet.
+
+```text
+"Kitchen" has the tracks Sunday Socks, Second Cup. The phone is offline.
+laptop  you add First Coffee
+phone   you move Second Cup to the top
+the phone is online again  -> Second Cup, Sunday Socks, First Coffee on both
+```
+
 ## Open editors
 
 An open task or routine updates each field that you are not changing. A field that you are changing stays as you typed it, and your save wins for that field. While you drag or select steps or routine entries, a change from another device waits until you finish.
