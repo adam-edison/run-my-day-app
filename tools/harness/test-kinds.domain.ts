@@ -45,5 +45,6 @@ function findScript(file: string): string | undefined {
     return undefined;
   }
 
-  return file.startsWith(SELF_HOSTING_FOLDER) ? 'test:self-hosting' : `test:${kind}`;
+  const isSelfHostingTest = kind === 'e2e' && file.startsWith(SELF_HOSTING_FOLDER);
+  return isSelfHostingTest ? 'test:self-hosting' : `test:${kind}`;
 }

@@ -9,6 +9,7 @@ describe('the test runs for a list of files', () => {
     { file: 'apps/client/tests/A.component.test.tsx', script: 'test:component' },
     { file: 'apps/server/tests/a.boundary.test.ts', script: 'test:boundary' },
     { file: 'self-hosting/tests/a.e2e.test.ts', script: 'test:self-hosting' },
+    { file: 'self-hosting/tests/a.boundary.test.ts', script: 'test:boundary' },
     { file: 'e2e/a.e2e.test.ts', script: 'test:e2e' },
   ])('runs $file with $script', ({ file, script }) => {
     const runs = planTestRuns([file]);
