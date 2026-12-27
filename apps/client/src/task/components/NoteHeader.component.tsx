@@ -31,7 +31,7 @@ export function NoteHeader({ heading, children }: NoteHeaderProps) {
   }
 
   const hasText = spans.some(span => span.text.trim() !== '');
-  const isExpanded = headers?.expandedKeys.includes(key) ?? false;
+  const isExpanded = !headers?.collapsedKeys.includes(key);
   const Arrow = isExpanded ? ChevronDown : ChevronRight;
 
   return (

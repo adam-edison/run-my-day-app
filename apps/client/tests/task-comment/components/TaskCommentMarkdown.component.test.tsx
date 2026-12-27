@@ -56,7 +56,7 @@ describe('task comments in Markdown', () => {
     const taskApi = new TaskApiFake([task]);
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), '/tasks/a/notes');
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Parts' }));
+    await screen.findByRole('button', { name: 'Parts' });
 
     expect(screen.getAllByText('•', { includeHiddenElements: true })).toHaveLength(2);
     expect(screen.getByText('Washer')).toBeOnTheScreen();

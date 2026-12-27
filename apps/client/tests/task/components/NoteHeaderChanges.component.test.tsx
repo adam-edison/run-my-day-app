@@ -28,7 +28,7 @@ const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const sinkNotes = '## Parts\n\nWasher\n\n## Did not work\n\nTape around the pipe.';
 
 describe('headers of a task after a change', () => {
-  it('expands every header of the notes after an edit, and leaves the comments collapsed', async () => {
+  it('expands every header of the notes after an edit, and leaves a collapsed comment as it is', async () => {
     const taskApi = new TaskApiFake([
       { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes },
     ]);
@@ -41,7 +41,9 @@ describe('headers of a task after a change', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), `/tasks/${taskId}/notes`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.press(await screen.findByRole('region', { name: 'Notes' }));
+    await user.press(await screen.findByRole('button', { name: 'Plumber' }));
+    await user.press(screen.getByRole('button', { name: 'Collapse all headers of the notes' }));
+    await user.press(screen.getByRole('region', { name: 'Notes' }));
     const field = screen.getByPlaceholderText('Write notes in Markdown');
 
     await fireEvent(field, 'focus');
@@ -68,7 +70,10 @@ describe('headers of a task after a change', () => {
     await openTasks(createAppClientsFake({ taskApi, imagePicker }), `/tasks/${taskId}/notes`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Add image' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Collapse all headers of the notes' })
+    );
+    await user.press(screen.getByRole('button', { name: 'Add image' }));
     await act(() => jest.advanceTimersByTimeAsync(5000));
 
     expect(screen.getByLabelText('old-tape')).toBeOnTheScreen();
@@ -92,7 +97,7 @@ describe('headers of a task after a change', () => {
     expect(screen.getByLabelText('trap')).toHaveStyle({ aspectRatio: 800 / 600 });
   });
 
-  it('keeps a header expanded on the task page, collapses it after leaving the task, and shows a header from another device collapsed', async () => {
+  it('keeps a header collapsed on the task page, shows a header from another device expanded, and expands every header after leaving the task', async () => {
     const task = { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes };
     const sendAppState = watchAppState();
     const server = new DeviceServerFake({ tasks: [task] });
@@ -105,7 +110,7 @@ describe('headers of a task after a change', () => {
 
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
     await user.press(await screen.findByRole('button', { name: /^Notes, / }));
-    expect(screen.getByText('Tape around the pipe.')).toBeOnTheScreen();
+    expect(screen.queryByText('Tape around the pipe.')).toBeNull();
 
     await server.taskApi.saveTask({
       id: taskId,
@@ -115,14 +120,14 @@ describe('headers of a task after a change', () => {
     await sendAppState('background');
     await sendAppState('active');
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    expect(await screen.findByRole('button', { name: 'Tools' })).toBeCollapsed();
-    expect(screen.getByRole('button', { name: 'Did not work' })).toBeExpanded();
+    expect(await screen.findByRole('button', { name: 'Tools' })).toBeExpanded();
+    expect(screen.getByRole('button', { name: 'Did not work' })).toBeCollapsed();
 
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
     await user.press(await screen.findByRole('button', { name: 'Back to tasks' }));
     await user.press(await screen.findByRole('link', { name: 'Fix sink' }));
     await user.press(await screen.findByRole('button', { name: /^Notes, / }));
-    expect(await screen.findByRole('button', { name: 'Did not work' })).toBeCollapsed();
+    expect(await screen.findByRole('button', { name: 'Did not work' })).toBeExpanded();
   });
 
   it('expands a header that arrives from another device while the notes are open for editing', async () => {

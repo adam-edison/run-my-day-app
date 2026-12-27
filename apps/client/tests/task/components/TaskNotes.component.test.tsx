@@ -53,11 +53,9 @@ describe('task notes on the notes page', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const notes = await screen.findByRole('region', { name: 'Notes' });
 
-    await user.press(within(notes).getByRole('button', { name: 'Parts' }));
-
+    expect(within(notes).getByRole('button', { name: 'Parts' })).toBeExpanded();
     expect(within(notes).getAllByText('•', { includeHiddenElements: true })).toHaveLength(2);
     expect(within(notes).getByText('Washer')).toBeOnTheScreen();
     expect(within(notes).getByRole('link', { name: 'Sink manual' })).toHaveProp(

@@ -1,6 +1,6 @@
 import {
-  expandAllHeaders,
-  noExpandedHeaders,
+  expandHeaders,
+  noCollapsedHeaders,
   type NoteText,
   switchAllHeaders,
   switchHeader,
@@ -12,23 +12,23 @@ import { useEffect, useState } from 'react';
 import type { TextHeaders } from '../notes.domain';
 
 export function useNoteHeaders() {
-  const [expanded, setExpanded] = useState(noExpandedHeaders);
+  const [collapsed, setCollapsed] = useState(noCollapsedHeaders);
   const taskNavigation = useNavigation();
 
   useEffect(
-    () => taskNavigation.addListener('blur', () => setExpanded(noExpandedHeaders)),
+    () => taskNavigation.addListener('blur', () => setCollapsed(noCollapsedHeaders)),
     [taskNavigation]
   );
 
   return {
     toTextHeaders(place: string): TextHeaders {
       return {
-        expandedKeys: expanded[place] ?? [],
-        switchHeader: key => setExpanded(current => switchHeader(current, { place, key })),
-        expandAll: text => setExpanded(current => expandAllHeaders(current, [{ place, text }])),
+        collapsedKeys: collapsed[place] ?? [],
+        switchHeader: key => setCollapsed(current => switchHeader(current, { place, key })),
+        expandAll: () => setCollapsed(current => expandHeaders(current, place)),
       };
     },
-    toAllSwitch: (texts: NoteText[]) => toAllHeadersSwitch(expanded, texts),
-    switchAll: (texts: NoteText[]) => setExpanded(current => switchAllHeaders(current, texts)),
+    toAllSwitch: (texts: NoteText[]) => toAllHeadersSwitch(collapsed, texts),
+    switchAll: (texts: NoteText[]) => setCollapsed(current => switchAllHeaders(current, texts)),
   };
 }

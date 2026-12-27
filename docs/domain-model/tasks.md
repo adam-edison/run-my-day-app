@@ -412,7 +412,7 @@ A task has notes: one Markdown text with the current facts. Notes can have heade
 
 Every header in notes and comments can collapse. A collapsed header hides everything up to the next header of the same or a higher level, so it also hides the smaller headers under it. Text above the first header always shows. A header inside a list item or a quote hides only the text inside that item or quote. A header with nothing under it does not collapse. HTML in notes and comments, such as the `details` and `summary` tags, shows as plain text.
 
-Every header is collapsed when you open the task. A header that you expand stays expanded while you move between the task's pages, until you leave the task. Editing the notes or a comment shows its whole text. When you stop editing, every header of that text is expanded, and the page shows the place where you finished editing. Adding an image also expands every header of the text. A header that arrives from another device is collapsed. You can expand or collapse every header of the notes at once, and every header of the comments at once. Collapsing and expanding also work on a Done, Canceled, or Archived task. They never change the Markdown, so they are not recorded and cannot be undone.
+Every header is expanded when you open the task. A header that you collapse stays collapsed while you move between the task's pages, until you leave the task. Editing the notes or a comment shows its whole text. When you stop editing, every header of that text is expanded, and the page shows the place where you finished editing. Adding an image also expands every header of the text. A header that arrives from another device is expanded. You can collapse or expand every header of the notes at once, and every header of the comments at once. Collapsing and expanding also work on a Done, Canceled, or Archived task. They never change the Markdown, so they are not recorded and cannot be undone.
 
 ```text
 The notes on "Fix sink":
@@ -424,12 +424,12 @@ The notes on "Fix sink":
   ## Did not work
   Tape around the pipe.
 
-you open the task                    -> Turn off the water first., Parts, Did not work
-you expand Parts                     -> Turn off the water first., Parts, Washer, Old part numbers, Did not work
+you open the task                    -> all of the text shows
+you collapse Parts                   -> Turn off the water first., Parts, Did not work, Tape around the pipe.
 you type "Glue did not hold." at the
 end, and stop editing                -> all of the text shows, and the page shows "Glue did not hold."
 you collapse every header            -> Turn off the water first., Parts, Did not work
-you leave the task and open it again -> Turn off the water first., Parts, Did not work
+you leave the task and open it again -> all of the text shows
 ```
 
 An image in notes or a comment belongs to its task. An image is a JPEG or PNG file of at most 20 MB. Only the task's owner can see its images. A Done, Canceled, or Archived task shows its images, and no image can be added to it. Removing an image from the text keeps the image, so undo, redo, and an old comment text in the activity log still show it.

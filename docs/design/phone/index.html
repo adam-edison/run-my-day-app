@@ -288,7 +288,7 @@ const endLong = (ends) => !ends || ends.type === 'never' ? 'Endless' : ends.type
 const state = {
   area: 'Plan', tab: { Plan: 'Tasks', Progress: 'Progress', Music: 'Library' }, stack: [], overlay: null, dialog: null, pick: null, query: null, view: 'All tasks', showDone: false,
   chip: {}, metricList: 'My metrics', calm: true, run: null, ended: null, paused: [], song: 6, playing: true, offline: false, connecting: true, update: false, otherTab: false, signedOut: null, selecting: null, inserting: false, copied: [], toast: null,
-  drafts: {}, heads: [], theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, page: 1, calendar: true, blocksCalendar: 'Run My Day blocks', scan: null, comment: '', noteEditing: false, editingComment: null,
+  drafts: {}, closedHeads: [], theme: 'System', dark: false, awake: true, range: 'Last 7 days', undo: {}, zone: 'Automatic: (GMT-5) Eastern Time', dayStart: '04:00', firstDay: 'Monday', perPage: 100, page: 1, calendar: true, blocksCalendar: 'Run My Day blocks', scan: null, comment: '', noteEditing: false, editingComment: null,
   folders: [{ name: 'Music', tracks: 2104 }, { name: 'Workout mixes', tracks: 314 }, { name: 'Old phone', problem: 'Not found', tracks: 0 }],
 };
 const TABS = { Plan: ['Routines', 'Blocks', 'Tasks', 'Notes'], Progress: ['Progress', 'Reports', 'Trophies', 'History', 'Metrics'], Music: ['Library', 'Playlists'] };
@@ -622,13 +622,13 @@ const noteText = (text, place) => {
     if (hiddenFrom < 7 && (!level || level > hiddenFrom)) return '';
     hiddenFrom = 7;
     if (!level) return `<div>${markdown(line) || '&nbsp;'}</div>`;
-    const key = `${place}|${line}`, isOpen = state.heads.includes(key), name = esc(line.slice(level + 1));
+    const key = `${place}|${line}`, isOpen = !state.closedHeads.includes(key), name = esc(line.slice(level + 1));
     if (!isOpen) hiddenFrom = level;
     return `<button class="r" aria-expanded="${isOpen}" style="gap:4px;width:100%;margin:6px 0;text-align:left;font-weight:600;font-size:16px;line-height:21px" ${act('noteHead', key)}>${icon(isOpen ? 'down' : 'right', 16, SOFT)}<span>${name}</span></button>`;
   }).join('');
 };
 const headsIn = (place) => place === 'notes' ? noteHeads(currentTask().notes, 'notes') : currentTask().comments.flatMap((comment, index) => noteHeads(comment.text, `comment ${index}`));
-const allHeadsButton = (place) => { const heads = headsIn(place), isOpen = heads.every((key) => state.heads.includes(key)); return heads.length ? button(isOpen ? 'collapseAll' : 'expandAll', `${isOpen ? 'Collapse' : 'Expand'} all`, 'allHeads', place) : ''; };
+const allHeadsButton = (place) => { const heads = headsIn(place), isOpen = !heads.some((key) => state.closedHeads.includes(key)); return heads.length ? button(isOpen ? 'collapseAll' : 'expandAll', `${isOpen ? 'Collapse' : 'Expand'} all`, 'allHeads', place) : ''; };
 const pathOf = (id) => String(id).split('.').map(Number);
 const findStep = (id, task = currentTask()) => pathOf(id).reduce((found, index) => (found.c ?? found)[index], task.steps);
 const homeOf = (id, task = currentTask()) => { const path = pathOf(id); return path.length === 1 ? task.steps : findStep(path.slice(0, -1).join('.'), task).c; };
@@ -738,9 +738,9 @@ const EDITOR_ACTIONS = {
   clearDue: () => change(currentTask(), (task) => { task.due = null; task.repeat = null; task.ends = { type: 'never' }; }),
   archiveTask: () => { const task = currentTask(); ask('Archive this task?', '', [cancelButton, ['Archive', 'danger', () => { change(task, () => { task.status = 'Archived'; }); state.stack.pop(); toast('Archived.', task); }]]); },
   archiveRoutine: () => { const routine = current(); if (routine.archived) return change(routine, () => { delete routine.archived; }); ask('Archive this routine?', '', [cancelButton, ['Archive', 'danger', () => change(routine, () => { routine.archived = true; })]]); },
-  noteHead: (key) => { state.heads = state.heads.includes(key) ? state.heads.filter((one) => one !== key) : [...state.heads, key]; },
-  allHeads: (place) => { const heads = headsIn(place), rest = state.heads.filter((key) => !heads.includes(key)); state.heads = heads.every((key) => state.heads.includes(key)) ? rest : [...rest, ...heads]; },
-  noteEdit: () => { state.noteEditing = true; focusLater('notes'); },
+  noteHead: (key) => { state.closedHeads = state.closedHeads.includes(key) ? state.closedHeads.filter((one) => one !== key) : [...state.closedHeads, key]; },
+  allHeads: (place) => { const heads = headsIn(place), rest = state.closedHeads.filter((key) => !heads.includes(key)); state.closedHeads = rest.length < state.closedHeads.length ? rest : [...rest, ...heads]; },
+  noteEdit: () => { state.noteEditing = true; state.closedHeads = state.closedHeads.filter((key) => !headsIn('notes').includes(key)); focusLater('notes'); },
   addImage: () => change(currentTask(), (task) => { task.notes = `${task.notes}${task.notes ? '\n' : ''}![photo.jpg](photo.jpg)`; }),
   addComment: () => { currentTask().comments.unshift({ date: 'Dec 23', text: state.comment.trim() }); state.comment = ''; },
   editComment: (index) => { const comment = currentTask().comments[index]; state.dialog = { type: 'text', title: 'Edit comment', value: comment.text, save: (text) => { comment.text = text; } }; focusLater('commentedit'); },
@@ -986,7 +986,7 @@ function addPart(page, title, draft, isOpened) {
   if (isOpened) ACTIONS.stepSettings(at);
 }
 const openAdder = (page, at = null) => { state.adding = page; state.addAt = at; state.overlay = { kind: 'add' }; draftOf(page); focusLater('new'); };
-const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.noteEditing = false; state.comment = ''; if (page === 'Task') state.heads = []; };
+const enter = (page, id) => { state.songPicks = null; state.stack.push({ page, id }); state.query = null; state.overlay = null; state.selecting = null; state.inserting = false; state.noteEditing = false; state.comment = ''; if (page === 'Task') state.closedHeads = []; };
 const REST_ACTIONS = {
   area: (name) => { state.overlay = null; state.songPicks = null; state.area = name; state.stack = []; state.query = null; state.selecting = null; state.inserting = false; },
   tab: (name) => { state.overlay = null; state.tab[state.area] = name; state.query = null; },

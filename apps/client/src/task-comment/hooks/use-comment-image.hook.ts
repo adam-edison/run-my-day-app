@@ -23,7 +23,7 @@ export function useCommentImage(
     }
 
     const textWithImage = insertImageMarkdown(row.text, markdown, place.cursor);
-    headers.toTextHeaders(row.key).expandAll(textWithImage);
+    headers.toTextHeaders(row.key).expandAll();
     comments.changeText(row.key, textWithImage, 'tapped');
   });
 

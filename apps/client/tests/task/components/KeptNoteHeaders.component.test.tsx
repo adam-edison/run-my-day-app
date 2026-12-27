@@ -17,7 +17,7 @@ afterEach(() => {
 const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('headers of a task that stay as they are', () => {
-  it('shows a link inside a collapsed header, and keeps the header collapsed when the link is pressed', async () => {
+  it('keeps a header expanded when the link inside it is pressed', async () => {
     const notes = '## Read the [manual](https://example.com/sink)\n\nPage 12';
     const taskApi = new TaskApiFake([{ ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes }]);
     await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
@@ -28,7 +28,7 @@ describe('headers of a task that stay as they are', () => {
 
     expect(link).toHaveProp('href', 'https://example.com/sink');
     expect(stopPropagation).toHaveBeenCalled();
-    expect(screen.queryByText('Page 12')).toBeNull();
+    expect(screen.getByText('Page 12')).toBeOnTheScreen();
     expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
   });
 
@@ -55,7 +55,7 @@ describe('headers of a task that stay as they are', () => {
     expect(screen.queryByRole('button', { name: 'Tools' })).toBeNull();
   });
 
-  it('keeps the header of the other comment expanded when a comment is deleted', async () => {
+  it('keeps the header of the other comment collapsed when a comment is deleted', async () => {
     const taskApi = new TaskApiFake([toOneStepTask(taskId, 'Fix sink', 'ready')]);
     const taskCommentApi = new TaskCommentApiFake([
       {
@@ -71,8 +71,7 @@ describe('headers of a task that stay as they are', () => {
     ]);
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), `/tasks/${taskId}/notes`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.press(await screen.findByRole('button', { name: 'Plumber' }));
-    await user.press(screen.getByRole('button', { name: 'Store' }));
+    await user.press(await screen.findByRole('button', { name: 'Store' }));
     const [deletePlumber] = screen.getAllByRole('button', { name: 'Delete comment' });
 
     await user.press(deletePlumber!);
@@ -80,7 +79,7 @@ describe('headers of a task that stay as they are', () => {
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
     expect(screen.queryByRole('button', { name: 'Plumber' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Store' })).toBeExpanded();
-    expect(screen.getByText('Closed on Sunday.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Store' })).toBeCollapsed();
+    expect(screen.queryByText('Closed on Sunday.')).toBeNull();
   });
 });

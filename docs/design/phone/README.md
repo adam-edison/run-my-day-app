@@ -26,8 +26,8 @@ mockup are samples.
   changed settings are on the Task settings page, in the three-dot menu.
 - Notes and comments have their own page. The Notes row on the task page shows how many comments
   there are.
-- Every header in notes and comments has an arrow on its left, and starts collapsed. Notes and
-  Comments each have an icon in their bar that expands or collapses all of their headers.
+- Every header in notes and comments has an arrow on its left, and starts expanded. Notes and
+  Comments each have an icon in their bar that collapses or expands all of their headers.
 - Home shows what runs now and what comes next. The whole day has its own page.
 
 ### Look

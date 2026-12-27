@@ -15,7 +15,7 @@ export function useNotesImage(
     const cursor = lastCursorRef.current;
     lastCursorRef.current = null;
     const notesWithImage = insertImageMarkdown(state.notes, markdown, cursor);
-    headers.toTextHeaders(NOTES_PLACE).expandAll(notesWithImage);
+    headers.toTextHeaders(NOTES_PLACE).expandAll();
     changeNotes(notesWithImage);
   });
 

@@ -14,7 +14,7 @@ const laidOut = {
 };
 
 test.describe('task notes', () => {
-  test('writes notes with a header, a list, a link, and a smaller header, collapses them after a reload, expands them with the mouse and the keyboard, shows a script as text, undoes the last edit, and records the edit', async ({
+  test('writes notes with a header, a list, a link, and a smaller header, shows all of them after a reload, collapses and expands them with the mouse and the keyboard, shows a script as text, undoes the last edit, and records the edit', async ({
     page,
   }) => {
     const account = {
@@ -68,18 +68,18 @@ test.describe('task notes', () => {
     await openNotesPage(page);
     await page.reload();
     await expect(notes.getByRole('heading', { name: 'Parts', level: 2 })).toBeVisible();
-    await expect(parts).toHaveAttribute('aria-expanded', 'false');
-    await expect(link).toHaveCount(0);
+    await expect(parts).toHaveAttribute('aria-expanded', 'true');
+    await expect(link).toBeVisible();
 
     await parts.click();
+    await expect(parts).toHaveAttribute('aria-expanded', 'false');
+    await expect(link).toHaveCount(0);
+    await parts.click();
     await expect(link).toBeVisible();
-    await expect(section).toHaveAttribute('aria-expanded', 'false');
     await section.focus();
     await page.keyboard.press('Enter');
-    await expect(notes.getByText('WX-12')).toBeVisible();
-    await page.keyboard.press('Space');
     await expect(notes.getByText('WX-12')).toHaveCount(0);
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
     await expect(notes.getByText('WX-12')).toBeVisible();
     await expect(field).toHaveCount(0);
 

@@ -10,9 +10,9 @@ export const NOTES_PLACE = 'notes';
 export type NoteHeaderControls = ReturnType<typeof useNoteHeaders>;
 
 export interface TextHeaders {
-  expandedKeys: string[];
+  collapsedKeys: string[];
   switchHeader: (key: string) => void;
-  expandAll: (text: string) => void;
+  expandAll: () => void;
 }
 
 export interface AllHeadersButtonProps {

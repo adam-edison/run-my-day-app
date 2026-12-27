@@ -34,7 +34,7 @@ const sinkNotes = [
 ].join('\n');
 
 describe('headers in the notes and comments of a task', () => {
-  it('shows only the first text and the top headers of the notes, and one header at a time when it is pressed', async () => {
+  it('shows all of the notes, collapses one header when it is pressed, and expands it when it is pressed again', async () => {
     const taskApi = new TaskApiFake([
       { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes },
     ]);
@@ -42,35 +42,40 @@ describe('headers in the notes and comments of a task', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await screen.findByRole('region', { name: 'Notes' });
 
-    expect(readNotesTexts()).toEqual(['Turn off the water first.', 'Parts', 'Did not work']);
-    expect(screen.getByRole('button', { name: 'Parts' })).toBeCollapsed();
-
-    await user.press(screen.getByRole('button', { name: 'Parts' }));
-
     expect(screen.getByRole('button', { name: 'Parts' })).toBeExpanded();
     expect(readNotesTexts()).toEqual([
       'Turn off the water first.',
       'Parts',
       'Washer',
       'Old part numbers',
+      'WX-12',
       'Did not work',
+      'Tape around the pipe.',
     ]);
 
     await user.press(screen.getByRole('button', { name: 'Old part numbers' }));
     await user.press(screen.getByRole('button', { name: 'Parts' }));
-    expect(readNotesTexts()).toEqual(['Turn off the water first.', 'Parts', 'Did not work']);
+
+    expect(screen.getByRole('button', { name: 'Parts' })).toBeCollapsed();
+    expect(readNotesTexts()).toEqual([
+      'Turn off the water first.',
+      'Parts',
+      'Did not work',
+      'Tape around the pipe.',
+    ]);
 
     await user.press(screen.getByRole('button', { name: 'Parts' }));
     await act(() => jest.advanceTimersByTimeAsync(3000));
 
-    expect(screen.getByText('WX-12')).toBeOnTheScreen();
+    expect(screen.getByText('Washer')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Old part numbers' })).toBeCollapsed();
     expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
     expect(taskApi.tasks.map(task => task.notes)).toEqual([sinkNotes]);
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
     expect(await screen.findByRole('button', { name: 'Undo' })).toBeDisabled();
   });
 
-  it('expands and collapses every header of the notes, and then of the comments, with the icon of each', async () => {
+  it('collapses and expands every header of the notes, and then collapses those of the comments, with the icon of each', async () => {
     const taskApi = new TaskApiFake([
       { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes },
     ]);
@@ -89,21 +94,23 @@ describe('headers in the notes and comments of a task', () => {
     await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), `/tasks/${taskId}/notes`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-    await user.press(await screen.findByRole('button', { name: 'Parts' }));
-    await user.press(screen.getByRole('button', { name: 'Expand all headers of the notes' }));
-
-    expect(screen.getByText('WX-12')).toBeOnTheScreen();
-    expect(screen.getByText('Tape around the pipe.')).toBeOnTheScreen();
-    expect(screen.queryByText('The valve is worn.')).toBeNull();
-
-    await user.press(screen.getByRole('button', { name: 'Expand all headers of the comments' }));
-    await user.press(screen.getByRole('button', { name: 'Collapse all headers of the notes' }));
+    await user.press(
+      await screen.findByRole('button', { name: 'Collapse all headers of the notes' })
+    );
 
     expect(readNotesTexts()).toEqual(['Turn off the water first.', 'Parts', 'Did not work']);
     expect(screen.getByText('The valve is worn.')).toBeOnTheScreen();
     expect(screen.getByText('Closed on Sunday.')).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Parts' }));
+    await user.press(screen.getByRole('button', { name: 'Expand all headers of the notes' }));
+
+    expect(screen.getByText('WX-12')).toBeOnTheScreen();
+    expect(screen.getByText('Tape around the pipe.')).toBeOnTheScreen();
+
     await user.press(screen.getByRole('button', { name: 'Collapse all headers of the comments' }));
+
+    expect(screen.getByText('WX-12')).toBeOnTheScreen();
 
     expect(screen.queryByText('The valve is worn.')).toBeNull();
     expect(screen.queryByText('Closed on Sunday.')).toBeNull();
@@ -134,11 +141,11 @@ describe('headers in the notes and comments of a task', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Header without text' }));
 
-    expect(screen.getByText('Washer')).toBeOnTheScreen();
+    expect(screen.queryByText('Washer')).toBeNull();
   });
 
   it.each(['done', 'canceled', 'archived'] as const)(
-    'expands the headers of a task that is %s, and keeps its notes closed to typing',
+    'collapses and expands the headers of a task that is %s, and keeps its notes closed to typing',
     async status => {
       const taskApi = new TaskApiFake([
         { ...toOneStepTask(taskId, 'Fix sink', status), notes: sinkNotes },
@@ -147,10 +154,10 @@ describe('headers in the notes and comments of a task', () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
       await user.press(await screen.findByRole('button', { name: 'Did not work' }));
-      expect(screen.getByText('Tape around the pipe.')).toBeOnTheScreen();
+      expect(screen.queryByText('Tape around the pipe.')).toBeNull();
 
       await user.press(screen.getByRole('button', { name: 'Expand all headers of the notes' }));
-      expect(screen.getByText('WX-12')).toBeOnTheScreen();
+      expect(screen.getByText('Tape around the pipe.')).toBeOnTheScreen();
       expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
     }
   );

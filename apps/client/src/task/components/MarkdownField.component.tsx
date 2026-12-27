@@ -57,19 +57,14 @@ export function MarkdownField({
       isFocusedAtStart={isEditing}
       caret={caret}
       onReleaseCaret={() => setCaret(null)}
-      onChange={value => {
-        headers.expandAll(value);
-        inputProps.onChange(value);
-      }}
       onFocus={() => {
         setIsEditing(true);
-        headers.expandAll(text);
+        headers.expandAll();
       }}
       onBlur={cursor => {
         setIsEditing(false);
         setCaret(null);
         setEditEnd(isEmpty ? null : cursor);
-        headers.expandAll(text);
         onLeave?.();
       }}
     />

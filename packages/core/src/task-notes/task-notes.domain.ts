@@ -72,7 +72,7 @@ export interface NoteText {
   text: string;
 }
 
-export type ExpandedHeaders = Partial<Record<string, string[]>>;
+export type CollapsedHeaders = Partial<Record<string, string[]>>;
 
 export type AllHeadersSwitch = 'expand' | 'collapse' | 'none';
 
