@@ -1,5 +1,7 @@
 import { createAccount } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
+import { dueRow } from './_fixtures/detail-rows';
+import { dragClockHandTo, dueDateDialog, dueTimeDialog } from './_fixtures/due';
 import { addCleaningTaskWithGroupAtTheEnd, cleaningSteps } from './_fixtures/editor-tasks';
 import { readSettledTops } from './_fixtures/insert-place';
 import { dragRowThroughEdge } from './_fixtures/step-drag';
@@ -17,12 +19,25 @@ import { dragStepByTouch } from './_fixtures/touch';
 
 test.use({ hasTouch: true, isMobile: true });
 
-test('steps and groups move by touch and by drag, also past the edge of the screen', async ({
+test('steps, groups, and the hand of the clock move by touch and by drag, also past the edge of the screen', async ({
   page,
 }) => {
   test.setTimeout(90_000);
   await createAccount(page, 'touch-journey@example.com');
   const kitchen = await addCleaningTaskWithGroupAtTheEnd(page);
+
+  await test.step('a tap at the edge of a row or a button works', async () => {
+    await page.reload();
+    const row = page.getByRole('listitem').filter({ hasText: 'Clean' });
+    const rowBox = await readBox(row);
+    await row.tap({ position: { x: rowBox.width - 8, y: rowBox.height / 2 } });
+    await expect(page.getByLabel('Title', { exact: true })).toBeVisible();
+    const more = page.getByRole('button', { name: 'More', exact: true });
+    const moreBox = await readBox(more);
+    await more.tap({ position: { x: 3, y: moreBox.height - 3 } });
+    await expect(page.getByRole('menuitem', { name: 'Select steps' })).toBeVisible();
+    await page.keyboard.press('Escape');
+  });
 
   await test.step('a tap opens a step', async () => {
     await openTask(page, kitchen);
@@ -98,5 +113,15 @@ test('steps and groups move by touch and by drag, also past the edge of the scre
     await expect
       .poll(() => readOutline(page, tabata))
       .toEqual(['Round x 8: Set break, Rest, Work']);
+  });
+
+  await test.step('the hand of the clock drags to minute 47', async () => {
+    const time = dueDateDialog(page).getByLabel('Time', { exact: true });
+    await dueRow(page).click();
+    await dueDateDialog(page).getByRole('button', { name: 'Open the clock' }).click();
+    await dueTimeDialog(page).getByRole('radio', { name: '17', exact: true }).click();
+    await expect(time).toHaveValue('17:00');
+    await dragClockHandTo(page, -80, -17);
+    await expect(time).toHaveValue('17:47');
   });
 });

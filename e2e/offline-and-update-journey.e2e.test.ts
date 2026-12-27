@@ -9,6 +9,7 @@ import {
   waitForUpdateBar,
 } from './_fixtures/service-worker';
 import { checkScreen } from './_fixtures/screen-fit';
+import { readTaskTitlesThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { publishNewServiceWorkerBuild } from './_fixtures/web-build';
 
@@ -73,7 +74,20 @@ test('the device keeps a run for its account, opens the app without a network, a
   });
   await page.keyboard.press('Escape');
   await expect(reasons).toBeHidden();
-  await context.setOffline(false);
+
+  await test.step('a change made without a network reaches the server later', async () => {
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await page.getByRole('tab', { name: 'Tasks' }).click();
+    await page.getByRole('link', { name: 'Shower', exact: true }).click();
+    await page.getByLabel('Title', { exact: true }).fill('Cold shower');
+    await expect(page.getByText(/^Saved on this device\./)).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('link', { name: 'Cold shower', exact: true })).toBeVisible();
+    await context.setOffline(false);
+    await expect
+      .poll(() => readTaskTitlesThroughApi(page).catch(() => []))
+      .toEqual(['Cold shower']);
+  });
 
   await checkScreen(page, 'the bar of a new build', async () => {
     await expect(badge).toBeHidden({ timeout: 10_000 });

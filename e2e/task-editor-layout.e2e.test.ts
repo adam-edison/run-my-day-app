@@ -1,14 +1,24 @@
 import { createAccount } from './_fixtures/account';
-import { isAbove } from './_fixtures/boxes';
+import { isAbove, readBox } from './_fixtures/boxes';
+import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { addFullTask } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
+import { FLAG_COLORS, readFlagColors } from './_fixtures/priority-flags';
+import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { openStatusesInLowWindow } from './_fixtures/low-window';
 import { chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+
+const SHOWN_UNDER_TITLE = {
+  isPageInsideScreenWidth: true,
+  isReasonInsideScreen: true,
+  isReasonBelowSaveLineAndTitle: true,
+};
 
 test('nothing in the task editor, on the page of a step, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -41,7 +51,18 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await addToSteps(page, 'Step', 'Garage');
     await readSettledTops(page);
     expect(await isAbove(settings.last(), appBar)).toBe(true);
+    const bar = await readBox(appBar);
+    expect(bar.y + bar.height).toBe(page.viewportSize()?.height);
   });
+
+  await checkScreen(page, 'the menu of priorities with their flags', async () => {
+    await page.getByRole('button', { name: /^Priority, / }).click();
+    expect(await readFlagColors(page)).toEqual(FLAG_COLORS);
+  });
+  await page.keyboard.press('Escape');
+
+  await test.step('a low window scrolls the menu of statuses to the item with the focus', () =>
+    openStatusesInLowWindow(page));
 
   await checkScreen(page, 'the lines to insert a step', async () => {
     await chooseInEditorMenu(page, 'Insert between steps');
@@ -133,6 +154,12 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   await checkScreen(page, 'the task with an error under an empty title', async () => {
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     await expect(page.getByText('Enter a title.', { exact: true })).toBeVisible();
+  });
+  await checkScreen(page, 'the reason for a refused save', async () => {
+    await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
+    await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean');
+    await expect(page.getByRole('alert')).toContainText('one appears twice');
+    await expect.poll(() => readEditorRefusalLayout(page)).toEqual(SHOWN_UNDER_TITLE);
   });
   await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean the house');
   await expect(page.getByText('All changes saved')).toBeVisible();
