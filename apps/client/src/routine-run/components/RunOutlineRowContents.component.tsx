@@ -28,6 +28,7 @@ export function RunOutlineRowContents({ line, timeText }: RunOutlineRowContentsP
 const useStyles = themedStyles(colors => ({
   text: { fontSize: fontSize.button },
   done: { color: colors.mutedForeground },
+  skipped: { color: colors.mutedForeground },
   current: { color: colors.focus },
   left: { color: colors.foreground },
   name: { flex: 1, minWidth: 0 },

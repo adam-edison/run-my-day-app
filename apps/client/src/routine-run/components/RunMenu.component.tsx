@@ -1,3 +1,4 @@
+import SkipForward from 'lucide-react-native/icons/skip-forward';
 import Timer from 'lucide-react-native/icons/timer';
 import { useState } from 'react';
 
@@ -7,21 +8,31 @@ import { MenuItem } from '../../layout/components/MenuItem.component';
 import type { RunMenuProps } from '../routine-run.domain';
 import { RunLengthDialog } from './RunLengthDialog.component';
 
-export function RunMenu({ onPauseFor }: RunMenuProps) {
+export function RunMenu({ onPauseFor, onSkipTask }: RunMenuProps) {
   const [isPauseOpen, setIsPauseOpen] = useState(false);
 
   return (
     <>
       <MoreMenu>
         {close => (
-          <MenuItem
-            label="Pause for a set time"
-            leading={<MenuIcon icon={Timer} />}
-            onPress={() => {
-              close();
-              setIsPauseOpen(true);
-            }}
-          />
+          <>
+            <MenuItem
+              label="Pause for a set time"
+              leading={<MenuIcon icon={Timer} />}
+              onPress={() => {
+                close();
+                setIsPauseOpen(true);
+              }}
+            />
+            <MenuItem
+              label="Skip the whole task"
+              leading={<MenuIcon icon={SkipForward} />}
+              onPress={() => {
+                close();
+                onSkipTask();
+              }}
+            />
+          </>
         )}
       </MoreMenu>
       <RunLengthDialog

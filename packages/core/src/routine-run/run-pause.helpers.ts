@@ -4,6 +4,19 @@ import { toCountdownText } from './run-time.helpers';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
+export const pauseStates = {
+  starting: { always: [{ guard: 'isPauseTimed', target: 'timed' }, { target: 'untimed' }] },
+  timed: {
+    after: {
+      pauseTimeLeft: {
+        target: '#routineRun.active.run.running',
+        actions: ['resumeStep', 'saveRun'],
+      },
+    },
+  },
+  untimed: {},
+} as const;
+
 export function toPauseText(
   { pausedAt, pauseSeconds }: Pick<RoutineRunState, 'pausedAt' | 'pauseSeconds'>,
   now: number
