@@ -4,9 +4,10 @@ import type { PageHarness } from '../harness.domain';
 import { inTransaction, withProgressStore } from '../progress-store';
 import type { CasePlace } from './entry-store';
 import type { CaseResult, ListedHandTest } from './hand-test.domain';
-import { listHandTests, readHandTest } from './hand-test-store';
+import { readHandTest } from './hand-test-store';
 import { saveEntryFromPage } from './older-page';
 import { readPageFile } from './page-files';
+import { listTestsWithProgress } from './results-progress';
 import {
   answerJson,
   readBody,
@@ -74,9 +75,9 @@ export async function answerRequest(
   throw new RefusedRequest(404, 'The hand test page has nothing here.');
 }
 
-function answerTests({ harness }: RouteRequest): Promise<PageAnswer> {
-  const tests = withProgressStore(harness.databasePath, listHandTests);
-  return Promise.resolve(answerJson(tests));
+async function answerTests({ harness }: RouteRequest): Promise<PageAnswer> {
+  const tests = await listTestsWithProgress(harness);
+  return answerJson(tests);
 }
 
 function answerTest({ harness, parts }: RouteRequest): Promise<PageAnswer> {

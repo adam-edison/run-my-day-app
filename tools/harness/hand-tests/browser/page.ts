@@ -1,3 +1,4 @@
+import type { TestInList } from '../hand-test.domain';
 import { loadJson, type OpenTest } from './entries';
 import { showList, showListProblem } from './list-view';
 import { OpenTestView, showTestProblem } from './test-view';
@@ -83,7 +84,7 @@ async function saveLeftViews(): Promise<void> {
 
 async function refreshList(): Promise<void> {
   try {
-    const tests = await loadJson<OpenTest[]>('/api/tests');
+    const tests = await loadJson<TestInList[]>('/api/tests');
     const list = JSON.stringify([tests, Math.floor(Date.now() / MINUTE)]);
 
     if (!isTestOpen() && list !== shownList) {
