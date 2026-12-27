@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
-import { mediaButtonsSchema } from '../media-buttons/media-buttons.domain';
 import { routineListSchema } from '../routine/routine.domain';
 import { taskViewListSchema } from '../task-view/task-view.domain';
 import { taskListSchema } from '../task/task.domain';
@@ -22,7 +21,6 @@ export const deviceCopySchema = z.strictObject({
   routines: routineListSchema,
   taskViews: taskViewListSchema,
   history: dayAndTimeHistorySchema,
-  mediaButtons: mediaButtonsSchema,
 });
 
 export type ChangedArea = z.infer<typeof changedAreaSchema>;

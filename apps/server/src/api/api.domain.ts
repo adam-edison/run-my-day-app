@@ -15,7 +15,6 @@ import type {
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
-import type { MediaButtonsServiceInterface } from '../media-buttons/media-buttons.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
   CompletionUndoServiceInterface,
@@ -43,7 +42,6 @@ interface ApiServices {
   taskViewService: TaskViewServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
-  mediaButtonsService: MediaButtonsServiceInterface;
   calendarService: CalendarServiceInterface;
   calendarSettingsService: CalendarSettingsServiceInterface;
   calendarEventsReadService: CalendarEventsReadServiceInterface;
@@ -63,7 +61,6 @@ export interface ApiRouterInput {
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
-  mediaButtonsController: { routes: Router<typeof contract.mediaButtons, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };
   calendarController: { routes: Router<typeof contract.calendar, ApiContext> };
 }

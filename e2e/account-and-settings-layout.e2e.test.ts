@@ -6,7 +6,6 @@ import {
   calendarTest,
   readAheadDialog,
 } from './_fixtures/calendar';
-import { chooseLongestPause, openMediaButtonMenu } from './_fixtures/media-buttons';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect } from './_fixtures/test-with-server';
 
@@ -16,7 +15,6 @@ calendarTest(
   'nothing on the account pages, on the Settings page, or ' +
     'in their dialogs is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
-    calendarTest.setTimeout(60_000);
     const account = {
       name: 'Ada',
       email: 'settings-layout@example.com',
@@ -88,45 +86,6 @@ calendarTest(
       );
     });
     await page.keyboard.press('Escape');
-
-    await checkScreen(page, 'the media buttons with their first actions', async () => {
-      await page.getByRole('link', { name: 'Media buttons' }).click();
-      const rewind = page.getByRole('button', { name: 'Rewind, Do nothing' });
-      const label = rewind.getByText('Rewind', { exact: true });
-      await expect(label).toBeVisible();
-      expect(await readBox(rewind)).toMatchObject({ x: 0, width: 393 });
-      expect((await readBox(label)).x).toBe(15);
-    });
-
-    await checkScreen(page, 'the actions of the first media button', async () => {
-      await openMediaButtonMenu(page, 'Play/pause');
-    });
-    await page.keyboard.press('Escape');
-
-    await checkScreen(page, 'the actions of the last media button', async () => {
-      await openMediaButtonMenu(page, 'Rewind');
-    });
-
-    await checkScreen(page, 'the window for the length of an action, with an error', async () => {
-      await page.getByRole('menuitem', { name: 'Pause for a set time' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Pause for a set time' });
-      await dialog.getByRole('button', { name: 'Choose' }).click();
-      await expect(dialog.getByRole('alert')).toBeVisible();
-    });
-    await page.keyboard.press('Escape');
-
-    await checkScreen(page, 'the media buttons with the longest action in every row', async () => {
-      for (const button of [
-        'Play/pause',
-        'Next track',
-        'Previous track',
-        'Fast forward',
-        'Rewind',
-      ]) {
-        await chooseLongestPause(page, button);
-      }
-    });
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
 
     await checkScreen(page, 'the Calendar card after a permission is refused', async () => {
       google.consentAnswer = 'calendarListOnly';

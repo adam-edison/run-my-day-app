@@ -1,5 +1,4 @@
 import { DayAndTimeApiClient } from '../day-and-time/api/day-and-time-api.client';
-import { MediaButtonsApiClient } from '../media-buttons/api/media-buttons-api.client';
 import { RoutineApiClient } from '../routine/api/routine-api.client';
 import { RunLogApiClient } from '../routine-run/api/run-log-api.client';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -17,7 +16,6 @@ export function createDeviceServerApis(
     routineApi: new RoutineApiClient({ serverConnection }),
     taskViewApi: new TaskViewApiClient({ serverConnection }),
     dayAndTimeApi: new DayAndTimeApiClient({ serverConnection }),
-    mediaButtonsApi: new MediaButtonsApiClient({ serverConnection }),
     runLogApi: new RunLogApiClient({ serverConnection }),
   };
 }

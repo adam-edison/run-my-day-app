@@ -1,5 +1,4 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
-import type { MediaButtons } from '@run-my-day/core/media-buttons';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
@@ -66,11 +65,6 @@ export const deviceTaskView = sqliteTable('task_view', {
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   position: integer('position').primaryKey(),
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
-});
-
-export const deviceMediaButtons = sqliteTable('media_buttons', {
-  id: integer('id').primaryKey(),
-  buttons: text('buttons', { mode: 'json' }).$type<MediaButtons>().notNull(),
 });
 
 export const outboxEntry = sqliteTable('outbox_entry', {

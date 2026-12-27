@@ -38,8 +38,6 @@
     "./task-view": "./src/task-view/task-view.ts",
     "./library-screen": "./src/library-screen/library-screen.ts",
     "./list-query": "./src/list-query/list-query.ts",
-    "./media-buttons": "./src/media-buttons/media-buttons.ts",
-    "./media-buttons-screen": "./src/media-buttons-screen/media-buttons-screen.ts",
     "./music-library": "./src/music-library/music-library.ts",
     "./music-library-screen": "./src/music-library-screen/music-library-screen.ts",
     "./task-view-picker": "./src/task-view-picker/task-view-picker.ts",

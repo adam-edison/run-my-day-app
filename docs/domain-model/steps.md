@@ -378,7 +378,7 @@ Clean kitchen (estimate 25 min)
 
 ## Pause
 
-You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. The sound that keeps the media buttons working is too quiet to hear, and it goes on during a pause, as media-buttons.md describes. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
+You can pause at any time. While paused, all sound from Run My Day stops, except the end of a background step with "interrupt when done", which plays during the pause. Confirming done or skipping while paused ends the pause, and the next step starts at once. When another run is running, confirming done or skipping on the paused run resumes it and pauses the other run, as blocks.md describes. Paused time does not count toward a step's elapsed time or toward a view's minutes limit.
 
 ```text
 Dishes, estimate 10 min

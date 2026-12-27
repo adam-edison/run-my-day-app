@@ -17,19 +17,13 @@ export class DeviceSyncController {
     const { watchChanges } = signedInUserMiddleware.signedInApi.deviceSync;
     return {
       readCopy: readCopy.handler(async ({ context }) => {
-        const {
-          taskService,
-          routineService,
-          taskViewService,
-          dayAndTimeService,
-          mediaButtonsService,
-        } = context.scope.cradle;
+        const { taskService, routineService, taskViewService, dayAndTimeService } =
+          context.scope.cradle;
         const tasks = await taskService.findTasks();
         const routines = await routineService.findRoutines();
         const taskViews = await taskViewService.findTaskViews();
         const history = await dayAndTimeService.findHistory();
-        const mediaButtons = await mediaButtonsService.findMediaButtons();
-        return { tasks, routines, taskViews, history, mediaButtons };
+        return { tasks, routines, taskViews, history };
       }),
       watchChanges: watchChanges.handler(({ context }) =>
         changeNoticeClient.watch({

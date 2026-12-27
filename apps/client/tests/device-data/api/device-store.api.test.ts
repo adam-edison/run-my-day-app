@@ -1,4 +1,3 @@
-import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import { describe, expect, it } from 'vitest';
 
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
@@ -23,7 +22,6 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       history: [],
-      mediaButtons: firstMediaButtons,
       loadedAt,
     });
 
@@ -45,7 +43,6 @@ describe('device store on SQLite', () => {
       routines: [],
       taskViews: [],
       history: [],
-      mediaButtons: firstMediaButtons,
       loadedAt,
     });
 
@@ -83,14 +80,7 @@ describe('device store on SQLite', () => {
     );
     executed = 0;
 
-    store.replaceWithServerCopy({
-      tasks,
-      routines: [],
-      taskViews: [],
-      history: [],
-      mediaButtons: firstMediaButtons,
-      loadedAt,
-    });
+    store.replaceWithServerCopy({ tasks, routines: [], taskViews: [], history: [], loadedAt });
 
     expect(executed).toBeLessThan(100);
     expect(store.readTasks()).toHaveLength(tasks.length);
@@ -104,14 +94,7 @@ describe('device store on SQLite', () => {
       toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
     );
 
-    store.replaceWithServerCopy({
-      tasks,
-      routines: [],
-      taskViews: [],
-      history: [],
-      mediaButtons: firstMediaButtons,
-      loadedAt,
-    });
+    store.replaceWithServerCopy({ tasks, routines: [], taskViews: [], history: [], loadedAt });
 
     expect(store.readTasks().map(task => task.title)).toEqual(tasks.map(task => task.title));
   });

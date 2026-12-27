@@ -9,7 +9,6 @@ import { ChangeStreamFake } from './change-stream.fake';
 import { DeviceCopyApiFake } from './device-copy-api.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
-import { MediaButtonsApiFake } from '../media-buttons/media-buttons-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
 import { RunTaskApiFake } from '../task/run-task-api.fake';
@@ -37,7 +36,6 @@ export class DeviceServerFake {
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
   readonly runLogApi = new RunLogServerFake();
-  readonly mediaButtonsApi = new MediaButtonsApiFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
   private readonly losing = new Set<string>();
@@ -53,7 +51,6 @@ export class DeviceServerFake {
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
-      mediaButtonsApi: this.toAnswering(this.mediaButtonsApi),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);
     this.apis = { ...listApis, deviceCopyApi, runLogApi: this.toAnswering(this.runLogApi) };

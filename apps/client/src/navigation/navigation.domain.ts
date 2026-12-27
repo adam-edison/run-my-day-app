@@ -30,13 +30,6 @@ export interface NavigationArea {
   pages: [NavigationPage, ...NavigationPage[]];
 }
 
-export interface SettingsLinkProps {
-  href: Href;
-  icon: ComponentType<IconProps>;
-  name: string;
-  value?: string;
-}
-
 export interface CurrentPlace {
   area: NavigationArea | null;
   page: NavigationPage | null;

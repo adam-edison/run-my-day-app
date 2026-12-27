@@ -1,7 +1,6 @@
 import type { AuthenticationInterface } from '@run-my-day/core/authentication';
 import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
-import type { MediaButtonsApiInterface } from '@run-my-day/core/media-buttons-screen';
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
 import type { HealthApiInterface } from '@run-my-day/core/health';
 import type { HistoryApiInterface } from '@run-my-day/core/history-screen';
@@ -38,7 +37,6 @@ import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
 import type { DeviceDataInterface, TabLockInterface } from './device-data/device-data.domain';
 import type { IdClientInterface } from './id/id.domain';
-import type { MediaSessionInterface } from './media-buttons/media-buttons.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
 import type { ImagePickerInterface } from './task-image/task-image.domain';
@@ -60,7 +58,6 @@ export interface AppClients {
   healthApi: HealthApiInterface;
   connectionEvents: ConnectionEventsInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
-  mediaButtonsApi: MediaButtonsApiInterface;
   musicCatalog: MusicCatalogInterface & TrackCatalogInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
@@ -74,7 +71,6 @@ export interface AppClients {
   clipboard: ClipboardInterface;
   clock: ClockClientInterface;
   screenWakeLock: ScreenWakeLockInterface;
-  mediaSession: MediaSessionInterface;
   ids: IdClientInterface;
   authentication: AuthenticationInterface;
   authenticationEffects: SignInEffects & SignOutEffects;

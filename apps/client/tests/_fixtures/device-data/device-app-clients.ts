@@ -1,7 +1,6 @@
 import type { AppClients } from '../../../src/app.domain';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
-import { DeviceMediaButtonsClient } from '../../../src/device-data/api/device-media-buttons.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
 import { DeviceTaskClient } from '../../../src/device-data/api/device-task.client';
@@ -38,10 +37,5 @@ export function createDeviceAppClients(
     runLogApi: deviceRun,
     runStore: deviceRun,
     dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, apis.dayAndTimeApi),
-    mediaButtonsApi: new DeviceMediaButtonsClient({
-      deviceData,
-      deviceLoader,
-      serverApi: apis.mediaButtonsApi,
-    }),
   };
 }

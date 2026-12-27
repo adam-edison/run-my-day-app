@@ -13,11 +13,6 @@ export interface ScreenWakeLockInterface {
   onPageShown(listener: () => void): () => void;
 }
 
-export interface KeptScreenOnInput {
-  isRunGoing: boolean;
-  isRunPageShown: boolean;
-}
-
 export interface KeptScreenOn {
   isOn: boolean;
   isRefused: boolean;

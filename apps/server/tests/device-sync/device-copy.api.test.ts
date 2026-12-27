@@ -26,7 +26,6 @@ describe('the copy of a user’s data for a device', () => {
       routines: [expect.objectContaining({ name: 'Morning routine' })],
       taskViews: taskViews.body.json,
       history: [expect.objectContaining({ timeZone: 'UTC' })],
-      mediaButtons: expect.objectContaining({ rewind: { type: 'doNothing' } }),
     });
   });
 });

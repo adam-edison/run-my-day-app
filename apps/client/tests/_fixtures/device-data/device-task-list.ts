@@ -1,5 +1,4 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
-import { firstMediaButtons } from '@run-my-day/core/media-buttons';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery } from '@run-my-day/core/task-screen';
@@ -54,14 +53,7 @@ export async function openDeviceTaskList({
   const database = await openDeviceDatabase(onStatement);
   const device = createDeviceTaskList(database, now);
   const history = [newYorkVersion];
-  device.store.replaceWithServerCopy({
-    tasks,
-    routines,
-    taskViews: [],
-    history,
-    mediaButtons: firstMediaButtons,
-    loadedAt: now,
-  });
+  device.store.replaceWithServerCopy({ tasks, routines, taskViews: [], history, loadedAt: now });
   return device;
 }
 

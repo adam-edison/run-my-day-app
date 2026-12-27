@@ -1,5 +1,7 @@
 import { asClass } from 'awilix';
 
+import { ActivityLogRepository } from './activity-log/activity-log.repository';
+import { ActivityLogService } from './activity-log/activity-log.service';
 import { AppliedChangeRepository } from './applied-change/applied-change.repository';
 import { AppliedChangeService } from './applied-change/applied-change.service';
 import { DayAndTimeRepository } from './day-and-time/day-and-time.repository';
@@ -8,6 +10,11 @@ import { RoutineRepository } from './routine/routine.repository';
 import { RoutineService } from './routine/routine.service';
 import { StepGroupRepository } from './task/step-group.repository';
 import { TaskRepository } from './task/task.repository';
+import { DerivedIdClient } from './activity-log/derived-id.client';
+import { ItemEditLogService } from './activity-log/item-edit-log.service';
+import { GroupEditLogService } from './activity-log/group-edit-log.service';
+import { StepEditLogService } from './activity-log/step-edit-log.service';
+import { TaskEditLogService } from './activity-log/task-edit-log.service';
 import { TaskEditRefusalService } from './task/task-edit-refusal.service';
 import { TaskProgressService } from './task/task-progress.service';
 import { CompletionUndoService } from './task/completion-undo.service';
@@ -30,6 +37,11 @@ export function addRequestServices(container: AppContainer): void {
     taskProgressService: asClass(TaskProgressService).scoped(),
     completionUndoService: asClass(CompletionUndoService).scoped(),
     taskRecurrenceService: asClass(TaskRecurrenceService).scoped(),
+    stepEditLogService: asClass(StepEditLogService).scoped(),
+    groupEditLogService: asClass(GroupEditLogService).scoped(),
+    taskEditLogService: asClass(TaskEditLogService).scoped(),
+    itemEditLogService: asClass(ItemEditLogService).scoped(),
+    derivedIdClient: asClass(DerivedIdClient).singleton(),
     stepGroupRepository: asClass(StepGroupRepository).scoped(),
     taskRepository: asClass(TaskRepository).scoped(),
     taskImageService: asClass(TaskImageService).scoped(),
@@ -38,6 +50,8 @@ export function addRequestServices(container: AppContainer): void {
     routineRepository: asClass(RoutineRepository).scoped(),
     taskViewService: asClass(TaskViewService).scoped(),
     taskViewRepository: asClass(TaskViewRepository).scoped(),
+    activityLogService: asClass(ActivityLogService).scoped(),
+    activityLogRepository: asClass(ActivityLogRepository).scoped(),
     dayAndTimeService: asClass(DayAndTimeService).scoped(),
     dayAndTimeRepository: asClass(DayAndTimeRepository).scoped(),
   });

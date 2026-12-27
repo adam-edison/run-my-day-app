@@ -1,23 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import type {
   KeptScreenOn,
-  KeptScreenOnInput,
   ScreenKeeping,
   ScreenWakeLockInterface,
 } from '../screen-wake-lock.domain';
 
-export function useKeptScreenOn({ isRunGoing, isRunPageShown }: KeptScreenOnInput): KeptScreenOn {
+export function useKeptScreenOn(isRunGoing: boolean): KeptScreenOn {
   const { screenWakeLock } = useAppClients();
   const [isWanted, setIsWanted] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [isRefused, setIsRefused] = useState(false);
-  const isKeptOn = isRunGoing && isRunPageShown && isWanted;
-
-  if (!isRunGoing && !isWanted) {
-    setIsWanted(true);
-  }
+  const isKeptOn = isRunGoing && isWanted;
 
   useEffect(() => {
     if (!isKeptOn) {
@@ -39,20 +34,19 @@ export function useKeptScreenOn({ isRunGoing, isRunPageShown }: KeptScreenOnInpu
 
   const isOn = isWanted && !isRefused;
 
-  const toggle = useCallback(() => {
-    if (isOn) {
-      setIsWanted(false);
-      return;
-    }
+  return {
+    isOn,
+    isRefused: isWanted && isRefused,
+    toggle(): void {
+      if (isOn) {
+        setIsWanted(false);
+        return;
+      }
 
-    setIsWanted(true);
-    setAttempt(count => count + 1);
-  }, [isOn]);
-
-  return useMemo(
-    () => ({ isOn, isRefused: isWanted && isRefused, toggle }),
-    [isOn, isWanted, isRefused, toggle]
-  );
+      setIsWanted(true);
+      setAttempt(count => count + 1);
+    },
+  };
 }
 
 async function keepScreenOn(

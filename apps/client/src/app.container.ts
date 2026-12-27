@@ -19,7 +19,6 @@ import { ConnectionEventsClient } from './connection/api/connection-events.clien
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
-import { DeviceMediaButtonsClient } from './device-data/api/device-media-buttons.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
@@ -36,7 +35,6 @@ import { DeviceTimeZoneClient } from './day-and-time/api/device-time-zone.client
 import { HealthApiClient } from './health/api/health-api.client';
 import { HistoryApiClient } from './history/api/history-api.client';
 import { IdClient } from './id/api/id.client';
-import { MediaSessionClient } from './media-buttons/api/media-session.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
 import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
@@ -99,11 +97,6 @@ export function createAppClients(): AppClients {
     healthApi: new HealthApiClient({ serverConnection }),
     connectionEvents: new ConnectionEventsClient(),
     dayAndTimeApi: new DeviceDayAndTimeClient(deviceLoader, serverApis.dayAndTimeApi),
-    mediaButtonsApi: new DeviceMediaButtonsClient({
-      deviceData,
-      deviceLoader,
-      serverApi: serverApis.mediaButtonsApi,
-    }),
     calendarApi: new CalendarApiClient({ serverConnection }),
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
@@ -116,7 +109,6 @@ export function createAppClients(): AppClients {
     clock,
     clipboard: new ClipboardClient(),
     screenWakeLock: new ScreenWakeLockClient(),
-    mediaSession: new MediaSessionClient(),
     ids,
     authentication,
     authenticationEffects,
