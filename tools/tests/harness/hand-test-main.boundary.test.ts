@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   forgetOpenApps,
-  listWaitingTickets,
+  listTestedTickets,
   updateHandTest,
 } from '../../harness/hand-tests/app-updates';
 import { checkStreams } from '../../harness/stream-check';
@@ -95,7 +95,7 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
   it('is no longer waiting after its ticket is finished', async () => {
     const { harness } = await startWithTicketBranch();
     await publishText(harness, TWO_CASES, { needsApp: false });
-    const waitingBefore = listWaitingTickets(harness);
+    const waitingBefore = listTestedTickets(harness);
     answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
 
     await checkStreams(harness);
@@ -103,7 +103,7 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     const address = await openPage(harness);
     const response = await fetch(`${address}/api/tests`);
     expect(waitingBefore).toEqual([38]);
-    expect(listWaitingTickets(harness)).toEqual([]);
+    expect(listTestedTickets(harness)).toEqual([]);
     expect(await response.json()).toEqual([]);
   });
 

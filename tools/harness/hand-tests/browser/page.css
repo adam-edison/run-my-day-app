@@ -158,10 +158,22 @@ a {
   display: block;
   width: 100%;
   padding: 11px 15px 12px;
+}
+.row {
   border-bottom: 1px solid var(--line);
 }
-.test:nth-of-type(even) {
+.row:nth-of-type(even) {
   background: var(--stripe);
+}
+.steps {
+  display: inline-flex;
+  margin-top: -12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .test b {
   display: block;
