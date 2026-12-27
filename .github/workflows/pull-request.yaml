@@ -44,26 +44,7 @@ jobs:
         id: changes
         env:
           BASE_REF: origin/${{ github.base_ref }}
-        run: |
-          files=$(git diff --name-only --no-renames "$BASE_REF...HEAD" -- . \
-            ':(exclude,icase)*.md' \
-            ':(exclude,icase)*.png' \
-            ':(exclude,icase)*.jpg' \
-            ':(exclude,icase)*.jpeg' \
-            ':(exclude,icase)*.gif' \
-            ':(exclude,icase)*.webp' \
-            ':(exclude,icase)*.avif' \
-            ':(exclude,icase)*.svg' \
-            ':(exclude,icase)*.ico' \
-            ':(exclude)docs/design/*.html')
-          if [ -n "$files" ]; then
-            echo "These changed files need the tests:"
-            echo "$files"
-            echo "need_tests=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "Only images, Markdown files, or design drawings changed, so the tests are skipped."
-            echo "need_tests=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: bash .github/scripts/find-tested-changes.sh
       - name: Run the unit tests
         if: steps.changes.outputs.need_tests == 'true'
         run: npm run test:unit
@@ -79,3 +60,39 @@ jobs:
         run: npm run test:boundary:changed
       - name: Check the workflow files
         run: npm run workflows:check
+
+  browser-tests:
+    name: Browser tests
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for changes that need the tests
+        id: changes
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: bash .github/scripts/find-tested-changes.sh
+      - name: Sign in to Docker Hub
+        if: steps.changes.outputs.need_tests == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.need_tests == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install the packages
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm ci
+      - name: Install the browser
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm run test:e2e:install -- --with-deps
+      - name: Run the browser tests
+        if: steps.changes.outputs.need_tests == 'true'
+        run: npm run test:e2e
