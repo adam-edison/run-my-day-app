@@ -94,11 +94,17 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       resumeRun: enqueueActions(({ context, event, enqueue }) => {
         const [resumed] = listRequestedRun({ context, event });
 
-        if (resumed !== undefined) {
-          const others = context.runs.filter(run => run !== resumed);
-          enqueue.assign({ runs: [...others, resumed], message: null });
-          enqueue.sendTo(resumed.actor, { type: 'resumed' });
+        if (resumed === undefined) {
+          return;
         }
+
+        if (context.startingRun !== null) {
+          enqueue.stopChild(context.startingRun.actor);
+        }
+
+        const others = context.runs.filter(run => run !== resumed);
+        enqueue.assign({ runs: [...others, resumed], startingRun: null, message: null });
+        enqueue.sendTo(resumed.actor, { type: 'resumed' });
       }),
       holdWaitingRuns: enqueueActions(({ context, enqueue }) => {
         const unheld = toWaitingRuns(context.runs).filter(run => !isPlainPaused(run));

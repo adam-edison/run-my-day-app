@@ -13,8 +13,8 @@ export function toRunMessageText(message: RunMessage): string {
   }
 
   return message.type === 'notFound'
-    ? 'This routine could not be found.'
-    : 'The routine could not be loaded.';
+    ? 'The routine you started could not be found.'
+    : 'The routine you started could not be loaded.';
 }
 
 export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
@@ -34,5 +34,7 @@ export function toSaveNoteText({ stepTitle, reason }: SaveNote): string {
 }
 
 function toShortName(name: string): string {
-  return name.length > LONGEST_NAME ? `${name.slice(0, LONGEST_NAME).trim()}…` : name;
+  const characters = Array.from(name);
+  const start = characters.slice(0, LONGEST_NAME).join('');
+  return characters.length > LONGEST_NAME ? `${start.trim()}…` : name;
 }

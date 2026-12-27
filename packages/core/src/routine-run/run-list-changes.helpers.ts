@@ -66,7 +66,7 @@ export function toChangedRuns(
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
-  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(after.snapshot) === 'running';
+  const isWaitingOver = message?.type === 'runEnded' && toRunPhase(after.snapshot) !== 'paused';
   return { runs: changedRuns, message: isWaitingOver ? null : message };
 }
 

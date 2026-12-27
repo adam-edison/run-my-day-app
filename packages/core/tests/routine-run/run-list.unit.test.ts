@@ -67,6 +67,9 @@ describe('starting a routine while another one runs', () => {
     const resumed = readRunList(actor);
     await vi.advanceTimersByTimeAsync(9 * MINUTE);
     const afterStretch = readRunList(actor);
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    actor.send({ type: 'resumed' });
+    const { currentEndsAt } = toRoutineRunState(actor.getSnapshot());
 
     expect(allThree.waiting).toEqual(['Housework', 'Stretch']);
     expect(afterErrands).toEqual({
@@ -92,6 +95,8 @@ describe('starting a routine while another one runs', () => {
         waitingName: 'Housework',
       },
     });
+    expect(readRunList(actor)).toMatchObject({ shown: 'Housework', phase: 'running' });
+    expect(currentEndsAt - Date.now()).toBe(40 * MINUTE);
     actor.stop();
   });
 
