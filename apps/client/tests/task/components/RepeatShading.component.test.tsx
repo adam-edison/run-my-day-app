@@ -3,6 +3,8 @@ import { screen } from 'expo-router/testing-library';
 
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { chooseInDueDialog, openDueDialog } from '../../_fixtures/task/due-dialog';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 beforeEach(() => {
@@ -68,5 +70,32 @@ describe('shaded repeat dates on the due date calendar', () => {
       'January 4, 2027, comes due again',
     ]);
     expect(countedNames).toEqual(['December 21, 2026, comes due again']);
+  });
+
+  it('shades no day on the calendar for the end date, and stops the shading at the chosen end date', async () => {
+    const task = {
+      ...toOneStepTask('7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f', 'Water the plants', 'ready'),
+      due: { date: '2026-12-14', time: null, isOptional: false },
+    };
+    const clients = createAppClientsFake({ taskApi: new TaskApiFake([task]) });
+    await openTasks(clients, '/tasks/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const dialog = await openDueDialog(user);
+    await chooseInDueDialog(user, "Repeat, Doesn't repeat", 'Daily');
+
+    await chooseInDueDialog(user, 'Repeat ends, Endless', 'End by a date');
+    const endCalendar = within(screen.getByLabelText('Choose the end date'));
+    const shadedEndDays = endCalendar.queryAllByRole('button', { name: /, comes due again$/ });
+    await user.press(endCalendar.getByRole('button', { name: 'December 17, 2026' }));
+    const shadedDays = within(dialog.getByLabelText('Calendar'))
+      .getAllByRole('button', { name: /, comes due again$/ })
+      .map(day => day.props.accessibilityLabel);
+
+    expect(shadedEndDays).toEqual([]);
+    expect(shadedDays).toEqual([
+      'December 15, 2026, comes due again',
+      'December 16, 2026, comes due again',
+      'December 17, 2026, comes due again',
+    ]);
   });
 });

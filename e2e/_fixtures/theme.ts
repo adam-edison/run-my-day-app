@@ -1,6 +1,7 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
-export const darkBackground = 'rgb(61, 61, 61)';
+import { isPageInsideScreenWidth } from './boxes';
+import { pageBackgrounds, readPageBackground } from './screenshots';
 
 export function readBackground(locator: Locator): Promise<string> {
   return locator.evaluate(start => {
@@ -15,15 +16,27 @@ export function readBackground(locator: Locator): Promise<string> {
   });
 }
 
-export function readPageBackground(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const transparent = 'rgba(0, 0, 0, 0)';
-    let element = document.elementFromPoint(4, window.innerHeight - 4);
+export async function expectDeviceThemes(page: Page): Promise<void> {
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect.poll(() => readPageBackground(page)).toBe(pageBackgrounds[colorScheme]);
+  }
+}
 
-    while (element !== null && getComputedStyle(element).backgroundColor === transparent) {
-      element = element.parentElement;
-    }
+export async function chooseDarkForEveryPage(page: Page): Promise<void> {
+  const theme = page.getByRole('group', { name: 'Theme' });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/settings/display');
+  await theme.getByRole('button', { name: 'Dark' }).click();
+  for (const path of ['/tasks', '/routines', '/history', '/library']) {
+    await page.goto(path);
+    await expect(page.getByRole('tablist', { name: 'Areas' })).toBeVisible();
+    await expect.poll(() => readPageBackground(page)).toBe(pageBackgrounds.dark);
+    expect(await isPageInsideScreenWidth(page)).toBe(true);
+  }
 
-    return element === null ? transparent : getComputedStyle(element).backgroundColor;
-  });
+  await page.goto('/settings/display');
+  await theme.getByRole('button', { name: 'System' }).click();
+  await expect.poll(() => readPageBackground(page)).toBe(pageBackgrounds.light);
+  await page.goto('/settings');
 }
