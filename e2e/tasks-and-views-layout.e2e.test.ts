@@ -122,7 +122,9 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await checkScreen(page, 'the list of 32 views, one with a name of 200 letters', async () => {
     const names = Array.from({ length: 28 }, (_, index) => `View ${index + 1}`);
     const filter = { type: 'group', match: 'all', conditions: [] };
-    await Promise.all(names.map(name => createTaskView(page, name, filter)));
+    for (const name of names) {
+      await createTaskView(page, name, filter);
+    }
     await page.reload();
     await openViews(page);
     const list = page.getByLabel('Views', { exact: true });
@@ -131,6 +133,12 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect
       .poll(() => readTaskViewsLayout(page, { parts: [viewDialog], list, rows }))
       .toEqual(viewsLaidOut);
+  });
+
+  await checkScreen(page, 'the end of the list of views', async () => {
+    const last = viewDialog.getByRole('button', { name: 'View 28', exact: true });
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
   });
 
   await checkScreen(page, 'the menu of a view', async () => {
