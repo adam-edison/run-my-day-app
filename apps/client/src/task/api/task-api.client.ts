@@ -1,11 +1,12 @@
 import { ORPCError } from '@orpc/client';
 import type {
+  CompleteTaskRequest,
   CreateTaskInput,
   CreateTaskResult,
   MarkStepDoneRequest,
   RestoreProgressRequest,
+  SetStepReadyRequest,
   Task,
-  TaskChangeRequest,
   TaskIdRequest,
   TaskRejection,
   UndoCompletionRequest,
@@ -17,6 +18,7 @@ import {
   type MarkStepDoneResult,
   type RestoreProgressResult,
   type SaveTaskResult,
+  type SetStepReadyResult,
   type TaskEditorApiInterface,
   type TaskEditorRefusal,
   type TaskEditorRejection,
@@ -127,7 +129,22 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
     }
   }
 
-  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async setStepReady(
+    request: SetStepReadyRequest,
+    signal: AbortSignal
+  ): Promise<SetStepReadyResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.setStepReady(request, { signal });
+      return { type: 'setReady', task };
+    } catch (error) {
+      return toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async completeTask(
+    request: CompleteTaskRequest,
+    signal: AbortSignal
+  ): Promise<CompleteTaskResult> {
     try {
       const task = await this.serverConnection.rpc.tasks.complete(request, { signal });
       return { type: 'completed', task };

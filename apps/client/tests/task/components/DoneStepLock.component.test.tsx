@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('a done step in the task editor', () => {
-  it('opens the page of Counters, and no page of the done step Dishes', async () => {
+  it('opens the pages of Counters and of the done step Dishes', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -59,7 +59,7 @@ describe('a done step in the task editor', () => {
 
     expect(await screen.findByText('Dishes')).toBeOnTheScreen();
     expect(screen.getByText('10 min')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Settings of Dishes' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Settings of Dishes' })).toBeEnabled();
     expect(screen.getByLabelText('Step 2')).toHaveTextContent('Counters');
     expect(screen.getByRole('button', { name: 'Settings of Counters' })).toBeEnabled();
   });

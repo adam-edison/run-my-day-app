@@ -24,6 +24,7 @@ export const completionRegion = {
     taskCompleted: recurringCompletion,
     draftChanged: hidden,
     stepDoneConfirmed: hidden,
+    stepReadyChosen: hidden,
     taskCompleteConfirmed: hidden,
     progressRestoreRequested: hidden,
     completionUndoRequested: hidden,

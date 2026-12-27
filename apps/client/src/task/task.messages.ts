@@ -66,7 +66,7 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   unauthorized: 'Your session expired, so this change is not saved yet. Sign in again to save it.',
   forbidden: 'You do not have permission to edit this task.',
   notFound: 'This task could not be found.',
-  doneStepLocked: 'A done step cannot be changed. Undo its completion first.',
+  doneStepLocked: 'A done step cannot be changed. Set it back to Ready first.',
   endCountBelowCompletions:
     'This task was completed elsewhere, so the number of times is now too low. ' +
     'Choose a higher number to save.',
@@ -80,7 +80,7 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
   repeatDoesNotFit:
     'The due date or the repeat changed elsewhere, and they no longer fit together. ' +
     'Change one of them to save.',
-  undoOutdated: 'This task changed elsewhere after you checked it off, so it cannot be undone.',
+  undoOutdated: 'This task changed elsewhere after your change, so it cannot be undone.',
   repeatedStep: repeatedStepMessage,
   stepTooLong: 'A step can be at most 24 hours. Shorten the step to save again.',
   groupTooLong: 'A group can be at most 24 hours. Shorten the group to save again.',
@@ -94,6 +94,7 @@ export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRej
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {
   stepDone: 'The server did not confirm that the step is done. Open the task again to check.',
+  stepReady: 'The server did not confirm that the step is Ready. Open the task again to check.',
   complete: 'The server did not confirm that the task is done. Open the task again to check.',
   restore: 'The server did not confirm the undo. Open the task again to check.',
 };
@@ -103,7 +104,12 @@ export function toTaskLoadErrorMessage(state: TaskEditorState): string {
 }
 
 export function toTaskErrorMessage(state: TaskEditorState): string | null {
-  const { unconfirmedChange } = state;
+  const { rejection, unconfirmedChange } = state;
+
+  if (rejection === 'notFound') {
+    return 'This task or step could not be found.';
+  }
+
   const unconfirmedMessage =
     unconfirmedChange === null ? null : unconfirmedMessages[unconfirmedChange];
   return toRejectionMessage(state) ?? unconfirmedMessage;
@@ -125,6 +131,10 @@ export function toTaskSaveProblem(state: TaskEditorState, isErrorShown: boolean)
   return isErrorShown
     ? SAVE_STATUS_TEXTS.invalid
     : 'Not saved. Fix the errors on the task page to save.';
+}
+
+export function toStepPageProblem(state: TaskEditorState, isErrorShown: boolean): string | null {
+  return toTaskSaveProblem(state, isErrorShown) ?? toTaskErrorMessage(state);
 }
 
 function toRejectionMessage({ rejection, tooLongRoutineNames }: TaskEditorState): string | null {

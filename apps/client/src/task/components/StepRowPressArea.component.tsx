@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import type { StepRowLeadProps } from '../step-list-row.domain';
 
 export function StepRowPressArea({ rowKey, list, name, isDone }: StepRowLeadProps) {
-  if (list.mode === 'editing' && !isDone) {
+  if (list.mode === 'editing' || (list.mode === 'readOnly' && isDone)) {
     return (
       <Pressable
         role="button"

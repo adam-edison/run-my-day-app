@@ -35,7 +35,7 @@ export function startChangeableRun(task: Task, playCount = 1) {
 }
 
 export function completeByHand(task: Task): Task {
-  const result = applyTaskCompletion(task, readMoment());
+  const result = applyTaskCompletion(task, { id: task.id }, readMoment());
   return result.type === 'changed' ? result.task : task;
 }
 

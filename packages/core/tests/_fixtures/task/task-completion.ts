@@ -1,4 +1,9 @@
-import { applyStepDone, applyTaskCompletion } from '../../../src/sync/task-device-changes.helpers';
+import {
+  applyStepDone,
+  applyStepReady,
+  applyTaskCompletion,
+} from '../../../src/sync/task-device-changes.helpers';
+import { toCompletionUndo } from '../../../src/task/completion-undo.helpers';
 import { toTaskProgress } from '../../../src/task/task-progress.helpers';
 import type { Task } from '../../../src/task/task';
 
@@ -47,15 +52,29 @@ export function toCleanKitchen(changes: Partial<Task> = {}): Task {
   };
 }
 
-export function checkOff(before: Task, stepId: string) {
-  const request = { id: before.id, stepId, timeSpentSeconds: null };
+export function checkOff(before: Task, stepId: string, timeSpentSeconds: number | null = null) {
+  const request = { id: before.id, stepId, timeSpentSeconds };
   const result = applyStepDone(before, request, moment);
   return toChange(before, result);
 }
 
 export function complete(before: Task) {
-  const result = applyTaskCompletion(before, moment);
+  const result = applyTaskCompletion(before, { id: before.id }, moment);
   return toChange(before, result);
+}
+
+export function completeWithOpenSteps(before: Task) {
+  const result = applyTaskCompletion(before, { id: before.id, keepsOpenSteps: true }, moment);
+  return toChange(before, result);
+}
+
+export function setReady(before: Task, stepId: string) {
+  const result = applyStepReady(before, { id: before.id, stepId }, moment);
+  return toChange(before, result);
+}
+
+export function undoOf({ task, completion }: ReturnType<typeof setReady>) {
+  return toCompletionUndo(task, completion);
 }
 
 function toChange(before: Task, result: ReturnType<typeof applyStepDone>) {
