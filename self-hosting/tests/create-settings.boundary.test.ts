@@ -1,7 +1,6 @@
 import {
   chmodSync,
   lstatSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -9,11 +8,16 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createInstallFolder, readNewKey, runCreateSettings } from './_fixtures/install-folder';
+import {
+  addProgram,
+  createInstallFolder,
+  readNewKey,
+  runCreateSettings,
+} from './_fixtures/install-folder';
 
 let folder: string;
 let settingsPath: string;
@@ -157,13 +161,10 @@ describe('the script that creates the settings file', () => {
     it('stops with a message and changes no file', () => {
       const settingsText = 'PORT=4000\nCALENDAR_TOKEN_ENCRYPTION_KEY=\n';
       writeFileSync(settingsPath, settingsText);
-      const programFolder = join(folder, 'programs');
-      mkdirSync(programFolder);
-      writeFileSync(join(programFolder, 'openssl'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
-      const path = `${programFolder}${delimiter}${process.env.PATH}`;
+      const env = addProgram({ folder, name: 'openssl', script: 'exit 1' });
       const fileNames = readdirSync(folder);
 
-      const { exitCode, output } = runCreateSettings(folder, { ...process.env, PATH: path });
+      const { exitCode, output } = runCreateSettings(folder, { env });
 
       expect(exitCode).toBe(1);
       expect(output).toContain('The calendar key could not be created');

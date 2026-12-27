@@ -18,7 +18,7 @@ Run Run My Day on your own computer with Docker Compose. Open the web app from a
    mkdir -m 700 backups
    ```
 
-   The script creates `.env` from `.env.example` and makes it readable only by you. It also creates `CALENDAR_TOKEN_ENCRYPTION_KEY`, the key that encrypts each Google Calendar connection. It never replaces a key that `.env` already has.
+   The script creates `.env` from `.env.example` and makes it readable only by you. It also creates `CALENDAR_TOKEN_ENCRYPTION_KEY`, the key that encrypts each Google Calendar connection. It never replaces a key that `.env` already has. After it creates the key, it shows a command that copies the key, and asks whether you saved the key. Save the key in a password manager.
 
 4. In `.env`, set `RUN_MY_DAY_VERSION` to the tag you built and `BACKUP_FOLDER` to `./backups`. Set `RUN_MY_DAY_USER_ID` and `RUN_MY_DAY_GROUP_ID` to the output of `id -u` and `id -g`, respectively. The maintenance process needs write access to the backup folder.
 5. Run `openssl rand -hex 32` separately for each database password, `GARAGE_RPC_SECRET`, and `IMAGE_STORAGE_SECRET_ACCESS_KEY`. Run `openssl rand -base64 32` for `BETTER_AUTH_SECRET`. Set `IMAGE_STORAGE_ACCESS_KEY_ID` to `GK` followed by the output of `openssl rand -hex 12`. Put the values in `.env`.

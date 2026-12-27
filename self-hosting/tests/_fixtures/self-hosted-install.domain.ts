@@ -20,6 +20,12 @@ export interface Command {
   input?: string;
 }
 
+export interface ProgramInput {
+  folder: string;
+  name: string;
+  script: string;
+}
+
 export interface ScriptInput {
   install: SelfHostedInstall;
   scriptName: string;

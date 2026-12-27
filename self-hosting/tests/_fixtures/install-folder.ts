@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 
 import { runCommand } from './docker-commands';
-import type { CommandResult } from './self-hosted-install.domain';
+import type { Command, CommandResult, ProgramInput } from './self-hosted-install.domain';
 
 const REPOSITORY_FOLDER = resolve(import.meta.dirname, '../../..');
 const COPIED_PATHS = [
@@ -28,9 +28,19 @@ export function createInstallFolder(): string {
   return folder;
 }
 
-export function runCreateSettings(folder: string, env = process.env): CommandResult {
+export function runCreateSettings(
+  folder: string,
+  { env = process.env, input }: Pick<Command, 'env' | 'input'> = {}
+): CommandResult {
   const commandArgs = ['self-hosting/create-settings.sh'];
-  return runCommand({ command: 'sh', commandArgs, cwd: folder, env });
+  return runCommand({ command: 'sh', commandArgs, cwd: folder, env, input });
+}
+
+export function addProgram({ folder, name, script }: ProgramInput): NodeJS.ProcessEnv {
+  const programFolder = join(folder, 'programs');
+  mkdirSync(programFolder, { recursive: true });
+  writeFileSync(join(programFolder, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return { PATH: `${programFolder}${delimiter}${process.env.PATH}`, HOME: process.env.HOME };
 }
 
 export function readNewKey(settingsText: string): string {

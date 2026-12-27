@@ -23,6 +23,56 @@ write_settings_with_key() {
   fi
 }
 
+find_clipboard_command() {
+  case "$(uname -s)" in
+    Darwin) echo "pbcopy" ;;
+    MINGW* | MSYS* | CYGWIN*) echo "clip.exe" ;;
+    *)
+      if [ -n "${WSL_DISTRO_NAME:-}" ]; then
+        echo "clip.exe"
+      elif [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy > /dev/null; then
+        echo "wl-copy"
+      elif [ -n "${DISPLAY:-}" ] && command -v xclip > /dev/null; then
+        echo "xclip -selection clipboard"
+      fi
+      ;;
+  esac
+}
+
+show_how_to_save_key() {
+  read_key="sed -n 's/^$key_name=//p' \"$(pwd)/.env\""
+  clipboard_command="$(find_clipboard_command)"
+  echo ""
+  echo "Save a copy of the key in your password manager now."
+  if [ -n "$clipboard_command" ]; then
+    echo "To copy the key, run this command in another terminal window:"
+    echo ""
+    printf '  %s\n' "$read_key | tr -d '\\n' | $clipboard_command"
+  else
+    echo "To show the key, run this command in another terminal window:"
+    echo ""
+    printf '  %s\n' "$read_key"
+  fi
+  echo ""
+}
+
+confirm_key_is_saved() {
+  while true; do
+    printf '%s' "Did you save the key in a secure location? (y/N): "
+    if ! read -r answer; then
+      echo ""
+      echo "Nobody answered. Save the key before you connect Google Calendar."
+      return
+    fi
+    case "$answer" in
+      [Yy] | [Yy][Ee][Ss]) return ;;
+    esac
+    echo ""
+    echo "The backups do not hold this key. If you lose .env and have no copy of the key, nobody can ever read the saved Google Calendar connections again. Each user must then connect Google Calendar again."
+    echo ""
+  done
+}
+
 if [ -e .env ] && has_key; then
   chmod 600 .env
   echo "Kept the calendar key that .env already has."
@@ -44,4 +94,6 @@ new_file="$(mktemp "$settings_file.XXXXXX")"
 trap 'rm -f "$new_file"' EXIT
 write_settings_with_key "$source_file" "$new_key" > "$new_file"
 mv "$new_file" "$settings_file"
-echo "$result Keep a copy of the key apart from the backups."
+echo "$result"
+show_how_to_save_key
+confirm_key_is_saved
