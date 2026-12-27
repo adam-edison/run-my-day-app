@@ -1,13 +1,5 @@
 import type { Locator } from '@playwright/test';
 
-export interface RunBarLayout {
-  isRunBarOnScreen: boolean;
-  isRunBarAboveTheBar: boolean;
-  areTextsInsideRunBar: boolean;
-  areTextsApart: boolean;
-  isStepTitleCut: boolean;
-}
-
 export interface KeptRunControls {
   current: Locator;
   timeLeft: Locator;

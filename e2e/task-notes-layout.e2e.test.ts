@@ -105,6 +105,20 @@ test.describe('task notes layout', () => {
     await expect(field).toHaveCount(0);
     await expect(notes.getByText(/and glue$/)).toBeInViewport({ ratio: 1 });
 
+    const firstHeader = notes.getByRole('button').first();
+    await firstHeader.focus();
+    await page.keyboard.press('Enter');
+    await expect(firstHeader).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Space');
+    await expect(firstHeader).toHaveAttribute('aria-expanded', 'true');
+    await expect(field).toHaveCount(0);
+
+    await notes.click({ position: { x: 4, y: 4 } });
+    await field.press('ControlOrMeta+ArrowUp');
+    await field.press('Home');
+    await field.press('Escape');
+    await expect(firstHeader).toBeInViewport();
+
     await notes.click({ position: { x: 4, y: 4 } });
     await field.fill(linkList);
     await page.mouse.wheel(0, -5000);

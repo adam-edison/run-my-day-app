@@ -5,21 +5,6 @@ export const pageBackgrounds = {
   dark: 'rgb(61, 61, 61)',
 };
 
-export async function saveThemeScreenshots(
-  page: Page,
-  testInfo: TestInfo,
-  screenName: string
-): Promise<void> {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await page.waitForFunction(hasPageBackground, pageBackgrounds[colorScheme]);
-    await waitForSettledScreen(page);
-
-    const path = testInfo.outputPath(`${screenName}-${colorScheme}.png`);
-    await page.screenshot({ path, fullPage: true });
-  }
-}
-
 export async function savePullRequestScreenshot(
   page: Page,
   testInfo: TestInfo,
@@ -52,9 +37,4 @@ export async function waitForSettledScreen(page: Page): Promise<void> {
 function isEveryDialogVisible(): boolean {
   const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'));
   return dialogs.every(dialog => dialog.checkVisibility({ opacityProperty: true }));
-}
-
-function hasPageBackground(background: string): boolean {
-  const elements = Array.from(document.querySelectorAll('div'));
-  return elements.some(element => getComputedStyle(element).backgroundColor === background);
 }

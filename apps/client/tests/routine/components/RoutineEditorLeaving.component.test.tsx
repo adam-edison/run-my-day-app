@@ -19,6 +19,44 @@ describe('routine editor name and missing routine', () => {
     expect(routineApi.savedRequests).toHaveLength(0);
   });
 
+  it('stays open after Keep editing, saves the name typed again, and then leaves at once', async () => {
+    const routine = toRoutine('morning', 'Morning routine', []);
+    const { clients, routineApi } = createRoutineClients([routine], []);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.clear(await screen.findByDisplayValue('Morning routine'));
+    await user.press(screen.getByRole('button', { name: 'Back to routines' }));
+    expect(
+      await screen.findByText('A field has an error, so your changes are not saved.')
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Keep editing' }));
+
+    expect(screen.queryByText('Leave without your unsaved changes?')).toBeNull();
+    expect(screen.getByLabelText('Name')).toHaveDisplayValue('');
+
+    await user.type(screen.getByLabelText('Name'), 'Early routine');
+    await screen.findByText('All changes saved');
+    await user.press(screen.getByRole('button', { name: 'Back to routines' }));
+
+    expect(await screen.findByRole('link', { name: 'Early routine' })).toBeOnTheScreen();
+    expect(routineApi.savedRequests.at(-1)?.name).toBe('Early routine');
+  });
+
+  it('keeps the last saved name after Leave without them', async () => {
+    const routine = toRoutine('morning', 'Morning routine', []);
+    const { clients, routineApi } = createRoutineClients([routine], []);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.clear(await screen.findByDisplayValue('Morning routine'));
+    await user.press(screen.getByRole('button', { name: 'Back to routines' }));
+    await user.press(await screen.findByRole('button', { name: 'Leave without them' }));
+
+    expect(await screen.findByRole('link', { name: 'Morning routine' })).toBeOnTheScreen();
+    expect(routineApi.savedRequests).toEqual([]);
+  });
+
   it('says so when the routine cannot be found', async () => {
     const { clients } = createRoutineClients([], []);
     await openTasks(clients, '/routines/missing');

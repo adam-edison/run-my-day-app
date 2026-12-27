@@ -29,17 +29,6 @@ export function isBoxWithin(inner: Box | null, outer: Box | null): boolean {
   return inner !== null && outer !== null && isBoxInside(inner, outer);
 }
 
-export function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
-  return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
-}
-
-export async function isPointOn(locator: Locator, x: number, y: number): Promise<boolean> {
-  const box = await locator.boundingBox();
-  return (
-    box !== null && x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
-  );
-}
-
 export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> {
   const upperBox = await upper.boundingBox();
   const lowerBox = await lower.boundingBox();
@@ -81,11 +70,6 @@ export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
   return isUncut && (await countTextLines(part)) === 1;
 }
 
-export async function isStacked(locators: Locator[]): Promise<boolean> {
-  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
-  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
-}
-
 export async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
   const outerBox = await outer.boundingBox();
   const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
@@ -98,18 +82,6 @@ export async function isEachInsideWidth(items: Locator, outer: Locator): Promise
     outer,
     (box, outerBox) => box.x >= outerBox.x && box.x + box.width <= outerBox.x + outerBox.width
   );
-}
-
-export async function isEachRoundedInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundedInItsCell));
-  return results.length > 0 && results.every(Boolean);
-}
-
-export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {
-  const buttons = await page.getByRole('toolbar', { name }).getByRole('button').all();
-  const boxes = await Promise.all(buttons.map(button => readBox(button)));
-  const inside = await Promise.all(buttons.map(button => isInsideScreen(page, button)));
-  return hasNoOverlaps(boxes) && inside.every(Boolean);
 }
 
 async function isEachBox(
@@ -126,15 +98,6 @@ async function isEachBox(
   );
 }
 
-async function isRoundedInItsCell(item: Locator): Promise<boolean> {
-  const box = await item.boundingBox();
-  const cellBox = await item.locator('..').boundingBox();
-  const radius = await item.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  return radius === 4 && isBoxWithin(box, cellBox);
-}
-
 function isBoxInside(inner: Box, outer: Box): boolean {
   const isLeftInside = inner.x >= outer.x && inner.y >= outer.y;
   const isRightInside = inner.x + inner.width <= outer.x + outer.width;
@@ -144,4 +107,8 @@ function isBoxInside(inner: Box, outer: Box): boolean {
 function isOverlap(first: Box, second: Box): boolean {
   const isAcross = first.x < second.x + second.width && second.x < first.x + first.width;
   return isAcross && first.y < second.y + second.height && second.y < first.y + first.height;
+}
+
+function isBoxAbove(upper: Box | null, lower: Box | null): boolean {
+  return upper !== null && lower !== null && upper.y + upper.height <= lower.y;
 }
