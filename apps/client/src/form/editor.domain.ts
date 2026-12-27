@@ -1,5 +1,5 @@
 import type { EditorPhase } from '@run-my-day/core/editor';
-import type { ComponentType } from 'react';
+import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { IconProps } from './form.domain';
 
@@ -29,7 +29,7 @@ export interface EditorMenuProps {
 export interface EditorHeaderActionsProps {
   phase: EditorPhase;
   backLabel: string;
-  undoControls: UndoControls;
+  undoControls: UndoControls | null;
   menuItems: EditorMenuItem[];
   onLeave: () => void;
   onClose: () => void;
@@ -58,3 +58,11 @@ export interface EditorTitleFieldProps {
   canEdit: boolean;
   onChangeTitle: (title: string) => void;
 }
+
+export type EditorHeadingProps = PropsWithChildren<{
+  name: string;
+  nameError: string | null;
+  reasons: (string | null)[];
+  canEdit: boolean;
+  onChangeName: (name: string) => void;
+}>;

@@ -7,9 +7,11 @@ import type { WordButtonProps } from '../button.domain';
 
 export function WordButton({
   text,
+  label,
   icon: Icon,
   isStrong = false,
   isBusy = false,
+  isDisabled = false,
   onPress,
 }: WordButtonProps) {
   const styles = useStyles();
@@ -18,9 +20,10 @@ export function WordButton({
   return (
     <Pressable
       role="button"
+      aria-label={label}
       aria-busy={isBusy}
-      disabled={isBusy}
-      style={[styles.button, isBusy && styles.busyButton]}
+      disabled={isBusy || isDisabled}
+      style={[styles.button, (isBusy || isDisabled) && styles.disabledButton]}
       onPress={onPress}
     >
       {Icon !== undefined && (
@@ -33,7 +36,7 @@ export function WordButton({
 
 const useStyles = themedStyles(colors => ({
   button: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 44, paddingHorizontal: 10 },
-  busyButton: { opacity: 0.42 },
+  disabledButton: { opacity: 0.42 },
   text: { color: colors.foreground, fontFamily: fontFamily.medium, fontSize: 14 },
   strongText: { fontFamily: fontFamily.semibold },
 }));

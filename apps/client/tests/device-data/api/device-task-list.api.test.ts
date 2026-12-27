@@ -135,6 +135,7 @@ describe('task list on the device database', () => {
       tasks: [toDeviceTask('a', 'Apple'), toDeviceTask('b', 'Zebra'), toDeviceTask('c', 'Cherry')],
       routines: [],
       taskViews: [],
+      playlists: [],
       history: [newYorkVersion],
       loadedAt: '2026-12-18T15:01:00.000Z',
     });
@@ -164,6 +165,7 @@ describe('task list on the device database', () => {
       ],
       routines: [],
       taskViews: [],
+      playlists: [],
       history: [newYorkVersion],
       loadedAt: '2026-12-18T15:01:00.000Z',
     });

@@ -5,14 +5,11 @@ import {
   type EntryContent,
   type EntryDraft,
   type MatchingEntriesInput,
+  type RoutineDraft,
 } from './routine-editor.domain';
 
-export function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
-  return entries.map(entry =>
-    'task' in entry
-      ? { key: entry.id, task: entry.task }
-      : { key: entry.id, routine: entry.routine }
-  );
+export function toRoutineDraft({ name, entries }: Routine): RoutineDraft {
+  return { name, entries: toEntryDrafts(entries) };
 }
 
 export function addEntryDraft(
@@ -21,10 +18,6 @@ export function addEntryDraft(
   key: string
 ): EntryDraft[] {
   return [...entries, { key, ...content }];
-}
-
-export function removeEntryDrafts(entries: EntryDraft[], keys: string[]): EntryDraft[] {
-  return entries.filter(entry => !keys.includes(entry.key));
 }
 
 export function refreshEntryDrafts(
@@ -53,6 +46,14 @@ export function toMatchingEntries({ tasks, routines, text }: MatchingEntriesInpu
     .map(routine => ({ routine }));
   const matches: EntryContent[] = [...taskMatches, ...routineMatches];
   return matches;
+}
+
+function toEntryDrafts(entries: Routine['entries']): EntryDraft[] {
+  return entries.map(entry =>
+    'task' in entry
+      ? { key: entry.id, task: entry.task }
+      : { key: entry.id, routine: entry.routine }
+  );
 }
 
 function isMatch(name: string, searched: string): boolean {

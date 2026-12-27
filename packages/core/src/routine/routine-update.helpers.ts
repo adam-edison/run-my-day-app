@@ -1,7 +1,6 @@
-import { applyItemChanges, isSameValue, toOrderedItems } from '../change/item-changes.helpers';
+import { applyEntryListChanges, isSameValue } from '../change/item-changes.helpers';
 import { findRoutineUpdateRefusals } from './routine-entries.helpers';
 import type {
-  EntryChanges,
   RoutineEntryRequest,
   RoutineEntryUpdate,
   RoutineUpdateResult,
@@ -41,15 +40,7 @@ function toRequestedEntries(
 
   return entryChanges === undefined
     ? savedEntries
-    : applyEntryChanges(savedEntries, { ...entryChanges, changed: [] });
-}
-
-function applyEntryChanges(
-  savedEntries: SavedRoutineEntry[],
-  { order, ...changes }: EntryChanges & { changed: [] }
-): SavedRoutineEntry[] {
-  const entries = applyItemChanges(savedEntries, changes);
-  return toOrderedItems(savedEntries, entries, order);
+    : applyEntryListChanges(savedEntries, entryChanges);
 }
 
 function withKeptIds(

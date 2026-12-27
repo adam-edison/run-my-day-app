@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import type { PageListViewport } from '../navigation.domain';
+import type { PageListViewport } from '../page-list.domain';
 import { isNearEnd } from '../page-list.helpers';
 
 export function useEndReached(onEndReached: (() => void) | undefined) {

@@ -57,6 +57,7 @@ export interface SearchFieldProps {
   label: string;
   value: string;
   isIconShown?: boolean;
+  autoFocus?: boolean;
   style?: ComponentProps<typeof View>['style'];
   onChangeText: (value: string) => void;
 }

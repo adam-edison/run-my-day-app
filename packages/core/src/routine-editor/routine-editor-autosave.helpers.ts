@@ -2,7 +2,7 @@ import { assertEvent } from 'xstate';
 
 import { findSaveProblems } from '../routine/routine-nesting.helpers';
 import { routineNameSchema } from '../routine/routine.domain';
-import { toRoutineDraft } from './routine-draft-changes.helpers';
+import { toRoutineDraft } from './entry-draft.helpers';
 import type {
   RoutineDraft,
   RoutineEditorContext,

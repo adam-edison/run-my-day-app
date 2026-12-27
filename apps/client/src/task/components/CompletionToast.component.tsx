@@ -1,9 +1,9 @@
 import { Pressable, Text } from 'react-native';
 
+import { ClosableToast } from '../../layout/components/ClosableToast.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { CompletionToastProps } from '../completion.domain';
-import { ClosableToast } from './ClosableToast.component';
 
 export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: CompletionToastProps) {
   const styles = useStyles();

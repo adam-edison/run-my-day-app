@@ -1,12 +1,4 @@
-import type { ItemOrder } from '../change/item-changes.domain';
-import type { EntryDraft, RoutineDraft } from './routine-editor.domain';
-
-export interface RoutineDraftChange {
-  name?: string;
-  added: EntryDraft[];
-  deletedKeys: string[];
-  order?: ItemOrder;
-}
+import type { RoutineDraft } from './routine-editor.domain';
 
 export interface KeptRoutineDraft {
   saved: RoutineDraft;

@@ -1,28 +1,48 @@
+import Plus from 'lucide-react-native/icons/plus';
+import { View } from 'react-native';
+
+import { IconButton } from '../../form/components/IconButton.component';
 import { RowListItem } from '../../layout/components/RowListItem.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, rowMinHeight } from '../../theme/theme.domain';
 import type { TrackRowProps } from '../music-library.domain';
 
-export function TrackRow({ track, index }: TrackRowProps) {
+export function TrackRow({ track, index, onPickPlaylist }: TrackRowProps) {
   const styles = useStyles();
+  const { shownTitle, artist } = track;
 
   return (
     <RowListItem index={index} style={styles.row}>
-      <ThemedText numberOfLines={1} style={styles.title}>
-        {track.shownTitle}
-      </ThemedText>
-      {track.artist !== null && (
-        <ThemedText variant="muted" numberOfLines={1} style={styles.artist}>
-          {track.artist}
+      <View style={styles.texts}>
+        <ThemedText numberOfLines={1} style={styles.title}>
+          {shownTitle}
         </ThemedText>
-      )}
+        {artist !== null && (
+          <ThemedText variant="muted" numberOfLines={1} style={styles.artist}>
+            {artist}
+          </ThemedText>
+        )}
+      </View>
+      <IconButton
+        label={`Add ${shownTitle} to a playlist`}
+        icon={Plus}
+        isInBar
+        onPress={() => onPickPlaylist(track)}
+      />
     </RowListItem>
   );
 }
 
 const useStyles = themedStyles(() => ({
-  row: { height: rowMinHeight, justifyContent: 'center' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: rowMinHeight,
+    paddingRight: 2,
+  },
+  texts: { flex: 1, minWidth: 0 },
   title: { fontFamily: fontFamily.semibold, lineHeight: 20 },
   artist: { fontSize: 13.5, lineHeight: 18 },
 }));

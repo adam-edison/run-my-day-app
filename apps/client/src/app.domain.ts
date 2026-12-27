@@ -9,6 +9,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
+import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { RunLogApiInterface, RunStoreInterface } from '@run-my-day/core/routine-run';
@@ -51,6 +52,7 @@ export interface AppClients {
   copiedSteps: CopiedStepsInterface;
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
+  playlistApi: PlaylistApiInterface;
   taskCommentApi: TaskCommentApiInterface;
   taskImageApi: TaskImageApiInterface;
   imagePicker: ImagePickerInterface;

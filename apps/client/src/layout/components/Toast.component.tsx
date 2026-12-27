@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, radius } from '../../theme/theme.domain';
-import type { ToastProps } from '../layout.domain';
+import type { ToastProps } from '../screen.domain';
 
 export function Toast({ message, children }: ToastProps) {
   const styles = useStyles();

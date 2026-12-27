@@ -134,11 +134,6 @@ export interface RoutineCreateApiInterface {
   createRoutine(request: CreateRoutineRequest, signal: AbortSignal): Promise<CreateRoutineResult>;
 }
 
-export type RoutineSaveEvent =
-  | { type: 'saved'; routine: Routine }
-  | { type: 'saveRefused'; rejection: RoutineRejection }
-  | { type: 'saveUnconfirmed' };
-
 export type SavedRoutineEntry = RoutineEntryRequest & { id: string };
 
 export type RoutineEntryUpdate = RoutineEntryRequest & { id?: string };

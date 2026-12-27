@@ -21,6 +21,7 @@ describe('device store on SQLite', () => {
       tasks: [toDeviceTask(rentId, 'Pay rent')],
       routines: [],
       taskViews: [],
+      playlists: [],
       history: [],
       loadedAt,
     });
@@ -42,6 +43,7 @@ describe('device store on SQLite', () => {
       tasks: [toDeviceTask(vitaminsId, 'Vitamins'), toDeviceTask(rentId, 'Pay rent')],
       routines: [],
       taskViews: [],
+      playlists: [],
       history: [],
       loadedAt,
     });
@@ -80,7 +82,14 @@ describe('device store on SQLite', () => {
     );
     executed = 0;
 
-    store.replaceWithServerCopy({ tasks, routines: [], taskViews: [], history: [], loadedAt });
+    store.replaceWithServerCopy({
+      tasks,
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      history: [],
+      loadedAt,
+    });
 
     expect(executed).toBeLessThan(100);
     expect(store.readTasks()).toHaveLength(tasks.length);
@@ -94,7 +103,14 @@ describe('device store on SQLite', () => {
       toDeviceTask(`task-${String(index).padStart(4, '0')}`, `Task ${index + 1}`)
     );
 
-    store.replaceWithServerCopy({ tasks, routines: [], taskViews: [], history: [], loadedAt });
+    store.replaceWithServerCopy({
+      tasks,
+      routines: [],
+      taskViews: [],
+      playlists: [],
+      history: [],
+      loadedAt,
+    });
 
     expect(store.readTasks().map(task => task.title)).toEqual(tasks.map(task => task.title));
   });

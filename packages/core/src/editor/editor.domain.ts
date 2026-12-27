@@ -14,6 +14,17 @@ export interface KeyedDraft {
   key: string;
 }
 
+export type EntryListEvent =
+  | { type: 'entryMoved'; key: string; toIndex: number }
+  | { type: 'dragStarted' }
+  | { type: 'dragEnded' }
+  | { type: 'selectStarted' }
+  | { type: 'entryToggled'; key: string }
+  | { type: 'allSelected' }
+  | { type: 'noneSelected' }
+  | { type: 'selectedRemoved' }
+  | { type: 'selectEnded' };
+
 export interface EditorDrafts<Draft> {
   savedDraft: Draft;
   sentDraft: Draft | null;

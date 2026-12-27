@@ -51,6 +51,7 @@ import type { LogDestination, LoggerClientInterface } from './logging/logging.do
 import { RateLimitMiddleware } from './rate-limit/rate-limit.middleware';
 import { RequestLoggingMiddleware } from './request-logging/request-logging.middleware';
 import { RequestScopeMiddleware } from './request-scope/request-scope.middleware';
+import { addPlaylistServices, type PlaylistServices } from './playlist/playlist.container';
 import { RoutineController } from './routine/routine.controller';
 import type { RoutineRepositoryInterface, RoutineServiceInterface } from './routine/routine.domain';
 import { TaskController } from './task/task.controller';
@@ -64,11 +65,7 @@ import {
   addTaskCommentServices,
   type TaskCommentServices,
 } from './task-comment/task-comment.container';
-import { TaskViewController } from './task-view/task-view.controller';
-import type {
-  TaskViewRepositoryInterface,
-  TaskViewServiceInterface,
-} from './task-view/task-view.domain';
+import { addTaskViewServices, type TaskViewServices } from './task-view/task-view.container';
 import type {
   CompletionUndoServiceInterface,
   OpenTaskLockServiceInterface,
@@ -87,7 +84,9 @@ import type {
   AppliedChangeServiceInterface,
 } from './applied-change/applied-change.domain';
 
-interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncServices {
+type ItemServices = TaskCommentServices & TaskViewServices & PlaylistServices;
+
+interface AppServices extends CalendarServices, ItemServices, DeviceSyncServices {
   appContainer: AppContainer;
   config: AppConfig;
   logDestination: LogDestination;
@@ -141,9 +140,6 @@ interface AppServices extends CalendarServices, TaskCommentServices, DeviceSyncS
   routineController: RoutineController;
   routineService: RoutineServiceInterface;
   routineRepository: RoutineRepositoryInterface;
-  taskViewController: TaskViewController;
-  taskViewService: TaskViewServiceInterface;
-  taskViewRepository: TaskViewRepositoryInterface;
   activityLogController: ActivityLogController;
   activityLogService: ActivityLogServiceInterface;
   activityLogRepository: ActivityLogRepositoryInterface;
@@ -171,6 +167,8 @@ export function createAppContainer(config: AppConfig): AppContainer {
   addRequestServices(container);
   addCalendarServices(container);
   addTaskCommentServices(container);
+  addTaskViewServices(container);
+  addPlaylistServices(container);
   addDeviceSyncServices(container);
   addMiddlewares(container);
 
@@ -186,7 +184,6 @@ function addServices(container: AppContainer): void {
     taskController: asClass(TaskController).singleton(),
     taskImageController: asClass(TaskImageController).singleton(),
     routineController: asClass(RoutineController).singleton(),
-    taskViewController: asClass(TaskViewController).singleton(),
     activityLogController: asClass(ActivityLogController).singleton(),
     dayAndTimeController: asClass(DayAndTimeController).singleton(),
     apiRouter: asClass(ApiRouter).singleton(),

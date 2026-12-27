@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { FlatList, StyleSheet, type ViewStyle } from 'react-native';
 
 import { useEndReached } from '../hooks/use-end-reached.hook';
-import type { PageListProps } from '../navigation.domain';
+import type { PageListProps } from '../page-list.domain';
 import {
   pageListWindow,
   toItemLayouts,
@@ -18,6 +18,7 @@ export function PageList<Item>({
   header = null,
   footer = null,
   scrollResetKey,
+  revealedKey = null,
   onEndReached,
   keyExtractor,
   renderItem,
@@ -36,6 +37,14 @@ export function PageList<Item>({
       list.current?.scrollToOffset({ offset: 0, animated: false });
     }
   }, [scrollResetKey]);
+
+  const revealedIndex = data.findIndex(item => keyExtractor(item) === revealedKey);
+
+  useEffect(() => {
+    if (revealedIndex >= 0) {
+      list.current?.scrollToIndex({ index: revealedIndex, viewPosition: 0.5, animated: false });
+    }
+  }, [revealedIndex]);
 
   return (
     <FlatList

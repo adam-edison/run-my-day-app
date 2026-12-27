@@ -1,6 +1,6 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Playlist } from '@run-my-day/core/playlist';
 import {
-  type Routine,
   type RoutineRunStart,
   type SavedEntries,
   type SavedRoutine,
@@ -28,21 +28,21 @@ import type {
 import {
   deviceDayAndTimeVersion,
   deviceLoad,
+  devicePlaylist,
   deviceRoutine,
   deviceTask,
   deviceTaskView,
   outboxEntry,
 } from '../device-data.schema';
+import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
 import {
+  readPlaylistRows,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
   toNextPosition,
   toTaskFields,
   writeHistory,
-  writeRoutines,
-  writeTasks,
-  writeTaskViews,
 } from '../device-store-rows.helpers';
 import {
   toTaskValuesMoment,
@@ -68,6 +68,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   hasLoadedTaskViews(): boolean {
     const loads = this.database.select().from(deviceLoad).all();
     return loads.some(load => load.hasTaskViews);
+  }
+
+  hasLoadedPlaylists(): boolean {
+    const loads = this.database.select().from(deviceLoad).all();
+    return loads.some(load => load.hasPlaylists);
   }
 
   hasTasks(): boolean {
@@ -97,6 +102,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   readTaskViews(): TaskView[] {
     const rows = readTaskViewRows(this.database);
     return rows.map(row => row.taskView);
+  }
+
+  readPlaylists(): Playlist[] {
+    const rows = readPlaylistRows(this.database);
+    return rows.map(row => row.playlist);
   }
 
   readHistory(): DayAndTimeVersion[] {
@@ -160,6 +170,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     });
   }
 
+  savePlaylist(playlist: Playlist, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const position = toNextPosition(transaction, devicePlaylist);
+      const values = { id: playlist.id, position, playlist };
+      const update = { set: { playlist }, target: devicePlaylist.id };
+      transaction.insert(devicePlaylist).values(values).onConflictDoUpdate(update).run();
+      queueChange(transaction, change);
+    });
+  }
+
   queueChange(change: DeviceChange): void {
     this.database.transaction(transaction => queueChange(transaction, change));
   }
@@ -178,26 +198,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       }
 
       const refusedItemIds = findRefusedItemIds(entries);
-      const taskRows = readTaskRows(transaction);
-      const routineRows = readRoutineRows(transaction);
-      const taskViewRows = readTaskViewRows(transaction);
-      const routines = copy.routines.map(toSavedRoutine);
-      const server = { tasks: copy.tasks, routines, taskViews: copy.taskViews };
-      const device = {
-        tasks: taskRows.map(row => row.task),
-        routines: routineRows.map(row => row.routine),
-        taskViews: taskViewRows.map(row => row.taskView),
-      };
+      const server = toDeviceCopy(copy);
+      const device = readDeviceCopy(transaction);
       const kept = toKeptCopy(server, device, refusedItemIds);
-      writeTasks(transaction, kept.tasks);
-      writeRoutines(transaction, kept.routines);
-      writeTaskViews(transaction, kept.taskViews);
+      writeDeviceCopy(transaction, kept);
       writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
       const replacement = { before: device.tasks, after: kept.tasks };
       replaceTaskValues(transaction, replacement, moment);
       transaction.delete(deviceLoad).run();
-      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true };
+      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true, hasPlaylists: true };
       transaction.insert(deviceLoad).values(load).run();
       return 'replaced';
     });
@@ -210,13 +220,4 @@ function queueChange(transaction: DeviceTransaction, { entry, itemId }: DeviceCh
   const isRequeued = inArray(outboxEntry.id, requeued);
   transaction.update(outboxEntry).set({ refusal: null }).where(isRequeued).run();
   transaction.insert(outboxEntry).values(entry).run();
-}
-
-function toSavedRoutine({ entries, ...routine }: Routine): SavedRoutine {
-  const savedEntries = entries.map(entry =>
-    'task' in entry
-      ? { id: entry.id, taskId: entry.task.id }
-      : { id: entry.id, routineId: entry.routine.id }
-  );
-  return { ...routine, entries: savedEntries };
 }

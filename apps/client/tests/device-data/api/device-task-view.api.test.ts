@@ -111,6 +111,7 @@ describe('device task views on SQLite', () => {
       tasks: [],
       routines: [],
       taskViews: [created, other],
+      playlists: [],
       history: [],
       loadedAt: '2026-12-17T08:00:00.000Z',
     });

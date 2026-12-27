@@ -19,6 +19,7 @@ export {
   withStepIds,
 } from './task-device-changes.helpers';
 export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
+export { applyPlaylistSave } from './playlist-device-changes.helpers';
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,
