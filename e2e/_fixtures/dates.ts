@@ -27,21 +27,9 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function toDayLabel(date: Date): string {
-  return `${monthNames[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
-}
-
-export function toMonthLabel(date: Date): string {
-  return `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
-}
-
 const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const ordinalSuffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
-
-export function toWeekdayName(date: Date): string {
-  return weekdayNames[date.getDay()] ?? '';
-}
 
 export function toShortWeekdayName(date: Date): string {
   return toWeekdayName(date).slice(0, 3);
@@ -54,14 +42,6 @@ export function toWeekdayAndOrdinalLabel(date: Date): string {
   return `${toShortWeekdayName(date)} ${day}${suffix ?? 'th'}`;
 }
 
-export function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-export function addMonths(date: Date, months: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + months, 1);
-}
-
 export function toShortDayLabel(date: Date): string {
   const month = monthNames[date.getMonth()]?.slice(0, 3) ?? '';
   const isThisYear = date.getFullYear() === dayFromToday(0).getFullYear();
@@ -71,4 +51,12 @@ export function toShortDayLabel(date: Date): string {
 
 export function toWeekdayAndDayLabel(date: Date): string {
   return `${toShortWeekdayName(date)}, ${toShortDayLabel(date)}`;
+}
+
+function toWeekdayName(date: Date): string {
+  return weekdayNames[date.getDay()] ?? '';
+}
+
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }

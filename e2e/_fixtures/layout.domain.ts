@@ -22,55 +22,6 @@ export interface TaskRowParts {
   lines: Locator[][];
 }
 
-export interface EditorRepeatLayout {
-  isRepeatOnScreen: boolean;
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideCard: boolean;
-  arePartsSideBySide: boolean;
-  isEachPartOnOneLine: boolean;
-  isRepeatBelowDueFields: boolean;
-  isRepeatAboveSteps: boolean;
-}
-
-export interface EditorRepeatParts {
-  card: Locator;
-  repeat: Locator;
-  dueFields: Locator[];
-  steps: Locator;
-}
-
-export interface FilterRowLayout {
-  areButtonsOnScreen: boolean;
-  areButtonsApart: boolean;
-  areLabelsWhole: boolean;
-  areButtonsInReadingOrder: boolean;
-  areLinesLeftAligned: boolean;
-  isRowInsideItsWidth: boolean;
-  isRowScrolledSideways: boolean;
-  isPageInsideScreenWidth: boolean;
-  buttonLineCount: number;
-  areBarPartsOnOneLine: boolean;
-}
-
-export interface FilterRowParts {
-  row: Locator;
-  buttons: Locator[];
-  barParts: Locator[];
-}
-
-export interface HistoryLayout {
-  arePartsOnScreen: boolean;
-  isPageInsideScreenWidth: boolean;
-  arePartsApart: boolean;
-  isSearchTextWhole: boolean;
-}
-
-export interface HistoryParts {
-  search: Locator;
-  filters: Locator;
-  entries: Locator;
-}
-
 export interface DigitDialogLayout {
   isDialogOnScreen: boolean;
   arePartsInsideDialog: boolean;
@@ -85,13 +36,6 @@ export interface StepRowsLayout {
   summaryLineCount: number;
 }
 
-export interface StepLengthDialogLayout {
-  isDialogOnScreen: boolean;
-  arePartsInsideDialog: boolean;
-  arePartsApart: boolean;
-  isLengthTextWhole: boolean;
-}
-
 export interface RoutineListLayout {
   isPageInsideScreenWidth: boolean;
   areRowsInsideScreenWidth: boolean;
@@ -102,24 +46,6 @@ export interface RoutineListLayout {
 export interface RoutineListParts {
   form: Locator;
   rows: Locator;
-}
-
-export interface CompletionToastLayout {
-  isToastOnScreen: boolean;
-  isPageInsideScreenWidth: boolean;
-  arePartsInsideToast: boolean;
-  arePartsApart: boolean;
-  isToastAboveBar: boolean;
-}
-
-export interface PriorityMenuLayout {
-  isFieldOnScreen: boolean;
-  isMenuOnScreen: boolean;
-  areItemsInsideMenu: boolean;
-  areItemsApart: boolean;
-  isEachItemOnOneLine: boolean;
-  isEachFlagBeforeItsText: boolean;
-  isPageInsideScreenWidth: boolean;
 }
 
 export interface MenuLayout {
@@ -149,12 +75,6 @@ export interface ReadOnlyEditorLayout {
   areFieldsApart: boolean;
   isPageInsideScreenWidth: boolean;
   isBarAtBottom: boolean;
-}
-
-export interface TaskRefusalLayout {
-  isPageInsideScreenWidth: boolean;
-  isAlertInsideScreen: boolean;
-  isAlertApartFromStepsAndBar: boolean;
 }
 
 export interface CommentsLayout {

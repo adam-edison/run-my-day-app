@@ -96,11 +96,6 @@ export async function isTextWholeOnOneLine(part: Locator): Promise<boolean> {
   return isUncut && (await countTextLines(part)) === 1;
 }
 
-export async function isStacked(locators: Locator[]): Promise<boolean> {
-  const boxes = await Promise.all(locators.map(locator => locator.boundingBox()));
-  return boxes.slice(1).every((lower, index) => isBoxAbove(boxes[index] ?? null, lower));
-}
-
 export async function isEachInside(items: Locator, outer: Locator): Promise<boolean> {
   const outerBox = await outer.boundingBox();
   const boxes = await Promise.all((await items.all()).map(item => item.boundingBox()));
@@ -113,11 +108,6 @@ export async function isEachInsideWidth(items: Locator, outer: Locator): Promise
     outer,
     (box, outerBox) => box.x >= outerBox.x && box.x + box.width <= outerBox.x + outerBox.width
   );
-}
-
-export async function isEachRoundedInItsCell(items: Locator): Promise<boolean> {
-  const results = await Promise.all((await items.all()).map(isRoundedInItsCell));
-  return results.length > 0 && results.every(Boolean);
 }
 
 export async function isToolbarLaidOut(page: Page, name: string): Promise<boolean> {
@@ -139,15 +129,6 @@ async function isEachBox(
     boxes.length > 0 &&
     boxes.every(box => box !== null && isFitting(box, outerBox))
   );
-}
-
-async function isRoundedInItsCell(item: Locator): Promise<boolean> {
-  const box = await item.boundingBox();
-  const cellBox = await item.locator('..').boundingBox();
-  const radius = await item.evaluate(element =>
-    Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
-  );
-  return radius === 4 && isBoxWithin(box, cellBox);
 }
 
 function isBoxInside(inner: Box, outer: Box): boolean {

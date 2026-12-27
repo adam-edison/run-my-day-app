@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { fillNewAccount } from './account';
-import { dayFromToday, toDayLabel } from './dates';
 import { addAndOpenTask, openPlan } from './tasks';
 import { dueRow } from './detail-rows';
 
@@ -37,26 +36,11 @@ export async function typeDueTime(page: Page, time: string): Promise<void> {
   await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
 }
 
-export async function chooseTodayAndDaily(page: Page, today: Date): Promise<void> {
-  const dialog = dueDateDialog(page);
-  await dueRow(page).click();
-  await dialog.getByRole('button', { name: toDayLabel(today) }).click();
-  await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-  await page.getByRole('menuitem', { name: 'Daily' }).click();
-}
-
 export async function chooseRepeatEnds(page: Page, from: string, to: string): Promise<void> {
   await dueDateDialog(page)
     .getByRole('button', { name: `Repeat ends, ${from}` })
     .click();
   await page.getByRole('menuitem', { name: to }).click();
-}
-
-export async function pressCalendarDay(calendar: Locator, date: Date): Promise<void> {
-  if (date.getMonth() !== dayFromToday(0).getMonth()) {
-    await calendar.getByRole('button', { name: 'Show the next month' }).click();
-  }
-  await calendar.getByRole('button', { name: toDayLabel(date) }).click();
 }
 
 export async function removeRepeat(page: Page): Promise<void> {
@@ -72,21 +56,6 @@ export function endDateDialog(page: Page): Locator {
 
 export function repeatCountDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Number of times' });
-}
-
-export async function setRepeatCount(page: Page, from: string, count: string): Promise<void> {
-  await chooseRepeatEnds(page, from, 'End by a repeat count');
-  await expect(
-    repeatCountDialog(page).getByRole('textbox', { name: 'Number of times' })
-  ).toBeFocused();
-  await repeatCountDialog(page)
-    .getByRole('textbox', { name: 'Number of times' })
-    .pressSequentially(count);
-  await repeatCountDialog(page).getByRole('button', { name: 'Set', exact: true }).click();
-}
-
-export function repeatEndsBox(page: Page, shown: string): Locator {
-  return dueDateDialog(page).getByRole('button', { name: `Repeat ends, ${shown}` });
 }
 
 export async function openHardestDueDialog(page: Page, email: string): Promise<void> {
@@ -120,18 +89,8 @@ export async function chooseDueDateWithRepeat(
   await page.getByRole('menuitem', { name: repeat }).click();
 }
 
-export function readDueTextDecoration(page: Page): Promise<string> {
-  return dueRow(page)
-    .getByText(/./)
-    .last()
-    .evaluate(element => getComputedStyle(element).textDecorationLine);
-}
-
-export async function reopenDueDialog(page: Page): Promise<void> {
-  await page.reload();
-  await expect(dueRow(page)).toHaveAccessibleName(/^Due, (?!No due date)/);
-  await dueRow(page).click();
-  await expect(dueDateDialog(page)).toBeVisible();
+function repeatEndsBox(page: Page, shown: string): Locator {
+  return dueDateDialog(page).getByRole('button', { name: `Repeat ends, ${shown}` });
 }
 
 async function openDueDialogOnDate(page: Page, email: string, date: string): Promise<void> {
