@@ -60,4 +60,20 @@ describe('archived playlists', () => {
     expect(await screen.findByText('No archived playlists.')).toBeOnTheScreen();
     expect(playlistApi.savedPlaylists).toEqual([kitchen]);
   });
+
+  it('goes back from an archived playlist to the archived playlists, and then to the playlists', async () => {
+    const kitchen = { ...toPlaylist('Kitchen', [toTrack('Sunday Socks')]), isArchived: true };
+    const playlistApi = new PlaylistApiFake([kitchen]);
+    await openMusicScreens('/playlists', { playlistApi });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: 'Archived playlists, 1' }));
+    await user.press(await screen.findByRole('link', { name: 'Kitchen, 1 track, 3 min' }));
+    await screen.findByText('Archived, read-only');
+
+    await user.press(screen.getByRole('button', { name: /^Back/ }));
+    expect(screen).toHavePathname('/playlists/archived');
+    await user.press(screen.getByRole('button', { name: /^Back/ }));
+
+    expect(screen).toHavePathname('/playlists');
+  });
 });

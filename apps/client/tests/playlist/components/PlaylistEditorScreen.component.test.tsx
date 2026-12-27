@@ -123,4 +123,19 @@ describe('playlist page', () => {
     expect(await screen.findByText('This playlist could not be found.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
+
+  it('shows a load failure, and the tracks after Try again', async () => {
+    const kitchen = toPlaylist('Kitchen', [toTrack('Sunday Socks')]);
+    const playlistApi = new PlaylistApiFake([kitchen]);
+    jest
+      .spyOn(playlistApi, 'getPlaylist')
+      .mockRejectedValueOnce(new Error('The server cannot be reached'));
+    await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi });
+    const user = userEvent.setup();
+
+    expect(await screen.findByText('Your playlist could not be loaded.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByLabelText('Move Sunday Socks')).toBeOnTheScreen();
+  });
 });

@@ -98,4 +98,23 @@ describe('"Add tracks" sheet', () => {
       await screen.findByText('No tracks yet. Add a music folder and scan it.')
     ).toBeOnTheScreen();
   });
+
+  it('finds one track among 12,000 tracks', async () => {
+    const tracks = Array.from({ length: 12_000 }, (_, index) =>
+      toCatalogTrack(`${index + 1}.mp3`, { title: `Song ${index + 1}` })
+    );
+    const musicCatalog = new MusicCatalogFake([], [], tracks);
+    const kitchen = toPlaylist('Kitchen');
+    const playlistApi = new PlaylistApiFake([kitchen]);
+    await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi, musicCatalog });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
+
+    await user.paste(await screen.findByLabelText('Search tracks'), 'Song 11999');
+
+    const list = screen.getByLabelText('Tracks to add');
+    const buttons = within(list).getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveAccessibleName('Add Song 11999');
+  });
 });
