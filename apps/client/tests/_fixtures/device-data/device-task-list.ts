@@ -4,10 +4,12 @@ import type { Task } from '@run-my-day/core/task';
 import type { TaskListQuery } from '@run-my-day/core/task-screen';
 import type { TaskViewCondition, TaskViewQuery } from '@run-my-day/core/task-view';
 
+import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
 import { DeviceTaskListClient } from '../../../src/device-data/api/device-task-list.client';
 import type { DeviceDatabase } from '../../../src/device-data/device-data.domain';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { IdClientFake } from '../../_fakes/id/id-client.fake';
 import { deviceTask } from '../../../src/device-data/device-data.schema';
 import {
   createDeviceDatabase,
@@ -87,5 +89,6 @@ function createDeviceTaskList(database: DeviceDatabase, now: string) {
   const deviceData = createOpenDeviceData(database, momentSource);
   const deviceLoader = createOpenDeviceLoader(deviceData, () => undefined);
   const taskList = new DeviceTaskListClient({ deviceLoader, ...momentSource });
-  return { taskList, store: new DeviceStoreClient(database, momentSource), clock };
+  const routineApi = new DeviceRoutineClient({ deviceLoader, ids: new IdClientFake(), clock });
+  return { taskList, routineApi, store: new DeviceStoreClient(database, momentSource), clock };
 }

@@ -37,6 +37,7 @@ import {
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
+  toCurrentDeviceTask,
   toNextPosition,
   toTaskFields,
   writeHistory,
@@ -87,7 +88,9 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readSavedEntries(): SavedEntries {
-    const tasks = this.readTasks();
+    const versions = this.readHistory();
+    const now = this.momentSource.clock.now().toISOString();
+    const tasks = this.readTasks().map(task => toCurrentDeviceTask(task, { versions, now }));
     const routineRows = readRoutineRows(this.database);
     const taskPairs = tasks.map(task => [task.id, task] as const);
     const routinePairs = routineRows.map(row => [row.id, row.routine] as const);
