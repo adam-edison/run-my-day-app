@@ -152,6 +152,43 @@ describe('menu of a held task', () => {
     expect(taskApi.tasks[0]?.status).toBe('done');
   });
 
+  it('says why a date is refused, and offers no Undo', async () => {
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Pay rent', 'ready')], wednesday);
+    jest.spyOn(taskApi, 'saveTask').mockResolvedValue({
+      type: 'rejected',
+      rejection: 'repeatDoesNotFit',
+    });
+    const clock = new ClockClientFake(new Date(wednesday));
+    await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+    await user.longPress(await screen.findByRole('link', { name: 'Pay rent' }), { duration: 600 });
+    await user.press(screen.getByRole('menuitem', { name: 'Tomorrow' }));
+
+    expect(
+      await screen.findByText(
+        'The repeat of this task does not allow this date. Your change is not saved.'
+      )
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('cancels the click that follows when the finger lifts after a hold, and keeps the click of a short press', async () => {
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Pay rent', 'ready')], wednesday);
+    await openTasks(createAppClientsFake({ taskApi }), '/tasks');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const row = await screen.findByRole('link', { name: 'Pay rent' });
+    const cancelShortPress = jest.fn();
+    const cancelHold = jest.fn();
+
+    await act(() => fireEvent(row, 'touchEnd', { preventDefault: cancelShortPress }));
+    await user.longPress(row, { duration: 600 });
+    await act(() => fireEvent(row, 'touchEnd', { preventDefault: cancelHold }));
+
+    expect(cancelShortPress).not.toHaveBeenCalled();
+    expect(cancelHold).toHaveBeenCalledTimes(1);
+  });
+
   it('opens the task editor on a short press, which shows how often the task was postponed', async () => {
     const task = { ...toOneStepTask('a', 'Pay rent', 'ready'), postponeCount: 2 };
     const taskApi = new TaskApiFake([task], wednesday);

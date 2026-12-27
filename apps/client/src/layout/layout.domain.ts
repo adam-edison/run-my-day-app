@@ -164,6 +164,10 @@ export interface MenuItemProps {
   onPress: () => void;
 }
 
+export interface SheetHeadingProps {
+  title: string;
+}
+
 export type SectionHeaderProps = PropsWithChildren<{
   ref?: Ref<ViewElement>;
   title: string;

@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
+import { isInsideScreen, isPageInsideScreenWidth, isStacked } from './_fixtures/boxes';
 import { dueRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
@@ -78,7 +78,7 @@ test.describe('the task editor at phone size', () => {
       await expectFit(page, outline);
     });
 
-    test(`keeps the task page with a title from another device, the due page, the Notes page, and the menu of the held task whole and apart with ${size}`, async ({
+    test(`keeps the task page with a title from another device, the due page, the Notes page, and the menu and the message of a held task whole and apart with ${size}`, async ({
       page,
     }) => {
       const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
@@ -105,6 +105,11 @@ test.describe('the task editor at phone size', () => {
       const taskMenu = page.getByRole('dialog', { name: titleFromOtherDevice.trim() });
       await expect(taskMenu.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
       await expectFit(page, taskMenu);
+      await taskMenu.getByRole('menuitem', { name: 'Tomorrow' }).click();
+      await expect(page.getByText(/^Due Tomorrow \(/)).toBeVisible();
+      const undo = page.getByRole('button', { name: 'Undo', exact: true });
+      const areas = page.getByRole('tablist', { name: 'Areas' });
+      await expect.poll(() => isStacked([undo, areas])).toBe(true);
     });
   }
 

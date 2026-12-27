@@ -64,4 +64,32 @@ describe('menu of a held task while the server does not answer', () => {
       },
     ]);
   });
+
+  it('archives a task and undoes it on the device, and sends both in order once the server answers', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const server = new DeviceServerFake({ tasks: [toOneStepTask(id, 'Vitamins', 'ready')] });
+    const saveTask = jest.spyOn(server.taskApi, 'saveTask');
+    const undoCompletion = jest.spyOn(server.taskApi, 'undoCompletion');
+    const clock = new ClockClientFake(new Date('2026-12-16T15:00:00.000Z'));
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server, clock), '/tasks');
+    const row = await screen.findByRole('link', { name: 'Vitamins' });
+
+    server.fail('saveTask');
+    await user.longPress(row, { duration: 600 });
+    await user.press(screen.getByRole('menuitem', { name: 'Archive' }));
+    await user.press(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('link', { name: 'Vitamins' })).toBeOnTheScreen();
+    expect(undoCompletion).not.toHaveBeenCalled();
+
+    server.accept('saveTask');
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+
+    const changeId = saveTask.mock.calls[0]?.[0].changeId;
+    expect(changeId).toEqual(expect.any(String));
+    expect(undoCompletion.mock.calls.map(([request]) => request)).toEqual([
+      { id, completionId: changeId, changeId: expect.any(String) },
+    ]);
+    expect(screen.getByRole('link', { name: 'Vitamins' })).toBeOnTheScreen();
+  });
 });

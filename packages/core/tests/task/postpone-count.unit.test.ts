@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { applyTaskCompletion } from '../../src/sync/task-device-changes.helpers';
 import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
+import { toCurrentTask } from '../../src/task/optional-due.helpers';
 import { isPostponement } from '../../src/task/postpone.helpers';
 import { toMoment } from '../_fixtures/task/device-moment';
 import { moveDue } from '../_fixtures/task/due-move';
@@ -34,6 +35,34 @@ describe('postpone count of a task', () => {
     expect(isPostponement({ date: '2026-12-20' }, { date: '2026-12-25' }, today)).toBe(false);
     expect(isPostponement({ date: '2026-12-16' }, null, today)).toBe(false);
     expect(isPostponement(null, { date: '2026-12-17' }, today)).toBe(false);
+  });
+
+  it('stays the same when an optional daily task moves on by itself', () => {
+    const task = toCleanKitchen({
+      due: { date: '2026-12-16', time: null, isOptional: true },
+      repeat: {
+        type: 'dueDates',
+        ifMissed: 'oweAll',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ends: { type: 'never' },
+      },
+      postponeCount: 2,
+    });
+
+    const current = toCurrentTask(task, {
+      history: [
+        {
+          effectiveFrom: '2026-01-01T00:00:00.000Z',
+          dayStartsAt: '04:00',
+          timeZoneMode: 'fixed',
+          timeZone: 'UTC',
+          firstDayOfWeek: 'monday',
+        },
+      ],
+      now: '2026-12-18T12:00:00.000Z',
+    });
+
+    expect(current).toMatchObject({ due: { date: '2026-12-18' }, postponeCount: 2 });
   });
 
   it('takes the count back when a move is undone, and brings it back when a completion is undone', () => {

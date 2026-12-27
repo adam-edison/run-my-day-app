@@ -2,9 +2,9 @@ import { Link } from 'expo-router';
 import { useContext } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { useRowHold } from '../hooks/use-row-hold.hook';
 import type { RowLinkProps } from '../navigation.domain';
 import { TrailContext } from '../trail.context';
-import { toHoldProps } from '../row-hold.helpers';
 import { toTrailParams } from '../trail';
 
 export function RowLink({
@@ -18,6 +18,7 @@ export function RowLink({
 }: RowLinkProps) {
   const trail = useContext(TrailContext);
   const trailParams = toTrailParams(trail);
+  const holdProps = useRowHold(onHold);
   const linkStyle = StyleSheet.flatten([style, onHold !== undefined && styles.holdable]);
 
   if (isDisabled) {
@@ -30,7 +31,7 @@ export function RowLink({
 
   return (
     <Link href={{ pathname, params: { id, ...trailParams } }} asChild>
-      <Pressable aria-label={label} {...toHoldProps(onHold)} style={linkStyle}>
+      <Pressable aria-label={label} {...holdProps} style={linkStyle}>
         {children}
       </Pressable>
     </Link>

@@ -9,8 +9,8 @@ import { View } from 'react-native';
 
 import { MenuIcon } from '../../layout/components/MenuIcon.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
-import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { Sheet } from '../../layout/components/Sheet.component';
+import { SheetHeading } from '../../layout/components/SheetHeading.component';
 import type { TaskMenuProps, TaskMenuShortcutLabels } from '../task-menu.domain';
 
 const shortcutLabels: TaskMenuShortcutLabels = {
@@ -26,7 +26,7 @@ export function TaskMenu({ title, isOpen, choices, onChoose, onPickDate, onClose
     <Sheet title={title} isOpen={isOpen} onClose={onClose}>
       {canChangeDue && (
         <>
-          <SectionHeader title="Due" />
+          <SheetHeading title="Due" />
           <View role="menu" aria-label="Due">
             {dates.map(({ shortcut, due }) => {
               const { label, icon } = shortcutLabels[shortcut];
@@ -61,7 +61,7 @@ export function TaskMenu({ title, isOpen, choices, onChoose, onPickDate, onClose
           </View>
         </>
       )}
-      <SectionHeader title="Task" />
+      <SheetHeading title="Task" />
       <View role="menu" aria-label="Task">
         <MenuItem
           label="Archive"
