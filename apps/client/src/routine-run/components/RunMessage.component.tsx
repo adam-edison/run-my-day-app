@@ -9,7 +9,7 @@ export function RunMessage() {
   const { message, onClose } = useRunMessage();
 
   return (
-    <View pointerEvents="box-none" style={message !== null && styles.shown}>
+    <View style={message !== null && styles.shown}>
       <ClosableToast
         message={message === null ? null : toRunMessageText(message)}
         onClose={onClose}
@@ -18,4 +18,6 @@ export function RunMessage() {
   );
 }
 
-const styles = StyleSheet.create({ shown: { marginBottom: spacing.sm } });
+const styles = StyleSheet.create({
+  shown: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+});

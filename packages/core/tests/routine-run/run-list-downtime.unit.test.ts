@@ -73,4 +73,30 @@ describe('paused routines across app downtime', () => {
     });
     reopened.stop();
   });
+
+  it('keeps Housework waiting when Errands is started before the saved routines are read', async () => {
+    const runStore = toRunStore();
+    const routines = {
+      Housework: [toTask('Vacuum', 60 * 60)],
+      Errands: [toTask('Buy stamps', 15 * 60)],
+    };
+    const { actor } = openRunList(routines, runStore);
+    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    actor.send({ type: 'paused' });
+    actor.stop();
+
+    const { actor: reopened } = openRunList(routines, runStore);
+    reopened.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    reopened.send({ type: 'runOpened', routineId: 'Errands', runId: 'opened-run' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readRunList(reopened)).toEqual({
+      shown: 'Errands',
+      phase: 'running',
+      waiting: ['Housework'],
+      message: null,
+    });
+    reopened.stop();
+  });
 });
