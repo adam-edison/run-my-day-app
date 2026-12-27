@@ -408,7 +408,29 @@ filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
 ```
 
-A task has notes: one Markdown text with the current facts. Notes can have links, embedded images, and collapsible sections. A task also has comments: a dated log of Markdown entries, each of which can have links, embedded images, and collapsible sections, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
+A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.
+
+Every header in notes and comments can collapse. A collapsed header hides everything up to the next header of the same or a higher level, so it also hides the smaller headers under it. Text above the first header always shows. A header inside a list item or a quote hides only the text inside that item or quote. A header with nothing under it does not collapse. HTML in notes and comments, such as the `details` and `summary` tags, shows as plain text.
+
+Every header is collapsed when you open the task. A header that you expand stays expanded while you edit the text and move between the task's pages, until you leave the task. A header that you add or rename is expanded until you leave the task, and so is a header that had nothing under it until you wrote there. An image that you add expands the headers above it. A header that arrives from another device is collapsed. You can expand or collapse every header of the notes at once, and every header of the comments at once. Collapsing and expanding also work on a Done, Canceled, or Archived task. They never change the Markdown, so they are not recorded and cannot be undone.
+
+```text
+The notes on "Fix sink":
+  Turn off the water first.
+  ## Parts
+  Washer
+  ### Old part numbers
+  WX-12
+  ## Did not work
+  Tape around the pipe.
+
+you open the task                    -> Turn off the water first., Parts, Did not work
+you expand Parts                     -> Turn off the water first., Parts, Washer, Old part numbers, Did not work
+you type "## Tools" above Parts,
+with "Wrench" under it               -> Tools and Parts are expanded; Old part numbers and Did not work are collapsed
+you expand every header              -> all of the text shows
+you leave the task and open it again -> Turn off the water first., Tools, Parts, Did not work
+```
 
 An image in notes or a comment belongs to its task. An image is a JPEG or PNG file of at most 20 MB. Only the task's owner can see its images. A Done, Canceled, or Archived task shows its images, and no image can be added to it. Removing an image from the text keeps the image, so undo, redo, and an old comment text in the activity log still show it.
 
