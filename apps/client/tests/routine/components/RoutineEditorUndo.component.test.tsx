@@ -67,43 +67,58 @@ describe('undo and redo in the routine editor', () => {
     expect(bar.getByRole('button', { name: 'Redo' })).toBeDisabled();
   });
 
-  it('takes back a typed name, two moves, an existing task, and an included routine one by one', async () => {
+  it('takes back an existing task and an included routine one by one', async () => {
     const makeBed = toTask('make-bed', 'Make bed', [5]);
-    const shower = toTask('shower', 'Shower', [5]);
     const floss = toTask('floss', 'Floss', [5]);
     const evening = toRoutine('evening', 'Evening routine', []);
-    const routine = toRoutine('morning', 'Morning', [makeBed, shower]);
-    const { clients, taskApi } = createRoutineClients([evening, routine], [makeBed, shower, floss]);
+    const routine = toRoutine('morning', 'Morning', [makeBed]);
+    const { clients, taskApi } = createRoutineClients([evening, routine], [makeBed, floss]);
     await openTasks(clients, '/routines/morning');
     const user = userEvent.setup();
-    const moveUp = { nativeEvent: { actionName: 'moveUp' } };
 
     await openAddPicker(user);
     await user.press(screen.getByRole('option', { name: 'Add Floss' }));
     await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
     await openAddPicker(user);
     await user.press(screen.getByRole('option', { name: 'Add Evening routine' }));
-    await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
-    const handle = screen.getByLabelText('Move Evening routine');
+    await waitFor(() => expect(readEntryNames()).toEqual(['Make bed', 'Floss', 'Evening routine']));
+
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    await user.press(undo);
+    expect(readEntryNames()).toEqual(['Make bed', 'Floss']);
+    await user.press(undo);
+    expect(readEntryNames()).toEqual(['Make bed']);
+
+    expect(undo).toBeDisabled();
+    expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
+    expect(taskApi.tasks.find(task => task.title === 'Floss')?.status).toBe('ready');
+  });
+
+  it('takes back a typed name and two moves one by one', async () => {
+    const makeBed = toTask('make-bed', 'Make bed', [5]);
+    const shower = toTask('shower', 'Shower', [5]);
+    const evening = toRoutine('evening', 'Evening routine', []);
+    const routine = toRoutine('morning', 'Morning', [makeBed, shower, evening]);
+    const { clients } = createRoutineClients([evening, routine], [makeBed, shower]);
+    await openTasks(clients, '/routines/morning');
+    const user = userEvent.setup();
+    const moveUp = { nativeEvent: { actionName: 'moveUp' } };
+
+    const handle = await screen.findByLabelText('Move Evening routine');
     await act(() => fireEvent(handle, 'accessibilityAction', moveUp));
     await act(() => fireEvent(handle, 'accessibilityAction', moveUp));
     await user.type(screen.getByLabelText('Name'), ' routine');
-    expect(readEntryNames()).toEqual(['Make bed', 'Evening routine', 'Shower', 'Floss']);
+    expect(readEntryNames()).toEqual(['Evening routine', 'Make bed', 'Shower']);
 
     const undo = screen.getByRole('button', { name: 'Undo' });
     await user.press(undo);
     expect(screen.getByLabelText('Name')).toHaveDisplayValue('Morning');
     await user.press(undo);
-    expect(readEntryNames()).toEqual(['Make bed', 'Shower', 'Evening routine', 'Floss']);
+    expect(readEntryNames()).toEqual(['Make bed', 'Evening routine', 'Shower']);
     await user.press(undo);
-    expect(readEntryNames()).toEqual(['Make bed', 'Shower', 'Floss', 'Evening routine']);
-    await user.press(undo);
-    expect(readEntryNames()).toEqual(['Make bed', 'Shower', 'Floss']);
-    await user.press(undo);
-    expect(readEntryNames()).toEqual(['Make bed', 'Shower']);
+    expect(readEntryNames()).toEqual(['Make bed', 'Shower', 'Evening routine']);
 
     expect(undo).toBeDisabled();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(taskApi.tasks.find(task => task.title === 'Floss')?.status).toBe('ready');
   });
 });

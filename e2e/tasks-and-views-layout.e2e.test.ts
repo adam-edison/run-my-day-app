@@ -1,11 +1,12 @@
 import { createAccount } from './_fixtures/account';
-import { readBox } from './_fixtures/boxes';
+import { isAbove, readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseSortField } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
 import { addTask } from './_fixtures/routine-run';
 import { checkScreen } from './_fixtures/screen-fit';
+import { readTaskViewsLayout, viewsLaidOut } from './_fixtures/task-view-layout';
 import {
   chooseView,
   closeSheet,
@@ -14,6 +15,7 @@ import {
   openViews,
   showDoneAndCanceled,
 } from './_fixtures/task-view-tools';
+import { createTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi, openAddWindow } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -52,6 +54,19 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     await expect(page.getByRole('button', { name: /^View, / })).toHaveAccessibleName(
       'View, All tasks, 14 tasks'
     );
+  });
+
+  await checkScreen(page, 'the menu of a held task', async () => {
+    const list = page.getByRole('list', { name: 'Tasks', exact: true });
+    await list.getByRole('link', { name: longTitle }).click({ button: 'right' });
+    await expect(page.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
+  });
+
+  await test.step('the message about the new date is above the bottom bar', async () => {
+    const undo = page.getByRole('button', { name: 'Undo', exact: true });
+    await page.getByRole('menuitem', { name: 'Tomorrow' }).click();
+    await expect(page.getByText(/^Due Tomorrow \(/)).toBeVisible();
+    await expect.poll(() => isAbove(undo, page.getByRole('tablist', { name: 'Areas' }))).toBe(true);
   });
 
   await checkScreen(page, 'a search that finds nothing', async () => {
@@ -102,7 +117,19 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await (await openFilters(page)).getByRole('button', { name: 'Clear' }).click();
   await closeSheet(page);
 
-  await checkScreen(page, 'the list of views with a name of 200 letters', () => openViews(page));
+  await checkScreen(page, 'the list of 32 views, one with a name of 200 letters', async () => {
+    const names = Array.from({ length: 28 }, (_, index) => `View ${index + 1}`);
+    const filter = { type: 'group', match: 'all', conditions: [] };
+    await Promise.all(names.map(name => createTaskView(page, name, filter)));
+    await page.reload();
+    await openViews(page);
+    const list = page.getByLabel('Views', { exact: true });
+    const rows = list.getByRole('button').filter({ hasText: /\S/ });
+    await expect(rows).toHaveCount(32);
+    await expect
+      .poll(() => readTaskViewsLayout(page, { parts: [viewDialog], list, rows }))
+      .toEqual(viewsLaidOut);
+  });
 
   await checkScreen(page, 'the menu of a view', async () => {
     await viewMenu.click();

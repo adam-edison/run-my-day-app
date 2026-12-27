@@ -12,6 +12,7 @@ import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
 import { openStatusesInLowWindow } from './_fixtures/low-window';
+import { checkPlainTask, checkStepsFromOtherDevice } from './_fixtures/task-from-elsewhere';
 import { chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -31,9 +32,12 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   const settings = page.getByRole('button', { name: /^Settings of / });
   const outline = page.getByRole('dialog', { name: 'Outline' });
 
+  await createAccount(page, 'editor-layout@example.com');
+  await checkPlainTask(page);
+
+  const task = await addFullTask(page);
   await checkScreen(page, 'a task with every field at its longest', async () => {
-    await createAccount(page, 'editor-layout@example.com');
-    await openTask(page, await addFullTask(page));
+    await openTask(page, task);
     await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
   });
 
@@ -156,6 +160,8 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     await expect(page.getByText('Enter a title.', { exact: true })).toBeVisible();
   });
+  await checkStepsFromOtherDevice(page, task);
+
   await checkScreen(page, 'the reason for a refused save', async () => {
     await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean');

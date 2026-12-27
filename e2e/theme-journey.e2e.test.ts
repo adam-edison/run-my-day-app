@@ -140,6 +140,7 @@ test('the open app follows the theme of the device, and shows a task and a run i
 
   await addRoutine(page, 'Morning routine', [task]);
   await startRoutine(page, 'Morning routine');
+  await expect(keptRunControls(page).current).toBeVisible();
 
   for (const { colorScheme, accent, currentRow, focus } of themes) {
     await test.step(`the run in the ${colorScheme} colors`, async () => {

@@ -15,16 +15,21 @@ import {
   readOutline,
 } from './_fixtures/step-groups';
 import { readStepTitles } from './_fixtures/tasks';
+import { useTasksByTouch } from './_fixtures/tasks-touch';
 import { expect, test } from './_fixtures/test-with-server';
 import { dragStepByTouch } from './_fixtures/touch';
 
 test.use({ hasTouch: true, isMobile: true });
 
-test('steps, groups, the tasks of a routine, and the hand of the clock move by touch and by drag, also past the edge of the screen', async ({
+test('tasks, steps, groups, the entries of a routine, and the hand of the clock move by touch and by drag, also past the edge of the screen', async ({
   page,
 }) => {
   test.setTimeout(90_000);
   await createAccount(page, 'touch-journey@example.com');
+
+  await test.step('taps add a task twice, close the views and a menu, and move a task to tomorrow', () =>
+    useTasksByTouch(page));
+
   const kitchen = await addCleaningTaskWithGroupAtTheEnd(page);
 
   await test.step('a tap at the edge of a row or a button works', async () => {
