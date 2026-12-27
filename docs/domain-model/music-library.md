@@ -6,7 +6,7 @@ A music folder includes its subfolders. A device refuses a folder that is alread
 
 A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. A scan keeps running while you use other pages. Closing or reloading the app stops the scan and leaves the catalog as it was before the scan. Run My Day reads music files where they are and never copies them.
 
-The library lists every track in the device's catalog, sorted by title from A to Z when it opens. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
+The library lists every track in the device's catalog, sorted by title from A to Z when it opens. Each track shows its title, its artist, and its length in minutes and seconds, such as 3:26. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
 
 ```text
 03_eye-of-the-tiger.mp3       -> Eye Of The Tiger

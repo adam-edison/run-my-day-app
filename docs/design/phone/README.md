@@ -21,7 +21,7 @@ mockup are samples.
 ### One question for each screen
 
 - Each screen answers one question, and its details are one tap away.
-- A row in a list shows its name and one more detail.
+- A row in a list shows its name and one more detail. A row of a track also shows its length.
 - The task page is different: it shows the task's main fields at the top, above the steps. Rarely
   changed settings are on the Task settings page, in the three-dot menu.
 - Notes and comments have their own page. The Notes row on the task page shows how many comments

@@ -1,3 +1,4 @@
+import { toTrackLengthText } from '@run-my-day/core/playlist';
 import Plus from 'lucide-react-native/icons/plus';
 import { View } from 'react-native';
 
@@ -10,7 +11,7 @@ import type { TrackRowProps } from '../music-library.domain';
 
 export function TrackRow({ track, index, onPickPlaylist }: TrackRowProps) {
   const styles = useStyles();
-  const { shownTitle, artist } = track;
+  const { shownTitle, artist, lengthInSeconds } = track;
 
   return (
     <RowListItem index={index} style={styles.row}>
@@ -24,6 +25,9 @@ export function TrackRow({ track, index, onPickPlaylist }: TrackRowProps) {
           </ThemedText>
         )}
       </View>
+      <ThemedText variant="muted" style={styles.length}>
+        {toTrackLengthText(lengthInSeconds)}
+      </ThemedText>
       <IconButton
         label={`Add ${shownTitle} to a playlist`}
         icon={Plus}
@@ -45,4 +49,5 @@ const useStyles = themedStyles(() => ({
   texts: { flex: 1, minWidth: 0 },
   title: { fontFamily: fontFamily.semibold, lineHeight: 20 },
   artist: { fontSize: 13.5, lineHeight: 18 },
+  length: { flexShrink: 0, fontSize: 13.5, fontVariant: ['tabular-nums'] },
 }));

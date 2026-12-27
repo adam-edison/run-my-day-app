@@ -54,7 +54,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await writeTaggedSong(page, 'Music/a.flac', { title: 'Go', album: 'Dawn' });
     await scanMusicFolder(page, '1 track');
     await openLibrary(page);
-    await expect(rows).toHaveText(['Go']);
+    await expect(rows).toHaveText(['Go3:20']);
   });
 
   await checkScreen(page, 'a very long title and artist', async () => {
@@ -62,9 +62,11 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
       title: 'Zebra Song About Every Morning '.repeat(5),
       artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
       album: longAlbum,
+      lengthInSeconds: 3725,
     });
     await scanAgain(page);
     await expect(rows).toHaveCount(2);
+    expect(await isTextWholeOnOneLine(rows.last().getByText('1:02:05'))).toBe(true);
   });
 
   await checkEmptyPlaylistScreens(page);

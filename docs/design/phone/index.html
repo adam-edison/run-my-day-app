@@ -1029,7 +1029,7 @@ const REST_ACTIONS = {
 const REST_BINDS = { stepName: (value, id) => { const { item: one, task } = stepAt(id); typed(task, 'name' + id, () => { one.n = value; }); }, draftTitle: (value) => { draftOf(state.adding).title = value; }, sign: (value, id) => { state.sign[id] = value; state.sign.error = null; } };
 function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
-  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] ? `<div class="e m">${track[1]}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
+  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] ? `<div class="e m">${track[1]}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
 }
 tracks.push(
   ['Paper Boats', 'Mara Lindqvist', 'warm', 76, '4:44', 'Quiet Rooms', 'Piano', 2022], ['Open Road, Slowly', 'Inés Calder', 'upbeat', 112, '3:31', 'Long Way Home', 'Folk', 2018], ['Window Light', 'Teo Abara', 'calm', 70, '3:48', 'North Room', 'Ambient', 2024], ['Lindenstrasse', 'Odessa Fields', 'warm', 94, '5:10', 'Late Train Home', 'Jazz', 2017],
