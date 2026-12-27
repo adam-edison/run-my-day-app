@@ -1,0 +1,49 @@
+import { randomUUID } from 'node:crypto';
+
+import type { Playlist, PlaylistIdRequest, PlaylistUpdate } from '@run-my-day/core/playlist';
+
+import type {
+  NewPlaylist,
+  PlaylistRepositoryInterface,
+} from '../../../src/playlist/playlist.domain';
+import { PlaylistNotFoundError } from '../../../src/playlist/playlist.error';
+
+export class PlaylistRepositoryFake implements PlaylistRepositoryInterface {
+  private readonly playlistsByUser = new Map<string, Playlist[]>();
+
+  async createPlaylist({ name, operationId, userId }: NewPlaylist): Promise<Playlist> {
+    const createdAt = new Date().toISOString();
+    const playlist = { id: operationId ?? randomUUID(), createdAt, name, isArchived: false };
+    const playlists = this.playlistsByUser.get(userId) ?? [];
+    this.playlistsByUser.set(userId, [...playlists, { ...playlist, entries: [] }]);
+    return { ...playlist, entries: [] };
+  }
+
+  async findPlaylists(userId: string): Promise<Playlist[]> {
+    return structuredClone(this.playlistsByUser.get(userId) ?? []);
+  }
+
+  async getPlaylist({ id }: PlaylistIdRequest, userId: string): Promise<Playlist> {
+    return structuredClone(this.requirePlaylist(id, userId));
+  }
+
+  async lockPlaylist(): Promise<void> {}
+
+  async updatePlaylist({ id, ...fields }: PlaylistUpdate, userId: string): Promise<void> {
+    Object.assign(this.requirePlaylist(id, userId), structuredClone(fields));
+  }
+
+  async setArchived({ id }: PlaylistIdRequest, isArchived: boolean, userId: string): Promise<void> {
+    this.requirePlaylist(id, userId).isArchived = isArchived;
+  }
+
+  private requirePlaylist(id: string, userId: string): Playlist {
+    const playlist = this.playlistsByUser.get(userId)?.find(saved => saved.id === id);
+
+    if (playlist === undefined) {
+      throw new PlaylistNotFoundError();
+    }
+
+    return playlist;
+  }
+}
