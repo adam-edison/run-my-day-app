@@ -86,7 +86,7 @@ export function toGroupRound(
   steps: (LoopedStep & Pick<Step, 'status'>)[],
   roundCount: number
 ): number {
-  const openSteps = steps.filter(step => step.status !== 'done' && step.status !== 'skipped');
+  const openSteps = steps.filter(step => step.status !== 'done');
 
   if (steps.length === 0) {
     return 0;

@@ -16,9 +16,16 @@ export interface EstimatedStepGroup {
   loopCount: number;
 }
 
-export type CompletionRecord = Pick<Task, 'lastCompletedAt' | 'completionCount' | 'postponeCount'>;
+export type CompletionRecord = Pick<
+  Task,
+  'lastCompletedAt' | 'completionCount' | 'postponeCount' | 'statusBeforeDone'
+>;
 
 export type TaskCompletionState = CompletionRecord & Pick<Task, 'status'>;
+
+export type DoneState = Pick<Task, 'status' | 'statusBeforeDone'> & {
+  steps: Pick<Step, 'status'>[];
+};
 
 export type TaskEdit = Pick<Task, 'title' | 'priority' | 'notes' | 'due' | 'repeat'> & {
   groups: StepGroupRequest[];

@@ -42,7 +42,7 @@ describe('a completed recurring task', () => {
           loopCount: 1,
           waitForDone: false,
           groupId: null,
-          status: 'skipped' as const,
+          status: 'ready' as const,
           timeSpentSeconds: null,
           finishedRounds: 0,
           finishedLoops: 0,

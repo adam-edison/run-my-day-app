@@ -13,6 +13,8 @@ export type ClosableToastProps = PropsWithChildren<{
   onClose: () => void;
 }>;
 
+export type OpenStepsChoice = 'kept' | 'finished';
+
 export interface CompletionToastProps {
   nextDueText: string | null;
   canUndo: boolean;

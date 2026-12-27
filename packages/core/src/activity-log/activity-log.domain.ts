@@ -212,7 +212,7 @@ export type EditEventAction =
 export interface UndoneCompletion {
   occurredAt: string;
   changedStepIds: string[];
-  isWholeTask: boolean;
+  isTaskChange: boolean;
   isReopened: boolean;
 }
 

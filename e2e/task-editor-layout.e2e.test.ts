@@ -82,6 +82,20 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
   });
 
+  await checkScreen(page, 'the statuses of a step', async () => {
+    await page.getByRole('button', { name: 'Status, Ready' }).click();
+    await expect(page.getByRole('menu', { name: 'Status' }).getByRole('menuitem')).toHaveText([
+      'Ready',
+      'Done',
+    ]);
+  });
+
+  await checkScreen(page, 'the question for the time that a step took', async () => {
+    await page.getByRole('menuitem', { name: 'Done' }).click();
+    await expect(page.getByRole('dialog', { name: 'How long did it take?' })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+
   await checkScreen(page, 'the window for the loops of a step', async () => {
     await page.getByRole('button', { name: /^Loops, / }).click();
     await expect(page.getByRole('dialog', { name: 'Step loops' })).toBeVisible();
@@ -137,5 +151,6 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   await checkScreen(page, 'the question before the task is completed', async () => {
     await chooseStatus(page, 'Ready', 'Done');
     await expect(page.getByRole('button', { name: 'Complete all steps' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Complete task' })).toBeVisible();
   });
 });

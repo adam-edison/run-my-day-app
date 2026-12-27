@@ -1,4 +1,5 @@
 import { toFirstDayOfWeekAt, toUserDate } from '../day-and-time/user-date.helpers';
+import { isKeepingDone } from './completion-record.helpers';
 import { toNextOccurrence } from './next-occurrence.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from './step-limits.domain';
 import type { StepProgress } from './step-loops.domain';
@@ -9,22 +10,17 @@ import {
   toRoundCount,
   toStepProgress,
 } from './step-loops.helpers';
-import type {
-  CompletionRecord,
-  StepEdit,
-  StepUpdate,
-  TaskCompletionState,
-} from './task-edit.domain';
+import type { DoneState, StepEdit, StepUpdate } from './task-edit.domain';
 import type {
   CompletionMoment,
   NextDueTask,
   Step,
   StepGroup,
   Task,
-  TaskOutcome,
   TaskStatus,
 } from './task.domain';
 import type { StepRequest } from './step-request.domain';
+import type { CompleteTaskRequest } from './task-change.domain';
 import type { MarkStepDoneRequest, TaskProgress } from './task-request.domain';
 
 export function markStepDone(
@@ -34,7 +30,7 @@ export function markStepDone(
 ): Step[] {
   return steps.map(step => {
     const roundCount = toRoundCount(step.groupId, groups);
-    const isMarked = step.id === stepId && !isStepEnded(step);
+    const isMarked = step.id === stepId && step.status !== 'done';
     return isMarked ? finishLoop(step, roundCount, timeSpentSeconds) : step;
   });
 }
@@ -51,8 +47,18 @@ export function isStepDone(steps: Step[], stepId: string): boolean {
 export function completeAllSteps(steps: Step[], groups: StepGroup[]): Step[] {
   return steps.map(step => {
     const roundCount = toRoundCount(step.groupId, groups);
-    return isStepEnded(step) ? step : finishEveryLoop(step, roundCount);
+    return step.status === 'done' ? step : finishEveryLoop(step, roundCount);
   });
+}
+
+export function toCompletedProgress(
+  { steps, groups, status }: Pick<Task, 'steps' | 'groups' | 'status'>,
+  { keepsOpenSteps }: Pick<CompleteTaskRequest, 'keepsOpenSteps'>
+): Pick<Task, 'steps' | 'status'> {
+  return {
+    steps: keepsOpenSteps ? steps : completeAllSteps(steps, groups),
+    status: status === 'archived' ? status : 'done',
+  };
 }
 
 export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']): Step[] {
@@ -70,47 +76,28 @@ export function toTaskProgress({
   lastCompletedAt,
   completionCount,
   postponeCount,
+  statusBeforeDone,
 }: Omit<TaskProgress, 'steps'> & Pick<Task, 'steps'>): TaskProgress {
   const stepProgress = steps.map(step => ({ id: step.id, ...toStepProgress(step) }));
   const counts = { completionCount, postponeCount };
-  return { status, steps: stepProgress, due, repeat, lastCompletedAt, ...counts };
+  const schedule = { due, repeat };
+  return { status, steps: stepProgress, ...schedule, lastCompletedAt, ...counts, statusBeforeDone };
 }
 
-export function toCompletionRecord(
-  { status: statusBefore, lastCompletedAt, completionCount, postponeCount }: TaskCompletionState,
-  status: TaskStatus,
-  now: string
-): CompletionRecord {
-  const isCompleted = status === 'done' && statusBefore !== 'done';
-  return isCompleted
-    ? { lastCompletedAt: now, completionCount: completionCount + 1, postponeCount: 0 }
-    : { lastCompletedAt, completionCount, postponeCount };
-}
-
-export function isMovingBack(
-  from: { status: TaskStatus; steps: Pick<Step, 'status'>[] },
-  to: TaskStatus
-): boolean {
-  if (to === 'done' || to === 'archived') {
+export function isMovingBack(from: DoneState, to: TaskStatus): boolean {
+  if (isKeepingDone(to)) {
     return false;
   }
 
   return from.status === 'done' || isDoneBeforeArchive(from);
 }
 
-export function toTaskOutcome(steps: Pick<Step, 'status'>[]): TaskOutcome {
-  const isEveryStepEnded = steps.every(isStepEnded);
-
-  if (!isEveryStepEnded) {
-    return 'open';
-  }
-
-  const hasDoneStep = steps.some(step => step.status === 'done');
-  return hasDoneStep ? 'complete' : 'skipped';
+export function isEveryStepDone(steps: Pick<Step, 'status'>[]): boolean {
+  return steps.every(step => step.status === 'done');
 }
 
 export function toStatusAfterSteps(steps: Pick<Step, 'status'>[], status: TaskStatus): TaskStatus {
-  return status !== 'archived' && toTaskOutcome(steps) === 'complete' ? 'done' : status;
+  return status !== 'archived' && isEveryStepDone(steps) ? 'done' : status;
 }
 
 export function restartRecurringTask(task: Task, moment: CompletionMoment): Task {
@@ -124,7 +111,8 @@ export function restartRecurringTask(task: Task, moment: CompletionMoment): Task
     return { ...task, repeat: null };
   }
 
-  return { ...next.task, status: 'ready', steps: toFreshSteps(task.steps) };
+  const steps = toFreshSteps(task.steps);
+  return { ...next.task, status: 'ready', statusBeforeDone: undefined, steps };
 }
 
 export function toFreshSteps(steps: Step[]): Step[] {
@@ -141,7 +129,7 @@ export function keepStepSettings(savedSteps: Step[], stepRequests: StepRequest[]
 }
 
 export function keepStepProgress(
-  saved: Pick<Task, 'status' | 'steps'>,
+  saved: Pick<Task, 'status' | 'steps' | 'statusBeforeDone'>,
   stepEdits: StepEdit[],
   status: TaskStatus
 ): StepUpdate[] {
@@ -167,10 +155,6 @@ export function isDoneStepChanged(savedSteps: Step[], stepEdits: StepEdit[]): bo
   });
 }
 
-export function isStepEnded({ status }: Pick<Step, 'status'>): boolean {
-  return status === 'done' || status === 'skipped';
-}
-
 function toKeptProgress(
   savedStep: Step | undefined,
   groupId: string | null,
@@ -180,7 +164,7 @@ function toKeptProgress(
     return progress;
   }
 
-  const isKept = savedStep.groupId === groupId || isStepEnded(savedStep);
+  const isKept = savedStep.groupId === groupId || savedStep.status === 'done';
   return isKept ? toStepProgress(savedStep) : { ...progress, status: savedStep.status };
 }
 
@@ -203,6 +187,6 @@ function toNextDueTask(task: Task, { history, now }: CompletionMoment): NextDueT
   return { type: 'moved', task: moved };
 }
 
-function isDoneBeforeArchive(task: { status: TaskStatus; steps: Pick<Step, 'status'>[] }): boolean {
-  return task.status === 'archived' && toTaskOutcome(task.steps) === 'complete';
+function isDoneBeforeArchive({ status, steps, statusBeforeDone }: DoneState): boolean {
+  return status === 'archived' && (statusBeforeDone !== undefined || isEveryStepDone(steps));
 }

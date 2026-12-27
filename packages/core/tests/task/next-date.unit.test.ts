@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toNextDateRequest } from '../../src/sync/task-device-changes.helpers';
+import { toNextDateRequest } from '../../src/sync/task-postpone.helpers';
 import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
 import { moveToNextDate } from '../../src/task/next-date.helpers';
 import { toMoment } from '../_fixtures/task/device-moment';

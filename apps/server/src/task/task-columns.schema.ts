@@ -17,6 +17,7 @@ export const taskColumns = {
   lastCompletedAt: task.lastCompletedAt,
   completionCount: task.completionCount,
   postponeCount: task.postponeCount,
+  statusBeforeDone: task.statusBeforeDone,
 };
 
 export const stepGroupColumns = {

@@ -4,7 +4,6 @@ import {
   keepStepProgress,
   markStepDone,
   toStatusAfterSteps,
-  toTaskOutcome,
 } from '../../src/task/task-progress.helpers';
 
 describe('how a task ends', () => {
@@ -83,32 +82,25 @@ describe('how a task ends', () => {
     ]);
   });
 
-  it('completes "Clean kitchen" with Dishes and Counters done and Floor skipped', () => {
-    const steps = [
-      { status: 'done' as const },
-      { status: 'done' as const },
-      { status: 'skipped' as const },
-    ];
+  it('completes "Clean kitchen" once Dishes and Counters are both done', () => {
+    const steps = [{ status: 'done' as const }, { status: 'done' as const }];
 
-    expect(toTaskOutcome(steps)).toBe('complete');
     expect(toStatusAfterSteps(steps, 'ready')).toBe('done');
   });
 
-  it('counts "Clean kitchen" as skipped, not complete, when every step is skipped', () => {
+  it('keeps "Clean kitchen" open while Floor is Ready, with Dishes and Counters done', () => {
     const steps = [
-      { status: 'skipped' as const },
-      { status: 'skipped' as const },
-      { status: 'skipped' as const },
+      { status: 'done' as const },
+      { status: 'done' as const },
+      { status: 'ready' as const },
     ];
 
-    expect(toTaskOutcome(steps)).toBe('skipped');
     expect(toStatusAfterSteps(steps, 'ready')).toBe('ready');
   });
 
-  it('keeps a task open while one of its steps is not done or skipped', () => {
+  it('keeps a Started task Started while one of its steps is Interrupted', () => {
     const steps = [{ status: 'done' as const }, { status: 'interrupted' as const }];
 
-    expect(toTaskOutcome(steps)).toBe('open');
     expect(toStatusAfterSteps(steps, 'started')).toBe('started');
   });
 });

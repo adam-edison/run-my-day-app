@@ -28,7 +28,7 @@ import {
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
-import type { CompletionView } from '../completion.domain';
+import type { CompletionView, OpenStepsChoice } from '../completion.domain';
 import { isTaskEditorRejection } from '../task.messages';
 import { useRefreshedTask } from './use-refreshed-task.hook';
 import { useStepActions } from './use-step-actions.hook';
@@ -139,8 +139,9 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'notesChanged', draft: { ...latest, notes } });
     },
-    completeTask(): void {
-      send({ type: 'taskCompleteConfirmed' });
+    completeTask(openSteps: OpenStepsChoice): void {
+      const keepsOpenSteps = openSteps === 'kept' ? true : undefined;
+      send({ type: 'taskCompleteConfirmed', keepsOpenSteps });
     },
     changeDue(due: DueDraft, timing: SaveTiming, repeat?: Repeat | null): void {
       const latest = actor.getSnapshot().context.draft;

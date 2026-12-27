@@ -1,6 +1,13 @@
+import { isSameValue } from '../change/item-changes.helpers';
 import { toFinishedLoopTotal, toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { ActivityEvent, UndoneCompletion } from './activity-log.domain';
+
+export function toRestoredEventIds(events: ActivityEvent[], before: Task, after: Task): string[] {
+  const progressBefore = [before.steps, before.lastCompletedAt];
+  const progressAfter = [after.steps, after.lastCompletedAt];
+  return isSameValue(progressBefore, progressAfter) ? [] : toLastProgressEventIds(events, after);
+}
 
 export function toLastProgressEventIds(
   events: ActivityEvent[],
@@ -33,21 +40,21 @@ export function toLastProgressEventIds(
 
 export function toUndoneEventIds(
   events: ActivityEvent[],
-  { occurredAt, changedStepIds, isWholeTask, isReopened }: UndoneCompletion
+  { occurredAt, changedStepIds, isTaskChange, isReopened }: UndoneCompletion
 ): string[] {
-  if (isWholeTask && hasLaterDueMove(events, occurredAt)) {
+  if (isTaskChange && hasLaterDueMove(events, occurredAt)) {
     return [];
   }
 
   const completing = events.filter(isTaskDoneEvent).at(-1);
   const taskTimes = [
-    ...(isWholeTask ? [occurredAt] : []),
+    ...(isTaskChange ? [occurredAt] : []),
     ...(isReopened && completing !== undefined ? [completing.occurredAt] : []),
   ];
   const undone = events.filter(event => {
     const isProgress = event.eventType !== 'added' && event.eventType !== 'deleted';
     const isTaskEvent = event.itemType === 'task' && taskTimes.includes(event.occurredAt);
-    const isStepOfTask = isWholeTask || changedStepIds.includes(event.itemId);
+    const isStepOfTask = isTaskChange || changedStepIds.includes(event.itemId);
     const isStepEvent =
       event.itemType === 'step' && event.occurredAt === occurredAt && isStepOfTask;
     return isProgress && (isTaskEvent || isStepEvent);

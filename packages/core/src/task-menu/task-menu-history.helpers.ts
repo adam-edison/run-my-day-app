@@ -1,6 +1,6 @@
 import { assertEvent } from 'xstate';
 
-import { isWholeTaskChange } from '../task/completion-undo.helpers';
+import { isTaskChange } from '../task/completion-undo.helpers';
 import { toTaskProgress } from '../task/task-progress.helpers';
 import { readRequest } from './task-menu.helpers';
 import type { TaskMenuEffects, TaskMenuEntry, TaskMenuPieceInput } from './task-menu.domain';
@@ -51,7 +51,7 @@ export function toRedoDroppedHistory({ context }: Pick<TaskMenuPieceInput, 'cont
 function toMadeEntries({ context, event }: TaskMenuPieceInput): TaskMenuEntry[] {
   assertEvent(event, 'changed');
   const completion = { before: toTaskProgress(event.before), after: toTaskProgress(event.task) };
-  return isWholeTaskChange(completion) ? [{ request: readRequest({ context }), completion }] : [];
+  return isTaskChange(completion) ? [{ request: readRequest({ context }), completion }] : [];
 }
 
 function readLastEntry(entries: TaskMenuEntry[]): TaskMenuEntry {

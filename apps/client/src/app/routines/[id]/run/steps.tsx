@@ -7,7 +7,7 @@ export default function RoutineRunSteps() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   return (
-    <ScreenLayout title="Steps" hasList hidesRunBar>
+    <ScreenLayout title="Steps" hasList hidesRunBar hidesBottomBar>
       <RunStepsScreen
         runPath={{ pathname: '/routines/[id]/run', params: { id } }}
         onLeave={() => router.dismissTo('/routines')}

@@ -53,6 +53,11 @@ export class TaskController {
           context.scope.cradle.taskProgressService.moveToNextDate(input)
         )
       ),
+      setStepReady: tasks.setStepReady.handler(({ context, input }) =>
+        applyTaskChangeOnce(context.scope.cradle, input, () =>
+          context.scope.cradle.taskProgressService.setStepReady(input)
+        )
+      ),
       restoreProgress: tasks.restoreProgress.handler(({ context, input }) =>
         applyTaskChangeOnce(context.scope.cradle, input, () =>
           context.scope.cradle.taskProgressService.restoreProgress(input)

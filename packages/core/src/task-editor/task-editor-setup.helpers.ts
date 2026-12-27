@@ -46,6 +46,7 @@ import {
 import {
   attemptCompletionUndo,
   attemptStepDone,
+  attemptStepReady,
   attemptTaskComplete,
   attemptProgressRestore,
   attemptTaskSave,
@@ -54,6 +55,7 @@ import {
 } from './task-editor-requests.helpers';
 import {
   isRedoMark,
+  isRedoReady,
   toPendingActionContents,
   toRecordedProgress,
   toRefusedUndoContents,
@@ -83,6 +85,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       loadTask: createTaskLoadRequest(apis),
       saveTask: createTaskEditorRequest(taskApi, attemptTaskSave),
       markStepDone: createTaskEditorRequest(taskApi, attemptStepDone),
+      setStepReady: createTaskEditorRequest(taskApi, attemptStepReady),
       completeTask: createTaskEditorRequest(taskApi, attemptTaskComplete),
       restoreProgress: createTaskEditorRequest(taskApi, attemptProgressRestore),
       undoCompletion: createTaskEditorRequest(taskApi, attemptCompletionUndo),
@@ -108,6 +111,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       isSameTypedField,
       isMovingBackChange,
       isRedoMark,
+      isRedoReady,
       isRecurringCompletion,
     },
     actions: {
@@ -134,6 +138,7 @@ export function setupTaskEditor(apis: TaskEditorApis, effects: TaskEditorEffects
       recordPendingAction: assign(input => toPendingActionContents(effects, input)),
       recordReplayedAction: assign(input => toReplayedActionContents(effects, input)),
       recordStepDoneUnconfirmed: assign({ unconfirmedChange: 'stepDone' }),
+      recordReadyUnconfirmed: assign({ unconfirmedChange: 'stepReady' }),
       recordCompleteUnconfirmed: assign({ unconfirmedChange: 'complete' }),
       recordRestoreUnconfirmed: assign({ unconfirmedChange: 'restore' }),
       recordLastStepKept: assign({ stepsError: stepNeededMessage }),

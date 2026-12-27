@@ -18,7 +18,11 @@ describe('postpone count of a task', () => {
     const first = moveDue(task, '2026-12-17', '2026-12-16T12:00:00.000Z');
     const second = moveDue(first.task, '2026-12-20', '2026-12-16T13:00:00.000Z');
     const third = moveDue(second.task, '2026-12-21', '2026-12-20T12:00:00.000Z');
-    const completed = applyTaskCompletion(third.task, toMoment('2026-12-21T12:00:00.000Z'));
+    const completed = applyTaskCompletion(
+      third.task,
+      { id: task.id },
+      toMoment('2026-12-21T12:00:00.000Z')
+    );
 
     expect(first.task.postponeCount).toBe(1);
     expect(second.task.postponeCount).toBe(1);

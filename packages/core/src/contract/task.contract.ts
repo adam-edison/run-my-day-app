@@ -1,7 +1,7 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-import { taskChangeRequestSchema } from '../task/task-change.domain';
+import { completeTaskRequestSchema, setStepReadyRequestSchema } from '../task/task-change.domain';
 import { createTaskRequestSchema } from '../task/task-create.domain';
 import {
   markStepDoneRequestSchema,
@@ -42,6 +42,14 @@ export const taskContract = {
     })
     .input(markStepDoneRequestSchema)
     .output(taskSchema),
+  setStepReady: oc
+    .route({
+      method: 'POST',
+      path: '/tasks/{id}/steps/{stepId}/ready',
+      summary: 'Set a done step back to Ready, and open its Done task again',
+    })
+    .input(setStepReadyRequestSchema)
+    .output(taskSchema),
   restoreProgress: oc
     .route({
       method: 'PUT',
@@ -70,8 +78,8 @@ export const taskContract = {
     .route({
       method: 'POST',
       path: '/tasks/{id}/complete',
-      summary: 'Complete a task by hand, marking each open step done at its estimate',
+      summary: 'Complete a task by hand, finishing its open steps or keeping them open',
     })
-    .input(taskChangeRequestSchema)
+    .input(completeTaskRequestSchema)
     .output(taskSchema),
 };

@@ -86,6 +86,7 @@ describe('task status API', () => {
       status: 'done',
       lastCompletedAt: '2026-12-10T10:00:00.000Z',
       completionCount: 1,
+      statusBeforeDone: 'ready',
       groups: [],
       steps: [
         {

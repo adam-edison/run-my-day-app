@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { historyRow, openHistorySearch } from './_fixtures/history';
 import { readHistoryLayout } from './_fixtures/layout';
-import { addAndOpenTask, completeAllSteps, openHistory } from './_fixtures/tasks';
+import { addAndOpenTask, completeAllSteps, openHistory, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('History search', () => {
@@ -34,6 +34,7 @@ test.describe('History search', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addAndOpenTask(page, 'Pay rent');

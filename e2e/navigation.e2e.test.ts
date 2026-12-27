@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 
 test.describe('app navigation', () => {
   test('keeps the bottom bar on the screen on a phone while the list scrolls down, up, and to the end', async ({
@@ -16,6 +16,7 @@ test.describe('app navigation', () => {
     await fillNewAccount(page, account);
 
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
 
     for (const title of [
       'One',

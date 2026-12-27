@@ -1,3 +1,5 @@
+import type { CalendarEventsRead } from '@run-my-day/core/calendar';
+import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
@@ -103,7 +105,12 @@ export interface DeviceDataInterface {
 }
 
 export type DeviceDataEvent =
-  'changeQueued' | 'changeSent' | 'copyReplaced' | 'refusalRecorded' | 'commentsChanged';
+  | 'changeQueued'
+  | 'changeSent'
+  | 'copyReplaced'
+  | 'refusalRecorded'
+  | 'calendarRead'
+  | 'commentsChanged';
 
 export interface DeviceUserInterface {
   read(): string | null;
@@ -150,6 +157,22 @@ export interface DeviceClientInput {
   deviceLoader: DeviceLoaderInterface;
   ids: IdClientInterface;
   clock: ClockClientInterface;
+}
+
+export interface DeviceCalendarClientInput {
+  deviceData: DeviceDataInterface;
+  serverApi: CalendarApiInterface;
+}
+
+export interface OpenCalendarRead {
+  database: DeviceDatabase;
+  answer: Promise<CalendarEventsRead>;
+}
+
+export interface DeviceDayAndTimeClientInput {
+  deviceData: DeviceDataInterface;
+  deviceLoader: DeviceLoaderInterface;
+  serverApi: DayAndTimeApiInterface;
 }
 
 export interface DeviceTaskListInput extends DeviceMomentSource {

@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readTaskViewsLayout, readWhichRowsAreOnOneLine } from './_fixtures/task-view-layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addReadyTask } from './_fixtures/tasks';
+import { addReadyTask, openPlan } from './_fixtures/tasks';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 
 test.describe('saving task views', () => {
@@ -31,6 +31,7 @@ test.describe('saving task views', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     for (const title of ['Reply to boss', 'Pay rent', 'Reply to Sam']) {
       await addReadyTask(page, title);
       await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
@@ -82,13 +83,14 @@ test.describe('saving task views', () => {
     await sorts.getByRole('button', { name: 'Direction, Descending' }).click();
     await page.getByRole('menuitem', { name: 'Ascending' }).click();
     await closeSheet(page);
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    const saveStatus = page.getByRole('status').filter({ hasText: 'All changes saved' });
+    await expect(saveStatus).toBeVisible();
     await expect
       .poll(() =>
         readTaskViewsLayout(page, {
-          parts: [page.getByRole('status'), resetButton],
-          list: page.getByRole('status'),
-          rows: page.getByRole('status'),
+          parts: [saveStatus, resetButton],
+          list: saveStatus,
+          rows: saveStatus,
         })
       )
       .toEqual(laidOut);

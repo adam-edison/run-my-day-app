@@ -16,6 +16,7 @@
     "./create-account": "./src/create-account/create-account.ts",
     "./day-and-time": "./src/day-and-time/day-and-time.ts",
     "./day-and-time-screen": "./src/day-and-time-screen/day-and-time-screen.ts",
+    "./day-timeline": "./src/day-timeline/day-timeline.ts",
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
     "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",

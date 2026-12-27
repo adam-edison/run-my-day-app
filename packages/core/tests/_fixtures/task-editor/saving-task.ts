@@ -1,7 +1,8 @@
 import { vi } from 'vitest';
 
 import type { DeviceMoment } from '../../../src/sync/sync';
-import { applyTaskSave, withPostponeChange } from '../../../src/sync/task-device-changes.helpers';
+import { applyTaskSave } from '../../../src/sync/task-device-changes.helpers';
+import { withPostponeChange } from '../../../src/sync/task-postpone.helpers';
 import type { Task } from '../../../src/task/task';
 import type { TaskEditorApiInterface } from '../../../src/task-editor/task-editor';
 

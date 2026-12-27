@@ -26,9 +26,10 @@ export function isUnchangedDraft({ event }: TaskEditorPieceInput): boolean {
   return JSON.stringify(event.previous) === JSON.stringify(event.draft);
 }
 
-export function isMovingBackChange({ event }: TaskEditorPieceInput): boolean {
+export function isMovingBackChange({ context, event }: TaskEditorPieceInput): boolean {
   assertEvent(event, 'draftChanged');
-  return isMovingBack(event.previous, event.draft.status);
+  const { statusBeforeDone } = context.savedProgress;
+  return isMovingBack({ ...event.previous, statusBeforeDone }, event.draft.status);
 }
 
 export function isSameTypedField({ context, event }: TaskEditorPieceInput): boolean {

@@ -3,6 +3,7 @@ import {
   applyNextDate,
   applyProgressRestore,
   applyStepDone,
+  applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
   type DeviceMoment,
@@ -16,11 +17,13 @@ import {
 } from '@run-my-day/core/sync';
 import { toRoutines } from '@run-my-day/core/routine';
 import {
+  type CompleteTaskRequest,
   type CreateTaskInput,
   type CreateTaskResult,
   createTaskRequestSchema,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
+  type SetStepReadyRequest,
   type Task,
   type TaskChangeRequest,
   type TaskIdRequest,
@@ -33,6 +36,7 @@ import type {
   MarkStepDoneResult,
   RestoreProgressResult,
   SaveTaskResult,
+  SetStepReadyResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { MoveToNextDateResult, TaskMenuApiInterface } from '@run-my-day/core/task-menu';
@@ -111,19 +115,31 @@ export class DeviceTaskClient
     request: MarkStepDoneRequest,
     signal: AbortSignal
   ): Promise<MarkStepDoneResult> {
-    const change = { type: 'markStepDone' as const, request };
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change,
+      change: { type: 'markStepDone', request },
       result: applyStepDone(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
   }
 
-  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
-    const change = { type: 'completeTask' as const, request };
+  async setStepReady(
+    request: SetStepReadyRequest,
+    signal: AbortSignal
+  ): Promise<SetStepReadyResult> {
     const result = await this.changeTask(request, signal, (before, moment) => ({
-      change,
-      result: applyTaskCompletion(before, moment),
+      change: { type: 'setStepReady', request },
+      result: applyStepReady(before, request, moment),
+    }));
+    return result.type === 'changed' ? { type: 'setReady', task: result.task } : result;
+  }
+
+  async completeTask(
+    request: CompleteTaskRequest,
+    signal: AbortSignal
+  ): Promise<CompleteTaskResult> {
+    const result = await this.changeTask(request, signal, (before, moment) => ({
+      change: { type: 'completeTask', request },
+      result: applyTaskCompletion(before, request, moment),
     }));
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
   }
@@ -149,9 +165,8 @@ export class DeviceTaskClient
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
-    const change = { type: 'restoreProgress' as const, request };
     const result = await this.changeTask(request, signal, before => ({
-      change,
+      change: { type: 'restoreProgress', request },
       result: applyProgressRestore(before, request),
     }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;

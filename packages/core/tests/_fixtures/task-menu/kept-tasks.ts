@@ -3,9 +3,8 @@ import {
   applyCompletionUndo,
   applyNextDate,
   applyTaskSave,
-  toNextDateRequest,
-  withPostponeChange,
 } from '../../../src/sync/task-device-changes.helpers';
+import { toNextDateRequest, withPostponeChange } from '../../../src/sync/task-postpone.helpers';
 import type { Task } from '../../../src/task/task';
 import type { TaskMenuApiInterface } from '../../../src/task-menu/task-menu';
 

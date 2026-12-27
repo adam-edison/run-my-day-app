@@ -663,7 +663,7 @@ const selectionTools = () => {
 const insertTools = () => `<div class="r nav" style="padding:0 6px 0 15px"><span class="g" style="font-size:14px">Tap where to add.</span><button class="word" ${act('inserting')}>${icon('close', 17)}Cancel</button></div>`;
 const entryTools = () => { const routine = current(), isAll = state.selecting.length === routine.entries.length; return `<div class="nav tools" style="height:70px"><div class="m" role="status" style="padding:4px 12px 0">${state.selecting.length} selected</div><div class="r">${tool(isAll ? 'none' : 'all', isAll ? 'None' : 'All', isAll ? 'selectNone' : 'selectAll')}${tool('trash', 'Remove', 'removeEntries', undefined, !state.selecting.length)}${historyTools(routine)}${tool('close', 'Done', 'select')}</div></div>`; };
 const EDITOR_PAGES = {};
-function finish(task) {
+function finish(task, keepsOpenSteps) {
   if (task.repeat) {
     const next = nextDate(task.repeat, task.due?.date ?? TODAY), counted = task.ends.type === 'count' ? (task.ends.done ?? 0) + 1 : 0;
     const isOver = !next || (task.ends.type === 'count' && counted >= task.ends.count) || (task.ends.type === 'date' && next > task.ends.date);
@@ -676,13 +676,13 @@ function finish(task) {
       return toast(`Completed. Next due ${namedDue(task)}.`, task);
     }
   }
-  allSteps(task).forEach((item) => { item.done = true; });
+  if (!keepsOpenSteps) allSteps(task).forEach((item) => { item.done = true; });
   task.status = 'Done';
   task.justDone = true;
   setTimeout(() => { delete task.justDone; render(); }, 4000);
   toast('Completed.', task);
 }
-const completeAsk = (task) => ask('Complete all steps of this task?', '', [cancelButton, ['Complete all steps', 'fill', () => change(task, finish)]]);
+const completeAsk = (task) => ask('Complete this task?', '', [['Complete all steps', 'fill', () => change(task, () => finish(task))], ['Complete task', '', () => change(task, () => finish(task, true))], cancelButton]);
 const removeItem = (task, item) => { const id = idOf(item, task); homeOf(id, task).splice(pathOf(id).at(-1), 1); };
 const insertAt = (task, id, items) => homeOf(id, task).splice(pathOf(id).at(-1), 0, ...items);
 function dropOn(from, to) {
@@ -1809,7 +1809,7 @@ MENUS.notes = () => item('archive', 'Archived notes', act('sheet', 'archivedNote
 PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Say</h3>${sayRow(key + '/begin', 'When it starts', routine.name, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
 const drawStepSettings = PAGES.StepSettings;
 PAGES.StepSettings = () => {
-  const id = top().id, key = 'step/' + id, { task, item: one } = stepAt(id), page = drawStepSettings(), status = one.done ? 'Done' : pref(key + '/status', 'Ready');
+  const id = top().id, key = 'step/' + id, { task, item: one } = stepAt(id), page = drawStepSettings(), status = one.done ? 'Done' : 'Ready';
   const canEdit = !isLocked(task) && !one.done, name = `<div class="titlerow r">${area('stepname', one.n, one.c ? 'Group name' : 'Step name', 'stepName', `data-v="${id}" class="title g" ${canEdit ? '' : 'disabled'}`)}</div>`;
   const loops = setRow('Loops', '', `<span class="m">${one.loops ?? 1}</span>${icon('down', 16, SOFT)}`, act('stepLoops', id));
   if (one.c) return subHeader(esc(task.title), 'Step group') + list(name + loops + wideButton(`${icon('group', 17)}Ungroup`, act('stepUngroup', id)));
@@ -1909,7 +1909,7 @@ Object.assign(ACTIONS, {
   extendSet: () => { const n = Number(state.dialog.values.n); if (!n) { state.dialog.error = 'Enter at least 1 minute.'; return; } state.dialog = null; state.run.left += n * 60; },
   moreTime: (_, node) => openPick(node.parentElement, 'Add more time', [...[2, 5, 10, 15].map((n) => ({ v: n, label: `${n} min`, lead: icon('plus', 16, SOFT) })), { v: 'other', label: 'Another time', lead: icon('timer', 16, SOFT) }], null, (n) => (n === 'other' ? ACTIONS.extendBy() : (state.run.left += n * 60))),
   skipTask: () => { state.overlay = null; const { run } = state, taskOf = (play) => play.path.filter((node) => node.k === 'check').at(-1), task = taskOf(run.plays[run.i]); while (state.run && taskOf(run.plays[run.i]) === task) nextPlay('skipped'); },
-  stepStatus: (id, node) => { const { item: one } = stepAt(id), key = `step/${id}/status`; openPick(node, 'Status', ['Ready', 'Done', 'Skipped'], one.done ? 'Done' : pref(key, 'Ready'), (name) => { one.done = name === 'Done' || undefined; prefs[key] = name; }); },
+  stepStatus: (id, node) => { const { item: one } = stepAt(id); openPick(node, 'Status', ['Ready', 'Done'], one.done ? 'Done' : 'Ready', (name) => { one.done = name === 'Done' || undefined; }); },
   stepLength: (id) => { const { item: one } = stepAt(id); keypad('Step length', '', 'time', toDigits(one.t), 'OK', (n) => { if (!n) return 'Enter at least 1 second.'; if (n > 86400) return 'A step can be up to 24 hours long.'; change(stepAt(id).task, () => { one.t = n; }); return null; }); }, stepWait: (id) => { const { item: one, task } = stepAt(id); change(task, () => { one.wait = !one.wait; }); },
   stepLoops: (id) => { const { item: one, task } = stepAt(id); keypad('Loops', '', 'count', String(one.loops ?? 1), 'OK', (n) => { if (n < 1 || n > 999) return 'Use a number from 1 to 999.'; change(task, () => { one.loops = n; }); return null; }); },
   stepUngroup: (id) => { const { item: group, task } = stepAt(id), path = id.split('|')[1]; change(task, () => homeOf(path, task).splice(pathOf(path).at(-1), 1, ...group.c)); state.stack.pop(); }, stepStart: (id) => { const { item: one, task } = stepAt(id); startRun(stepName(one, task), [itemNode(one)]); },

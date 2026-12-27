@@ -90,15 +90,16 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
-    const { id, groups, steps, due, lastCompletedAt, completionCount, postponeCount } = update;
+    const { id, groups, steps, due, lastCompletedAt, statusBeforeDone = null } = update;
     const { title, status, priority, notes, repeat, removedRepeat } = update;
+    const { completionCount, postponeCount } = update;
     const matchesTask = ownedTask(id, userId);
     const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const counts = { completionCount, postponeCount };
     const fields = { title, status, priority, notes, repeat, removedRepeat, ...counts };
     const [row] = await this.transaction
       .update(task)
-      .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt })
+      .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt, statusBeforeDone })
       .where(matchesTask)
       .returning(taskColumns);
 
@@ -194,6 +195,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       isDueOptional,
       repeat,
       lastCompletedAt,
+      statusBeforeDone,
       ...fields
     }: Pick<typeof task.$inferSelect, keyof typeof taskColumns>,
     groups: StepGroup[],
@@ -209,6 +211,7 @@ export class TaskRepository implements TaskRepositoryInterface {
       due,
       repeat: optionalRepeatSchema.parse(repeat),
       lastCompletedAt: lastCompletedAt?.toISOString() ?? null,
+      statusBeforeDone: statusBeforeDone ?? undefined,
     };
   }
 }

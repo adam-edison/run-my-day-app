@@ -68,4 +68,5 @@ interface StepActions {
   ungroupSelectedGroups: () => void;
   ungroup: (key: string) => void;
   markStepDone: (key: string, timeSpentSeconds: number | null) => void;
+  setStepReady: (key: string) => void;
 }

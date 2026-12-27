@@ -9,7 +9,7 @@ import {
   defaultStepLoopCount,
   defaultStepWaitForDone,
   freshProgress,
-  isWholeTaskChange,
+  isTaskChange,
   parseWholeTaskRequest,
   type SavedTask,
   type Task,
@@ -169,7 +169,7 @@ export class TaskService implements TaskServiceInterface {
   ): Promise<void> {
     const progress = { before: toTaskProgress(before), after: toTaskProgress(after) };
 
-    if (editEventId === null && isWholeTaskChange(progress)) {
+    if (editEventId === null && isTaskChange(progress)) {
       await this.appliedChangeService.recordTaskChange(changeId, { before, after, occurredAt });
     }
   }

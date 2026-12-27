@@ -38,7 +38,7 @@ type DraftChangeOrigin = 'edit' | 'undo' | 'redo';
 
 export type StepMode = 'editing' | 'dragging' | 'selecting' | 'inserting';
 
-export type UnconfirmedTaskChange = 'stepDone' | 'complete' | 'restore';
+export type UnconfirmedTaskChange = 'stepDone' | 'stepReady' | 'complete' | 'restore';
 
 interface TaskEditorFieldErrors {
   titleError: string | null;
@@ -74,7 +74,8 @@ export interface TaskEditorState extends TaskEditorContents, TaskEditorStatus, T
 
 export type ProgressAction =
   | { type: 'markStepDone'; stepId: string; timeSpentSeconds: number | null }
-  | { type: 'completeTask' };
+  | { type: 'setStepReady'; stepId: string }
+  | { type: 'completeTask'; keepsOpenSteps?: true | undefined };
 
 interface NamedCompletion extends Completion {
   id: string;
@@ -153,7 +154,11 @@ export type TaskEditorEvent =
   | { type: 'stepFoundDone'; task: Task }
   | { type: 'markRefused'; rejection: TaskEditorRejection }
   | { type: 'markUnconfirmed' }
-  | { type: 'taskCompleteConfirmed' }
+  | { type: 'stepReadyChosen'; stepId: string }
+  | { type: 'stepSetReady'; task: Task }
+  | { type: 'readyRefused'; rejection: TaskEditorRejection }
+  | { type: 'readyUnconfirmed' }
+  | { type: 'taskCompleteConfirmed'; keepsOpenSteps?: true | undefined }
   | { type: 'taskCompleted'; task: Task }
   | { type: 'completeRefused'; rejection: TaskEditorRejection }
   | { type: 'completeUnconfirmed' }

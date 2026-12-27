@@ -240,7 +240,7 @@ An extension belongs only to the step that is current when you add it, and it ne
 
 ## How a task ends
 
-A step has one of six fixed statuses:
+A step has one of five fixed statuses:
 
 | Step status | Meaning                                                             |
 | ----------- | ------------------------------------------------------------------- |
@@ -249,7 +249,6 @@ A step has one of six fixed statuses:
 | Background  | The step is a background step, and its time is counting down.       |
 | Interrupted | The step stopped partway and resumes later with its elapsed time.   |
 | Done        | The step ended when you confirmed it done or when its time ran out. |
-| Skipped     | The step ended when you skipped it or skipped its task.             |
 
 ```text
 Laundry, partway through
@@ -260,7 +259,9 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done or Skipped. An interrupted step is not ended: it resumes later. A task completes once every step is done or skipped and at least one step is done. A completed task gets the Done status. A task with every step skipped counts as skipped, not complete. Skipping a task skips all its remaining steps at once, and the task then ends by the same rule. A task completes only through its steps, so every completion keeps its step statistics. A skipped step records no real time and does not feed learned estimates.
+A step ends as Done. An interrupted step is not ended: it resumes later. A task completes by itself once every step is done, and gets the Done status. You can also complete a task by hand while some of its steps are open. Skipping a step or a task goes to the next thing, and leaves what you skipped not done. A skip records no real time and does not feed learned estimates.
+
+Outside a run, you can set a step to Ready or Done by hand. The Current, Background, and Interrupted statuses come only from a run.
 
 You can start a step by hand, outside a run. It is an on-demand run, with no end time, as blocks.md describes. When you confirm it done, its real time is recorded, the same as in any run.
 
@@ -278,7 +279,7 @@ You can start a step by hand, outside a run. It is an on-demand run, with no end
 14:45  "Laundry is done" -> Laundry is Done
 ```
 
-When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes through its steps, by the same rule as in a run. A step that is already done cannot be marked done again, and it keeps its time spent.
+When you forgot to start a step, you can mark it done by hand instead. Run My Day then asks for the time spent. The step's current estimate is the suggested answer: its learned estimate when it has one, and its own estimate otherwise. You can accept it, enter another time, or leave it empty. An empty answer records the step as Done with no time spent. The task completes once every step is done, the same as in a run. A step that is already done cannot be marked done again, and it keeps its time spent.
 
 ```text
 15:00  you check off the step "Buy stamps", estimate 20 min
@@ -298,45 +299,61 @@ Group "Round", x 8 loops, with the step "Work"
   one check of "Work"  -> 1 of 8 loops
 ```
 
+A skip never completes anything. What you skipped stays as it was.
+
 ```text
 Clean kitchen
   [x] Dishes     done
   [x] Counters   done
-  [ ] Floor      <- you skip the task: Floor is skipped
-                    2 done + 1 skipped -> task complete
+  [ ] Floor      <- you skip the task: Floor stays Ready
+                    2 of 3 steps done -> the task stays open
 
 Clean kitchen
-  [-] Dishes     skipped
-  [-] Counters   skipped
-  [-] Floor      skipped  -> no step done -> task skipped
+  [ ] Dishes
+  [ ] Counters
+  [ ] Floor      <- you skip the task: every step stays Ready
+                    no step done -> the task stays open
 ```
 
-When you did a whole task without checking off its steps, you can complete the task by hand instead. Run My Day asks you to confirm first. Each step that has not ended becomes Done, with its current estimate as its time spent, the same as accepting the suggested answer for each step. A step that is already done keeps its time spent. The task then completes through its steps.
+You can complete a task by hand. Run My Day then asks what happens to its open steps:
+
+- "Complete task" leaves each open step as it is, with its finished loops, and records no time for it.
+- "Complete all steps" makes each open step Done, with its current estimate as its time spent, the same as accepting the suggested answer for each step. A step that is already done keeps its time spent.
 
 ```text
 Clean kitchen
   [x] Dishes     done, 12 min time spent
   [ ] Counters   estimate 5 min
   [ ] Floor      estimate 10 min
-                 <- you complete the task by hand and confirm
+                 <- you complete the task by hand and choose "Complete all steps"
                     Counters done with 5 min, Floor done with 10 min
                     Dishes keeps 12 min -> task complete
 ```
 
-A step with loops left finishes each of them with its current estimate as that loop's time. The loops that are already finished keep their times.
+With "Complete all steps", a step with loops left finishes each of them with its current estimate as that loop's time. The loops that are already finished keep their times.
 
 ```text
 Workout
   Step "10 push-ups", estimate 2 min, x 3 loops, 1 loop finished in 3 min
-  you complete the task by hand and confirm
+  you complete the task by hand and choose "Complete all steps"
     -> loops 2 and 3 finish with 2 min each, and "10 push-ups" is Done with 7 min
   you undo it
     -> "10 push-ups" is Ready again, with 1 of 3 loops finished in 3 min
 ```
 
-A step marked done by hand, and a task completed by hand, can be undone. Undo brings back the statuses, the finished loops, and the times spent that the steps and the task had before. For a recurring task, undo also brings back the due date it had before the completion moved it.
+You can set a done step back to Ready by hand. The step then has no finished loops and no time spent, and the other steps keep their progress. The History keeps the step's earlier real time. When the task is Done, it opens again with the status it had before it completed. The steps of a Canceled or Archived task cannot be set. An open step of a Done task cannot be marked done. Change the status of the task first.
 
-A done step can be moved and deleted, inside and outside groups. The History keeps the time of a deleted step. Undoing the deletion brings the step back as Done with its time spent. A done step cannot be renamed, given another estimate, or given another loop count. To change it, undo its completion first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
+```text
+Clean kitchen, Ready: Dishes, Floor
+  you set Dishes to Done, 12 min     -> Dishes is Done, Clean kitchen stays Ready
+  you set Clean kitchen to Done and choose "Complete task"
+                                     -> Clean kitchen is Done, Floor stays Ready
+  you set Dishes to Ready            -> Clean kitchen is Ready, Dishes has no time spent
+```
+
+A step marked done or set to Ready by hand, and a task completed by hand, can be undone. Undo brings back the statuses, the finished loops, and the times spent that the steps and the task had before. For a recurring task, undo also brings back the due date it had before the completion moved it.
+
+A done step can be moved and deleted, inside and outside groups. The History keeps the time of a deleted step. Undoing the deletion brings the step back as Done with its time spent. A done step cannot be renamed, given another estimate, or given another loop count. To change it, set it back to Ready first, or duplicate the task and change the copy. A recurring task resets its steps to the Ready status when it completes, so its steps can be changed again after each completion.
 
 ```text
 Clean kitchen
@@ -357,7 +374,7 @@ Clean kitchen, whose block ended during Counters
   next run, wait for done on        -> Counters starts in overtime at +0:30
 ```
 
-A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no finished loops and no time spent, so the task can complete again through its steps. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
+A Done task moves back when you change its status to any status other than Done, Canceled included. Every one of its steps goes back to the Ready status, with no finished loops and no time spent, so the task can complete again. The History keeps the steps' earlier real times. A step cannot be added to a Done task, because a Done task cannot be edited. Move it back first.
 
 ```text
 Clean kitchen, Done

@@ -8,9 +8,16 @@ import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepNameField } from './StepNameField.component';
+import { StepStatusRow } from './StepStatusRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
-export function StepSettings({ step, stepActions, nameError, canEdit }: StepSettingsProps) {
+export function StepSettings({
+  step,
+  stepActions,
+  nameError,
+  canEdit,
+  statusAccess,
+}: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone } = step;
 
@@ -23,6 +30,7 @@ export function StepSettings({ step, stepActions, nameError, canEdit }: StepSett
         canEdit={canEdit}
         onChangeName={name => stepActions.renameStep(key, name)}
       />
+      <StepStatusRow step={step} stepActions={stepActions} access={statusAccess} />
       <StepValueRow
         label="Length"
         value={formatEstimate(estimateSeconds)}

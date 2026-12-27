@@ -44,7 +44,7 @@ Each finished loop is an event of its own with its own time, however it finished
 ```text
 Step "10 push-ups", estimate 2 min, x 3 loops
 15:00  you check off one loop with 3 min  -> event: "10 push-ups", loop 1 of 3, 3 min
-15:10  you complete the task by hand      -> event: "10 push-ups", loop 2 of 3, 2 min
+15:10  you complete all steps by hand     -> event: "10 push-ups", loop 2 of 3, 2 min
                                           -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
 ```
 

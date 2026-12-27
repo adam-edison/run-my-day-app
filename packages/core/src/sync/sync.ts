@@ -11,14 +11,14 @@ export {
   applyNextDate,
   applyProgressRestore,
   applyStepDone,
+  applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
   toCreateTaskRequest,
   toNewDeviceTask,
-  toNextDateRequest,
-  withPostponeChange,
   withStepIds,
 } from './task-device-changes.helpers';
+export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,

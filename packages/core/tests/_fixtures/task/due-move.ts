@@ -1,9 +1,5 @@
-import {
-  applyNextDate,
-  applyTaskSave,
-  toNextDateRequest,
-  withPostponeChange,
-} from '../../../src/sync/task-device-changes.helpers';
+import { applyNextDate, applyTaskSave } from '../../../src/sync/task-device-changes.helpers';
+import { toNextDateRequest, withPostponeChange } from '../../../src/sync/task-postpone.helpers';
 import type { Task } from '../../../src/task/task';
 import { toTaskProgress } from '../../../src/task/task-progress.helpers';
 import { toMoment } from './device-moment';
