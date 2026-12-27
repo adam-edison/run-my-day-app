@@ -26,7 +26,7 @@ export type ListSingleValue = string | number | boolean | null;
 export type ListValue = ListSingleValue | string[];
 
 export type ListValueKind =
-  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids';
+  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids' | 'values';
 
 export interface ListCondition<Property extends string> {
   type: 'condition';

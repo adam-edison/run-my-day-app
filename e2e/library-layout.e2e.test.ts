@@ -32,10 +32,12 @@ test('nothing in the Library, in its filters and sorts, or on the pages for musi
 }) => {
   test.setTimeout(120_000);
   const longName = 'Workout mixes from the summer of 2019 with every spin class playlist';
+  const longAlbum = 'averylongalbumnamewithoutanyspaces'.repeat(4);
   const longFile = `${'averylongfilenamewithoutanyspaces'.repeat(4)}.flac`;
   const rows = page.getByRole('list', { name: 'Tracks' }).getByRole('listitem');
   const pager = page.getByRole('group', { name: 'Track pages' });
   const filters = page.getByLabel('Filters', { exact: true });
+  const values = page.getByRole('dialog', { name: 'Album' });
   const sorts = page.getByLabel('Sorts', { exact: true });
   const scan = page.getByRole('button', { name: 'Scan', exact: true });
   await useMusicFolders(page, 'computer');
@@ -47,7 +49,7 @@ test('nothing in the Library, in its filters and sorts, or on the pages for musi
   });
 
   await checkScreen(page, 'the Library with one short title', async () => {
-    await writeTaggedSong(page, 'Music/a.flac', { title: 'Go' });
+    await writeTaggedSong(page, 'Music/a.flac', { title: 'Go', album: 'Dawn' });
     await scanMusicFolder(page, '1 track');
     await openLibrary(page);
     await expect(rows).toHaveText(['Go']);
@@ -57,6 +59,7 @@ test('nothing in the Library, in its filters and sorts, or on the pages for musi
     await writeTaggedSong(page, 'Music/b.flac', {
       title: 'Zebra Song About Every Morning '.repeat(5),
       artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
+      album: longAlbum,
     });
     await scanAgain(page);
     await expect(rows).toHaveCount(2);
@@ -79,6 +82,25 @@ test('nothing in the Library, in its filters and sorts, or on the pages for musi
     const deepestCondition = filters.getByRole('button', { name: /^Condition/ }).last();
     await chooseInMenu(deepestCondition, 'is none of');
     expect(await isTextWholeOnOneLine(deepestCondition)).toBe(true);
+  });
+
+  await checkScreen(page, 'the list of values with a short and a very long album', async () => {
+    await chooseInMenu(filters.getByRole('button', { name: /^Field/ }).last(), 'Album');
+    await filters.getByRole('button', { name: 'Add Album' }).click();
+    await values.getByRole('checkbox', { name: 'Dawn' }).click();
+    await values.getByRole('checkbox', { name: longAlbum }).click();
+    await expect(values.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  });
+
+  await checkScreen(page, 'a search without matches in the list of values', async () => {
+    await values.getByRole('textbox', { name: 'Search values' }).fill('polka'.repeat(20));
+    await expect(values.getByText(/^No value matches/)).toBeVisible();
+  });
+  await values.getByRole('button', { name: 'Close' }).click();
+
+  await checkScreen(page, 'a short and a very long chosen value in the deepest group', async () => {
+    await expect(filters.getByRole('button', { name: longAlbum })).toBeVisible();
+    await expect(filters.getByRole('button', { name: 'Dawn' })).toBeVisible();
   });
   await closeSheet(page);
 

@@ -194,12 +194,15 @@ function toCondition(
 ): fc.Arbitrary<TaskViewCondition> {
   const condition = { type: 'condition' as const, property, operator };
 
-  if (valueKind === 'none') {
+  if (valueKind === 'none' || valueKind === 'values') {
     return fc.constant(condition);
   }
 
   const option = fc.constantFrom(...(options.length === 0 ? [''] : options));
-  const values: Record<Exclude<ListValueKind, 'none'>, fc.Arbitrary<TaskViewCondition['value']>> = {
+  const values: Record<
+    Exclude<ListValueKind, 'none' | 'values'>,
+    fc.Arbitrary<TaskViewCondition['value']>
+  > = {
     text: fc.oneof(words, fc.constantFrom('', 'E', 'ZEBRA', 'plants', '%', '_')),
     number: fc.constantFrom(0, 1, 2, 60, 300, 600, 1200),
     date: fc.oneof(dates, relativeDates),

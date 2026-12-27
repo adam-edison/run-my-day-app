@@ -48,6 +48,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       repeat,
       lastCompletedAt: null,
       completionCount: 0,
+      postponeCount: 0,
     };
     const tasks = this.tasksByUser.get(userId) ?? [];
     this.tasksByUser.set(userId, [...tasks, task]);
@@ -97,6 +98,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
       removedRepeat,
       lastCompletedAt,
       completionCount,
+      postponeCount,
       statusBeforeDone,
     }: TaskUpdate,
     userId: string
@@ -116,6 +118,7 @@ export class TaskRepositoryFake implements TaskRepositoryInterface {
     task.repeat = repeat;
     task.lastCompletedAt = lastCompletedAt;
     task.completionCount = completionCount;
+    task.postponeCount = postponeCount ?? task.postponeCount;
     task.statusBeforeDone = statusBeforeDone;
     return { ...task };
   }

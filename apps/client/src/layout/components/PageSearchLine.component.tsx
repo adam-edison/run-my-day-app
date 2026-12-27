@@ -13,6 +13,7 @@ import { PageLine } from './PageLine.component';
 export function PageSearchLine({
   label,
   search,
+  tools = null,
   trailing = null,
   onSearch,
   children,
@@ -40,6 +41,7 @@ export function PageSearchLine({
           style={styles.search}
           onChangeText={onSearch}
         />
+        {tools}
         <IconButton
           label="Close search"
           icon={X}
@@ -57,6 +59,7 @@ export function PageSearchLine({
   return (
     <PageLine>
       {children}
+      {tools}
       <IconButton
         ref={button => focusWhenWanted(button, isFocusWanted)}
         label={label}

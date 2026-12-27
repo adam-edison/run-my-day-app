@@ -85,11 +85,18 @@ export type HistoryEntry =
   | { kind: 'draft'; undo: TaskDraftChange; redo: TaskDraftChange }
   | { kind: 'progress'; completion: NamedCompletion; action: ProgressAction };
 
+export interface Postponement {
+  from: string;
+  to: string;
+}
+
 export interface TaskEditorContext extends TaskEditorContents, EditorDrafts<TaskDraft> {
   taskId: string;
   heldTask: Task | null;
   editEventId: string;
   undoRepeatRemoval: boolean;
+  isDueUndone: boolean;
+  postponements: Postponement[];
   isLeaving: boolean;
   retryCount: number;
   selectedKeys: string[];

@@ -1,5 +1,6 @@
 import {
   applyCompletionUndo,
+  applyNextDate,
   applyProgressRestore,
   applyStepDone,
   applyStepReady,
@@ -8,9 +9,10 @@ import {
   type DeviceMoment,
   type DeviceTaskChange,
   type DeviceTaskSave,
-  type OutboxChange,
   toCreateTaskRequest,
   toNewDeviceTask,
+  toNextDateRequest,
+  withPostponeChange,
   withStepIds,
 } from '@run-my-day/core/sync';
 import { toRoutines } from '@run-my-day/core/routine';
@@ -37,11 +39,13 @@ import type {
   SetStepReadyResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
+import type { MoveToNextDateResult, TaskMenuApiInterface } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ClockClientInterface } from '../../clock/clock.domain';
 import type { IdClientInterface } from '../../id/id.domain';
 import type {
+  AppliedTaskChange,
   DeviceClientInput,
   DeviceLoaderInterface,
   DeviceStoreInterface,
@@ -49,7 +53,9 @@ import type {
 } from '../device-data.domain';
 import { toCurrentDeviceTask } from '../device-store-rows.helpers';
 
-export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterface {
+export class DeviceTaskClient
+  implements TaskApiInterface, TaskEditorApiInterface, TaskMenuApiInterface
+{
   private readonly deviceLoader: DeviceLoaderInterface;
   private readonly ids: IdClientInterface;
   private readonly clock: ClockClientInterface;
@@ -94,10 +100,11 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
 
   async saveTask(request: UpdateTaskRequest, signal: AbortSignal): Promise<SaveTaskResult> {
     const withIds = withStepIds(request, () => this.ids.createId());
-    const change = { type: 'updateTask' as const, request: withIds };
-    const result = await this.changeTask(change, signal, (before, moment) =>
-      applyTaskSave(before, withIds, moment)
-    );
+    const result = await this.changeTask(request, signal, (before, moment) => {
+      const counted = withPostponeChange(before, withIds, moment);
+      const change = { type: 'updateTask' as const, request: counted };
+      return { change, result: applyTaskSave(before, counted, moment) };
+    });
     const editEventId = request.editEventId;
     return result.type === 'changed'
       ? { type: 'saved', savedTask: { task: result.task, editEventId } }
@@ -108,10 +115,10 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     request: MarkStepDoneRequest,
     signal: AbortSignal
   ): Promise<MarkStepDoneResult> {
-    const change = { type: 'markStepDone' as const, request };
-    const result = await this.changeTask(change, signal, (before, moment) =>
-      applyStepDone(before, request, moment)
-    );
+    const result = await this.changeTask(request, signal, (before, moment) => ({
+      change: { type: 'markStepDone', request },
+      result: applyStepDone(before, request, moment),
+    }));
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
   }
 
@@ -119,10 +126,10 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     request: SetStepReadyRequest,
     signal: AbortSignal
   ): Promise<SetStepReadyResult> {
-    const change = { type: 'setStepReady' as const, request };
-    const result = await this.changeTask(change, signal, (before, moment) =>
-      applyStepReady(before, request, moment)
-    );
+    const result = await this.changeTask(request, signal, (before, moment) => ({
+      change: { type: 'setStepReady', request },
+      result: applyStepReady(before, request, moment),
+    }));
     return result.type === 'changed' ? { type: 'setReady', task: result.task } : result;
   }
 
@@ -130,21 +137,38 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     request: CompleteTaskRequest,
     signal: AbortSignal
   ): Promise<CompleteTaskResult> {
-    const change = { type: 'completeTask' as const, request };
-    const result = await this.changeTask(change, signal, (before, moment) =>
-      applyTaskCompletion(before, request, moment)
-    );
+    const result = await this.changeTask(request, signal, (before, moment) => ({
+      change: { type: 'completeTask', request },
+      result: applyTaskCompletion(before, request, moment),
+    }));
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
+  }
+
+  async moveToNextDate(
+    request: TaskChangeRequest,
+    signal: AbortSignal
+  ): Promise<MoveToNextDateResult> {
+    const result = await this.changeTask<DeviceTaskChange>(request, signal, (before, moment) => {
+      const nextDate = toNextDateRequest(before, moment);
+
+      if (nextDate.type === 'none') {
+        return { change: null, result: { type: 'rejected', rejection: 'repeatDoesNotFit' } };
+      }
+
+      const change = { type: 'moveToNextDate' as const, request: nextDate.request };
+      return { change, result: applyNextDate(before, nextDate.request) };
+    });
+    return result.type === 'changed' ? { type: 'moved', task: result.task } : result;
   }
 
   async restoreProgress(
     request: RestoreProgressRequest,
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
-    const change = { type: 'restoreProgress' as const, request };
-    const result = await this.changeTask(change, signal, before =>
-      applyProgressRestore(before, request)
-    );
+    const result = await this.changeTask(request, signal, before => ({
+      change: { type: 'restoreProgress', request },
+      result: applyProgressRestore(before, request),
+    }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
   }
 
@@ -153,20 +177,20 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     signal: AbortSignal
   ): Promise<RestoreProgressResult> {
     const change = { type: 'undoCompletion' as const, request: { id, completionId } };
-    const result = await this.changeTask(change, signal, before =>
-      applyCompletionUndo(before, completion)
-    );
+    const result = await this.changeTask({ id }, signal, before => ({
+      change,
+      result: applyCompletionUndo(before, completion),
+    }));
     return result.type === 'changed' ? { type: 'restored', task: result.task } : result;
   }
 
   private async changeTask<Result extends DeviceTaskSave>(
-    change: Extract<OutboxChange, { request: TaskChangeRequest }>,
+    { id, changeId }: TaskChangeRequest,
     signal: AbortSignal,
-    apply: (before: Task, moment: DeviceMoment) => Result
+    apply: (before: Task, moment: DeviceMoment) => AppliedTaskChange<Result>
   ): Promise<Result | DeviceTaskChange> {
     const { store } = await this.deviceLoader.whenLoaded(signal);
-    const request: TaskChangeRequest = change.request;
-    const before = store.readTask(request.id);
+    const before = store.readTask(id);
 
     if (before === null) {
       return { type: 'rejected', rejection: 'notFound' };
@@ -174,10 +198,10 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
 
     const moment = this.readMoment(store);
     const current = toCurrentDeviceTask(before, { versions: moment.history, now: moment.now });
-    const result = apply(current, moment);
+    const { change, result } = apply(current, moment);
 
-    if (result.type === 'changed') {
-      const entry = { id: request.changeId ?? this.ids.createId(), change };
+    if (change !== null && result.type === 'changed') {
+      const entry = { id: changeId ?? this.ids.createId(), change };
       store.saveTask(result.task, { entry, itemId: before.id });
       this.deviceLoader.queueChange();
     }
