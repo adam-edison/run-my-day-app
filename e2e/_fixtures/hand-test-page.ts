@@ -82,7 +82,12 @@ export const test = base.extend<{ handTestPage: HandTestPage }>({
     const page = { path: '', scriptPath: '', logPath: '', port: 0, httpsPort: 4142 };
     const claude = { path: 'false', timeoutMilliseconds: 5000 };
     const databasePath = join(folder, '.harness', 'progress.sqlite');
-    const handTestPage = new HandTestPage({ databasePath, page, claude });
+    const handTestPage = new HandTestPage({
+      databasePath,
+      page,
+      claude,
+      sessionRecordsFolder: folder,
+    });
     await handTestPage.start();
     await provide(handTestPage);
     await handTestPage.stop();

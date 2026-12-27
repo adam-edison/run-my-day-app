@@ -15,25 +15,27 @@ const APP_LINES: Partial<Record<AppState, string>> = {
   fixing: 'The work stream is fixing this test',
 };
 
-const PROGRESS_LINES: Record<ResultsProgress, string> = {
+const PROGRESS_LINES: Partial<Record<ResultsProgress, string>> = {
   undelivered: 'Not delivered yet',
   undeliveredWhileBusy: 'Not delivered yet, its stream is busy',
-  working: 'Its stream is working on your results',
-  answered: 'Its stream answered and waits for you',
 };
+
+const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)[] }[] = [
+  { title: 'Needs your answers', progress: ['answered'] },
+  { title: 'Working', progress: ['working', 'undelivered', 'undeliveredWhileBusy'] },
+  { title: 'Already submitted', progress: [undefined] },
+];
 
 export function showList(main: HTMLElement, tests: TestInList[]): void {
   const waiting = tests.filter(test => test.isWaiting);
   const submitted = tests.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
   const rows = waiting.length === 0 ? [nothing] : waiting.map(makeWaitingRow);
-  const groups = [makeGroup('Waiting for you', rows)];
-
-  if (submitted.length > 0) {
-    groups.push(makeGroup('Already submitted', submitted.map(makeSubmittedRow)));
-  }
-
-  main.replaceChildren(makeHeader(), ...groups);
+  const submittedGroups = SUBMITTED_GROUPS.flatMap(({ title, progress }) => {
+    const listed = submitted.filter(test => progress.includes(test.progress));
+    return listed.length === 0 ? [] : [makeGroup(title, listed.map(makeSubmittedRow))];
+  });
+  main.replaceChildren(makeHeader(), makeGroup('Waiting for you', rows), ...submittedGroups);
 }
 
 export function showListProblem(main: HTMLElement, message: string): void {
@@ -73,14 +75,26 @@ function makeSubmittedRow(test: TestInList): HTMLElement {
     line.append(`, ${unchecked} not checked`);
   }
 
-  const { progress } = test;
-  const progressLines = progress === undefined ? [] : [make('span', {}, PROGRESS_LINES[progress])];
-  return makeRow(test, [line, ...progressLines]);
+  const progressLine = test.progress && PROGRESS_LINES[test.progress];
+  const progressLines = progressLine === undefined ? [] : [make('span', {}, progressLine)];
+  return makeRow(test, [line, ...progressLines], test.chatAddress);
 }
 
-function makeRow(test: ListedHandTest, lines: HTMLElement[]): HTMLElement {
+function makeRow(test: ListedHandTest, lines: HTMLElement[], chatAddress?: string): HTMLElement {
   const title = make('b', {}, writeTestTitle(test));
-  return make('a', { class: 'test', href: `#${test.ticketNumber}` }, title, ...lines);
+  const testAddress = `#${test.ticketNumber}`;
+
+  if (chatAddress === undefined) {
+    const link = make('a', { class: 'test', href: testAddress }, title, ...lines);
+    return make('div', { class: 'row' }, link);
+  }
+
+  const chatPlace = { href: chatAddress, target: '_blank', rel: 'noopener' };
+  const chatLink = make('a', { class: 'test', ...chatPlace }, title, ...lines);
+  const label = `See your results of #${test.ticketNumber}`;
+  const resultsPlace = { href: testAddress, 'aria-label': label };
+  const resultsLink = make('a', { class: 'results', ...resultsPlace }, 'See your results');
+  return make('div', { class: 'row' }, chatLink, resultsLink);
 }
 
 function countCases({ cases }: ListedHandTest): string {

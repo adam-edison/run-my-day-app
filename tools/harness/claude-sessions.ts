@@ -12,6 +12,7 @@ import {
 } from './stream-session.domain';
 
 const DOPPLER_SETTINGS = { DOPPLER_PROJECT: 'run-my-day', DOPPLER_CONFIG: 'dev' };
+const CHATS_ADDRESS = 'https://claude.ai/code';
 const PRINTED_ID = /backgrounded · ([0-9a-f]+)/;
 const UNREADABLE_LIST = 'Cannot read the sessions that claude lists';
 
@@ -83,14 +84,23 @@ export async function stopSession(harness: Harness, session: ClaudeSession): Pro
 }
 
 export async function isConnectedToPhone(harness: Harness, pid: number): Promise<boolean> {
+  return (await findChatAddress(harness, pid)) !== undefined;
+}
+
+export async function findChatAddress(
+  harness: Pick<Harness, 'sessionRecordsFolder'>,
+  pid: number
+): Promise<string | undefined> {
   const recordPath = join(harness.sessionRecordsFolder, `${pid}.json`);
 
   try {
     const text = await readFile(recordPath, 'utf8');
     const record = JSON.parse(text) as { bridgeSessionId?: unknown };
-    return typeof record.bridgeSessionId === 'string' && record.bridgeSessionId !== '';
+    const { bridgeSessionId } = record;
+    const isChat = typeof bridgeSessionId === 'string' && bridgeSessionId !== '';
+    return isChat ? `${CHATS_ADDRESS}/${bridgeSessionId}` : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 

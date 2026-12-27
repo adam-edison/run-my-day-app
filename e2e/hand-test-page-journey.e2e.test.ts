@@ -114,9 +114,9 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     expect(handTestPage.listMessages()[0]).toContain('2. Add notes to a task: passed');
   });
 
-  await test.step('the list says that the results are not delivered yet', async () => {
+  await test.step('the list shows the test under Working until its results are delivered', async () => {
     await page.getByRole('link', { name: 'All hand tests' }).click();
-    const row = page.getByRole('region', { name: 'Already submitted' }).getByRole('link');
+    const row = page.getByRole('region', { name: 'Working' }).getByRole('link');
     await expect(row).toContainText('Not delivered yet');
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
     await row.click();

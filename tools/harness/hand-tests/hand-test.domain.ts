@@ -72,6 +72,7 @@ export type ResultsProgress = 'undelivered' | 'undeliveredWhileBusy' | 'working'
 
 export interface TestInList extends ListedHandTest {
   progress: ResultsProgress | undefined;
+  chatAddress: string | undefined;
 }
 
 export const EMPTY_ENTRY: CaseEntry = {

@@ -1,4 +1,4 @@
-import { listClaudeSessions } from '../claude-sessions';
+import { findChatAddress, listClaudeSessions } from '../claude-sessions';
 import type { PageHarness } from '../harness.domain';
 import { describeHarnessError } from '../harness.error';
 import { listHeldTickets, withProgressStore } from '../progress-store';
@@ -8,11 +8,17 @@ import type { ListedHandTest, ResultsProgress, TestInList } from './hand-test.do
 import { listHandTests } from './hand-test-store';
 import { listStreamMessages } from './stream-messages';
 
+type ResultsState = Pick<TestInList, 'progress' | 'chatAddress'>;
+
+const UNKNOWN: ResultsState = { progress: undefined, chatAddress: undefined };
+
 export async function listTestsWithProgress(harness: PageHarness): Promise<TestInList[]> {
   const tests = withProgressStore(harness.databasePath, listHandTests);
   const hasSubmitted = tests.some(test => !test.isWaiting);
   const sessions = hasSubmitted ? await readSessions(harness) : [];
-  return tests.map(test => ({ ...test, progress: findProgress(harness, test, sessions) }));
+  return Promise.all(
+    tests.map(async test => ({ ...test, ...(await readState(harness, test, sessions)) }))
+  );
 }
 
 async function readSessions(harness: PageHarness): Promise<ClaudeSession[]> {
@@ -24,13 +30,13 @@ async function readSessions(harness: PageHarness): Promise<ClaudeSession[]> {
   }
 }
 
-function findProgress(
+async function readState(
   harness: PageHarness,
   { ticketNumber, isWaiting, submission }: ListedHandTest,
   sessions: ClaudeSession[]
-): ResultsProgress | undefined {
+): Promise<ResultsState> {
   if (isWaiting || submission === undefined) {
-    return undefined;
+    return UNKNOWN;
   }
 
   const { messages, held, savedSessions } = withProgressStore(harness.databasePath, database => ({
@@ -40,8 +46,16 @@ function findProgress(
   }));
   const saved = savedSessions.find(({ stream }) => stream === held?.stream);
   const session = sessions.find(({ sessionId }) => sessionId === saved?.sessionId);
+  const chatAddress =
+    session?.pid === undefined ? undefined : await findChatAddress(harness, session.pid);
+  return { progress: chooseProgress(session, messages.length > 0), chatAddress };
+}
 
-  if (messages.length > 0) {
+function chooseProgress(
+  session: ClaudeSession | undefined,
+  hasMessages: boolean
+): ResultsProgress | undefined {
+  if (hasMessages) {
     return session?.isWorking === true ? 'undeliveredWhileBusy' : 'undelivered';
   }
 

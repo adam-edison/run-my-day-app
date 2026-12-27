@@ -5,13 +5,19 @@ import {
   markCase,
   openPage,
   publishText,
+  readListedTest,
   readProgress,
   requireHandTest,
   startWithTicketBranch,
   submitTest,
   TWO_CASES,
 } from '../_fixtures/harness/hand-tests';
-import { changeFakeSession, removeFakeSession } from '../_fixtures/harness/harness';
+import {
+  changeFakeSession,
+  disconnectFromPhone,
+  findFakeSession,
+  removeFakeSession,
+} from '../_fixtures/harness/harness';
 
 const SESSION = '#38 Scan folders';
 
@@ -39,6 +45,24 @@ describe('what the list says about a hand test', () => {
     expect(whileBusy).toBe('undeliveredWhileBusy');
     expect(whileWorking).toBe('working');
     expect(afterAnswer).toBe('answered');
+  });
+
+  it('gives the address of the chat on the web while the session is connected', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    const address = await openPage(harness);
+    await markCase(address, requireHandTest(harness), { number: 1, result: 'passed' });
+    const beforeSubmission = await readListedTest(address);
+    await submitTest(address, requireHandTest(harness));
+    const { id } = await findFakeSession(harness, SESSION);
+
+    const whileConnected = await readListedTest(address);
+    await disconnectFromPhone(harness, SESSION);
+    const whileDisconnected = await readListedTest(address);
+
+    expect(beforeSubmission.chatAddress).toBeUndefined();
+    expect(whileConnected.chatAddress).toBe(`https://claude.ai/code/session_${id}`);
+    expect(whileDisconnected.chatAddress).toBeUndefined();
   });
 
   it('says nothing about the stream when its session is gone or cannot be read', async () => {
