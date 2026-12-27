@@ -1,6 +1,6 @@
 import { createAccount } from './_fixtures/account';
 import { openSignedInAppWithServiceWorker, waitForUpdateBar } from './_fixtures/service-worker';
-import { addAndOpenTask } from './_fixtures/tasks';
+import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { readUpdateBarLayout } from './_fixtures/update-bar-fit';
 
@@ -21,6 +21,7 @@ test.describe('update bar fit', () => {
 
     await createAccount(page, 'update-bar-fit@example.com');
     await openSignedInAppWithServiceWorker(page);
+    await openPlan(page);
     await waitForUpdateBar(page, webDirectory);
     await expect
       .poll(() => readUpdateBarLayout(page, page.getByRole('button', { name: 'Add', exact: true })))
