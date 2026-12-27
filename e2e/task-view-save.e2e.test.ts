@@ -83,13 +83,14 @@ test.describe('saving task views', () => {
     await sorts.getByRole('button', { name: 'Direction, Descending' }).click();
     await page.getByRole('menuitem', { name: 'Ascending' }).click();
     await closeSheet(page);
-    await expect(page.getByText('All changes saved')).toBeVisible();
+    const saveStatus = page.getByRole('status').filter({ hasText: 'All changes saved' });
+    await expect(saveStatus).toBeVisible();
     await expect
       .poll(() =>
         readTaskViewsLayout(page, {
-          parts: [page.getByRole('status'), resetButton],
-          list: page.getByRole('status'),
-          rows: page.getByRole('status'),
+          parts: [saveStatus, resetButton],
+          list: saveStatus,
+          rows: saveStatus,
         })
       )
       .toEqual(laidOut);

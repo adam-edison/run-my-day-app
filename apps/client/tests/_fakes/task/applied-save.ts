@@ -1,0 +1,52 @@
+import { randomUUID } from 'node:crypto';
+
+import { withPostponeChange } from '@run-my-day/core/sync';
+import {
+  type CompletionMoment,
+  isEndCountBelowCompletions,
+  keepStepProgress,
+  keepStepSettings,
+  restartRecurringTask,
+  type Task,
+  toCompletionRecord,
+  toPlacedGroups,
+  toStatusAfterSteps,
+  toWholeTaskRequest,
+  type UpdateTaskRequest,
+} from '@run-my-day/core/task';
+
+import { toSavedRepeat } from './saved-repeat';
+
+export function applySave(
+  task: Task,
+  request: UpdateTaskRequest,
+  moment: CompletionMoment
+): 'saved' | 'endCountBelowCompletions' {
+  const { postponeChange = 0 } = withPostponeChange(task, request, moment);
+  task.postponeCount = Math.max(0, (task.postponeCount ?? 0) + postponeChange);
+  const save = toWholeTaskRequest(task, request);
+  const repeat = toSavedRepeat(task, save);
+  if (isEndCountBelowCompletions(repeat)) {
+    return 'endCountBelowCompletions';
+  }
+
+  const requestedStatus = request.status ?? task.status;
+  const stepEdits = keepStepSettings(task.steps, save.steps);
+  const steps = keepStepProgress(task, stepEdits, requestedStatus);
+  task.title = save.title;
+  task.priority = save.priority ?? task.priority;
+  task.notes = save.notes ?? task.notes;
+  task.due = save.due;
+  task.groups = toPlacedGroups(save.groups, save.steps);
+  task.steps = steps.map(({ id, groupId = null, ...step }) => ({
+    id: id ?? randomUUID(),
+    groupId,
+    ...step,
+  }));
+  const savedStatus = toStatusAfterSteps(task.steps, requestedStatus);
+  Object.assign(task, toCompletionRecord(task, savedStatus, moment.now));
+  task.status = savedStatus;
+  task.repeat = repeat;
+  Object.assign(task, restartRecurringTask(task, moment));
+  return 'saved';
+}

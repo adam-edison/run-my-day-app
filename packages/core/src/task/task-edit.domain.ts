@@ -18,7 +18,7 @@ export interface EstimatedStepGroup {
 
 export type CompletionRecord = Pick<
   Task,
-  'lastCompletedAt' | 'completionCount' | 'statusBeforeDone'
+  'lastCompletedAt' | 'completionCount' | 'postponeCount' | 'statusBeforeDone'
 >;
 
 export type TaskCompletionState = CompletionRecord & Pick<Task, 'status'>;
