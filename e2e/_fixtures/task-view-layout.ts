@@ -9,6 +9,15 @@ import {
 } from './boxes';
 import type { TaskViewsLayout, TaskViewsParts } from './layout.domain';
 
+export const viewsLaidOut = {
+  arePartsOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsApart: true,
+  isEachViewRowOnOneLine: true,
+  areViewRowsApart: true,
+  areViewRowsInsideTheList: true,
+};
+
 export async function readTaskViewsLayout(
   page: Page,
   { parts, list, rows }: TaskViewsParts

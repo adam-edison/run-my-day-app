@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { dueDateDialog } from './due';
 import { holdNextRequest } from './held-request';
-import { historyRow } from './history';
+import { useHistoryByKeyboard } from './history-keyboard';
 import { findTaskRows } from './manual-order';
 import { pressTabUntilFocused } from './repeat-count';
 import { openStep } from './step-list';
@@ -11,11 +11,13 @@ export async function useTasksByKeyboard(page: Page): Promise<void> {
   await searchTasks(page);
   await filterAndSaveView(page);
   await chooseRepeatOfNewTask(page);
+  await addTwoTasks(page);
   await page.getByRole('link', { name: 'Pay rent', exact: true }).click();
   await moveInStatusMenu(page);
   await insertStep(page);
   await typeStepLength(page);
-  await readHistory(page);
+  await typeStepLoops(page);
+  await useHistoryByKeyboard(page);
 }
 
 async function searchTasks(page: Page): Promise<void> {
@@ -85,8 +87,41 @@ async function chooseRepeatOfNewTask(page: Page): Promise<void> {
   await expect(dialog.getByRole('button', { name: 'Repeat, Daily' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await window.getByLabel('Task title').focus();
+  await page.keyboard.type('Pay gas');
+  await window.getByRole('button', { name: 'Clear' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(window.getByLabel('Task title')).toBeFocused();
+  await expect(window.getByLabel('Task title')).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(window).toBeHidden();
+}
+
+async function addTwoTasks(page: Page): Promise<void> {
+  const window = page.getByRole('dialog', { name: 'Add a task' });
+  const add = page.getByRole('button', { name: 'Add', exact: true });
+  await add.focus();
+  for (const title of ['Water plants', 'Sweep floor']) {
+    await page.keyboard.press('Enter');
+    await expect(window.getByLabel('Task title')).toBeFocused();
+    await page.keyboard.type(title);
+    await page.keyboard.press('Enter');
+    await expect(window).toBeHidden();
+    await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+    await expect(add).toBeFocused();
+  }
+}
+
+async function typeStepLoops(page: Page): Promise<void> {
+  const row = page.getByRole('button', { name: /^Loops, / });
+  const dialog = page.getByRole('dialog', { name: 'Step loops' });
+  await row.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByLabel('Loops', { exact: true })).toBeFocused();
+  await page.keyboard.type('12');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(row).toHaveAccessibleName('Loops, 12');
 }
 
 async function moveInStatusMenu(page: Page): Promise<void> {
@@ -175,42 +210,6 @@ async function typeStepLength(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Length, 3 min 45 s' })).toBeVisible();
-}
-
-async function readHistory(page: Page): Promise<void> {
-  const range = page.getByRole('button', { name: /^Date range, / });
-  const search = page.getByRole('button', { name: 'Search history' });
-  const tasks = page.getByRole('button', { name: 'Tasks', exact: true });
-  const details = page.getByRole('dialog', { name: 'Buy milk' });
-  const row = historyRow(page, { title: 'Buy milk', change: 'Added' });
-  await page.goto('/history');
-  await expect(row).toBeVisible();
-  await pressTabUntilFocused(page, range);
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'Last 7 days' })).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(range).toHaveAccessibleName('Date range, All time');
-  await expect(range).toBeFocused();
-
-  await pressTabUntilFocused(page, search);
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('milk');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Close search' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(search).toBeFocused();
-
-  await pressTabUntilFocused(page, tasks);
-  await page.keyboard.press('Enter');
-  await expect(tasks).toHaveAttribute('aria-pressed', 'true');
-  await pressTabUntilFocused(page, row);
-  await page.keyboard.press('Enter');
-  await expect(details).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(details).toBeHidden();
-  await expect(row).toBeFocused();
 }
 
 function statusItem(page: Page, name: string): Locator {

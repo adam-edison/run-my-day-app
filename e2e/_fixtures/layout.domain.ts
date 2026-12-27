@@ -7,32 +7,6 @@ export interface Box {
   height: number;
 }
 
-export interface DigitDialogLayout {
-  isDialogOnScreen: boolean;
-  arePartsInsideDialog: boolean;
-  arePartsApart: boolean;
-  isFieldTextWhole: boolean;
-}
-
-export interface StepRowsLayout {
-  areRowsInsideScreenWidth: boolean;
-  isEachRowOnOneLine: boolean;
-  arePartsApart: boolean;
-  summaryLineCount: number;
-}
-
-export interface RoutineListLayout {
-  isPageInsideScreenWidth: boolean;
-  areRowsInsideScreenWidth: boolean;
-  areTextsInsideRows: boolean;
-  arePartsApart: boolean;
-}
-
-export interface RoutineListParts {
-  form: Locator;
-  rows: Locator;
-}
-
 export interface MenuLayout {
   isMenuOnScreen: boolean;
   areItemsInsideMenu: boolean;

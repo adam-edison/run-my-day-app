@@ -1,10 +1,18 @@
 import { copyTaskAsNumberedTasks } from '../apps/server/tests/_fixtures/task/many-tasks';
 import { createAccount } from './_fixtures/account';
+import { readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { keptRunControls } from './_fixtures/kept-run';
+import { bottomEdge } from './_fixtures/layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
-import { openAddPicker } from './_fixtures/routines';
+import {
+  expectColorOnlyUnderMovingPointer,
+  expectEvenRoutineRows,
+  expectGroupTitleStays,
+  expectNameOnTwoLines,
+} from './_fixtures/routines-look';
+import { openAddPicker, openRoutineAddWindow } from './_fixtures/routines';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { expect, test } from './_fixtures/test-with-server';
@@ -19,7 +27,11 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   const kitchen = `Kitchen routine ${longEnd}`.slice(0, 200).trim();
   const cleaning = `Cleaning routine ${longEnd}`.slice(0, 200).trim();
   const morning = `Morning routine ${longEnd}`.slice(0, 200).trim();
+  const wholeDay = `Whole day ${longEnd}`.slice(0, 200).trim();
   const entries = page.getByRole('list', { name: 'Tasks and routines in this routine' });
+  const refusal = page.getByText('An included routine cannot include another routine', {
+    exact: true,
+  });
   const { current, overtime, minimize, runBar } = keptRunControls(page);
   await page.clock.install();
   await createAccount(page, 'routines-layout@example.com');
@@ -37,15 +49,43 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   });
   const stamps = await addTask(page, { title: 'Buy stamps', status: 'ready' });
   await addRoutine(page, kitchen, []);
-  const cleaningId = await addRoutine(page, cleaning, [stamps]);
+  const cleaningId = await addRoutine(
+    page,
+    cleaning,
+    Array.from({ length: 20 }, () => stamps)
+  );
   const morningId = await addRoutine(page, morning, [dressed, stamps, { routineId: cleaningId }]);
-  for (let number = 1; number <= 7; number += 1) {
+  const work = await addTask(page, {
+    title: 'Deep work',
+    steps: [{ title: 'Deep work', estimateSeconds: 86_340 }],
+  });
+  const wholeDayId = await addRoutine(page, wholeDay, [work]);
+  const sundayId = await addRoutine(page, 'Sunday', [{ routineId: wholeDayId }]);
+  await addTask(page, { title: 'Errand', status: 'ready' });
+  const copies = { sourceTitle: 'Errand', count: 12 };
+  await copyTaskAsNumberedTasks(testPostgres.settings, copies);
+  for (let number = 1; number <= 10; number += 1) {
     await addRoutine(page, `Routine ${number}`, []);
   }
 
-  await checkScreen(page, 'the Routines page with 10 routines', async () => {
+  await checkScreen(page, 'the Routines page with 15 routines', async () => {
     await page.goto('/routines');
     await expect(page.getByRole('link', { name: morning })).toBeAttached();
+  });
+
+  await test.step('its rows have one height, and its tabs stay while the rows scroll', () =>
+    expectEvenRoutineRows(page));
+
+  await checkScreen(page, 'the window to add a routine, with an error', async () => {
+    const dialog = await openRoutineAddWindow(page);
+    await dialog.getByLabel('Routine name').fill('  ');
+    await page.keyboard.press('Enter');
+    await expect(dialog.getByText('Enter a name.')).toBeVisible();
+  });
+
+  await checkScreen(page, 'a routine with a long name and the longest length', async () => {
+    await page.goto(`/routines/${sundayId}`);
+    await expectNameOnTwoLines(page, { name: wholeDay, length: '23 h 59 min' });
   });
 
   await checkScreen(page, 'a routine with a long name, a long task, and a routine', async () => {
@@ -67,27 +107,57 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   await checkScreen(page, 'the tools for selected tasks and routines', async () => {
     await chooseInEditorMenu(page, 'Select');
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();
+    const tools = page.getByRole('toolbar', { name: 'Selected tasks and routines' });
+    await expect.poll(() => bottomEdge(tools)).toBe(page.viewportSize()?.height);
   });
   await page.getByRole('button', { name: 'Done', exact: true }).click();
 
   await checkScreen(page, 'the outline of a routine', async () => {
     await chooseInEditorMenu(page, 'Outline');
-    await expect(page.getByRole('dialog', { name: 'Outline' })).toBeVisible();
+    const outline = page.getByRole('dialog', { name: 'Outline' });
+    const lines = [morning, cleaning, 'Buy stamps'].map(text => outline.getByText(text).last());
+    const [routine, included, step] = await Promise.all(lines.map(readBox));
+    expect(included?.x).toBeGreaterThan(routine?.x ?? Infinity);
+    expect(step?.x).toBeGreaterThan(included?.x ?? Infinity);
   });
 
+  await checkScreen(page, 'a routine of 20 tasks, opened from a long routine', async () => {
+    await page.goto(`/routines/${cleaningId}?trail=${morningId}`);
+    await expect(entries.getByRole('listitem')).toHaveCount(20);
+    await expect(page.getByRole('link', { name: morning })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the page to add a task or a routine', () => openAddPicker(page));
+
+  await test.step('the title of its tasks stays while they scroll', () =>
+    expectGroupTitleStays(page, 'Task 0003'));
+
+  await test.step('it colors a match under a moving pointer, and no match while typing', () =>
+    expectColorOnlyUnderMovingPointer(page, 'Kitchen'));
+  await page.keyboard.press('Escape');
+
   await checkScreen(page, 'the refusal of a routine inside a routine', async () => {
-    await page.goto(`/routines/${cleaningId}`);
     await openAddPicker(page);
     await page.getByRole('combobox', { name: 'Task or routine' }).fill('Kitchen');
     await page.getByRole('option', { name: `Add ${kitchen}` }).click();
-    await expect(
-      page.getByText('An included routine cannot include another routine', { exact: true })
-    ).toBeVisible();
+    await expect(refusal).toBeVisible();
+  });
+
+  await test.step('the red status scrolls back to the refusal', async () => {
+    await page.getByRole('button', { name: 'Close' }).click();
+    await entries.getByRole('listitem').first().hover();
+    await page.mouse.wheel(0, 5000);
+    await expect(refusal).not.toBeInViewport();
+    await page.getByRole('button', { name: /^Not saved/ }).click();
+    await expect(refusal).toBeInViewport({ ratio: 1 });
+  });
+
+  await checkScreen(page, 'the question before the refused change is left', async () => {
+    await page.getByRole('button', { name: /^Back to / }).click();
+    await expect(page.getByRole('button', { name: 'Leave without them' })).toBeVisible();
   });
 
   await checkScreen(page, 'the bar of a run in overtime on the Tasks page', async () => {
-    const copies = { sourceTitle: 'Buy stamps', count: 12 };
-    await copyTaskAsNumberedTasks(testPostgres.settings, copies);
     await startRoutine(page, morning);
     await expect(current.getByRole('heading', { name: longTitle })).toBeVisible();
     await page.clock.fastForward('06:00');
@@ -95,6 +165,8 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
     await minimize.click();
     await page.getByRole('tab', { name: 'Tasks' }).click();
     await expect(runBar).toContainText(/\+1:0\d/);
+    const areas = await readBox(page.getByRole('tablist', { name: 'Areas' }));
+    expect(await bottomEdge(runBar)).toBeCloseTo(areas.y, 0);
   });
 
   await checkScreen(page, 'the bar of a run in the task editor', async () => {

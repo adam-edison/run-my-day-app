@@ -1,13 +1,8 @@
-import type { Locator, Page } from '@playwright/test';
-
-import { isPageInsideScreenWidth } from './boxes';
-import { expect } from './test-with-server';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { PartsFit, ShownPart } from './parts-fit.domain';
 
 const minPressHeight = 39;
-
-const fitting: PartsFit = { overlaps: [], outside: [], cut: [], shortRows: [] };
 
 export async function readPartsFit(container: Locator): Promise<PartsFit> {
   const width = container.page().viewportSize()?.width ?? 0;
@@ -31,9 +26,8 @@ export async function readPartsFit(container: Locator): Promise<PartsFit> {
   };
 }
 
-export async function expectFit(page: Page, container: Locator): Promise<void> {
-  await expect.poll(() => readPartsFit(container)).toEqual(fitting);
-  expect(await isPageInsideScreenWidth(page)).toBe(true);
+export async function expectTallRows(page: Page): Promise<void> {
+  await expect.poll(async () => (await readPartsFit(page.locator('body'))).shortRows).toEqual([]);
 }
 
 function isShown(part: ShownPart): boolean {

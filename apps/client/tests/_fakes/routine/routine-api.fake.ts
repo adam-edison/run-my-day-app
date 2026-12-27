@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   type CreateRoutineRequest,
   type CreateRoutineResult,
@@ -80,10 +82,7 @@ export class RoutineApiFake implements RoutineApiInterface, RoutineEditorApiInte
     }
 
     const { name, entries } = result.update;
-    const savedEntries = entries.map((entry, index) => ({
-      ...entry,
-      id: entry.id ?? `${request.id}-entry-${index}`,
-    }));
+    const savedEntries = entries.map(entry => ({ ...entry, id: entry.id ?? randomUUID() }));
     const routine = toRoutine({ ...stored, name, entries: savedEntries }, saved);
     this.routines = this.routines.map(candidate =>
       candidate.id === routine.id ? routine : candidate

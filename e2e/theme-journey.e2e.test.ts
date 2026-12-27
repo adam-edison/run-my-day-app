@@ -13,7 +13,7 @@ import { pageBackgrounds, readPageBackground } from './_fixtures/screenshots';
 import { openTask } from './_fixtures/step-groups';
 import { readTaskListRows } from './_fixtures/task-list-rows';
 import { expect, test } from './_fixtures/test-with-server';
-import { readBackground } from './_fixtures/theme';
+import { chooseDarkForEveryPage, expectDeviceThemes, readBackground } from './_fixtures/theme';
 
 const themes = [
   {
@@ -52,6 +52,13 @@ test('the open app follows the theme of the device, and shows a task and a run i
   test.setTimeout(90_000);
   const dialog = dueDateDialog(page);
   const setDate = dialog.getByRole('button', { name: 'Set date' });
+
+  await test.step('the sign-in page follows the theme of the device', async () => {
+    await page.goto('/sign-in');
+    await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
+    await expectDeviceThemes(page);
+  });
+
   await createAccount(page, 'theme-journey@example.com');
   const late = { date: toIsoDate(dayFromToday(-3)), time: null, isOptional: false };
   const task = await addTask(page, { title: 'Pay rent', due: late, status: 'ready' });
@@ -69,6 +76,9 @@ test('the open app follows the theme of the device, and shows a task and a run i
       }
     }
   });
+
+  await test.step('Dark in the settings colors every page, and System follows the device again', () =>
+    chooseDarkForEveryPage(page));
 
   await checkScreen(page, 'the Calendar page that names missing server settings', async () => {
     await page.getByRole('link', { name: /^Calendar/ }).click();
@@ -130,6 +140,7 @@ test('the open app follows the theme of the device, and shows a task and a run i
 
   await addRoutine(page, 'Morning routine', [task]);
   await startRoutine(page, 'Morning routine');
+  await expect(keptRunControls(page).current).toBeVisible();
 
   for (const { colorScheme, accent, currentRow, focus } of themes) {
     await test.step(`the run in the ${colorScheme} colors`, async () => {

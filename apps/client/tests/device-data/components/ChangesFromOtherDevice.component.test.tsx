@@ -37,6 +37,27 @@ describe('open screens while another device makes changes', () => {
     expect(readTaskTitles()).toEqual(['Pay March rent']);
   });
 
+  it('shows the new date of a task, and drops a task that another device archived', async () => {
+    const booksId = '1b6a5c1e-2f3d-4e5a-8b7c-9d0e1f2a3b4c';
+    const books = toOneStepTask(booksId, 'Return library books', 'ready');
+    const server = new DeviceServerFake({
+      tasks: [toOneStepTask(rentId, 'Pay rent', 'ready'), books],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInScreens(createDeviceAppClients(database, server), '/tasks');
+    await screen.findByRole('link', { name: 'Return library books' });
+    const due = { date: '2099-12-18', time: null, isOptional: false };
+    await server.taskApi.saveTask({ id: rentId, due, editEventId: null });
+    await server.taskApi.saveTask({ id: booksId, status: 'archived', editEventId: null });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(readTaskTitles()).toEqual(['Pay rent']);
+    expect(screen.getByRole('link', { name: 'Pay rent, Dec 18 2099' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeOnTheScreen();
+  });
+
   it('connects to the changes again when the app is at the front again', async () => {
     const changeAppState = watchAppState();
     const server = new DeviceServerFake();

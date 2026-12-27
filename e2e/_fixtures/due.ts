@@ -12,12 +12,6 @@ export function dueTimeDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Choose the due time' });
 }
 
-export async function typeDueDate(page: Page, date: string): Promise<void> {
-  await dueRow(page).click();
-  await dueDateDialog(page).getByLabel('Date', { exact: true }).fill(date);
-  await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-}
-
 export async function dragClockHandTo(page: Page, x: number, y: number): Promise<void> {
   const minuteFace = dueTimeDialog(page).getByRole('radiogroup', { name: 'Minute' });
   const face = await minuteFace.boundingBox();
@@ -30,24 +24,11 @@ export async function dragClockHandTo(page: Page, x: number, y: number): Promise
   await page.mouse.up();
 }
 
-export async function typeDueTime(page: Page, time: string): Promise<void> {
-  await dueRow(page).click();
-  await dueDateDialog(page).getByLabel('Time', { exact: true }).fill(time);
-  await dueDateDialog(page).getByRole('button', { name: 'Set date' }).click();
-}
-
 export async function chooseRepeatEnds(page: Page, from: string, to: string): Promise<void> {
   await dueDateDialog(page)
     .getByRole('button', { name: `Repeat ends, ${from}` })
     .click();
   await page.getByRole('menuitem', { name: to }).click();
-}
-
-export async function removeRepeat(page: Page): Promise<void> {
-  await dueDateDialog(page)
-    .getByRole('button', { name: /^Repeat, / })
-    .click();
-  await page.getByRole('menuitem', { name: "Doesn't repeat" }).click();
 }
 
 export function endDateDialog(page: Page): Locator {
@@ -74,19 +55,6 @@ export async function openHardestDueDialog(page: Page, email: string): Promise<v
   await dialog.getByRole('button', { name: /^May 31, 2027/ }).click();
   await dialog.getByRole('button', { name: 'Set date' }).click();
   await expect(dialog.getByText('Choose an end date after the due date.')).toBeVisible();
-}
-
-export async function chooseDueDateWithRepeat(
-  page: Page,
-  date: string,
-  repeat: string | RegExp
-): Promise<void> {
-  const dialog = dueDateDialog(page);
-  await dueRow(page).click();
-  await dialog.getByLabel('Date', { exact: true }).fill(date);
-  await dialog.getByLabel('Date', { exact: true }).blur();
-  await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();
-  await page.getByRole('menuitem', { name: repeat }).click();
 }
 
 function repeatEndsBox(page: Page, shown: string): Locator {

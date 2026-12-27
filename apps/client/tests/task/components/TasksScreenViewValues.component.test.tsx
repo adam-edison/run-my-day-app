@@ -87,4 +87,33 @@ describe('adding a task on the Tasks page with a view chosen', () => {
       ['Call bank', 'inbox', { date: '2026-12-17', time: null, isOptional: false }],
     ]);
   });
+
+  it('finds an archived task only in the Archived view, and brings it back to All tasks as Ready', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([
+      toOneStepTask('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', 'Return library books', 'archived'),
+    ]);
+    await openTasks(createAppClientsFake({ taskApi, taskViewApi: new TaskViewApiFake([]) }));
+    expect(
+      await screen.findByRole('button', { name: 'View, All tasks, 0 tasks' })
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Return library books' })).toBeNull();
+
+    const views = within(await openViews(user));
+    expect(views.queryByRole('button', { name: 'More for Archived' })).toBeNull();
+    await user.press(await views.findByRole('button', { name: 'Archived' }));
+    expect(screen.getByRole('button', { name: 'View, Archived, 1 task' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: 'Return library books' }));
+    await user.press(await screen.findByRole('button', { name: 'Status, Archived' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Ready' }));
+    await screen.findByRole('button', { name: 'Status, Ready' });
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'View, Archived, 0 tasks' })
+    ).toBeOnTheScreen();
+    await user.press(within(await openViews(user)).getByRole('button', { name: 'All tasks' }));
+    expect(screen.getByRole('button', { name: 'View, All tasks, 1 task' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Return library books' })).toBeOnTheScreen();
+  });
 });
