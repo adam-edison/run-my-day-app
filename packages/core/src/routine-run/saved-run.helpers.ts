@@ -18,6 +18,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     stepRuns,
     pauseChanges,
     extensions,
+    skippedIndexes,
     saves,
   } = context;
   return {
@@ -36,6 +37,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     stepRuns,
     pauseChanges,
     extensions,
+    skippedIndexes,
     saves,
     savedAt,
   };
@@ -48,11 +50,19 @@ export function toRestoredContents(
     pauseChanges = [],
     extendedMilliseconds = 0,
     extensions = [],
+    skippedIndexes = [],
     ...savedRun
   }: SavedRun,
   now: number
 ) {
-  const kept = { ...savedRun, pauseSeconds, pauseChanges, extendedMilliseconds, extensions };
+  const kept = {
+    ...savedRun,
+    pauseSeconds,
+    pauseChanges,
+    extendedMilliseconds,
+    extensions,
+    skippedIndexes,
+  };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

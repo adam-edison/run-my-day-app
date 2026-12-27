@@ -9,7 +9,7 @@ A metric has one of three kinds: count, balance, or interval.
 
 Every task, step, and routine also has system metrics, computed from the activity log with no entries to record: time spent, from the real times of its runs, completions, and misses. Conditions, habits, and goals can use them like any other metric.
 
-A step is missed for a day when its task was due that day, the step's unlock conditions were met, and the day ended with the step neither done nor skipped. A miss is judged only at the end of the day. A step done later the same day is not missed. A step done on a later day records a miss on its due day and the completion on the day it is done. A task is missed for a day when any of its steps is missed that day, and it counts at most one miss a day. A routine is missed for a day when any of its tasks is missed that day. A miss is recorded for one-time and recurring tasks alike, whatever a repeat's "if missed" setting.
+A step is missed for a day when its task was due that day, the step's unlock conditions were met, and the day ended with the step not done. A skip in a run does not change that. A miss is judged only at the end of the day. A step done later the same day is not missed. A step done on a later day records a miss on its due day and the completion on the day it is done. A task is missed for a day when any of its steps is missed that day, and it counts at most one miss a day. A routine is missed for a day when any of its tasks is missed that day. A miss is recorded for one-time and recurring tasks alike, whatever a repeat's "if missed" setting.
 
 ```text
 "Morning meds", due daily; Tuesday you do nothing
