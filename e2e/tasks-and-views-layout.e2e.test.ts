@@ -71,7 +71,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
   await page.keyboard.press('Escape');
 
   await checkScreen(page, 'the capture window with a date and a repeat', async () => {
-    const form = page.getByRole('form', { name: 'Add a task' });
+    const form = page.getByRole('dialog', { name: 'Add a task' });
     const dialog = dueDateDialog(page);
     await form.getByRole('button', { name: 'Repeat', exact: true }).click();
     await dialog.getByRole('button', { name: "Repeat, Doesn't repeat" }).click();

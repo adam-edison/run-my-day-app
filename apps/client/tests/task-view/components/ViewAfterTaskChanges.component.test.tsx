@@ -52,7 +52,7 @@ describe('the open task view when its tasks change', () => {
     await user.clear(await screen.findByLabelText('Title'));
     await user.type(screen.getByLabelText('Title'), 'Pay the boss back');
     await screen.findByText('All changes saved');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await screen.findByRole('button', { name: 'View, Replies, 2 tasks' });
     const titlesAfterRename = readTaskTitles();
 
@@ -60,7 +60,7 @@ describe('the open task view when its tasks change', () => {
     await chooseInEditorMenu(user, 'Archive task');
     await user.press(screen.getByRole('button', { name: 'Archive' }));
     await screen.findByText('Archived, read-only');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await screen.findByRole('button', { name: 'View, Replies, 1 task' });
     const titlesAfterArchive = readTaskTitles();
 
@@ -69,7 +69,7 @@ describe('the open task view when its tasks change', () => {
     await user.press(screen.getByRole('menuitem', { name: 'Done' }));
     await user.press(screen.getByRole('button', { name: 'Complete all steps' }));
     await screen.findByText('Done, read-only');
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await screen.findByRole('button', { name: 'View, Replies, 1 task' });
 
     expect(titlesAtFirst).toEqual(['Reply to boss', 'Reply to Sam', 'Reply to Ann']);

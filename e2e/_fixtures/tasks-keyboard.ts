@@ -70,9 +70,9 @@ async function filterAndSaveView(page: Page): Promise<void> {
 }
 
 async function chooseRepeatOfNewTask(page: Page): Promise<void> {
-  const window = page.getByRole('dialog', { name: 'Capture a task' });
+  const window = page.getByRole('dialog', { name: 'Add a task' });
   const dialog = dueDateDialog(page);
-  await page.getByRole('button', { name: 'Quick capture a task' }).focus();
+  await page.getByRole('button', { name: 'Add', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(window.getByLabel('Task title')).toBeFocused();
   await window.getByRole('button', { name: 'Repeat', exact: true }).focus();
