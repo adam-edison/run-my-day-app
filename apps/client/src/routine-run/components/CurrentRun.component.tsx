@@ -26,6 +26,7 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
       <>
         <KeepScreenOnButton screenOn={screenOn} />
         <RunMenu
+          key={state.routineId}
           onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
           onSkipTask={() => send({ type: 'taskSkipped' })}
         />

@@ -1,12 +1,16 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import {
   finishSteps,
   getCurrentStep,
+  getRunRows,
   getTimeLeft,
+  openPauseWindow,
+  openRunRows,
   openTimedRun,
   passSeconds,
+  readRow,
   toRunTask,
 } from '../../_fixtures/routine-run/timed-run';
 import { toRoutine } from '../../_fixtures/routine/routine-editor';
@@ -75,6 +79,71 @@ describe('starting Bedtime while Cleaning runs', () => {
     await finishSteps(user, 1);
 
     expect(await screen.findByText('Cleaning complete')).toBeOnTheScreen();
+  });
+
+  it('closes the question after Bedtime is stopped, and leaves Cleaning paused', async () => {
+    const user = userEvent.setup();
+    const sweep = toRunTask('Sweep floor');
+    const brush = toRunTask('Brush teeth');
+    await openTimedRun(
+      [toRoutine('cleaning', 'Cleaning', [sweep]), toRoutine('bedtime', 'Bedtime', [brush])],
+      [sweep, brush]
+    );
+    await testRouter.push('/routines');
+    await user.press(await screen.findByRole('button', { name: 'Start Bedtime' }));
+    await screen.findByLabelText('Paused Cleaning');
+    await user.press(screen.getByRole('button', { name: 'Pause' }));
+    await user.press(screen.getByRole('button', { name: 'Stop' }));
+
+    const question = within(screen.getByLabelText('Stop Bedtime?'));
+    await user.press(question.getByRole('button', { name: 'Stop' }));
+
+    expect(screen.getByText('Bedtime stopped. Cleaning is waiting.')).toBeOnTheScreen();
+    expect(screen.getByRole('heading', { name: 'Cleaning' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Stop Cleaning?')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeOnTheScreen();
+  });
+
+  it('closes the pause window of Bedtime when its last step ends', async () => {
+    const user = userEvent.setup();
+    const sweep = toRunTask('Sweep floor');
+    const brush = toRunTask('Brush teeth');
+    await openTimedRun(
+      [toRoutine('cleaning', 'Cleaning', [sweep]), toRoutine('bedtime', 'Bedtime', [brush])],
+      [sweep, brush]
+    );
+    await testRouter.push('/routines');
+    await user.press(await screen.findByRole('button', { name: 'Start Bedtime' }));
+    await screen.findByLabelText('Paused Cleaning');
+    await openPauseWindow(user);
+
+    await passSeconds(301);
+
+    expect(screen.getByRole('heading', { name: 'Cleaning' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Pause for')).not.toBeOnTheScreen();
+  });
+
+  it('shows the steps of Cleaning on the page of steps when the last step of Bedtime ends', async () => {
+    const user = userEvent.setup();
+    const sweep = toRunTask('Sweep floor');
+    const brush = toRunTask('Brush teeth');
+    await openTimedRun(
+      [toRoutine('cleaning', 'Cleaning', [sweep]), toRoutine('bedtime', 'Bedtime', [brush])],
+      [sweep, brush]
+    );
+    await testRouter.push('/routines');
+    await user.press(await screen.findByRole('button', { name: 'Start Bedtime' }));
+    await screen.findByLabelText('Paused Cleaning');
+    await openRunRows(user, 'All steps');
+    const during = getRunRows().map(readRow).join();
+
+    await passSeconds(301);
+    const after = getRunRows().map(readRow).join();
+
+    expect(during).toContain('Brush teeth');
+    expect(after).toContain('Sweep floor');
+    expect(after).not.toContain('Brush teeth');
+    expect(screen.getByText('Bedtime complete. Cleaning is waiting.')).toBeOnTheScreen();
   });
 
   it('says on the Tasks page that Cleaning is waiting, until the message is closed', async () => {
