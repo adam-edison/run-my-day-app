@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readFilterRowLayout } from './_fixtures/layout';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 
 test.describe('History filters on one row', () => {
   test('keeps the five History filter buttons on one row at phone width, and filters by kind', async ({
@@ -44,6 +44,7 @@ test.describe('History filters on one row', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByRole('button', { name: 'Account', exact: true })).toBeVisible();
 
     await addTask(page, 'Pay rent');

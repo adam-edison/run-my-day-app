@@ -14,7 +14,7 @@ test.describe('offline tasks', () => {
     await addTask(page, 'Call the bank');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
     await openSignedInAppWithServiceWorker(page);
-    await page.reload();
+    await page.goto('/tasks');
     await expect(page.getByRole('link', { name: 'Call the bank', exact: true })).toBeVisible();
 
     await context.setOffline(true);

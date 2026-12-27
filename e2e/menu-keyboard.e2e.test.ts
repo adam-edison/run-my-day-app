@@ -4,7 +4,7 @@ import { readMenuLayout } from './_fixtures/menu-layout';
 import { quickAddForm } from './_fixtures/quick-add';
 import { waitForSettledScreen } from './_fixtures/screenshots';
 import { expect, test } from './_fixtures/test-with-server';
-import { openAddWindow } from './_fixtures/tasks';
+import { openAddWindow, openPlan } from './_fixtures/tasks';
 import { openSorts } from './_fixtures/task-view-tools';
 
 const laidOut = { isMenuOnScreen: true, areItemsInsideMenu: true, isFocusedItemInsideMenu: true };
@@ -29,6 +29,7 @@ test.describe('menus by keyboard', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await openAddWindow(page);

@@ -2,7 +2,7 @@ import { chooseFromAccountMenu, fillNewAccount } from './_fixtures/account';
 import { readPageBackground, saveThemeScreenshots } from './_fixtures/screenshots';
 import { typeDueDate, typeDueTime } from './_fixtures/due';
 import { expect, test } from './_fixtures/test-with-server';
-import { addTask } from './_fixtures/tasks';
+import { addTask, openPlan } from './_fixtures/tasks';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.use({ timezoneId: 'America/New_York' });
@@ -41,6 +41,7 @@ test.describe('design screenshots', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
 
     for (const title of ['Water the plants', 'Book car service']) {
       await addTask(page, title);
@@ -53,7 +54,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByText('Jan 15 2099 17:00')).toBeVisible();
 
-    await page.goto('/');
+    await page.goto('/tasks');
     await expect(page.getByRole('list', { name: 'Tasks' })).toBeVisible();
     await saveThemeScreenshots(page, testInfo, 'tasks');
 
