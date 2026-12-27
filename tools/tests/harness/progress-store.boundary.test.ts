@@ -128,9 +128,10 @@ describe('the harness progress store', () => {
       const codeFolder = resolve(import.meta.dirname, '../../..');
       const scriptPath = 'tools/harness/run-harness-status.script.ts';
       const claudePath = await createFakeProgram('claude', "echo '[]'");
+      const psPath = await createFakeProgram('ps', 'true');
       const environment = {
         ...process.env,
-        PATH: `${dirname(claudePath)}:${process.env.PATH}`,
+        PATH: `${dirname(claudePath)}:${dirname(psPath)}:${process.env.PATH}`,
         RUN_MY_DAY_HARNESS_FOLDER: originalFolder,
       };
 

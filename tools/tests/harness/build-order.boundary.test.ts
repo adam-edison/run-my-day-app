@@ -66,6 +66,7 @@ describe('reading the build order from GitHub', () => {
           status: 'In Progress',
           milestone: '3. Alpha 0',
           labels: ['area: tasks list', 'bug'],
+          openBlockers: 0,
         },
         {
           itemId: 9038,
@@ -77,6 +78,7 @@ describe('reading the build order from GitHub', () => {
           status: 'Todo',
           milestone: null,
           labels: ['area: music'],
+          openBlockers: 0,
         },
       ]);
     });
@@ -112,6 +114,7 @@ describe('reading the build order from GitHub', () => {
           status: '',
           milestone: null,
           labels: [],
+          openBlockers: 0,
         },
       ]);
     });
