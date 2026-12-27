@@ -76,7 +76,7 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi, taskViewApi, runLogApi }: DeviceServerApis,
+  { taskApi, routineApi, taskViewApi, playlistApi, runLogApi }: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
@@ -99,6 +99,10 @@ function sendChange(
     saveManualOrder: request => taskViewApi.saveManualOrder(request, signal),
     addToManualOrder: request => taskViewApi.addToManualOrder(request, signal),
     deleteTaskView: request => taskViewApi.deleteTaskView(request, signal),
+    createPlaylist: request => playlistApi.createPlaylist(request, signal),
+    updatePlaylist: request => playlistApi.savePlaylist(request, signal),
+    archivePlaylist: request => playlistApi.archivePlaylist(request, signal),
+    restorePlaylist: request => playlistApi.restorePlaylist(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
   };
