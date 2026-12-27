@@ -42,6 +42,7 @@ export interface IconButtonProps {
 
 export interface WordButtonProps {
   text: string;
+  label?: string;
   icon?: ComponentType<IconProps>;
   isStrong?: boolean;
   isBusy?: boolean;

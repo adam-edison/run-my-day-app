@@ -7,6 +7,7 @@ import type { WordButtonProps } from '../button.domain';
 
 export function WordButton({
   text,
+  label,
   icon: Icon,
   isStrong = false,
   isBusy = false,
@@ -19,6 +20,7 @@ export function WordButton({
   return (
     <Pressable
       role="button"
+      aria-label={label}
       aria-busy={isBusy}
       disabled={isBusy || isDisabled}
       style={[styles.button, (isBusy || isDisabled) && styles.disabledButton]}

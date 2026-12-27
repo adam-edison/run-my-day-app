@@ -50,7 +50,7 @@ describe('playlist page', () => {
     expect(await screen.findByText('No tracks yet.')).toBeOnTheScreen();
     expect(screen.getByText('0 tracks')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Select' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Add tracks' })).toBeEnabled();
   });
 
   it('moves a track down with the action on its handle, and saves the new order', async () => {

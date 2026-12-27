@@ -27,7 +27,7 @@ describe('"Add tracks" sheet', () => {
     await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi, musicCatalog });
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
     const list = await screen.findByLabelText('Tracks to add');
     const buttons = within(list).getAllByRole('button', { name: /^Add / });
     expect(buttons[0]).toHaveAccessibleName('Add First Coffee');
@@ -35,7 +35,7 @@ describe('"Add tracks" sheet', () => {
     await user.press(buttons[0]!);
     expect(screen.getByText('Added to Kitchen.')).toBeOnTheScreen();
     await user.press(buttons[1]!);
-    await user.press(within(screen.getByLabelText('Add tracks')).getAllByLabelText('Close')[0]!);
+    await user.press(screen.getAllByRole('button', { name: 'Close' })[0]!);
 
     expect(readTrackNames()).toEqual(['Sunday Socks', 'First Coffee', 'Sunday Socks']);
     await waitFor(() =>
@@ -64,7 +64,7 @@ describe('"Add tracks" sheet', () => {
     const playlistApi = new PlaylistApiFake([kitchen]);
     await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi, musicCatalog });
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
 
     await user.type(await screen.findByLabelText('Search tracks'), search);
 
@@ -79,7 +79,7 @@ describe('"Add tracks" sheet', () => {
     const playlistApi = new PlaylistApiFake([kitchen]);
     await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi, musicCatalog });
     const user = userEvent.setup();
-    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
 
     await user.type(await screen.findByLabelText('Search tracks'), 'jazz');
 
@@ -92,7 +92,7 @@ describe('"Add tracks" sheet', () => {
     await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi });
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Add' }));
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
 
     expect(
       await screen.findByText('No tracks yet. Add a music folder and scan it.')

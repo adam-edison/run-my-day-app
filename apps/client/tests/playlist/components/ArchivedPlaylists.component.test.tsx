@@ -51,7 +51,7 @@ describe('archived playlists', () => {
     expect(await screen.findByText('Archived, read-only')).toBeOnTheScreen();
     expect(screen.queryByDisplayValue('Kitchen')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add tracks' })).toBeNull();
     expect(screen.queryByLabelText('Move Sunday Socks')).toBeNull();
     await chooseInEditorMenu(user, 'Restore playlist');
 

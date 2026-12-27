@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
@@ -28,6 +28,9 @@ export function ItemRow({
         </ThemedText>
       </RowLink>
       {children}
+      {isHighlighted && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.outline]} />
+      )}
     </View>
   );
 }
@@ -41,10 +44,8 @@ const useStyles = themedStyles(colors => ({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  highlighted: {
-    backgroundColor: colors.now,
-    boxShadow: `inset 0 0 0 2px ${colors.primary}`,
-  },
+  highlighted: { backgroundColor: colors.now },
+  outline: { borderWidth: 2, borderColor: colors.primary },
   link: {
     flex: 1,
     minWidth: 0,

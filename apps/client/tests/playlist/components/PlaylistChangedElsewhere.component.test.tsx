@@ -59,6 +59,6 @@ describe('an open playlist while another device makes changes', () => {
 
     expect(screen.getByText('Archived, read-only')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Move Sunday Socks')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add tracks' })).toBeNull();
   });
 });

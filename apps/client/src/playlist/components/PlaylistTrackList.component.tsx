@@ -47,6 +47,7 @@ export function PlaylistTrackList({
             />
             <WordButton
               text="Add"
+              label="Add tracks"
               icon={Plus}
               isStrong
               isDisabled={!canEdit}
