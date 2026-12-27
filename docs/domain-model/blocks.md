@@ -142,15 +142,15 @@ run:  E1  P1  E2  E3   (Paperwork is passed over the second time)
 
 ## One run at a time
 
-Only one run goes at a time. A run is a block from the calendar, a block you start by hand, or an on-demand run of a routine, task, session, or step. Whatever starts pauses everything else: a calendar block, an appointment, a run you start yourself, or a paused run that you resume. Confirming done or skipping on a paused run resumes it too. The paused run stays listed with the run that paused it. Its current step gets the Interrupted status and keeps its elapsed time. A background step and a timer are not runs, so they pause nothing.
+Only one run goes at a time. A run is a block from the calendar, a block you start by hand, or an on-demand run of a routine, task, session, or step. Whatever starts pauses everything else: a calendar block, an appointment, a run you start yourself, or a paused run that you resume. The pause is the same as your own pause, as steps.md describes. The current step stays current and keeps its elapsed time. A background step and a timer are not runs, so they pause nothing.
 
 ```text
 07:00  Morning routine runs; Shower current, estimate 10 min
 07:04  you start the step "Buy stamps" by hand
        -> Morning routine pauses; Shower keeps 4 min elapsed
-       -> Buy stamps is current; both runs are listed
-07:06  you confirm Shower done on the paused Morning routine
-       -> Morning routine resumes with its next step; Buy stamps pauses
+       -> Buy stamps runs, and shows that Morning routine is paused
+07:06  you resume Morning routine
+       -> Shower continues with 6 min left; Buy stamps pauses
 ```
 
 Two calendar blocks can overlap. The later one starts on time and pauses the earlier one.
@@ -162,14 +162,16 @@ Two calendar blocks can overlap. The later one starts on time and pauses the ear
 08:30  Workout ends -> free time
 ```
 
-A paused run resumes by itself when the run that paused it ends. When several runs are paused, the most recently paused one resumes first.
+A paused run waits until you resume it. When the run that is going completes or stops, the most recently paused run takes its place, still paused, and a notification says that it is waiting for you. A pause with a length waits for you too once something else starts.
 
 ```text
 09:00  Housework block runs
 09:20  you start the Stretch routine yourself -> Housework pauses
 09:25  you start the step "Buy stamps" by hand -> Stretch pauses
-09:40  Buy stamps done -> Stretch resumes, paused most recently
-09:50  Stretch complete -> Housework resumes
+09:40  Buy stamps done -> Stretch is waiting, paused most recently
+09:41  you resume Stretch
+09:50  Stretch complete -> Housework is waiting
+09:52  you resume Housework
 ```
 
 After an appointment, the paused run waits for you, with the return reminder that steps.md describes. You can resume it, or pause it again for more minutes.
@@ -231,15 +233,16 @@ An on-demand run of a routine, task, session, or step has no end time. It runs u
 15:10  Laundry complete
 ```
 
-A calendar block that starts during your own run starts on time. Your run pauses, usually between steps, because the look-ahead does not start a step that would run into the block. The paused run stays listed and resumes when the block ends.
+A calendar block that starts during your own run starts on time. Your run pauses, usually between steps, because the look-ahead does not start a step that would run into the block. The paused run waits for you when the block ends.
 
 ```text
 "Morning" block event 07:00-07:30
 06:50  you start the Laundry task yourself: Gather clothes 5 min, Load washer 8 min
 06:55  Gather clothes done; Load washer needs 8 min, and Morning starts in 5 min
        -> Load washer does not start
-07:00  Morning starts on time -> the Laundry run pauses and stays listed
-07:30  Morning ends -> the Laundry run resumes with Load washer
+07:00  Morning starts on time -> the Laundry run pauses
+07:30  Morning ends -> the Laundry run is waiting for you
+07:31  you resume -> Load washer starts
 ```
 
 You can start a block by hand, with a length, without a calendar event. It keeps the length you choose: it ends at its start time plus that length. A block started by hand follows every block rule for its length: the overbooked announcement, the block-end warning, the block end, and unfinished tasks staying due.

@@ -1,7 +1,9 @@
 import {
-  type RoutineRunActor,
-  type RoutineRunEvent,
+  type RunListActor,
+  type RunListEvent,
   toRoutineRunState,
+  toRunListState,
+  type WaitingRun,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -16,13 +18,13 @@ import { useRunTicker } from './use-run-ticker.hook';
 export function useRunPages(): RunPage {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
-  const send = useCallback((event: RoutineRunEvent) => actor.send(event), [actor]);
-  const stepIds = useMemo(() => state.steps.map(step => step.stepId), [state.steps]);
-  useRefusedRunSteps(stepIds, send);
+  const send = useCallback((event: RunListEvent) => actor.send(event), [actor]);
+  const { waitingRuns } = useRunList(actor);
+  useRefusedRunSteps(send);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isGoing);
   const screenOn = useKeptScreenOn(isGoing);
-  return { state, now, screenOn, isGoing, send };
+  return { state, waitingRuns, now, screenOn, isGoing, send };
 }
 
 export function useRunPage(): RunPage {
@@ -51,7 +53,7 @@ export function useRunRequest(id: string, { state, send }: RunPage): void {
 
   useEffect(() => {
     if (!showsItsEnd) {
-      send({ type: 'runRequested', routineId: id, runId: ids.createId() });
+      send({ type: 'runOpened', routineId: id, runId: ids.createId() });
     }
   }, [send, id, ids, showsItsEnd]);
 }
@@ -61,16 +63,32 @@ export function useRunningRoutine(isShown: boolean) {
   const state = useRunningRoutineState(actor);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
-  const resume = useCallback(() => actor.send({ type: 'resumed' }), [actor]);
-  return { state, now, isGoing, resume };
+  return { state, now, isGoing };
 }
 
-function useRunningRoutineState(actor: RoutineRunActor) {
+export function useWaitingRuns(): WaitingRun[] {
+  const actor = useRoutineRunActorRef();
+  const { waitingRuns } = useRunList(actor);
+  return waitingRuns;
+}
+
+export function useRunMessage() {
+  const actor = useRoutineRunActorRef();
+  const { message } = useRunList(actor);
+  return { message, onClose: () => actor.send({ type: 'messageClosed' }) };
+}
+
+function useRunList(actor: RunListActor) {
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => toRunListState(snapshot), [snapshot]);
+}
+
+function useRunningRoutineState(actor: RunListActor) {
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => toRoutineRunState(snapshot), [snapshot]);
 }
 
-function useRoutineRunActorRef(): RoutineRunActor {
+function useRoutineRunActorRef(): RunListActor {
   const actor = useContext(RoutineRunContext);
 
   if (actor === null) {

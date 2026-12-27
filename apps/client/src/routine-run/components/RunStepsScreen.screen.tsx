@@ -31,7 +31,7 @@ export function RunStepsScreen({ runPath, onLeave }: RunStepsScreenProps) {
   return (
     <>
       <BackButton fallback={runPath} />
-      <RunSteps state={state} now={now} />
+      <RunSteps key={state.routineId} state={state} now={now} />
     </>
   );
 }

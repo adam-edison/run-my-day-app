@@ -24,10 +24,11 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
     .slice(0, 200)
     .trim();
   const longText = `Squats ${'with a slow count and a long hold '.repeat(8)}`.slice(0, 200).trim();
-  const { current, overtime, done, pause, resume } = keptRunControls(page);
+  const { current, overtime, done, pause, resume, minimize } = keptRunControls(page);
   const stop = page.getByRole('button', { name: 'Stop', exact: true });
   const bulb = page.getByRole('button', { name: 'Keep screen awake' });
   const addTime = page.getByRole('dialog', { name: 'Add more time' });
+  const message = page.getByRole('status').filter({ hasText: 'is waiting' });
   const groupId = randomUUID();
   await page.clock.install({ time: new Date('2026-12-21T12:00:00.000Z') });
   await createAccount(page, 'run-layout@example.com');
@@ -45,6 +46,10 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
     groups: [{ id: groupId, name: longText, loopCount: 100, position: 0 }],
   });
   await addRoutine(page, longName, [skipped, vitamins, workout]);
+  const otherLongName = `Evening ${longName}`.slice(0, 200).trim();
+  const read = await addTask(page, { title: 'Read' });
+  await addRoutine(page, 'Bedtime', [read]);
+  await addRoutine(page, otherLongName, [skipped]);
 
   await checkScreen(page, 'a step with the longest title', async () => {
     await startRoutine(page, longName);
@@ -121,6 +126,42 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   await checkScreen(page, 'the step with the most time left', async () => {
     await addLongestTime(page);
     await expect(page.getByRole('timer', { name: 'Time left' })).toHaveText(/^100:40:/);
+  });
+
+  await checkScreen(page, 'a short routine with the longest routine paused', async () => {
+    await minimize.click();
+    await page.getByRole('button', { name: 'Start Bedtime' }).click();
+    await expect(current.getByRole('heading', { name: 'Read' })).toBeVisible();
+    await expect(page.getByRole('button', { name: `Resume ${longName}` })).toBeVisible();
+    for (const button of [done, pause]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  await checkScreen(page, 'the longest step with a short routine paused', async () => {
+    await minimize.click();
+    await page.getByRole('button', { name: `Start ${otherLongName}` }).click();
+    await expect(current.getByRole('heading', { name: longText })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resume Bedtime' })).toBeVisible();
+    for (const button of [done, pause]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  await checkScreen(page, 'the message that a short routine is waiting', async () => {
+    await done.click();
+    await expect(message).toHaveText(/ complete\. Bedtime is waiting\.$/);
+    for (const button of [done, resume, stop]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  await checkScreen(page, 'the message that the longest routine is waiting', async () => {
+    await done.click();
+    await expect(message).toHaveText(/^Bedtime complete\. Routine .+… is waiting\.$/);
+    for (const button of [done, resume, stop]) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
   });
 
   await checkScreen(page, 'the question before the run stops', async () => {

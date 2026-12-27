@@ -105,7 +105,7 @@ describe('a run while time passes', () => {
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
   });
 
-  it('opens the run that is going when another routine with the same name is started', async () => {
+  it('pauses the run that is going when another routine with the same name is started', async () => {
     const user = userEvent.setup();
     const shower = toRunTask('Shower');
     const read = toRunTask('Read');
@@ -120,7 +120,7 @@ describe('a run while time passes', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Start Morning routine' }));
 
-    expect(await screen.findByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
-    expect(screen.queryByText('Read')).not.toBeOnTheScreen();
+    expect(await screen.findByRole('heading', { name: 'Read' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Paused Morning routine')).toBeOnTheScreen();
   });
 });

@@ -1,7 +1,13 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
 import { toDayAndTimeHistory, toTimeZoneAt } from '../day-and-time/user-date.helpers';
-import type { RoutineRunApis, RoutineRunClock, RoutineRunPieceInput } from './routine-run.domain';
+import type {
+  RoutineRunApis,
+  RoutineRunClock,
+  RoutineRunContext,
+  RoutineRunInput,
+  RoutineRunPieceInput,
+} from './routine-run.domain';
 import {
   readNow,
   toCurrentRealSeconds,
@@ -32,8 +38,6 @@ export const isRunEnded = or([
 const RUN_SAVE_MILLISECONDS = 30_000;
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
-export const requestedRun = { target: 'loading', actions: 'requestRun' } as const;
-
 export const endedAtTimeUp = {
   guard: 'isTimeUp',
   target: 'advancing',
@@ -60,7 +64,7 @@ export const overtimeState = {
   },
 } as const;
 
-export const emptyRunContents = {
+const emptyRunContents = {
   runId: '',
   routineId: '',
   routineName: '',
@@ -79,9 +83,20 @@ export const emptyRunContents = {
   skippedIndexes: [],
   saves: [],
   notes: [],
-  isRunRequested: false,
   isRestored: false,
 };
+
+export function toFirstContents(
+  { savedRun, ...input }: RoutineRunInput,
+  clock: RoutineRunClock
+): RoutineRunContext {
+  if (savedRun === null) {
+    return { ...emptyRunContents, ...input };
+  }
+
+  const now = readNow(clock);
+  return { deviceTimeZone: input.deviceTimeZone, ...toRestoredContents(savedRun, now) };
+}
 
 export function createRunDelays(clock: RoutineRunClock) {
   return {
@@ -96,7 +111,6 @@ export function createRunDelays(clock: RoutineRunClock) {
 
 export function createRunGuards(clock: RoutineRunClock) {
   return {
-    isRunRequested: ({ context }: RoutineRunPieceInput) => context.isRunRequested,
     isRestored: ({ context }: RoutineRunPieceInput) => context.isRestored,
     isPaused: ({ context }: RoutineRunPieceInput) => context.pausedAt !== null,
     isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
@@ -119,15 +133,6 @@ export function createRunGuards(clock: RoutineRunClock) {
 
 export function createRunContents(clock: RoutineRunClock) {
   return {
-    requested: ({ event }: RoutineRunPieceInput) => {
-      assertEvent(event, 'runRequested');
-      return { routineId: event.routineId, runId: event.runId, isRunRequested: true, notes: [] };
-    },
-    restored: ({ event }: RoutineRunPieceInput) => {
-      assertEvent(event, 'restored');
-      const now = readNow(clock);
-      return toRestoredContents(event.run, now);
-    },
     started: (input: RoutineRunPieceInput) => {
       const now = clock.now();
       return toStartedContents(input, now);

@@ -1,10 +1,11 @@
 import type {
-  RoutineRunEvent,
   RoutineRunState,
   RunBarTime,
+  RunListEvent,
   RunOutlineLine,
   RunStep,
   SaveNote,
+  WaitingRun,
 } from '@run-my-day/core/routine-run';
 
 import type { Href } from 'expo-router';
@@ -21,10 +22,11 @@ export type RoutineRunProviderProps = PropsWithChildren<{ isShown: boolean }>;
 
 export interface RunPage {
   state: RoutineRunState;
+  waitingRuns: WaitingRun[];
   now: number;
   screenOn: KeptScreenOn;
   isGoing: boolean;
-  send: (event: RoutineRunEvent) => void;
+  send: (event: RunListEvent) => void;
 }
 
 export interface RoutineRunScreenProps {
@@ -108,6 +110,11 @@ export interface RunNextStepProps {
   onPress: () => void;
 }
 
+export interface WaitingRunLineProps {
+  waitingRuns: WaitingRun[];
+  onResume: (runId: string) => void;
+}
+
 export interface RunStepsProps {
   state: RoutineRunState;
   now: number;
@@ -176,7 +183,6 @@ export interface RunControlsProps {
 
 export interface RefusedStepRead {
   deviceData: DeviceDataInterface;
-  stepIds: string[];
   notedEntryIds: Set<string>;
-  onRefusal: (event: RoutineRunEvent) => void;
+  onRefusal: (event: RunListEvent) => void;
 }

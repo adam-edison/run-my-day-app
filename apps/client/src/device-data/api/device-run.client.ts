@@ -23,16 +23,21 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
 
   async readRuns(): Promise<SavedRun[]> {
     const { database } = await this.deviceLoader.whenOpen();
-    const rows = database.select().from(deviceRun).all();
+    const saved = database.select({ id: deviceRun.id }).from(deviceRun).all();
+    const rows = saved.flatMap(({ id }) => {
+      const isRun = eq(deviceRun.id, id);
+      return database.select().from(deviceRun).where(isRun).all();
+    });
     return rows.map(row => row.run);
   }
 
   async saveRun(run: SavedRun): Promise<void> {
     const { database } = await this.deviceLoader.whenOpen();
-    database.transaction(transaction => {
-      transaction.delete(deviceRun).run();
-      transaction.insert(deviceRun).values({ id: run.runId, run }).run();
-    });
+    database
+      .insert(deviceRun)
+      .values({ id: run.runId, run })
+      .onConflictDoUpdate({ target: deviceRun.id, set: { run } })
+      .run();
   }
 
   async removeRun(runId: string): Promise<void> {

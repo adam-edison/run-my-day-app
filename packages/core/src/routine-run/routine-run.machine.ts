@@ -6,14 +6,13 @@ import {
   createRunDelays,
   createRunGuards,
   createRunWrites,
-  emptyRunContents,
   endedAtTimeUp,
   endedCountdown,
   extendedStep,
   isRunEnded,
   isRunGoing,
   overtimeState,
-  requestedRun,
+  toFirstContents,
 } from './routine-run-actions.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
@@ -33,8 +32,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     guards: createRunGuards(clock),
     actions: {
       ...createRunWrites(apis, clock),
-      requestRun: assign(contents.requested),
-      restoreRun: assign(contents.restored),
       startRun: assign(contents.started),
       endStepAtTimeUp: assign(contents.endedAtTimeUp),
       endStepByDone: assign(contents.endedByDone),
@@ -51,22 +48,15 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
     },
   }).createMachine({
     id: 'routineRun',
-    context: ({ input }) => ({ ...input, ...emptyRunContents }),
-    initial: 'closed',
-    on: {
-      closed: [{ guard: isRunGoing, target: '.closed', actions: 'saveRun' }, { target: '.closed' }],
-    },
+    context: ({ input }) => toFirstContents(input, clock),
+    initial: 'opening',
     states: {
-      closed: { on: { opened: 'restoring', runRequested: { actions: 'requestRun' } } },
-      restoring: {
-        invoke: { src: 'readSavedRun' },
-        on: {
-          runRequested: { actions: 'requestRun' },
-          restored: { target: 'active', actions: ['restoreRun', 'saveRun'] },
-          nothingSaved: [{ guard: 'isRunRequested', target: 'loading' }, { target: 'idle' }],
-        },
+      opening: {
+        always: [
+          { guard: 'isRestored', target: 'active', actions: 'saveRun' },
+          { target: 'loading' },
+        ],
       },
-      idle: { on: { runRequested: requestedRun } },
       loading: {
         invoke: { src: 'loadRoutine', input: ({ context }) => context.routineId },
         on: {
@@ -75,15 +65,14 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
           loadFailed: 'loadFailed',
         },
       },
-      loadFailed: { on: { retried: 'loading', runRequested: requestedRun } },
-      notFound: { on: { runRequested: requestedRun } },
+      loadFailed: { on: { retried: 'loading' } },
+      notFound: {},
       active: {
         type: 'parallel',
         on: {
           stepRefused: { actions: 'recordStepRefusal' },
           noteClosed: { actions: 'closeNote' },
           pageHidden: { guard: isRunGoing, actions: 'saveRun' },
-          runRequested: { ...requestedRun, guard: isRunEnded },
         },
         states: {
           run: {

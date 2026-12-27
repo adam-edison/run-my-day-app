@@ -1,6 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { isEachInside } from './_fixtures/boxes';
-import { clickBeforeCharacter } from './_fixtures/notes-cursor';
+import { clickBeforeCharacter, moveCaret } from './_fixtures/notes-cursor';
 import {
   isSectionBarLaidOut,
   readNoteHeadersLayout,
@@ -97,8 +97,7 @@ test.describe('task notes layout', () => {
     await expect(sectionHeading).not.toBeInViewport();
 
     await clickBeforeCharacter(notes.getByText(/^Part 9X/), 7);
-    await field.press('ControlOrMeta+ArrowDown');
-    await field.press('End');
+    await moveCaret(field, 'end');
     await field.pressSequentially(' and glue');
     await page.mouse.wheel(0, -5000);
     await sectionHeading.click();
@@ -114,8 +113,7 @@ test.describe('task notes layout', () => {
     await expect(field).toHaveCount(0);
 
     await notes.click({ position: { x: 4, y: 4 } });
-    await field.press('ControlOrMeta+ArrowUp');
-    await field.press('Home');
+    await moveCaret(field, 'start');
     await field.press('Escape');
     await expect(firstHeader).toBeInViewport();
 
