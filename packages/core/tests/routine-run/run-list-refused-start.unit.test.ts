@@ -52,6 +52,26 @@ describe('a routine that cannot start while another one runs', () => {
     actor.stop();
   });
 
+  it('keeps Housework running when Errands cannot be loaded', async () => {
+    const { actor } = openRunList({
+      Housework: [toTask('Vacuum', 60 * 60)],
+      Errands: 'unreachable',
+    });
+    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readRunList(actor)).toEqual({
+      shown: 'Housework',
+      phase: 'running',
+      waiting: [],
+      message: { type: 'loadFailed' },
+    });
+    actor.stop();
+  });
+
   it('starts and switches nothing when the address of another run is opened', async () => {
     const { actor } = openRunList({
       Housework: [toTask('Vacuum', 60 * 60)],

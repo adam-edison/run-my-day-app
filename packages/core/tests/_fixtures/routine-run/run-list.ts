@@ -11,12 +11,17 @@ import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
 export function openRunList(
-  tasksByRoutine: Record<string, Task[]>,
+  tasksByRoutine: Record<string, Task[] | 'unreachable'>,
   runStore: RoutineRunApis['runStore'] = toRunStore()
 ) {
   const runLogApi = toRunLogApi();
   const getRoutine = vi.fn<RoutineRunApis['routineApi']['getRoutine']>(({ id }) => {
     const tasks = tasksByRoutine[id];
+
+    if (tasks === 'unreachable') {
+      return Promise.reject(new Error('The device database did not answer'));
+    }
+
     return tasks === undefined
       ? Promise.resolve({ type: 'rejected', rejection: 'notFound' })
       : Promise.resolve({ type: 'loaded', routine: { ...toRoutine(id, tasks), id } });
