@@ -2,20 +2,15 @@ import { z } from 'zod';
 
 import {
   addedSecondsSchema,
+  hasTimeUnlessSkipped,
   pauseLengthSecondsSchema,
-  realSecondsSchema,
+  stepRunResultSchema,
 } from '../activity-log/run-event.domain';
 import { routineNameSchema } from '../routine/routine.domain';
-import { stepEstimateSecondsSchema } from '../task/step-limits.domain';
 
-const stepRunRecordSchema = z.strictObject({
-  taskId: z.uuid(),
-  stepId: z.uuid(),
-  startedAt: z.iso.datetime(),
-  estimateSeconds: stepEstimateSecondsSchema,
-  realSeconds: realSecondsSchema,
-  outcome: z.enum(['done', 'skipped', 'interrupted']),
-});
+const stepRunRecordSchema = stepRunResultSchema
+  .extend({ taskId: z.uuid(), stepId: z.uuid(), startedAt: z.iso.datetime() })
+  .refine(hasTimeUnlessSkipped);
 
 const stepChangeFieldsSchema = z.strictObject({
   taskId: z.uuid(),
