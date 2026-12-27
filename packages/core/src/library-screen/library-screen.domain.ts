@@ -27,6 +27,8 @@ export type TrackSortProperty = MissingTag | 'length' | 'addedAt';
 
 export type TrackProperty = TrackSortProperty | 'missingMetadata';
 
+export type TrackValueProperty = 'artist' | 'album' | 'genre' | 'mood' | 'key' | 'language';
+
 export type TrackFilter = ListGroup<TrackProperty>;
 
 export type TrackSort = ListSort<TrackSortProperty>;

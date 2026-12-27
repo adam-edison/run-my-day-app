@@ -6,9 +6,9 @@ A change that the server accepts shows on every other open device within 2 secon
 
 A change that the server refuses stays on the device, marked refused, through reloads and new app versions. The task, routine, or task view shows the refusal until that change is accepted or replaced. The changes after a refused change keep being sent.
 
-A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
+A refused change is sent again each time the device starts a new app version, and each time you change that task, routine, or task view. It is sent once more after another change to that item is accepted, because that change can remove the reason for the refusal. When a newer save of a task or a routine is accepted, it replaces only that item's earlier refused saves of the same fields. "Next date" counts as a save of the due date. For a task view, it replaces only refused saves of the same kind: an accepted new name does not replace a refused manual order. A refused step done, completion, undo, or delete stays refused until the server accepts it.
 
-An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the completion cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first.
+An undo that the server can never accept is dropped. The device shows the server's version of the task, and says once that the change cannot be undone. This happens when the task changed after the completion, or when another device checked off the same step first. When the server refused the change itself, the device forgets both the change and its undo, because the server never made the change.
 
 ```text
 Waiting: save "Vitamins" with 1 time, then rename "Pay rent" to "Pay March rent"
@@ -104,6 +104,16 @@ An open task or routine updates each field that you are not changing. A field th
 "Pay rent" is open on the phone. You are typing in its notes.
 laptop  you rename it to "Pay March rent"
 -> the phone shows "Pay March rent", and your notes stay as you typed them
+```
+
+When a routine is refused because of an entry that you added, the entry stays in the open routine until you remove it or undo it.
+
+```text
+"Evening routine" is open on the phone.
+laptop  you put Evening routine inside Weekday routine
+phone   you put Weekday routine inside Evening routine
+-> refused, Evening routine would contain itself; Weekday routine stays in the list
+phone   you remove Weekday routine  -> the refusal goes away
 ```
 
 Undo and Redo reverse only the changes that you made in the open editor. When another device changed the same field after you, Undo puts back the value from before your change.

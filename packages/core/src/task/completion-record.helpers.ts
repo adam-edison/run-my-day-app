@@ -3,29 +3,32 @@ import type { TaskProgress } from './task-request.domain';
 import type { TaskStatus } from './task.domain';
 
 export function toCompletionRecord(
-  { status: statusBefore, lastCompletedAt, completionCount, statusBeforeDone }: TaskCompletionState,
+  { status: statusBefore, lastCompletedAt, statusBeforeDone, ...counts }: TaskCompletionState,
   status: TaskStatus,
   now: string
 ): CompletionRecord {
   const isCompleted = status === 'done' && statusBefore !== 'done';
 
   if (isCompleted) {
-    const count = completionCount + 1;
-    return { lastCompletedAt: now, completionCount: count, statusBeforeDone: statusBefore };
+    const completionCount = counts.completionCount + 1;
+    const statusBeforeDone = statusBefore;
+    return { lastCompletedAt: now, completionCount, postponeCount: 0, statusBeforeDone };
   }
 
   const keptStatus = isKeepingDone(status) ? statusBeforeDone : undefined;
-  return { lastCompletedAt, completionCount, statusBeforeDone: keptStatus };
+  const { completionCount, postponeCount } = counts;
+  return { lastCompletedAt, completionCount, postponeCount, statusBeforeDone: keptStatus };
 }
 
 export function toRestoredRecord(
   before: TaskCompletionState,
-  { status, lastCompletedAt, completionCount, statusBeforeDone }: Omit<TaskProgress, 'steps'>
+  { status, lastCompletedAt, statusBeforeDone, ...counts }: Omit<TaskProgress, 'steps'>
 ): CompletionRecord {
   const savedStatus = statusBeforeDone ?? before.statusBeforeDone;
   return {
     lastCompletedAt,
-    completionCount: completionCount ?? before.completionCount,
+    completionCount: counts.completionCount ?? before.completionCount,
+    postponeCount: counts.postponeCount ?? before.postponeCount,
     statusBeforeDone: isKeepingDone(status) ? savedStatus : undefined,
   };
 }

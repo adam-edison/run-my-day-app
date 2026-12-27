@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { UpdateRoutineRequest } from '../../src/routine/routine';
 import { toRoutineEditorState } from '../../src/routine-editor/routine-editor';
 import {
   startReadyRoutineEditor,
@@ -136,6 +137,60 @@ describe('changes from another device in the open routine editor', () => {
     expect(whileDragging).toEqual(['Shower', 'Vitamins']);
     expect(new Set(afterwards)).toEqual(new Set(['Shower', 'Stretch', 'Vitamins']));
     expect(afterwards.indexOf('Vitamins')).toBeLessThan(afterwards.indexOf('Shower'));
+  });
+
+  it('keeps an added routine that the server refused in the list, and saves its removal', async () => {
+    const evening = toRoutine('Evening routine', []);
+    const weekday = toRoutine('Weekday routine', []);
+    const saveRoutine = vi.fn(async (request: UpdateRoutineRequest) => {
+      const [added] = request.entryChanges?.added ?? [];
+      const entries = added === undefined ? [] : [{ id: added.id, routine: weekday }];
+      return { type: 'saved' as const, routine: { ...evening, entries } };
+    });
+    const { actor, routineApi } = await startReadyRoutineEditor({
+      routine: evening,
+      routines: [evening, weekday],
+      saveRoutine,
+    });
+
+    actor.send({ type: 'routineChosen', routine: weekday });
+    await vi.waitFor(() =>
+      expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
+    );
+    actor.send({ type: 'saveRefused', rejection: 'containsItself' });
+    await vi.waitFor(() => expect(routineApi.listRoutines).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot().matches({ open: { refreshing: 'idle' } })).toBe(true)
+    );
+    const refused = toRoutineEditorState(actor.getSnapshot());
+    const key = refused.entries[0]!.key;
+    actor.send({ type: 'selectStarted' });
+    actor.send({ type: 'entryToggled', key });
+    actor.send({ type: 'selectedRemoved' });
+    actor.send({ type: 'selectEnded' });
+
+    await vi.waitFor(() => expect(saveRoutine).toHaveBeenCalledTimes(2));
+    expect(toEntryNames(refused.entries)).toEqual(['Weekday routine']);
+    expect(saveRoutine.mock.calls[1]?.[0].entryChanges?.deletedIds).toEqual([key]);
+    await vi.waitFor(() =>
+      expect(toRoutineEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
+    );
+    expect(toRoutineEditorState(actor.getSnapshot()).entries).toEqual([]);
+  });
+
+  it('shows that another device archived the routine while an added routine is refused', async () => {
+    const evening = toRoutine('Evening routine', []);
+    const weekday = toRoutine('Weekday routine', []);
+    const { actor, routineApi } = await startReadyRoutineEditor({
+      routine: evening,
+      routines: [evening, weekday],
+    });
+    routineApi.listRoutines.mockResolvedValue([{ ...evening, isArchived: true }, weekday]);
+
+    actor.send({ type: 'routineChosen', routine: weekday });
+    actor.send({ type: 'saveRefused', rejection: 'containsItself' });
+
+    await vi.waitFor(() => expect(toRoutineEditorState(actor.getSnapshot()).isArchived).toBe(true));
   });
 
   it('shows that another device archived the routine', async () => {

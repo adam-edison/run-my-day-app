@@ -11,7 +11,7 @@ import type { MusicFolderListProps } from '../music-library.domain';
 import { toTrackCountText } from '../music-library.messages';
 import { MusicFolderRow } from './MusicFolderRow.component';
 import { MusicLibraryButton } from './MusicLibraryButton.component';
-import { MusicSettingRow } from './MusicSettingRow.component';
+import { IconSettingRow } from '../../layout/components/IconSettingRow.component';
 import { ScanStatus } from './ScanStatus.component';
 import { UnaddedFilesLink } from './UnaddedFilesLink.component';
 
@@ -54,11 +54,11 @@ export function MusicFolderList({ state, addFolder, removeFolder, scan }: MusicF
         />
       </View>
       {progress === null ? (
-        <MusicSettingRow icon={Music} label="Library">
+        <IconSettingRow icon={Music} label="Library">
           <ThemedText variant="muted" aria-live="polite" style={styles.count}>
             {phase === 'scanning' ? 'Finding your music files…' : toTrackCountText(trackCount)}
           </ThemedText>
-        </MusicSettingRow>
+        </IconSettingRow>
       ) : (
         <ScanStatus progress={progress} />
       )}

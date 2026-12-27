@@ -18,7 +18,7 @@ import type {
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   CompletionUndoServiceInterface,
-  TaskProgressServiceInput,
+  CompletionUndoServiceInput,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
@@ -32,7 +32,7 @@ export class CompletionUndoService implements CompletionUndoServiceInterface {
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
 
-  constructor(input: TaskProgressServiceInput) {
+  constructor(input: CompletionUndoServiceInput) {
     this.userId = input.signedInUser.id;
     this.taskRepository = input.taskRepository;
     this.activityLogRepository = input.activityLogRepository;

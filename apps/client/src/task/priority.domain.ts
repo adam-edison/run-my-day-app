@@ -2,15 +2,6 @@ import type { TaskPriority } from '@run-my-day/core/task';
 
 import type { MenuAnchor } from '../layout/layout.domain';
 
-export interface PriorityMark {
-  text: string;
-  spoken: string;
-}
-
-export interface PriorityMarkProps {
-  priority: TaskPriority;
-}
-
 export interface PriorityFlagProps {
   priority: TaskPriority;
   size?: number;

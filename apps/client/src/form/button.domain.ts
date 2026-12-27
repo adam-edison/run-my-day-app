@@ -9,7 +9,7 @@ export interface ButtonProps {
   title: string;
   variant?: ButtonVariant;
   icon?: ComponentType<IconProps>;
-  isLarge?: boolean;
+  size?: 'normal' | 'wide' | 'large';
   disabled?: boolean;
   'aria-busy'?: boolean;
   'aria-label'?: string;
@@ -35,7 +35,7 @@ export interface IconButtonProps {
   menuState?: 'open' | 'closed';
   isPressed?: boolean;
   isInBar?: boolean;
-  tone?: 'plain' | 'muted' | 'destructive';
+  tone?: 'plain' | 'muted' | 'destructive' | 'focus';
   onPressStart?: () => void;
   onPress: (event: GestureResponderEvent) => void;
 }

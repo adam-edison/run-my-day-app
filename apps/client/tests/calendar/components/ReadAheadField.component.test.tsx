@@ -16,7 +16,7 @@ describe('read ahead setting', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -39,7 +39,7 @@ describe('read ahead setting', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -59,7 +59,7 @@ describe('read ahead setting', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 30 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -81,7 +81,7 @@ describe('read ahead setting', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -103,7 +103,7 @@ describe('read ahead setting', () => {
     });
     calendarApi.failsReadAhead = true;
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -132,7 +132,7 @@ describe('read ahead setting', () => {
     });
     calendarApi.losesReadAheadAnswer = true;
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     const field = screen.getByLabelText('Number of days');
@@ -156,7 +156,7 @@ describe('read ahead setting', () => {
       blocksCalendar: null,
     });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
     const user = userEvent.setup();
     await user.press(await screen.findByRole('button', { name: 'Read ahead, 2 days' }));
     await user.type(screen.getByLabelText('Number of days'), '0');
@@ -174,7 +174,7 @@ describe('read ahead setting', () => {
   ])('shows the row while the connection has the state $state', async status => {
     const calendarApi = new CalendarApiFake(status);
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
 
     expect(await screen.findByRole('button', { name: 'Read ahead, 30 days' })).toBeOnTheScreen();
   });
@@ -182,7 +182,7 @@ describe('read ahead setting', () => {
   it('shows no row while Google Calendar is not connected', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
 
-    await openSettings(createAppClientsFake({ calendarApi }));
+    await openSettings(createAppClientsFake({ calendarApi }), '/settings/calendar');
 
     expect(await screen.findByText('Google Calendar is not connected.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Read ahead/ })).toBeNull();

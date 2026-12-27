@@ -52,8 +52,11 @@ export function ProtectedStack() {
                     <Stack.Screen name="history/index" />
                     <Stack.Screen name="library" />
                     <Stack.Screen name="settings/index" />
+                    <Stack.Screen name="settings/calendar" />
                     <Stack.Screen name="settings/music-library" />
                     <Stack.Screen name="settings/files-not-added" />
+                    <Stack.Screen name="settings/day-and-time" />
+                    <Stack.Screen name="settings/display" />
                   </Stack.Protected>
                   <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
                     <Stack.Screen name="sign-in" />

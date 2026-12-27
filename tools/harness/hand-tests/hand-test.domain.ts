@@ -68,6 +68,13 @@ export interface ListedHandTest {
   isWaiting: boolean;
 }
 
+export type ResultsProgress = 'undelivered' | 'undeliveredWhileBusy' | 'working' | 'answered';
+
+export interface TestInList extends ListedHandTest {
+  progress: ResultsProgress | undefined;
+  chatAddress: string | undefined;
+}
+
 export const EMPTY_ENTRY: CaseEntry = {
   result: null,
   notes: '',

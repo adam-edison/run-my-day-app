@@ -50,6 +50,20 @@
       "when": 1798308317828,
       "tag": "0006_calendar_read",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798324763449,
+      "tag": "0007_track_genres",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798324774967,
+      "tag": "0008_drop_joined_genre",
+      "breakpoints": true
     }
   ]
 }

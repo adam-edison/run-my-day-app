@@ -1,11 +1,10 @@
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
-import { cardPadding } from '../../layout/layout.domain';
+import { SettingRow } from '../../layout/components/SettingRow.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { iconStrokeWidth, spacing } from '../../theme/theme.domain';
+import { fontSize, iconStrokeWidth } from '../../theme/theme.domain';
 import type { ReadAheadFieldProps } from '../calendar.domain';
 import { ReadAheadDialog } from './ReadAheadDialog.component';
 
@@ -15,7 +14,6 @@ export function ReadAheadField({
   onOpen,
   ...dialogProps
 }: ReadAheadFieldProps) {
-  const styles = useStyles();
   const colors = useThemeColors();
   const value = `${daysAhead} days`;
 
@@ -26,36 +24,27 @@ export function ReadAheadField({
         aria-label={`Read ahead, ${value}`}
         aria-haspopup="dialog"
         disabled={disabled}
-        style={[styles.row, disabled && styles.disabledRow]}
+        style={disabled && styles.disabledRow}
         onPress={onOpen}
       >
-        <ThemedText style={styles.label}>Read ahead</ThemedText>
-        <ThemedText variant="muted">{value}</ThemedText>
-        <ChevronDown
-          size={16}
-          color={colors.mutedForeground}
-          strokeWidth={iconStrokeWidth}
-          aria-hidden
-        />
+        <SettingRow label="Read ahead">
+          <ThemedText variant="muted" style={styles.value}>
+            {value}
+          </ThemedText>
+          <ChevronDown
+            size={16}
+            color={colors.mutedForeground}
+            strokeWidth={iconStrokeWidth}
+            aria-hidden
+          />
+        </SettingRow>
       </Pressable>
       <ReadAheadDialog {...dialogProps} />
     </>
   );
 }
 
-const rowHeight = 50;
-
-const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: rowHeight,
-    marginHorizontal: -cardPadding,
-    paddingHorizontal: cardPadding,
-    borderTopWidth: 1,
-    borderColor: colors.border,
-  },
+const styles = StyleSheet.create({
   disabledRow: { opacity: 0.42 },
-  label: { flex: 1 },
-}));
+  value: { fontSize: fontSize.label },
+});

@@ -263,7 +263,7 @@ An edit that leaves no due date after the current one is allowed, and the curren
 
 A repeat by due dates or by completion date ends never, on a date, or after a number of times. An end on a date allows no due date after that date. An end date before the due date is refused. When a repeat has no next due date, completing the task completes it for good and removes its repeat.
 
-An end after a number of times keeps the number as you set it, and counts the completions of the task's repeat. Only a completion counts. A date the task moves past without a completion, and a skip, use up nothing. The repeat ends when the completions reach the number. The task shows the number with its progress, such as "3 times · 1 done, 2 left". Changing the number keeps the completions: after 1 completion, changing 3 to 10 shows "10 times · 1 done, 9 left". The number must be more than the completions so far, and the smallest number is 1. Changing the repeat's pattern keeps the completions: after 1 completion of 10, changing daily to weekly shows "10 times · 1 done, 9 left". Removing the repeat and adding a new one starts over with no completions. Undoing the removal brings the repeat back with its completions. Changing the end to Endless also drops the completions, so choosing a number of times again starts at 0 done. Undoing a completion takes it back, so completing, undoing, and completing again counts 1 completion, dated at the second.
+An end after a number of times keeps the number as you set it, and counts the completions of the task's repeat. Only a completion counts. A date the task moves past without a completion, such as with "Next date", and a skip use up nothing. The repeat ends when the completions reach the number. The task shows the number with its progress, such as "3 times · 1 done, 2 left". Changing the number keeps the completions: after 1 completion, changing 3 to 10 shows "10 times · 1 done, 9 left". The number must be more than the completions so far, and the smallest number is 1. Changing the repeat's pattern keeps the completions: after 1 completion of 10, changing daily to weekly shows "10 times · 1 done, 9 left". Removing the repeat and adding a new one starts over with no completions. Undoing the removal brings the repeat back with its completions. Changing the end to Endless also drops the completions, so choosing a number of times again starts at 0 done. Undoing a completion takes it back, so completing, undoing, and completing again counts 1 completion, dated at the second.
 
 ```text
 "Antibiotics", daily, ends after 3 times, due Dec 16
@@ -332,17 +332,17 @@ Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
 
-A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
+A task has an "extra completions" setting, off by default. It is separate from the due date and the repeat. A task with extra completions on plays in every run that reaches it, whatever started the run, and whether or not the task is due. A completion while the task is not due is an extra completion. An extra completion is recorded in the activity log. It does not move the due date, change the postpone count, or count toward "ends after N times". After an extra completion, the task's steps go back to Ready. A Done or Canceled task does not play, even with extra completions on.
 
 ```text
 "Meditate", repeats daily, ends after 30 times, due Dec 18, extra completions on
 Morning routine: Meditate      Evening routine: Meditate, Stretch
 
 Dec 18 07:00  Morning routine: Meditate plays; you complete it
-              -> due Dec 19, 30 times · 1 done, 29 left
+              -> due Dec 19, 30 times · 1 done, 29 left, postpone count 0
 Dec 18 19:00  you start the Evening routine yourself; Meditate plays, though it is not due
 Dec 18 19:20  you complete it -> extra completion, recorded in the activity log
-              -> still due Dec 19, 30 times · 1 done, 29 left
+              -> still due Dec 19, 30 times · 1 done, 29 left, postpone count 0
 
 "Stretch", repeats daily, due Dec 19, extra completions off
 Dec 18 19:00  Evening routine -> Stretch does not play
@@ -423,9 +423,43 @@ another user opens the image's address     -> not found
 you add a 25 MB photo                      -> refused, larger than 20 MB
 ```
 
-A block that ends before reaching a task changes nothing on the task: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
+A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. An optional task that moves on by itself does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
 
-Skipping a task means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date stays the same, and a task without one stays without one. To pass an occurrence of a recurring task, you move its due date yourself.
+```text
+"Pay rent", due Dec 16, today is Dec 16
+
+Dec 16  you move it to Dec 17   -> postpone count 1
+Dec 16  you move it to Dec 20   -> postpone count 1, because it was not due that day
+Dec 20  you move it to Dec 21   -> postpone count 2
+Dec 21  you complete it         -> postpone count 0
+```
+
+"Next date" moves a recurring task to its next due date without a completion. The task gets the same due date that completing it would give, so the "if missed" setting decides. A repeat by completion date counts from today. The steps go back to Ready with no finished loops, and a Started task goes back to Ready. "Next date" does not change when the task was last completed, and it uses up nothing of "ends after N times". A repeat with no next due date has no "Next date".
+
+```text
+"Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, today is Friday, 1 of 3 steps done
+
+Next date, Owe all       -> due Wednesday, still overdue, 0 of 3 steps done, postpone count 0
+Next date, Stay overdue  -> due next Monday, 0 of 3 steps done, postpone count 1
+
+"Watch the lecture", by specific dates Dec 16 and Dec 18, due Dec 18
+                         -> it has no Next date
+```
+
+The Tasks page has its own Undo and Redo. They cover the changes that you make there to a held task: each move of its due date, a removed date, and an archive. Undo reverses the latest change first, and there is no time limit. Opening a task and coming back keeps them. Leaving for another page, such as Routines, or a reload forgets them, the same as leaving an editor. Redo makes the latest undone change again. A new change clears what Redo could make again. When a change can no longer be undone, because the task changed elsewhere, the page says so, and the next Undo reverses the change before it.
+
+```text
+"Pay rent" and "Fix sink" are due Dec 16, today is Dec 16
+
+you move "Pay rent" to Dec 17   -> due Dec 17, postpone count 1
+you archive "Fix sink"          -> Archived
+you undo                        -> "Fix sink" is Ready again
+you undo                        -> "Pay rent" is due Dec 16, postpone count 0
+you redo                        -> "Pay rent" is due Dec 17, postpone count 1
+you move "Fix sink" to Dec 18   -> due Dec 18; Redo has nothing to make again
+```
+
+Skipping a task exists only during a run, and it means "not now", for every task, one-time or recurring. A skip changes nothing on the task: its due date and its postpone count stay the same, and a task without a due date stays without one.
 
 ```text
 "Fix sink" (one-time, no due date), in the morning routine
@@ -438,5 +472,7 @@ Tue  it plays again
 Mon  you skip it  -> still due Mon
 Tue  overdue; it plays again
 ```
+
+A block that ends before reaching a task changes nothing on it either: the task stays due. A task that block events keep ending before is unscheduled as Overbooked.
 
 Tasks have no subtasks.

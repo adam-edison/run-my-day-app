@@ -11,7 +11,7 @@ import { toTaskRowLabel } from '../task.messages';
 import { OverduePill } from './OverduePill.component';
 import { TaskStatusIcon } from './TaskStatusIcon.component';
 
-export function TaskListRow({ task, isStriped, onMove }: TaskListRowProps) {
+export function TaskListRow({ task, isStriped, onMove, onHold }: TaskListRowProps) {
   const styles = useStyles();
   const { id, title, status, steps, dueText, dueStatus } = task;
   const isLocked = isLockedStatus(status);
@@ -36,6 +36,7 @@ export function TaskListRow({ task, isStriped, onMove }: TaskListRowProps) {
         id={id}
         label={toTaskRowLabel(task)}
         isDisabled={false}
+        onHold={onHold}
         style={rowStyle}
       >
         <View role="img" aria-label={taskStatusLabels[status]} style={styles.status}>

@@ -28,7 +28,7 @@ export function useStepAdder({ isActive, onAdd }: StepAdderInput) {
   return useCallback(
     (chosenPlace: StepPlace) => {
       setPlace(chosenPlace);
-      openAdd();
+      openAdd(null);
     },
     [openAdd]
   );

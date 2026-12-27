@@ -1,7 +1,6 @@
 import { isAppCopyOpen } from '../app-copy';
 import { runGit } from '../git-folder';
 import type { Harness, HeldTicket } from '../harness.domain';
-import { describeHarnessError } from '../harness.error';
 import { openHeldApp } from '../open-app';
 import { readPlaces } from '../place-store';
 import { prepareHandTest } from '../prepare-hand-test';
@@ -11,13 +10,13 @@ import type { StreamPlace } from '../stream-place.domain';
 import { HARNESS_FOLDER_VARIABLE, STREAM_TAG_VARIABLE } from '../stream-session.domain';
 import { readStreams } from '../stream-sessions';
 import { isStarted, type HandTestApp, type ListedHandTest } from './hand-test.domain';
-import { writeProblemMessage } from './hand-test-message.domain';
-import { listHandTests, readHandTest, saveApp } from './hand-test-store';
-import { addStreamMessage } from './stream-messages';
+import { changeApp, findHandTest, hasStarted, tellProblem } from './hand-test-changes';
+import { listHandTests, saveApp } from './hand-test-store';
+import { isMainMergeable, reportConflict } from './main-conflicts';
 
 const RETRY_MILLISECONDS = 600_000;
 
-interface TestWork {
+export interface TestWork {
   held: HeldTicket;
   place: StreamPlace;
   folder: string;
@@ -36,9 +35,9 @@ export function forgetOpenApps(harness: Harness): void {
   );
 }
 
-export function listWaitingTickets(harness: Harness): number[] {
+export function listTestedTickets(harness: Harness): number[] {
   const handTests = withProgressStore(harness.databasePath, listHandTests);
-  return handTests.filter(test => test.isWaiting).map(test => test.ticketNumber);
+  return handTests.map(test => test.ticketNumber);
 }
 
 export async function updateHandTest(harness: Harness, ticketNumber: number): Promise<void> {
@@ -46,6 +45,11 @@ export async function updateHandTest(harness: Harness, ticketNumber: number): Pr
   const work = handTest === undefined ? undefined : await findWork(harness, handTest);
 
   if (handTest === undefined || work === undefined) {
+    return;
+  }
+
+  if (!handTest.isWaiting) {
+    await reportConflict(harness, work, handTest.app);
     return;
   }
 
@@ -114,7 +118,7 @@ async function isBranchReady(
     await prepareHandTest(harness, folder, environment);
   } catch (error) {
     changeApp(harness, ticketNumber, { state: 'fixing', refusedMain: newestMain });
-    tellStream(harness, ticketNumber, describeHarnessError(error));
+    tellProblem(harness, ticketNumber, error);
     return false;
   }
 
@@ -130,15 +134,6 @@ async function isPushed(harness: Harness, folder: string): Promise<boolean> {
   const pushedCommit = await runGit(harness, folder, pushedArgs);
   const commit = await runGit(harness, folder, ['rev-parse', 'HEAD']);
   return pushedCommit === commit;
-}
-
-async function isMainMergeable(harness: Harness, folder: string): Promise<boolean> {
-  try {
-    await runGit(harness, folder, ['merge-tree', '--write-tree', 'HEAD', 'origin/main']);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function keepAppOpen(harness: Harness, work: TestWork): Promise<void> {
@@ -158,7 +153,7 @@ async function keepAppOpen(harness: Harness, work: TestWork): Promise<void> {
     changeApp(harness, ticketNumber, { state: 'failed', triedAt });
 
     if (app.state !== 'failed') {
-      tellStream(harness, ticketNumber, describeHarnessError(error));
+      tellProblem(harness, ticketNumber, error);
     }
   }
 }
@@ -192,26 +187,5 @@ async function openNewestApp(
 function isWaitingForRetry({ state, triedAt }: HandTestApp): boolean {
   return (
     state === 'failed' && triedAt !== null && Date.now() - Date.parse(triedAt) < RETRY_MILLISECONDS
-  );
-}
-
-function findHandTest(harness: Harness, ticketNumber: number): ListedHandTest | undefined {
-  return withProgressStore(harness.databasePath, database => readHandTest(database, ticketNumber));
-}
-
-function hasStarted(harness: Harness, ticketNumber: number): boolean {
-  const handTest = findHandTest(harness, ticketNumber);
-  return handTest !== undefined && isStarted(handTest);
-}
-
-function changeApp(harness: Harness, ticketNumber: number, changes: Partial<HandTestApp>): void {
-  withProgressStore(harness.databasePath, database =>
-    inTransaction(database, () => saveApp(database, ticketNumber, changes))
-  );
-}
-
-function tellStream(harness: Harness, ticketNumber: number, reason: string): void {
-  withProgressStore(harness.databasePath, database =>
-    addStreamMessage(database, ticketNumber, writeProblemMessage(ticketNumber, reason))
   );
 }

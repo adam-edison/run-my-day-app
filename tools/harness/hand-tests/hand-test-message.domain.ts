@@ -24,6 +24,16 @@ export function writeProblemMessage(ticketNumber: number, reason: string): strin
   ].join('\n\n');
 }
 
+export function writeConflictMessage(ticketNumber: number): string {
+  return [
+    `The newest main conflicts with the branch of #${ticketNumber}, so its pull request cannot merge.`,
+    'Solve the conflict now with the script of section 1 of the hand-test skill. ' +
+      'Ask for a new hand test only when the solution changes what the developer tested.',
+    'Then tell the developer in one sentence that the conflict is solved. ' +
+      'Repeat what you last asked them, such as the merge or an open question.',
+  ].join('\n\n');
+}
+
 function describeCase(
   { number, testCase, entry }: ListedCase,
   toPath: (fileName: string) => string

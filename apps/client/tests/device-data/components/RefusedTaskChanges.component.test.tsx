@@ -29,7 +29,7 @@ describe('task changes that the server refuses', () => {
     await user.press(screen.getByRole('link', { name: 'Call the bank' }));
     await user.type(await screen.findByLabelText('Title'), ' today');
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     server.refuse('saveTask', 'taskLocked');
     await act(async () => server.connectionEvents.change(true));
     await act(() => jest.advanceTimersByTimeAsync(1000));

@@ -22,11 +22,35 @@ describe('routine API', () => {
       createdAt: expect.any(String),
       name: 'Morning routine',
       isArchived: false,
+      lastRunAt: null,
       entries: [],
     });
     expect({ status: list.status, routines: list.body.json }).toEqual({
       status: 200,
       routines: [create.body.json],
+    });
+  });
+
+  it('keeps the last run of a routine that is renamed after its run', async () => {
+    const client = openRoutineApi(userId);
+    const create = await client.post('/rpc/routines/create').send({ json: { name: 'Morning' } });
+    const { id } = create.body.json;
+    await client.post('/rpc/activityLog/recordRunStart').send({
+      json: {
+        runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a',
+        routineId: id,
+        routineName: 'Morning',
+        startedAt: '2026-12-16T07:00:00.000Z',
+      },
+    });
+
+    const renamed = await client
+      .post('/rpc/routines/update')
+      .send({ json: { id, name: 'Morning routine', entries: [] } });
+
+    expect(renamed.body.json).toMatchObject({
+      name: 'Morning routine',
+      lastRunAt: '2026-12-16T07:00:00.000Z',
     });
   });
 
@@ -73,6 +97,7 @@ describe('routine API', () => {
       createdAt: create.body.json.createdAt,
       name: 'Morning routine',
       isArchived: false,
+      lastRunAt: null,
       entries: [
         { id: expect.any(String), task: vitamins.body.json },
         { id: expect.any(String), task: shower.body.json },

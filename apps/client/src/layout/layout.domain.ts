@@ -10,6 +10,11 @@ export interface PageMessageProps {
   onRetry?: () => void;
 }
 
+export interface PageLineTitleProps {
+  name: string;
+  count: number;
+}
+
 export const cardPadding = 15;
 
 export const pageColumn = {
@@ -26,8 +31,6 @@ export const hiddenHeading = {
   overflow: 'hidden',
   opacity: 0,
 } as const;
-
-export type RowListProps = PropsWithChildren<{ label: string }>;
 
 export type RowListItemProps = PropsWithChildren<{
   index: number;
@@ -52,9 +55,12 @@ export type DrawerProps = PropsWithChildren<
   PanelHeaderProps & { isOpen: boolean; onDismiss?: () => void }
 >;
 
-export type SheetProps = DrawerProps;
+export type SheetProps = DrawerProps & {
+  header?: ReactNode;
+  isTall?: boolean;
+};
 
-export type EdgePanelProps = SheetProps & {
+export type EdgePanelProps = Omit<SheetProps, 'isTall'> & {
   shape: 'drawer' | 'sheet';
   scrimStyle: StyleProp<ViewStyle>;
   style: StyleProp<ViewStyle>;
@@ -78,6 +84,7 @@ export type DialogProps = PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
+  hasHeaderBar?: boolean;
   isNearTop?: boolean;
   onShow?: () => void;
   onDismiss?: () => void;
@@ -117,15 +124,11 @@ export type OptionRowProps = PropsWithChildren<{
   isTall?: boolean;
 }>;
 
-export type SettingRowProps = PropsWithChildren<{
-  label: string;
-  note?: string;
-}>;
-
 export type RowNoteProps = PropsWithChildren;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
+  isBar?: boolean;
   isDismissible: boolean;
 };
 
@@ -147,6 +150,7 @@ export interface ChosenMarkProps {
 export type PageSearchLineProps = PropsWithChildren<{
   label: string;
   search: string;
+  tools?: ReactNode;
   trailing?: ReactNode;
   onSearch: (text: string) => void;
 }>;
@@ -168,6 +172,8 @@ export interface MenuItemProps {
   onPress: () => void;
 }
 
+export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;
+
 export type SectionHeaderProps = PropsWithChildren<{
   ref?: Ref<ViewElement>;
   title: string;
@@ -175,10 +181,6 @@ export type SectionHeaderProps = PropsWithChildren<{
 }>;
 
 export type ToastProps = PropsWithChildren<{ message: string | null }>;
-
-export interface MenuIconProps {
-  icon: ComponentType<IconProps>;
-}
 
 export interface MenuTriggerBox {
   x: number;

@@ -10,4 +10,5 @@ export interface AuthenticationLayoutProps {
     label: string;
   };
   isSending: boolean;
+  isLong?: boolean;
 }

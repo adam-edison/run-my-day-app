@@ -82,7 +82,7 @@ test.describe('design screenshots', () => {
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
 
-    await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+    await expect(page.getByText('Day starts at 04:00')).toBeVisible();
     await saveThemeScreenshots(page, testInfo, 'settings');
   });
 });

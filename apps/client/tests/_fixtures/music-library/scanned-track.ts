@@ -7,7 +7,7 @@ export function toScannedTrack(folderId: string, path: string): ScannedTrack {
     title: null,
     artist: null,
     album: null,
-    genre: null,
+    genres: [],
     year: null,
     bpm: null,
     key: null,

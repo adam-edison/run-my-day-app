@@ -50,3 +50,11 @@ export interface UndoControls {
   onUndo: () => void;
   onRedo: () => void;
 }
+
+export interface EditorTitleFieldProps {
+  label: string;
+  title: string;
+  errorId: string | null;
+  canEdit: boolean;
+  onChangeTitle: (title: string) => void;
+}

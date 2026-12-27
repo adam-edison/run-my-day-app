@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native';
 
+import { ChosenMark } from '../../layout/components/ChosenMark.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
 import type { ChoiceOptionProps } from '../form.domain';
@@ -23,19 +24,28 @@ export function ChoiceOption({ choice, isSelected, isOneLine, onChoose }: Choice
       >
         {choice.label}
       </Text>
+      <ChosenMark isShown={isSelected} />
     </Pressable>
   );
 }
 
 const useStyles = themedStyles(colors => ({
   choice: {
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     minHeight: 40,
     paddingHorizontal: 13,
     paddingVertical: 5,
   },
   selectedChoice: { backgroundColor: colors.stripe },
-  text: { color: colors.foreground, fontFamily: fontFamily.regular, fontSize: fontSize.body },
+  text: {
+    flex: 1,
+    minWidth: 0,
+    color: colors.foreground,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+  },
   selectedText: { fontFamily: fontFamily.semibold },
   disabledText: { color: colors.mutedForeground },
 }));

@@ -19,7 +19,7 @@ export const catalogTracks = sqliteTable(
     title: text('title'),
     artist: text('artist'),
     album: text('album'),
-    genre: text('genre'),
+    genres: text('genres', { mode: 'json' }).$type<string[]>().notNull().default([]),
     year: integer('year'),
     bpm: integer('bpm'),
     key: text('key'),

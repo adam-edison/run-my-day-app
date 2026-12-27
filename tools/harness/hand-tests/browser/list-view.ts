@@ -1,6 +1,11 @@
-import { isPassedBefore, type AppState } from '../hand-test.domain';
+import {
+  isPassedBefore,
+  type AppState,
+  type ListedHandTest,
+  type ResultsProgress,
+  type TestInList,
+} from '../hand-test.domain';
 import { make, writeTestTitle } from './elements';
-import type { OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
 const APP_LINES: Partial<Record<AppState, string>> = {
@@ -10,18 +15,27 @@ const APP_LINES: Partial<Record<AppState, string>> = {
   fixing: 'The work stream is fixing this test',
 };
 
-export function showList(main: HTMLElement, tests: OpenTest[]): void {
+const PROGRESS_LINES: Partial<Record<ResultsProgress, string>> = {
+  undelivered: 'Not delivered yet',
+  undeliveredWhileBusy: 'Not delivered yet, its stream is busy',
+};
+
+const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)[] }[] = [
+  { title: 'Needs your answers', progress: ['answered'] },
+  { title: 'Working', progress: ['working', 'undelivered', 'undeliveredWhileBusy'] },
+  { title: 'Already submitted', progress: [undefined] },
+];
+
+export function showList(main: HTMLElement, tests: TestInList[]): void {
   const waiting = tests.filter(test => test.isWaiting);
   const submitted = tests.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
   const rows = waiting.length === 0 ? [nothing] : waiting.map(makeWaitingRow);
-  const groups = [makeGroup('Waiting for you', rows)];
-
-  if (submitted.length > 0) {
-    groups.push(makeGroup('Already submitted', submitted.map(makeSubmittedRow)));
-  }
-
-  main.replaceChildren(makeHeader(), ...groups);
+  const submittedGroups = SUBMITTED_GROUPS.flatMap(({ title, progress }) => {
+    const listed = submitted.filter(test => progress.includes(test.progress));
+    return listed.length === 0 ? [] : [makeGroup(title, listed.map(makeSubmittedRow))];
+  });
+  main.replaceChildren(makeHeader(), makeGroup('Waiting for you', rows), ...submittedGroups);
 }
 
 export function showListProblem(main: HTMLElement, message: string): void {
@@ -36,7 +50,7 @@ function makeGroup(title: string, rows: HTMLElement[]): HTMLElement {
   return make('section', { 'aria-label': title }, make('h2', { class: 'group' }, title), ...rows);
 }
 
-function makeWaitingRow(test: OpenTest): HTMLElement {
+function makeWaitingRow(test: TestInList): HTMLElement {
   const revised = `Steps revised ${describeTime(test.revisedAt)} (${describeAge(test.revisedAt)})`;
   const lines = [countCases(test), APP_LINES[test.app.state] ?? revised];
   return makeRow(
@@ -45,7 +59,7 @@ function makeWaitingRow(test: OpenTest): HTMLElement {
   );
 }
 
-function makeSubmittedRow(test: OpenTest): HTMLElement {
+function makeSubmittedRow(test: TestInList): HTMLElement {
   if (test.submission === undefined) {
     return makeRow(test, [make('span', {}, 'Every test case passed before')]);
   }
@@ -61,15 +75,30 @@ function makeSubmittedRow(test: OpenTest): HTMLElement {
     line.append(`, ${unchecked} not checked`);
   }
 
-  return makeRow(test, [line]);
+  const progressLine = test.progress && PROGRESS_LINES[test.progress];
+  const progressLines = progressLine === undefined ? [] : [make('span', {}, progressLine)];
+  return makeRow(test, [line, ...progressLines]);
 }
 
-function makeRow(test: OpenTest, lines: HTMLElement[]): HTMLElement {
+function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
+  const { chatAddress } = test;
   const title = make('b', {}, writeTestTitle(test));
-  return make('a', { class: 'test', href: `#${test.ticketNumber}` }, title, ...lines);
+  const testAddress = `#${test.ticketNumber}`;
+
+  if (chatAddress === undefined) {
+    const link = make('a', { class: 'test', href: testAddress }, title, ...lines);
+    return make('div', { class: 'row' }, link);
+  }
+
+  const chatPlace = { href: chatAddress, target: '_blank', rel: 'noopener' };
+  const chatLink = make('a', { class: 'test', ...chatPlace }, title, ...lines);
+  const text = test.isWaiting ? 'Open the hand test' : 'See your results';
+  const testPlace = { href: testAddress, 'aria-label': `${text} of #${test.ticketNumber}` };
+  const testLink = make('a', { class: 'steps', ...testPlace }, text);
+  return make('div', { class: 'row' }, chatLink, testLink);
 }
 
-function countCases({ cases }: OpenTest): string {
+function countCases({ cases }: ListedHandTest): string {
   const toTest = cases.filter(({ entry }) => !isPassedBefore(entry)).length;
   const noun = cases.length === 1 ? 'test case' : 'test cases';
   return toTest === cases.length

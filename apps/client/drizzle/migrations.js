@@ -8,6 +8,8 @@ import m0003 from './0003_task_view.sql';
 import m0004 from './0004_task_views_loaded.sql';
 import m0005 from './0005_task_values.sql';
 import m0006 from './0006_calendar_read.sql';
+import m0007 from './0007_track_genres.sql';
+import m0008 from './0008_drop_joined_genre.sql';
 
 export default {
   journal,
@@ -19,5 +21,7 @@ export default {
     m0004,
     m0005,
     m0006,
+    m0007,
+    m0008,
   },
 };

@@ -1,18 +1,18 @@
-import X from 'lucide-react-native/icons/x';
 import { Pressable, Text } from 'react-native';
 
-import { Toast } from '../../layout/components/Toast.component';
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
+import { fontFamily } from '../../theme/theme.domain';
 import type { CompletionToastProps } from '../completion.domain';
+import { ClosableToast } from './ClosableToast.component';
 
 export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: CompletionToastProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
 
   return (
-    <Toast message={nextDueText === null ? null : `Completed. Next due ${nextDueText}.`}>
+    <ClosableToast
+      message={nextDueText === null ? null : `Completed. Next due ${nextDueText}.`}
+      onClose={onClose}
+    >
       <Pressable
         role="button"
         aria-label="Undo the completion"
@@ -22,10 +22,7 @@ export function CompletionToast({ nextDueText, canUndo, onUndo, onClose }: Compl
       >
         <Text style={styles.action}>Undo</Text>
       </Pressable>
-      <Pressable role="button" aria-label="Close" style={styles.button} onPress={onClose}>
-        <X size={17} color={colors.onToast} strokeWidth={iconStrokeWidth} aria-hidden />
-      </Pressable>
-    </Toast>
+    </ClosableToast>
   );
 }
 

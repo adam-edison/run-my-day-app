@@ -88,13 +88,14 @@ An undo removes the events it reverses, so the log keeps only what still stands.
 
 Some values are fields on their item, updated by the item's own events:
 
-| Item               | Field                    | Updated when                                                                 |
-| ------------------ | ------------------------ | ---------------------------------------------------------------------------- |
-| Task               | completion count         | goes up by 1 on a completion, and goes down by 1 when a completion is undone |
-| Task               | last completed at        | each completion, and each undo of the latest completion                      |
-| Step               | latest 5 loop real times | each loop end, and each undo of a done                                       |
-| Step               | learned estimate         | each change to its latest 5 loop real times                                  |
-| Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes |
+| Item               | Field                    | Updated when                                                                                                 |
+| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Task               | postpone count           | goes up by 1 when you postpone the task, goes down by 1 when that is undone, and resets to 0 on a completion |
+| Task               | completion count         | goes up by 1 on a completion, and goes down by 1 when a completion is undone                                 |
+| Task               | last completed at        | each completion, and each undo of the latest completion                                                      |
+| Step               | latest 5 loop real times | each loop end, and each undo of a done                                                                       |
+| Step               | learned estimate         | each change to its latest 5 loop real times                                                                  |
+| Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes                                 |
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 
