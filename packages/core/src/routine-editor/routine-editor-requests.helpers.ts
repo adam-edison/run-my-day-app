@@ -1,4 +1,4 @@
-import { fromAttempt } from '../editor/attempt.helpers';
+import { fromAttempt } from '../screen/attempt.helpers';
 import type { RoutineIdRequest, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { CreateTaskInput } from '../task/task-create.domain';
 import type {

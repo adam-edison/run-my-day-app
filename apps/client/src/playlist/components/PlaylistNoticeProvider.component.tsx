@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
-import { useNotice } from '../hooks/use-notice.hook';
+import { useNotice } from '../../layout/hooks/use-notice.hook';
 import { PlaylistNoticeContext } from '../playlist-notice.context';
 
 export function PlaylistNoticeProvider({ children }: PropsWithChildren) {

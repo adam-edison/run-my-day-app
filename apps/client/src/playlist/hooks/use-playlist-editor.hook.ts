@@ -16,11 +16,11 @@ import {
 } from '../../authentication/hooks/use-kept-input.hook';
 import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
 import { toEntryActions } from '../../form/entry-actions.helpers';
+import { useNotice } from '../../layout/hooks/use-notice.hook';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { PlaylistNoticeContext } from '../playlist-notice.context';
 import { ARCHIVE_NOTICES, isPlaylistRejection, toAddedNotice } from '../playlist.messages';
-import { useNotice } from './use-notice.hook';
 
 export function usePlaylistEditor(id: string, onDone: () => void) {
   const { playlistApi, ids } = useAppClients();
@@ -62,7 +62,8 @@ export function usePlaylistEditor(id: string, onDone: () => void) {
     retryLoad: () => send({ type: 'retried' }),
     changeName: (name: string) => send({ type: 'nameChanged', name }),
     addTrack(track: CatalogTrack): void {
-      const message = toAddedNotice(savedDraft.name);
+      const playlistName = savedDraft.name.trim();
+      const message = toAddedNotice(playlistName);
       send({ type: 'trackAdded', key: ids.createId(), track: toPlaylistTrack(track) });
       addedNotice.show(message);
     },

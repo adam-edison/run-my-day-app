@@ -32,8 +32,8 @@ const EDITOR_ERRORS: Record<PlaylistRejection, string> = {
 };
 
 const UNCONFIRMED_CHANGES: Record<PlaylistArchiveChange, string> = {
-  archive: 'The server did not confirm the archive. Open the playlist again to check.',
-  restore: 'The server did not confirm the restore. Open the playlist again to check.',
+  archive: 'The playlist was not archived. Try again.',
+  restore: 'The playlist was not restored. Try again.',
 };
 
 export function toPlaylistEditorError(

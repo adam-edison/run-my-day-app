@@ -1,5 +1,6 @@
-import { assertEvent, assign, fromCallback, setup } from 'xstate';
+import { assertEvent, assign, setup } from 'xstate';
 
+import { fromAttempt } from '../screen/attempt.helpers';
 import { toScreenRefreshingStates } from '../screen/screen-loading.helpers';
 import type {
   PlaylistListApiInterface,
@@ -25,13 +26,9 @@ export function createPlaylistScreenMachine(playlistApi: PlaylistListApiInterfac
 }
 
 function createPlaylistsLoadRequest(playlistApi: PlaylistListApiInterface) {
-  return fromCallback<PlaylistScreenEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptPlaylistsLoad(playlistApi, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
+  return fromAttempt<PlaylistScreenEvent, unknown>((_input, signal) =>
+    attemptPlaylistsLoad(playlistApi, signal)
+  );
 }
 
 async function attemptPlaylistsLoad(

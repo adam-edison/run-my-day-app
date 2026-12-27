@@ -1,11 +1,14 @@
 import type { DeviceCopy } from '@run-my-day/core/contract';
+import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 
 import type {
   DeviceCopyApiInterface,
   DeviceServerApis,
 } from '../../../src/device-data/device-data.domain';
 
-type ListApis = Omit<DeviceServerApis, 'deviceCopyApi' | 'runLogApi'>;
+interface ListApis extends Omit<DeviceServerApis, 'deviceCopyApi' | 'runLogApi'> {
+  playlistApi: PlaylistApiInterface;
+}
 
 export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   private readonly listApis: ListApis;

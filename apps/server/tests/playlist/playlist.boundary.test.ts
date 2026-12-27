@@ -114,4 +114,39 @@ describe('playlists with PostgreSQL', () => {
     expect(get.body.entries).toHaveLength(2);
     expect(get.body.entries).toEqual(expect.arrayContaining([first, second]));
   });
+
+  it('adds a track with a new ID when another playlist has its ID already', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.185');
+    const kitchen = await client.post('/api/playlists').send({ name: 'Kitchen' });
+    const gym = await client.post('/api/playlists').send({ name: 'Gym' });
+    const entry = { id: 'a1b2c3d4-0000-4000-8000-000000000031', track: sundaySocks };
+    const entryChanges = { added: [entry], deletedIds: [] };
+    await client.patch('/api/playlists/' + kitchen.body.id).send({ entryChanges });
+
+    const update = await client.patch('/api/playlists/' + gym.body.id).send({ entryChanges });
+    const kitchenAfter = await client.get('/api/playlists/' + kitchen.body.id);
+
+    expect(update.body.entries).toHaveLength(1);
+    expect(update.body.entries[0].track).toEqual(sundaySocks);
+    expect(update.body.entries[0].id).not.toBe(entry.id);
+    expect(kitchenAfter.body.entries).toEqual([entry]);
+  });
+
+  it('saves 12,000 different tracks in one playlist, and reads them back in order', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.186');
+    const create = await client.post('/api/playlists').send({ name: 'Everything' });
+    const added = Array.from({ length: 12_000 }, (_, index) => ({
+      id: crypto.randomUUID(),
+      track: { ...untagged, fileName: `${index + 1}.mp3` },
+    }));
+
+    const update = await client
+      .patch('/api/playlists/' + create.body.id)
+      .send({ entryChanges: { added, deletedIds: [] } });
+
+    expect(update.status).toBe(200);
+    expect(update.body.entries).toEqual(added);
+  });
 });

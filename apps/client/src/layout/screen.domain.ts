@@ -17,6 +17,12 @@ export interface ClosableToastProps extends ToastProps {
   onClose: () => void;
 }
 
+export interface Notice {
+  message: string | null;
+  show: (message: string) => void;
+  close: () => void;
+}
+
 export interface ScreenSaveStatus {
   status: SaveStatus;
   savedText: string | null;

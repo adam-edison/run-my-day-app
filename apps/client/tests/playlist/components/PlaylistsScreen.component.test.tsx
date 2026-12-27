@@ -1,4 +1,5 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
+import { FlatList } from 'react-native';
 
 import { FailingPlaylistListApiFake } from '../../_fakes/playlist/failing-playlist-list-api.fake';
 import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
@@ -89,5 +90,37 @@ describe('playlists page', () => {
     await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByText('No playlists yet.')).toBeOnTheScreen();
+  });
+
+  it('highlights a new playlist, and scrolls to it', async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex');
+    const playlistApi = new PlaylistApiFake([toPlaylist('Calm mornings'), toPlaylist('Gym')]);
+    await openMusicScreens('/playlists', { playlistApi });
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'New playlist' }));
+    await user.type(screen.getByLabelText('Playlist name'), 'Focus', { submitEditing: true });
+
+    const added = await screen.findByRole('link', { name: 'Focus, 0 tracks' });
+    const other = screen.getByRole('link', { name: 'Gym, 0 tracks' });
+    expect(added.parent).toHaveStyle({ backgroundColor: '#FBEEDB' });
+    expect(other.parent).not.toHaveStyle({ backgroundColor: '#FBEEDB' });
+    expect(scrollToIndex).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1 }));
+    scrollToIndex.mockRestore();
+  });
+
+  it('opens the window without the text and the error of the last time', async () => {
+    await openMusicScreens('/playlists');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'New playlist' }));
+    await user.type(screen.getByLabelText('Playlist name'), '   ');
+    await user.press(screen.getByRole('button', { name: 'Add playlist' }));
+    await screen.findByText('Enter a name.');
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+
+    await user.press(screen.getByRole('button', { name: 'New playlist' }));
+
+    expect(screen.getByLabelText('Playlist name')).toHaveDisplayValue('');
+    expect(screen.queryByText('Enter a name.')).toBeNull();
   });
 });

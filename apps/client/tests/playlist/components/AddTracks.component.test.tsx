@@ -95,7 +95,9 @@ describe('"Add tracks" sheet', () => {
     await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
 
     expect(
-      await screen.findByText('No tracks yet. Add a music folder and scan it.')
+      await screen.findByText(
+        'No tracks yet. In Settings, open Music library, add a music folder, and scan it.'
+      )
     ).toBeOnTheScreen();
   });
 
@@ -116,5 +118,31 @@ describe('"Add tracks" sheet', () => {
     const buttons = within(list).getAllByRole('button');
     expect(buttons).toHaveLength(1);
     expect(buttons[0]).toHaveAccessibleName('Add Song 11999');
+  });
+
+  it('keeps "Second Cup" in the playlist after its music folder is removed', async () => {
+    const tags = { title: 'Second Cup', artist: 'Lumen Trio', album: null, lengthInSeconds: 206 };
+    const secondCup = toCatalogTrack('second-cup.mp3', tags);
+    const musicCatalog = new MusicCatalogFake([], [], [secondCup]);
+    const kitchen = toPlaylist('Kitchen');
+    const playlistApi = new PlaylistApiFake([kitchen]);
+    await openMusicScreens(`/playlists/${kitchen.id}`, { playlistApi, musicCatalog });
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Add tracks' }));
+    await user.press(await screen.findByRole('button', { name: 'Add Second Cup' }));
+    await user.press(screen.getAllByRole('button', { name: 'Close' })[0]!);
+    await waitFor(() =>
+      expect(toSavedTitles(playlistApi.savedPlaylists[0])).toEqual(['Second Cup'])
+    );
+
+    await musicCatalog.removeFolder(secondCup.folderId);
+    await user.press(screen.getByRole('button', { name: 'Back to playlists' }));
+    await user.press(await screen.findByRole('link', { name: 'Kitchen, 1 track' }));
+
+    expect(await screen.findByLabelText('Move Second Cup')).toBeOnTheScreen();
+    expect(screen.getByText('Lumen Trio, No album')).toBeOnTheScreen();
+    expect(screen.getByText('3:26')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Add tracks' }));
+    expect(await screen.findByText(/^No tracks yet\. In Settings/)).toBeOnTheScreen();
   });
 });

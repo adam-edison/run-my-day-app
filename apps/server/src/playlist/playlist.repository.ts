@@ -38,6 +38,10 @@ const entryColumns = {
   },
 };
 
+const ENTRIES_PER_INSERT = 1000;
+
+type NewEntryRow = typeof playlistEntry.$inferInsert;
+
 type PlaylistRow = Pick<typeof playlist.$inferSelect, keyof typeof playlistColumns>;
 
 export class PlaylistRepository implements PlaylistRepositoryInterface {
@@ -117,12 +121,6 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
     entries: PlaylistEntry[],
     userId: string
   ): Promise<void> {
-    const tracks = entries.map(entry => ({
-      ...entry.track,
-      id: this.toTrackId(entry.track, userId),
-      userId,
-    }));
-    await this.transaction.insert(track).values(tracks).onConflictDoNothing({ target: track.id });
     const rows = entries.map(({ id, track: values }, position) => ({
       id,
       playlistId,
@@ -130,10 +128,39 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
       trackId: this.toTrackId(values, userId),
       userId,
     }));
-    await this.transaction
+
+    for (let start = 0; start < entries.length; start += ENTRIES_PER_INSERT) {
+      const end = start + ENTRIES_PER_INSERT;
+      const pageEntries = entries.slice(start, end);
+      const pageRows = rows.slice(start, end);
+      await this.insertTracks(pageEntries, userId);
+      await this.insertEntryRows(pageRows);
+    }
+  }
+
+  private async insertTracks(entries: PlaylistEntry[], userId: string): Promise<void> {
+    const tracks = entries.map(entry => ({
+      ...entry.track,
+      id: this.toTrackId(entry.track, userId),
+      userId,
+    }));
+    await this.transaction.insert(track).values(tracks).onConflictDoNothing({ target: track.id });
+  }
+
+  private async insertEntryRows(rows: NewEntryRow[]): Promise<void> {
+    const keptRows = await this.transaction
       .insert(playlistEntry)
       .values(rows)
-      .onConflictDoNothing({ target: playlistEntry.id });
+      .onConflictDoNothing({ target: playlistEntry.id })
+      .returning({ position: playlistEntry.position });
+    const keptPositions = keptRows.map(row => row.position);
+    const kept = new Set(keptPositions);
+    const takenRows = rows.filter(row => !kept.has(row.position));
+
+    if (takenRows.length > 0) {
+      const rowsWithNewIds = takenRows.map(row => ({ ...row, id: undefined }));
+      await this.transaction.insert(playlistEntry).values(rowsWithNewIds);
+    }
   }
 
   private toTrackId(

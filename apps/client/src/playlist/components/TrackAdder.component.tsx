@@ -20,7 +20,12 @@ export function TrackAdder({ notice, onAdd }: TrackAdderProps) {
   }
 
   if (!hasTracks) {
-    return <PageMessage kind="empty" message="No tracks yet. Add a music folder and scan it." />;
+    return (
+      <PageMessage
+        kind="empty"
+        message="No tracks yet. In Settings, open Music library, add a music folder, and scan it."
+      />
+    );
   }
 
   return (

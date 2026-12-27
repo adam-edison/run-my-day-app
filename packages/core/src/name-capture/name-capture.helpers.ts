@@ -1,5 +1,4 @@
-import { fromCallback } from 'xstate';
-
+import { fromAttempt } from '../screen/attempt.helpers';
 import { createRequiredTextSchemas } from '../task/required-text.domain';
 import type { CreateNamedItem, NameCaptureEvent, NameCaptureRequest } from './name-capture.domain';
 
@@ -19,13 +18,9 @@ export function readNameError(name: string): string {
 }
 
 export function createNameCaptureRequest(createItem: CreateNamedItem) {
-  return fromCallback<NameCaptureEvent, NameCaptureRequest>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptCreation(createItem, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
+  return fromAttempt<NameCaptureEvent, NameCaptureRequest>((request, signal) =>
+    attemptCreation(createItem, request, signal)
+  );
 }
 
 async function attemptCreation(

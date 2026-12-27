@@ -41,6 +41,7 @@ export class MusicCatalogFake implements MusicCatalogInterface, TrackCatalogInte
   async removeFolder(folderId: string): Promise<void> {
     const folders = this.summary.folders.filter(({ id }) => id !== folderId);
     this.summary = { ...this.summary, folders };
+    this.tracks = this.tracks.filter(track => track.folderId !== folderId);
   }
 
   async saveScan(results: FolderScanResult[]): Promise<void> {

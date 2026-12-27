@@ -11,7 +11,7 @@ import type {
   PlaylistServiceInput,
   PlaylistServiceInterface,
 } from './playlist.domain';
-import { PlaylistArchivedError, PlaylistNotFoundError } from './playlist.error';
+import { PlaylistArchivedError } from './playlist.error';
 
 export class PlaylistService implements PlaylistServiceInterface {
   private readonly playlistRepository: PlaylistRepositoryInterface;
@@ -40,9 +40,7 @@ export class PlaylistService implements PlaylistServiceInterface {
     const result = toPlaylistUpdate(request, saved);
 
     if (result.type === 'refused') {
-      throw result.rejection === 'notFound'
-        ? new PlaylistNotFoundError()
-        : new PlaylistArchivedError();
+      throw new PlaylistArchivedError();
     }
 
     await this.playlistRepository.updatePlaylist(result.update, this.userId);

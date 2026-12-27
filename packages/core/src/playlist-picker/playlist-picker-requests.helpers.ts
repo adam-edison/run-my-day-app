@@ -1,26 +1,17 @@
-import { fromCallback } from 'xstate';
-
 import type { UpdatePlaylistRequest } from '../playlist/playlist.domain';
+import { fromAttempt } from '../screen/attempt.helpers';
 import type { PlaylistPickerApiInterface, PlaylistPickerEvent } from './playlist-picker.domain';
 
 export function createPickedPlaylistsRequest(playlistApi: PlaylistPickerApiInterface) {
-  return fromCallback<PlaylistPickerEvent>(({ sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptLoad(playlistApi, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
+  return fromAttempt<PlaylistPickerEvent, unknown>((_input, signal) =>
+    attemptLoad(playlistApi, signal)
+  );
 }
 
 export function createTrackAddRequest(playlistApi: PlaylistPickerApiInterface) {
-  return fromCallback<PlaylistPickerEvent, UpdatePlaylistRequest>(({ input, sendBack }) => {
-    const controller = new AbortController();
-    const answer = attemptAdd(playlistApi, input, controller.signal);
-    void answer.then(sendBack);
-
-    return () => controller.abort();
-  });
+  return fromAttempt<PlaylistPickerEvent, UpdatePlaylistRequest>((request, signal) =>
+    attemptAdd(playlistApi, request, signal)
+  );
 }
 
 async function attemptLoad(

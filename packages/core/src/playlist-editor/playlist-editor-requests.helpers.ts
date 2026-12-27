@@ -1,4 +1,4 @@
-import { fromAttempt } from '../editor/attempt.helpers';
+import { fromAttempt } from '../screen/attempt.helpers';
 import type { PlaylistIdRequest, UpdatePlaylistRequest } from '../playlist/playlist.domain';
 import type {
   PlaylistArchiveChange,

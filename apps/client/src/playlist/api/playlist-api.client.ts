@@ -1,12 +1,9 @@
 import type {
   CreatePlaylistRequest,
   CreatePlaylistResult,
-  LoadPlaylistResult,
   Playlist,
-  PlaylistApiInterface,
   PlaylistChangeRequest,
   PlaylistCreateRejection,
-  PlaylistIdRequest,
   PlaylistRejection,
   SavePlaylistResult,
   UpdatePlaylistRequest,
@@ -14,7 +11,7 @@ import type {
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
 import { toRejection } from '../../server-connection/server-connection.error';
-import type { PlaylistApiClientInput } from '../playlist.domain';
+import type { PlaylistApiClientInput, PlaylistServerInterface } from '../playlist.domain';
 
 const CREATE_REJECTION_BY_CODE: Partial<Record<string, PlaylistCreateRejection>> = {
   BAD_REQUEST: 'invalidName',
@@ -28,15 +25,11 @@ const CHANGE_REJECTION_BY_CODE: Partial<Record<string, PlaylistRejection>> = {
   LOCKED: 'playlistLocked',
 };
 
-export class PlaylistApiClient implements PlaylistApiInterface {
+export class PlaylistApiClient implements PlaylistServerInterface {
   private readonly serverConnection: ServerConnectionInterface;
 
   constructor({ serverConnection }: PlaylistApiClientInput) {
     this.serverConnection = serverConnection;
-  }
-
-  listPlaylists(signal: AbortSignal): Promise<Playlist[]> {
-    return this.serverConnection.rpc.playlists.list({}, { signal });
   }
 
   async createPlaylist(
@@ -48,15 +41,6 @@ export class PlaylistApiClient implements PlaylistApiInterface {
       return { type: 'created', playlist };
     } catch (error) {
       return toRejection(error, CREATE_REJECTION_BY_CODE);
-    }
-  }
-
-  async getPlaylist(request: PlaylistIdRequest, signal: AbortSignal): Promise<LoadPlaylistResult> {
-    try {
-      const playlist = await this.serverConnection.rpc.playlists.get(request, { signal });
-      return { type: 'loaded', playlist };
-    } catch (error) {
-      return toRejection(error, CHANGE_REJECTION_BY_CODE);
     }
   }
 

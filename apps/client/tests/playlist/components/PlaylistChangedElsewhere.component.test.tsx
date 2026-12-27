@@ -1,9 +1,11 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
+import { MusicCatalogFake } from '../../_fakes/music-library/music-catalog.fake';
 import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createDeviceAppClients } from '../../_fixtures/device-data/device-app-clients';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
+import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
 import {
   readTrackNames,
   toPlaylist,
@@ -60,5 +62,24 @@ describe('an open playlist while another device makes changes', () => {
     expect(screen.getByText('Archived, read-only')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Move Sunday Socks')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add tracks' })).toBeNull();
+  });
+
+  it('shows the new name in the open "Add to a playlist" sheet within 2 seconds', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const kitchen = toPlaylist('Kitchen');
+    const server = new DeviceServerFake({ playlists: [kitchen] });
+    const database = await openDeviceDatabase();
+    const clients = createDeviceAppClients(database, server);
+    const kettle = toCatalogTrack('a.mp3', { title: 'Slow Kettle' });
+    const musicCatalog = new MusicCatalogFake([], [], [kettle]);
+    await openSignedInScreens({ ...clients, musicCatalog }, '/library');
+    await user.press(await screen.findByRole('button', { name: 'Add Slow Kettle to a playlist' }));
+    await screen.findByRole('button', { name: 'Kitchen, 0 tracks' });
+    await server.playlistApi.savePlaylist({ id: kitchen.id, name: 'Kitchen radio' });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(screen.getByRole('button', { name: 'Kitchen radio, 0 tracks' })).toBeOnTheScreen();
   });
 });

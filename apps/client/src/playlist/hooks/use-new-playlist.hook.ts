@@ -32,7 +32,10 @@ export function useNewPlaylist({ onAdded, onUnconfirmed }: NewPlaylistInput) {
     isOpen,
     onChangeName: changeName,
     onAdd: () => submit(false),
-    onClose: () => setIsOpen(false),
+    onClose(): void {
+      changeName('');
+      setIsOpen(false);
+    },
   };
 
   return { open: () => setIsOpen(true), dialogProps };

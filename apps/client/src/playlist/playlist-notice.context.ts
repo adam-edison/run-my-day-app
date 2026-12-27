@@ -1,8 +1,8 @@
 import { createContext } from 'react';
 
-import type { PlaylistNotice } from './playlist.domain';
+import type { Notice } from '../layout/screen.domain';
 
-export const PlaylistNoticeContext = createContext<PlaylistNotice>({
+export const PlaylistNoticeContext = createContext<Notice>({
   message: null,
   show: () => undefined,
   close: () => undefined,

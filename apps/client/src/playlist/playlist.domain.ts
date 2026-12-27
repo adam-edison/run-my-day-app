@@ -1,25 +1,20 @@
 import type { CatalogTrack } from '@run-my-day/core/music-library';
-import type { Playlist, PlaylistTrack } from '@run-my-day/core/playlist';
+import type { Playlist, PlaylistApiInterface, PlaylistTrack } from '@run-my-day/core/playlist';
 import type { PlaylistEditorState, PlaylistEntryDraft } from '@run-my-day/core/playlist-editor';
 
 import type { EntryActions } from '../form/row-controls.domain';
+import type { Notice } from '../layout/screen.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface PlaylistApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-export const noticeMilliseconds = 6000;
+export type PlaylistServerInterface = Omit<PlaylistApiInterface, 'listPlaylists' | 'getPlaylist'>;
 
 export const highlightMilliseconds = 5000;
 
 export const playlistTrackHeight = 48;
-
-export interface PlaylistNotice {
-  message: string | null;
-  show: (message: string) => void;
-  close: () => void;
-}
 
 export interface NewPlaylistInput {
   onAdded: (id: string) => void;
@@ -99,7 +94,7 @@ export interface TrackTextProps {
 }
 
 export interface TrackAdderProps {
-  notice: PlaylistNotice;
+  notice: Notice;
   onAdd: (track: CatalogTrack) => void;
 }
 
