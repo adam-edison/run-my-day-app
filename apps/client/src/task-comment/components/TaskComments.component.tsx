@@ -8,6 +8,7 @@ import { IconButton } from '../../form/components/IconButton.component';
 import { WordButton } from '../../form/components/WordButton.component';
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { cardPadding } from '../../layout/layout.domain';
+import { AllHeadersButton } from '../../task/components/AllHeadersButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { TaskCommentsProps } from '../task-comment.domain';
 import { COMMENT_DELETE_PROBLEMS, COMMENT_LOAD_ERRORS } from '../task-comment.messages';
@@ -15,6 +16,7 @@ import { TaskCommentRow } from './TaskCommentRow.component';
 
 export function TaskComments({
   comments,
+  headers,
   image,
   dayAndTimeHistory,
   today,
@@ -45,12 +47,14 @@ export function TaskComments({
     );
   }
 
+  const texts = rows.map(({ key, text }) => ({ place: key, text }));
   const errorMessage =
     deleteProblem === null ? image.errorMessage : COMMENT_DELETE_PROBLEMS[deleteProblem];
 
   return (
     <View role="group" aria-label="Comments">
       <SectionHeader title="Comments" detail={rows.length === 0 ? '' : String(rows.length)}>
+        <AllHeadersButton subject="comments" texts={texts} headers={headers} />
         {canEdit && (
           <>
             <IconButton
@@ -80,6 +84,7 @@ export function TaskComments({
             <TaskCommentRow
               key={row.key}
               row={row}
+              headers={headers.toTextHeaders(row.key)}
               dayAndTimeHistory={dayAndTimeHistory}
               today={today}
               canEdit={canEdit}

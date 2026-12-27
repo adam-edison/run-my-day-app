@@ -24,7 +24,6 @@ export async function editNotesWhereTheyAreClicked(page: Page): Promise<void> {
   const notes = page.getByRole('region', { name: 'Notes' });
   const lastLine = notes.getByText('Last line here');
   const clicks = [
-    { text: notes.getByText('Parts', { exact: true }), index: 3, typed: '## Par' },
     { text: notes.getByText('Wrench', { exact: true }), index: 3, typed: '- **Wre' },
     { text: notes.getByText('Drain the pipe'), index: 2, typed: '1. Dr' },
     { text: lastLine, index: 5, typed: 'Last ' },

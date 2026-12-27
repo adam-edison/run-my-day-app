@@ -15,20 +15,26 @@ export interface NoteSource {
 
 export type NoteSpan = StyledText & NoteSource;
 
+export interface NoteHeading {
+  type: 'heading';
+  key: string;
+  level: number;
+  spans: NoteSpan[];
+  blocks: NoteBlock[];
+}
+
 export type NoteBlock =
-  | { type: 'heading'; level: number; spans: NoteSpan[] }
+  | NoteHeading
   | { type: 'paragraph'; spans: NoteSpan[] }
   | { type: 'list'; isOrdered: boolean; start: number; items: NoteBlock[][] }
   | { type: 'quote'; blocks: NoteBlock[] }
   | ({ type: 'code'; text: string } & NoteSource)
   | { type: 'rule' }
-  | ({ type: 'image'; path: string; altText: string } & NoteSource)
-  | { type: 'section'; summary: string; blocks: NoteBlock[] };
+  | ({ type: 'image'; path: string; altText: string } & NoteSource);
 
 export type NoteContainer =
   | { kind: 'root' | 'item' | 'quote'; blocks: NoteBlock[] }
-  | { kind: 'list'; isOrdered: boolean; start: number; items: NoteBlock[][] }
-  | { kind: 'section'; summary: string | null; blocks: NoteBlock[] };
+  | { kind: 'list'; isOrdered: boolean; start: number; items: NoteBlock[][] };
 
 export interface NoteSpanStyle {
   boldDepth: number;
@@ -39,6 +45,7 @@ export interface NoteSpanStyle {
 export interface NoteParse {
   notes: string;
   lineStarts: number[];
+  headingCounts: Map<string, number>;
   previous?: Token;
 }
 
@@ -54,6 +61,20 @@ export interface NoteLocator {
   end: number;
   cursor: number;
 }
+
+export interface NoteHeader {
+  key: string;
+  isEmpty: boolean;
+}
+
+export interface NoteText {
+  place: string;
+  text: string;
+}
+
+export type CollapsedHeaders = Partial<Record<string, string[]>>;
+
+export type AllHeadersSwitch = 'expand' | 'collapse' | 'none';
 
 export type NoteTokenHandler = (stack: NoteContainer[], token: Token, parse: NoteParse) => void;
 

@@ -362,7 +362,7 @@ Example: In the Laundry task, Load washer is a normal step.
 
 Notes is one Markdown text on a task with the current facts.
 
-Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's install video, and a collapsible section with the steps that did not work last time.
+Example: The notes on "Fix sink" list the parts to buy, a link to the faucet's install video, and the steps that did not work last time under a header that collapses.
 
 ### Nudge
 

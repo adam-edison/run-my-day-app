@@ -7,15 +7,25 @@ import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { ADD_IMAGE_TEXTS } from '../../task-image/task-image.messages';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import type { TaskNotesProps } from '../notes.domain';
+import { NOTES_PLACE, type TaskNotesProps } from '../notes.domain';
+import { AllHeadersButton } from './AllHeadersButton.component';
 import { MarkdownField } from './MarkdownField.component';
 
-export function TaskNotes({ notes, notesError, canEdit, image, onChangeNotes }: TaskNotesProps) {
+export function TaskNotes({
+  notes,
+  notesError,
+  canEdit,
+  headers,
+  image,
+  onChangeNotes,
+}: TaskNotesProps) {
   const styles = useStyles();
+  const noteText = { place: NOTES_PLACE, text: notes };
 
   return (
     <View style={styles.section}>
       <SectionHeader title="Notes">
+        <AllHeadersButton subject="notes" texts={[noteText]} headers={headers} />
         {canEdit && (
           <WordButton
             text={image.isUploading ? ADD_IMAGE_TEXTS.busyTitle : ADD_IMAGE_TEXTS.title}
@@ -37,6 +47,7 @@ export function TaskNotes({ notes, notesError, canEdit, image, onChangeNotes }: 
         text={notes}
         errorMessage={notesError}
         canEdit={canEdit}
+        headers={headers.toTextHeaders(NOTES_PLACE)}
         onChange={onChangeNotes}
         onMoveCursor={image.moveCursor}
       />

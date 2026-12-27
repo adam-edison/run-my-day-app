@@ -10,6 +10,7 @@ import type { TaskCommentRowProps } from '../task-comment.domain';
 
 export function TaskCommentRow({
   row,
+  headers,
   dayAndTimeHistory,
   today,
   canEdit,
@@ -40,6 +41,7 @@ export function TaskCommentRow({
         text={text}
         errorMessage={null}
         canEdit={canEdit}
+        headers={headers}
         isOpenAtStart={text === ''}
         onChange={onChange}
         onMoveCursor={onMoveCursor}

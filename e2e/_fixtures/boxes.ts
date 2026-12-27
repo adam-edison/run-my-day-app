@@ -15,6 +15,10 @@ export function hasLevelCenters(boxes: (Box | null)[]): boolean {
   return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
 }
 
+export function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
+  return left !== null && right !== null && left.x + left.width <= right.x;
+}
+
 export async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
   const box = await locator.boundingBox();
   const size = page.viewportSize();

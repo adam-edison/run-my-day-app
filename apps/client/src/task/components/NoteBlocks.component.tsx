@@ -3,21 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { monoFontFamily } from '../../theme/font-family.config';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { fontSize, radius, spacing } from '../../theme/theme.domain';
 import { useNoteSourceRef } from '../hooks/use-note-source-ref.hook';
 import type { NoteBlockViewProps, NoteBlocksProps } from '../notes.domain';
+import { NoteHeader } from './NoteHeader.component';
 import { NoteImage } from './NoteImage.component';
-import { NoteSection } from './NoteSection.component';
 import { NoteText } from './NoteText.component';
-
-const headingSizes = [
-  fontSize.noteTitle,
-  fontSize.cardTitle,
-  fontSize.button,
-  fontSize.body,
-  fontSize.body,
-  fontSize.body,
-];
 
 export function NoteBlocks({ blocks }: NoteBlocksProps) {
   return (
@@ -34,14 +25,10 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
   const toSourceRef = useNoteSourceRef();
 
   if (block.type === 'heading') {
-    const size = headingSizes[block.level - 1] ?? fontSize.body;
     return (
-      <NoteText
-        role="heading"
-        aria-level={block.level}
-        spans={block.spans}
-        style={[styles.heading, { fontSize: size }]}
-      />
+      <NoteHeader heading={block}>
+        <NoteBlocks blocks={block.blocks} />
+      </NoteHeader>
     );
   }
 
@@ -86,15 +73,7 @@ function NoteBlockView({ block }: NoteBlockViewProps) {
     return <View role="separator" style={styles.rule} />;
   }
 
-  if (block.type === 'image') {
-    return <NoteImage key={block.path} block={block} />;
-  }
-
-  return (
-    <NoteSection summary={block.summary}>
-      <NoteBlocks blocks={block.blocks} />
-    </NoteSection>
-  );
+  return <NoteImage key={block.path} block={block} />;
 }
 
 const layout = StyleSheet.create({
@@ -105,7 +84,6 @@ const layout = StyleSheet.create({
 
 const useStyles = themedStyles(colors => ({
   text: { fontSize: 14, lineHeight: 19 },
-  heading: { fontFamily: fontFamily.semibold },
   quote: { borderLeftWidth: 3, borderLeftColor: colors.border, paddingLeft: spacing.md },
   code: {
     padding: spacing.md,
