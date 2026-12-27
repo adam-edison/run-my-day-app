@@ -3,7 +3,6 @@ import type {
   RoutineEntryUpdate,
   RoutineIdRequest,
   RoutineUpdate,
-  SavedRoutine,
   SavedRoutineEntry,
 } from '@run-my-day/core/routine';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -14,6 +13,7 @@ import type {
   ArchiveChange,
   RoutineRepositoryInput,
   RoutineRepositoryInterface,
+  StoredRoutine,
 } from './routine.domain';
 import { RoutineNotFoundError, toMissingEntryError } from './routine.error';
 import { routineEntry } from './routine-entry.schema';
@@ -45,7 +45,7 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     this.transaction = databaseTransaction;
   }
 
-  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<SavedRoutine> {
+  async createRoutine({ name, operationId, userId }: NewRoutine): Promise<StoredRoutine> {
     const [row] = await this.transaction
       .insert(routine)
       .values({ id: operationId, name, userId })
@@ -61,7 +61,7 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return firstRoutine ?? this.insertRoutine(name, userId);
   }
 
-  async findRoutines(userId: string): Promise<SavedRoutine[]> {
+  async findRoutines(userId: string): Promise<StoredRoutine[]> {
     const ownedByUser = eq(routine.userId, userId);
     const rows = await this.transaction
       .select(routineColumns)
@@ -84,7 +84,10 @@ export class RoutineRepository implements RoutineRepositoryInterface {
       .for('update');
   }
 
-  async updateRoutine({ id, name, entries }: RoutineUpdate, userId: string): Promise<SavedRoutine> {
+  async updateRoutine(
+    { id, name, entries }: RoutineUpdate,
+    userId: string
+  ): Promise<StoredRoutine> {
     const matchesRoutine = ownedRoutine(id, userId);
     const [row] = await this.transaction
       .update(routine)
@@ -122,7 +125,7 @@ export class RoutineRepository implements RoutineRepositoryInterface {
     return { isChanged: before.isArchived !== isArchived };
   }
 
-  private async insertRoutine(name: string, userId: string): Promise<SavedRoutine> {
+  private async insertRoutine(name: string, userId: string): Promise<StoredRoutine> {
     const [row] = await this.transaction
       .insert(routine)
       .values({ name, userId })

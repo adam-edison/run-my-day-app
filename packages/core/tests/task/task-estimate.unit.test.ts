@@ -5,7 +5,6 @@ import {
   formatGroupEstimate,
   toTaskEstimateSeconds,
   toTaskEstimateText,
-  toTaskSummaryText,
 } from '../../src/task/task-estimate.helpers';
 
 describe('task estimate', () => {
@@ -61,22 +60,14 @@ describe('estimate text', () => {
   });
 });
 
-describe('task summary text', () => {
-  it('shows the step count and the estimate of Clean kitchen', () => {
+describe('task estimate text', () => {
+  it('adds the steps of Clean kitchen to 25 min', () => {
     const steps = [
       { title: 'Dishes', estimateSeconds: 600, loopCount: 1, groupId: null },
       { title: 'Counters', estimateSeconds: 300, loopCount: 1, groupId: null },
       { title: 'Floor', estimateSeconds: 600, loopCount: 1, groupId: null },
     ];
 
-    expect(toTaskSummaryText(steps)).toBe('3 steps · 25 min');
-  });
-
-  it('shows one step for a new task', () => {
-    const steps = [
-      { title: 'Call the dentist', estimateSeconds: 300, loopCount: 1, groupId: null },
-    ];
-
-    expect(toTaskSummaryText(steps)).toBe('1 step · 5 min');
+    expect(toTaskEstimateText(steps)).toBe('25 min');
   });
 });

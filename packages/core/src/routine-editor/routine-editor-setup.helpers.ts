@@ -41,9 +41,11 @@ import {
   toUndoStep,
 } from './routine-editor-history.helpers';
 import {
+  entryRefusals,
   hasHeldRefresh,
   isHolding,
   isNothingUnsent,
+  isRefusedEntryLost,
   toHeldContents,
   toHeldRefreshEvent,
   toMergedContents,
@@ -70,12 +72,7 @@ const isEditable = and([
 
 const isCreatedTaskSending = not(isCreatedTaskIdle);
 
-const staleEntryRejections: RoutineEditorRejection[] = [
-  'entryMissing',
-  'containsItself',
-  'tooDeep',
-  'tooLong',
-];
+const staleEntryRejections: RoutineEditorRejection[] = ['entryMissing', ...entryRefusals];
 
 export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEditorEffects) {
   return setup({
@@ -92,6 +89,7 @@ export function setupRoutineEditor(apis: RoutineEditorApis, effects: RoutineEdit
       isNothingUnsent,
       isHolding,
       hasHeldRefresh,
+      isRefusedEntryLost,
       isTaskPending: ({ context }) => context.isTaskPending,
       isArchived: ({ context }) => context.isArchived,
       isRecordedChange,

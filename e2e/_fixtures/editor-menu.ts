@@ -21,10 +21,3 @@ export async function chooseInEditorMenu(page: Page, name: string): Promise<void
   }
   await item.click();
 }
-
-export async function expectInEditorMenu(page: Page, name: string): Promise<void> {
-  await openEditorMenu(page);
-  await expect(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('menu', { name: 'More' })).toHaveCount(0);
-}

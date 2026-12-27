@@ -8,7 +8,7 @@ export async function openListedTask(user: User, title: string): Promise<void> {
 }
 
 export async function goBackToTasks(user: User): Promise<void> {
-  await user.press(screen.getByRole('button', { name: 'Back' }));
+  await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
   await screen.findByRole('button', { name: /^View, / });
 }
 

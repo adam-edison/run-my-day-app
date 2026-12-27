@@ -144,7 +144,7 @@ describe('a task over several visits to its editor', () => {
     expect(screen.getByRole('button', { name: 'Redo' })).toBeDisabled();
 
     await act(() => jest.advanceTimersByTimeAsync(2000));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await user.press(await screen.findByRole('link', { name: 'Call the office' }));
 
     expect(await screen.findByLabelText('Title')).toHaveDisplayValue('Call the office');

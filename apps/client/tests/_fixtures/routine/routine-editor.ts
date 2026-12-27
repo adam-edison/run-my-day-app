@@ -42,7 +42,14 @@ export function toRoutine(id: string, name: string, contents: (Task | Routine)[]
       ? { id: `${id}-entry-${index}`, task: content }
       : { id: `${id}-entry-${index}`, routine: content }
   );
-  return { id, createdAt: '2026-12-10T10:00:00.000Z', name, isArchived: false, entries };
+  return {
+    id,
+    createdAt: '2026-12-10T10:00:00.000Z',
+    name,
+    isArchived: false,
+    lastRunAt: null,
+    entries,
+  };
 }
 
 export function createRoutineClients(
@@ -77,7 +84,7 @@ export function readEntryNames(): string[] {
 }
 
 export async function removeEntry(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await chooseInEditorMenu(user, 'Select tasks and routines');
+  await chooseInEditorMenu(user, 'Select');
   await user.press(screen.getByRole('checkbox', { name: `Select ${name}` }));
   await user.press(screen.getByRole('button', { name: 'Remove from routine' }));
   await user.press(screen.getByRole('button', { name: 'Done' }));

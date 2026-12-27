@@ -18,7 +18,10 @@ import type {
   RoutineEditorContext,
   RoutineEditorEvent,
   RoutineEditorPieceInput,
+  RoutineEditorRejection,
 } from './routine-editor.domain';
+
+export const entryRefusals: RoutineEditorRejection[] = ['containsItself', 'tooDeep', 'tooLong'];
 
 export const isHolding = or([
   stateIn('#routineEditor.open.entries.dragging'),
@@ -32,6 +35,15 @@ export function isNothingUnsent({ context }: RoutineEditorPieceInput): boolean {
 
 export function hasHeldRefresh({ context }: RoutineEditorPieceInput): boolean {
   return context.heldRoutine !== null;
+}
+
+export function isRefusedEntryLost({ context, event }: RoutineEditorPieceInput): boolean {
+  assertEvent(event, 'itemRefreshed');
+  const { draft, rejection } = context;
+  const { entries, isArchived } = event.routine;
+  const keys = entries.map(entry => entry.id);
+  const isEntryLost = draft.entries.some(entry => !keys.includes(entry.key));
+  return rejection !== null && entryRefusals.includes(rejection) && isEntryLost && !isArchived;
 }
 
 export function toRefreshEvents({ context, event }: RoutineEditorPieceInput): RoutineEditorEvent[] {

@@ -66,6 +66,15 @@ export async function addRoutine(
   return routine.id;
 }
 
+export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<void> {
+  const [step] = task.steps;
+  await page.request.post(`/api/tasks/${task.id}/steps/${step?.id ?? ''}/done`, {
+    data: { timeSpentSeconds: 60 },
+    headers: CSRF_HEADERS,
+    failOnStatusCode: true,
+  });
+}
+
 export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask> {
   const response = await page.request.get(`/api/tasks/${task.id}`, {
     headers: CSRF_HEADERS,

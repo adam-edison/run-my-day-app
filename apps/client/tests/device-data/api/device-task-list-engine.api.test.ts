@@ -17,6 +17,7 @@ const routine = {
   createdAt: '2026-12-01T10:00:00.000Z',
   name: 'Morning',
   isArchived: false,
+  lastRunAt: null,
 };
 
 describe('task list from SQL and from the task view engine', () => {

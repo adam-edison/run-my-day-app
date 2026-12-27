@@ -52,7 +52,7 @@ test.describe('the task page', () => {
     page,
   }) => {
     const { minimize, runBar } = keptRunControls(page);
-    const back = page.getByRole('button', { name: 'Back', exact: true });
+    const back = page.getByRole('button', { name: 'Back to tasks', exact: true });
     const lastStep = page.getByLabel('Step 12', { exact: true });
     await createAccount(page, 'task-page-scroll@example.com');
     const task = await addCleaningTask(page);

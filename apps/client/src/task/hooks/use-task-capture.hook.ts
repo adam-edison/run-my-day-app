@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
-import type { TaskCaptureDialogProps } from '../task.domain';
+import type { TaskCaptureInput } from '../task.domain';
+import { TASK_UNCONFIRMED_MESSAGE, toTaskSaveError } from '../task.messages';
 import { useNewTaskDraft } from './use-new-task-draft.hook';
 
 const CAPTURE_DRAFT_KEY = 'capture-draft';
@@ -15,7 +16,7 @@ export function useTaskCapture({
   viewValues,
   onCaptured,
   onUnconfirmed,
-}: Omit<TaskCaptureDialogProps, 'stepAdder' | 'onClose'>) {
+}: TaskCaptureInput) {
   const { taskApi, dayAndTimeApi, deviceTimeZone, clock, ids } = useAppClients();
   useMinuteRender(clock);
   const [machine] = useState(() =>
@@ -44,8 +45,7 @@ export function useTaskCapture({
     newTask,
     titleError,
     dueError,
-    saveRejection,
-    isSaveUnconfirmed,
+    saveError: isSaveUnconfirmed ? TASK_UNCONFIRMED_MESSAGE : toTaskSaveError(saveRejection),
     isSaving: snapshot.matches({ save: 'saving' }),
     calendarSettings: toDueCalendarSettings({
       dayAndTimeHistory,

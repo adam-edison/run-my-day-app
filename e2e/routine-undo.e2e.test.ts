@@ -1,15 +1,15 @@
 import { createAccount } from './_fixtures/account';
-import { isEachInside, isToolbarLaidOut } from './_fixtures/boxes';
+import { isToolbarLaidOut } from './_fixtures/boxes';
 import { bottomEdge } from './_fixtures/layout';
 import {
   addRoutineThroughApi,
   addTaskThroughApi,
   openAddPicker,
   openRoutineWithTasks,
+  startSelecting,
 } from './_fixtures/routines';
 import { readTaskStatusesThroughApi } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
-import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('undo and redo in the routine editor', () => {
   test('undoes and redoes a removal from the selection bar, a rename, and every add, archiving the new tasks', async ({
@@ -28,7 +28,7 @@ test.describe('undo and redo in the routine editor', () => {
     await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeDisabled();
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await page.getByRole('checkbox', { name: 'Select Vitamins' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
@@ -154,7 +154,7 @@ test.describe('undo and redo in the routine editor', () => {
       await route.fallback();
     });
 
-    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
     await expect.poll(() => failedSaves.length).toBe(1);
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -178,7 +178,7 @@ test.describe('undo and redo in the routine editor', () => {
       await route.fallback();
     });
 
-    await page.getByRole('button', { name: 'Undo' }).click();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
     await expect(rows).toHaveCount(0);
     await expect(page.getByText('All changes saved')).toBeVisible();
@@ -189,10 +189,9 @@ test.describe('undo and redo in the routine editor', () => {
     await expect.poll(() => readTaskStatusesThroughApi(page)).toEqual({ Shower: 'archived' });
   });
 
-  test('keeps both bars at the bottom with every button inside the screen, for one entry and for many long entries', async ({
+  test('keeps the select bar at the bottom with every button inside the screen, for one entry and for many long entries', async ({
     page,
   }) => {
-    const appBar = page.getByRole('tablist', { name: 'Areas' });
     const selectionBar = page.getByRole('toolbar', { name: 'Selected tasks and routines' });
     await createAccount(page, 'routine-undo-layout@example.com');
     const shortId = await addTaskThroughApi(page, 'Shower', 300);
@@ -209,12 +208,12 @@ test.describe('undo and redo in the routine editor', () => {
     );
 
     await page.goto(`/routines/${oneEntry}`);
-    await expect(appBar).toBeVisible();
-    await expect.poll(() => bottomEdge(appBar)).toBe(659);
-    expect(await isEachInside(appBar.getByRole('tab'), appBar)).toBe(true);
+    await startSelecting(page);
+    await expect.poll(() => bottomEdge(selectionBar)).toBe(659);
+    await expect.poll(() => isToolbarLaidOut(page, 'Selected tasks and routines')).toBe(true);
 
     await page.goto(`/routines/${manyEntries}`);
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: `Select ${longTitle} 1`, exact: true }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
     await expect(selectionBar.getByRole('button', { name: 'Undo' })).toBeEnabled();

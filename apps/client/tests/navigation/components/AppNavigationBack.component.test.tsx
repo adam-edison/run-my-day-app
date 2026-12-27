@@ -36,7 +36,7 @@ describe('app navigation back button', () => {
       },
     ]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
-    const back = await screen.findByRole('button', { name: 'Back' });
+    const back = await screen.findByRole('button', { name: 'Back to tasks' });
 
     expect(screen.queryByLabelText('Plan pages')).toBeNull();
 

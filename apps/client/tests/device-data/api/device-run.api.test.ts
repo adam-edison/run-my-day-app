@@ -59,4 +59,36 @@ describe('device run on SQLite', () => {
     expect(changes[0]?.request).toEqual({ runId: morningRunId, routineId, routineName, startedAt });
     expect(queueChange).toHaveBeenCalledTimes(2);
   });
+
+  it('sets the last run of the started routine and leaves the other routine without one', async () => {
+    const { runs, store } = await openDeviceRun();
+    const eveningId = '3b4c5d6e-7f8a-4b9c-8d1e-2f3a4b5c6d7e';
+    const morning = {
+      id: routineId,
+      createdAt: '2026-12-10T10:00:00.000Z',
+      name: 'Morning routine',
+      isArchived: false,
+      lastRunAt: '2026-12-15T07:00:00.000Z',
+      entries: [],
+    };
+    const evening = { ...morning, id: eveningId, name: 'Evening routine', lastRunAt: null };
+    store.replaceWithServerCopy({
+      tasks: [],
+      routines: [morning, evening],
+      taskViews: [],
+      history: [],
+      loadedAt: '2026-12-16T06:00:00.000Z',
+    });
+
+    await runs.recordRunStart({
+      runId: morningRunId,
+      routineId,
+      routineName: 'Morning routine',
+      startedAt: '2026-12-16T07:00:00.000Z',
+    });
+
+    const { routinesById } = store.readSavedEntries();
+    expect(routinesById.get(routineId)?.lastRunAt).toBe('2026-12-16T07:00:00.000Z');
+    expect(routinesById.get(eveningId)?.lastRunAt).toBeNull();
+  });
 });

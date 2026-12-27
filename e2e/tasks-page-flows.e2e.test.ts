@@ -11,7 +11,7 @@ test.describe('the Tasks page by touch', () => {
     page,
   }) => {
     const rows = page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
-    const addWindow = page.getByRole('dialog', { name: 'Capture a task' });
+    const addWindow = page.getByRole('dialog', { name: 'Add a task' });
     const menu = page.getByRole('menu', { name: 'More' });
     const editorTitle = page.getByLabel('Title', { exact: true });
     await createAccount(page, 'tasks-touch@example.com');
@@ -22,7 +22,7 @@ test.describe('the Tasks page by touch', () => {
     await expect(addWindow).toBeHidden();
     await expect(rows).toHaveText(['Buy milk']);
 
-    await page.getByRole('button', { name: 'Quick capture a task' }).tap();
+    await page.getByRole('button', { name: 'Add', exact: true }).tap();
     await addWindow.getByLabel('Task title').fill('Buy milk');
     await addWindow.getByRole('button', { name: 'Add task' }).tap();
     await expect(rows).toHaveText(['Buy milk', 'Buy milk']);

@@ -16,6 +16,7 @@ describe('saves of one routine from two devices', () => {
       createdAt: '2026-12-15T06:00:00.000Z',
       name: 'Morning routine',
       isArchived: false,
+      lastRunAt: null,
       entries: [{ id: showerEntryId, taskId: shower.id }],
     };
 
@@ -43,6 +44,7 @@ describe('saves of one routine from two devices', () => {
       createdAt: '2026-12-15T06:00:00.000Z',
       name: 'Morning routine',
       isArchived: false,
+      lastRunAt: null,
       entries: [
         { id: showerEntryId, taskId: shower.id },
         { id: vitaminsEntryId, taskId: vitamins.id },

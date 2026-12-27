@@ -106,6 +106,16 @@ laptop  you rename it to "Pay March rent"
 -> the phone shows "Pay March rent", and your notes stay as you typed them
 ```
 
+When a routine is refused because of an entry that you added, the entry stays in the open routine until you remove it or undo it.
+
+```text
+"Evening routine" is open on the phone.
+laptop  you put Evening routine inside Weekday routine
+phone   you put Weekday routine inside Evening routine
+-> refused, Evening routine would contain itself; Weekday routine stays in the list
+phone   you remove Weekday routine  -> the refusal goes away
+```
+
 Undo and Redo reverse only the changes that you made in the open editor. When another device changed the same field after you, Undo puts back the value from before your change.
 
 ```text

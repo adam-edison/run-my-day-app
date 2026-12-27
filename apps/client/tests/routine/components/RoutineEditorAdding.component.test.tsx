@@ -2,7 +2,9 @@ import { act, fireEvent, screen, userEvent, waitFor, within } from '@testing-lib
 
 import { RoutineApiFake } from '../../_fakes/routine/routine-api.fake';
 import { PendingTaskSaveApiFake } from '../../_fakes/task/pending-task-save-api.fake';
+import { UnconfirmedTaskSaveApiFake } from '../../_fakes/task/unconfirmed-task-save-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
+import { withPhoneScreen } from '../../_fixtures/phone-screen';
 import { openAddPicker, toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { withWebDocument } from '../../_fixtures/web-platform';
@@ -19,7 +21,7 @@ describe('adding tasks in the routine editor', () => {
 
     await user.type(field, 'Stretch', { submitEditing: true, skipBlur: true });
 
-    expect(screen.getByRole('option', { name: 'Create task “Stretch”' })).toBeSelected();
+    expect(screen.getByRole('option', { name: 'Create "Stretch"' })).toBeSelected();
     await waitFor(() => expect(screen.queryByLabelText('Task or routine')).toBeNull());
     expect(screen.getByText('Adding task…')).toBeOnTheScreen();
 
@@ -85,5 +87,39 @@ describe('adding tasks in the routine editor', () => {
       expect(field).toHaveDisplayValue('Stretch');
       expect(taskApi.createSignals).toHaveLength(0);
     });
+  });
+
+  it('offers a routine that was just added with + from the open editor', async () => {
+    const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])]);
+    await withPhoneScreen(async () => {
+      await openTasks(createAppClientsFake({ routineApi }), '/routines/morning');
+      const user = userEvent.setup();
+      await screen.findByDisplayValue('Morning routine');
+
+      await user.press(screen.getByRole('button', { name: 'Add' }));
+      await user.press(screen.getByRole('tab', { name: 'Routine' }));
+      await user.type(screen.getByLabelText('Routine name'), 'Gym', { submitEditing: true });
+      await waitFor(() => expect(screen.queryByLabelText('Routine name')).toBeNull());
+      await openAddPicker(user);
+
+      const gym = await screen.findByRole('option', { name: 'Add Gym' });
+      expect(within(gym).getByText('Routine, no tasks yet')).toBeOnTheScreen();
+    });
+  });
+
+  it('says how to try again when the server does not confirm the new task', async () => {
+    const taskApi = new UnconfirmedTaskSaveApiFake(new Error('Connection lost'));
+    const routineApi = new RoutineApiFake([toRoutine('morning', 'Morning routine', [])], taskApi);
+    await openTasks(createAppClientsFake({ taskApi, routineApi }), '/routines/morning');
+    const user = userEvent.setup();
+
+    await user.type(await openAddPicker(user), 'Stretch', { submitEditing: true });
+
+    expect(
+      await screen.findByText(
+        'The server did not confirm the new task. ' +
+          'Press "Add a task or routine", and then press Enter to try again.'
+      )
+    ).toBeOnTheScreen();
   });
 });
