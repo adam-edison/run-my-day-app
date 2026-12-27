@@ -32,7 +32,11 @@ export const hiddenHeading = {
   opacity: 0,
 } as const;
 
-export type RowListItemProps = PropsWithChildren<{ index: number; style?: StyleProp<ViewStyle> }>;
+export type RowListItemProps = PropsWithChildren<{
+  index: number;
+  isCurrent?: boolean;
+  style?: StyleProp<ViewStyle>;
+}>;
 
 export type ViewElement = ComponentRef<typeof View>;
 

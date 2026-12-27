@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { fillNewAccount } from './account';
 import { isAbove } from './boxes';
 import type { RoutineSave } from './routines.domain';
-import { addTask } from './tasks';
+import { addTask, openPlan } from './tasks';
 import { chooseInEditorMenu } from './editor-menu';
 
 export async function openRoutineAddWindow(page: Page): Promise<Locator> {
@@ -60,6 +60,7 @@ export async function addTasksAndOpenRoutine(
   await page.goto('/create-account');
   await fillNewAccount(page, account);
   await page.getByRole('button', { name: 'Create account' }).click();
+  await openPlan(page);
   for (const title of titles) {
     await addTask(page, title);
     await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();

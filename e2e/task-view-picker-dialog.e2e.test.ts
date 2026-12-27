@@ -1,7 +1,7 @@
 import { fillNewAccount } from './_fixtures/account';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
-import { addReadyTask } from './_fixtures/tasks';
+import { addReadyTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('the drawer of views', () => {
@@ -30,6 +30,7 @@ test.describe('the drawer of views', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addReadyTask(page, 'Buy milk');
     await expect(viewTitle).toBeVisible();
     await createTaskView(page, 'Replies', { type: 'group', match: 'all', conditions: [] });

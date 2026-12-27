@@ -42,7 +42,7 @@ describe('Calendar event answers with PostgreSQL and a fake Google service', () 
 
     expect(choice.body.blocksCalendar).toEqual({ id: 'other-id', name: 'Other' });
     expect(choice.body.lastReadAt).toBeNull();
-    expect(read.body).toEqual({ events: [], lastReadAt: null });
+    expect(read.body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
   });
 
   it('keeps the events when the same calendar is chosen again and its read fails', async () => {

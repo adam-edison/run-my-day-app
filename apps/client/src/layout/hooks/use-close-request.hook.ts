@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import type { EscapeLayer } from '../layout.domain';
@@ -9,11 +9,11 @@ export function useCloseRequest(isOpen: boolean, onEscape: () => void, isClosedB
   const [layer] = useState<EscapeLayer>(() => ({ onEscape: null }));
   const isListening = isOpen && Platform.OS === 'web';
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     layer.onEscape = isClosedByEscape ? onEscape : null;
   }, [layer, isClosedByEscape, onEscape]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isListening) {
       return;
     }

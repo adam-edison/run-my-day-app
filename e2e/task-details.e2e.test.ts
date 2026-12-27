@@ -2,7 +2,7 @@ import { fillNewAccount } from './_fixtures/account';
 import { dayFromToday, toIsoDate, toShortWeekdayName } from './_fixtures/dates';
 import { dueDateDialog, setRepeatCount, typeDueTime } from './_fixtures/due';
 import { readEditorRepeatLayout } from './_fixtures/layout';
-import { addAndOpenTask, addTask } from './_fixtures/tasks';
+import { addAndOpenTask, addTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { dueRow, endsRow, repeatRow, toDueRowName, toRowDayText } from './_fixtures/detail-rows';
 import { addToSteps } from './_fixtures/step-list';
@@ -52,6 +52,7 @@ test.describe('the same task details in the task list and the task editor', () =
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await addTask(page, 'Buy stamps');
     await expect(stamps).toHaveAccessibleName('Buy stamps');
 

@@ -1,5 +1,5 @@
 import { fillNewAccount } from './_fixtures/account';
-import { addReadyTask, chooseStatus } from './_fixtures/tasks';
+import { addReadyTask, chooseStatus, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
@@ -24,6 +24,7 @@ test.describe('Archived view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
     await addReadyTask(page, 'Return library books');
     await expect(taskLinks).toHaveText([/^Return library books/]);

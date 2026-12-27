@@ -85,7 +85,7 @@ describe('Calendar event reads with PostgreSQL and a fake Google service, part 2
     const after = await agent.get('/api/settings/calendar');
     const readAfterDisconnect = await agent.post('/api/calendar/events/reads').send({});
     expect(after.body.state).toBe('notConnected');
-    expect(readAfterDisconnect.body).toEqual({ events: [], lastReadAt: null });
+    expect(readAfterDisconnect.body).toEqual({ events: [], lastReadAt: null, daysAhead: 2 });
   });
 
   it('does not read without a signed-in request', async () => {

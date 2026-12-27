@@ -4,7 +4,7 @@ import { toRowDayText } from './_fixtures/detail-rows';
 import { quickAddForm } from './_fixtures/quick-add';
 import { readTaskViewsLayout } from './_fixtures/task-view-layout';
 import { createTaskView } from './_fixtures/task-views';
-import { addTask, chooseStatus, openAddWindow } from './_fixtures/tasks';
+import { addTask, chooseStatus, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 const laidOut = {
@@ -35,6 +35,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
 
     await addTask(page, 'Call the dentist');
@@ -95,6 +96,7 @@ test.describe('the Inbox view and new tasks in a chosen view', () => {
     await page.goto('/create-account');
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
+    await openPlan(page);
     await expect(page.getByText('No tasks yet.')).toBeVisible();
     await addTask(page, 'Call the dentist');
     await createTaskView(page, 'Due soon', {

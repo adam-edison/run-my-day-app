@@ -40,6 +40,13 @@ export class BlocksCalendarMissingError extends Error {
   }
 }
 
+export class CalendarNotReadError extends Error {
+  constructor() {
+    super('Google Calendar could not be read');
+    this.name = 'CalendarNotReadError';
+  }
+}
+
 export class StoredTokenUnreadableError extends Error {
   constructor(options?: ErrorOptions) {
     super('The stored Google Calendar token could not be decrypted', options);

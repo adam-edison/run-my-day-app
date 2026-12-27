@@ -4,12 +4,16 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { rowMinHeight } from '../../theme/theme.domain';
 import { cardPadding, type RowListItemProps } from '../layout.domain';
 
-export function RowListItem({ index, style, children }: RowListItemProps) {
+export function RowListItem({ index, isCurrent, style, children }: RowListItemProps) {
   const styles = useStyles();
   const isStriped = index % 2 === 1;
 
   return (
-    <View role="listitem" style={[styles.row, isStriped && styles.stripedRow, style]}>
+    <View
+      role="listitem"
+      aria-current={isCurrent}
+      style={[styles.row, isStriped && styles.stripedRow, style]}
+    >
       {children}
     </View>
   );

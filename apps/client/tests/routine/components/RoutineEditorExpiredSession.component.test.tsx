@@ -11,6 +11,14 @@ import {
   toRoutine,
 } from '../../_fixtures/routine/routine-editor';
 
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
 describe('the routine editor after an expired session', () => {
   it('restores the typed name and task title after signing in again, and saves the name', async () => {
     const credentials = { email: 'ada@example.com', password: 'a-long-test-password' };
@@ -21,7 +29,7 @@ describe('the routine editor after an expired session', () => {
       authentication,
       session,
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
     await user.type(await openAddPicker(user), 'Vitamins');
@@ -47,7 +55,7 @@ describe('the routine editor after an expired session', () => {
     const authentication = new AuthenticationFake([credentials]);
     const routine = toRoutine('morning', 'Morning', []);
     const { clients } = createRoutineClients([routine], [], { authentication, session });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await openSignedInScreens(clients, '/routines/morning');
     await user.type(await screen.findByDisplayValue('Morning'), ' stretch');
     await user.type(await openAddPicker(user), 'Vitamins');
@@ -59,8 +67,9 @@ describe('the routine editor after an expired session', () => {
     await user.press(screen.getByRole('button', { name: 'Sign in' }));
     await act(async () => session.publish('signed-in'));
 
-    expect(await screen.findByText('No tasks yet.')).toBeOnTheScreen();
-    expect(screen).toHavePathname('/tasks');
+    expect(await screen.findByText('Nothing is planned today.')).toBeOnTheScreen();
+    expect(screen).toHavePathname('/');
+    await user.press(await screen.findByRole('tab', { name: 'Plan' }));
     await user.press(await screen.findByRole('tab', { name: /^Routines/ }));
     await user.press(await screen.findByLabelText('Morning'));
     expect(await screen.findByDisplayValue('Morning')).toBeOnTheScreen();

@@ -132,5 +132,17 @@ function toDatedEvent(googleEventId: string, title: string, item: GoogleEvent): 
     return [];
   }
 
-  return [{ kind: 'timed', googleEventId, title, startsAt, endsAt }];
+  return [
+    {
+      kind: 'timed',
+      googleEventId,
+      title,
+      startsAt: toUtcText(startsAt),
+      endsAt: toUtcText(endsAt),
+    },
+  ];
+}
+
+function toUtcText(dateTime: string): string {
+  return new Date(dateTime).toISOString();
 }

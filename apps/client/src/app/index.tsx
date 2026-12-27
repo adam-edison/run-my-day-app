@@ -1,5 +1,10 @@
-import { Redirect } from 'expo-router';
+import { HomeScreen } from '../day-timeline/components/HomeScreen.screen';
+import { ScreenLayout } from '../navigation/components/ScreenLayout.component';
 
 export default function Home() {
-  return <Redirect href="/tasks" />;
+  return (
+    <ScreenLayout title="Today" isWide hidesRunBar>
+      <HomeScreen />
+    </ScreenLayout>
+  );
 }
