@@ -17,6 +17,7 @@ export function MarkdownField({
   const { label, text, errorMessage } = inputProps;
   const [isEditing, setIsEditing] = useState(isOpenAtStart);
   const [caret, setCaret] = useState<number | null>(null);
+  const [editEnd, setEditEnd] = useState<number | null>(null);
   const isEmpty = text.trim() === '';
 
   if (!canEdit && isEditing) {
@@ -29,6 +30,7 @@ export function MarkdownField({
         label={label}
         notes={text}
         headers={headers}
+        editEnd={editEnd}
         canEdit={canEdit}
         onEdit={position => {
           setIsEditing(true);
@@ -56,16 +58,17 @@ export function MarkdownField({
       caret={caret}
       onReleaseCaret={() => setCaret(null)}
       onChange={value => {
-        headers.changeText(value);
+        headers.expandAll(value);
         inputProps.onChange(value);
       }}
       onFocus={() => {
         setIsEditing(true);
-        headers.startEdit();
+        headers.expandAll(text);
       }}
-      onBlur={() => {
+      onBlur={cursor => {
         setIsEditing(false);
         setCaret(null);
+        setEditEnd(cursor);
         onLeave?.();
       }}
     />

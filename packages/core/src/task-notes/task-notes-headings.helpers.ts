@@ -27,24 +27,12 @@ export function toNoteHeaders(blocks: NoteBlock[]): NoteHeader[] {
   return blocks.flatMap(block => {
     const inside = toInnerBlocks(block);
     const headersInside = toNoteHeaders(inside);
-    return block.type === 'heading' ? [toNoteHeader(block), ...headersInside] : headersInside;
-  });
-}
 
-function toNoteHeader({ key, level, spans, blocks }: NoteHeading): NoteHeader {
-  const text = spans.map(span => span.text).join('');
-  return {
-    key,
-    name: `${level} ${text}`,
-    isEmpty: blocks.length === 0,
-    imagePaths: toImagePaths(blocks),
-  };
-}
+    if (block.type !== 'heading') {
+      return headersInside;
+    }
 
-function toImagePaths(blocks: NoteBlock[]): string[] {
-  return blocks.flatMap(block => {
-    const inside = toInnerBlocks(block);
-    return block.type === 'image' ? [block.path] : toImagePaths(inside);
+    return [{ key: block.key, isEmpty: inside.length === 0 }, ...headersInside];
   });
 }
 

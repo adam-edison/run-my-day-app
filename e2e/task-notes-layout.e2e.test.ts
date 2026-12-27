@@ -1,5 +1,6 @@
 import { fillNewAccount } from './_fixtures/account';
 import { isEachInside } from './_fixtures/boxes';
+import { clickBeforeCharacter } from './_fixtures/notes-cursor';
 import {
   isSectionBarLaidOut,
   readNoteHeadersLayout,
@@ -19,7 +20,7 @@ const laidOut = {
 const headersLaidOut = { isEachArrowLeftOfText: true, isEachArrowBesideFirstLine: true };
 
 test.describe('task notes layout', () => {
-  test('lays out short notes, and long notes with every header expanded and collapsed', async ({
+  test('lays out short notes, and long notes with every header expanded and collapsed, and shows the place where editing ended', async ({
     page,
   }) => {
     const account = {
@@ -29,6 +30,7 @@ test.describe('task notes layout', () => {
     };
     const field = page.getByPlaceholder('Write notes in Markdown');
     const notes = page.getByRole('region', { name: 'Notes' });
+    const sectionHeading = page.getByRole('heading', { name: 'Notes', exact: true });
     const longLink = `https://example.com/${'a'.repeat(160)}`;
     const longNotes = [
       `# ${'Replace the kitchen sink washer and check the trap for leaks '.repeat(3)}`,
@@ -70,6 +72,9 @@ test.describe('task notes layout', () => {
     expect(await isEachInside(notes.getByRole('link'), notes)).toBe(true);
     expect(await isEachInside(notes.getByRole('button'), notes)).toBe(true);
     expect(await readNoteHeadersLayout(notes)).toEqual(headersLaidOut);
+    await expect(notes.getByText(/^WX-0/)).toBeInViewport();
+    await page.mouse.wheel(0, -5000);
+    await expect(sectionHeading).toBeInViewport();
     expect(
       await isSectionBarLaidOut(page, ['Collapse all headers of the notes', 'Add image'])
     ).toBe(true);
@@ -78,5 +83,24 @@ test.describe('task notes layout', () => {
     await expect(notes.getByRole('button')).toHaveCount(1);
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
     expect(await readNoteHeadersLayout(notes)).toEqual(headersLaidOut);
+
+    await notes.getByRole('button').click();
+    await clickBeforeCharacter(notes.getByText(/^Part 9/), 6);
+    await field.pressSequentially('X');
+    await page.mouse.wheel(0, -5000);
+    await expect(sectionHeading).toBeInViewport();
+    await field.press('Escape');
+    await expect(notes.getByText(/^WX-7/)).toBeVisible();
+    await expect(notes.getByText(/^Part 9X/)).toBeInViewport({ ratio: 1 });
+    await expect(sectionHeading).not.toBeInViewport();
+
+    await clickBeforeCharacter(notes.getByText(/^Part 9X/), 7);
+    await field.press('ControlOrMeta+ArrowDown');
+    await field.press('End');
+    await field.pressSequentially(' and glue');
+    await page.mouse.wheel(0, -5000);
+    await sectionHeading.click();
+    await expect(field).toHaveCount(0);
+    await expect(notes.getByText(/and glue$/)).toBeInViewport({ ratio: 1 });
   });
 });

@@ -12,8 +12,7 @@ export type NoteHeaderControls = ReturnType<typeof useNoteHeaders>;
 export interface TextHeaders {
   expandedKeys: string[];
   switchHeader: (key: string) => void;
-  startEdit: () => void;
-  changeText: (text: string) => void;
+  expandAll: (text: string) => void;
 }
 
 export interface AllHeadersButtonProps {
@@ -59,13 +58,14 @@ export interface MarkdownInputProps extends MarkdownTextProps {
   caret: number | null;
   onReleaseCaret: () => void;
   onFocus: () => void;
-  onBlur: () => void;
+  onBlur: (cursor: number | null) => void;
 }
 
 export interface FormattedNotesProps {
   label: string;
   notes: string;
   headers: TextHeaders;
+  editEnd: number | null;
   canEdit: boolean;
   onEdit: (caret: number) => void;
 }

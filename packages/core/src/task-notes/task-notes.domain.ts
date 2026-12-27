@@ -64,9 +64,7 @@ export interface NoteLocator {
 
 export interface NoteHeader {
   key: string;
-  name: string;
   isEmpty: boolean;
-  imagePaths: string[];
 }
 
 export interface NoteText {
@@ -74,21 +72,7 @@ export interface NoteText {
   text: string;
 }
 
-export interface NoteTextChange {
-  place: string;
-  before: string;
-  after: string;
-}
-
-interface NoteEditStart {
-  text: string;
-  expandedKeys: string[];
-}
-
-export interface ExpandedHeaders {
-  keys: Partial<Record<string, string[]>>;
-  editStarts: Partial<Record<string, NoteEditStart>>;
-}
+export type ExpandedHeaders = Partial<Record<string, string[]>>;
 
 export type AllHeadersSwitch = 'expand' | 'collapse' | 'none';
 

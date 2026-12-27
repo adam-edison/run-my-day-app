@@ -1,8 +1,7 @@
 import {
-  changeNoteText,
+  expandAllHeaders,
   noExpandedHeaders,
   type NoteText,
-  startNoteEdit,
   switchAllHeaders,
   switchHeader,
   toAllHeadersSwitch,
@@ -22,13 +21,11 @@ export function useNoteHeaders() {
   );
 
   return {
-    toTextHeaders({ place, text }: NoteText): TextHeaders {
+    toTextHeaders(place: string): TextHeaders {
       return {
-        expandedKeys: expanded.keys[place] ?? [],
+        expandedKeys: expanded[place] ?? [],
         switchHeader: key => setExpanded(current => switchHeader(current, { place, key })),
-        startEdit: () => setExpanded(current => startNoteEdit(current, { place, text })),
-        changeText: after =>
-          setExpanded(current => changeNoteText(current, { place, before: text, after })),
+        expandAll: text => setExpanded(current => expandAllHeaders(current, [{ place, text }])),
       };
     },
     toAllSwitch: (texts: NoteText[]) => toAllHeadersSwitch(expanded, texts),

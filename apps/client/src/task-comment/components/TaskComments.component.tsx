@@ -84,7 +84,7 @@ export function TaskComments({
             <TaskCommentRow
               key={row.key}
               row={row}
-              headers={headers.toTextHeaders({ place: row.key, text: row.text })}
+              headers={headers.toTextHeaders(row.key)}
               dayAndTimeHistory={dayAndTimeHistory}
               today={today}
               canEdit={canEdit}

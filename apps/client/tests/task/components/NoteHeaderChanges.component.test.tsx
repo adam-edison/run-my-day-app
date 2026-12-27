@@ -28,24 +28,38 @@ const taskId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 const sinkNotes = '## Parts\n\nWasher\n\n## Did not work\n\nTape around the pipe.';
 
 describe('headers of a task after a change', () => {
-  it('keeps a typed header and an expanded header expanded after editing, and the other collapsed', async () => {
+  it('expands every header of the notes after an edit, and leaves the comments collapsed', async () => {
     const taskApi = new TaskApiFake([
       { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes },
     ]);
-    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
+    const taskCommentApi = new TaskCommentApiFake([
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        createdAt: '2026-12-03T15:00:00.000Z',
+        text: '## Plumber\n\nThe valve is worn.',
+      },
+    ]);
+    await openTasks(createAppClientsFake({ taskApi, taskCommentApi }), `/tasks/${taskId}/notes`);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.press(await screen.findByRole('button', { name: 'Parts' }));
-    await user.press(screen.getByText('Washer'));
+    await user.press(await screen.findByRole('region', { name: 'Notes' }));
     const field = screen.getByPlaceholderText('Write notes in Markdown');
 
     await fireEvent(field, 'focus');
     await fireEvent.changeText(field, `## Tools\n\nWrench\n\n${sinkNotes}`);
     await fireEvent(field, 'blur');
 
-    expect(readNotesTexts()).toEqual(['Tools', 'Wrench', 'Parts', 'Washer', 'Did not work']);
+    expect(readNotesTexts()).toEqual([
+      'Tools',
+      'Wrench',
+      'Parts',
+      'Washer',
+      'Did not work',
+      'Tape around the pipe.',
+    ]);
+    expect(screen.getByRole('button', { name: 'Plumber' })).toBeCollapsed();
   });
 
-  it('expands the header over an image that is added at the end of the notes', async () => {
+  it('expands every header of the notes when an image is added', async () => {
     const taskApi = new TaskApiFake([
       { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes },
     ]);
@@ -59,7 +73,7 @@ describe('headers of a task after a change', () => {
 
     expect(screen.getByLabelText('old-tape')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Did not work' })).toBeExpanded();
-    expect(screen.getByRole('button', { name: 'Parts' })).toBeCollapsed();
+    expect(screen.getByRole('button', { name: 'Parts' })).toBeExpanded();
   });
 
   it('keeps a header expanded on the task page, collapses it after leaving the task, and shows a header from another device collapsed', async () => {

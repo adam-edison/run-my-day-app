@@ -1,16 +1,7 @@
-export type {
-  ExpandedHeaders,
-  NoteBlock,
-  NoteHeading,
-  NoteSource,
-  NoteSpan,
-  NoteText,
-  NoteTextChange,
-} from './task-notes.domain';
+export type { NoteBlock, NoteHeading, NoteSource, NoteSpan, NoteText } from './task-notes.domain';
 export {
-  changeNoteText,
+  expandAllHeaders,
   noExpandedHeaders,
-  startNoteEdit,
   switchAllHeaders,
   switchHeader,
   toAllHeadersSwitch,

@@ -47,7 +47,7 @@ export function TaskNotes({
         text={notes}
         errorMessage={notesError}
         canEdit={canEdit}
-        headers={headers.toTextHeaders(noteText)}
+        headers={headers.toTextHeaders(NOTES_PLACE)}
         onChange={onChangeNotes}
         onMoveCursor={image.moveCursor}
       />

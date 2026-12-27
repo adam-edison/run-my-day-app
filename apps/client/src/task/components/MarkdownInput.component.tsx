@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { useCaretScroll } from '../../form/hooks/use-caret-scroll.hook';
@@ -58,7 +58,10 @@ export function MarkdownInput({
             }
           }}
           onFocus={onFocus}
-          onBlur={onBlur}
+          onBlur={() => {
+            const cursor = readCursor(inputRef.current);
+            onBlur(cursor);
+          }}
         />
       </View>
       {errorMessage !== null && (
@@ -68,6 +71,11 @@ export function MarkdownInput({
       )}
     </View>
   );
+}
+
+function readCursor(input: unknown): number | null {
+  const isTextArea = Platform.OS === 'web' && input instanceof HTMLTextAreaElement;
+  return isTextArea ? input.selectionEnd : null;
 }
 
 const useStyles = themedStyles(colors => ({

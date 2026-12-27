@@ -13,7 +13,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comment layout', () => {
-  test('keeps a short, a 2,000-character, a long-header, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device', async ({
+  test('keeps a short, a 2,000-character, a long-header, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device, and shows the comment where editing ended', async ({
     page,
   }) => {
     const rows = commentRows(page);
@@ -68,6 +68,12 @@ test.describe('task comment layout', () => {
     await expect(commentField(page)).toHaveValue('Ask Sam');
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
     await commentField(page).press('Escape');
+
+    await rows.getByText('Valve ordered').click();
+    await page.mouse.wheel(0, -9000);
+    await expect(commentField(page)).not.toBeInViewport();
+    await commentField(page).press('Escape');
+    await expect(rows.getByText('Valve ordered')).toBeInViewport({ ratio: 1 });
 
     await rows.first().getByRole('button', { name: 'Delete comment' }).click();
     await expect

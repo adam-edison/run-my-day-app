@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  changeNoteText,
+  expandAllHeaders,
   noExpandedHeaders,
-  startNoteEdit,
   switchAllHeaders,
   switchHeader,
   toAllHeadersSwitch,
@@ -25,18 +24,21 @@ describe('expanded headers of the Fix sink notes', () => {
     const both = switchHeader(inner, { place: 'notes', key: '1 2 Parts' });
     const collapsed = switchHeader(both, { place: 'notes', key: '1 2 Parts' });
 
-    expect(both.keys['notes']).toEqual(['1 3 Old part numbers', '1 2 Parts']);
-    expect(collapsed.keys['notes']).toEqual(['1 3 Old part numbers']);
+    expect(both['notes']).toEqual(['1 3 Old part numbers', '1 2 Parts']);
+    expect(collapsed['notes']).toEqual(['1 3 Old part numbers']);
   });
 
-  it('expands Tools typed above the expanded Parts, and keeps the other headers collapsed', () => {
-    const partsExpanded = switchHeader(noExpandedHeaders, { place: 'notes', key: '1 2 Parts' });
-    const editing = startNoteEdit(partsExpanded, { place: 'notes', text: sinkNotes });
-    const after = sinkNotes.replace('## Parts', '## Tools\nWrench\n## Parts');
+  it('expands every header, the typed one included, after a line is added under Did not work', () => {
+    const edited = `${sinkNotes}\nGlue did not hold.\n## Tools\nWrench`;
 
-    const changed = changeNoteText(editing, { place: 'notes', before: sinkNotes, after });
+    const expanded = expandAllHeaders(noExpandedHeaders, [{ place: 'notes', text: edited }]);
 
-    expect(changed.keys['notes']).toEqual(['1 2 Tools', '1 2 Parts']);
+    expect(expanded['notes']).toEqual([
+      '1 2 Parts',
+      '1 3 Old part numbers',
+      '1 2 Did not work',
+      '1 2 Tools',
+    ]);
   });
 
   it('expands and collapses every header at once', () => {
@@ -47,99 +49,32 @@ describe('expanded headers of the Fix sink notes', () => {
     const none = switchAllHeaders(all, texts);
 
     expect(toAllHeadersSwitch(partsExpanded, texts)).toBe('expand');
-    expect(all.keys['notes']).toEqual(['1 2 Parts', '1 3 Old part numbers', '1 2 Did not work']);
+    expect(all['notes']).toEqual(['1 2 Parts', '1 3 Old part numbers', '1 2 Did not work']);
     expect(toAllHeadersSwitch(all, texts)).toBe('collapse');
-    expect(none.keys['notes']).toEqual([]);
+    expect(none['notes']).toEqual([]);
   });
 });
 
-describe('expanded headers after the text changes', () => {
-  it('keeps the right one of two headers with the same name when one is typed above them', () => {
-    const before = '## Monday\nRun\n## Notes\nOne\n## Tuesday\nSwim\n## Notes\nTwo';
-    const secondExpanded = switchHeader(noExpandedHeaders, { place: 'notes', key: '2 2 Notes' });
-    const editing = startNoteEdit(secondExpanded, { place: 'notes', text: before });
-
-    const changed = changeNoteText(editing, {
-      place: 'notes',
-      before,
-      after: `## Sunday\nRest\n## Notes\nZero\n${before}`,
-    });
-
-    expect(changed.keys['notes']).toEqual(['1 2 Sunday', '1 2 Notes', '3 2 Notes']);
-  });
-
-  it('expands a header that is renamed', () => {
-    const editing = startNoteEdit(noExpandedHeaders, { place: 'notes', text: sinkNotes });
-
-    const changed = changeNoteText(editing, {
-      place: 'notes',
-      before: sinkNotes,
-      after: sinkNotes.replace('## Parts', '## Spare parts'),
-    });
-
-    expect(changed.keys['notes']).toEqual(['1 2 Spare parts']);
-  });
-
-  it('expands a header that had nothing under it when text is typed there', () => {
-    const before = '## Tools\n## Parts\nWasher';
-    const editing = startNoteEdit(noExpandedHeaders, { place: 'notes', text: before });
-
-    const changed = changeNoteText(editing, {
-      place: 'notes',
-      before,
-      after: '## Tools\nWrench\n## Parts\nWasher',
-    });
-
-    expect(changed.keys['notes']).toEqual(['1 2 Tools']);
-  });
-
-  it('keeps the headers below collapsed when a code block above them is typed step by step', () => {
-    const editing = startNoteEdit(noExpandedHeaders, { place: 'notes', text: '## Parts\nWasher' });
-
-    const halfTyped = changeNoteText(editing, {
-      place: 'notes',
-      before: '## Parts\nWasher',
-      after: '```\n## Parts\nWasher',
-    });
-    const typed = changeNoteText(halfTyped, {
-      place: 'notes',
-      before: '```\n## Parts\nWasher',
-      after: '```\n```\n## Parts\nWasher',
-    });
-
-    expect(halfTyped.keys['notes']).toEqual([]);
-    expect(typed.keys['notes']).toEqual([]);
-  });
-
-  it('expands every header above an added image, and no other header', () => {
-    const image = '![bike-light](/api/images/0b6d2f8e-4a1c-4c2e-9f61-3d8a2b7c9e10)';
-    const editing = startNoteEdit(noExpandedHeaders, { place: 'notes', text: sinkNotes });
-
-    const changed = changeNoteText(editing, {
-      place: 'notes',
-      before: sinkNotes,
-      after: sinkNotes.replace('WX-12', `WX-12\n\n${image}\n`),
-    });
-
-    expect(changed.keys['notes']).toEqual(['1 2 Parts', '1 3 Old part numbers']);
-  });
-
-  it('expands a header of a new comment, and changes nothing in the notes', () => {
+describe('expanded headers of several texts', () => {
+  it('keeps the notes and the other comment as they were when one comment is edited', () => {
     const partsExpanded = switchHeader(noExpandedHeaders, { place: 'notes', key: '1 2 Parts' });
 
-    const changed = changeNoteText(partsExpanded, {
-      place: 'comment-a',
-      before: '',
-      after: '## Plumber\nThe valve is worn.',
-    });
+    const expanded = expandAllHeaders(partsExpanded, [
+      { place: 'comment-a', text: '## Plumber\nThe valve is worn.' },
+    ]);
 
-    expect(changed.keys['comment-a']).toEqual(['1 2 Plumber']);
-    expect(changed.keys['notes']).toEqual(['1 2 Parts']);
+    expect(expanded).toEqual({ notes: ['1 2 Parts'], 'comment-a': ['1 2 Plumber'] });
   });
-});
 
-describe('the switch for every header', () => {
-  it('is none for texts without a header that has text under it', () => {
+  it('tells two headers with the same name apart', () => {
+    const text = '## Monday\nRun\n### Notes\nOne\n## Tuesday\nSwim\n### Notes\nTwo';
+
+    const expanded = expandAllHeaders(noExpandedHeaders, [{ place: 'notes', text }]);
+
+    expect(expanded['notes']).toEqual(['1 2 Monday', '1 3 Notes', '1 2 Tuesday', '2 3 Notes']);
+  });
+
+  it('has no switch for texts without a header that has text under it', () => {
     const texts = [
       { place: 'comment-a', text: 'Valve ordered' },
       { place: 'comment-b', text: '## Plumber' },
@@ -161,7 +96,6 @@ describe('the switch for every header', () => {
     const all = switchAllHeaders(plumberExpanded, texts);
 
     expect(toAllHeadersSwitch(plumberExpanded, texts)).toBe('expand');
-    expect(all.keys['comment-a']).toEqual(['1 2 Plumber']);
-    expect(all.keys['comment-b']).toEqual(['1 2 Store']);
+    expect(all).toEqual({ 'comment-a': ['1 2 Plumber'], 'comment-b': ['1 2 Store'] });
   });
 });
