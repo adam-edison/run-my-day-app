@@ -1,3 +1,4 @@
+import { writeEntranceCommand } from './app-copy-entrance';
 import { runOnComputer } from './computer-shell';
 import { APP_COPY_LABEL, HARNESS_LABEL, HTTPS_PORT_LABEL } from './container-part.domain';
 import { writeRemovalScript } from './containers';
@@ -34,13 +35,7 @@ const STORAGE_SETTINGS = [
   '-e s/^IMAGE_STORAGE_SECRET_ACCESS_KEY=/GARAGE_DEFAULT_SECRET_KEY=/p',
   '-e /^GARAGE_RPC_SECRET=/p',
 ].join(' ');
-const START_APP = [
-  'set -e',
-  INSTALL_PACKAGES,
-  'npm run build:web',
-  'npm run db:migrate --workspace @run-my-day/server',
-  'exec npm run start --workspace @run-my-day/server',
-].join('\n');
+const APP_PORT = 3000;
 const HAND_TEST_ACCOUNT = {
   name: 'Hand Test',
   email: 'hand-test@example.com',
@@ -123,7 +118,7 @@ async function createAppCopy(harness: Harness, copy: AppCopy): Promise<void> {
     `docker volume create ${labels} ${name}-storage >/dev/null`,
 
     `printf '%s\\n' "$settings" | docker create ${inNetwork} --name ${name}-app ${partsOptions} ` +
-      `${writeAppOptions(copy)} ${parts.image} bash -c ${quoteForShell(START_APP)} >/dev/null`,
+      `${writeAppOptions(copy)} ${parts.image} bash -c ${quoteForShell(writeAppStart(copy))} >/dev/null`,
     `docker cp - ${name}-app:/app`,
 
     `printf '%s\\n' "$settings" | sed -n ${DATABASE_SETTINGS} | docker create ${inNetwork} ` +
@@ -144,10 +139,22 @@ async function createAppCopy(harness: Harness, copy: AppCopy): Promise<void> {
   await runOnComputer(harness, computer, { input: writeFilePacking(copy.folder), script });
 }
 
+function writeAppStart({ port, appCopyId }: AppCopy): string {
+  return [
+    'set -e',
+    `${writeEntranceCommand({ port, appPort: APP_PORT, appCopyId })} &`,
+    INSTALL_PACKAGES,
+    'npm run build:web',
+    'npm run db:migrate --workspace @run-my-day/server',
+    'exec npm run start --workspace @run-my-day/server',
+  ].join('\n');
+}
+
 function writeAppOptions(copy: AppCopy): string {
   const { computer, worktree, port, httpsPort, address } = copy;
   const settings = {
     WORKTREE: String(worktree),
+    PORT: String(APP_PORT),
     DATABASE_HOST: 'database',
     DATABASE_PORT: String(DATABASE_PORT),
     IMAGE_STORAGE_ENDPOINT: `http://storage:${STORAGE_PORT}`,
