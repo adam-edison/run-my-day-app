@@ -1,6 +1,11 @@
-import { isPassedBefore, type AppState } from '../hand-test.domain';
+import {
+  isPassedBefore,
+  type AppState,
+  type ListedHandTest,
+  type ResultsProgress,
+  type TestInList,
+} from '../hand-test.domain';
 import { make, writeTestTitle } from './elements';
-import type { OpenTest } from './entries';
 import { describeAge, describeTime } from './times';
 
 const APP_LINES: Partial<Record<AppState, string>> = {
@@ -10,7 +15,14 @@ const APP_LINES: Partial<Record<AppState, string>> = {
   fixing: 'The work stream is fixing this test',
 };
 
-export function showList(main: HTMLElement, tests: OpenTest[]): void {
+const PROGRESS_LINES: Record<ResultsProgress, string> = {
+  undelivered: 'Not delivered yet',
+  undeliveredWhileBusy: 'Not delivered yet, its stream is busy',
+  working: 'Its stream is working on your results',
+  answered: 'Its stream answered and waits for you',
+};
+
+export function showList(main: HTMLElement, tests: TestInList[]): void {
   const waiting = tests.filter(test => test.isWaiting);
   const submitted = tests.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
@@ -36,7 +48,7 @@ function makeGroup(title: string, rows: HTMLElement[]): HTMLElement {
   return make('section', { 'aria-label': title }, make('h2', { class: 'group' }, title), ...rows);
 }
 
-function makeWaitingRow(test: OpenTest): HTMLElement {
+function makeWaitingRow(test: ListedHandTest): HTMLElement {
   const revised = `Steps revised ${describeTime(test.revisedAt)} (${describeAge(test.revisedAt)})`;
   const lines = [countCases(test), APP_LINES[test.app.state] ?? revised];
   return makeRow(
@@ -45,7 +57,7 @@ function makeWaitingRow(test: OpenTest): HTMLElement {
   );
 }
 
-function makeSubmittedRow(test: OpenTest): HTMLElement {
+function makeSubmittedRow(test: TestInList): HTMLElement {
   if (test.submission === undefined) {
     return makeRow(test, [make('span', {}, 'Every test case passed before')]);
   }
@@ -61,15 +73,17 @@ function makeSubmittedRow(test: OpenTest): HTMLElement {
     line.append(`, ${unchecked} not checked`);
   }
 
-  return makeRow(test, [line]);
+  const { progress } = test;
+  const progressLines = progress === undefined ? [] : [make('span', {}, PROGRESS_LINES[progress])];
+  return makeRow(test, [line, ...progressLines]);
 }
 
-function makeRow(test: OpenTest, lines: HTMLElement[]): HTMLElement {
+function makeRow(test: ListedHandTest, lines: HTMLElement[]): HTMLElement {
   const title = make('b', {}, writeTestTitle(test));
   return make('a', { class: 'test', href: `#${test.ticketNumber}` }, title, ...lines);
 }
 
-function countCases({ cases }: OpenTest): string {
+function countCases({ cases }: ListedHandTest): string {
   const toTest = cases.filter(({ entry }) => !isPassedBefore(entry)).length;
   const noun = cases.length === 1 ? 'test case' : 'test cases';
   return toTest === cases.length

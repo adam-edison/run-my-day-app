@@ -27,8 +27,10 @@ interface ListedSession {
   startedAt?: unknown;
 }
 
-export async function listClaudeSessions(harness: Harness): Promise<ClaudeSession[]> {
-  const output = await runOutsideProgram(harness.claude, ['agents', '--json', '--all']);
+export async function listClaudeSessions({
+  claude,
+}: Pick<Harness, 'claude'>): Promise<ClaudeSession[]> {
+  const output = await runOutsideProgram(claude, ['agents', '--json', '--all']);
   const listed = parseSessions(output);
   const background = listed.filter(session => session.kind === 'background');
   return background.map(toClaudeSession);
