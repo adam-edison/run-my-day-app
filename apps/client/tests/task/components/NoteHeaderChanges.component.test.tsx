@@ -76,6 +76,22 @@ describe('headers of a task after a change', () => {
     expect(screen.getByRole('button', { name: 'Parts' })).toBeExpanded();
   });
 
+  it('keeps the room of a loaded image after an edit, while the image loads again', async () => {
+    const notes = '![trap](/api/images/0b6d2f8e-4a1c-4c2e-9f61-3d8a2b7c9e10)\n\nWasher';
+    const taskApi = new TaskApiFake([{ ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes }]);
+    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}/notes`);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    expect(await screen.findByLabelText('trap')).toHaveStyle({ aspectRatio: 800 / 600 });
+    jest.spyOn(Image, 'getSize').mockImplementation(() => undefined);
+
+    await user.press(screen.getByText('Washer'));
+    const field = screen.getByPlaceholderText('Write notes in Markdown');
+    await fireEvent(field, 'focus');
+    await fireEvent(field, 'blur');
+
+    expect(screen.getByLabelText('trap')).toHaveStyle({ aspectRatio: 800 / 600 });
+  });
+
   it('keeps a header expanded on the task page, collapses it after leaving the task, and shows a header from another device collapsed', async () => {
     const task = { ...toOneStepTask(taskId, 'Fix sink', 'ready'), notes: sinkNotes };
     const sendAppState = watchAppState();
