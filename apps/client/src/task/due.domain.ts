@@ -48,7 +48,7 @@ export interface DueRowProps extends Pick<TaskEditorDetails, 'dueText' | 'isOver
 
 export interface RepeatRowsProps extends Pick<
   TaskEditorDetails,
-  'repeatText' | 'repeatEndText' | 'lastDoneText'
+  'repeatText' | 'repeatEndText' | 'lastDoneText' | 'postponedText'
 > {
   repeatProps: OpenRowProps;
   endsProps: OpenRowProps;

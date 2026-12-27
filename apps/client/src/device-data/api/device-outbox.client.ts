@@ -2,6 +2,7 @@ import {
   findAllRefusedEntryIds,
   findDroppedUndoIds,
   findItemRefusals,
+  findUndoneRefusalIds,
   type OutboxEntry,
   type StoredOutboxEntry,
   toAcceptance,
@@ -45,9 +46,15 @@ export class DeviceOutboxClient implements DeviceOutboxInterface {
     });
   }
 
-  refuseEntry({ id }: OutboxEntry, rejection: string): void {
-    const matchesEntry = eq(outboxEntry.id, id);
-    this.database.update(outboxEntry).set({ refusal: rejection }).where(matchesEntry).run();
+  refuseEntry(entry: OutboxEntry, rejection: string): void {
+    this.database.transaction(transaction => {
+      const entries = readStoredEntries(transaction);
+      const matchesEntry = eq(outboxEntry.id, entry.id);
+      transaction.update(outboxEntry).set({ refusal: rejection }).where(matchesEntry).run();
+      const undoneIds = findUndoneRefusalIds(entries, entry);
+      const isUndone = inArray(outboxEntry.id, undoneIds);
+      transaction.delete(outboxEntry).where(isUndone).run();
+    });
   }
 
   readRefusals(itemId: string): string[] {

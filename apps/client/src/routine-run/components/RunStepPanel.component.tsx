@@ -43,6 +43,7 @@ export function RunStepPanel({ state, now, send }: RunStepPanelProps) {
         onExtend={addedSeconds => send({ type: 'extended', addedSeconds })}
         onPause={() => send({ type: 'paused' })}
         onResume={() => send({ type: 'resumed' })}
+        onSkip={() => send({ type: 'stepSkipped' })}
         onStop={() => send({ type: 'stopConfirmed' })}
       />
     </View>

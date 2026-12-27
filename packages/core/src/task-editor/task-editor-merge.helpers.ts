@@ -15,6 +15,7 @@ import {
 } from './task-draft-changes.helpers';
 import {
   noFieldErrors,
+  type Postponement,
   type TaskDraft,
   type TaskEditorContext,
   type TaskEditorPieceInput,
@@ -69,7 +70,8 @@ export function toSavedContents({ context, event }: TaskEditorPieceInput) {
   assertEvent(event, 'saved');
   const { task } = event.savedTask;
   const editEventId = event.savedTask.editEventId ?? context.editEventId;
-  const settled = { editEventId, retryCount: 0, rejection: null };
+  const postponements = toPostponements(context, task);
+  const settled = { editEventId, postponements, retryCount: 0, rejection: null };
 
   if (context.heldTask !== null) {
     const drafts = settleSentDraft(context);
@@ -97,8 +99,40 @@ export function toSaveRequest({ context }: TaskEditorPieceInput): UpdateTaskRequ
     ...(Object.fromEntries(pairs) as Partial<UpdateTaskRequest>),
     ...(hasStepChanges(stepChanges) ? { stepChanges } : {}),
     ...(isRemovalUndone ? { undoRepeatRemoval: true as const } : {}),
+    ...(context.isDueUndone && 'due' in fields ? toPostponeUndo(context, sent) : {}),
     editEventId: context.editEventId,
   };
+}
+
+function toPostponeUndo(
+  { savedDraft, postponements }: TaskEditorContext,
+  sent: TaskDraft
+): Pick<UpdateTaskRequest, 'postponeChange'> {
+  const undone = { from: sent.due.date, to: savedDraft.due.date };
+  return { postponeChange: findPostponementIndex(postponements, undone) === -1 ? 0 : -1 };
+}
+
+function toPostponements(
+  { savedDraft, savedProgress, postponements }: TaskEditorContext,
+  task: Task
+): Postponement[] {
+  const change = (task.postponeCount ?? 0) - (savedProgress.postponeCount ?? 0);
+  const dateBefore = savedDraft.due.date;
+  const dateAfter = task.due?.date ?? '';
+
+  if (change > 0) {
+    return [...postponements, { from: dateBefore, to: dateAfter }];
+  }
+
+  const undone = { from: dateAfter, to: dateBefore };
+  const undoneIndex = change < 0 ? findPostponementIndex(postponements, undone) : -1;
+  return postponements.filter((_, index) => index !== undoneIndex);
+}
+
+function findPostponementIndex(postponements: Postponement[], { from, to }: Postponement): number {
+  return postponements.findIndex(
+    postponement => postponement.from === from && postponement.to === to
+  );
 }
 
 function toRebasedDrafts(context: TaskEditorContext, task: Task) {

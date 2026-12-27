@@ -1,14 +1,27 @@
 import { createAccount } from './_fixtures/account';
-import { isAbove } from './_fixtures/boxes';
+import { isAbove, readBox } from './_fixtures/boxes';
+import { changeNextRequest, withRepeatedStep } from './_fixtures/changed-request';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { addFullTask } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
+import { expectTallRows } from './_fixtures/parts-fit';
+import { FLAG_COLORS, readFlagColors } from './_fixtures/priority-flags';
+import { readOnlyLaidOut, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
+import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { openStatusesInLowWindow } from './_fixtures/low-window';
+import { checkPlainTask, checkStepsFromOtherDevice } from './_fixtures/task-from-elsewhere';
 import { chooseStatus } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
+
+const SHOWN_UNDER_TITLE = {
+  isPageInsideScreenWidth: true,
+  isReasonInsideScreen: true,
+  isReasonBelowSaveLineAndTitle: true,
+};
 
 test('nothing in the task editor, on the page of a step, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -20,9 +33,12 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   const settings = page.getByRole('button', { name: /^Settings of / });
   const outline = page.getByRole('dialog', { name: 'Outline' });
 
+  await createAccount(page, 'editor-layout@example.com');
+  await checkPlainTask(page);
+
+  const task = await addFullTask(page);
   await checkScreen(page, 'a task with every field at its longest', async () => {
-    await createAccount(page, 'editor-layout@example.com');
-    await openTask(page, await addFullTask(page));
+    await openTask(page, task);
     await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
   });
 
@@ -30,6 +46,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await page.getByRole('button', { name: /^Expand First / }).click();
     await page.getByRole('button', { name: /^Expand Second / }).click();
     await expect(settings).toHaveCount(14);
+    await expectTallRows(page);
   });
 
   for (const kind of ['Step', 'Step group', 'Task'] as const) {
@@ -41,7 +58,18 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await addToSteps(page, 'Step', 'Garage');
     await readSettledTops(page);
     expect(await isAbove(settings.last(), appBar)).toBe(true);
+    const bar = await readBox(appBar);
+    expect(bar.y + bar.height).toBe(page.viewportSize()?.height);
   });
+
+  await checkScreen(page, 'the menu of priorities with their flags', async () => {
+    await page.getByRole('button', { name: /^Priority, / }).click();
+    expect(await readFlagColors(page)).toEqual(FLAG_COLORS);
+  });
+  await page.keyboard.press('Escape');
+
+  await test.step('a low window scrolls the menu of statuses to the item with the focus', () =>
+    openStatusesInLowWindow(page));
 
   await checkScreen(page, 'the lines to insert a step', async () => {
     await chooseInEditorMenu(page, 'Insert between steps');
@@ -122,6 +150,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   await checkScreen(page, 'the outline', async () => {
     await chooseInEditorMenu(page, 'Outline');
     await expect(outline).toBeVisible();
+    await expectTallRows(page);
   });
 
   await checkScreen(page, 'the task after a step is opened from the outline', async () => {
@@ -133,6 +162,14 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   await checkScreen(page, 'the task with an error under an empty title', async () => {
     await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('');
     await expect(page.getByText('Enter a title.', { exact: true })).toBeVisible();
+  });
+  await checkStepsFromOtherDevice(page, task);
+
+  await checkScreen(page, 'the reason for a refused save', async () => {
+    await changeNextRequest(page, '**/rpc/tasks/update', withRepeatedStep);
+    await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean');
+    await expect(page.getByRole('alert')).toContainText('one appears twice');
+    await expect.poll(() => readEditorRefusalLayout(page)).toEqual(SHOWN_UNDER_TITLE);
   });
   await page.getByRole('form', { name: 'Edit task' }).getByLabel('Title').fill('Clean the house');
   await expect(page.getByText('All changes saved')).toBeVisible();
@@ -152,5 +189,17 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await chooseStatus(page, 'Ready', 'Done');
     await expect(page.getByRole('button', { name: 'Complete all steps' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Complete task' })).toBeVisible();
+  });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await checkScreen(page, 'the question before a repeating task is canceled', async () => {
+    await chooseStatus(page, 'Ready', 'Canceled');
+    await expect(page.getByRole('button', { name: 'Keep task' })).toBeVisible();
+  });
+
+  await checkScreen(page, 'the task while it is canceled and read-only', async () => {
+    await page.getByRole('button', { name: 'Cancel task' }).click();
+    await expect(page.getByText('Canceled, read-only')).toBeVisible();
+    await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(readOnlyLaidOut);
   });
 });

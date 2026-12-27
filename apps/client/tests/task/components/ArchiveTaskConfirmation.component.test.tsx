@@ -5,6 +5,7 @@ import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { chooseInEditorMenu, openEditorMenu } from '../../_fixtures/form/editor-menu';
 import { getOnlyHostElement } from '../../_fixtures/host-element';
+import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('archiving a task in the task editor', () => {
@@ -70,5 +71,34 @@ describe('archiving a task in the task editor', () => {
     expect(await screen.findByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
     expect(taskApi.tasks.map(saved => saved.status)).toEqual(['ready']);
+  });
+
+  it('keeps the priority, the due date, and the repeat of the archived task', async () => {
+    const due = { date: '2026-12-18', time: '17:00', isOptional: false };
+    const repeat = {
+      type: 'dueDates' as const,
+      ifMissed: 'oweAll' as const,
+      rule: { frequency: 'weekly' as const, interval: 1, days: ['friday' as const] },
+      ends: { type: 'never' as const },
+    };
+    const task = {
+      ...toOneStepTask('5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11', 'Renew passport', 'inbox'),
+      priority: 'high' as const,
+      due,
+      repeat,
+    };
+    const taskApi = new TaskApiFake([task]);
+    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${task.id}`);
+    const user = userEvent.setup();
+
+    await chooseInEditorMenu(user, 'Archive task');
+    await user.press(await screen.findByRole('button', { name: 'Archive' }));
+
+    await screen.findByText('Archived, read-only');
+    await waitFor(() =>
+      expect(taskApi.tasks).toMatchObject([
+        { title: 'Renew passport', status: 'archived', priority: 'high', due, repeat },
+      ])
+    );
   });
 });

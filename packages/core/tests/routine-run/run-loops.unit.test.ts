@@ -1,7 +1,7 @@
 import { toRows, toTabata, toTexts } from '../_fixtures/routine-run/tabata';
 import { describe, expect, it } from 'vitest';
 
-import { toRunOutline, toRunPlace } from '../../src/routine-run/routine-run';
+import { toRunOutline } from '../../src/routine-run/routine-run';
 import { toLooplessStepSaves, toRunSteps } from '../../src/routine-run/run-plan.helpers';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
 import { newYorkHistory } from '../_fixtures/routine-run/routine-run';
@@ -88,7 +88,7 @@ describe('the outline of a run', () => {
     const routine = { ...toRoutine('Morning routine', []), entries };
     const steps = toRunSteps(routine, newYorkHistory, now);
 
-    const lines = toRunOutline({ steps, currentIndex: 0 }, new Set());
+    const lines = toRunOutline({ steps, currentIndex: 0, skippedIndexes: [] }, new Set());
 
     expect(lines.map(line => [line.depth, line.name, line.detail, line.phase, line.fold])).toEqual([
       [0, 'Circuit', '3 steps', 'left', 'keptOpen'],
@@ -106,12 +106,18 @@ describe('the outline of a run', () => {
     const tabata = toTabata(8, { work: 0, rest: 0 });
     const routine = toRoutine('Morning routine', [toTask('Shower', 60), tabata]);
     const steps = toRunSteps(routine, newYorkHistory, now);
-    const closed = toRunOutline({ steps, currentIndex: 0 }, new Set());
+    const closed = toRunOutline({ steps, currentIndex: 0, skippedIndexes: [] }, new Set());
     const taskKey = closed.find(line => line.name === 'Tabata')?.key ?? '';
 
-    const withTask = toRunOutline({ steps, currentIndex: 0 }, new Set([taskKey]));
+    const withTask = toRunOutline(
+      { steps, currentIndex: 0, skippedIndexes: [] },
+      new Set([taskKey])
+    );
     const groupKey = withTask.find(line => line.name === 'Round')?.key ?? '';
-    const withGroup = toRunOutline({ steps, currentIndex: 0 }, new Set([taskKey, groupKey]));
+    const withGroup = toRunOutline(
+      { steps, currentIndex: 0, skippedIndexes: [] },
+      new Set([taskKey, groupKey])
+    );
 
     expect(toRows(closed).slice(2)).toEqual([['Tabata', '3 steps', 'closed']]);
     expect(toRows(withTask).slice(2)).toEqual([
@@ -136,9 +142,15 @@ describe('the outline of a run', () => {
     const routine = toRoutine('Morning routine', [toTask('Shower', 60), workout]);
     const runSteps = toRunSteps(routine, newYorkHistory, now);
 
-    const atFirst = toRunOutline({ steps: runSteps, currentIndex: 1 }, new Set());
+    const atFirst = toRunOutline(
+      { steps: runSteps, currentIndex: 1, skippedIndexes: [] },
+      new Set()
+    );
     const groupKey = atFirst.find(line => line.name === 'Round')?.key ?? '';
-    const pressed = toRunOutline({ steps: runSteps, currentIndex: 1 }, new Set([groupKey]));
+    const pressed = toRunOutline(
+      { steps: runSteps, currentIndex: 1, skippedIndexes: [] },
+      new Set([groupKey])
+    );
 
     expect(toRows(atFirst)).toEqual([
       ['Shower', '1 step', 'closed'],
@@ -162,7 +174,7 @@ describe('the outline of a run', () => {
     const routine = toRoutine('Morning routine', [{ ...task, steps: loopedSteps }]);
     const steps = toRunSteps(routine, newYorkHistory, now);
 
-    const lines = toRunOutline({ steps, currentIndex: 4 }, new Set());
+    const lines = toRunOutline({ steps, currentIndex: 4, skippedIndexes: [] }, new Set());
 
     expect(lines.map(line => [line.name, line.detail, line.phase])).toEqual([
       ['Workout', '3 steps', 'left'],
@@ -183,7 +195,7 @@ describe('the outline of a run', () => {
     const routine = { ...toRoutine('Evening routine', []), entries };
     const steps = toRunSteps(routine, newYorkHistory, now);
 
-    const lines = toRunOutline({ steps, currentIndex: 0 }, new Set());
+    const lines = toRunOutline({ steps, currentIndex: 0, skippedIndexes: [] }, new Set());
 
     const topLines = lines.filter(line => line.kind === 'routine' || line.kind === 'task');
     expect(topLines.map(line => [line.depth, line.name, line.fold])).toEqual([
@@ -197,43 +209,13 @@ describe('the outline of a run', () => {
     const routine = toRoutine('Morning routine', [toTabata(2, { work: 0, rest: 0 })]);
     const steps = toRunSteps(routine, newYorkHistory, now);
 
-    const lines = toRunOutline({ steps, currentIndex: 4 }, new Set());
+    const lines = toRunOutline({ steps, currentIndex: 4, skippedIndexes: [] }, new Set());
 
     expect(lines.slice(1).map(line => [line.name, line.detail, line.phase, line.fold])).toEqual([
       ['Round', '2 of 2', 'done', 'open'],
       ['Work', '', 'done', 'none'],
       ['Rest', '', 'done', 'none'],
       ['Set break', '', 'current', 'none'],
-    ]);
-  });
-});
-
-describe('the round and the loop under the name of the current step', () => {
-  it('shows the round, the loop, both with the round first, or nothing', () => {
-    const tabata = toTabata(8, { work: 2, rest: 2 });
-    const looped = tabata.steps.map(step => ({ ...step, loopCount: 3 }));
-    const once = toTabata(1, { work: 0, rest: 0 });
-    const tasks = [tabata, { ...tabata, steps: looped }, once];
-
-    const places = tasks.map(task => {
-      const steps = toRunSteps(toRoutine('Morning routine', [task]), newYorkHistory, now);
-      const shown = [...steps.slice(0, 1), ...steps.slice(-1)];
-      return shown.map(toRunPlace);
-    });
-
-    expect(places).toEqual([
-      [
-        { groupName: 'Round', positionText: '3 of 8' },
-        { groupName: '', positionText: '' },
-      ],
-      [
-        { groupName: 'Round', positionText: '3 of 8, Loop 1 of 3' },
-        { groupName: '', positionText: 'Loop 3 of 3' },
-      ],
-      [
-        { groupName: '', positionText: '' },
-        { groupName: '', positionText: '' },
-      ],
     ]);
   });
 });

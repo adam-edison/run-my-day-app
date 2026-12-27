@@ -6,6 +6,7 @@ export interface TaskEditorDetailsInput {
   task: Pick<TaskDraft, 'due' | 'status' | 'repeat'> & {
     completedDue: Due | null;
     lastCompletedAt: string | null;
+    postponeCount: number;
   };
   moment: { dayAndTimeHistory: DayAndTimeVersion[]; deviceTimeZone: string; now: string };
 }
@@ -16,4 +17,5 @@ export interface TaskEditorDetails {
   repeatText: string;
   repeatEndText: string;
   lastDoneText: string;
+  postponedText: string;
 }

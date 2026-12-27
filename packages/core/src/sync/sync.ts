@@ -8,6 +8,7 @@ export { createSyncMachine } from './sync.machine';
 export { toSyncState } from './sync-state.helpers';
 export {
   applyCompletionUndo,
+  applyNextDate,
   applyProgressRestore,
   applyStepDone,
   applyStepReady,
@@ -17,6 +18,7 @@ export {
   toNewDeviceTask,
   withStepIds,
 } from './task-device-changes.helpers';
+export { toNextDateRequest, withPostponeChange } from './task-postpone.helpers';
 export { applyRoutineArchive, applyRoutineSave } from './routine-device-changes.helpers';
 export {
   findAllRefusedEntryIds,
@@ -24,6 +26,7 @@ export {
   findItemRefusals,
   findRefusedEntryIds,
   findRefusedItemIds,
+  findUndoneRefusalIds,
   isSentWithoutChangeId,
   toItemId,
   toSendableEntries,

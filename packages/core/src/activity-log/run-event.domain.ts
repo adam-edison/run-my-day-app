@@ -1,11 +1,17 @@
 import { z } from 'zod';
 
 import { routineNameSchema } from '../routine/routine.domain';
-import { stepEstimateSecondsSchema, timeSpentSecondsSchema } from '../task/step-limits.domain';
+import { maxTimeSpentSeconds, stepEstimateSecondsSchema } from '../task/step-limits.domain';
 
 export const pauseLengthSecondsSchema = z.int().positive();
 
 export const addedSecondsSchema = z.int().positive();
+
+export const stepRunResultSchema = z.strictObject({
+  estimateSeconds: stepEstimateSecondsSchema,
+  realSeconds: z.int().nonnegative().max(maxTimeSpentSeconds),
+  outcome: z.enum(['done', 'skipped', 'interrupted']),
+});
 
 const runEventFieldsSchema = z.strictObject({
   occurredAt: z.iso.datetime(),
@@ -54,12 +60,16 @@ export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
 
 export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
-  changes: stepRunChangesSchema.extend({
-    estimateSeconds: stepEstimateSecondsSchema,
-    realSeconds: timeSpentSecondsSchema.unwrap(),
-    outcome: z.enum(['done', 'interrupted']),
-  }),
+  changes: stepRunChangesSchema.extend(stepRunResultSchema.shape).refine(hasTimeUnlessSkipped),
 });
+
+export function hasTimeUnlessSkipped({
+  realSeconds,
+  outcome,
+}: z.infer<typeof stepRunResultSchema>): boolean {
+  const isSkipped = outcome === 'skipped';
+  return isSkipped === (realSeconds === 0);
+}
 
 export type RunEvent =
   | z.infer<typeof routineRunStartedEventSchema>

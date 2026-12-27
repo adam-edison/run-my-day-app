@@ -1,7 +1,8 @@
 import { createAccount } from './_fixtures/account';
-import { readBox } from './_fixtures/boxes';
+import { hasLevelCenters, readBox } from './_fixtures/boxes';
 import { dayFromToday, toIsoDate, toWeekdayAndDayLabel } from './_fixtures/dates';
 import { historyRow, openHistoryEntry, openHistorySearch } from './_fixtures/history';
+import { moveThroughHistoryByTab } from './_fixtures/history-focus';
 import { readTopDay, scrollList } from './_fixtures/history-layout';
 import { commentField, commentRows, openNotesPage, writeComment } from './_fixtures/notes-page';
 import { addTask, saveTask } from './_fixtures/routine-run';
@@ -76,14 +77,18 @@ test('nothing on the History page or in the details of its rows is cut off, over
     expect(await readTopDay(list)).toBe(today);
   });
 
-  await test.step('the filters are at least 44 pixels high', async () => {
+  await test.step('the filters are at least 44 pixels high, and the kinds are in one row', async () => {
     const range = page.getByRole('button', { name: /^Date range, / });
     const search = page.getByRole('button', { name: 'Search history' });
     const controls = [range, search, ...(await kinds.getByRole('button').all())];
     const boxes = await Promise.all(controls.map(control => readBox(control)));
     expect(boxes).toHaveLength(7);
+    expect(hasLevelCenters(boxes.slice(2))).toBe(true);
     expect(Math.min(...boxes.map(box => box.height))).toBeGreaterThanOrEqual(44);
   });
+
+  await test.step('the row with the focus stays clear of the day and the bottom bar', () =>
+    moveThroughHistoryByTab(page));
 
   await checkScreen(page, 'the details of an edit of every field', async () => {
     await openHistoryEntry(page, { title: longWord, change: 'Edited', kind: 'Task' });

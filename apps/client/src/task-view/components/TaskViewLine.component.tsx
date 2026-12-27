@@ -1,3 +1,4 @@
+import { BarUndoRedo } from '../../form/components/BarUndoRedo.component';
 import { PageSearchLine } from '../../layout/components/PageSearchLine.component';
 import type { TaskViewLineProps } from '../task-view.domain';
 import { TaskListMenu } from './TaskListMenu.component';
@@ -8,6 +9,7 @@ export function TaskViewLine({
   count,
   viewListProps,
   search,
+  undoControls,
   onSearch,
   ...menuProps
 }: TaskViewLineProps) {
@@ -15,6 +17,7 @@ export function TaskViewLine({
     <PageSearchLine
       label="Search tasks"
       search={search}
+      tools={<BarUndoRedo {...undoControls} />}
       trailing={<TaskListMenu {...menuProps} />}
       onSearch={onSearch}
     >

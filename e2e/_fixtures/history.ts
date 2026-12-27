@@ -19,10 +19,6 @@ export async function openHistorySearch(page: Page): Promise<Locator> {
   return page.getByRole('textbox', { name: 'Search history' });
 }
 
-export function historyField(dialog: Locator, label: string): Locator {
-  return dialog.getByRole('group', { name: label, exact: true });
-}
-
 function historyDialog(page: Page): Locator {
   return page.locator('[role="dialog"][aria-label]');
 }

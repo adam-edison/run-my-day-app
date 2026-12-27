@@ -4,7 +4,7 @@ The activity log records each event with its time, the item it is about, and the
 
 - Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
-- Tasks: every task status change, archives and restores included, each add, each extra completion, each skip, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
+- Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
@@ -88,14 +88,14 @@ An undo removes the events it reverses, so the log keeps only what still stands.
 
 Some values are fields on their item, updated by the item's own events:
 
-| Item               | Field                    | Updated when                                                                                  |
-| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------- |
-| Task               | skip count               | goes up by 1 on a skip, goes down by 1 when a skip is undone, and resets to 0 on a completion |
-| Task               | completion count         | goes up by 1 on a completion, and goes down by 1 when a completion is undone                  |
-| Task               | last completed at        | each completion, and each undo of the latest completion                                       |
-| Step               | latest 5 loop real times | each loop end, and each undo of a done                                                        |
-| Step               | learned estimate         | each change to its latest 5 loop real times                                                   |
-| Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes                  |
+| Item               | Field                    | Updated when                                                                                                 |
+| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Task               | postpone count           | goes up by 1 when you postpone the task, goes down by 1 when that is undone, and resets to 0 on a completion |
+| Task               | completion count         | goes up by 1 on a completion, and goes down by 1 when a completion is undone                                 |
+| Task               | last completed at        | each completion, and each undo of the latest completion                                                      |
+| Step               | latest 5 loop real times | each loop end, and each undo of a done                                                                       |
+| Step               | learned estimate         | each change to its latest 5 loop real times                                                                  |
+| Progression, habit | highest level reached    | each level move, including a move that is undone when a daily result changes                                 |
 
 Every other value that a feature shows is computed when it is read, from the activity log, the metric entries, and the definition versions. Such values include a streak, the percentage of passing days, a progression's run count toward a level, and an average or a total over any window.
 

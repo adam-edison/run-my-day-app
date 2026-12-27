@@ -150,6 +150,7 @@ export interface ChosenMarkProps {
 export type PageSearchLineProps = PropsWithChildren<{
   label: string;
   search: string;
+  tools?: ReactNode;
   trailing?: ReactNode;
   onSearch: (text: string) => void;
 }>;
@@ -171,6 +172,8 @@ export interface MenuItemProps {
   onPress: () => void;
 }
 
+export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;
+
 export type SectionHeaderProps = PropsWithChildren<{
   ref?: Ref<ViewElement>;
   title: string;
@@ -178,10 +181,6 @@ export type SectionHeaderProps = PropsWithChildren<{
 }>;
 
 export type ToastProps = PropsWithChildren<{ message: string | null }>;
-
-export interface MenuIconProps {
-  icon: ComponentType<IconProps>;
-}
 
 export interface MenuTriggerBox {
   x: number;

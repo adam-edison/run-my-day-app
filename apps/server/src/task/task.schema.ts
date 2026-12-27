@@ -45,6 +45,7 @@ export const task = pgTable(
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
     completionCount: integer('completion_count').notNull().default(0),
+    postponeCount: integer('postpone_count').notNull().default(0),
     statusBeforeDone: text('status_before_done').$type<TaskStatus>(),
   },
   table => [

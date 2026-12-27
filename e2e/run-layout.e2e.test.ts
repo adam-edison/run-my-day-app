@@ -31,6 +31,7 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   const groupId = randomUUID();
   await page.clock.install({ time: new Date('2026-12-21T12:00:00.000Z') });
   await createAccount(page, 'run-layout@example.com');
+  const skipped = await addTask(page, { title: longText });
   const vitamins = await addTask(page, { title: 'Vitamins' });
   const workout = await addTask(page, {
     title: longText,
@@ -43,10 +44,15 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
     ],
     groups: [{ id: groupId, name: longText, loopCount: 100, position: 0 }],
   });
-  await addRoutine(page, longName, [vitamins, workout]);
+  await addRoutine(page, longName, [skipped, vitamins, workout]);
+
+  await checkScreen(page, 'a step with the longest title', async () => {
+    await startRoutine(page, longName);
+    await expect(current.getByRole('heading', { name: longText })).toBeVisible();
+  });
 
   await checkScreen(page, 'a step with a short title', async () => {
-    await startRoutine(page, longName);
+    await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await expect(current.getByRole('heading', { name: 'Vitamins' })).toBeVisible();
   });
 
@@ -94,9 +100,10 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
     }
   });
 
-  await checkScreen(page, 'the page of 32 steps', async () => {
+  await checkScreen(page, 'the page of 33 steps, with a skipped step', async () => {
     const rows = (await openRunSteps(page)).getByRole('listitem');
     await expect(rows.last()).toContainText('Stretch 30');
+    await expect(rows.first()).toContainText('skipped');
   });
   await page.getByRole('button', { name: 'Back', exact: true }).click();
 
