@@ -10,6 +10,7 @@ import {
   toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
+import { skipTransitions } from './run-skip.helpers';
 import { writeRun } from './routine-run-requests.helpers';
 import { toLooplessStepSaves, toRunSteps } from './run-plan.helpers';
 import { toContextAfterPause, toPausedContents, toResumedContents } from './run-pause.helpers';
@@ -53,22 +54,10 @@ export const extendedStep = [
 export const overtimeState = {
   on: {
     doneConfirmed: { target: 'advancing', actions: ['endStepByDone', 'saveRun'] },
+    ...skipTransitions,
     paused: { target: 'paused', actions: ['pauseStep', 'saveRun'] },
     extended: extendedStep,
   },
-} as const;
-
-export const pauseStates = {
-  starting: { always: [{ guard: 'isPauseTimed', target: 'timed' }, { target: 'untimed' }] },
-  timed: {
-    after: {
-      pauseTimeLeft: {
-        target: '#routineRun.active.run.running',
-        actions: ['resumeStep', 'saveRun'],
-      },
-    },
-  },
-  untimed: {},
 } as const;
 
 export const emptyRunContents = {
@@ -87,6 +76,7 @@ export const emptyRunContents = {
   stepRuns: [],
   pauseChanges: [],
   extensions: [],
+  skippedIndexes: [],
   saves: [],
   notes: [],
   isRunRequested: false,

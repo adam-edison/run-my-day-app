@@ -90,7 +90,10 @@ describe('a run that changes behind an open window', () => {
     );
     await user.press(screen.getByRole('button', { name: 'More' }));
 
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('menuitem').map(item => item.props.accessibilityLabel)).toEqual([
+      'Pause for a set time',
+      'Skip the whole task',
+    ]);
 
     await user.press(screen.getByRole('menuitem', { name: 'Pause for a set time' }));
     const pauseWindow = within(await screen.findByLabelText('Pause for'));

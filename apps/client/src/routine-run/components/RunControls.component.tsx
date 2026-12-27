@@ -1,5 +1,6 @@
 import Pause from 'lucide-react-native/icons/pause';
 import Play from 'lucide-react-native/icons/play';
+import SkipForward from 'lucide-react-native/icons/skip-forward';
 import Square from 'lucide-react-native/icons/square';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -18,6 +19,7 @@ export function RunControls({
   onExtend,
   onPause,
   onResume,
+  onSkip,
   onStop,
 }: RunControlsProps) {
   const styles = useStyles();
@@ -41,9 +43,14 @@ export function RunControls({
             </View>
           </>
         ) : (
-          <View style={styles.action}>
-            <Button title="Pause" icon={Pause} onPress={onPause} />
-          </View>
+          <>
+            <View style={styles.action}>
+              <Button title="Pause" icon={Pause} onPress={onPause} />
+            </View>
+            <View style={styles.action}>
+              <Button title="Skip" icon={SkipForward} onPress={onSkip} />
+            </View>
+          </>
         )}
         <View style={styles.addTime}>
           <AddTimeButton currentIndex={currentIndex} onExtend={onExtend} />
