@@ -40,7 +40,7 @@ describe('a step group over several visits to its task', () => {
 
     expect(readRowTitles()).toEqual(['Round', 'Work', 'Rest', 'Set break']);
 
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await user.press(await screen.findByRole('link', { name: 'Tabata' }));
     await user.press(await screen.findByRole('button', { name: 'Expand Round' }));
     await screen.unmount();

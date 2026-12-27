@@ -6,24 +6,8 @@ import type {
   Repeat,
   TaskPriority,
 } from '@run-my-day/core/task';
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
-
-export type AddFormFrameProps = PropsWithChildren<{
-  label: string;
-  fieldLabel: string;
-  placeholder: string;
-  addLabel: string;
-  isShown: boolean;
-  title: string;
-  titleError?: string | null;
-  isSaving?: boolean;
-  footer?: ReactNode;
-  onChangeTitle: (title: string) => void;
-  onClear: () => void;
-  onAdd: () => void;
-  onAddAndOpen: () => void;
-}>;
 
 export interface QuickAddFormProps {
   isShown: boolean;

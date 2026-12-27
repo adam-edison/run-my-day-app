@@ -130,12 +130,14 @@ test.describe('session expiry', () => {
       email: 'expired-capture@example.com',
       password: 'a-long-test-password',
     };
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
+    const lastStartRequest = page.waitForResponse('**/rpc/dayAndTime/save');
     await page.getByRole('button', { name: 'Create account' }).click();
+    await lastStartRequest;
     await openPlan(page);
-    await page.getByRole('button', { name: 'Quick capture a task' }).click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
     await dialog.getByLabel('Task title').fill('Call the dentist');
 
     await context.clearCookies();

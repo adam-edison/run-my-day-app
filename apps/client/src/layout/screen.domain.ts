@@ -14,6 +14,7 @@ export interface ScreenToast {
 export interface ScreenSaveStatus {
   status: SaveStatus;
   savedText: string | null;
+  onShowReason: (() => void) | null;
 }
 
 export interface ScreenTitleNote {

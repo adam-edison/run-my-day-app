@@ -15,10 +15,6 @@ export function hasLevelCenters(boxes: (Box | null)[]): boolean {
   return centers.every(center => Math.abs(center - (centers[0] ?? Number.NaN)) <= 2);
 }
 
-export function isBoxLeftOf(left: Box | null, right: Box | null): boolean {
-  return left !== null && right !== null && left.x + left.width <= right.x;
-}
-
 export async function isInsideScreen(page: Page, locator: Locator): Promise<boolean> {
   const box = await locator.boundingBox();
   const size = page.viewportSize();
@@ -44,21 +40,6 @@ export async function isAbove(upper: Locator, lower: Locator): Promise<boolean> 
   const upperBox = await upper.boundingBox();
   const lowerBox = await lower.boundingBox();
   return isBoxAbove(upperBox, lowerBox);
-}
-
-export async function isApartThroughout(
-  first: Locator,
-  second: Locator,
-  durationMs: number
-): Promise<boolean> {
-  const end = Date.now() + durationMs;
-  while (Date.now() < end) {
-    const boxes = await Promise.all([first.boundingBox(), second.boundingBox()]);
-    if (!hasNoOverlaps(boxes)) {
-      return false;
-    }
-  }
-  return true;
 }
 
 export function hasNoOverlaps(boxes: (Box | null)[]): boolean {

@@ -33,6 +33,7 @@ describe('routines with PostgreSQL', () => {
         createdAt: create.body.createdAt,
         name: 'Morning routine',
         isArchived: false,
+        lastRunAt: null,
         entries: [
           { id: expect.any(String), task: vitamins.body },
           { id: expect.any(String), task: shower.body },

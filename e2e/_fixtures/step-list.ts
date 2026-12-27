@@ -21,7 +21,7 @@ export async function fillNewStep(
   page: Page,
   { isGroup = false, name }: { isGroup?: boolean; name: string }
 ): Promise<void> {
-  const form = page.getByRole('form', { name: isGroup ? 'Add a step group' : 'Add a step' });
+  const form = page.getByRole('dialog', { name: isGroup ? 'Add a step group' : 'Add a step' });
   await form.getByRole('textbox', { name: isGroup ? 'Group name' : 'Step name' }).fill(name);
   await form.getByRole('button', { name: isGroup ? 'Add step group' : 'Add step' }).click();
   await expect(form).toBeHidden();
