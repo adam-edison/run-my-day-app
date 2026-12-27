@@ -70,6 +70,7 @@ export interface RunStepPanelProps {
 
 export interface RunMenuProps {
   onPauseFor: (lengthSeconds: number) => void;
+  onSkipTask: () => void;
 }
 
 export interface StopRunDialogProps {
@@ -169,6 +170,7 @@ export interface RunControlsProps {
   onExtend: (addedSeconds: number) => void;
   onPause: () => void;
   onResume: () => void;
+  onSkip: () => void;
   onStop: () => void;
 }
 

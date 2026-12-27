@@ -1,0 +1,74 @@
+import type {
+  RoutineRunClock,
+  RoutineRunContext,
+  RoutineRunPieceInput,
+  RunStep,
+} from './routine-run.domain';
+import { readNow, toStepRunContents } from './routine-run-steps.helpers';
+import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
+
+export const skipTransitions = {
+  stepSkipped: { target: 'advancing', actions: ['skipStep', 'saveRun'] },
+  taskSkipped: { target: 'advancing', actions: ['skipTask', 'saveRun'] },
+} as const;
+
+export function createSkipContents(clock: RoutineRunClock) {
+  return {
+    stepSkipped: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const resumed = toResumedContext(context, now);
+      return toSkippedStepContents(resumed, now);
+    },
+    taskSkipped: ({ context }: RoutineRunPieceInput) => {
+      const now = readNow(clock);
+      const resumed = toResumedContext(context, now);
+      return toSkippedTaskContents(resumed, now);
+    },
+  };
+}
+
+function toResumedContext(context: RoutineRunContext, now: number): RoutineRunContext {
+  const played = toContextAfterPause(context, now);
+  const { pauseChanges } = toResumedContents(played, now);
+  return { ...played, pauseChanges };
+}
+
+function toSkippedStepContents(context: RoutineRunContext, endedAt: number) {
+  const { currentIndex, skippedIndexes } = context;
+  return {
+    ...toStepRunContents(context, { outcome: 'skipped', realSeconds: 0, endedAt }),
+    currentIndex: currentIndex + 1,
+    skippedIndexes: [...skippedIndexes, currentIndex],
+  };
+}
+
+function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
+  const { steps, currentIndex } = context;
+  const entryKey = steps[currentIndex]?.entryKey;
+  const loopsLeft = steps.slice(currentIndex).filter(step => step.entryKey === entryKey);
+  const skippedIndexes = loopsLeft.map((_, index) => currentIndex + index);
+  const { stepRuns = [], ...contents } = toStepRunContents(context, {
+    outcome: 'skipped',
+    realSeconds: 0,
+    endedAt,
+  });
+  const laterRuns = toLaterSteps(loopsLeft).map(({ taskId, stepId, estimateSeconds }) => ({
+    taskId,
+    stepId,
+    startedAt: new Date(endedAt).toISOString(),
+    estimateSeconds,
+    realSeconds: 0,
+    outcome: 'skipped' as const,
+  }));
+  return {
+    ...contents,
+    stepRuns: [...stepRuns, ...laterRuns],
+    currentIndex: currentIndex + loopsLeft.length,
+    skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],
+  };
+}
+
+function toLaterSteps(loopsLeft: RunStep[]): RunStep[] {
+  const stepIds = loopsLeft.map(({ stepId }) => stepId);
+  return loopsLeft.filter(({ stepId }, index) => index > 0 && stepIds.indexOf(stepId) === index);
+}

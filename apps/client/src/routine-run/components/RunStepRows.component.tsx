@@ -7,11 +7,11 @@ import type { RunStepRowsProps } from '../routine-run.domain';
 import { RunOutlineRow } from './RunOutlineRow.component';
 
 export function RunStepRows({ state, now, onCurrentRowLayout }: RunStepRowsProps) {
-  const { steps, currentIndex } = state;
+  const { steps, currentIndex, skippedIndexes } = state;
   const [pressedKeys, setPressedKeys] = useState<ReadonlySet<string>>(new Set());
   const lines = useMemo(
-    () => toRunOutline({ steps, currentIndex }, pressedKeys),
-    [steps, currentIndex, pressedKeys]
+    () => toRunOutline({ steps, currentIndex, skippedIndexes }, pressedKeys),
+    [steps, currentIndex, skippedIndexes, pressedKeys]
   );
 
   return (
