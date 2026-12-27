@@ -36,6 +36,7 @@ describe('task list from SQL and from the task view engine', () => {
           tasks,
           routines: [{ ...routine, entries }],
           taskViews: [],
+          playlists: [],
           history: [newYorkVersion],
           loadedAt: now,
         });

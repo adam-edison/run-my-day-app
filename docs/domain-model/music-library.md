@@ -41,7 +41,32 @@ Run My Day plays only files that are stored on the device. In the browser, the m
 
 Playlists and play history sync between your devices. Each device matches a playlist track to its own file by tags, length, and file name. A file that matches all of them is an exact match. Otherwise, the device plays the closest file and marks the track as an inexact match. An inexact match keeps its playlist places and its play history. The library has an Inexact matches section that lists every inexact match on the device, with the playlists that include each track. Each playlist also marks its inexact matches. A track stays in the section and keeps its mark until you pick the right file or accept the match. A device skips the track only when its catalog has no file close enough to match.
 
-A static playlist is an ordered list of tracks. A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
+A playlist has a name. A name must contain text, and the app trims it the same way as a task title. Two playlists can have the same name.
+
+A static playlist is an ordered list of tracks. It can hold the same track more than once, and each place in the list is an item of its own. A new track joins at the end. You can move and remove each place.
+
+```text
+"Kitchen": Sunday Socks, Second Cup
+
+add Sunday Socks               -> Sunday Socks, Second Cup, Sunday Socks
+move Second Cup to the top     -> Second Cup, Sunday Socks, Sunday Socks
+remove the last Sunday Socks   -> Second Cup, Sunday Socks
+rename "Kitchen" to " Cooking " -> "Cooking"
+rename "Cooking" to "   "      -> refused, it stays "Cooking"
+```
+
+Each track in a playlist keeps its title, artist, album, length, and file name without the folder. Two files with the same five values are one track. A new scan, a changed tag, or a removed music folder never changes a playlist.
+
+```text
+"Kitchen" has Second Cup, by Lumen Trio, 3:26, from the file "second-cup.mp3".
+
+you remove the music folder    -> "Kitchen" still shows Second Cup, Lumen Trio, 3:26
+you add the same file from a copy in another folder -> it is the same track, twice in "Kitchen"
+```
+
+A playlist is archived, and never deleted. An archived playlist keeps its name and its tracks, and it cannot be edited until it is restored. The Playlists page hides archived playlists and leads to a list of them.
+
+A dynamic playlist is a saved filter with a sort and a limit, and it follows the catalog: its tracks are the matching tracks each time it plays. Filters combine with AND and OR, up to 3 levels deep. The limit is a number of tracks or a number of minutes.
 
 A track counts as played once at least half of it has played, whatever its length. Dynamic playlists can filter and sort by play count and last played time.
 

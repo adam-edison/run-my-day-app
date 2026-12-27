@@ -65,6 +65,46 @@ export function toLoadingStates<Load extends string, Input>(load: Load, input: I
   } as const;
 }
 
+export function toEntriesRegion() {
+  return {
+    initial: 'editing',
+    states: {
+      editing: {
+        on: {
+          entryMoved: { guard: 'isUnlocked', actions: 'raiseMove' },
+          dragStarted: { guard: 'isUnlocked', target: 'dragging' },
+          selectStarted: { guard: 'isUnlocked', target: 'selecting', actions: 'clearSelection' },
+        },
+      },
+      dragging: {
+        on: {
+          entryMoved: { actions: 'raiseMove' },
+          dragEnded: [
+            { guard: 'hasHeldRefresh', target: 'editing', actions: 'raiseHeldRefresh' },
+            { target: 'editing' },
+          ],
+        },
+      },
+      selecting: {
+        on: {
+          entryToggled: { actions: 'toggleSelection' },
+          allSelected: { actions: 'selectAll' },
+          noneSelected: { actions: 'clearSelection' },
+          selectedRemoved: { actions: ['raiseRemoval', 'clearSelection'] },
+          selectEnded: [
+            {
+              guard: 'hasHeldRefresh',
+              target: 'editing',
+              actions: ['clearSelection', 'raiseHeldRefresh'],
+            },
+            { target: 'editing', actions: 'clearSelection' },
+          ],
+        },
+      },
+    },
+  } as const;
+}
+
 const heldRefresh = { guard: 'isHolding', actions: 'holdRefresh' } as const;
 
 export function toAutosaveRegion<Done extends string, Save extends string, Input>(

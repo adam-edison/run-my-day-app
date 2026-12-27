@@ -15,6 +15,7 @@ import type {
 import type { DatabaseClientInterface, DatabaseTransaction } from '../database/database.domain';
 import type { DayAndTimeServiceInterface } from '../day-and-time/day-and-time.domain';
 import type { HealthReaderInterface } from '../health/health.domain';
+import type { PlaylistServiceInterface } from '../playlist/playlist.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type {
   CompletionUndoServiceInterface,
@@ -40,6 +41,7 @@ interface ApiServices {
   taskImageService: TaskImageServiceInterface;
   routineService: RoutineServiceInterface;
   taskViewService: TaskViewServiceInterface;
+  playlistService: PlaylistServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
   calendarService: CalendarServiceInterface;
@@ -59,6 +61,7 @@ export interface ApiRouterInput {
   taskImageController: { routes: Router<typeof contract.taskImages, ApiContext> };
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
+  playlistController: { routes: Router<typeof contract.playlists, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };

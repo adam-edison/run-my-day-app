@@ -23,8 +23,6 @@ import { OpenTaskLockService } from './task/open-task-lock.service';
 import { TaskService } from './task/task.service';
 import { TaskImageRepository } from './task-image/task-image.repository';
 import { TaskImageService } from './task-image/task-image.service';
-import { TaskViewRepository } from './task-view/task-view.repository';
-import { TaskViewService } from './task-view/task-view.service';
 import type { AppContainer } from './app.container';
 
 export function addRequestServices(container: AppContainer): void {
@@ -48,8 +46,6 @@ export function addRequestServices(container: AppContainer): void {
     taskImageRepository: asClass(TaskImageRepository).scoped(),
     routineService: asClass(RoutineService).scoped(),
     routineRepository: asClass(RoutineRepository).scoped(),
-    taskViewService: asClass(TaskViewService).scoped(),
-    taskViewRepository: asClass(TaskViewRepository).scoped(),
     activityLogService: asClass(ActivityLogService).scoped(),
     activityLogRepository: asClass(ActivityLogRepository).scoped(),
     dayAndTimeService: asClass(DayAndTimeService).scoped(),

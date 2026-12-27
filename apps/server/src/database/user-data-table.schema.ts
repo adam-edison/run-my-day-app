@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, check, pgPolicy, uuid } from 'drizzle-orm/pg-core';
+import {
+  type AnyPgColumn,
+  bigint,
+  boolean,
+  check,
+  pgPolicy,
+  text,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import { user } from './authentication.schema';
 import { createCreatedAtColumn, createUpdatedAtColumn } from './timestamp-columns.schema';
@@ -14,6 +22,15 @@ export function createSharedColumns() {
     userId: uuid('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+  };
+}
+
+export function createArchivableItemColumns() {
+  return {
+    ...createSharedColumns(),
+    name: text('name').notNull(),
+    isArchived: boolean('is_archived').notNull().default(false),
+    sequence: bigint('sequence', { mode: 'number' }).generatedAlwaysAsIdentity(),
   };
 }
 

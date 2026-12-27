@@ -16,7 +16,14 @@ export async function openHeldServer({
   const database = await openDeviceDatabase();
   const deviceData = createOpenDeviceData(database);
   const { store } = await deviceData.whenOpen();
-  const emptyCopy = { tasks: [], routines: [], taskViews: [], history: [], loadedAt };
+  const emptyCopy = {
+    tasks: [],
+    routines: [],
+    taskViews: [],
+    playlists: [],
+    history: [],
+    loadedAt,
+  };
 
   if (onDevice !== null) {
     store.replaceWithServerCopy({ ...emptyCopy, tasks: onDevice });

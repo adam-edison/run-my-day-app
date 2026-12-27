@@ -1,16 +1,17 @@
 import { hasItemChanges, isSameValue } from '../change/item-changes.helpers';
+import type { EntryListChanges, Identified } from '../change/item-changes.domain';
 import {
   withoutFields,
   withoutNewerItemChanges,
   withoutNewerOrder,
 } from '../change/superseded-item-changes.helpers';
-import type { EntryChanges, UpdateRoutineRequest } from '../routine/routine.domain';
 import type { StepChanges } from '../task/step-changes.domain';
 import { hasStepChanges } from '../task/step-changes.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import { findRefusedEntryIds, toItemId } from './refused-entries.helpers';
 import type {
   Acceptance,
+  EntryListSave,
   OutboxChange,
   OutboxEntry,
   StoredOutboxEntry,
@@ -70,7 +71,12 @@ function toChangesLeft(refused: OutboxChange, accepted: OutboxChange): OutboxCha
   }
 
   if (refused.type === 'updateRoutine' && accepted.type === 'updateRoutine') {
-    const request = toRoutineFieldsLeft(refused.request, accepted.request);
+    const request = toListFieldsLeft(refused.request, accepted.request);
+    return hasSavedFields(request) ? [{ ...refused, request }] : [];
+  }
+
+  if (refused.type === 'updatePlaylist' && accepted.type === 'updatePlaylist') {
+    const request = toListFieldsLeft(refused.request, accepted.request);
     return hasSavedFields(request) ? [{ ...refused, request }] : [];
   }
 
@@ -101,10 +107,10 @@ function toTaskFieldsLeft(
   return hasStepChanges(stepChanges) ? { ...left, stepChanges } : left;
 }
 
-function toRoutineFieldsLeft(
-  refused: UpdateRoutineRequest,
-  accepted: UpdateRoutineRequest
-): UpdateRoutineRequest {
+function toListFieldsLeft<Entry extends Identified, Save extends EntryListSave<Entry>>(
+  refused: Save & EntryListSave<Entry>,
+  accepted: Save & EntryListSave<Entry>
+): Save {
   const replacedFields = listReplacedFields(accepted, entryFields);
   const left = withoutFields(refused, replacedFields);
 
@@ -125,7 +131,10 @@ function toStepChangesLeft(refused: StepChanges, accepted: StepChanges): StepCha
   return { groups, steps, ...order };
 }
 
-function toEntryChangesLeft(refused: EntryChanges, accepted: EntryChanges): EntryChanges {
+function toEntryChangesLeft<Entry extends Identified>(
+  refused: EntryListChanges<Entry>,
+  accepted: EntryListChanges<Entry>
+): EntryListChanges<Entry> {
   const older = { ...refused, changed: [] };
   const newer = { ...accepted, changed: [] };
   const { added, deletedIds } = withoutNewerItemChanges(older, newer);

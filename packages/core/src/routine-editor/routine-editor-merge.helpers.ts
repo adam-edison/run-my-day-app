@@ -1,17 +1,15 @@
 import { assertEvent, or, stateIn } from 'xstate';
 
-import { rebaseDrafts, settleSentDraft } from '../editor/draft-rebase.helpers';
-import type { Routine, UpdateRoutineRequest } from '../routine/routine.domain';
-import { refreshEntryDrafts } from './entry-draft.helpers';
-import type { RoutineDraftChange } from './routine-draft-changes.domain';
+import { settleSentDraft } from '../editor/draft-rebase.helpers';
 import {
-  hasEntryChange,
-  hasRoutineDraftChange,
-  keepTypedName,
-  mergeRoutineDrafts,
-  toRoutineDraft,
-  toRoutineDraftChange,
-} from './routine-draft-changes.helpers';
+  hasListDraftChange,
+  hasUnsentListChange,
+  rebaseListDrafts,
+  toListDraftChange,
+  toListSaveRequest,
+} from '../editor/list-draft-changes.helpers';
+import type { Routine, UpdateRoutineRequest } from '../routine/routine.domain';
+import { refreshEntryDrafts, toRoutineDraft } from './entry-draft.helpers';
 import { toDraftErrors } from './routine-editor-autosave.helpers';
 import type {
   EntryDraft,
@@ -29,8 +27,7 @@ export const isHolding = or([
 ]);
 
 export function isNothingUnsent({ context }: RoutineEditorPieceInput): boolean {
-  const change = toRoutineDraftChange(context.savedDraft, context.draft);
-  return context.sentDraft === null && !hasRoutineDraftChange(change);
+  return !hasUnsentListChange(context);
 }
 
 export function hasHeldRefresh({ context }: RoutineEditorPieceInput): boolean {
@@ -56,10 +53,10 @@ export function toMergedContents({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'itemRefreshed');
   const { routine } = event;
   const drafts = toRebasedDrafts(context, routine);
-  const change = toRoutineDraftChange(drafts.savedDraft, drafts.draft);
+  const change = toListDraftChange(drafts.savedDraft, drafts.draft);
   const entries = refreshEntryDrafts(drafts.draft.entries, context.tasks, context.routines);
   const draft = { ...drafts.draft, entries };
-  const errors = hasRoutineDraftChange(change)
+  const errors = hasListDraftChange(change)
     ? toDraftErrors(context, draft)
     : { nameError: null, entriesError: null };
   return { ...drafts, ...errors, draft, isArchived: routine.isArchived, heldRoutine: null };
@@ -97,26 +94,12 @@ export function toSendingContents({ context }: RoutineEditorPieceInput) {
 }
 
 export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
-  const sent = context.sentDraft ?? context.draft;
-  const change = toRoutineDraftChange(context.savedDraft, sent);
-  const { name } = change;
-  return {
-    id: context.routineId,
-    ...(name === undefined ? {} : { name }),
-    ...(hasEntryChange(change) ? { entryChanges: toEntryChanges(change) } : {}),
-  };
+  return toListSaveRequest(context.routineId, context, toEntryRequest);
 }
 
 function toRebasedDrafts(context: RoutineEditorContext, routine: Routine) {
   const saved = toRoutineDraft(routine);
-  const latest = keepTypedName(saved, context.savedDraft);
-  return rebaseDrafts(context, latest, mergeRoutineDrafts);
-}
-
-function toEntryChanges({ added, deletedKeys, order }: RoutineDraftChange) {
-  const addedEntries = added.map(toEntryRequest);
-  const changes = { added: addedEntries, deletedIds: deletedKeys };
-  return order === undefined ? changes : { ...changes, order };
+  return rebaseListDrafts(context, saved);
 }
 
 function toEntryRequest(entry: EntryDraft) {

@@ -1,3 +1,4 @@
+import type { Playlist } from '@run-my-day/core/playlist';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -9,6 +10,7 @@ import { ChangeStreamFake } from './change-stream.fake';
 import { DeviceCopyApiFake } from './device-copy-api.fake';
 import { DayAndTimeApiFake } from '../day-and-time/day-and-time-api.fake';
 import { IdClientFake } from '../id/id-client.fake';
+import { PlaylistApiFake } from '../playlist/playlist-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
 import { RunTaskApiFake } from '../task/run-task-api.fake';
@@ -19,6 +21,7 @@ interface DeviceServerContents {
   tasks?: Task[];
   taskViews?: TaskView[];
   routines?: Routine[];
+  playlists?: Playlist[];
 }
 
 type ServerMethod = {
@@ -35,6 +38,7 @@ export class DeviceServerFake {
   readonly taskApi: TaskApiFake;
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
+  readonly playlistApi: PlaylistApiFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
@@ -42,14 +46,21 @@ export class DeviceServerFake {
   private readonly refusals = new Map<string, string>();
   private isSessionExpired = false;
 
-  constructor({ tasks = [], taskViews = [], routines = [] }: DeviceServerContents = {}) {
+  constructor({
+    tasks = [],
+    taskViews = [],
+    routines = [],
+    playlists = [],
+  }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
+    this.playlistApi = new PlaylistApiFake(playlists);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
+      playlistApi: this.toAnswering(this.playlistApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);

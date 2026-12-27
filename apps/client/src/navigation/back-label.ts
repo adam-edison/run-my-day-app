@@ -7,6 +7,8 @@ const placeNames: Partial<Record<string, string>> = {
   'tasks/[id]': 'the task',
   'history/index': 'history',
   library: 'the library',
+  'playlists/index': 'playlists',
+  'playlists/archived': 'the archived playlists',
   'settings/index': 'settings',
 };
 

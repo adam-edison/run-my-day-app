@@ -15,6 +15,7 @@ export function EdgePanel({
   header,
   scrimStyle,
   style,
+  hasList = false,
   onDismiss,
   onClose,
   children,
@@ -36,13 +37,17 @@ export function EdgePanel({
         <RaisedSurface shape={shape} role="dialog" aria-label={title} aria-modal style={style}>
           <PanelHeader title={title} closeLabel={closeLabel} onClose={onClose} />
           {header}
-          <ScrollView
-            automaticallyAdjustKeyboardInsets
-            keyboardShouldPersistTaps="handled"
-            style={styles.contents}
-          >
-            {children}
-          </ScrollView>
+          {hasList ? (
+            <View style={styles.list}>{children}</View>
+          ) : (
+            <ScrollView
+              automaticallyAdjustKeyboardInsets
+              keyboardShouldPersistTaps="handled"
+              style={styles.contents}
+            >
+              {children}
+            </ScrollView>
+          )}
         </RaisedSurface>
       </View>
     </Modal>
@@ -52,4 +57,5 @@ export function EdgePanel({
 const useStyles = themedStyles(colors => ({
   scrim: { flex: 1, backgroundColor: colors.scrim },
   contents: { flexShrink: 1 },
+  list: { flex: 1, minHeight: 0 },
 }));

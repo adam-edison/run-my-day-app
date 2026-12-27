@@ -1,4 +1,5 @@
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { Playlist, PlaylistRejection } from '../playlist/playlist.domain';
 import type { Routine, SavedRoutine } from '../routine/routine.domain';
 import type { RoutineEditorRejection } from '../routine-editor/routine-editor.domain';
 import type { TaskEditorRejection } from '../task-editor/task-editor-api.domain';
@@ -26,8 +27,12 @@ export type DeviceRoutineChange =
   | { type: 'changed'; routine: SavedRoutine }
   | { type: 'rejected'; rejection: RoutineEditorRejection };
 
+export type DevicePlaylistChange =
+  { type: 'changed'; playlist: Playlist } | { type: 'rejected'; rejection: PlaylistRejection };
+
 export interface DeviceCopy {
   tasks: Task[];
   routines: SavedRoutine[];
   taskViews: TaskView[];
+  playlists: Playlist[];
 }

@@ -64,6 +64,13 @@
       "when": 1798324774967,
       "tag": "0008_drop_joined_genre",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798396981994,
+      "tag": "0009_playlists",
+      "breakpoints": true
     }
   ]
 }

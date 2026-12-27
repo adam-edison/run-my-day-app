@@ -19,3 +19,10 @@ export function moveKeyedDraft<Draft extends KeyedDraft>(
 export function toggleKey(keys: string[], toggledKey: string): string[] {
   return keys.includes(toggledKey) ? keys.filter(key => key !== toggledKey) : [...keys, toggledKey];
 }
+
+export function removeKeyedDrafts<Draft extends KeyedDraft>(
+  drafts: Draft[],
+  keys: string[]
+): Draft[] {
+  return drafts.filter(draft => !keys.includes(draft.key));
+}

@@ -4,7 +4,11 @@ import type { RoutineIdRequest } from '../routine/routine.domain';
 import { toNewTaskRequest } from './routine-editor-changes.helpers';
 import { readRoutineIdRequest } from './routine-editor-autosave.helpers';
 import { toSaveRequest } from './routine-editor-merge.helpers';
-import { toAutosaveRegion, toLoadingStates } from '../editor/editor-regions.helpers';
+import {
+  toAutosaveRegion,
+  toEntriesRegion,
+  toLoadingStates,
+} from '../editor/editor-regions.helpers';
 import { dialogRegion } from './routine-editor-dialog-region.helpers';
 import { createdTaskRegion, historyRegion } from './routine-editor-history-regions.helpers';
 import { setupRoutineEditor } from './routine-editor-setup.helpers';
@@ -62,47 +66,7 @@ export function createRoutineEditorMachine(
           draftRestored: { guard: not('isArchived'), actions: ['clearHistory', 'raiseRestored'] },
         },
         states: {
-          entries: {
-            initial: 'editing',
-            states: {
-              editing: {
-                on: {
-                  entryMoved: { guard: not('isArchived'), actions: 'raiseMove' },
-                  dragStarted: { guard: not('isArchived'), target: 'dragging' },
-                  selectStarted: {
-                    guard: not('isArchived'),
-                    target: 'selecting',
-                    actions: 'clearSelection',
-                  },
-                },
-              },
-              dragging: {
-                on: {
-                  entryMoved: { actions: 'raiseMove' },
-                  dragEnded: [
-                    { guard: 'hasHeldRefresh', target: 'editing', actions: 'raiseHeldRefresh' },
-                    { target: 'editing' },
-                  ],
-                },
-              },
-              selecting: {
-                on: {
-                  entryToggled: { actions: 'toggleSelection' },
-                  allSelected: { actions: 'selectAll' },
-                  noneSelected: { actions: 'clearSelection' },
-                  selectedRemoved: { actions: ['raiseRemoval', 'clearSelection'] },
-                  selectEnded: [
-                    {
-                      guard: 'hasHeldRefresh',
-                      target: 'editing',
-                      actions: ['clearSelection', 'raiseHeldRefresh'],
-                    },
-                    { target: 'editing', actions: 'clearSelection' },
-                  ],
-                },
-              },
-            },
-          },
+          entries: toEntriesRegion(),
           adding: {
             initial: 'idle',
             states: {

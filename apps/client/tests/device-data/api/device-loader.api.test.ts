@@ -90,6 +90,7 @@ describe('first read of the device copy', () => {
       tasks: [toDeviceTask('a', 'Pay rent')],
       routines: [],
       taskViews: [view],
+      playlists: [],
       history: [],
       loadedAt: '2026-12-17T08:00:00.000Z',
     });
