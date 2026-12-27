@@ -73,6 +73,8 @@ describe('media session in the browser', () => {
     stop();
 
     expect(sound.pause).toHaveBeenCalledOnce();
+    expect(sound.src).toBe('');
+    expect(sound.load).toHaveBeenCalledOnce();
     expect(session.metadata).toBeNull();
     expect(session.playbackState).toBe('none');
     expect(handlers.size).toBe(0);
@@ -104,14 +106,14 @@ describe('media session in the browser', () => {
     expect(sound.play).toHaveBeenCalledOnce();
   });
 
-  it('uses one sound for two runs', () => {
-    const { createSound, sound } = stubBrowserMedia();
+  it('plays the sound again in the next run', () => {
+    const { sound } = stubBrowserMedia();
     const mediaSession = new MediaSessionClient();
 
     mediaSession.start(vi.fn())();
     mediaSession.start(vi.fn());
 
-    expect(createSound).toHaveBeenCalledOnce();
+    expect(sound.src).toMatch(/^blob:/);
     expect(sound.play).toHaveBeenCalledTimes(2);
   });
 

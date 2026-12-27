@@ -91,7 +91,11 @@ calendarTest(
 
     await checkScreen(page, 'the media buttons with their first actions', async () => {
       await page.getByRole('link', { name: 'Media buttons' }).click();
-      await expect(page.getByRole('button', { name: 'Rewind, Do nothing' })).toBeVisible();
+      const rewind = page.getByRole('button', { name: 'Rewind, Do nothing' });
+      const label = rewind.getByText('Rewind', { exact: true });
+      await expect(label).toBeVisible();
+      expect(await readBox(rewind)).toMatchObject({ x: 0, width: 393 });
+      expect((await readBox(label)).x).toBe(15);
     });
 
     await checkScreen(page, 'the actions of the first media button', async () => {

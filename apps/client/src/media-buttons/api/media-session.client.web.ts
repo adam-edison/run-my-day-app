@@ -14,7 +14,6 @@ const sessionActions: Record<MediaButtonName, MediaSessionAction[]> = {
 const pressEvents = ['click', 'keydown'];
 
 export class MediaSessionClient implements MediaSessionInterface {
-  private sound: HTMLAudioElement | null = null;
   private onPress: ((button: MediaButtonName) => void) | null = null;
 
   start(onPress: (button: MediaButtonName) => void): () => void {
@@ -23,14 +22,13 @@ export class MediaSessionClient implements MediaSessionInterface {
     }
 
     this.onPress = onPress;
-    this.sound ??= createLoopingSound();
-    const { sound } = this;
+    const sound = createLoopingSound();
     const run = new AbortController();
     void playSound(sound, run.signal);
 
     return () => {
       run.abort();
-      sound.pause();
+      removeSound(sound);
       this.onPress = null;
       this.offerButtons([]);
       navigator.mediaSession.metadata = null;
@@ -68,6 +66,14 @@ function createLoopingSound(): HTMLAudioElement {
   const sound = new Audio(address);
   sound.loop = true;
   return sound;
+}
+
+function removeSound(sound: HTMLAudioElement): void {
+  const address = sound.src;
+  sound.pause();
+  sound.removeAttribute('src');
+  sound.load();
+  URL.revokeObjectURL(address);
 }
 
 async function playSound(sound: HTMLAudioElement, run: AbortSignal): Promise<void> {

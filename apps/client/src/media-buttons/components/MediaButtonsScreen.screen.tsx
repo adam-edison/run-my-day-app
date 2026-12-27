@@ -28,7 +28,7 @@ export function MediaButtonsScreen() {
   }
 
   return (
-    <View style={styles.page}>
+    <View>
       <View role="list" aria-label="Media buttons">
         {mediaButtonNames.map(button => (
           <MediaButtonField
@@ -54,7 +54,6 @@ export function MediaButtonsScreen() {
 }
 
 const useStyles = themedStyles(() => ({
-  page: { marginHorizontal: -cardPadding },
   notes: { gap: 10, paddingHorizontal: cardPadding, paddingVertical: 14 },
   help: { fontSize: fontSize.label, lineHeight: 20 },
 }));

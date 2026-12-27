@@ -15,20 +15,23 @@ export function stubBrowserMedia() {
     setPositionState: vi.fn(),
   };
   const sound = {
+    src: '',
     loop: false,
     play: vi.fn<() => Promise<void>>().mockResolvedValue(),
     pause: vi.fn(),
+    load: vi.fn(),
+    removeAttribute: (name: 'src') => {
+      sound[name] = '';
+    },
   };
   const page = new EventTarget();
-  const createSound = vi.fn();
   vi.stubGlobal('navigator', { mediaSession: session });
   vi.stubGlobal('document', page);
   vi.stubGlobal(
     'Audio',
     class {
       constructor(address: string) {
-        createSound(address);
-        return sound;
+        return Object.assign(sound, { src: address });
       }
     }
   );
@@ -40,5 +43,5 @@ export function stubBrowserMedia() {
       }
     }
   );
-  return { handlers, session, sound, page, createSound };
+  return { handlers, session, sound, page };
 }
