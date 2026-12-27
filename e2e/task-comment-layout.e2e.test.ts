@@ -1,5 +1,6 @@
 import { readCommentsLayout } from './_fixtures/comment-layout';
 import { createAccount } from './_fixtures/account';
+import { isSectionBarLaidOut, readNoteHeadersLayout } from './_fixtures/notes-layout';
 import {
   addCommentThroughApi,
   commentField,
@@ -12,7 +13,7 @@ import { addAndOpenTask } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
 test.describe('task comment layout', () => {
-  test('keeps a short, a 2,000-character, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device', async ({
+  test('keeps a short, a 2,000-character, a long-header, and an open comment apart and inside the page at phone size, also when a long comment arrives from another device', async ({
     page,
   }) => {
     const rows = commentRows(page);
@@ -39,6 +40,22 @@ test.describe('task comment layout', () => {
     await writeComment(page, 'x'.repeat(2000));
     await expect(rows).toHaveCount(2);
     await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+
+    await writeComment(page, `## ${'Ask the plumber about the valve '.repeat(5)}\n\nWorn.`);
+    await expect(rows).toHaveCount(3);
+    await expect(rows.getByText('Worn.')).toBeVisible();
+    await expect.poll(() => readCommentsLayout(page)).toEqual(laidOut);
+    expect(await readNoteHeadersLayout(rows.first().getByRole('region'))).toEqual({
+      isEachArrowLeftOfText: true,
+      isEachArrowBesideFirstLine: true,
+    });
+    expect(
+      await isSectionBarLaidOut(page, [
+        'Collapse all headers of the comments',
+        'Add image to the comment',
+        'Add comment',
+      ])
+    ).toBe(true);
 
     await rows.getByText('Valve ordered').click();
     await expect(commentField(page)).toHaveValue('Valve ordered');

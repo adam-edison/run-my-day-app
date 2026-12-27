@@ -3,11 +3,12 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useNotesCaret } from '../hooks/use-notes-caret.hook';
+import { NoteHeadersContext } from '../note-headers.context';
 import { NotesSourceContext } from '../notes-source.context';
 import type { FormattedNotesProps } from '../notes.domain';
 import { NoteBlocks } from './NoteBlocks.component';
 
-export function FormattedNotes({ label, notes, canEdit, onEdit }: FormattedNotesProps) {
+export function FormattedNotes({ label, notes, headers, canEdit, onEdit }: FormattedNotesProps) {
   const blocks = useMemo(() => toNoteBlocks(notes), [notes]);
   const { sources, findCaret } = useNotesCaret(notes);
 
@@ -24,7 +25,9 @@ export function FormattedNotes({ label, notes, canEdit, onEdit }: FormattedNotes
       }}
     >
       <NotesSourceContext value={sources}>
-        <NoteBlocks blocks={blocks} />
+        <NoteHeadersContext value={headers}>
+          <NoteBlocks blocks={blocks} />
+        </NoteHeadersContext>
       </NotesSourceContext>
     </Pressable>
   );

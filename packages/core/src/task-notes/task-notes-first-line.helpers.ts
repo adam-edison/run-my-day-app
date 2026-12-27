@@ -35,9 +35,5 @@ function toBlockText(block: NoteBlock): string {
     return block.text;
   }
 
-  if (block.type === 'image') {
-    return block.altText || 'Image';
-  }
-
-  return block.type === 'section' ? block.summary : '';
+  return block.type === 'image' ? block.altText || 'Image' : '';
 }

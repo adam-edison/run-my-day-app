@@ -9,6 +9,7 @@ import { MarkdownInput } from './MarkdownInput.component';
 export function MarkdownField({
   emptyText,
   canEdit,
+  headers,
   isOpenAtStart = false,
   onLeave,
   ...inputProps
@@ -27,6 +28,7 @@ export function MarkdownField({
       <FormattedNotes
         label={label}
         notes={text}
+        headers={headers}
         canEdit={canEdit}
         onEdit={position => {
           setIsEditing(true);
@@ -53,7 +55,14 @@ export function MarkdownField({
       isFocusedAtStart={isEditing}
       caret={caret}
       onReleaseCaret={() => setCaret(null)}
-      onFocus={() => setIsEditing(true)}
+      onChange={value => {
+        headers.changeText(value);
+        inputProps.onChange(value);
+      }}
+      onFocus={() => {
+        setIsEditing(true);
+        headers.startEdit();
+      }}
       onBlur={() => {
         setIsEditing(false);
         setCaret(null);

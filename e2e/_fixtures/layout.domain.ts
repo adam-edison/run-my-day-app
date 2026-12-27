@@ -165,6 +165,11 @@ export interface CommentsLayout {
   isEachTextInsideItsRow: boolean;
 }
 
+export interface NoteHeadersLayout {
+  isEachArrowLeftOfText: boolean;
+  isEachArrowBesideFirstLine: boolean;
+}
+
 export interface NotesLayout {
   isHeadingAboveNotes: boolean;
   areNotesAboveComments: boolean;

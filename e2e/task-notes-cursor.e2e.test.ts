@@ -65,11 +65,6 @@ test.describe('task notes cursor', () => {
 
     const clicks = [
       {
-        text: notes.getByText('Parts', { exact: true }),
-        index: 3,
-        expected: endOf(markdown, '## Par'),
-      },
-      {
         text: notes.getByText('Wrench', { exact: true }),
         index: 3,
         expected: endOf(markdown, '- **Wre'),

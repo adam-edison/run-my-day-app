@@ -1,6 +1,10 @@
 import { fillNewAccount } from './_fixtures/account';
 import { isEachInside } from './_fixtures/boxes';
-import { readNotesLayout } from './_fixtures/notes-layout';
+import {
+  isSectionBarLaidOut,
+  readNoteHeadersLayout,
+  readNotesLayout,
+} from './_fixtures/notes-layout';
 import { openNotesPage } from './_fixtures/notes-page';
 import { addAndOpenTask, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
@@ -12,8 +16,12 @@ const laidOut = {
   isPageInsideScreenWidth: true,
 };
 
+const headersLaidOut = { isEachArrowLeftOfText: true, isEachArrowBesideFirstLine: true };
+
 test.describe('task notes layout', () => {
-  test('lays out short and long notes', async ({ page }) => {
+  test('lays out short notes, and long notes with every header expanded and collapsed', async ({
+    page,
+  }) => {
     const account = {
       name: 'Ada',
       email: 'notes-layout@example.com',
@@ -29,11 +37,9 @@ test.describe('task notes layout', () => {
       '',
       ...Array.from({ length: 12 }, (_, index) => `- Part ${index + 1} ${'word '.repeat(12)}`),
       '',
-      '<details>',
-      '<summary>Old part numbers from the last three repairs of this sink</summary>',
+      `## ${'Old part numbers from the last three repairs of this sink '.repeat(3)}`,
       '',
       ...Array.from({ length: 8 }, (_, index) => `WX-${index} ${'note '.repeat(15)}`),
-      '</details>',
     ].join('\n');
 
     await page.goto('/create-account');
@@ -59,9 +65,18 @@ test.describe('task notes layout', () => {
     expect(await readNotesLayout(page, field)).toEqual(laidOut);
 
     await field.press('Escape');
-    await notes.getByRole('button', { name: /^Old part numbers/ }).click();
-    await expect(notes.getByText(/^WX-7/)).toBeVisible();
+    await expect(notes.getByText(/^WX-0/)).toBeVisible();
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
     expect(await isEachInside(notes.getByRole('link'), notes)).toBe(true);
+    expect(await isEachInside(notes.getByRole('button'), notes)).toBe(true);
+    expect(await readNoteHeadersLayout(notes)).toEqual(headersLaidOut);
+    expect(
+      await isSectionBarLaidOut(page, ['Collapse all headers of the notes', 'Add image'])
+    ).toBe(true);
+
+    await page.getByRole('button', { name: 'Collapse all headers of the notes' }).click();
+    await expect(notes.getByRole('button')).toHaveCount(1);
+    expect(await readNotesLayout(page, notes)).toEqual(laidOut);
+    expect(await readNoteHeadersLayout(notes)).toEqual(headersLaidOut);
   });
 });

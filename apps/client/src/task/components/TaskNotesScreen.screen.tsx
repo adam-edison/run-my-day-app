@@ -17,7 +17,7 @@ import { TaskLoadMessage } from './TaskLoadMessage.component';
 import { TaskNotes } from './TaskNotes.component';
 
 export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
-  const { editor, comments, notesImage, commentImage } = useOpenTask();
+  const { editor, comments, headers, notesImage, commentImage } = useOpenTask();
   const { state, dayAndTimeHistory, calendarDate } = editor;
   const { phase } = state;
   const { closeComments } = comments;
@@ -43,11 +43,13 @@ export function TaskNotesScreen({ onBack }: TaskNotesScreenProps) {
         notes={state.notes}
         notesError={state.notesError}
         canEdit={canEdit}
+        headers={headers}
         image={notesImage}
         onChangeNotes={editor.changeNotes}
       />
       <TaskComments
         comments={comments}
+        headers={headers}
         image={commentImage}
         dayAndTimeHistory={dayAndTimeHistory}
         today={calendarDate}

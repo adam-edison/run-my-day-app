@@ -14,7 +14,7 @@ const laidOut = {
 };
 
 test.describe('task notes', () => {
-  test('writes notes with a heading, a list, a link, and a collapsible section, keeps them formatted after a reload, shows a script as text, undoes the last edit, and records the edit', async ({
+  test('writes notes with a header, a list, a link, and a smaller header, collapses them after a reload, expands them with the mouse and the keyboard, shows a script as text, undoes the last edit, and records the edit', async ({
     page,
   }) => {
     const account = {
@@ -25,6 +25,7 @@ test.describe('task notes', () => {
     const field = page.getByPlaceholder('Write notes in Markdown');
     const notes = page.getByRole('region', { name: 'Notes' });
     const saved = page.getByText('All changes saved');
+    const parts = notes.getByRole('button', { name: 'Parts', exact: true });
     const section = notes.getByRole('button', { name: 'Old part numbers' });
     const link = notes.getByRole('link', { name: 'Sink manual' });
     const script = '<script>window.notesRan = true</script>';
@@ -45,12 +46,10 @@ test.describe('task notes', () => {
     await field.click();
     await field.pressSequentially('## Parts\n\n- Washer\n- **Wrench**\n\n');
     await field.pressSequentially('[Sink manual](https://example.com/sink)\n\n');
-    await field.pressSequentially(
-      '<details>\n<summary>Old part numbers</summary>\nWX-12\n</details>'
-    );
+    await field.pressSequentially('### Old part numbers\n\nWX-12');
     await expect(field).toHaveValue(
       '## Parts\n\n- Washer\n- **Wrench**\n\n[Sink manual](https://example.com/sink)\n\n' +
-        '<details>\n<summary>Old part numbers</summary>\nWX-12\n</details>'
+        '### Old part numbers\n\nWX-12'
     );
     await field.press('Escape');
     await expect(field).toHaveCount(0);
@@ -59,9 +58,8 @@ test.describe('task notes', () => {
     await expect(notes.getByText('Wrench', { exact: true })).toHaveCSS('font-family', /SemiBold/);
     await expect(link).toHaveAttribute('href', 'https://example.com/sink');
     await expect(link).toHaveAttribute('target', '_blank');
-    await expect(section).toHaveAttribute('aria-expanded', 'false');
-    await expect(notes.getByText('WX-12')).toHaveCount(0);
-    await expect(notes.getByText(/<details>|<summary>/)).toHaveCount(0);
+    await expect(section).toHaveAttribute('aria-expanded', 'true');
+    await expect(notes.getByText('WX-12')).toBeVisible();
     expect(await readNotesLayout(page, notes)).toEqual(laidOut);
     await leaveNotesPage(page);
     await expect(saved).toBeVisible();
@@ -70,10 +68,18 @@ test.describe('task notes', () => {
     await openNotesPage(page);
     await page.reload();
     await expect(notes.getByRole('heading', { name: 'Parts', level: 2 })).toBeVisible();
+    await expect(parts).toHaveAttribute('aria-expanded', 'false');
+    await expect(link).toHaveCount(0);
+
+    await parts.click();
     await expect(link).toBeVisible();
     await expect(section).toHaveAttribute('aria-expanded', 'false');
-
-    await section.click();
+    await section.focus();
+    await page.keyboard.press('Enter');
+    await expect(notes.getByText('WX-12')).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(notes.getByText('WX-12')).toHaveCount(0);
+    await page.keyboard.press('Enter');
     await expect(notes.getByText('WX-12')).toBeVisible();
     await expect(field).toHaveCount(0);
 
