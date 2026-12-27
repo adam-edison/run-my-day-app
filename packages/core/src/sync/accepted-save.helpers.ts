@@ -9,15 +9,24 @@ import type { StepChanges } from '../task/step-changes.domain';
 import { hasStepChanges } from '../task/step-changes.helpers';
 import type { UpdateTaskRequest } from '../task/task-request.domain';
 import { findRefusedEntryIds, toItemId } from './refused-entries.helpers';
-import type { Acceptance, OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain';
+import type {
+  Acceptance,
+  OutboxChange,
+  OutboxEntry,
+  StoredOutboxEntry,
+  TaskSave,
+} from './sync.domain';
 
-const taskViewSaveTypes: OutboxChange['type'][] = [
+const replacedWholeTypes: OutboxChange['type'][] = [
+  'moveToNextDate',
   'updateTaskView',
   'renameTaskView',
   'saveManualOrder',
 ];
 
-const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval'];
+const saveDetails = ['id', 'editEventId', 'changeId', 'undoRepeatRemoval', 'postponeChange'];
+
+const dueFields = ['due', 'postponeChange'];
 
 const stepFields = ['groups', 'steps', 'stepChanges'];
 
@@ -45,13 +54,19 @@ export function toAcceptance(entries: StoredOutboxEntry[], accepted: OutboxEntry
 
 function isRefusedSaveLike(entry: StoredOutboxEntry, accepted: OutboxEntry): boolean {
   const isSameSave = entry.change.type === accepted.change.type;
-  return entry.refusal !== null && isSameSave && toItemId(entry) === toItemId(accepted);
+  const isSameDue = isDueChange(entry.change) && isDueChange(accepted.change);
+  const isAlike = isSameSave || isSameDue;
+  return entry.refusal !== null && isAlike && toItemId(entry) === toItemId(accepted);
+}
+
+function isDueChange(change: OutboxChange): boolean {
+  const isSavedDue = change.type === 'updateTask' && change.request.due !== undefined;
+  return isSavedDue || change.type === 'moveToNextDate';
 }
 
 function toChangesLeft(refused: OutboxChange, accepted: OutboxChange): OutboxChange[] {
-  if (refused.type === 'updateTask' && accepted.type === 'updateTask') {
-    const request = toTaskFieldsLeft(refused.request, accepted.request);
-    return hasSavedFields(request) ? [{ ...refused, request }] : [];
+  if (refused.type === 'updateTask') {
+    return toTaskSavesLeft(refused, accepted);
   }
 
   if (refused.type === 'updateRoutine' && accepted.type === 'updateRoutine') {
@@ -59,14 +74,23 @@ function toChangesLeft(refused: OutboxChange, accepted: OutboxChange): OutboxCha
     return hasSavedFields(request) ? [{ ...refused, request }] : [];
   }
 
-  return taskViewSaveTypes.includes(refused.type) ? [] : [refused];
+  return replacedWholeTypes.includes(refused.type) ? [] : [refused];
+}
+
+function toTaskSavesLeft(refused: TaskSave, accepted: OutboxChange): TaskSave[] {
+  const request =
+    accepted.type === 'updateTask'
+      ? toTaskFieldsLeft(refused.request, accepted.request)
+      : withoutFields(refused.request, dueFields);
+  return hasSavedFields(request) ? [{ ...refused, request }] : [];
 }
 
 function toTaskFieldsLeft(
   refused: UpdateTaskRequest,
   accepted: UpdateTaskRequest
 ): UpdateTaskRequest {
-  const replacedFields = listReplacedFields(accepted, stepFields);
+  const fields = listReplacedFields(accepted, stepFields);
+  const replacedFields = fields.includes('due') ? [...fields, ...dueFields] : fields;
   const left = withoutFields(refused, replacedFields);
 
   if (refused.stepChanges === undefined || accepted.stepChanges === undefined) {

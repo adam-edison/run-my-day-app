@@ -4,6 +4,7 @@ import type {
   CreateTaskInput,
   CreateTaskResult,
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   SetStepReadyRequest,
   Task,
@@ -25,6 +26,7 @@ import {
   toStepRefusals,
   toTooLongRoutineNames,
 } from '@run-my-day/core/task-editor';
+import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 
 import type { ServerConnectionInterface } from '../../server-connection/server-connection.domain';
@@ -150,6 +152,18 @@ export class TaskApiClient implements TaskApiInterface, TaskEditorApiInterface {
       return { type: 'completed', task };
     } catch (error) {
       return toRejection(error, TASK_REJECTION_BY_CODE);
+    }
+  }
+
+  async moveToNextDate(
+    request: NextDateRequest,
+    signal: AbortSignal
+  ): Promise<MoveToNextDateResult> {
+    try {
+      const task = await this.serverConnection.rpc.tasks.moveToNextDate(request, { signal });
+      return { type: 'moved', task };
+    } catch (error) {
+      return this.toEditorRejection(error, TASK_REJECTION_BY_CODE);
     }
   }
 

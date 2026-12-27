@@ -1,4 +1,5 @@
 import type { Due, TaskStatus } from '@run-my-day/core/task';
+import type { PropsWithChildren } from 'react';
 
 export interface CompletionView {
   status: TaskStatus;
@@ -6,6 +7,11 @@ export interface CompletionView {
   isSlidingIn: boolean;
   nextDueText: string | null;
 }
+
+export type ClosableToastProps = PropsWithChildren<{
+  message: string | null;
+  onClose: () => void;
+}>;
 
 export type OpenStepsChoice = 'kept' | 'finished';
 

@@ -6,6 +6,7 @@ import type {
   TaskUpdateMoment,
   TaskUpdateResult,
 } from './task-edit.domain';
+import { toPostponeCount } from './postpone.helpers';
 import { toPlacedGroups } from './step-group-rules.helpers';
 import { isLockedTaskEdited } from './task-lock.helpers';
 import { toCompletionRecord } from './completion-record.helpers';
@@ -45,7 +46,11 @@ export function toTaskUpdate(
   const requestedStatus = status ?? before.status;
   const savedSteps = keepStepProgress(before, stepEdits, requestedStatus);
   const savedStatus = toStatusAfterSteps(savedSteps, requestedStatus);
-  const completion = toCompletionRecord(before, savedStatus, now);
+  const postponeCount = toPostponeCount(before, {
+    dueDate: due?.date,
+    change: request.postponeChange,
+  });
+  const completion = toCompletionRecord({ ...before, postponeCount }, savedStatus, now);
   const removal = toRemovedRepeatChange(before.repeat, savedRepeat);
   const update = {
     ...edit,

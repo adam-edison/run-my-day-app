@@ -75,18 +75,13 @@ export function toTaskProgress({
   repeat,
   lastCompletedAt,
   completionCount,
+  postponeCount,
   statusBeforeDone,
 }: Omit<TaskProgress, 'steps'> & Pick<Task, 'steps'>): TaskProgress {
   const stepProgress = steps.map(step => ({ id: step.id, ...toStepProgress(step) }));
-  return {
-    status,
-    steps: stepProgress,
-    due,
-    repeat,
-    lastCompletedAt,
-    completionCount,
-    statusBeforeDone,
-  };
+  const counts = { completionCount, postponeCount };
+  const schedule = { due, repeat };
+  return { status, steps: stepProgress, ...schedule, lastCompletedAt, ...counts, statusBeforeDone };
 }
 
 export function isMovingBack(from: DoneState, to: TaskStatus): boolean {

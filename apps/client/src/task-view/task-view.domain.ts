@@ -16,6 +16,7 @@ import type {
   TaskViewPickerSnapshot,
 } from '@run-my-day/core/task-view-picker';
 
+import type { UndoControls } from '../form/editor.domain';
 import type { QueryCounts } from '../list-query/list-query.domain';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
@@ -173,6 +174,7 @@ export interface TaskViewLineProps extends TaskListMenuProps {
   count: number;
   viewListProps: TaskViewListProps;
   search: string;
+  undoControls: UndoControls;
   onSearch: (text: string) => void;
 }
 

@@ -30,7 +30,7 @@ export interface ScannedTrack {
   title: string | null;
   artist: string | null;
   album: string | null;
-  genre: string | null;
+  genres: string[];
   year: number | null;
   bpm: number | null;
   key: string | null;
@@ -84,21 +84,19 @@ const genreNames = z.array(genreName);
 
 const genreList = genreNames.catch([]);
 
-const tagGenre = genreList
-  .transform(genres => genres.map(genre => genre.trim()).filter(genre => genre !== ''))
-  .transform(genres => (genres.length > 0 ? genres.join(', ') : null));
+const tagGenres = genreList.transform(genres =>
+  genres.map(genre => genre.trim()).filter(genre => genre !== '')
+);
 
-export const catalogTagsSchema = z
-  .object({
-    title: tagText,
-    artist: tagText,
-    album: tagText,
-    genres: tagGenre,
-    year: tagWholeNumber,
-    bpm: tagWholeNumber,
-    key: tagText,
-    language: tagText,
-    mood: tagText,
-    lengthInSeconds: tagNumber,
-  })
-  .transform(({ genres, ...tags }) => ({ ...tags, genre: genres }));
+export const catalogTagsSchema = z.object({
+  title: tagText,
+  artist: tagText,
+  album: tagText,
+  genres: tagGenres,
+  year: tagWholeNumber,
+  bpm: tagWholeNumber,
+  key: tagText,
+  language: tagText,
+  mood: tagText,
+  lengthInSeconds: tagNumber,
+});

@@ -9,6 +9,7 @@ import {
   toOptionChoices,
 } from '../list-query.messages';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
+import { FilterListedValues } from './FilterListedValues.component';
 import { FilterTextInput } from './FilterTextInput.component';
 import { ToggleChoices } from './ToggleChoices.component';
 
@@ -24,6 +25,7 @@ export function FilterValueField<Property extends string>(props: FilterValueFiel
     options: () => <OptionsValue {...props} />,
     boolean: () => <YesNoValue {...props} />,
     ids: () => props.fields.renderIds?.(props) ?? null,
+    values: () => <FilterListedValues {...props} />,
   };
   return fields[valueKind]();
 }

@@ -60,6 +60,8 @@ export { toTaskUpdate } from './task-update.helpers';
 export { parseWholeTaskRequest, toWholeTaskRequest } from './whole-task-request.helpers';
 export * from './completion-undo.domain';
 export { isTaskChange, toCompletionUndo } from './completion-undo.helpers';
+export type { NextDateRefusal, NextDateResult } from './next-date.domain';
+export { moveToNextDate, toNextDate } from './next-date.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
 export { toCurrentTask } from './optional-due.helpers';

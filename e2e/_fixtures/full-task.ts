@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { dayFromToday, toIsoDate } from './dates';
 import { addTask } from './routine-run';
 import type { CreatedTask } from './routine-run.domain';
+import { changeTaskThroughApi } from './tasks';
 
 const longTitle = `Clean ${'every corner of the whole house '.repeat(8)}`.slice(0, 200).trim();
 const headers = { 'X-CSRF-Token': 'orpc' };
@@ -52,6 +53,7 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
       },
     ],
   });
+  await changeTaskThroughApi(page, task.id, { postponeChange: 1 });
   for (let number = 1; number <= 20; number += 1) {
     await page.request.post(`/api/tasks/${task.id}/comments`, {
       data: { operationId: randomUUID(), text: `${number} ${longTitle}` },

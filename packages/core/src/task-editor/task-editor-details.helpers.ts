@@ -2,13 +2,21 @@ import { toDayAndTimeHistory, toUserDate } from '../day-and-time/user-date.helpe
 import { toDueText } from '../task/due-text.helpers';
 import { toDueStatus } from '../task/due-status.helpers';
 import { toRepeatEndLabel, toRepeatPatternLabel } from '../task/task-details-text.helpers';
+import { toCountText } from '../task/task-estimate.helpers';
 import { isLockedStatus } from '../task/task-lock.helpers';
 import { type DueDraft, dueDraftSchema, type TaskStatus } from '../task/task.domain';
 import { toDueDraft } from './task-changes.helpers';
 import type { TaskEditorDetails, TaskEditorDetailsInput } from './task-editor-details.domain';
 
 export function toTaskEditorDetails(
-  { due, completedDue, status, repeat, lastCompletedAt }: TaskEditorDetailsInput['task'],
+  {
+    due,
+    completedDue,
+    status,
+    repeat,
+    lastCompletedAt,
+    postponeCount,
+  }: TaskEditorDetailsInput['task'],
   moment: TaskEditorDetailsInput['moment']
 ): TaskEditorDetails {
   const history = toDayAndTimeHistory(moment.dayAndTimeHistory, moment.deviceTimeZone);
@@ -24,6 +32,7 @@ export function toTaskEditorDetails(
       repeat === null || doneDate === null
         ? ''
         : toDueText({ due: { date: doneDate, time: null, isOptional: false }, today }),
+    postponedText: postponeCount === 0 ? '' : toCountText(postponeCount, 'time'),
   };
 }
 

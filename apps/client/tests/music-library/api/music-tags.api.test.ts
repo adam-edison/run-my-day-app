@@ -24,6 +24,17 @@ describe('music file tags', () => {
     });
   });
 
+  it('reads the two genres "Rock" and "Folk, World, & Country" of a FLAC file apart', async () => {
+    const file = await readAudioFile('two-genres.flac');
+
+    const read = await new MusicTagsClient().readTags(file);
+
+    expect(read).toMatchObject({
+      type: 'read',
+      tags: { genres: ['Rock', 'Folk, World, & Country'] },
+    });
+  });
+
   it.each([
     ['tagged.mp3', 40],
     ['song.m4a', 40],
