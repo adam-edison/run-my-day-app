@@ -23,6 +23,7 @@ describe('task details in the editor', () => {
         status: 'ready',
         repeat: { ...daily, ends: { type: 'afterCount', count: 3, completedCount: 1 } },
         lastCompletedAt: '2026-12-21T03:30:00.000Z',
+        postponeCount: 0,
       },
       moment
     );
@@ -33,6 +34,7 @@ describe('task details in the editor', () => {
       repeatText: 'Daily',
       repeatEndText: 'After 3 times, 2 left',
       lastDoneText: 'Sun',
+      postponedText: '',
     });
   });
 
@@ -42,6 +44,7 @@ describe('task details in the editor', () => {
       completedDue: null,
       status: 'ready' as const,
       lastCompletedAt: null,
+      postponeCount: 0,
     };
     const onDate = toTaskEditorDetails(
       { ...task, repeat: { ...daily, ends: { type: 'onDate', date: '2027-12-31' } } },
@@ -58,6 +61,21 @@ describe('task details in the editor', () => {
     expect(endless.lastDoneText).toBe('');
   });
 
+  it('says how often the task was postponed', () => {
+    const task = {
+      due: { date: '2026-12-25', time: '', isOptional: false },
+      completedDue: null,
+      status: 'ready' as const,
+      repeat: null,
+      lastCompletedAt: null,
+    };
+
+    expect(toTaskEditorDetails({ ...task, postponeCount: 1 }, moment).postponedText).toBe('1 time');
+    expect(toTaskEditorDetails({ ...task, postponeCount: 2 }, moment).postponedText).toBe(
+      '2 times'
+    );
+  });
+
   it('has no text for a task without a due date or a repeat, even when it was done before', () => {
     const details = toTaskEditorDetails(
       {
@@ -66,6 +84,7 @@ describe('task details in the editor', () => {
         status: 'done',
         repeat: null,
         lastCompletedAt: '2026-12-15T15:00:00.000Z',
+        postponeCount: 0,
       },
       moment
     );
@@ -76,6 +95,7 @@ describe('task details in the editor', () => {
       repeatText: '',
       repeatEndText: '',
       lastDoneText: '',
+      postponedText: '',
     });
   });
 
@@ -87,6 +107,7 @@ describe('task details in the editor', () => {
         status: 'ready',
         repeat: { ...daily, ends: { type: 'never' } },
         lastCompletedAt: '2026-12-21T14:00:00.000Z',
+        postponeCount: 0,
       },
       moment
     );

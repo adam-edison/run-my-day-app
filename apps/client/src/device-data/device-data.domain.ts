@@ -7,8 +7,14 @@ import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/co
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type { Task, UndoCompletionRequest } from '@run-my-day/core/task';
+import type {
+  NextDateRequest,
+  Task,
+  TaskChangeRequest,
+  UndoCompletionRequest,
+} from '@run-my-day/core/task';
 import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
+import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
@@ -114,8 +120,14 @@ export interface DeviceUserInterface {
   remember(userId: string): void;
 }
 
+export interface AppliedTaskChange<Result> {
+  change: Extract<OutboxChange, { request: TaskChangeRequest }> | null;
+  result: Result;
+}
+
 interface TaskServerInterface
   extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
+  moveToNextDate(request: NextDateRequest, signal: AbortSignal): Promise<MoveToNextDateResult>;
   undoCompletion(
     request: UndoCompletionRequest,
     signal: AbortSignal

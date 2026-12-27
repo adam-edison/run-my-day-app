@@ -1,10 +1,11 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
-import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
+import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,
 } from '@run-my-day/core/task-editor';
+import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
@@ -81,6 +82,28 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
   return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+}
+
+const TASK_MENU_ERRORS = {
+  ...TASK_EDITOR_ERRORS,
+  routineTooLong: `${routineTooLongMessage} ${SHORTEN_TASK_MESSAGE}`,
+  repeatDoesNotFit: 'The repeat of this task does not allow this date. Your change is not saved.',
+};
+
+const taskMenuNoticeTexts = {
+  dateRemoved: 'The date is removed.',
+  archived: 'Archived.',
+  failed: 'Your change is not saved. Try again.',
+};
+
+export function toTaskMenuNoticeText(notice: TaskMenuNotice, today: string): string {
+  if (notice.type === 'dueMoved') {
+    return `Due ${toNextDueText({ due: notice.due, today })}.`;
+  }
+
+  return notice.type === 'refused'
+    ? TASK_MENU_ERRORS[notice.rejection]
+    : taskMenuNoticeTexts[notice.type];
 }
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {

@@ -122,6 +122,7 @@ function sendChange(
     setStepReady: request => taskApi.setStepReady(request, signal),
     completeTask: request => taskApi.completeTask(request, signal),
     restoreProgress: request => taskApi.restoreProgress(request, signal),
+    moveToNextDate: request => taskApi.moveToNextDate(request, signal),
     undoCompletion: request => taskApi.undoCompletion(request, signal),
     createRoutine: request => routineApi.createRoutine(request, signal),
     updateRoutine: request => routineApi.saveRoutine(request, signal),

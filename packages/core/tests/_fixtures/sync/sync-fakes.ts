@@ -6,6 +6,7 @@ import {
   findAllRefusedEntryIds,
   findItemRefusals,
   findRefusedEntryIds,
+  findUndoneRefusalIds,
   toItemId,
   toSendableEntries,
 } from '../../../src/sync/refused-entries.helpers';
@@ -69,9 +70,11 @@ export class OutboxFake implements OutboxInterface {
     });
   }
 
-  async refuseEntry({ id }: OutboxEntry, rejection: string): Promise<void> {
-    this.entries = this.entries.map(stored =>
-      stored.id === id ? { ...stored, refusal: rejection } : stored
+  async refuseEntry(entry: OutboxEntry, rejection: string): Promise<void> {
+    const undoneIds = findUndoneRefusalIds(this.entries, entry);
+    const left = this.entries.filter(stored => !undoneIds.includes(stored.id));
+    this.entries = left.map(stored =>
+      stored.id === entry.id ? { ...stored, refusal: rejection } : stored
     );
   }
 }
