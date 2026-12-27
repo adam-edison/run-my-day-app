@@ -1,5 +1,11 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
-import type { Routine, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import {
+  type Routine,
+  type RoutineRunStart,
+  type SavedEntries,
+  type SavedRoutine,
+  withRunStart,
+} from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
   findRefusedItemIds,
@@ -118,6 +124,20 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const values = { id: routine.id, position, routine };
       const update = { set: { routine }, target: deviceRoutine.id };
       transaction.insert(deviceRoutine).values(values).onConflictDoUpdate(update).run();
+      queueChange(transaction, change);
+    });
+  }
+
+  saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const matchesRoutine = eq(deviceRoutine.id, runStart.routineId);
+      const row = transaction.select().from(deviceRoutine).where(matchesRoutine).get();
+
+      if (row !== undefined) {
+        const routine = withRunStart(row.routine, runStart);
+        transaction.update(deviceRoutine).set({ routine }).where(matchesRoutine).run();
+      }
+
       queueChange(transaction, change);
     });
   }

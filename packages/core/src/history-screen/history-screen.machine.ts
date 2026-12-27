@@ -1,5 +1,6 @@
 import { assertEvent, assign, fromCallback, setup } from 'xstate';
 
+import { toScreenLoadingStates } from '../screen/screen-loading.helpers';
 import {
   type HistoryLists,
   type HistoryScreenApis,
@@ -46,18 +47,7 @@ export function createHistoryScreenMachine(apis: HistoryScreenApis, lastLoaded: 
       entryOpened: { actions: 'recordOpenEntry' },
       entryClosed: { actions: 'closeEntry' },
     },
-    states: {
-      loading: {
-        invoke: { src: 'loadHistory' },
-        on: {
-          loaded: { target: 'ready', actions: 'recordLoadedHistory' },
-          loadFailed: 'loadFailed',
-          refreshed: { target: 'loading', reenter: true },
-        },
-      },
-      loadFailed: { on: { refreshed: 'loading' } },
-      ready: { on: { refreshed: 'loading' } },
-    },
+    states: toScreenLoadingStates('loadHistory', 'recordLoadedHistory'),
   });
 }
 

@@ -10,6 +10,11 @@ export interface PageMessageProps {
   onRetry?: () => void;
 }
 
+export interface PageLineTitleProps {
+  name: string;
+  count: number;
+}
+
 export const cardPadding = 15;
 
 export const pageColumn = {
@@ -26,8 +31,6 @@ export const hiddenHeading = {
   overflow: 'hidden',
   opacity: 0,
 } as const;
-
-export type RowListProps = PropsWithChildren<{ label: string }>;
 
 export type RowListItemProps = PropsWithChildren<{
   index: number;
@@ -78,6 +81,7 @@ export type DialogProps = PropsWithChildren<{
   header?: ReactNode;
   footer?: ReactNode;
   isFullScreenOnPhone?: boolean;
+  hasHeaderBar?: boolean;
   isNearTop?: boolean;
   onShow?: () => void;
   onDismiss?: () => void;
@@ -126,6 +130,7 @@ export type RowNoteProps = PropsWithChildren;
 
 export type DialogHeaderProps = Pick<DialogProps, 'title' | 'header' | 'onClose'> & {
   isHidden?: boolean;
+  isBar?: boolean;
   isDismissible: boolean;
 };
 
@@ -169,9 +174,7 @@ export interface MenuItemProps {
   onPress: () => void;
 }
 
-export interface SheetHeadingProps {
-  title: string;
-}
+export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;
 
 export type SectionHeaderProps = PropsWithChildren<{
   ref?: Ref<ViewElement>;
@@ -180,10 +183,6 @@ export type SectionHeaderProps = PropsWithChildren<{
 }>;
 
 export type ToastProps = PropsWithChildren<{ message: string | null }>;
-
-export interface MenuIconProps {
-  icon: ComponentType<IconProps>;
-}
 
 export interface MenuTriggerBox {
   x: number;

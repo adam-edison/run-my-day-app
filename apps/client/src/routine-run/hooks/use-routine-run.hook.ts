@@ -38,7 +38,10 @@ export function useRunPage(): RunPage {
 export function useRunStart(): (routineId: string) => void {
   const actor = useRoutineRunActorRef();
   const { ids } = useAppClients();
-  return routineId => actor.send({ type: 'runRequested', routineId, runId: ids.createId() });
+  return useCallback(
+    (routineId: string) => actor.send({ type: 'runRequested', routineId, runId: ids.createId() }),
+    [actor, ids]
+  );
 }
 
 export function useRunRequest(id: string, { state, send }: RunPage): void {
@@ -58,7 +61,8 @@ export function useRunningRoutine(isShown: boolean) {
   const state = useRunningRoutineState(actor);
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
-  return { state, now, isGoing };
+  const resume = useCallback(() => actor.send({ type: 'resumed' }), [actor]);
+  return { state, now, isGoing, resume };
 }
 
 function useRunningRoutineState(actor: RoutineRunActor) {

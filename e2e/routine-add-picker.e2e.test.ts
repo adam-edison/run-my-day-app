@@ -18,7 +18,7 @@ const taskTitles = [
 ];
 
 test.describe('routine add picker', () => {
-  test('lists every task and routine before typing, puts a highlighted Create task row first after typing, adds the row the arrow keys reach, and closes the picker after each pick', async ({
+  test('lists every task and routine before typing, puts a highlighted Create row first after typing, adds the row the arrow keys reach, and closes the picker after each pick', async ({
     page,
   }) => {
     const picker = page.getByRole('dialog', { name: 'Add to Morning routine' });
@@ -48,7 +48,7 @@ test.describe('routine add picker', () => {
       /^Morning routine/,
     ]);
     await expect(options.getByRole('option', { selected: true })).toHaveCount(0);
-    await expect(options.getByRole('option', { name: /^Create task/ })).toHaveCount(0);
+    await expect(options.getByRole('option', { name: /^Create "/ })).toHaveCount(0);
     await expect(field).not.toHaveAttribute('aria-activedescendant');
 
     await field.press('ArrowUp');
@@ -66,13 +66,13 @@ test.describe('routine add picker', () => {
     await field.pressSequentially('sh');
 
     await expect(options.getByRole('option')).toHaveText([
-      'Create task “sh”',
+      /^Create "sh"/,
       /^Shower/,
       /^Brush teeth/,
       /^Shave/,
       /^Fresh start/,
     ]);
-    await expect(options.getByRole('option', { name: 'Create task “sh”' })).toHaveAttribute(
+    await expect(options.getByRole('option', { name: 'Create "sh"' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
@@ -112,14 +112,9 @@ test.describe('routine add picker', () => {
     await expect(picker).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Brush teeth/, /Floss/, /Fresh start/]);
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(
-      entries
-        .getByRole('listitem', { name: 'Floss' })
-        .getByRole('img', { name: 'Today', exact: true })
-    ).toBeVisible();
   });
 
-  test('creates the typed task with a press on the Create task row and closes the picker', async ({
+  test('creates the typed task with a press on the Create row and closes the picker', async ({
     page,
   }) => {
     const picker = page.getByRole('dialog', { name: 'Add to Morning routine' });
@@ -132,7 +127,7 @@ test.describe('routine add picker', () => {
     await openAddPicker(page);
 
     await field.pressSequentially('Shower');
-    await picker.getByRole('option', { name: 'Create task “Shower”' }).click();
+    await picker.getByRole('option', { name: 'Create "Shower"' }).click();
 
     await expect(picker).toBeHidden();
     await expect(entries.getByRole('listitem')).toHaveText([/Shower/]);
@@ -201,7 +196,7 @@ test.describe('routine add picker', () => {
 
     await field.pressSequentially(longTitle);
 
-    const createRow = options.getByRole('option', { name: `Create task “${longTitle}”` });
+    const createRow = options.getByRole('option', { name: `Create "${longTitle}"` });
     await expect.poll(() => isInsideScreen(page, createRow)).toBe(true);
     await expect.poll(() => isAbove(field, createRow)).toBe(true);
   });

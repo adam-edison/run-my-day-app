@@ -100,7 +100,7 @@ describe('adding with the + button on the page of a task', () => {
     ]);
   });
 
-  it('adds only a task from the page of a step', async () => {
+  it('offers a task and a routine, and no step, on the page of a step', async () => {
     const taskApi = new TaskApiFake([toTabataTask(false)]);
 
     await withPhoneScreen(async () => {
@@ -111,8 +111,11 @@ describe('adding with the + button on the page of a task', () => {
 
       await openStep(user, 'Set break');
 
-      expect(await screen.findByRole('button', { name: 'Quick capture a task' })).toBeOnTheScreen();
-      expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+      await user.press(await screen.findByRole('button', { name: 'Add' }));
+
+      expect(screen.getByRole('tab', { name: 'Task' })).toBeSelected();
+      expect(screen.getByRole('tab', { name: 'Routine' })).toBeOnTheScreen();
+      expect(screen.queryByRole('tab', { name: 'Step' })).toBeNull();
     });
   });
 });

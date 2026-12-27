@@ -5,8 +5,8 @@ test.describe('Capture dialog', () => {
   test('refuses a title of spaces, and closes with Escape without adding a task', async ({
     page,
   }) => {
-    const capture = page.getByRole('button', { name: 'Quick capture a task' });
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    const capture = page.getByRole('button', { name: 'Add', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
     const titleField = dialog.getByLabel('Task title');
 
     await createAccount(page, 'capture-dialog@example.com');

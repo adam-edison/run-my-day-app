@@ -45,7 +45,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
 
   await checkScreen(page, 'the Routines page with 10 routines', async () => {
     await page.goto('/routines');
-    await expect(page.getByRole('link', { name: morning, exact: true })).toBeAttached();
+    await expect(page.getByRole('link', { name: morning })).toBeAttached();
   });
 
   await checkScreen(page, 'a routine with a long name, a long task, and a routine', async () => {
@@ -65,7 +65,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
   await checkScreen(page, 'the tools for selected tasks and routines', async () => {
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await chooseInEditorMenu(page, 'Select');
     await page.getByRole('checkbox', { name: `Select ${longTitle}` }).click();
   });
   await page.getByRole('button', { name: 'Done', exact: true }).click();

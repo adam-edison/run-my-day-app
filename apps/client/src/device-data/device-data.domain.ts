@@ -3,7 +3,7 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
-import type { SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
+import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
@@ -73,6 +73,7 @@ export interface DeviceStoreInterface {
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
+  saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void;
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   queueChange(change: DeviceChange): void;

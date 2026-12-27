@@ -1,6 +1,5 @@
-import { openRoutineWithTasks } from './_fixtures/routines';
+import { openRoutineWithTasks, startSelecting } from './_fixtures/routines';
 import { expect, test } from './_fixtures/test-with-server';
-import { chooseInEditorMenu } from './_fixtures/editor-menu';
 
 test.describe('routine editor flows', () => {
   test('retries a save the server failed and keeps the change after a reload', async ({ page }) => {
@@ -16,7 +15,7 @@ test.describe('routine editor flows', () => {
       await route.fallback();
     });
 
-    await chooseInEditorMenu(page, 'Select tasks and routines');
+    await startSelecting(page);
     await page.getByRole('checkbox', { name: 'Select Shower' }).click();
     await page.getByRole('button', { name: 'Remove from routine' }).click();
 
@@ -33,7 +32,7 @@ test.describe('routine editor flows', () => {
     await openRoutineWithTasks(page, 'routine-select-keys@example.com', ['Shower', 'Vitamins']);
 
     await page.getByRole('button', { name: 'More', exact: true }).press('Enter');
-    await page.getByRole('menuitem', { name: 'Select tasks and routines' }).press('Enter');
+    await page.getByRole('menuitem', { name: 'Select', exact: true }).press('Enter');
     await page.getByRole('checkbox', { name: 'Select Shower' }).press('Space');
 
     await expect(page.getByRole('checkbox', { name: 'Select Shower' })).toBeChecked();

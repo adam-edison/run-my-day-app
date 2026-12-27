@@ -1,8 +1,6 @@
 import type { StepPlace } from '@run-my-day/core/task-editor';
 
-export type AddKind = 'step' | 'group' | 'task';
-
-type StepKind = Exclude<AddKind, 'task'>;
+export type StepKind = 'step' | 'group';
 
 export interface NewStepDraft {
   title: string;
@@ -23,12 +21,6 @@ export interface StepAdder {
 export interface StepAdderInput {
   isActive: boolean;
   onAdd: (step: NewStep, place: StepPlace | null, isEditorWanted: boolean) => void;
-}
-
-export interface AddKindTabsProps {
-  kinds: AddKind[];
-  kind: AddKind;
-  onChooseKind: (kind: AddKind) => void;
 }
 
 export interface StepAddFormProps {

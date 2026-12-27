@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConnectionBadge } from '../../connection/components/ConnectionBadge.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { AddLabelContext } from '../add-label.context';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { ScreenHeaderProps } from '../navigation.domain';
+import { HasStepAdderContext } from '../step-adder.context';
 import { AccountMenu } from './AccountMenu.component';
 import { AreaTitle } from './AreaTitle.component';
 import { CaptureButton } from './CaptureButton.component';
@@ -26,7 +26,7 @@ export function ScreenHeader({
   const { top } = useSafeAreaInsets();
   const { area, page } = useCurrentPlace();
   const isPhone = useScreenSizeName() === 'phone';
-  const canAddHere = useContext(AddLabelContext) === 'Add';
+  const canAddHere = useContext(HasStepAdderContext);
   const barStyle = [styles.bar, { height: 48 + top, paddingTop: top }];
 
   if (area !== null && page !== null) {

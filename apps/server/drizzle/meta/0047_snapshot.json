@@ -1,5 +1,5 @@
 {
-  "id": "ebeb1ebc-b588-40f9-977c-ccfe626de7f7",
+  "id": "2a1b7c5e-48ec-4b60-82cc-ce111d4257bb",
   "prevId": "ad1e752c-73ee-4696-b8b3-cbc870541445",
   "version": "7",
   "dialect": "postgresql",
@@ -113,6 +113,34 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "activity_log_run_started_index": {
+          "name": "activity_log_run_started_index",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "occurred_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"activity_log\".\"event_type\" = 'runStarted'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2543,13 +2571,6 @@
         },
         "completion_count": {
           "name": "completion_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "postpone_count": {
-          "name": "postpone_count",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
