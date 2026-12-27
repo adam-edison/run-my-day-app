@@ -7,7 +7,7 @@ import type {
 } from '../../../src/day-and-time/day-and-time.domain';
 import type { Routine } from '../../../src/routine/routine';
 import {
-  createRoutineRunMachine,
+  createRunListMachine,
   type RoutineRunApis,
   type RunLogApiInterface,
   type RunStoreInterface,
@@ -134,11 +134,12 @@ export function toRunStore() {
   return {
     readRuns: vi.fn<RunStoreInterface['readRuns']>(() => Promise.resolve(kept.runs)),
     saveRun: vi.fn<RunStoreInterface['saveRun']>(run => {
-      kept.runs = [run];
+      const others = kept.runs.filter(({ runId }) => runId !== run.runId);
+      kept.runs = [...others, run];
       return Promise.resolve();
     }),
-    removeRun: vi.fn<RunStoreInterface['removeRun']>(() => {
-      kept.runs = [];
+    removeRun: vi.fn<RunStoreInterface['removeRun']>(removedId => {
+      kept.runs = kept.runs.filter(({ runId }) => runId !== removedId);
       return Promise.resolve();
     }),
   };
@@ -165,6 +166,14 @@ export function readEndText(actor: ReturnType<typeof startRun>): string {
   return toRunEndText(state, Date.now());
 }
 
+export function openRunActor(apis: RoutineRunApis) {
+  const machine = createRunListMachine(apis, { now: () => new Date() });
+  const actor = createActor(machine, { input: { deviceTimeZone: 'America/New_York' } });
+  actor.start();
+  actor.send({ type: 'opened' });
+  return actor;
+}
+
 function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFakes): RoutineRunApis {
   return {
     routineApi: { getRoutine },
@@ -178,13 +187,5 @@ function toApis({ getRoutine, markStepDone, runLogApi = toRunLogApi() }: RunFake
 function startRunWith(routine: Routine, apis: RoutineRunApis) {
   const actor = openRunActor(apis);
   actor.send({ type: 'runRequested', routineId: routine.id, runId: RUN_ID });
-  return actor;
-}
-
-function openRunActor(apis: RoutineRunApis) {
-  const machine = createRoutineRunMachine(apis, { now: () => new Date() });
-  const actor = createActor(machine, { input: { deviceTimeZone: 'America/New_York' } });
-  actor.start();
-  actor.send({ type: 'opened' });
   return actor;
 }

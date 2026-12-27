@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
 import { RunBar } from '../../routine-run/components/RunBar.component';
+import { RunMessage } from '../../routine-run/components/RunMessage.component';
 import { pageColumn } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useHiddenBottomBar } from '../hooks/use-hidden-bottom-bar.hook';
@@ -46,6 +47,7 @@ export function ScreenLayout({
             {children}
           </ScreenPage>
         </ScreenSlotsContext>
+        <RunMessage />
         <RunBar isShown={!hidesRunBar} />
         {tools !== null && (
           <View style={styles.tools}>

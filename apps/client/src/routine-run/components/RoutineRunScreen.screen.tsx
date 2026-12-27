@@ -11,7 +11,14 @@ export function RoutineRunScreen({ id, onLeave, onMinimize, onOpenSteps }: Routi
   useRunRequest(id, run);
 
   if (isGoing) {
-    return <CurrentRun run={run} onMinimize={onMinimize} onOpenSteps={onOpenSteps} />;
+    return (
+      <CurrentRun
+        key={state.routineId}
+        run={run}
+        onMinimize={onMinimize}
+        onOpenSteps={onOpenSteps}
+      />
+    );
   }
 
   const endPage = state.phase === 'notFound' ? missingRoutinePage : toEndPage(state);
