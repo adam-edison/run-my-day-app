@@ -58,6 +58,7 @@ export type DrawerProps = PropsWithChildren<
 export type SheetProps = DrawerProps & {
   header?: ReactNode;
   isTall?: boolean;
+  hasList?: boolean;
 };
 
 export type EdgePanelProps = Omit<SheetProps, 'isTall'> & {
@@ -179,8 +180,6 @@ export type SectionHeaderProps = PropsWithChildren<{
   title: string;
   detail?: string;
 }>;
-
-export type ToastProps = PropsWithChildren<{ message: string | null }>;
 
 export interface MenuTriggerBox {
   x: number;

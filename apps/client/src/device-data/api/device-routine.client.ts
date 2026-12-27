@@ -18,6 +18,7 @@ import type {
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import { applyRoutineArchive, applyRoutineSave } from '@run-my-day/core/sync';
 
+import { startCreation } from '../device-creation.helpers';
 import type { DeviceClientInput } from '../device-data.domain';
 
 export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorApiInterface {
@@ -40,15 +41,12 @@ export class DeviceRoutineClient implements RoutineApiInterface, RoutineEditorAp
       return { type: 'rejected', rejection: 'invalidName' };
     }
 
-    const { store } = await this.device.deviceLoader.whenOpen();
-    const id = parsed.data.operationId ?? this.device.ids.createId();
-    const request = { ...parsed.data, operationId: id };
-    const createdAt = this.device.clock.now().toISOString();
-    const routine = { id, createdAt, name: request.name, isArchived: false, lastRunAt: null };
-    const entry = { id, change: { type: 'createRoutine' as const, request } };
-    store.saveRoutine({ ...routine, entries: [] }, { entry, itemId: id });
+    const { store, request, item } = await startCreation(this.device, parsed.data);
+    const routine = { ...item, lastRunAt: null };
+    const entry = { id: item.id, change: { type: 'createRoutine' as const, request } };
+    store.saveRoutine(routine, { entry, itemId: item.id });
     this.device.deviceLoader.queueChange();
-    return { type: 'created', routine: { ...routine, entries: [] } };
+    return { type: 'created', routine };
   }
 
   async getRoutine({ id }: RoutineIdRequest, signal: AbortSignal): Promise<LoadRoutineResult> {

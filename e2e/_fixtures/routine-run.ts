@@ -1,12 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { hasNoOverlaps, isEachInside, isInsideScreen, isPageInsideScreenWidth } from './boxes';
 import type {
   ArchivableTask,
   CreatedTask,
   IncludedRoutine,
   RoutineSetup,
-  RunScreenLayout,
   SavedTask,
   TaskSetup,
 } from './routine-run.domain';
@@ -66,15 +64,6 @@ export async function addRoutine(
   return routine.id;
 }
 
-export async function markFirstStepDone(page: Page, task: CreatedTask): Promise<void> {
-  const [step] = task.steps;
-  await page.request.post(`/api/tasks/${task.id}/steps/${step?.id ?? ''}/done`, {
-    data: { timeSpentSeconds: 60 },
-    headers: CSRF_HEADERS,
-    failOnStatusCode: true,
-  });
-}
-
 export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask> {
   const response = await page.request.get(`/api/tasks/${task.id}`, {
     headers: CSRF_HEADERS,
@@ -83,17 +72,9 @@ export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask
   return response.json();
 }
 
-export function toTimesSpent(task: SavedTask): (number | null)[] {
-  return task.steps.map(step => step.timeSpentSeconds);
-}
-
 export async function startRoutine(page: Page, name: string): Promise<void> {
   await page.goto('/routines');
   await page.getByRole('button', { name: `Start ${name}` }).click();
-}
-
-export function findNextStep(page: Page): Locator {
-  return page.getByRole('button', { name: /^(Next .+|All steps)$/ });
 }
 
 export async function openRunSteps(page: Page): Promise<Locator> {
@@ -101,34 +82,6 @@ export async function openRunSteps(page: Page): Promise<Locator> {
   await findNextStep(page).click();
   await expect(steps).toBeVisible();
   return steps;
-}
-
-export async function expectStepNumber(page: Page, stepNumber: string): Promise<void> {
-  await openRunSteps(page);
-  await expect(page.getByRole('heading', { level: 1, name: stepNumber })).toBeVisible();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Current step' })).toBeVisible();
-}
-
-export async function readRunScreenLayout(page: Page): Promise<RunScreenLayout> {
-  const card = page.getByRole('region', { name: 'Current step' });
-  const parts: Locator[] = [
-    page.getByRole('heading', { level: 1 }),
-    page.getByText(/^ends \d{1,2}:\d{2}$/),
-    card.getByRole('heading', { level: 2 }),
-    page.getByRole('timer'),
-    page.getByRole('button', { name: 'Done', exact: true }),
-    findNextStep(page),
-  ];
-  const boxes = await Promise.all(parts.map(part => part.boundingBox()));
-  const onScreen = await Promise.all(parts.map(part => isInsideScreen(page, part)));
-
-  return {
-    isPageInsideScreenWidth: await isPageInsideScreenWidth(page),
-    arePartsOnScreen: onScreen.every(Boolean),
-    arePartsApart: hasNoOverlaps(boxes),
-    areTextsInsideTheirCards: await isEachInside(card.getByText(/./), card),
-  };
 }
 
 export async function archiveTask(page: Page, task: CreatedTask): Promise<void> {
@@ -160,4 +113,8 @@ async function saveRoutine(page: Page, { id, name, contents }: RoutineSetup): Pr
 
 function toEntryRequest(content: CreatedTask | IncludedRoutine) {
   return 'routineId' in content ? { routineId: content.routineId } : { taskId: content.id };
+}
+
+function findNextStep(page: Page): Locator {
+  return page.getByRole('button', { name: /^(Next .+|All steps)$/ });
 }

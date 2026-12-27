@@ -38,6 +38,7 @@ export function FilterValuePicker({
             text={searchText}
             hasIcon
             hasMatches={foundValues.length > 0}
+            hasIcon
             onChangeText={setSearchText}
           />
           <View style={isPhone ? styles.phoneList : styles.desktopList}>

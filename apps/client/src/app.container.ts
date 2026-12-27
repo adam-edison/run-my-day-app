@@ -20,6 +20,7 @@ import { DeviceCalendarClient } from './device-data/api/device-calendar.client';
 import { DeviceDataClient } from './device-data/api/device-data.client';
 import { DeviceDayAndTimeClient } from './device-data/api/device-day-and-time.client';
 import { DeviceLoaderClient } from './device-data/api/device-loader.client';
+import { DevicePlaylistClient } from './device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from './device-data/api/device-routine.client';
 import { DeviceRunClient } from './device-data/api/device-run.client';
 import { DeviceTaskClient } from './device-data/api/device-task.client';
@@ -89,6 +90,7 @@ export function createAppClients(): AppClients {
     copiedSteps: new CopiedStepsClient(),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
+    playlistApi: new DevicePlaylistClient({ deviceLoader, ids, clock }),
     taskCommentApi: new TaskCommentApiClient({ serverConnection }),
     taskImageApi: new TaskImageApiClient({ serverConnection }),
     imagePicker: new ImagePickerClient(),

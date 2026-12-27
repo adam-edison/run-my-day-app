@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir, userInfo } from 'node:os';
-import { join, resolve } from 'node:path';
+import { userInfo } from 'node:os';
+import { join } from 'node:path';
 
 import { runCommand, runCompose, startContainers, stopContainers } from './docker-commands';
+import { createInstallFolder, runCreateSettings } from './install-folder';
 import { FIRST_VERSION, IMAGE, runName } from './server-images';
 import type {
   BackupKey,
@@ -16,16 +17,7 @@ import type {
   SettingsFileInput,
 } from './self-hosted-install.domain';
 
-const REPOSITORY_FOLDER = resolve(import.meta.dirname, '../../..');
-const COPIED_PATHS = [
-  'compose.yaml',
-  '.env.example',
-  'docker/database',
-  'docker/garage',
-  'self-hosting',
-];
 const SETTINGS_FILE_NAME = '.env';
-const OWNER_ONLY_FILE_MODE = 0o600;
 const RANDOM_VALUE_BYTES = 32;
 const PORT_TIMEOUT_MILLISECONDS = 5000;
 const SHORT_START_PERIOD = '40s';
@@ -100,18 +92,6 @@ export function removeSelfHostedInstall(install: SelfHostedInstall | undefined):
   }
 }
 
-function createInstallFolder(): string {
-  const systemFolder = tmpdir();
-  const folderPrefix = join(systemFolder, 'run-my-day-self-hosting-');
-  const folder = mkdtempSync(folderPrefix);
-  COPIED_PATHS.forEach(path => {
-    const sourcePath = join(REPOSITORY_FOLDER, path);
-    const copyPath = join(folder, path);
-    cpSync(sourcePath, copyPath, { recursive: true });
-  });
-  return folder;
-}
-
 function createBackupKey(): BackupKey {
   const commandArgs = ['run', '--rm', `${IMAGE}:${FIRST_VERSION}`, 'age-keygen', '-pq'];
   const { exitCode, output } = runCommand({ command: 'docker', commandArgs });
@@ -141,10 +121,8 @@ async function findFreePort(): Promise<number> {
 }
 
 function writeSettingsFile({ folder, settings }: SettingsFileInput): void {
-  const examplePath = join(folder, '.env.example');
-  const settingsPath = join(folder, SETTINGS_FILE_NAME);
-  const exampleText = readFileSync(examplePath, 'utf8');
-  writeFileSync(settingsPath, exampleText, { mode: OWNER_ONLY_FILE_MODE });
+  const { exitCode, output } = runCreateSettings(folder);
+  assert.equal(exitCode, 0, output);
   Object.entries(settings).forEach(([name, value]) => changeSetting({ folder, name, value }));
 }
 

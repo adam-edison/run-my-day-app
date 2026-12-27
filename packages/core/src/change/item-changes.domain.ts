@@ -22,6 +22,12 @@ export interface ItemChanges<Item extends Identified, Edit extends Identified = 
   deletedIds: string[];
 }
 
+export interface EntryListChanges<Entry extends Identified> {
+  added: Entry[];
+  deletedIds: string[];
+  order?: ItemOrder;
+}
+
 export interface SupersededOrder {
   older: ItemOrder | undefined;
   newer: ItemOrder | undefined;

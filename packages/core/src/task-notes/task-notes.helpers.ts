@@ -1,5 +1,6 @@
 import markdownIt, { type Token } from 'markdown-it';
 
+import { nestUnderHeadings } from './task-notes-headings.helpers';
 import { isOwnImage, splitImages, toImageBlock } from './task-notes-image.helpers';
 import { locate, toCodeSource, toLineStarts, toLocator } from './task-notes-source.helpers';
 import type {
@@ -16,9 +17,6 @@ import type {
 
 const parser = markdownIt('commonmark');
 
-const sectionTagPattern =
-  /(<details(?:\s[^>]*)?>|<\/details\s*>|<summary(?:\s[^>]*)?>[\s\S]*?<\/summary\s*>)/i;
-
 const blockHandlers: Record<string, NoteTokenHandler> = {
   inline: addTextBlock,
   bullet_list_open: stack => stack.push({ kind: 'list', isOrdered: false, start: 1, items: [] }),
@@ -26,9 +24,9 @@ const blockHandlers: Record<string, NoteTokenHandler> = {
   bullet_list_close: closeContainer,
   ordered_list_close: closeContainer,
   list_item_open: stack => stack.push({ kind: 'item', blocks: [] }),
-  list_item_close: closeWithSections,
+  list_item_close: closeContainer,
   blockquote_open: stack => stack.push({ kind: 'quote', blocks: [] }),
-  blockquote_close: closeWithSections,
+  blockquote_close: closeContainer,
   fence: addCodeBlock,
   code_block: addCodeBlock,
   hr: stack => addBlock(stack, { type: 'rule' }),
@@ -55,16 +53,14 @@ export function toNoteBlocks(notes: string): NoteBlock[] {
   const stack: NoteContainer[] = [root];
   const tokens = parser.parse(notes, {});
   const lineStarts = toLineStarts(notes);
+  const headingCounts = new Map<string, number>();
 
-  tokens.forEach((token, index) =>
-    blockHandlers[token.type]?.(stack, token, { notes, lineStarts, previous: tokens[index - 1] })
-  );
+  tokens.forEach((token, index) => {
+    const previous = tokens[index - 1];
+    blockHandlers[token.type]?.(stack, token, { notes, lineStarts, headingCounts, previous });
+  });
 
-  while (stack.length > 1) {
-    closeContainer(stack);
-  }
-
-  return root.blocks;
+  return nestUnderHeadings(root.blocks);
 }
 
 function addCodeBlock(stack: NoteContainer[], token: Token, parse: NoteParse): void {
@@ -81,7 +77,8 @@ function addTextBlock(stack: NoteContainer[], token: Token, parse: NoteParse): v
     const spans = toSpans(token.children ?? [], locator);
     const levelText = previous.tag.slice(1);
     const level = Number(levelText);
-    addBlock(stack, { type: 'heading', level, spans });
+    const key = toHeadingKey(`${levelText} ${token.content}`, parse);
+    addBlock(stack, { type: 'heading', key, level, spans, blocks: [] });
     return;
   }
 
@@ -90,6 +87,12 @@ function addTextBlock(stack: NoteContainer[], token: Token, parse: NoteParse): v
   for (const piece of pieces) {
     addParagraphPiece(stack, piece, locator);
   }
+}
+
+function toHeadingKey(name: string, { headingCounts }: NoteParse): string {
+  const count = (headingCounts.get(name) ?? 0) + 1;
+  headingCounts.set(name, count);
+  return `${count} ${name}`;
 }
 
 function addParagraphPiece(stack: NoteContainer[], piece: Token[], locator: NoteLocator): void {
@@ -110,35 +113,9 @@ function addParagraphPiece(stack: NoteContainer[], piece: Token[], locator: Note
 }
 
 function addHtmlBlock(stack: NoteContainer[], token: Token, parse: NoteParse): void {
-  const pieces = token.content.split(sectionTagPattern);
   const locator = toLocator(token, parse);
-
-  for (const piece of pieces) {
-    addHtmlPiece(stack, piece, locator);
-  }
-}
-
-function addHtmlPiece(stack: NoteContainer[], piece: string, locator: NoteLocator): void {
-  const top = stack.at(-1);
-  const text = piece.trim();
-  const isOpening = /^<details[\s>]/i.test(piece);
-  const isClosing = /^<\/details/i.test(piece);
-  const isSummary = /^<summary[\s>]/i.test(piece);
-
-  if (isOpening) {
-    stack.push({ kind: 'section', summary: null, blocks: [] });
-  } else if (isClosing && top?.kind === 'section') {
-    closeContainer(stack);
-  } else if (isSummary && top?.kind === 'section' && top.summary === null) {
-    const summary = piece.replace(/^<summary[^>]*>|<\/summary\s*>$/gi, '');
-    top.summary = summary.trim();
-  } else if (text !== '') {
-    addPlainText(stack, text, locator);
-  }
-}
-
-function addPlainText(stack: NoteContainer[], text: string, locator: NoteLocator): void {
   const style = plainStyle();
+  const text = token.content.trim();
   const plainText = toSpan(text, style);
   const span = locate(locator, plainText);
   addBlock(stack, { type: 'paragraph', spans: [span] });
@@ -146,14 +123,6 @@ function addPlainText(stack: NoteContainer[], text: string, locator: NoteLocator
 
 function plainStyle(): NoteSpanStyle {
   return { boldDepth: 0, italicDepth: 0, hrefs: [] };
-}
-
-function closeWithSections(stack: NoteContainer[]): void {
-  while (stack.at(-1)?.kind === 'section') {
-    closeContainer(stack);
-  }
-
-  closeContainer(stack);
 }
 
 function closeContainer(stack: NoteContainer[]): void {
@@ -165,7 +134,8 @@ function closeContainer(stack: NoteContainer[]): void {
   }
 
   if (container.kind === 'item' && parent.kind === 'list') {
-    parent.items.push(container.blocks);
+    const blocks = nestUnderHeadings(container.blocks);
+    parent.items.push(blocks);
   } else {
     const block = toBlock(container);
     addBlock(stack, block);
@@ -178,11 +148,7 @@ function toBlock(container: NoteContainer): NoteBlock {
     return { type: 'list', isOrdered, start, items };
   }
 
-  if (container.kind === 'section') {
-    return { type: 'section', summary: container.summary ?? 'Details', blocks: container.blocks };
-  }
-
-  return { type: 'quote', blocks: container.blocks };
+  return { type: 'quote', blocks: nestUnderHeadings(container.blocks) };
 }
 
 function addBlock(stack: NoteContainer[], block: NoteBlock): void {

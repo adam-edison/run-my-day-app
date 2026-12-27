@@ -2,10 +2,11 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
-import type { PropsWithChildren, Ref } from 'react';
+import type { Ref } from 'react';
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import type { UndoControls } from '../form/editor.domain';
+import type { EntryActions } from '../form/row-controls.domain';
 import type { ViewElement } from '../layout/layout.domain';
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 
@@ -59,14 +60,6 @@ export interface RoutineEditorScreenProps {
   onDone: () => void;
 }
 
-export type RoutineTitleProps = PropsWithChildren<{
-  name: string;
-  nameError: string | null;
-  reasons: (string | null)[];
-  canEdit: boolean;
-  onChangeName: (name: string) => void;
-}>;
-
 export interface RoutineTitleButtonProps {
   action: 'restore' | 'start' | 'open' | 'resume';
   isBusy: boolean;
@@ -87,18 +80,6 @@ export type RoutineStartInput = Pick<RoutineTitleActionProps, 'id' | 'saveStatus
 
 export interface RoutineLastRunProps {
   text: string;
-}
-
-export interface EntryActions {
-  moveEntry: (key: string, toIndex: number) => void;
-  startDrag: () => void;
-  endDrag: (key: string, toIndex: number) => void;
-  startSelecting: () => void;
-  stopSelecting: () => void;
-  toggleEntry: (key: string) => void;
-  selectAll: () => void;
-  selectNone: () => void;
-  removeSelected: () => void;
 }
 
 export interface EntryListProps {
@@ -125,17 +106,6 @@ export interface AddEntryOpenerProps {
   isOpen: boolean;
   canAdd: boolean;
   onPress: () => void;
-}
-
-export interface EntrySelectionBarProps {
-  undoControls: UndoControls;
-  selectedCount: number;
-  entryCount: number;
-  canEdit: boolean;
-  onSelectAll: () => void;
-  onSelectNone: () => void;
-  onRemove: () => void;
-  onDone: () => void;
 }
 
 export interface EntryRowLinkProps {

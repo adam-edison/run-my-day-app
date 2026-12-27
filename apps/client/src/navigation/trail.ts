@@ -4,6 +4,8 @@ export const routinesRoot: CrumbRoot = { name: 'Routines', path: '/routines' };
 
 export const tasksRoot: CrumbRoot = { name: 'Tasks', path: '/tasks' };
 
+export const playlistsRoot: CrumbRoot = { name: 'Music › Playlists', path: '/playlists' };
+
 export function readTrail(param: string | string[] | undefined): string[] {
   const text = Array.isArray(param) ? param[0] : param;
   return (text ?? '').split(',').filter(id => id !== '');

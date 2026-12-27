@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 
-import type { PageListProps } from './navigation.domain';
+import type { PageListProps } from './page-list.domain';
 
 export const edgeScrollZoneHeight = 75;
 

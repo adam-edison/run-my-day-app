@@ -25,11 +25,6 @@ export async function openNotesPage(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/notes$/);
 }
 
-export async function leaveNotesPage(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Back to the task' }).click();
-  await expect(page).not.toHaveURL(/\/notes$/);
-}
-
 export async function expectSavedNotes(page: Page, text: string): Promise<void> {
   await expect
     .poll(async () => {

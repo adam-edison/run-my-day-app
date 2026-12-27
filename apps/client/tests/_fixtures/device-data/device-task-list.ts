@@ -55,7 +55,14 @@ export async function openDeviceTaskList({
   const database = await openDeviceDatabase(onStatement);
   const device = createDeviceTaskList(database, now);
   const history = [newYorkVersion];
-  device.store.replaceWithServerCopy({ tasks, routines, taskViews: [], history, loadedAt: now });
+  device.store.replaceWithServerCopy({
+    tasks,
+    routines,
+    taskViews: [],
+    playlists: [],
+    history,
+    loadedAt: now,
+  });
   return device;
 }
 

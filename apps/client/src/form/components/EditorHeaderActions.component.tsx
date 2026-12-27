@@ -29,7 +29,7 @@ export function EditorHeaderActions({
     ),
     end: isLoaded ? (
       <>
-        <BarUndoRedo {...undoControls} />
+        {undoControls !== null && <BarUndoRedo {...undoControls} />}
         <EditorMenu items={menuItems} />
       </>
     ) : null,

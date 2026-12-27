@@ -1,7 +1,4 @@
-import { View } from 'react-native';
-
-import { RowDragHandle } from '../../form/components/RowDragHandle.component';
-import { RowSelectToggle } from '../../form/components/RowSelectToggle.component';
+import { SortableEntryRow } from '../../form/components/SortableEntryRow.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize, rowMinHeight } from '../../theme/theme.domain';
@@ -19,46 +16,27 @@ export function EntryRow({
 }: EntryRowProps) {
   const styles = useStyles();
   const { key } = entry;
-  const name = toEntryName(entry);
-  const isStriped = index % 2 === 1;
   const onToggle = onToggleSelected === null ? null : () => onToggleSelected(key);
 
   return (
-    <View role="listitem" aria-label={name} style={[styles.row, isStriped && styles.stripedRow]}>
-      {onToggle === null ? (
-        <RowDragHandle
-          name={name}
-          height={rowMinHeight}
-          isDraggable={canEdit}
-          onMove={offset => onMoveEntry(key, index + offset)}
-        />
-      ) : (
-        <RowSelectToggle
-          name={name}
-          isSelected={isSelected}
-          height={rowMinHeight}
-          onToggle={onToggle}
-        />
-      )}
+    <SortableEntryRow
+      name={toEntryName(entry)}
+      index={index}
+      height={rowMinHeight}
+      canEdit={canEdit}
+      isSelected={isSelected}
+      onMove={toIndex => onMoveEntry(key, toIndex)}
+      onToggle={onToggle}
+    >
       <ThemedText variant="muted" style={styles.number}>
         {index + 1}
       </ThemedText>
       <EntryRowLink entry={entry} onToggle={onToggle} />
-    </View>
+    </SortableEntryRow>
   );
 }
 
-const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: rowMinHeight,
-    paddingLeft: 2,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-  },
-  stripedRow: { backgroundColor: colors.stripe },
+const useStyles = themedStyles(() => ({
   number: {
     minWidth: 18,
     marginRight: 6,

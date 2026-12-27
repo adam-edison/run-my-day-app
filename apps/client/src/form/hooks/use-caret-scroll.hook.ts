@@ -1,6 +1,8 @@
 import { type RefObject, useEffect } from 'react';
 import { Platform, type TextInputInstance } from 'react-native';
 
+import { isBoxInView } from '../scroll-to-box';
+
 const copiedStyles = [
   'boxSizing',
   'width',
@@ -58,32 +60,9 @@ function scrollToCaret(input: HTMLTextAreaElement, caret: number): void {
   marker.textContent = '\u200b';
   mirror.append(marker);
   input.after(mirror);
-  if (!isInView(marker, input)) {
+  const box = marker.getBoundingClientRect();
+  if (!isBoxInView(box, input.parentElement)) {
     marker.scrollIntoView({ block: 'center' });
   }
   mirror.remove();
-}
-
-function isInView(marker: HTMLElement, input: HTMLTextAreaElement): boolean {
-  const scroller = findScroller(input.parentElement);
-
-  if (scroller === null) {
-    return true;
-  }
-
-  const box = marker.getBoundingClientRect();
-  const view = scroller.getBoundingClientRect();
-  const padding = Number.parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0;
-  return box.top >= view.top && box.bottom <= view.bottom - padding;
-}
-
-function findScroller(element: HTMLElement | null): HTMLElement | null {
-  if (element === null) {
-    return null;
-  }
-
-  const { overflowY } = getComputedStyle(element);
-  return overflowY === 'auto' || overflowY === 'scroll'
-    ? element
-    : findScroller(element.parentElement);
 }

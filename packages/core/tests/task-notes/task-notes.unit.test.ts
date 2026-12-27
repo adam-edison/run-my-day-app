@@ -3,76 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { toNoteBlocks } from '../../src/task-notes/task-notes.helpers';
 
 describe('formatted task notes', () => {
-  it('reads the Fix sink notes as a parts list, a video link, and a collapsible section', () => {
-    const notes = [
-      '## Parts',
-      '',
-      '- Washer',
-      '- [Install video](https://example.com/faucet)',
-      '',
-      '<details>',
-      '<summary>Did not work last time</summary>',
-      '',
-      'Tape around the pipe',
-      '</details>',
-    ].join('\n');
-
-    expect(toNoteBlocks(notes)).toMatchObject([
-      {
-        type: 'heading',
-        level: 2,
-        spans: [{ text: 'Parts', isBold: false, isItalic: false, isCode: false, href: null }],
-      },
-      {
-        type: 'list',
-        isOrdered: false,
-        start: 1,
-        items: [
-          [
-            {
-              type: 'paragraph',
-              spans: [
-                { text: 'Washer', isBold: false, isItalic: false, isCode: false, href: null },
-              ],
-            },
-          ],
-          [
-            {
-              type: 'paragraph',
-              spans: [
-                {
-                  text: 'Install video',
-                  isBold: false,
-                  isItalic: false,
-                  isCode: false,
-                  href: 'https://example.com/faucet',
-                },
-              ],
-            },
-          ],
-        ],
-      },
-      {
-        type: 'section',
-        summary: 'Did not work last time',
-        blocks: [
-          {
-            type: 'paragraph',
-            spans: [
-              {
-                text: 'Tape around the pipe',
-                isBold: false,
-                isItalic: false,
-                isCode: false,
-                href: null,
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  });
-
   it('marks bold, italic, and code text in a paragraph', () => {
     expect(toNoteBlocks('Use **two** *new* `M6` bolts')).toMatchObject([
       {
@@ -138,42 +68,14 @@ describe('formatted task notes', () => {
     ]);
   });
 
-  it('names a collapsible section without a summary Details and closes it at the end', () => {
-    expect(toNoteBlocks('<details>\n\nTape')).toMatchObject([
-      {
-        type: 'section',
-        summary: 'Details',
-        blocks: [
-          {
-            type: 'paragraph',
-            spans: [{ text: 'Tape', isBold: false, isItalic: false, isCode: false, href: null }],
-          },
-        ],
-      },
+  it('shows the details and summary tags as plain text, with the text between them', () => {
+    const blocks = toNoteBlocks('<details>\n<summary>Old</summary>\n\nWX-12\n\n</details>');
+
+    expect(blocks).toMatchObject([
+      { type: 'paragraph', spans: [{ text: '<details>\n<summary>Old</summary>' }] },
+      { type: 'paragraph', spans: [{ text: 'WX-12' }] },
+      { type: 'paragraph', spans: [{ text: '</details>' }] },
     ]);
-  });
-
-  it('reads a collapsible section typed without blank lines', () => {
-    const notes = '<details>\n<summary>Old part numbers</summary>\nWX-12\n</details>';
-
-    expect(toNoteBlocks(notes)).toMatchObject([
-      {
-        type: 'section',
-        summary: 'Old part numbers',
-        blocks: [
-          {
-            type: 'paragraph',
-            spans: [{ text: 'WX-12', isBold: false, isItalic: false, isCode: false, href: null }],
-          },
-        ],
-      },
-    ]);
-  });
-
-  it('shows a closing details tag with no open section as plain text', () => {
-    const blocks = toNoteBlocks('</details>');
-
-    expect(blocks).toMatchObject([{ type: 'paragraph', spans: [{ text: '</details>' }] }]);
   });
 
   it('reads an image of this app as an image block between paragraphs', () => {

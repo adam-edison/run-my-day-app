@@ -1,3 +1,9 @@
+import type { EntryListChanges, Identified } from '../change/item-changes.domain';
+import type {
+  CreatePlaylistRequest,
+  PlaylistIdRequest,
+  UpdatePlaylistRequest,
+} from '../playlist/playlist.domain';
 import type {
   CreateRoutineRequest,
   RoutineIdRequest,
@@ -40,10 +46,20 @@ export type OutboxChange =
   | { type: 'saveManualOrder'; request: ManualOrderRequest }
   | { type: 'addToManualOrder'; request: ManualOrderRequest }
   | { type: 'deleteTaskView'; request: DeleteTaskViewRequest }
+  | { type: 'createPlaylist'; request: CreatePlaylistRequest }
+  | { type: 'updatePlaylist'; request: UpdatePlaylistRequest }
+  | { type: 'archivePlaylist'; request: PlaylistIdRequest }
+  | { type: 'restorePlaylist'; request: PlaylistIdRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
+
+export interface EntryListSave<Entry extends Identified> {
+  id: string;
+  name?: string;
+  entryChanges?: EntryListChanges<Entry>;
+}
 
 export interface OutboxEntry {
   id: string;

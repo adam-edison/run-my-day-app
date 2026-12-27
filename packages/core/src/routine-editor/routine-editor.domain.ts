@@ -1,4 +1,5 @@
-import type { EditorDrafts, EditorPhase } from '../editor/editor.domain';
+import type { EditorDrafts, EditorPhase, EntryListEvent } from '../editor/editor.domain';
+import type { ListDraft } from '../editor/list-draft.domain';
 import type {
   DayAndTimeHistoryApiInterface,
   DayAndTimeVersion,
@@ -22,10 +23,7 @@ export type EntryContent = { task: Task } | { routine: Routine };
 
 export type EntryDraft = EntryContent & { key: string };
 
-export interface RoutineDraft {
-  name: string;
-  entries: EntryDraft[];
-}
+export type RoutineDraft = ListDraft<EntryDraft>;
 
 export type RoutineEditorRejection =
   | RoutineRejection
@@ -135,7 +133,6 @@ export type RoutineEditorEvent =
   | { type: 'nameChanged'; name: string }
   | ({ type: 'draftRestored' } & KeptRoutineDraft)
   | { type: 'itemRefreshed'; routine: Routine }
-  | { type: 'entryMoved'; key: string; toIndex: number }
   | {
       type: 'draftChanged';
       draft: RoutineDraft;
@@ -154,14 +151,7 @@ export type RoutineEditorEvent =
   | { type: 'taskCreated'; task: Task }
   | { type: 'taskCreateRefused'; rejection: TaskRejection }
   | { type: 'taskCreateUnconfirmed'; request: CreateTaskInput }
-  | { type: 'dragStarted' }
-  | { type: 'dragEnded' }
-  | { type: 'selectStarted' }
-  | { type: 'entryToggled'; key: string }
-  | { type: 'allSelected' }
-  | { type: 'noneSelected' }
-  | { type: 'selectedRemoved' }
-  | { type: 'selectEnded' }
+  | EntryListEvent
   | { type: 'saved'; routine: Routine }
   | { type: 'saveRefused'; rejection: RoutineEditorRejection }
   | { type: 'saveUnconfirmed' }
@@ -175,11 +165,6 @@ export type RoutineEditorEvent =
   | { type: 'archiveSaved'; routine: Routine }
   | { type: 'archiveRefused'; rejection: RoutineEditorRejection }
   | { type: 'archiveUnconfirmed'; change: UnconfirmedRoutineChange };
-
-export type AttemptRoutineEditorRequest<Input> = (
-  input: Input,
-  signal: AbortSignal
-) => Promise<RoutineEditorEvent>;
 
 export interface RoutineEditorMachineTypes {
   context: RoutineEditorContext;

@@ -1,4 +1,4 @@
-import type { PageListItemLayout, PageListProps, PageListViewport } from './navigation.domain';
+import type { PageListItemLayout, PageListProps, PageListViewport } from './page-list.domain';
 
 const pageHeaderCount = 1;
 const screensBeforeEnd = 5;

@@ -1,5 +1,6 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
@@ -63,6 +64,12 @@ export const deviceTaskView = sqliteTable('task_view', {
   taskView: text('task_view', { mode: 'json' }).$type<TaskView>().notNull(),
 });
 
+export const devicePlaylist = sqliteTable('playlist', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  playlist: text('playlist', { mode: 'json' }).$type<Playlist>().notNull(),
+});
+
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   position: integer('position').primaryKey(),
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
@@ -94,4 +101,5 @@ export const deviceLoad = sqliteTable('device_load', {
   id: integer('id').primaryKey(),
   loadedAt: text('loaded_at').notNull(),
   hasTaskViews: integer('has_task_views', { mode: 'boolean' }).notNull().default(false),
+  hasPlaylists: integer('has_playlists', { mode: 'boolean' }).notNull().default(false),
 });

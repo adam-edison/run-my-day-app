@@ -1,48 +1,24 @@
-import {
-  createLibraryScreenMachine,
-  toFoundTracks,
-  toTrackPage,
-  toTrackValues,
-  type TrackProperty,
-} from '@run-my-day/core/library-screen';
+import { toTrackPage, toTrackValues, type TrackProperty } from '@run-my-day/core/library-screen';
 import { toConditionCount } from '@run-my-day/core/list-query';
 import type { MusicLibrarySummary } from '@run-my-day/core/music-library';
-import { useMachine } from '@xstate/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { useAppClients } from '../../app.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import { toMatchCountText, trackFilterFields, trackSortFields } from '../library.messages';
 import type { LibraryQuery, LibraryView } from '../music-library.domain';
+import { useFoundTracks } from './use-found-tracks.hook';
 import { useMusicLibrary } from './use-music-library.hook';
 import { useTracksPerPage } from './use-tracks-per-page.hook';
 
 export function useLibraryScreen() {
-  const { musicCatalog, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
-  const [machine] = useState(() =>
-    createLibraryScreenMachine({ catalog: musicCatalog, dayAndTimeApi })
-  );
-  const [snapshot, send] = useMachine(machine);
+  const { snapshot, send, foundTracks } = useFoundTracks();
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
   useRefreshOnCatalogChange(refresh);
   const { tracksPerPage } = useTracksPerPage();
   useEffect(() => send({ type: 'tracksPerPageChanged' }), [send, tracksPerPage]);
 
-  const { tracks, dayAndTimeHistory, search, filter, sorts, pageNumber } = snapshot.context;
-  const foundTracks = useMemo(
-    () =>
-      toFoundTracks({
-        tracks,
-        dayAndTimeHistory,
-        search,
-        filter,
-        sorts,
-        deviceTimeZone: deviceTimeZone.readTimeZone(),
-        now: clock.now().toISOString(),
-      }),
-    [tracks, dayAndTimeHistory, search, filter, sorts, deviceTimeZone, clock]
-  );
+  const { tracks, search, filter, sorts, pageNumber } = snapshot.context;
   const filterFields = useMemo(
     () => ({
       ...trackFilterFields,

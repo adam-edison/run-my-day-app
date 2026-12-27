@@ -10,15 +10,17 @@ import { useMusicFolders } from './_fixtures/music-folders';
 import { notesRow } from './_fixtures/notes-page';
 import { setRepeatCountByKeyboard } from './_fixtures/repeat-count-keyboard';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { useRoutinesByKeyboard } from './_fixtures/routines-keyboard';
 import { addTabata, openTask, readOutline } from './_fixtures/step-groups';
 import { moveRow } from './_fixtures/step-list';
 import { chooseView } from './_fixtures/task-view-tools';
+import { useTasksByKeyboard } from './_fixtures/tasks-keyboard';
 import { readStepTitles } from './_fixtures/tasks';
 import { expect } from './_fixtures/test-with-server';
 import { pauseLengthDialog } from './_fixtures/timed-pause';
 
 calendarTest(
-  'settings, the Library, task views, a task, its steps, its due date, and a run work ' +
+  'settings, the Library, task views, a task, its due date, a routine, and a run work ' +
     'with the keyboard alone, and keep the focus in its place',
   async ({ page, google }) => {
     calendarTest.setTimeout(60_000);
@@ -96,6 +98,12 @@ calendarTest(
       await expect(question).toBeHidden();
       await expect(viewTitle).toBeFocused();
     });
+
+    await calendarTest.step('use the Tasks page, a task, and History', () =>
+      useTasksByKeyboard(page)
+    );
+
+    await calendarTest.step('change a routine', () => useRoutinesByKeyboard(page));
 
     await calendarTest.step('open, close, and move a group of steps', async () => {
       const task = await addTabata(page, 8);

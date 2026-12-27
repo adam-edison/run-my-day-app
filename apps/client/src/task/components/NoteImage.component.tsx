@@ -7,16 +7,20 @@ import { useNoteSourceRef } from '../hooks/use-note-source-ref.hook';
 import type { NoteImageProps } from '../notes.domain';
 
 const IMAGE_MAX_HEIGHT = 480;
+const knownAspectRatios = new Map<string, number>();
 
 export function NoteImage({ block }: NoteImageProps) {
   const toSourceRef = useNoteSourceRef();
-  const [aspectRatio, setAspectRatio] = useState<number | null>(null);
+  const [aspectRatio, setAspectRatio] = useState(knownAspectRatios.get(block.path) ?? null);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
     Image.getSize(
       block.path,
-      (width, height) => setAspectRatio(width / height),
+      (width, height) => {
+        knownAspectRatios.set(block.path, width / height);
+        setAspectRatio(width / height);
+      },
       () => setHasFailed(true)
     );
   }, [block.path]);

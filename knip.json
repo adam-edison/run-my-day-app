@@ -6,6 +6,7 @@
       "entry": [
         "tools/**/run-*.ts",
         "tools/harness/hand-tests/browser/page.ts",
+        "e2e/_fixtures/screenshots.ts",
         ".agents/skills/*/*.mts"
       ]
     },

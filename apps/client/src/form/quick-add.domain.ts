@@ -8,9 +8,10 @@ export type AddFormFrameProps = PropsWithChildren<{
   title: string;
   titleError?: string | null;
   isSaving?: boolean;
+  canAddWithoutTitle?: boolean;
   footer?: ReactNode;
   onChangeTitle: (title: string) => void;
   onClear: () => void;
   onAdd: () => void;
-  onAddAndOpen: () => void;
+  onAddAndOpen?: () => void;
 }>;

@@ -51,13 +51,6 @@ export interface RoutineSetup {
   contents: (CreatedTask | IncludedRoutine)[];
 }
 
-export interface RunScreenLayout {
-  isPageInsideScreenWidth: boolean;
-  arePartsOnScreen: boolean;
-  arePartsApart: boolean;
-  areTextsInsideTheirCards: boolean;
-}
-
 export interface SavedTask {
   status: string;
   due: { date: string } | null;

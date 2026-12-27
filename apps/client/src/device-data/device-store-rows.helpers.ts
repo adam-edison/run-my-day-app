@@ -1,4 +1,5 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import {
   optionalDueSchema,
@@ -12,6 +13,7 @@ import { asc, gt, inArray, max } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
   deviceDayAndTimeVersion,
+  devicePlaylist,
   deviceRoutine,
   deviceTask,
   deviceTaskView,
@@ -22,7 +24,7 @@ export const WRITE_PAGE_SIZE = 100;
 
 export function toNextPosition(
   transaction: DeviceTransaction,
-  table: typeof deviceTask | typeof deviceRoutine | typeof deviceTaskView
+  table: typeof deviceTask | typeof deviceRoutine | typeof deviceTaskView | typeof devicePlaylist
 ): number {
   const last = max(table.position);
   const row = transaction.select({ last }).from(table).get();
@@ -53,6 +55,13 @@ export function writeTaskViews(transaction: DeviceTransaction, taskViews: TaskVi
   transaction.delete(deviceTaskView).run();
   taskViews.forEach((taskView, position) =>
     transaction.insert(deviceTaskView).values({ id: taskView.id, position, taskView }).run()
+  );
+}
+
+export function writePlaylists(transaction: DeviceTransaction, playlists: Playlist[]): void {
+  transaction.delete(devicePlaylist).run();
+  playlists.forEach((playlist, position) =>
+    transaction.insert(devicePlaylist).values({ id: playlist.id, position, playlist }).run()
   );
 }
 
@@ -142,6 +151,11 @@ export function readRoutineTaskIds(database: DeviceDatabase): string[] {
 export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(deviceTaskView.position);
   return database.select().from(deviceTaskView).orderBy(byPosition).all();
+}
+
+export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
+  const byPosition = asc(devicePlaylist.position);
+  return database.select().from(devicePlaylist).orderBy(byPosition).all();
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

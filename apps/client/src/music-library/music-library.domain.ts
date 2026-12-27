@@ -121,4 +121,5 @@ export interface TrackPagerProps {
 export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
+  onPickPlaylist: (track: LibraryTrack) => void;
 }

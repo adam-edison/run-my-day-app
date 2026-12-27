@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import {
   countTextLines,
@@ -8,6 +8,15 @@ import {
   isPageInsideScreenWidth,
 } from './boxes';
 import type { TaskViewsLayout, TaskViewsParts } from './layout.domain';
+
+export const viewsLaidOut = {
+  arePartsOnScreen: true,
+  isPageInsideScreenWidth: true,
+  arePartsApart: true,
+  isEachViewRowOnOneLine: true,
+  areViewRowsApart: true,
+  areViewRowsInsideTheList: true,
+};
 
 export async function readTaskViewsLayout(
   page: Page,
@@ -27,16 +36,4 @@ export async function readTaskViewsLayout(
     areViewRowsApart: hasNoOverlaps(rowBoxes),
     areViewRowsInsideTheList: await isEachInside(rows, list),
   };
-}
-
-export async function readWhichRowsAreOnOneLine(removeButtons: Locator): Promise<boolean[]> {
-  return removeButtons.evaluateAll(buttons =>
-    buttons.map(button => {
-      const parts = [...(button.parentElement?.children ?? [])];
-      const allBoxes = parts.map(part => part.getBoundingClientRect());
-      const boxes = allBoxes.filter(box => box.height > 0);
-      const firstBottom = Math.min(...boxes.map(box => box.bottom));
-      return boxes.every(box => box.top < firstBottom);
-    })
-  );
 }

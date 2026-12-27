@@ -10,6 +10,7 @@ export function SearchField({
   label,
   value,
   isIconShown = true,
+  autoFocus = false,
   style,
   onChangeText,
 }: SearchFieldProps) {
@@ -31,6 +32,7 @@ export function SearchField({
         aria-label={label}
         placeholder={label}
         placeholderTextColor={colors.mutedForeground}
+        autoFocus={autoFocus}
         value={value}
         style={styles.searchInput}
         onChangeText={onChangeText}

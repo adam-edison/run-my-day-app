@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('task notes on the notes page', () => {
-  it('shows a heading, a list, a link, and a closed collapsible section as formatted text', async () => {
+  it('shows a heading, a list, a link, and the details and summary tags, with only the tags as plain text', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -30,8 +30,8 @@ describe('task notes on the notes page', () => {
         '',
         '<details>',
         '<summary>Old part numbers</summary>',
+        '',
         'WX-12',
-        '</details>',
       ].join('\n'),
       due: null,
       repeat: null,
@@ -53,21 +53,19 @@ describe('task notes on the notes page', () => {
       ],
     };
     await openTasks(createAppClientsFake({ taskApi: new TaskApiFake([task]) }), '/tasks/a/notes');
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const notes = await screen.findByRole('region', { name: 'Notes' });
 
-    expect(within(notes).getByRole('heading', { name: 'Parts' })).toBeOnTheScreen();
+    expect(within(notes).getByRole('button', { name: 'Parts' })).toBeExpanded();
     expect(within(notes).getAllByText('•', { includeHiddenElements: true })).toHaveLength(2);
     expect(within(notes).getByText('Washer')).toBeOnTheScreen();
     expect(within(notes).getByRole('link', { name: 'Sink manual' })).toHaveProp(
       'href',
       'https://example.com/sink'
     );
-    expect(within(notes).queryByText('WX-12')).toBeNull();
-    expect(within(notes).queryByText(/<details>/)).toBeNull();
-
-    await user.press(within(notes).getByRole('button', { name: 'Old part numbers' }));
-
+    expect(
+      within(notes).getByText('<details>\n<summary>Old part numbers</summary>')
+    ).toBeOnTheScreen();
+    expect(within(notes).queryByRole('button', { name: 'Old part numbers' })).toBeNull();
     expect(within(notes).getByText('WX-12')).toBeOnTheScreen();
     expect(screen.queryByPlaceholderText('Write notes in Markdown')).toBeNull();
   });
