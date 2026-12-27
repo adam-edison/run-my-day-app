@@ -41,10 +41,10 @@ test.describe('task statuses and steps marked done', () => {
     await expect(row.getByRole('img', { name: 'Ready' })).toBeVisible();
   });
 
-  test('redoes a step marked done, locks the done step, closes the completion question three ways, keeps the step time on completion, and undoes only the steps the completion closed', async ({
+  test('redoes a step marked done, opens the row of the done step, closes the completion question three ways, keeps the step time on completion, and undoes only the steps the completion closed', async ({
     page,
   }) => {
-    const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
+    const question = page.getByRole('dialog', { name: 'Complete this task?' });
     const undo = page.getByRole('button', { name: 'Undo', exact: true });
     const firstDone = page.getByRole('checkbox', { name: 'Clean kitchen 1 done', exact: true });
     const markSecond = page.getByRole('checkbox', { name: 'Mark Clean kitchen 2 done' });
@@ -65,7 +65,7 @@ test.describe('task statuses and steps marked done', () => {
 
     await expect(
       page.getByRole('button', { name: 'Settings of Clean kitchen 1', exact: true })
-    ).toHaveCount(0);
+    ).toBeVisible();
     await expect(page.getByLabel('Move Clean kitchen 1', { exact: true })).toBeVisible();
 
     await chooseInEditorMenu(page, 'Select steps');
@@ -111,7 +111,7 @@ test.describe('task statuses and steps marked done', () => {
       .poll(() => readPopupLayout(page, page.getByRole('menu', { name: 'Status' })))
       .toEqual(laidOut);
     await page.getByRole('menuitem', { name: 'Done' }).click();
-    const question = page.getByRole('dialog', { name: 'Complete all steps of this task?' });
+    const question = page.getByRole('dialog', { name: 'Complete this task?' });
     await expect.poll(() => readPopupLayout(page, question)).toEqual(laidOut);
     await question.getByRole('button', { name: 'Cancel' }).click();
 

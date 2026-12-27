@@ -2,6 +2,7 @@ import {
   applyCompletionUndo,
   applyProgressRestore,
   applyStepDone,
+  applyStepReady,
   applyTaskCompletion,
   applyTaskSave,
   type DeviceMoment,
@@ -14,11 +15,13 @@ import {
 } from '@run-my-day/core/sync';
 import { toRoutines } from '@run-my-day/core/routine';
 import {
+  type CompleteTaskRequest,
   type CreateTaskInput,
   type CreateTaskResult,
   createTaskRequestSchema,
   type MarkStepDoneRequest,
   type RestoreProgressRequest,
+  type SetStepReadyRequest,
   type Task,
   type TaskChangeRequest,
   type TaskIdRequest,
@@ -31,6 +34,7 @@ import type {
   MarkStepDoneResult,
   RestoreProgressResult,
   SaveTaskResult,
+  SetStepReadyResult,
   TaskEditorApiInterface,
 } from '@run-my-day/core/task-editor';
 import type { TaskApiInterface } from '@run-my-day/core/task-screen';
@@ -111,9 +115,25 @@ export class DeviceTaskClient implements TaskApiInterface, TaskEditorApiInterfac
     return result.type === 'changed' ? { type: 'markedDone', task: result.task } : result;
   }
 
-  async completeTask(request: TaskChangeRequest, signal: AbortSignal): Promise<CompleteTaskResult> {
+  async setStepReady(
+    request: SetStepReadyRequest,
+    signal: AbortSignal
+  ): Promise<SetStepReadyResult> {
+    const change = { type: 'setStepReady' as const, request };
+    const result = await this.changeTask(change, signal, (before, moment) =>
+      applyStepReady(before, request, moment)
+    );
+    return result.type === 'changed' ? { type: 'setReady', task: result.task } : result;
+  }
+
+  async completeTask(
+    request: CompleteTaskRequest,
+    signal: AbortSignal
+  ): Promise<CompleteTaskResult> {
     const change = { type: 'completeTask' as const, request };
-    const result = await this.changeTask(change, signal, applyTaskCompletion);
+    const result = await this.changeTask(change, signal, (before, moment) =>
+      applyTaskCompletion(before, request, moment)
+    );
     return result.type === 'changed' ? { type: 'completed', task: result.task } : result;
   }
 

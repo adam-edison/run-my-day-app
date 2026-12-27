@@ -13,6 +13,7 @@ import type { PropsWithChildren } from 'react';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { TaskCommentControls } from '../task-comment/task-comment.domain';
 import type { TaskMoveHandler } from '../task-view/task-view.domain';
+import type { OpenStepsChoice } from './completion.domain';
 import type { DueFieldsProps } from './due.domain';
 import type { NotesRowProps } from './notes.domain';
 import type { PriorityMenuProps } from './priority.domain';
@@ -55,12 +56,21 @@ export interface StepEditorScreenProps {
   onBack: () => void;
 }
 
+export type StepStatusAccess = 'locked' | 'waiting' | 'open';
+
+export interface StepStatusRowProps {
+  step: StepDraft;
+  stepActions: StepListProps['stepActions'];
+  access: StepStatusAccess;
+}
+
 export interface StepEditorProps {
   step: StepDraft | undefined;
   group: StepGroupDraft | undefined;
   stepActions: StepListProps['stepActions'];
   nameError: string | null;
   isTaskOpen: boolean;
+  statusAccess: StepStatusAccess;
   onBack: () => void;
 }
 
@@ -72,6 +82,7 @@ interface ItemSettingsProps {
 
 export interface StepSettingsProps extends ItemSettingsProps {
   step: StepDraft;
+  statusAccess: StepStatusAccess;
 }
 
 export interface StepGroupSettingsProps extends ItemSettingsProps {
@@ -117,7 +128,7 @@ export interface StatusMenuProps {
   canComplete: boolean;
   isSlidingIn: boolean;
   onChangeStatus: (status: ChosenTaskStatus) => void;
-  onCompleteTask: () => void;
+  onCompleteTask: (openSteps: OpenStepsChoice) => void;
 }
 
 export interface CancelRepeatingTaskConfirmationProps {
@@ -128,7 +139,7 @@ export interface CancelRepeatingTaskConfirmationProps {
 
 export interface CompleteTaskConfirmationProps {
   isOpen: boolean;
-  onConfirm: () => void;
+  onChoose: (openSteps: OpenStepsChoice) => void;
   onCancel: () => void;
 }
 

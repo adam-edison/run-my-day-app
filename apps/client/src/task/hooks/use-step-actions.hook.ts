@@ -105,6 +105,9 @@ export function useStepActions(actor: TaskEditorActor) {
     markStepDone(key: string, timeSpentSeconds: number | null): void {
       actor.send({ type: 'stepDoneConfirmed', stepId: key, timeSpentSeconds });
     },
+    setStepReady(key: string): void {
+      actor.send({ type: 'stepReadyChosen', stepId: key });
+    },
   };
 }
 

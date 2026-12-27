@@ -37,8 +37,10 @@ export {
 export { toTaskStepsText } from './task-steps-text.helpers';
 export type { StepDoneRefusal } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
+export { toStepReady } from './step-ready.helpers';
 export { toPlacedGroups } from './step-group-rules.helpers';
 export type { StepProgress } from './step-loops.domain';
+export { toCompletionRecord, toRestoredRecord } from './completion-record.helpers';
 export {
   applyStepProgress,
   completeAllSteps,
@@ -49,7 +51,7 @@ export {
   markStepDone,
   restartRecurringTask,
   toShareDone,
-  toCompletionRecord,
+  toCompletedProgress,
   toStatusAfterSteps,
   toTaskProgress,
 } from './task-progress.helpers';
@@ -57,7 +59,7 @@ export { isLockedStatus, isLockedTaskEdited, isTerminalStatus } from './task-loc
 export { toTaskUpdate } from './task-update.helpers';
 export { parseWholeTaskRequest, toWholeTaskRequest } from './whole-task-request.helpers';
 export * from './completion-undo.domain';
-export { isTaskCompletion, toCompletionUndo } from './completion-undo.helpers';
+export { isTaskChange, toCompletionUndo } from './completion-undo.helpers';
 export { isEndCountBelowCompletions, keepCompletions } from './repeat-completions.helpers';
 export { toRemovedRepeatChange, toRepeatBeforeEdit } from './repeat-removal.helpers';
 export { toCurrentTask } from './optional-due.helpers';

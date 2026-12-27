@@ -103,6 +103,7 @@ const taskProgressShape = {
   repeat: optionalRepeatSchema,
   lastCompletedAt: lastCompletedAtSchema,
   completionCount: completionCountSchema.optional(),
+  statusBeforeDone: taskStatusSchema.optional(),
 };
 
 export const taskProgressSchema = z.strictObject(taskProgressShape);
