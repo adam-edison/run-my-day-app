@@ -1,7 +1,7 @@
 import type { StepDoneRefusal, StepDoneResult } from './step-done.domain';
 import { finishLoop } from './step-loops.helpers';
 import { isLockedStatus } from './task-lock.helpers';
-import { isStepDone, isStepEnded, markStepDone, toStatusAfterSteps } from './task-progress.helpers';
+import { isStepDone, markStepDone, toStatusAfterSteps } from './task-progress.helpers';
 import type { Step, Task } from './task.domain';
 import type { MarkStepDoneRequest, RunLoop } from './task-request.domain';
 
@@ -24,7 +24,7 @@ export function toStepDone(before: Task, request: MarkStepDoneRequest): StepDone
   }
 
   const steps = before.steps.map(step =>
-    step.id === stepId && !isStepEnded(step) ? finishRunLoop(step, run, timeSpentSeconds) : step
+    step.id === stepId && step.status !== 'done' ? finishRunLoop(step, run, timeSpentSeconds) : step
   );
   const status = run.isLastOfTask ? 'done' : toStatusAfterSteps(steps, before.status);
   return { type: 'progress', steps, status };

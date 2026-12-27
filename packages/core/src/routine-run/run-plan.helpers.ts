@@ -5,12 +5,8 @@ import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
 import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
 import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import {
-  completeAllSteps,
-  isStepEnded,
-  restartRecurringTask,
-  toCompletionRecord,
-} from '../task/task-progress.helpers';
+import { toCompletionRecord } from '../task/completion-record.helpers';
+import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
 import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
 
@@ -26,7 +22,7 @@ export function toLooplessStepSaves(
   now: string
 ): StepSave[] {
   return toPlayedTasks(routine, history, now).flatMap(({ task }) => {
-    const openSteps = task.steps.filter(step => !isStepEnded(step));
+    const openSteps = task.steps.filter(step => step.status !== 'done');
     const loopless = openSteps.filter(step => !hasLoopsLeft(task, step));
     const isNothingLeft = loopless.length === openSteps.length;
     return loopless.map((step, index) => ({
@@ -81,7 +77,7 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
   const groupIds = [...new Set(itemIds)];
   return groupIds.flatMap(groupId => {
     const steps = task.steps.filter(step => (step.groupId ?? step.id) === groupId);
-    const openSteps = steps.filter(step => !isStepEnded(step));
+    const openSteps = steps.filter(step => step.status !== 'done');
     const [first] = steps;
     const roundCount = first === undefined ? 1 : readRoundCount(task, first);
     const rounds = Array.from({ length: roundCount }, (_, index) => index);

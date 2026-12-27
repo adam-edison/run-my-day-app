@@ -2,7 +2,7 @@ import { isSameValue } from '../change/item-changes.helpers';
 import type { Completion, CompletionUndoResult, StepsProgress } from './completion-undo.domain';
 import { keepCompletions } from './repeat-completions.helpers';
 import { toStepProgress } from './step-loops.helpers';
-import { applyStepProgress } from './task-progress.helpers';
+import { applyStepProgress, isEveryStepDone } from './task-progress.helpers';
 import type { Task } from './task.domain';
 
 export function toCompletionUndo(task: Task, completion: Completion): CompletionUndoResult {
@@ -18,27 +18,38 @@ export function toCompletionUndo(task: Task, completion: Completion): Completion
 
   const changedSteps = completion.before.steps.filter(step => changedStepIds.includes(step.id));
   const steps = applyStepProgress(task.steps, changedSteps);
-  const isReopened = !isTaskCompletion(completion) && task.status === 'done';
+
+  if (!isTaskChange(completion) && task.status !== 'done' && isEveryStepDone(steps)) {
+    return { type: 'refused', refusal: 'undoOutdated' };
+  }
+
+  const isReopened = task.status === 'done' && isStepOpened(completion, changedStepIds);
   const progress = toUndoneProgress(task, completion, isReopened);
   return { type: 'undone', task: { ...task, ...progress, steps }, isReopened, changedStepIds };
 }
 
-export function isTaskCompletion({ before, after }: Completion): boolean {
-  return before.completionCount !== after.completionCount;
+export function isTaskChange({ before, after }: Completion): boolean {
+  return before.completionCount !== after.completionCount || before.status !== after.status;
+}
+
+function isStepOpened(completion: Completion, changedStepIds: string[]): boolean {
+  const { before, after } = completion;
+  const wasOpen = before.status !== 'done';
+  const undone = after.steps.filter(step => changedStepIds.includes(step.id));
+  return wasOpen && !isTaskChange(completion) && undone.some(step => step.status === 'done');
 }
 
 function toUndoneProgress(task: Task, { before, after }: Completion, isReopened: boolean) {
-  const isCompletion = isTaskCompletion({ before, after });
-
-  if (!isCompletion && !isReopened) {
+  if (!isTaskChange({ before, after }) && !isReopened) {
     return {};
   }
 
-  const completionCount = Math.max(0, task.completionCount - 1);
+  const undoneCount = isReopened ? 1 : toAddedCount({ before, after });
   const record = {
     status: before.status,
     lastCompletedAt: before.lastCompletedAt,
-    completionCount,
+    completionCount: Math.max(0, task.completionCount - undoneCount),
+    statusBeforeDone: before.statusBeforeDone,
   };
 
   if (isReopened) {
@@ -53,6 +64,10 @@ function toUndoneProgress(task: Task, { before, after }: Completion, isReopened:
   return { ...record, due, repeat: due === null ? null : repeat };
 }
 
+function toAddedCount({ before, after }: Completion): number {
+  return (after.completionCount ?? 0) - (before.completionCount ?? 0);
+}
+
 function toChangedStepIds({ before, after }: Completion): string[] {
   const changed = after.steps.filter(step => {
     const stepBefore = findProgress(before.steps, step.id);
@@ -63,7 +78,7 @@ function toChangedStepIds({ before, after }: Completion): string[] {
 
 function isOutdated(task: Task, completion: Completion, changedStepIds: string[]): boolean {
   const { after } = completion;
-  const isWholeTask = isTaskCompletion(completion);
+  const isWholeTask = isTaskChange(completion);
   const checkedSteps = task.steps.filter(step => isWholeTask || changedStepIds.includes(step.id));
   const isStepChanged = checkedSteps.some(step => {
     const stepAfter = findProgress(after.steps, step.id);

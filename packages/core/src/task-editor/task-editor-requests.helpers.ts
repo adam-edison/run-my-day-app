@@ -1,7 +1,7 @@
 import { fromCallback } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
-import type { TaskChangeRequest } from '../task/task-change.domain';
+import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type {
   MarkStepDoneRequest,
   RestoreProgressRequest,
@@ -73,9 +73,24 @@ export async function attemptStepDone(
   }
 }
 
+export async function attemptStepReady(
+  taskApi: TaskEditorApiInterface,
+  request: SetStepReadyRequest,
+  signal: AbortSignal
+): Promise<TaskEditorEvent> {
+  try {
+    const result = await taskApi.setStepReady(request, signal);
+    return result.type === 'setReady'
+      ? { type: 'stepSetReady', task: result.task }
+      : { type: 'readyRefused', rejection: result.rejection };
+  } catch {
+    return { type: 'readyUnconfirmed' };
+  }
+}
+
 export async function attemptTaskComplete(
   taskApi: TaskEditorApiInterface,
-  request: TaskChangeRequest,
+  request: CompleteTaskRequest,
   signal: AbortSignal
 ): Promise<TaskEditorEvent> {
   try {

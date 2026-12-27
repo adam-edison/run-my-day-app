@@ -35,14 +35,7 @@ export const taskStatusSchema = z.enum([
   'archived',
 ]);
 
-export const stepStatusSchema = z.enum([
-  'ready',
-  'current',
-  'background',
-  'interrupted',
-  'done',
-  'skipped',
-]);
+export const stepStatusSchema = z.enum(['ready', 'current', 'background', 'interrupted', 'done']);
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
   inbox: 'Inbox',
@@ -59,7 +52,6 @@ export const stepStatusLabels: Record<z.infer<typeof stepStatusSchema>, string> 
   background: 'Background',
   interrupted: 'Interrupted',
   done: 'Done',
-  skipped: 'Skipped',
 };
 
 export const defaultStepEstimateSeconds = 300;
@@ -122,6 +114,7 @@ export const taskSchema = z.strictObject({
   repeat: optionalRepeatSchema,
   lastCompletedAt: z.iso.datetime().nullable(),
   completionCount: completionCountSchema.default(0),
+  statusBeforeDone: taskStatusSchema.optional(),
 });
 
 export const taskListSchema = z.array(taskSchema);
@@ -136,8 +129,6 @@ export type TaskRejection = 'invalidTitle' | 'unauthorized' | 'forbidden';
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
 export type StepStatus = z.infer<typeof stepStatusSchema>;
-
-export type TaskOutcome = 'complete' | 'skipped' | 'open';
 
 export type StepGroup = z.infer<typeof stepGroupSchema>;
 

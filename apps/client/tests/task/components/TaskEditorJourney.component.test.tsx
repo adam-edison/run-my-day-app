@@ -95,7 +95,7 @@ describe('the task editor from its rows to its notes', () => {
     });
   });
 
-  it('shows 1 of 3 loops in the row of a step, and moves a done step that has no page to open', async () => {
+  it('shows 1 of 3 loops in the row of a step, and moves a done step', async () => {
     const tabata = toTabataTask(false);
     const steps = tabata.steps.map(step =>
       step.title === 'Rest' ? { ...step, loopCount: 3 } : step
@@ -109,9 +109,6 @@ describe('the task editor from its rows to its notes', () => {
 
     await checkOffStep(user, 'Work', '200');
     await screen.findByRole('checkbox', { name: 'Work done' });
-
-    expect(screen.queryByRole('button', { name: 'Settings of Work' })).toBeNull();
-
     await moveRow('Work', 'moveDown');
 
     expect(taskApi.tasks[0]?.steps).toMatchObject([

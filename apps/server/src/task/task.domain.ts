@@ -9,7 +9,8 @@ import type {
   StepUpdate,
   Task,
   TaskEdit,
-  TaskChangeRequest,
+  CompleteTaskRequest,
+  SetStepReadyRequest,
   TaskIdRequest,
   TaskPriority,
   TaskStatus,
@@ -77,6 +78,7 @@ export interface TaskUpdate extends TaskIdRequest {
   removedRepeat?: Repeat | null;
   lastCompletedAt: string | null;
   completionCount: number;
+  statusBeforeDone?: TaskStatus | undefined;
 }
 
 export interface TaskRepositoryInterface {
@@ -112,7 +114,8 @@ export interface TaskRecurrenceServiceInput {
 
 export interface TaskProgressServiceInterface {
   markStepDone(request: MarkStepDoneRequest): Promise<Task>;
-  completeTask(request: TaskChangeRequest): Promise<Task>;
+  setStepReady(request: SetStepReadyRequest): Promise<Task>;
+  completeTask(request: CompleteTaskRequest): Promise<Task>;
   restoreProgress(request: RestoreProgressRequest): Promise<Task>;
 }
 

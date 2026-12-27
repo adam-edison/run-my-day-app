@@ -8,7 +8,19 @@ import { TaskApiClient } from '../../../src/task/api/task-api.client';
 import { startHttpServer } from '../../_fixtures/http-server';
 
 describe('client RPC adapters for the task editor', () => {
-  it('loads, saves, marks a step done, restores progress, completes, and deletes a task through RPC', async () => {
+  it('loads, saves, marks a step done, sets it to Ready, restores progress, and completes a task through RPC', async () => {
+    const step = {
+      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+      title: 'Pay rent',
+      estimateSeconds: 300,
+      loopCount: 1,
+      waitForDone: false,
+      groupId: null,
+      status: 'ready' as const,
+      timeSpentSeconds: null,
+      finishedRounds: 0,
+      finishedLoops: 0,
+    };
     const task = {
       id: '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -21,33 +33,9 @@ describe('client RPC adapters for the task editor', () => {
       due: null,
       title: 'Pay rent',
       groups: [],
-      steps: [
-        {
-          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-          title: 'Pay rent',
-          estimateSeconds: 300,
-          loopCount: 1,
-          waitForDone: false,
-          groupId: null,
-          status: 'ready' as const,
-          timeSpentSeconds: null,
-          finishedRounds: 0,
-          finishedLoops: 0,
-        },
-      ],
+      steps: [step],
     };
-    const doneStep = {
-      id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
-      title: 'Pay rent',
-      estimateSeconds: 300,
-      loopCount: 1,
-      waitForDone: false,
-      groupId: null,
-      status: 'done' as const,
-      timeSpentSeconds: 2100,
-      finishedRounds: 0,
-      finishedLoops: 0,
-    };
+    const doneStep = { ...step, status: 'done' as const, timeSpentSeconds: 2100 };
     const receive = vi.fn();
     const origin = await startHttpServer(async (request, response) => {
       receive(request.url, request.headers['x-csrf-token'], await json(request));
@@ -58,6 +46,7 @@ describe('client RPC adapters for the task editor', () => {
           editEventId: '9b1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
         },
         '/rpc/tasks/markStepDone': { ...task, status: 'done', steps: [doneStep] },
+        '/rpc/tasks/setStepReady': task,
         '/rpc/tasks/restoreProgress': task,
         '/rpc/tasks/complete': { ...task, status: 'done', steps: [doneStep] },
       };
@@ -104,6 +93,11 @@ describe('client RPC adapters for the task editor', () => {
       type: 'markedDone',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
+    const stepReady = { id, stepId: doneStep.id };
+    await expect(taskApi.setStepReady(stepReady, signal)).resolves.toEqual({
+      type: 'setReady',
+      task,
+    });
     const progress = {
       status: 'ready' as const,
       steps: [],
@@ -116,7 +110,7 @@ describe('client RPC adapters for the task editor', () => {
       type: 'restored',
       task,
     });
-    await expect(taskApi.completeTask({ id }, signal)).resolves.toEqual({
+    await expect(taskApi.completeTask({ id, keepsOpenSteps: true }, signal)).resolves.toEqual({
       type: 'completed',
       task: { ...task, status: 'done', steps: [doneStep] },
     });
@@ -138,6 +132,7 @@ describe('client RPC adapters for the task editor', () => {
         },
       ],
       ['/rpc/tasks/markStepDone', 'orpc', { json: stepDone }],
+      ['/rpc/tasks/setStepReady', 'orpc', { json: stepReady }],
       [
         '/rpc/tasks/restoreProgress',
         'orpc',
@@ -153,7 +148,7 @@ describe('client RPC adapters for the task editor', () => {
           },
         },
       ],
-      ['/rpc/tasks/complete', 'orpc', { json: { id } }],
+      ['/rpc/tasks/complete', 'orpc', { json: { id, keepsOpenSteps: true } }],
     ]);
   });
 
