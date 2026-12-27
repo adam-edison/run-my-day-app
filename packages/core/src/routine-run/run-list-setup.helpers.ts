@@ -6,6 +6,7 @@ import type { RunListMachineTypes } from './run-list.domain';
 import {
   isOccupied,
   isPlainPaused,
+  isRunChanged,
   isSettled,
   isStarting,
   listRequestedRun,
@@ -44,6 +45,11 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isOccupied,
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
+      isRunChanged: ({ context, event }) => {
+        assertEvent(event, 'xstate.snapshot.*');
+        const changedId = event.type.slice(SNAPSHOT_EVENT.length);
+        return isRunChanged(context, changedId, event.snapshot);
+      },
     },
     actions: {
       keepRequest: assign(({ context, event }) => {

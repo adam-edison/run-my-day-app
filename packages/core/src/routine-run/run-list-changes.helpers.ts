@@ -1,3 +1,5 @@
+import { matchesState } from 'xstate';
+
 import type { RoutineRunSnapshot, SavedRun } from './routine-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
 import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
@@ -47,6 +49,18 @@ export function isSettled({ snapshot }: ListedRun): boolean {
   }
 
   return snapshot.value.active.logging === 'recorded' && snapshot.context.saves.length === 0;
+}
+
+export function isRunChanged(
+  { runs }: RunListContext,
+  changedId: string,
+  { context, value }: RoutineRunSnapshot
+): boolean {
+  return runs.some(
+    ({ actor, snapshot }) =>
+      actor.id === changedId &&
+      (snapshot.context !== context || !matchesState(value, snapshot.value))
+  );
 }
 
 export function toChangedRuns(

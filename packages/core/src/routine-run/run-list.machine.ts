@@ -40,7 +40,7 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           runResumed: { actions: ['resumeRun', 'holdWaitingRuns'] },
           'xstate.snapshot.*': [
             { guard: 'isFromStartingRun', actions: ['recordStartingRun', 'holdWaitingRuns'] },
-            { actions: ['recordRunChange', 'holdWaitingRuns'] },
+            { guard: 'isRunChanged', actions: ['recordRunChange', 'holdWaitingRuns'] },
           ],
           messageClosed: { actions: 'closeMessage' },
           noteClosed: { actions: 'closeOldestNote' },
