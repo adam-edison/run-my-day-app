@@ -4,6 +4,7 @@ import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseSortField } from './_fixtures/manual-order';
 import { createManualView } from './_fixtures/manual-views';
+import { expectTallRows } from './_fixtures/parts-fit';
 import { addTask } from './_fixtures/routine-run';
 import { checkScreen } from './_fixtures/screen-fit';
 import { readTaskViewsLayout, viewsLaidOut } from './_fixtures/task-view-layout';
@@ -60,6 +61,7 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     const list = page.getByRole('list', { name: 'Tasks', exact: true });
     await list.getByRole('link', { name: longTitle }).click({ button: 'right' });
     await expect(page.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
+    await expectTallRows(page);
   });
 
   await test.step('the message about the new date is above the bottom bar', async () => {

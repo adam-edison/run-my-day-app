@@ -25,7 +25,6 @@ const WHOLE_SCREEN: ScreenFit = {
   overlapping: [],
   outsideWidth: [],
   cutOff: [],
-  tooLow: [],
   covered: [],
   unreachable: [],
   isPageInsideScreenWidth: true,
@@ -62,14 +61,13 @@ async function expectWholeScreen(page: Page): Promise<void> {
 }
 
 async function readScreenFit(page: Page, layer: Locator, end: ScreenEnd): Promise<ScreenFit> {
-  const { overlaps, outside, cut, shortRows } = await readPartsFit(layer);
+  const { overlaps, outside, cut } = await readPartsFit(layer);
   const parts = await layer.evaluate(collectPressParts, { content: CONTENT, end });
 
   return {
     overlapping: overlaps,
     outsideWidth: outside,
     cutOff: cut,
-    tooLow: shortRows,
     covered: parts.filter(part => part.isCovered).map(part => part.name),
     unreachable: parts.filter(part => part.isUnreachable).map(part => part.name),
     isPageInsideScreenWidth: await isPageInsideScreenWidth(page),

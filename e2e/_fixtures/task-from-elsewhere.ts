@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { addPlainTask } from './full-task';
+import { expectTallRows } from './parts-fit';
 import type { CreatedTask } from './routine-run.domain';
 import { checkScreen } from './screen-fit';
 import { openTask } from './step-groups';
@@ -15,11 +16,13 @@ export async function checkPlainTask(page: Page): Promise<void> {
   await checkScreen(page, 'a task with one step and nothing else set', async () => {
     await openTask(page, task);
     await expect(title).toHaveValue('Pay rent');
+    await expectTallRows(page);
   });
 
   await checkScreen(page, 'the page of its only step', async () => {
     await page.getByRole('button', { name: 'Settings of Pay rent' }).click();
     await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
+    await expectTallRows(page);
   });
   await closeStep(page);
 

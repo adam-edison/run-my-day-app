@@ -22,16 +22,6 @@ export async function addTask(page: Page, title: string): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
-export async function addReadyTask(page: Page, title: string): Promise<void> {
-  const dialog = await openAddWindow(page);
-  await dialog.getByLabel('Task title').fill(title);
-  await page.getByRole('button', { name: 'Status, Inbox' }).click();
-  await page.getByRole('menuitem', { name: 'Ready' }).click();
-  await expect(page.getByRole('menu', { name: 'Status' })).toHaveCount(0);
-  await dialog.getByLabel('Task title').press('Enter');
-  await expect(dialog).toBeHidden();
-}
-
 export async function chooseStatus(page: Page, from: string, to: string): Promise<void> {
   await page.getByRole('button', { name: `Status, ${from}` }).click();
   await page.getByRole('menuitem', { name: to }).click();
@@ -65,4 +55,14 @@ export function readStepTitles(page: Page): Promise<string[]> {
     .getByRole('list', { name: 'Steps' })
     .getByLabel(/^(Step \d+|Group name)$/)
     .allTextContents();
+}
+
+async function addReadyTask(page: Page, title: string): Promise<void> {
+  const dialog = await openAddWindow(page);
+  await dialog.getByLabel('Task title').fill(title);
+  await page.getByRole('button', { name: 'Status, Inbox' }).click();
+  await page.getByRole('menuitem', { name: 'Ready' }).click();
+  await expect(page.getByRole('menu', { name: 'Status' })).toHaveCount(0);
+  await dialog.getByLabel('Task title').press('Enter');
+  await expect(dialog).toBeHidden();
 }

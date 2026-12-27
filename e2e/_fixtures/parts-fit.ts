@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { PartsFit, ShownPart } from './parts-fit.domain';
 
@@ -24,6 +24,10 @@ export async function readPartsFit(container: Locator): Promise<PartsFit> {
       )
       .map(part => part.name),
   };
+}
+
+export async function expectTallRows(page: Page): Promise<void> {
+  await expect.poll(async () => (await readPartsFit(page.locator('body'))).shortRows).toEqual([]);
 }
 
 function isShown(part: ShownPart): boolean {

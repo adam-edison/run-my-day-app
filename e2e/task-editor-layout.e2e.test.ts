@@ -5,6 +5,7 @@ import { chooseInEditorMenu } from './_fixtures/editor-menu';
 import { addFullTask } from './_fixtures/full-task';
 import { hasNoPlusOverATitle, isEachLineAbove, readSettledTops } from './_fixtures/insert-place';
 import { expectPageNotShifted } from './_fixtures/outline-flow';
+import { expectTallRows } from './_fixtures/parts-fit';
 import { FLAG_COLORS, readFlagColors } from './_fixtures/priority-flags';
 import { readOnlyLaidOut, readReadOnlyEditorLayout } from './_fixtures/read-only-layout';
 import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
@@ -45,6 +46,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await page.getByRole('button', { name: /^Expand First / }).click();
     await page.getByRole('button', { name: /^Expand Second / }).click();
     await expect(settings).toHaveCount(14);
+    await expectTallRows(page);
   });
 
   for (const kind of ['Step', 'Step group', 'Task'] as const) {
@@ -148,6 +150,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   await checkScreen(page, 'the outline', async () => {
     await chooseInEditorMenu(page, 'Outline');
     await expect(outline).toBeVisible();
+    await expectTallRows(page);
   });
 
   await checkScreen(page, 'the task after a step is opened from the outline', async () => {

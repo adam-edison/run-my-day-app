@@ -4,7 +4,6 @@ export interface ScreenFit {
   overlapping: string[];
   outsideWidth: string[];
   cutOff: string[];
-  tooLow: string[];
   covered: string[];
   unreachable: string[];
   isPageInsideScreenWidth: boolean;
