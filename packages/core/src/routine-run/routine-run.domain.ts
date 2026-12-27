@@ -88,6 +88,7 @@ export interface SavedRun {
   stepRuns: StepRunRecord[];
   pauseChanges?: PauseChange[];
   extensions?: StepExtension[];
+  skippedIndexes?: number[];
   saves: StepSave[];
   savedAt: number;
 }
@@ -119,6 +120,7 @@ export interface RoutineRunContext extends RoutineRunInput, Omit<SavedRun, 'save
   pauseChanges: PauseChange[];
   extendedMilliseconds: number;
   extensions: StepExtension[];
+  skippedIndexes: number[];
   isRunRequested: boolean;
   isRestored: boolean;
   notes: SaveNote[];
@@ -141,6 +143,8 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'retried' }
   | { type: 'doneConfirmed' }
+  | { type: 'stepSkipped' }
+  | { type: 'taskSkipped' }
   | { type: 'paused'; lengthSeconds?: number }
   | { type: 'resumed' }
   | { type: 'extended'; addedSeconds: number }
@@ -170,6 +174,7 @@ export interface RoutineRunState {
   routineName: string;
   steps: RunStep[];
   currentIndex: number;
+  skippedIndexes: number[];
   currentCountsFrom: number;
   currentEndsAt: number;
   pausedAt: number | null;

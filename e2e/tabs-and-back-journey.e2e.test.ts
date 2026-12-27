@@ -30,7 +30,7 @@ test('a second tab takes the app over, and the first tab takes it back', async (
   await secondTab.close();
 });
 
-test('Back of the browser leaves a step, the Notes page, and a finished run one page at a time', async ({
+test('Back of the browser leaves a step, the Notes page, a routine, and a finished run one page at a time', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -60,6 +60,26 @@ test('Back of the browser leaves a step, the Notes page, and a finished run one 
     await expect(title).toHaveValue('Evening workout');
     await expect(notesRow(page)).toHaveAccessibleName('Notes, Bring a towel, 0 comments');
     await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
+  await test.step('Back and Forward keep the new name of a routine', async () => {
+    const name = page.getByRole('textbox', { name: 'Name' });
+    const kitchen = await addRoutine(page, 'Kitchen routine', []);
+    await addRoutine(page, 'House reset', [{ routineId: kitchen }]);
+    await page.goto('/routines');
+    await page.getByRole('link', { name: 'House reset' }).click();
+    await name.fill('Sunday reset');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await page.getByRole('link', { name: /^Kitchen routine, Included routine/ }).click();
+    await expect(name).toHaveValue('Kitchen routine');
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Sunday reset' })).toBeVisible();
+    await page.goBack();
+    await expect(name).toHaveValue('Sunday reset');
+    await page.goBack();
+    await expect(page.getByRole('link', { name: 'Sunday reset' })).toBeVisible();
+    await page.goForward();
+    await expect(name).toHaveValue('Sunday reset');
   });
 
   await test.step('Back after a run shows its end and starts no new run', async () => {

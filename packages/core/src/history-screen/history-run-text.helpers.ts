@@ -11,6 +11,8 @@ import type {
 } from './history-screen.domain';
 import { toKnownField, toTextField } from './history-value.helpers';
 
+const stepRunOutcomeLabels = { done: 'Done', skipped: 'Skipped', interrupted: 'Interrupted' };
+
 const runOutcomeLabels = { complete: 'Complete', incomplete: 'Incomplete' };
 
 export function toRunStarts(events: ActivityEvent[]): Map<string, string> {
@@ -50,13 +52,13 @@ export function isStepOfRunEvent(event: ActivityEvent): event is HistoryStepOfRu
 export function toStepRunText({ changes }: StepRunEvent): string {
   return changes.outcome === 'done'
     ? formatEstimate(changes.realSeconds)
-    : stepStatusLabels[changes.outcome];
+    : stepRunOutcomeLabels[changes.outcome];
 }
 
 export function toStepRunSearchText({ changes }: StepRunEvent): string {
   const estimate = formatEstimate(changes.estimateSeconds);
   const real = formatEstimate(changes.realSeconds);
-  const outcome = stepStatusLabels[changes.outcome];
+  const outcome = stepRunOutcomeLabels[changes.outcome];
   return `est ${estimate} · real ${real} · ${outcome}`;
 }
 
@@ -124,7 +126,7 @@ export function toRunFields(event: RunEvent, moment: HistoryDetailsMoment): Hist
     routine,
     toTextField('Length', length),
     toTextField('Time spent', timeSpent),
-    toTextField('Result', stepStatusLabels[outcome]),
+    toTextField('Result', stepRunOutcomeLabels[outcome]),
   ];
 }
 

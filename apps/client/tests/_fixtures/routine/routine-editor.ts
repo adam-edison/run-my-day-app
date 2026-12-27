@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { screen, type userEvent, within } from '@testing-library/react-native';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
@@ -37,10 +39,10 @@ export function toTask(id: string, title: string, stepMinutes: number[]): Task {
 }
 
 export function toRoutine(id: string, name: string, contents: (Task | Routine)[]): Routine {
-  const entries = contents.map((content, index) =>
+  const entries = contents.map(content =>
     'title' in content
-      ? { id: `${id}-entry-${index}`, task: content }
-      : { id: `${id}-entry-${index}`, routine: content }
+      ? { id: randomUUID(), task: content }
+      : { id: randomUUID(), routine: content }
   );
   return {
     id,

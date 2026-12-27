@@ -31,6 +31,7 @@ test('3,000 tasks and 999 rows of History draw only the rows near the screen, an
     const mostRows = await scrollDownUntilVisible(page, 'Task 3000');
     await expect(list.getByRole('link', { name: 'Task 3000', exact: true })).toBeInViewport();
     expect(mostRows).toBeLessThanOrEqual(45);
+    await expect(page.getByRole('tablist', { name: 'Areas' })).toBeInViewport({ ratio: 1 });
     await list.evaluate(scroller => {
       scroller.scrollTop = 0;
     });

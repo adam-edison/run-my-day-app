@@ -5,6 +5,14 @@ import { bottomEdge } from './layout';
 import type { ReadOnlyEditorLayout } from './layout.domain';
 import { dueRow } from './detail-rows';
 
+export const readOnlyLaidOut = {
+  areFieldsClear: true,
+  isEachFieldClosed: true,
+  areFieldsApart: true,
+  isPageInsideScreenWidth: true,
+  isBarAtBottom: true,
+};
+
 export async function readReadOnlyEditorLayout(page: Page): Promise<ReadOnlyEditorLayout> {
   const form = page.getByRole('form', { name: 'Edit task' });
   const status = page.getByRole('button', { name: /^Status, / });

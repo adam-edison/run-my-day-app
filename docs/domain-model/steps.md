@@ -259,7 +259,9 @@ Laundry, partway through
   Fold          Ready
 ```
 
-A step ends as Done. An interrupted step is not ended: it resumes later. A task completes by itself once every step is done, and gets the Done status. You can also complete a task by hand while some of its steps are open. Skipping a step or a task goes to the next thing, and leaves what you skipped not done. A skip records no real time and does not feed learned estimates.
+A step ends as Done. An interrupted step is not ended: it resumes later. A task completes by itself once every step is done, and gets the Done status. You can also complete a task by hand while some of its steps are open.
+
+Skip exists only during a run, and it goes to the next thing. Skipping a step starts the next step, and skipping a task starts the next task. A skip changes nothing on the task: what you skipped stays not done, and the next run plays it. A skip records no real time and does not feed learned estimates. During the run, the page of steps marks what you skipped.
 
 Outside a run, you can set a step to Ready or Done by hand. The Current, Background, and Interrupted statuses come only from a run.
 
@@ -305,8 +307,11 @@ A skip never completes anything. What you skipped stays as it was.
 Clean kitchen
   [x] Dishes     done
   [x] Counters   done
-  [ ] Floor      <- you skip the task: Floor stays Ready
+  [ ] Floor      <- you skip it: Floor stays Ready
                     2 of 3 steps done -> the task stays open
+
+next run         -> plays only Floor
+  [x] Floor      done -> Clean kitchen is Done
 
 Clean kitchen
   [ ] Dishes
@@ -476,7 +481,7 @@ Workout block ends 10:00
 
 ## Undo
 
-Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undoing a skip also takes it out of the skip count. Undo after the block ended starts nothing: the undone step gets the Interrupted status.
+Undo reverses your latest done or skip of a step, with no time limit. Only the latest one can be undone. The undone step's countdown continues as if the done never happened. The step that started after it goes back to the Ready status, and its start is removed. Undo after the block ended starts nothing: the undone step gets the Interrupted status.
 
 ```text
 09:00  Dishes starts
@@ -592,7 +597,7 @@ A reminder is an announcement that you set for a length of time from now or for 
 15:00  "Call the pharmacy" plays and interrupts the current step
 ```
 
-You can also send the current task to the background for any length you choose. Run My Day inserts a temporary background step of that length before the current step, and the task goes to the background. When the background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip: the skip count does not change.
+You can also send the current task to the background for any length you choose. Run My Day inserts a temporary background step of that length before the current step, and the task goes to the background. When the background step ends, the current step returns with its elapsed time, and the temporary background step is deleted. Sending a task to the background is not a skip.
 
 ```text
 "Call dentist" task:  Call
@@ -693,7 +698,7 @@ Road trip task
 Step "Rest" changed to x 9 loops     -> estimate 24 h 30 min, refused
 ```
 
-Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Extend adds time to that loop only. No action ends a whole loop of a group at once: you skip each remaining step of it.
+Done, Skip, and Extend act on the current loop of the current step only. Done or Skip ends that loop, and the next loop or the next step starts. Only Done finishes the loop. A skipped loop stays unfinished, so the step stays open with that many loops left. Extend adds time to that loop only. No action ends a whole loop of a group at once: you skip each remaining step of it.
 
 ```text
 Push-up workout task
@@ -703,7 +708,7 @@ Push-up workout task
       Step "Up"    2 s
     Step "Rest"  60 s
 
-set 2, rep 4, "Down":  Skip -> "Up" of rep 4 starts
+set 2, rep 4, "Down":  Skip -> "Up" of rep 4 starts; one loop of "Down" is left for the next run
 set 2, rep 10, "Up":   Done -> "Rest" of set 2 starts
 
 Plank task
