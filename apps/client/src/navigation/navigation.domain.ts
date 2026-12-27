@@ -136,8 +136,6 @@ export interface AreaLinksProps {
   currentArea: NavigationArea | null;
 }
 
-export type AddLabel = 'Quick capture a task' | 'Add';
-
 export interface AreaLinkProps {
   area: NavigationArea;
   isCurrent: boolean;
@@ -165,7 +163,19 @@ export interface RowLinkProps extends PropsWithChildren {
   label: string;
   isDisabled: boolean;
   style: StyleProp<ViewStyle>;
+  onHold?: () => void;
 }
+
+export interface SettingsLinkProps {
+  index: number;
+  href: Href;
+  icon: ComponentType<IconProps>;
+  name: string;
+  value: string;
+  hasProblem?: boolean;
+}
+
+export type SettingsGroupProps = Pick<SettingsLinkProps, 'index'>;
 
 export interface BackButtonProps {
   fallback?: Href;
@@ -192,4 +202,23 @@ export interface BreadcrumbsProps {
 export interface CrumbLinkProps {
   crumb: Crumb;
   isRoot: boolean;
+}
+
+export interface NavigationScreens {
+  index?: number;
+  routes: {
+    name: string;
+    params?: { id?: unknown };
+    state?: NavigationScreens;
+  }[];
+}
+
+export interface PreviousScreen {
+  name: string;
+  id: string | null;
+}
+
+export interface BackLabelInput {
+  fallback: string;
+  names: ReadonlyMap<string, string>;
 }

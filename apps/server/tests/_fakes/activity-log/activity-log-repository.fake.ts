@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
+import type { RoutineRunStart } from '@run-my-day/core/routine';
 
 import type { ActivityLogRepositoryInterface } from '../../../src/activity-log/activity-log.domain';
 
@@ -40,6 +41,15 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
   async findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]> {
     const events = await this.findEvents(userId);
     return events.filter(event => itemIds.includes(event.itemId));
+  }
+
+  async findLatestRunStarts(userId: string): Promise<RoutineRunStart[]> {
+    const events = await this.findEvents(userId);
+    const starts = events
+      .filter(event => event.eventType === 'runStarted')
+      .sort((first, second) => Date.parse(first.occurredAt) - Date.parse(second.occurredAt));
+    const latestPairs = starts.map(event => [event.itemId, event.occurredAt] as const);
+    return [...new Map(latestPairs)].map(([routineId, startedAt]) => ({ routineId, startedAt }));
   }
 
   async replaceEvent(event: ActivityEvent, userId: string): Promise<void> {

@@ -6,7 +6,7 @@ export function EmailField({ value, onChangeText }: EmailFieldProps) {
     <FormField
       label="Email"
       value={value}
-      placeholder="you@example.com"
+      isCompact
       onChangeText={onChangeText}
       autoCapitalize="none"
       autoComplete="email"

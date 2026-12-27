@@ -20,9 +20,9 @@ export function toCalendarLastReadText({
   const today = toCalendarDate(history, now);
 
   if (readDate === today) {
-    return `Last read at ${time}`;
+    return `today at ${time}`;
   }
 
   const dateText = toMonthDayText(readDate, today);
-  return `Last read ${dateText} at ${time}`;
+  return `${dateText} at ${time}`;
 }

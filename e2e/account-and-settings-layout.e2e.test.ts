@@ -1,19 +1,14 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
-import {
-  blocksCalendarDialog,
-  calendarCard,
-  calendarTest,
-  readAheadDialog,
-} from './_fixtures/calendar';
+import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect } from './_fixtures/test-with-server';
 
 calendarTest.use({ timezoneId: 'Etc/GMT+11' });
 
 calendarTest(
-  'nothing on the account pages, on the Settings page, or ' +
-    'in their dialogs is cut off, overlaps, or lies under a bar',
+  'nothing on the account pages, on the Settings pages, or ' +
+    'in their menus and dialogs is cut off, overlaps, or lies under a bar',
   async ({ page, google }) => {
     const account = {
       name: 'Ada',
@@ -22,10 +17,10 @@ calendarTest(
     };
     const longName = 'Morning workouts, errands, and deep work blocks for the whole family plan';
     const newAccount = page.getByRole('form', { name: 'Create an account' });
+    const calendarLink = page.getByRole('link', { name: /^Calendar/ });
     const signIn = page.getByRole('form', { name: 'Sign in' });
-    const card = calendarCard(page);
-    const connect = card.getByRole('button', { name: 'Connect Google Calendar' });
-    const emptyField = card.getByRole('button', { name: 'Blocks calendar, Choose a calendar' });
+    const connect = page.getByRole('button', { name: 'Connect Google Calendar' });
+    const emptyField = page.getByRole('button', { name: 'Blocks calendar, Choose a calendar' });
     google.calendarList.calendars = [
       { id: 'ada@example.com', summary: 'ada@example.com', primary: true },
       ...Array.from({ length: 30 }, (_, index) => ({
@@ -39,7 +34,9 @@ calendarTest(
       const password = newAccount.getByLabel('Password', { exact: true });
       const emptyField = await readBox(password);
       await fillNewAccount(page, account);
-      await expect(newAccount.getByText(/^Strength: /)).toBeVisible();
+      await expect(
+        newAccount.getByText(/^(Very weak|Weak|Fair|Strong|Very strong)$/)
+      ).toBeVisible();
       expect(await readBox(password)).toEqual(emptyField);
     });
 
@@ -66,18 +63,27 @@ calendarTest(
       await expect(signIn.getByRole('alert')).toBeVisible();
     });
 
-    await checkScreen(page, 'the Settings page without a calendar', async () => {
+    await checkScreen(page, 'the Settings page', async () => {
       await fillSignIn(page, account);
       await signIn.getByRole('button', { name: 'Sign in', exact: true }).click();
       await chooseFromAccountMenu(page, 'Settings');
-      await expect(card).toContainText('Google Calendar is not connected.');
+      await expect(calendarLink).toContainText('Not connected');
+      await expect(page.getByText('Day starts at 04:00')).toBeVisible();
+      expect((await readBox(calendarLink)).height).toBeGreaterThanOrEqual(44);
+    });
+
+    await checkScreen(page, 'the Display page', async () => {
+      await page.getByRole('link', { name: /^Display/ }).click();
+      const dark = page.getByRole('button', { name: 'Dark', exact: true });
+      expect((await readBox(dark)).height).toBe(44);
     });
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {
+      await page.goto('/settings/day-and-time');
       await page.getByRole('button', { name: /^First day of the week, / }).click();
-      await expect(page.getByRole('dialog', { name: 'First day of the week' })).toBeVisible();
+      await expect(page.getByRole('menu', { name: 'First day of the week' })).toBeVisible();
     });
-    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.keyboard.press('Escape');
 
     await checkScreen(page, 'the list of time zones', async () => {
       await page.getByRole('button', { name: 'Time zone' }).click();
@@ -85,48 +91,75 @@ calendarTest(
         "Automatic: this device's time zone, Etc/GMT+11, is not in the list"
       );
     });
-    await page.keyboard.press('Escape');
 
-    await checkScreen(page, 'the Calendar card after a permission is refused', async () => {
-      google.consentAnswer = 'calendarListOnly';
-      await connect.click();
-      await expect(card.getByRole('alert')).toContainText('a permission was not allowed');
+    await checkScreen(page, 'the Day and time page with a long time zone', async () => {
+      const zones = await page.getByRole('radio').allTextContents();
+      const longest = zones.slice(1).reduce((a, b) => (b.length > a.length ? b : a));
+      await page.getByRole('radio', { name: longest, exact: true }).click();
+      await expect(page.getByRole('button', { name: `Time zone, ${longest}` })).toBeVisible();
+      await expect(page.getByText('Saving…')).toBeHidden();
+      const icon = page.getByRole('button', { name: /^Time zone, / }).locator('svg');
+      expect((await readBox(icon.first())).width).toBe(16);
     });
 
-    await checkScreen(page, 'the Calendar card when Google refuses the server', async () => {
+    await checkScreen(page, 'the Calendar page without a calendar', async () => {
+      await page.getByRole('button', { name: 'Back' }).click();
+      await calendarLink.click();
+      await expect(page.getByText('Google Calendar is not connected.')).toBeVisible();
+    });
+
+    await checkScreen(page, 'the Calendar page after a permission is refused', async () => {
+      google.consentAnswer = 'calendarListOnly';
+      await connect.click();
+      await expect(page.getByRole('alert')).toContainText('a permission was not allowed');
+    });
+
+    await checkScreen(page, 'the Calendar page when Google refuses the server', async () => {
       google.consentAnswer = 'allow';
       google.refusedClientError = 'invalid_client';
       await connect.click();
-      await expect(card.getByRole('alert')).toContainText('Check GOOGLE_CLIENT_ID');
+      await expect(page.getByRole('alert')).toContainText('Check GOOGLE_CLIENT_ID');
     });
 
     await checkScreen(page, 'the list of 31 calendars', async () => {
       google.refusedClientError = null;
       await connect.click();
       await emptyField.click();
-      await expect(blocksCalendarDialog(page).getByRole('radio')).toHaveCount(31);
+      await expect(blocksCalendarMenu(page).getByRole('menuitem')).toHaveCount(31);
     });
 
-    await checkScreen(page, 'the Calendar card with a long calendar name', async () => {
-      await blocksCalendarDialog(page)
-        .getByRole('radio', { name: `${longName} 29` })
+    await checkScreen(page, 'the Calendar page with a long calendar name', async () => {
+      await blocksCalendarMenu(page)
+        .getByRole('menuitem', { name: `${longName} 29` })
         .click();
       await expect(
-        card.getByRole('button', { name: `Blocks calendar, ${longName} 29` })
+        page.getByRole('button', { name: `Blocks calendar, ${longName} 29` })
       ).toBeVisible();
     });
 
     await checkScreen(page, 'the window for days to read ahead, with an error', async () => {
-      await card.getByRole('button', { name: 'Read ahead, 2 days' }).click();
+      await page.getByRole('button', { name: 'Read ahead, 2 days' }).click();
       await readAheadDialog(page).getByLabel('Number of days').fill('91');
       await readAheadDialog(page).getByRole('button', { name: 'Save' }).click();
       await expect(readAheadDialog(page)).toContainText('Use a number from 2 to 90.');
     });
 
-    await checkScreen(page, 'the Calendar card after its calendar is gone', async () => {
+    await checkScreen(page, 'the Calendar page after its calendar is gone', async () => {
       google.calendarList.calendars = google.calendarList.calendars.slice(0, 5);
       await page.reload();
-      await expect(card).toContainText('is no longer in your Google calendars');
+      await expect(page.getByRole('alert')).toContainText('is no longer in your Google calendars');
+    });
+
+    await checkScreen(page, 'the Calendar page after Google ends the access', async () => {
+      google.rejectIssuedRefreshTokens();
+      await page.reload();
+      await expect(page.getByText('Reconnect needed')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
+    });
+
+    await checkScreen(page, 'the Settings page after Google ends the access', async () => {
+      await page.getByRole('button', { name: 'Back' }).click();
+      await expect(calendarLink).toContainText('Reconnect needed');
     });
   }
 );

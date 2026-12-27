@@ -192,7 +192,7 @@ Example: Pack gym bag has an estimate of 5 minutes. At 2 minutes of overtime you
 
 ### Extra completion
 
-An extra completion is a completion of a task with extra completions on while the task is not due. It does not move the due date, change the skip count, or count toward "ends after N times".
+An extra completion is a completion of a task with extra completions on while the task is not due. It does not move the due date, change the postpone count, or count toward "ends after N times".
 
 Example: "Meditate" is due tomorrow, and you complete it in an evening session tonight. It stays due tomorrow.
 
@@ -418,6 +418,12 @@ The plan view shows the blocks ahead for a day or a week, with the routines and 
 
 Example: On Monday, the plan view shows Thursday's Morning block with 60 min planned, overbooked by 15 min. "Call bank" is listed in Thursday's Evening block.
 
+### Postpone count
+
+A task's postpone count is the number of times you postponed it since you last completed it. You postpone a task when it is due today or overdue and you move it to a day after today.
+
+Example: "Pay rent" is due today and you move it to tomorrow, so its postpone count is 1.
+
 ### Priority
 
 A priority is one value from a fixed set on a task: no priority, low, medium, high, or urgent.
@@ -551,12 +557,6 @@ Example: "Wide push-ups" and "Tree pose" are sessions.
 A skip passes a step, a task, or a session without doing it.
 
 Example: You skip "Water plants" on Monday, so it stays due Monday and plays again on Tuesday.
-
-### Skip count
-
-A task's skip count is the number of times you skipped it since you last completed it.
-
-Example: You skip "Fix sink" on Monday, so its skip count is 1.
 
 ### Sleep block
 

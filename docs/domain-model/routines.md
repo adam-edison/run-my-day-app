@@ -81,6 +81,16 @@ Morning routine: Shower, Pack gym bag, Vitamins
        Morning routine run: incomplete
 ```
 
+A routine's last run is the day its latest run started. A run that you stopped partway counts. The day follows your day start and time zone. The last run is computed from the activity log.
+
+```text
+day start 04:00
+Dec 16 07:00  Morning routine starts, and completes      -> last run: Dec 16
+Dec 18 01:30  Morning routine starts, and you stop it    -> last run: Dec 17, because Dec 18 starts at 04:00
+Dec 18 09:00  Morning routine shows "yesterday"
+Evening routine never started                            -> Evening routine shows "Not run yet"
+```
+
 A task not reached before a routine run stopped stays due. It plays at the routine's next run.
 
 An entry plays only under these conditions:

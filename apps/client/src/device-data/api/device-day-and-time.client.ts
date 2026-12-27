@@ -26,14 +26,11 @@ export class DeviceDayAndTimeClient implements DayAndTimeApiInterface {
     return store.readHistory();
   }
 
-  async saveDayAndTime(
-    request: SaveDayAndTimeRequest,
-    signal: AbortSignal
-  ): Promise<SaveDayAndTimeResult> {
-    const result = await this.serverApi.saveDayAndTime(request, signal);
+  async saveDayAndTime(request: SaveDayAndTimeRequest): Promise<SaveDayAndTimeResult> {
+    const { store } = await this.deviceLoader.whenOpen();
+    const result = await this.serverApi.saveDayAndTime(request, new AbortController().signal);
 
     if (result.type === 'saved') {
-      const { store } = await this.deviceLoader.whenOpen();
       store.saveHistory([...store.readHistory(), result.version]);
       this.deviceData.notify('copyReplaced');
     }

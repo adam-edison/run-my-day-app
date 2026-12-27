@@ -23,6 +23,7 @@ describe('repeated routine creates with PostgreSQL', () => {
         createdAt: first.body.createdAt,
         name: 'Morning routine',
         isArchived: false,
+        lastRunAt: null,
         entries: [],
       },
     ]);

@@ -1,17 +1,19 @@
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';
 import { type ComponentRef, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInput, type View } from 'react-native';
 
 import { IconButton } from '../../form/components/IconButton.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import type { PageSearchLineProps, ViewElement } from '../layout.domain';
+import { PageLine } from './PageLine.component';
 
 export function PageSearchLine({
   label,
   search,
+  tools = null,
   trailing = null,
   onSearch,
   children,
@@ -23,7 +25,7 @@ export function PageSearchLine({
 
   if (isSearching) {
     return (
-      <View style={styles.line}>
+      <PageLine>
         <Search
           size={17}
           color={colors.mutedForeground}
@@ -39,6 +41,7 @@ export function PageSearchLine({
           style={styles.search}
           onChangeText={onSearch}
         />
+        {tools}
         <IconButton
           label="Close search"
           icon={X}
@@ -49,13 +52,14 @@ export function PageSearchLine({
             setIsSearching(false);
           }}
         />
-      </View>
+      </PageLine>
     );
   }
 
   return (
-    <View style={styles.line}>
+    <PageLine>
       {children}
+      {tools}
       <IconButton
         ref={button => focusWhenWanted(button, isFocusWanted)}
         label={label}
@@ -64,7 +68,7 @@ export function PageSearchLine({
         onPress={() => setIsSearching(true)}
       />
       {trailing}
-    </View>
+    </PageLine>
   );
 }
 
@@ -79,16 +83,6 @@ function focusWhenWanted(
 }
 
 const useStyles = themedStyles(colors => ({
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 44,
-    paddingLeft: 15,
-    paddingRight: 3,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-  },
   search: {
     flex: 1,
     minWidth: 0,

@@ -12,7 +12,7 @@ describe('archived routines on the Routines page', () => {
       listRoutines: vi.fn().mockResolvedValue([morning, cleaning]),
       createRoutine: vi.fn(),
     };
-    const actor = createActor(createRoutineScreenMachine(routineApi, { clearName: vi.fn() }));
+    const actor = createActor(createRoutineScreenMachine(routineApi));
     actor.start();
 
     await waitFor(actor, snapshot => snapshot.value === 'ready');

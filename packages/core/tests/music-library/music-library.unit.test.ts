@@ -30,7 +30,7 @@ describe('scanned music files', () => {
         title: 'Eye of the Tiger',
         artist: 'Survivor',
         album: 'Eye of the Tiger',
-        genre: 'Rock',
+        genres: ['Rock'],
         year: 1982,
         bpm: 109,
         key: 'Cm',
@@ -50,7 +50,7 @@ describe('scanned music files', () => {
         title: null,
         artist: null,
         album: null,
-        genre: null,
+        genres: [],
         year: null,
         bpm: null,
         key: null,
@@ -75,7 +75,7 @@ describe('scanned music files', () => {
     });
   });
 
-  it('leaves a blank title and a zero year blank, joins two genres, and rounds a BPM of 127.6', () => {
+  it('leaves a blank title and a zero year blank, keeps two genres apart, and rounds a BPM of 127.6', () => {
     const tags = {
       title: '   ',
       genres: ['Rock', ' ', ' Pop '],
@@ -85,7 +85,7 @@ describe('scanned music files', () => {
     };
 
     expect(toScannedFile('folder-1', 'mix.mp3', tags)).toMatchObject({
-      track: { title: null, genre: 'Rock, Pop', year: null, bpm: 128 },
+      track: { title: null, genres: ['Rock', 'Pop'], year: null, bpm: 128 },
     });
   });
 
@@ -94,7 +94,7 @@ describe('scanned music files', () => {
       title: null,
       artist: null,
       album: null,
-      genre: null,
+      genres: [],
       year: null,
       bpm: null,
       key: null,

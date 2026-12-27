@@ -12,9 +12,13 @@ export function ChoiceSearchField({
   search,
   text,
   hasMatches,
+  hasIcon,
   onChangeText,
 }: ChoiceSearchFieldProps) {
   const colors = useThemeColors();
+  const searchIcon = (
+    <Search size={17} color={colors.mutedForeground} strokeWidth={iconStrokeWidth} aria-hidden />
+  );
   const searchedText = text.trim();
   const isNoMatchShown = searchedText !== '' && !hasMatches;
   const noMatchMessage = isNoMatchShown ? search.toNoMatchMessage(searchedText) : null;
@@ -35,14 +39,7 @@ export function ChoiceSearchField({
         value={text}
         autoCapitalize="none"
         autoCorrect={false}
-        leading={
-          <Search
-            size={17}
-            color={colors.mutedForeground}
-            strokeWidth={iconStrokeWidth}
-            aria-hidden
-          />
-        }
+        leading={hasIcon ? searchIcon : undefined}
         onChangeText={onChangeText}
       />
       {noMatchMessage !== null && (

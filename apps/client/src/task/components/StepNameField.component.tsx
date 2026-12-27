@@ -1,11 +1,11 @@
 import { useId } from 'react';
 import { View } from 'react-native';
 
+import { EditorTitleField } from '../../form/components/EditorTitleField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { StepNameFieldProps } from '../step-dialog.domain';
-import { TaskTitleField } from './TaskTitleField.component';
 
 export function StepNameField({ label, name, error, canEdit, onChangeName }: StepNameFieldProps) {
   const styles = useStyles();
@@ -13,7 +13,7 @@ export function StepNameField({ label, name, error, canEdit, onChangeName }: Ste
 
   return (
     <View style={styles.heading}>
-      <TaskTitleField
+      <EditorTitleField
         label={label}
         title={name}
         errorId={error === null ? null : errorId}

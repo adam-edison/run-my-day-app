@@ -27,6 +27,14 @@ export function toCurrentTask(task: Task, moment: CompletionMoment): Task {
   return toCaughtUpTask(task, { due, repeat, today, firstDayOfWeek });
 }
 
+export function toUncountedRepeat(repeat: Repeat): Repeat {
+  if (repeat.type === 'specificDates' || repeat.ends.type !== 'afterCount') {
+    return repeat;
+  }
+
+  return { ...repeat, ends: { type: 'never' } };
+}
+
 function toCaughtUpTask(
   task: Task,
   input: { due: Due; repeat: Repeat; today: string; firstDayOfWeek: DayOfTheWeek }
@@ -46,12 +54,4 @@ function toCaughtUpTask(
   const freshStatus = task.status === 'started' ? 'ready' : task.status;
   const status = isEnded ? 'canceled' : freshStatus;
   return { ...task, status, steps, due: { ...due, date: dueDate } };
-}
-
-function toUncountedRepeat(repeat: Repeat): Repeat {
-  if (repeat.type === 'specificDates' || repeat.ends.type !== 'afterCount') {
-    return repeat;
-  }
-
-  return { ...repeat, ends: { type: 'never' } };
 }

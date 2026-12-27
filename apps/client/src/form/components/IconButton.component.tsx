@@ -87,6 +87,7 @@ function toIconColor(
     plain: colors.foreground,
     muted: colors.mutedForeground,
     destructive: colors.destructive,
+    focus: colors.focus,
   };
   return isPressed ? colors.foreground : toneColors[tone];
 }

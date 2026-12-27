@@ -41,6 +41,7 @@ describe('client RPC adapters for the routine editor', () => {
       createdAt: '2026-12-10T11:00:00.000Z',
       name: 'Morning routine',
       isArchived: false,
+      lastRunAt: null,
       entries: [{ id: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e', task }],
     };
     const receive = vi.fn();
@@ -128,6 +129,7 @@ describe('client RPC adapters for the routine editor', () => {
       createdAt: '2026-12-10T10:00:00.000Z',
       name: 'Cleaning routine',
       isArchived: true,
+      lastRunAt: null,
       entries: [],
     };
     const receive = vi.fn();

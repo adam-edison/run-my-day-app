@@ -57,6 +57,36 @@ describe('device outbox on SQLite', () => {
     expect(outbox.readQueuedEntries()).toEqual([title]);
   });
 
+  it('removes a refused date move together with its refused undo', async () => {
+    const database = await openDeviceDatabase();
+    const outbox = new DeviceOutboxClient(database);
+    const store = new DeviceStoreClient(database, deviceMomentSource);
+    const move = {
+      id: 'e1b2c3d4-0000-4000-8000-000000000001',
+      change: {
+        type: 'moveToNextDate' as const,
+        request: { id: taskId, dueDate: '2026-12-17' },
+      },
+    };
+    const undo = {
+      id: 'e1b2c3d4-0000-4000-8000-000000000002',
+      change: {
+        type: 'undoCompletion' as const,
+        request: { id: taskId, completionId: move.id },
+      },
+    };
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: move, itemId: taskId });
+    store.saveTask(toDeviceTask(taskId, 'Vitamins'), { entry: undo, itemId: taskId });
+
+    outbox.refuseEntry(move, 'repeatDoesNotFit');
+    const refusals = outbox.readRefusedEntries().map(entry => entry.id);
+    outbox.refuseEntry(undo, 'undoOutdated');
+
+    expect(refusals).toEqual([move.id]);
+    expect(outbox.readRefusedEntries()).toEqual([]);
+    expect(outbox.readQueuedEntries()).toEqual([]);
+  });
+
   it('sends refused entries again only when the app version changes', async () => {
     const database = await openDeviceDatabase();
     const outbox = new DeviceOutboxClient(database);

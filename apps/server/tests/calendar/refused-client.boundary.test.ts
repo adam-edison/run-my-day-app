@@ -88,7 +88,7 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
   });
 
   it.each(['invalid_client', 'deleted_client'] as const)(
-    'returns to Settings with the refused client and stores nothing when Google answers the code exchange with %s',
+    'returns to the Calendar page with the refused client and stores nothing when Google answers the code exchange with %s',
     async refusedClientError => {
       const google = await startGoogleServiceFake();
       const app = createCalendarApp(google);
@@ -100,12 +100,12 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
       google.refusedClientError = refusedClientError;
       const address = await connectCalendar(agent);
 
-      expect(address).toBe('/settings?calendar=clientRefused');
+      expect(address).toBe('/settings/calendar?calendar=clientRefused');
       expect(await storedRows.findStoredRows(userId)).toEqual([]);
     }
   );
 
-  it('returns to Settings with the refused client when the server has a wrong client secret', async () => {
+  it('returns to the Calendar page with the refused client when the server has a wrong client secret', async () => {
     const google = await startGoogleServiceFake();
     const app = createCalendarApp(google, {
       googleSettings: {
@@ -118,6 +118,6 @@ describe('A Google client that Google refuses, with PostgreSQL and a fake Google
 
     const address = await connectCalendar(agent);
 
-    expect(address).toBe('/settings?calendar=clientRefused');
+    expect(address).toBe('/settings/calendar?calendar=clientRefused');
   });
 });

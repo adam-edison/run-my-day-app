@@ -15,6 +15,7 @@ import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-chan
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   UndoCompletionRequest,
   UpdateTaskRequest,
@@ -27,6 +28,7 @@ export type OutboxChange =
   | { type: 'setStepReady'; request: SetStepReadyRequest }
   | { type: 'completeTask'; request: CompleteTaskRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
+  | { type: 'moveToNextDate'; request: NextDateRequest }
   | { type: 'undoCompletion'; request: UndoCompletionRequest }
   | { type: 'createRoutine'; request: CreateRoutineRequest }
   | { type: 'updateRoutine'; request: UpdateRoutineRequest }
@@ -40,6 +42,8 @@ export type OutboxChange =
   | { type: 'deleteTaskView'; request: DeleteTaskViewRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
+
+export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
 
 export interface OutboxEntry {
   id: string;

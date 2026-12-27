@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { TaskCaptureDialog } from '../../task/components/TaskCaptureDialog.component';
 import { useScreenSizeName } from '../../theme/hooks/use-screen-size-name.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { AddLabelContext } from '../add-label.context';
 import { BottomBarContext } from '../bottom-bar.context';
 import { CaptureContext } from '../capture.context';
 import { CapturedCountContext } from '../captured-count.context';
 import { useCapture } from '../hooks/use-capture.hook';
 import { useCurrentPlace } from '../hooks/use-current-place.hook';
 import type { AppNavigationProps } from '../navigation.domain';
-import { StepAdderContext } from '../step-adder.context';
+import { HasStepAdderContext, StepAdderContext } from '../step-adder.context';
 import { ViewValuesContext } from '../view-values.context';
 import { BottomBar } from './BottomBar.component';
+import { CaptureDialog } from './CaptureDialog.component';
 import { Sidebar } from './Sidebar.component';
 
 export function AppNavigation({ isShown, isExpired = false, children }: AppNavigationProps) {
@@ -27,7 +26,7 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
 
   return (
     <CaptureContext value={capture.open}>
-      <AddLabelContext value={capture.stepAdder === null ? 'Quick capture a task' : 'Add'}>
+      <HasStepAdderContext value={capture.stepAdder !== null}>
         <View style={[styles.frame, !isPhone && styles.row]}>
           {isSidebarShown && <Sidebar currentArea={currentArea} />}
           <View style={styles.content}>
@@ -41,11 +40,13 @@ export function AppNavigation({ isShown, isExpired = false, children }: AppNavig
           </View>
           {isBottomBarShown && <BottomBar currentArea={currentArea} />}
         </View>
-      </AddLabelContext>
+      </HasStepAdderContext>
       {isShown && (
-        <TaskCaptureDialog
+        <CaptureDialog
           isOpen={capture.isOpen}
+          chosenKind={capture.chosenKind}
           viewValues={capture.viewValues}
+          onChooseKind={capture.chooseKind}
           stepAdder={capture.stepAdder}
           onClose={capture.close}
           onCaptured={capture.finish}

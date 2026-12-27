@@ -32,7 +32,7 @@ describe('changes on the device when the session expires', () => {
     await user.press(screen.getByRole('link', { name: 'Call the bank' }));
     await user.type(await screen.findByLabelText('Title'), ' today');
     await act(() => jest.advanceTimersByTimeAsync(1000));
-    await user.press(screen.getByRole('button', { name: 'Back' }));
+    await user.press(screen.getByRole('button', { name: 'Back to tasks' }));
     await user.type(await openAddWindow(user), 'Pay rent', { submitEditing: true });
 
     expect(await screen.findByRole('link', { name: 'Call the bank today' })).toBeOnTheScreen();

@@ -1,5 +1,5 @@
 import { createAccount } from './_fixtures/account';
-import { isInsideScreen, isPageInsideScreenWidth } from './_fixtures/boxes';
+import { isInsideScreen, isPageInsideScreenWidth, isStacked } from './_fixtures/boxes';
 import { dueRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
 import { chooseInEditorMenu } from './_fixtures/editor-menu';
@@ -55,7 +55,7 @@ test.describe('the task editor at phone size', () => {
       for (const kind of ['Step', 'Step group', 'Task'] as const) {
         await openAdd(page, kind);
         const add = page.getByRole('dialog', {
-          name: /^(Add a step|Add a step group|Capture a task)$/,
+          name: /^(Add a step|Add a step group|Add a task)$/,
         });
         await expect.poll(() => isInsideScreen(page, add)).toBe(true);
         await expectFit(page, add);
@@ -78,7 +78,7 @@ test.describe('the task editor at phone size', () => {
       await expectFit(page, outline);
     });
 
-    test(`keeps the task page with a title from another device, the due page, and the Notes page whole and apart with ${size}`, async ({
+    test(`keeps the task page with a title from another device, the due page, the Notes page, and the menu and the message of a held task whole and apart with ${size}`, async ({
       page,
     }) => {
       const title = page.getByRole('form', { name: 'Edit task' }).getByLabel('Title');
@@ -98,6 +98,18 @@ test.describe('the task editor at phone size', () => {
       await openNotesPage(page);
       await expect(commentRows(page).first().or(page.getByText('No comments yet.'))).toBeVisible();
       await expectFit(page, page.locator('body'));
+
+      await page.goto('/tasks');
+      const rows = page.getByRole('list', { name: 'Tasks', exact: true }).getByRole('link');
+      await rows.first().click({ button: 'right' });
+      const taskMenu = page.getByRole('dialog', { name: titleFromOtherDevice.trim() });
+      await expect(taskMenu.getByRole('menuitem', { name: 'Archive' })).toBeVisible();
+      await expectFit(page, taskMenu);
+      await taskMenu.getByRole('menuitem', { name: 'Tomorrow' }).click();
+      await expect(page.getByText(/^Due Tomorrow \(/)).toBeVisible();
+      const undo = page.getByRole('button', { name: 'Undo', exact: true });
+      const areas = page.getByRole('tablist', { name: 'Areas' });
+      await expect.poll(() => isStacked([undo, areas])).toBe(true);
     });
   }
 

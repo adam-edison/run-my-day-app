@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from '../layout.domain';
 import { EdgePanel } from './EdgePanel.component';
 
-export function Sheet(props: SheetProps) {
+export function Sheet({ isTall = false, ...props }: SheetProps) {
   const { bottom } = useSafeAreaInsets();
 
   return (
@@ -12,7 +12,7 @@ export function Sheet(props: SheetProps) {
       {...props}
       shape="sheet"
       scrimStyle={styles.scrim}
-      style={[styles.sheet, { paddingBottom: bottom }]}
+      style={[styles.sheet, isTall && styles.tallSheet, { paddingBottom: bottom }]}
     />
   );
 }
@@ -20,4 +20,5 @@ export function Sheet(props: SheetProps) {
 const styles = StyleSheet.create({
   scrim: { justifyContent: 'flex-end' },
   sheet: { maxHeight: '82%' },
+  tallSheet: { height: '78%' },
 });

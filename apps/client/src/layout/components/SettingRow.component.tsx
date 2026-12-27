@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontSize } from '../../theme/theme.domain';
-import { cardPadding, type SettingRowProps } from '../layout.domain';
+import { cardPadding } from '../layout.domain';
+import type { SettingRowProps } from '../setting-row.domain';
 
 export function SettingRow({ label, note, children }: SettingRowProps) {
   const styles = useStyles();

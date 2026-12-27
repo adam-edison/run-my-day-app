@@ -4,11 +4,11 @@ import { Pressable, View } from 'react-native';
 
 import { useChoiceAfterClose } from '../../form/hooks/use-choice-after-close.hook';
 import { Drawer } from '../../layout/components/Drawer.component';
+import { PageLineTitle } from '../../layout/components/PageLineTitle.component';
 import type { ViewElement } from '../../layout/layout.domain';
-import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
+import { iconStrokeWidth } from '../../theme/theme.domain';
 import type { TaskViewTitleProps } from '../task-view.domain';
 import { toViewLabel } from '../task-view.messages';
 import { TaskViewList } from './TaskViewList.component';
@@ -56,12 +56,7 @@ export function TaskViewTitle({
           style={styles.title}
           onPress={() => setIsOpen(true)}
         >
-          <ThemedText numberOfLines={1} style={styles.name}>
-            {chosenName}
-          </ThemedText>
-          <ThemedText variant="muted" style={styles.count}>
-            {count}
-          </ThemedText>
+          <PageLineTitle name={chosenName} count={count} />
           <ChevronDown
             size={16}
             color={colors.mutedForeground}
@@ -105,7 +100,5 @@ export function TaskViewTitle({
 const useStyles = themedStyles(() => ({
   heading: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
   title: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', height: 43 },
-  name: { flexShrink: 1, fontFamily: fontFamily.semibold, fontSize: 15.5 },
-  count: { flexShrink: 0, fontFamily: fontFamily.medium, fontSize: 12.5 },
   chevron: { flexShrink: 0 },
 }));

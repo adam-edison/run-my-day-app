@@ -17,9 +17,11 @@ import {
 import { toTaskUpdate } from '../task/task-update.helpers';
 import type { Completion } from '../task/completion-undo.domain';
 import { toCompletionUndo } from '../task/completion-undo.helpers';
+import { moveToNextDate } from '../task/next-date.helpers';
 import { defaultStepEstimateSeconds, type Step, type Task } from '../task/task.domain';
 import type {
   MarkStepDoneRequest,
+  NextDateRequest,
   RestoreProgressRequest,
   UpdateTaskRequest,
 } from '../task/task-request.domain';
@@ -122,6 +124,13 @@ export function applyProgressRestore(
   const completion = toRestoredRecord(before, request);
   const restored = { status, steps: restoredSteps, due, repeat, ...completion };
   return { type: 'changed', task: { ...before, ...restored } };
+}
+
+export function applyNextDate(before: Task, request: NextDateRequest): DeviceTaskChange {
+  const result = moveToNextDate(before, request);
+  return result.type === 'refused'
+    ? { type: 'rejected', rejection: result.refusal }
+    : { type: 'changed', task: result.task };
 }
 
 export function applyCompletionUndo(before: Task, completion: Completion): DeviceTaskChange {

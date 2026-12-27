@@ -1,14 +1,14 @@
 import { routineTooLongMessage, toContainerTooLongMessage } from '@run-my-day/core/routine';
-import type { TaskPriority, TaskRejection } from '@run-my-day/core/task';
+import { type TaskPriority, type TaskRejection, toNextDueText } from '@run-my-day/core/task';
 import type {
   TaskEditorRejection,
   TaskEditorState,
   UnconfirmedTaskChange,
 } from '@run-my-day/core/task-editor';
+import type { TaskMenuNotice } from '@run-my-day/core/task-menu';
 import type { TaskListItem } from '@run-my-day/core/task-screen';
 
 import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
-import type { PriorityMark } from './priority.domain';
 import type { TaskListMessageProps } from './task.domain';
 
 const TASK_SAVE_ERRORS: Record<TaskRejection, string> = {
@@ -39,14 +39,6 @@ export function toTaskRowLabel({
   const overdue = dueStatus === 'overdue' ? 'overdue' : null;
   return [title, dueText, overdue].filter(part => part !== null).join(', ');
 }
-
-export const PRIORITY_MARKS: Record<TaskPriority, PriorityMark> = {
-  urgent: { text: 'P1', spoken: 'Priority 1, Urgent' },
-  high: { text: 'P2', spoken: 'Priority 2, High' },
-  medium: { text: 'P3', spoken: 'Priority 3, Medium' },
-  low: { text: 'P4', spoken: 'Priority 4, Low' },
-  none: { text: '', spoken: 'No priority' },
-};
 
 export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   urgent: 'P1 - Urgent',
@@ -90,6 +82,28 @@ const TASK_EDITOR_ERRORS: Record<Exclude<TaskEditorRejection, 'routineTooLong'>,
 
 export function isTaskEditorRejection(refusal: string): refusal is TaskEditorRejection {
   return refusal === 'routineTooLong' || Object.hasOwn(TASK_EDITOR_ERRORS, refusal);
+}
+
+const TASK_MENU_ERRORS = {
+  ...TASK_EDITOR_ERRORS,
+  routineTooLong: `${routineTooLongMessage} ${SHORTEN_TASK_MESSAGE}`,
+  repeatDoesNotFit: 'The repeat of this task does not allow this date. Your change is not saved.',
+};
+
+const taskMenuNoticeTexts = {
+  dateRemoved: 'The date is removed.',
+  archived: 'Archived.',
+  failed: 'Your change is not saved. Try again.',
+};
+
+export function toTaskMenuNoticeText(notice: TaskMenuNotice, today: string): string {
+  if (notice.type === 'dueMoved') {
+    return `Due ${toNextDueText({ due: notice.due, today })}.`;
+  }
+
+  return notice.type === 'refused'
+    ? TASK_MENU_ERRORS[notice.rejection]
+    : taskMenuNoticeTexts[notice.type];
 }
 
 const unconfirmedMessages: Record<UnconfirmedTaskChange, string> = {

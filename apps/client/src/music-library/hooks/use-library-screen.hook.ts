@@ -2,6 +2,8 @@ import {
   createLibraryScreenMachine,
   toFoundTracks,
   toTrackPage,
+  toTrackValues,
+  type TrackProperty,
 } from '@run-my-day/core/library-screen';
 import { toConditionCount } from '@run-my-day/core/list-query';
 import type { MusicLibrarySummary } from '@run-my-day/core/music-library';
@@ -41,12 +43,19 @@ export function useLibraryScreen() {
       }),
     [tracks, dayAndTimeHistory, search, filter, sorts, deviceTimeZone, clock]
   );
+  const filterFields = useMemo(
+    () => ({
+      ...trackFilterFields,
+      listValues: (property: TrackProperty) => toTrackValues(tracks, property),
+    }),
+    [tracks]
+  );
   const query: LibraryQuery = {
     search,
     conditionCount: toConditionCount(filter),
     filterBuilderProps: {
       filter,
-      fields: trackFilterFields,
+      fields: filterFields,
       matchText: toMatchCountText(foundTracks.length, tracks.length),
       onEdit: edit => send({ type: 'filterEdited', edit }),
     },

@@ -17,7 +17,7 @@ describe('library search and filters', () => {
     const allTags = {
       artist: 'Ada',
       album: 'Morning',
-      genre: 'Jazz',
+      genres: ['Jazz'],
       mood: 'calm',
       year: 2020,
       bpm: 90,
@@ -68,7 +68,7 @@ describe('library search and filters', () => {
       toCatalogTrack('01 - first coffee.mp3'),
       toCatalogTrack('b.mp3', { title: 'Burning Heart', artist: 'Survivor' }),
       toCatalogTrack('c.mp3', { title: 'Slow Kettle', album: 'Morning' }),
-      toCatalogTrack('d.mp3', { title: 'Green Hour', genre: 'Jazz' }),
+      toCatalogTrack('d.mp3', { title: 'Green Hour', genres: ['Jazz'] }),
       toCatalogTrack('e.mp3', { title: 'Night Drive', mood: 'energizing' }),
       toCatalogTrack('E\u0301lan vital.mp3'),
     ];
@@ -82,7 +82,7 @@ describe('library search and filters', () => {
     'lists no track for the search "%s" that is only in its genre or mood',
     search => {
       const tracks = [
-        toCatalogTrack('d.mp3', { title: 'Green Hour', genre: 'Jazz' }),
+        toCatalogTrack('d.mp3', { title: 'Green Hour', genres: ['Jazz'] }),
         toCatalogTrack('e.mp3', { title: 'Night Drive', mood: 'energizing' }),
       ];
 

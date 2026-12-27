@@ -134,6 +134,28 @@ export function idField<Item, Moment>(
   return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
+export function valuesField<Item, Moment>(
+  readValues: (item: Item) => string[]
+): ListFieldDefinition<Item, Moment> {
+  const value = z.string();
+  const values = z.array(value).min(1);
+  const operationSchema = z.discriminatedUnion('operator', [
+    z.strictObject({ operator: z.enum(optionListOperators), value: values }),
+    emptyOperation,
+  ]);
+  const operators = [...toChoices(optionListOperators, 'values'), ...emptyChoices];
+  return {
+    operationSchema,
+    operators,
+    options: [],
+    read: readValues,
+    sortValue: item => {
+      const itemValues = readValues(item);
+      return itemValues.length === 0 ? null : itemValues.join(', ');
+    },
+  };
+}
+
 function toChoices(
   operators: readonly ListOperatorChoice['operator'][],
   valueKind: ListValueKind

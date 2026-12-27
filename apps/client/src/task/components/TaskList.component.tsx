@@ -5,7 +5,7 @@ import { rowMinHeight } from '../../theme/theme.domain';
 import type { TaskListProps } from '../task.domain';
 import { TaskListRow } from './TaskListRow.component';
 
-export function TaskList({ tasks, moveTask, onEndReached }: TaskListProps) {
+export function TaskList({ tasks, moveTask, onEndReached, onHoldTask }: TaskListProps) {
   if (moveTask === null) {
     return (
       <PageList
@@ -15,7 +15,12 @@ export function TaskList({ tasks, moveTask, onEndReached }: TaskListProps) {
         onEndReached={onEndReached}
         keyExtractor={task => task.id}
         renderItem={(task, index) => (
-          <TaskListRow task={task} isStriped={index % 2 === 1} onMove={null} />
+          <TaskListRow
+            task={task}
+            isStriped={index % 2 === 1}
+            onMove={null}
+            onHold={() => onHoldTask(task)}
+          />
         )}
       />
     );
@@ -33,6 +38,7 @@ export function TaskList({ tasks, moveTask, onEndReached }: TaskListProps) {
         <TaskListRow
           task={task}
           isStriped={index % 2 === 1}
+          onHold={() => onHoldTask(task)}
           onMove={offset => {
             const toIndex = index + offset;
 

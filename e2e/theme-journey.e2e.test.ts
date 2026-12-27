@@ -1,5 +1,4 @@
 import { chooseFromAccountMenu, createAccount } from './_fixtures/account';
-import { calendarCard } from './_fixtures/calendar';
 import { dayFromToday, toIsoDate } from './_fixtures/dates';
 import { dueRow } from './_fixtures/detail-rows';
 import { dueDateDialog } from './_fixtures/due';
@@ -59,7 +58,7 @@ test('the open app follows the theme of the device, and shows a task and a run i
 
   await test.step('eight changes of the theme, each right after the height changes', async () => {
     await chooseFromAccountMenu(page, 'Settings');
-    await expect(page.getByRole('button', { name: 'Day starts at' })).toBeVisible();
+    await expect(page.getByText('Day starts at 04:00')).toBeVisible();
     for (let round = 1; round <= 8; round += 1) {
       for (const { height, colorScheme } of themes) {
         await page.setViewportSize({ width: 393, height });
@@ -71,8 +70,9 @@ test('the open app follows the theme of the device, and shows a task and a run i
     }
   });
 
-  await checkScreen(page, 'the Settings page that names missing calendar settings', async () => {
-    await expect(calendarCard(page)).toContainText('CALENDAR_TOKEN_ENCRYPTION_KEY');
+  await checkScreen(page, 'the Calendar page that names missing server settings', async () => {
+    await page.getByRole('link', { name: /^Calendar/ }).click();
+    await expect(page.getByText(/CALENDAR_TOKEN_ENCRYPTION_KEY/)).toBeVisible();
   });
 
   await addTask(page, { title: 'Water plants', status: 'ready' });

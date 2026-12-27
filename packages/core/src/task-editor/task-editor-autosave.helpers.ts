@@ -1,5 +1,6 @@
 import { assertEvent } from 'xstate';
 
+import { isSameValue } from '../change/item-changes.helpers';
 import { toAutosaveGuards } from '../editor/editor-regions.helpers';
 
 import type { TaskIdRequest } from '../task/task-request.domain';
@@ -39,10 +40,13 @@ export function toDraftContents({ context, event }: TaskEditorPieceInput) {
   const undoRepeatRemoval =
     draft.repeat !== null &&
     (previous.repeat === null ? origin === 'undo' : context.undoRepeatRemoval);
+  const isDueChanged = !isSameValue(previous.due, draft.due);
+  const isDueUndone = isDueChanged ? origin === 'undo' : context.isDueUndone;
   return {
     draft,
     ...errors,
     undoRepeatRemoval,
+    isDueUndone,
     rejection: null,
     unconfirmedChange: null,
     retryCount: 0,

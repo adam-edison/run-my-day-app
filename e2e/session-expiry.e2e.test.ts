@@ -101,24 +101,25 @@ test.describe('session expiry', () => {
     await fillNewAccount(page, account);
     await page.getByRole('button', { name: 'Create account' }).click();
     await chooseFromAccountMenu(page, 'Settings');
-    await expect(dayStartsAt).toHaveText('04:00');
+    await page.getByRole('link', { name: /^Day and time/ }).click();
+    await expect(dayStartsAt).toContainText('04:00');
 
     await context.clearCookies();
     await dayStartsAt.click();
-    await page.getByRole('radio', { name: '06:00', exact: true }).click();
+    await page.getByRole('menuitem', { name: '06:00', exact: true }).click();
 
     await expect(page).toHaveURL('/sign-in');
 
     await fillSignIn(page, account);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-    await expect(page).toHaveURL('/settings');
-    await expect(dayStartsAt).toHaveText('06:00');
+    await expect(page).toHaveURL('/settings/day-and-time');
+    await expect(dayStartsAt).toContainText('06:00');
     await expect(page.getByText('Saving…')).toHaveCount(0);
 
     await page.reload();
 
-    await expect(dayStartsAt).toHaveText('06:00');
+    await expect(dayStartsAt).toContainText('06:00');
   });
 
   test('sends the task captured before the session expired after signing in', async ({
@@ -130,12 +131,14 @@ test.describe('session expiry', () => {
       email: 'expired-capture@example.com',
       password: 'a-long-test-password',
     };
-    const dialog = page.getByRole('dialog', { name: 'Capture a task' });
+    const dialog = page.getByRole('dialog', { name: 'Add a task' });
     await page.goto('/create-account');
     await fillNewAccount(page, account);
+    const lastStartRequest = page.waitForResponse('**/rpc/dayAndTime/save');
     await page.getByRole('button', { name: 'Create account' }).click();
+    await lastStartRequest;
     await openPlan(page);
-    await page.getByRole('button', { name: 'Quick capture a task' }).click();
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
     await dialog.getByLabel('Task title').fill('Call the dentist');
 
     await context.clearCookies();

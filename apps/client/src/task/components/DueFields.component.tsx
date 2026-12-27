@@ -46,6 +46,7 @@ export function DueFields({
         repeatText={details.repeatText}
         repeatEndText={details.repeatEndText}
         lastDoneText={details.lastDoneText}
+        postponedText={details.postponedText}
       />
       {dialog.isOpen && (
         <DueDialog {...dialog.dialogProps} focusedPart={openedPart} canEdit={canEdit} />

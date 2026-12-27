@@ -1,9 +1,15 @@
-import type { ComponentProps, ComponentRef, ReactNode, Ref, RefObject } from 'react';
-import type { Animated, StyleProp, TextInput, TextInputProps, TextStyle, View } from 'react-native';
+import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref, RefObject } from 'react';
+import type {
+  Animated,
+  GestureResponderEvent,
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+} from 'react-native';
 
 import type { MenuControls, ViewElement } from '../layout/layout.domain';
-
-import type { UnconfirmedSave } from './save-status.domain';
 
 export interface MoreMenuProps {
   buttonRef?: Ref<ViewElement>;
@@ -21,6 +27,7 @@ export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   isLabelShown?: boolean;
+  isCompact?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;
   errorMessage?: string | null;
@@ -82,6 +89,22 @@ export interface ChoiceRowProps extends ChoiceBoxProps {
   buttonRef?: Ref<ViewElement>;
 }
 
+export interface SettingValueButtonProps {
+  icon: ComponentType<IconProps>;
+  label: string;
+  valueText: string;
+  popup: 'menu' | 'dialog';
+  isOpen: boolean;
+  isDisabled: boolean;
+  onPress: (event: GestureResponderEvent) => void;
+}
+
+export interface SettingChoiceRowProps extends ChoiceMenuContents {
+  icon: ComponentType<IconProps>;
+  valueText: string;
+  isDisabled?: boolean;
+}
+
 export interface SwitchRowProps {
   label: string;
   info?: string;
@@ -99,14 +122,11 @@ export interface ChoiceOptionProps {
 
 export interface ChoiceFieldProps {
   label: string;
-  description?: string;
   choices: Choice[];
   selectedValue: string | null;
   emptyLabel: string;
-  errorMessage?: string | null;
   disabled: boolean;
-  search?: ChoiceSearch;
-  isOneLine?: boolean;
+  search: ChoiceSearch;
   onChoose: (value: string) => void;
 }
 
@@ -117,15 +137,11 @@ interface ChoiceSearch {
 }
 
 export interface ChoiceSearchFieldProps {
-  search: ChoiceSearch;
+  search: Pick<ChoiceSearch, 'label' | 'toNoMatchMessage'>;
   text: string;
   hasMatches: boolean;
+  hasIcon: boolean;
   onChangeText: (text: string) => void;
-}
-
-export interface ChoiceFieldLabelProps {
-  label: string;
-  description: string | undefined;
 }
 
 export interface TickBoxProps {
@@ -157,29 +173,6 @@ export interface WebKeyPress {
   isComposing?: boolean;
   keyCode?: number;
   shiftKey?: boolean;
-}
-
-export interface AddFormTexts {
-  formLabel: string;
-  fieldLabel: string;
-  placeholder: string;
-  savingMessage: string;
-}
-
-export interface AddFormProps {
-  texts: AddFormTexts;
-  value: string;
-  fieldError: string | null;
-  saveError: string | null;
-  canAdd: boolean;
-  isSaving: boolean;
-  unconfirmedSave: UnconfirmedSave | null;
-  autoFocus?: boolean;
-  leading?: ReactNode;
-  fieldProps?: TextInputProps;
-  fieldRef?: Ref<ComponentRef<typeof TextInput>>;
-  onChangeValue: (value: string) => void;
-  onSubmit: () => void;
 }
 
 export interface LeaveConfirmationProps {

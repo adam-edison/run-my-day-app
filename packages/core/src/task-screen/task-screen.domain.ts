@@ -69,8 +69,6 @@ export type TaskTitle = Pick<Task, 'id' | 'title'>;
 export interface TaskListItem extends Task {
   dueStatus: DueStatus | null;
   dueText: string | null;
-  repeatText: string | null;
-  repeatEndText: string;
 }
 
 export interface TaskListItemsInput {
