@@ -16,6 +16,10 @@ export function writeResultsMessage(
   ].join('\n\n');
 }
 
+export function writeAnswerMessage(text: string): string {
+  return `The developer wrote to you on the hand test page:\n\n${text}`;
+}
+
 export function writeProblemMessage(ticketNumber: number, reason: string): string {
   return [
     `The hand test of #${ticketNumber} waits for the developer, but its branch or its app needs a fix:`,

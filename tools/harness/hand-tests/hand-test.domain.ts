@@ -86,8 +86,37 @@ export interface PullRequestInList extends OpenPullRequest {
   test: TestInList | undefined;
 }
 
+interface QuestionPicture {
+  address: string;
+  caption: string;
+}
+
+export interface StreamQuestion {
+  id: string;
+  text: string;
+  earlier: string[];
+  pictures: QuestionPicture[];
+}
+
+export type AnswerState = 'undelivered' | 'undeliveredWhileBusy' | 'working' | 'delivered';
+
+export interface AnswerInList {
+  text: string;
+  state: AnswerState;
+}
+
+export interface QuestionInList {
+  ticketNumber: number;
+  title: string;
+  chatAddress: string | undefined;
+  question: StreamQuestion | undefined;
+  answer: AnswerInList | undefined;
+  test: TestInList | undefined;
+}
+
 export interface PageList {
   pullRequests: PullRequestInList[];
+  questions: QuestionInList[];
   tests: TestInList[];
 }
 
@@ -109,6 +138,10 @@ export function hasNotes({ notes, screenshots }: LastNotes): boolean {
 
 export function isPassedBefore({ result, isSent, passedAt }: CaseEntry): boolean {
   return result === 'passed' && isSent && passedAt !== null;
+}
+
+export function isReadyToTest({ isWaiting, needsApp, app }: ListedHandTest): boolean {
+  return isWaiting && (!needsApp || app.state === 'ready');
 }
 
 export function isStarted({ cases }: ListedHandTest): boolean {

@@ -91,7 +91,7 @@ async function refreshList(): Promise<void> {
       const focused = document.activeElement?.getAttribute('href');
       shownList = list;
       document.title = 'Hand tests';
-      showList(main, pageList);
+      showList(main, pageList, refreshList);
       main.querySelector<HTMLElement>(`a[href="${focused}"]`)?.focus();
     }
   } catch (error) {

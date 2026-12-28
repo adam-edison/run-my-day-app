@@ -1,0 +1,157 @@
+import { glob, open, stat, type FileHandle } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { isRecord } from '../github/settings-value';
+import type { Harness } from './harness.domain';
+
+const FIRST_READ_LENGTH = 1_000_000;
+const READ_GROWTH = 4;
+const PROMPT_MARK = '"origin":{"kind":"human"';
+const NEEDED_MARKS = [PROMPT_MARK, '"end_turn"', '"file_uuid"'];
+
+type TranscriptLine = Record<string, unknown>;
+
+interface ChatMessage {
+  id: string;
+  text: string;
+}
+
+export interface SentPicture {
+  id: string;
+  path: string;
+  caption: string;
+}
+
+export interface Conversation {
+  prompt: { text: string; writtenAt: string } | undefined;
+  messages: ChatMessage[];
+  pictures: SentPicture[];
+}
+
+export async function readConversation(
+  harness: Pick<Harness, 'transcriptsFolder'>,
+  sessionId: string
+): Promise<Conversation> {
+  const path = await findTranscript(harness, sessionId);
+  return toConversation(path === undefined ? [] : await readTranscript(path));
+}
+
+async function findTranscript(
+  { transcriptsFolder }: Pick<Harness, 'transcriptsFolder'>,
+  sessionId: string
+): Promise<string | undefined> {
+  const found: { path: string; changedAt: number }[] = [];
+
+  for await (const name of glob(`*/${sessionId}.jsonl`, { cwd: transcriptsFolder })) {
+    const path = join(transcriptsFolder, name);
+    const { mtimeMs } = await stat(path);
+    found.push({ path, changedAt: mtimeMs });
+  }
+
+  return found.sort((first, second) => second.changedAt - first.changedAt)[0]?.path;
+}
+
+async function readTranscript(path: string): Promise<TranscriptLine[]> {
+  const file = await open(path);
+
+  try {
+    const { size } = await file.stat();
+    return await readNewestLines(file, size, FIRST_READ_LENGTH);
+  } finally {
+    await file.close();
+  }
+}
+
+async function readNewestLines(
+  file: FileHandle,
+  size: number,
+  length: number
+): Promise<TranscriptLine[]> {
+  const lines = await readEnd(file, size, length);
+  const start = lines.map(isPrompt).lastIndexOf(true);
+  return start !== -1 || length >= size
+    ? lines.slice(Math.max(start, 0))
+    : readNewestLines(file, size, length * READ_GROWTH);
+}
+
+async function readEnd(file: FileHandle, size: number, length: number): Promise<TranscriptLine[]> {
+  const position = Math.max(size - length, 0);
+  const { buffer, bytesRead } = await file.read({
+    buffer: Buffer.alloc(size - position),
+    position,
+  });
+  const lines = buffer.toString('utf8', 0, bytesRead).split('\n');
+  const wholeLines = position === 0 ? lines : lines.slice(1);
+  const needed = wholeLines.filter(line => NEEDED_MARKS.some(mark => line.includes(mark)));
+  return needed.flatMap(parseLine).filter(line => line.isSidechain !== true);
+}
+
+function parseLine(text: string): TranscriptLine[] {
+  try {
+    const line: unknown = JSON.parse(text);
+    return isRecord(line) ? [line] : [];
+  } catch {
+    return [];
+  }
+}
+
+function toConversation(lines: TranscriptLine[]): Conversation {
+  const prompt = lines.find(isPrompt);
+  return {
+    prompt:
+      prompt === undefined
+        ? undefined
+        : { text: readText(prompt), writtenAt: String(prompt.timestamp) },
+    messages: joinMessages(lines.filter(isFinalMessage)),
+    pictures: lines.flatMap(readPictures),
+  };
+}
+
+function isPrompt({ type, origin }: TranscriptLine): boolean {
+  return type === 'user' && isRecord(origin) && origin.kind === 'human';
+}
+
+function isFinalMessage({ type, message }: TranscriptLine): boolean {
+  return type === 'assistant' && isRecord(message) && message.stop_reason === 'end_turn';
+}
+
+function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
+  const texts = new Map<string, string[]>();
+
+  lines.forEach(line => {
+    const id = isRecord(line.message) ? String(line.message.id) : '';
+    texts.set(id, [...(texts.get(id) ?? []), readText(line)]);
+  });
+
+  const messages = [...texts].map(([id, parts]) => ({ id, text: parts.join('\n\n').trim() }));
+  return messages.filter(({ text }) => text !== '');
+}
+
+function readText({ message }: TranscriptLine): string {
+  const content = isRecord(message) ? message.content : undefined;
+
+  if (typeof content === 'string') {
+    return content;
+  }
+
+  const parts = listRecords(content).filter(part => part.type === 'text');
+  return parts.map(part => String(part.text)).join('\n\n');
+}
+
+function readPictures({ toolUseResult }: TranscriptLine): SentPicture[] {
+  if (!isRecord(toolUseResult)) {
+    return [];
+  }
+
+  const { attachments, caption } = toolUseResult;
+  const pictures = listRecords(attachments).filter(({ isImage }) => isImage === true);
+  return pictures.map(({ file_uuid: id, path }) => ({
+    id: String(id),
+    path: String(path),
+    caption: typeof caption === 'string' ? caption : '',
+  }));
+}
+
+function listRecords(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}

@@ -1,0 +1,176 @@
+import type {
+  AnswerInList,
+  AnswerState,
+  QuestionInList,
+  StreamQuestion,
+} from '../hand-test.domain';
+import { make, makeButton, makeIcon, makePictureButton, writeTestTitle } from './elements';
+import { sendAnswer } from './entries';
+import { formatMessage } from './message-view';
+
+const ANSWER_LINES: Record<AnswerState, string> = {
+  undelivered: 'Sent. The work stream gets it in a few seconds.',
+  undeliveredWhileBusy: 'Sent. The work stream gets it when its background work ends.',
+  working: 'The work stream is working on it.',
+  delivered: 'The work stream has it, and has not replied yet.',
+};
+const NOT_WAITING = 'The work stream works again. Your text stays here for its next question.';
+const CHANGED = 'The work stream wrote something new. Read it before you send.';
+
+export class QuestionView {
+  readonly element: HTMLElement;
+  private readonly title = make('b');
+  private readonly body = make('div', { class: 'message' });
+  private readonly field: HTMLTextAreaElement;
+  private readonly problem = make('p', { class: 'bad', role: 'status' });
+  private readonly choices = make('div', { class: 'choices' });
+  private readonly form: HTMLElement;
+  private readonly send = makeButton({ class: 'main' }, ['Send'], () => void this.sendText());
+  private shown = '';
+  private question: StreamQuestion | undefined;
+
+  constructor(
+    private readonly ticketNumber: number,
+    private readonly refresh: () => Promise<void>
+  ) {
+    const label = `Answer to #${ticketNumber}`;
+    const placeholder = 'Answer, or ask for simpler words or designs.';
+    this.field = make('textarea', { 'aria-label': label, placeholder });
+    this.field.value = localStorage.getItem(this.key) ?? '';
+    this.field.addEventListener('input', () => {
+      localStorage.setItem(this.key, this.field.value);
+      this.problem.textContent = '';
+    });
+    this.form = make('div', { class: 'notes' }, this.field);
+    this.element = make(
+      'div',
+      { class: 'row question' },
+      this.title,
+      this.body,
+      this.form,
+      this.problem,
+      this.choices
+    );
+  }
+
+  get hasText(): boolean {
+    return this.field.value.trim() !== '';
+  }
+
+  update(listed: QuestionInList): void {
+    const newest = JSON.stringify(listed);
+
+    if (newest === this.shown) {
+      return;
+    }
+
+    this.shown = newest;
+    this.title.textContent = writeTestTitle(listed);
+
+    if (listed.answer !== undefined) {
+      this.showAnswer(listed.answer);
+    } else if (listed.question !== undefined && listed.question.id !== this.question?.id) {
+      this.showQuestion(listed.question);
+    }
+
+    this.question = listed.question;
+    this.showControls(listed);
+  }
+
+  pause(): void {
+    this.shown = '';
+    this.question = undefined;
+    this.send.disabled = true;
+    this.problem.textContent = '';
+    this.body.replaceChildren(make('p', { class: 'soft', role: 'status' }, NOT_WAITING));
+  }
+
+  private get key(): string {
+    return `answer-${this.ticketNumber}`;
+  }
+
+  private showAnswer({ text, state }: AnswerInList): void {
+    if (text === this.field.value.trim()) {
+      this.clearText();
+    }
+
+    const line = make('p', { class: 'soft', role: 'status' }, ANSWER_LINES[state]);
+    this.problem.textContent = '';
+    this.body.replaceChildren(make('h3', {}, 'You wrote'), make('p', {}, text), line);
+  }
+
+  private showQuestion(question: StreamQuestion): void {
+    const isNewer = this.question !== undefined && this.hasText;
+    this.problem.textContent = isNewer ? CHANGED : '';
+    this.body.replaceChildren(...makeQuestion(question));
+  }
+
+  private showControls({ ticketNumber, chatAddress, question, test }: QuestionInList): void {
+    const chat = {
+      class: 'main plain',
+      href: chatAddress ?? '',
+      target: '_blank',
+      rel: 'noopener',
+      'aria-label': `Claude chat of #${ticketNumber}`,
+    };
+    const steps = {
+      class: 'main plain',
+      href: `#${ticketNumber}`,
+      'aria-label': `Test steps of #${ticketNumber}`,
+    };
+    const links = [
+      ...(test === undefined ? [] : [make('a', steps, 'Test steps')]),
+      ...(chatAddress === undefined ? [] : [make('a', chat, 'Claude chat', makeIcon('open', 16))]),
+    ];
+    const isAsked = question !== undefined;
+    this.send.disabled = !isAsked;
+    this.send.hidden = !isAsked && !this.hasText;
+    this.form.hidden = this.send.hidden;
+    this.choices.replaceChildren(...links, this.send);
+  }
+
+  private async sendText(): Promise<void> {
+    if (this.question === undefined || !this.hasText) {
+      this.field.focus();
+      return;
+    }
+
+    this.send.disabled = true;
+    this.problem.textContent = '';
+
+    try {
+      await sendAnswer(this.ticketNumber, this.question.id, this.field.value);
+      this.clearText();
+    } catch (error) {
+      this.problem.textContent = `Not sent. ${(error as Error).message}`;
+    }
+
+    this.send.disabled = false;
+    await this.refresh();
+  }
+
+  private clearText(): void {
+    this.field.value = '';
+    localStorage.removeItem(this.key);
+  }
+}
+
+function makeQuestion({ text, earlier, pictures }: StreamQuestion): HTMLElement[] {
+  const shots = pictures.map(({ address, caption }) =>
+    make('div', { class: 'shot' }, makePictureButton(address, caption || 'picture'))
+  );
+  const captions = [...new Set(pictures.map(({ caption }) => caption))].filter(Boolean);
+  return [
+    ...(earlier.length === 0 ? [] : [makeEarlier(earlier)]),
+    ...formatMessage(text),
+    ...(shots.length === 0 ? [] : [make('div', { class: 'shots' }, ...shots)]),
+    ...captions.map(caption => make('p', { class: 'soft' }, caption)),
+  ];
+}
+
+function makeEarlier(messages: string[]): HTMLElement {
+  const texts = messages.map(message =>
+    make('div', { class: 'earlier' }, ...formatMessage(message))
+  );
+  return make('details', {}, make('summary', {}, 'Earlier messages'), ...texts);
+}
