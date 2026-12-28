@@ -36,6 +36,8 @@ function toPropertyValues(
     title: toValue('title'),
     status: toValue('status'),
     priority: toValue('priority'),
+    category: toValue('category'),
+    tags: toValue('tags'),
     due: toValue('due'),
     repeat: toValue('repeat'),
     estimate: toValue('estimate'),
@@ -45,8 +47,11 @@ function toPropertyValues(
 }
 
 function toComparedValue(value: ListValue): ListSingleValue {
-  const single = Array.isArray(value) ? value.join('\n') : value;
-  return typeof single === 'string' ? single.toLocaleLowerCase() : single;
+  if (Array.isArray(value)) {
+    return value.length === 0 ? null : JSON.stringify(value);
+  }
+
+  return typeof value === 'string' ? value.toLocaleLowerCase() : value;
 }
 
 function toSearchText({ title, steps }: Task): string {

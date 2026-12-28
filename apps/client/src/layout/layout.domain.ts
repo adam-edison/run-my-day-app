@@ -87,6 +87,7 @@ export type DialogProps = PropsWithChildren<{
   isFullScreenOnPhone?: boolean;
   hasHeaderBar?: boolean;
   isNearTop?: boolean;
+  isUnpadded?: boolean;
   onShow?: () => void;
   onDismiss?: () => void;
   onEscape?: () => void;

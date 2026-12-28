@@ -5,25 +5,27 @@ import { createRoutineClients, toTask } from '../../_fixtures/routine/routine-ed
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the rows of the task page', () => {
-  it('shows the status, priority, due date, repeat, and notes in this order, and no control for a missing feature', async () => {
+  it('shows the status, priority, due date, repeat, category, tags, and notes in this order, and no control for a missing feature', async () => {
     const { clients } = createRoutineClients([], [toTask('kitchen', 'Clean the kitchen', [5])]);
 
     await openTasks(clients, '/tasks/kitchen');
 
     await screen.findByDisplayValue('Clean the kitchen');
     const rows = screen.getAllByRole('button', {
-      name: /^(Status|Priority|Due|Repeat|Ends|Last done|Notes), /,
+      name: /^(Status|Priority|Due|Repeat|Ends|Last done|Category|Tags|Notes), /,
     });
     expect(rows.map(row => row.props.accessibilityLabel)).toEqual([
       'Status, Ready',
       'Priority, No priority',
       'Due, No due date',
       "Repeat, Doesn't repeat",
+      'Category, None',
+      'Tags, None',
       'Notes, None, 0 comments',
     ]);
     expect(
       screen.queryByRole('button', {
-        name: /^(Start|Tags|Metric|Task settings|Text styles|Duplicate|Save)$/,
+        name: /^(Start|Metric|Task settings|Text styles|Duplicate|Save)$/,
       })
     ).toBeNull();
     expect(screen.queryByRole('toolbar')).toBeNull();

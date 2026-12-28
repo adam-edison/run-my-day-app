@@ -13,6 +13,7 @@ import { asc, gt, inArray, max } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
   deviceDayAndTimeVersion,
+  deviceLoad,
   devicePlaylist,
   deviceRoutine,
   deviceTask,
@@ -70,6 +71,16 @@ export function writeHistory(transaction: DeviceTransaction, history: DayAndTime
   history.forEach((version, position) =>
     transaction.insert(deviceDayAndTimeVersion).values({ position, version }).run()
   );
+}
+
+export function readHistory(database: DeviceDatabase): DayAndTimeVersion[] {
+  const byPosition = asc(deviceDayAndTimeVersion.position);
+  const rows = database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
+  return rows.map(row => row.version);
+}
+
+export function readLoads(database: DeviceDatabase) {
+  return database.select().from(deviceLoad).all();
 }
 
 export function readTaskRows(database: DeviceDatabase | DeviceTransaction) {

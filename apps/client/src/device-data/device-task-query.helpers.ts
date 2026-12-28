@@ -1,3 +1,4 @@
+import { withNestedTags } from '@run-my-day/core/label';
 import {
   type ListOperator,
   type ListResolvedOperand,
@@ -46,11 +47,19 @@ const operatorTests: Record<ListOperator, ConditionTest> = {
   isBetween: toRangeTest,
 };
 
+const labelProperties: TaskViewProperty[] = ['category', 'tags'];
+
+const labelTests: Partial<Record<ListOperator, ConditionTest>> = {
+  isAnyOf: toLabelTest,
+  isNoneOf: (value, operand) => sql`not ${toLabelTest(value, operand)}`,
+};
+
 export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment): SQL {
   const hiddenStatuses = toHiddenStatuses(filter);
   const isShown =
     hiddenStatuses.length === 0 ? everyTask : notInArray(deviceTaskValues.status, hiddenStatuses);
-  const isMatch = toGroupCondition(filter, moment);
+  const nestedFilter = withNestedTags(filter, moment.labels);
+  const isMatch = toGroupCondition(nestedFilter, moment);
   return sql`(${isShown} and ${isMatch})`;
 }
 
@@ -108,11 +117,13 @@ function toGroupCondition({ match, conditions }: TaskViewGroup, moment: TaskQuer
 function toConditionTest(
   { property, operator, value }: TaskViewCondition,
   moment: TaskQueryMoment
-) {
+): SQL {
   const operand = resolveListOperand(value, moment.today);
   const filterValue = toFilterValue(property, moment);
   const sqlOperand = toSqlOperand(operand);
-  return operatorTests[operator](filterValue, sqlOperand);
+  const labelTest = labelProperties.includes(property) ? labelTests[operator] : undefined;
+  const toTest = labelTest ?? operatorTests[operator];
+  return toTest(filterValue, sqlOperand);
 }
 
 function toSqlOperand(operand: ListResolvedOperand): SqlOperand {
@@ -133,6 +144,14 @@ function toRangeTest(value: SQLWrapper, operand: SqlOperand): SQL {
 function toListTest(value: SQLWrapper, operand: SqlOperand): SQL {
   const list = JSON.stringify(operand);
   return sql`(${value} in (select value from json_each(${list})))`;
+}
+
+function toLabelTest(value: SQLWrapper, operand: SqlOperand): SQL {
+  const list = JSON.stringify(operand === '' ? [] : operand);
+  return sql`exists (
+    select 1 from json_each(${value}) as task_label
+    where task_label.value in (select value from json_each(${list}))
+  )`;
 }
 
 function toFilterValue(property: TaskViewProperty, { routineTaskIds }: TaskQueryMoment) {

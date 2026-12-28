@@ -52,6 +52,7 @@ export function createTaskEditorMachine(
           titleChanged: change,
           statusChanged: change,
           priorityChanged: change,
+          labelsChanged: change,
           notesChanged: change,
           dueChanged: change,
           draftRestored: { actions: 'raiseRestored' },

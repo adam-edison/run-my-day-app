@@ -1,4 +1,4 @@
-import type { TestInList } from '../hand-test.domain';
+import type { PageList } from '../hand-test.domain';
 import { loadJson, type OpenTest } from './entries';
 import { showList, showListProblem } from './list-view';
 import { OpenTestView, showTestProblem } from './test-view';
@@ -84,14 +84,14 @@ async function saveLeftViews(): Promise<void> {
 
 async function refreshList(): Promise<void> {
   try {
-    const tests = await loadJson<TestInList[]>('/api/tests');
-    const list = JSON.stringify([tests, Math.floor(Date.now() / MINUTE)]);
+    const pageList = await loadJson<PageList>('/api/tests');
+    const list = JSON.stringify([pageList, Math.floor(Date.now() / MINUTE)]);
 
     if (!isTestOpen() && list !== shownList) {
       const focused = document.activeElement?.getAttribute('href');
       shownList = list;
       document.title = 'Hand tests';
-      showList(main, tests);
+      showList(main, pageList);
       main.querySelector<HTMLElement>(`a[href="${focused}"]`)?.focus();
     }
   } catch (error) {

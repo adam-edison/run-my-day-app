@@ -1,7 +1,7 @@
 import {
   toStatusChangedEvents,
   toTaskAddedEvent,
-  toTaskEditedEvents,
+  toTaskSavedEvents,
 } from '@run-my-day/core/activity-log';
 import {
   type CreateTaskRequest,
@@ -31,6 +31,7 @@ import type {
   AppliedChangeServiceInterface,
   AppliedTaskChange,
 } from '../applied-change/applied-change.domain';
+import type { LabelServiceInterface } from '../label/label.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
   TaskEditRefusalServiceInterface,
@@ -56,6 +57,7 @@ export class TaskService implements TaskServiceInterface {
   private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly taskEditRefusalService: TaskEditRefusalServiceInterface;
+  private readonly labelService: LabelServiceInterface;
   private readonly userId: string;
 
   constructor({
@@ -69,6 +71,7 @@ export class TaskService implements TaskServiceInterface {
     taskRecurrenceService,
     clockClient,
     taskEditRefusalService,
+    labelService,
   }: TaskServiceInput) {
     this.userId = signedInUser.id;
     this.taskRepository = taskRepository;
@@ -80,10 +83,12 @@ export class TaskService implements TaskServiceInterface {
     this.taskRecurrenceService = taskRecurrenceService;
     this.clockClient = clockClient;
     this.taskEditRefusalService = taskEditRefusalService;
+    this.labelService = labelService;
   }
 
   async createTask(request: CreateTaskRequest): Promise<Task> {
-    const { stepId, ...fields } = request;
+    const { stepId, ...sentFields } = request;
+    const fields = await this.labelService.toKnownLabels(sentFields);
     const steps = [
       {
         id: stepId,
@@ -106,7 +111,8 @@ export class TaskService implements TaskServiceInterface {
     }
 
     const occurredAt = this.readTime();
-    const event = toTaskAddedEvent(task, occurredAt);
+    const labels = await this.labelService.findLabels();
+    const event = toTaskAddedEvent(task, occurredAt, labels);
     await this.activityLogRepository.addEvents([event], this.userId);
     return task;
   }
@@ -121,7 +127,8 @@ export class TaskService implements TaskServiceInterface {
     return this.taskRecurrenceService.toCurrentTask(task);
   }
 
-  async updateTask(request: UpdateTaskRequest): Promise<SavedTask> {
+  async updateTask(sentRequest: UpdateTaskRequest): Promise<SavedTask> {
+    const request = await this.labelService.toKnownLabelChanges(sentRequest);
     const saved = await this.taskRepository.lockTask({ id: request.id }, this.userId);
     const before = await this.taskRecurrenceService.toCurrentTask(saved);
     const parsed = parseWholeTaskRequest(before, request);
@@ -144,7 +151,8 @@ export class TaskService implements TaskServiceInterface {
     await this.taskEditRefusalService.refuseEdit(before, result.edit);
 
     const task = await this.taskRepository.updateTask(result.update, this.userId);
-    const edits = toTaskEditedEvents(before, task, occurredAt);
+    const labels = await this.labelService.findLabels();
+    const edits = toTaskSavedEvents({ before, after: task, labels, occurredAt });
     const editRecord = { taskId: request.id, editEventId: request.editEventId, edits, occurredAt };
     const editEventIds = await this.taskEditLogService.recordTaskEdits(editRecord);
     const [taskEditEventId = null] = editEventIds;

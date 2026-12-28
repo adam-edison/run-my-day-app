@@ -7,7 +7,7 @@ import type { CaseResult, ListedHandTest } from './hand-test.domain';
 import { readHandTest } from './hand-test-store';
 import { saveEntryFromPage } from './older-page';
 import { readPageFile } from './page-files';
-import { listTestsWithProgress } from './results-progress';
+import { readPageList } from './results-progress';
 import {
   answerJson,
   readBody,
@@ -76,8 +76,8 @@ export async function answerRequest(
 }
 
 async function answerTests({ harness }: RouteRequest): Promise<PageAnswer> {
-  const tests = await listTestsWithProgress(harness);
-  return answerJson(tests);
+  const list = await readPageList(harness);
+  return answerJson(list);
 }
 
 function answerTest({ harness, parts }: RouteRequest): Promise<PageAnswer> {

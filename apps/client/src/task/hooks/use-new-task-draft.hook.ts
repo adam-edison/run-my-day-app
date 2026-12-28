@@ -35,6 +35,8 @@ export function useNewTaskDraft(keptInputKey: string, onChange: () => void) {
     changePriority: (priority: TaskPriority) => choose('priority', { priority }),
     changeDue: (due: DueDraft, repeat: Repeat | null) =>
       choose('due', { due, repeat: due.date.trim() === '' ? null : repeat }),
+    changeCategory: (categoryId: string | null) => choose('category', { categoryId }),
+    changeTags: (tagIds: string[]) => choose('tags', { tagIds }),
     discard: () => {
       setChosenFields([]);
       change(emptyNewTaskDraft);
@@ -52,10 +54,9 @@ function toChooser(
   };
 }
 
-function isDraftTouched({ title, status, priority, due, repeat }: NewTaskDraft): boolean {
-  const { status: firstStatus, priority: firstPriority } = emptyNewTaskDraft;
-  const isChosen = status !== firstStatus || priority !== firstPriority;
-  return isChosen || title !== '' || due.date !== '' || repeat !== null;
+function isDraftTouched(draft: NewTaskDraft): boolean {
+  const filled = { ...emptyNewTaskDraft, ...draft };
+  return JSON.stringify(filled) !== JSON.stringify(emptyNewTaskDraft);
 }
 
 function toDraftChanger(setDraft: Dispatch<SetStateAction<NewTaskDraft>>, onChange: () => void) {

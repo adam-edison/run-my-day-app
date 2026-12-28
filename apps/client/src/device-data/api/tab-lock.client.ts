@@ -1,4 +1,4 @@
-import type { TabLockInterface, TabLockListener } from '../device-data.domain';
+import type { TabLockInterface, TabLockListener } from '../tab-lock.domain';
 
 export class TabLockClient implements TabLockInterface {
   start(listener: TabLockListener): () => void {

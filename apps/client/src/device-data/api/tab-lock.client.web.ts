@@ -1,4 +1,4 @@
-import type { TabLockInterface, TabLockListener, TabLockState } from '../device-data.domain';
+import type { TabLockInterface, TabLockListener, TabLockState } from '../tab-lock.domain';
 
 const LOCK_NAME = 'run-my-day-device-data';
 const TAKE_OVER_MESSAGE = 'takeOver';
