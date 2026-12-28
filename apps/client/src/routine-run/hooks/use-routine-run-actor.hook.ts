@@ -9,9 +9,9 @@ import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id
 export function useRoutineRunActor(isShown: boolean): RunListActor {
   const clients = useAppClients();
   const { routineApi, taskApi, dayAndTimeApi, runLogApi, runStore } = clients;
-  const { deviceData, deviceTimeZone, clock } = clients;
+  const { deviceData, deviceTimeZone, clock, ids } = clients;
   const [machine] = useState(() =>
-    createRunListMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi, runStore }, clock)
+    createRunListMachine({ routineApi, taskApi, dayAndTimeApi, runLogApi, runStore, ids }, clock)
   );
   const actor = useActorRef(machine, {
     input: { deviceTimeZone: deviceTimeZone.readTimeZone() },
