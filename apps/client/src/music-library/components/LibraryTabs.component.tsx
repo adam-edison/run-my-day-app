@@ -4,7 +4,7 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, radius } from '../../theme/theme.domain';
 import { toTotalText } from '../library.messages';
-import type { LibraryTabsProps } from '../track-group.domain';
+import type { LibraryTabsProps } from '../music-library.domain';
 import { libraryListNames, libraryLists } from '../track-group.messages';
 
 export function LibraryTabs({ list: chosenList, count, onChoose }: LibraryTabsProps) {

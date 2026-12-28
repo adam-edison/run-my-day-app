@@ -134,6 +134,16 @@ interface LibraryTracksView {
   choosePage: (pageNumber: number) => void;
 }
 
+export interface LibraryTabsProps {
+  list: LibraryList;
+  count: number;
+  onChoose: (list: LibraryList) => void;
+}
+
+export interface MusicFoldersItemProps {
+  closeMenu: () => void;
+}
+
 export interface LibraryMessageProps {
   view: Exclude<LibraryView, 'tracks'>;
   onRetry: () => void;

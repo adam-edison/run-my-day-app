@@ -3,7 +3,7 @@ import Folder from 'lucide-react-native/icons/folder';
 
 import { MenuIcon } from '../../layout/components/MenuIcon.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
-import type { MusicFoldersItemProps } from '../track-group.domain';
+import type { MusicFoldersItemProps } from '../music-library.domain';
 
 export function MusicFoldersItem({ closeMenu }: MusicFoldersItemProps) {
   const router = useRouter();

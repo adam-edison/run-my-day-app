@@ -8,7 +8,7 @@ import { LibraryMessage } from './LibraryMessage.component';
 import { TrackGroupTracks } from './TrackGroupTracks.component';
 
 export function TrackGroupScreen({ kind }: TrackGroupScreenProps) {
-  const { phase, title, group, items, trackDay, retry } = useTrackGroup(kind);
+  const { phase, groupName, title, group, items, trackDay, retry } = useTrackGroup(kind);
   useScreenTitle(title);
   useScreenTitleNote({ text: toGroupPlace(kind), place: 'above' });
 
@@ -17,7 +17,7 @@ export function TrackGroupScreen({ kind }: TrackGroupScreenProps) {
   }
 
   if (group === null) {
-    return <PageMessage kind="empty" message={toMissingGroupText(title)} />;
+    return <PageMessage kind="empty" message={toMissingGroupText(kind, groupName)} />;
   }
 
   return <TrackGroupTracks title={title} group={group} items={items} trackDay={trackDay} />;

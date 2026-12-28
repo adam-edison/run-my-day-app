@@ -72,6 +72,19 @@ describe('the page of one artist, album, or genre', () => {
     );
   });
 
+  it.each([
+    { album: '50%50', artist: 'Ada' },
+    { album: '100%25 Pure', artist: '%41 Side' },
+  ])('opens the album "$album" by "$artist"', async ({ album, artist }) => {
+    const user = await openLibraryWith([toCatalogTrack('a.mp3', { title: 'Go', artist, album })]);
+    await user.press(screen.getByRole('tab', { name: 'Albums' }));
+
+    await user.press(screen.getByRole('link', { name: `${album}, ${artist}, 1 track` }));
+
+    expect(await screen.findByRole('heading', { name: album })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Go/ })).toBeOnTheScreen();
+  });
+
   it('shows the tracks with no genre from A to Z', async () => {
     const user = await openLibraryWith([
       toCatalogTrack('a.mp3', { title: 'Zebra' }),
@@ -140,6 +153,19 @@ describe('the page of one artist, album, or genre', () => {
     expect(
       await screen.findByText('The library has no tracks for "Ada" anymore.')
     ).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['artist', 'The library has no tracks without an artist anymore.'],
+    ['genre', 'The library has no tracks without a genre anymore.'],
+    ['album?name=Mix&albumArtist=Zoe', 'The library has no tracks for "Mix" by Zoe anymore.'],
+  ])('says what the library has no tracks for at /library/%s', async (address, message) => {
+    const tags = { artist: 'Ada', album: 'Mix', genres: ['Jazz'] };
+    const musicCatalog = new MusicCatalogFake([], [], [toCatalogTrack('a.mp3', tags)]);
+
+    await openTasks(createAppClientsFake({ musicCatalog }), `/library/${address}`);
+
+    expect(await screen.findByText(message)).toBeOnTheScreen();
   });
 
   it('shows the tracks after a failed load and Try again', async () => {

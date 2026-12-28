@@ -1,5 +1,4 @@
 import type {
-  LibraryList,
   LibraryTrack,
   TrackDay,
   TrackGroup,
@@ -10,16 +9,6 @@ import type {
 import type { Notice } from '../layout/screen.domain';
 
 export const trackGroupRowHeight = 48;
-
-export interface LibraryTabsProps {
-  list: LibraryList;
-  count: number;
-  onChoose: (list: LibraryList) => void;
-}
-
-export interface MusicFoldersItemProps {
-  closeMenu: () => void;
-}
 
 export interface TrackGroupListProps {
   kind: TrackGroupKind;

@@ -9,11 +9,13 @@ import { useMemo } from 'react';
 
 import type { TrackGroupParams } from '../track-group.domain';
 import { toGroupTitle } from '../track-group.messages';
+import { useLibraryRefresh } from './use-library-refresh.hook';
 import { useLibraryTracks } from './use-library-tracks.hook';
 
 export function useTrackGroup(kind: TrackGroupKind) {
   const { name = null, albumArtist = null } = useLocalSearchParams<TrackGroupParams>();
-  const { snapshot, refresh, trackDay } = useLibraryTracks();
+  const { snapshot, send, trackDay } = useLibraryTracks();
+  const refresh = useLibraryRefresh(send);
   const { tracks } = snapshot.context;
   const { group, items } = useMemo(() => {
     const groups = toTrackGroups(tracks, kind);
@@ -24,6 +26,7 @@ export function useTrackGroup(kind: TrackGroupKind) {
 
   return {
     phase: snapshot.value,
+    groupName: { name, albumArtist },
     title: toGroupTitle(kind, group === null ? name : group.name),
     group,
     items,

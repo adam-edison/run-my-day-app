@@ -45,7 +45,7 @@ describe('library screen', () => {
     });
   });
 
-  it('keeps the filter, the sort, and the page of the tracks while it shows the artists', async () => {
+  it('keeps the filter, the sort, and the page of the tracks while it lists and searches the artists', async () => {
     const machine = createLibraryScreenMachine({
       catalog: { listTracks: async () => [toCatalogTrack('song.mp3')] },
       dayAndTimeApi: { listDayAndTimeHistory: async () => [] },
@@ -59,6 +59,8 @@ describe('library screen', () => {
     const { filter, sorts } = actor.getSnapshot().context;
 
     actor.send({ type: 'listChosen', list: 'artist' });
+    actor.send({ type: 'searched', search: 'lin' });
+    actor.send({ type: 'searched', search: '' });
 
     expect(openingList).toBe('track');
     expect([filter.conditions.length, sorts.length]).toEqual([1, 1]);

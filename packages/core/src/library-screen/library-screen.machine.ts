@@ -41,9 +41,10 @@ export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
         assertEvent(event, 'listChosen');
         return { list: event.list };
       }),
-      recordSearch: assign(({ event }) => {
+      recordSearch: assign(({ context, event }) => {
         assertEvent(event, 'searched');
-        return { search: event.search, pageNumber: FIRST_PAGE };
+        const pageNumber = context.list === 'track' ? FIRST_PAGE : context.pageNumber;
+        return { search: event.search, pageNumber };
       }),
       recordFilter: assign(({ context, event }) => {
         assertEvent(event, 'filterEdited');

@@ -86,6 +86,7 @@ describe('the lists of artists, albums, and genres in the library', () => {
       await user.press(screen.getByRole('button', { name: search }));
       await user.type(screen.getByLabelText(search), example.text);
       expect(readLinkNames(example.tab)).toEqual([example.found]);
+      expect(screen.getByText(`1 of 2 ${example.tab.toLowerCase()}`)).toBeOnTheScreen();
       await user.type(screen.getByLabelText(search), ' polka');
       expect(screen.getByText(example.none)).toBeOnTheScreen();
       await user.press(screen.getByRole('button', { name: 'Close search' }));

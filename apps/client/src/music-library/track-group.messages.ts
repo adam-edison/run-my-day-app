@@ -6,10 +6,9 @@ import type {
 } from '@run-my-day/core/library-screen';
 import { toTotalLengthText } from '@run-my-day/core/playlist';
 import { toCountText } from '@run-my-day/core/task';
-import type { Href } from 'expo-router';
 
+import { toTotalText } from './library.messages';
 import { toTrackCountText } from './music-library.messages';
-import type { TrackGroupParams } from './track-group.domain';
 
 export const libraryLists: readonly LibraryList[] = ['track', 'artist', 'album', 'genre'];
 
@@ -24,6 +23,12 @@ const blankNames: Record<TrackGroupKind, string> = {
   artist: 'No artist',
   album: 'No album',
   genre: 'No genre',
+};
+
+const blankNouns: Record<TrackGroupKind, string> = {
+  artist: 'an artist',
+  album: 'an album',
+  genre: 'a genre',
 };
 
 export function toSearchLabel(list: LibraryList): string {
@@ -50,15 +55,25 @@ export function toFoundGroupsText(
   foundCount: number,
   groupCount: number
 ): string {
-  return `${foundCount} of ${toCountText(groupCount, kind)}`;
+  const noun = groupCount === 1 ? kind : libraryListNames[kind].toLowerCase();
+  const total = `${toTotalText(groupCount)} ${noun}`;
+  return foundCount === groupCount ? total : `${toTotalText(foundCount)} of ${total}`;
 }
 
 export function toNoGroupsText(kind: TrackGroupKind): string {
   return `No ${libraryListNames[kind].toLowerCase()} match.`;
 }
 
-export function toMissingGroupText(title: string): string {
-  return `The library has no tracks for "${title}" anymore.`;
+export function toMissingGroupText(
+  kind: TrackGroupKind,
+  { name, albumArtist }: TrackGroupName
+): string {
+  if (name === null) {
+    return `The library has no tracks without ${blankNouns[kind]} anymore.`;
+  }
+
+  const maker = albumArtist === null ? '' : ` by ${albumArtist}`;
+  return `The library has no tracks for "${name}"${maker} anymore.`;
 }
 
 export function toGroupTracksText({ tracks }: TrackGroup): string {
@@ -73,12 +88,4 @@ export function toAlbumHeading({ name, year }: Pick<TrackGroup, 'name' | 'year'>
 
 export function toGroupPlace(kind: TrackGroupKind): string {
   return `Music › Library › ${libraryListNames[kind]}`;
-}
-
-export function toGroupHref(kind: TrackGroupKind, { name, albumArtist }: TrackGroupName): Href {
-  const params: TrackGroupParams = {
-    ...(name !== null && { name }),
-    ...(albumArtist !== null && { albumArtist }),
-  };
-  return { pathname: `/library/${kind}`, params };
 }

@@ -18,10 +18,12 @@ import type { LibraryQuery, LibraryView } from '../music-library.domain';
 import { toFoundGroupsText } from '../track-group.messages';
 import { useFoundTracks } from './use-found-tracks.hook';
 import { useLibraryGroups } from './use-library-groups.hook';
+import { useLibraryRefresh } from './use-library-refresh.hook';
 import { useTracksPerPage } from './use-tracks-per-page.hook';
 
 export function useLibraryScreen() {
-  const { snapshot, send, refresh, foundTracks, trackDay } = useFoundTracks();
+  const { snapshot, send, foundTracks, trackDay } = useFoundTracks();
+  const refresh = useLibraryRefresh(send);
   const { tracksPerPage } = useTracksPerPage();
   useEffect(() => send({ type: 'tracksPerPageChanged' }), [send, tracksPerPage]);
 

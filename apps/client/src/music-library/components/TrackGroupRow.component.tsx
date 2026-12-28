@@ -10,7 +10,8 @@ import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth } from '../../theme/theme.domain';
 import { toTrackCountText } from '../music-library.messages';
 import { trackGroupRowHeight, type TrackGroupRowProps } from '../track-group.domain';
-import { toGroupDetailText, toGroupHref, toGroupTitle } from '../track-group.messages';
+import { toGroupHref } from '../track-group-address';
+import { toGroupDetailText, toGroupTitle } from '../track-group.messages';
 
 export function TrackGroupRow({ kind, group, index }: TrackGroupRowProps) {
   const styles = useStyles();
