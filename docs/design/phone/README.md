@@ -5,7 +5,8 @@ This folder holds the approved phone design of every screen (#162). The desktop 
 ## Folder contents
 
 - `index.html` is a clickable mockup of the whole app. Open it in a browser and press anything.
-  - The buttons beside the phone show the dark theme, a running routine, music, and offline.
+  - The buttons beside the phone show the dark theme, a running routine, a block whose steps do not
+    fit, music, and offline.
   - They also show how pages look while loading, after a failure, with nothing in them, and with
     problems.
 - `screenshots/` has one light and one dark picture of each screen, at 393 by 659 pixels.
