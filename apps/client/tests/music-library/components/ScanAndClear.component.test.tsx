@@ -6,11 +6,18 @@ import { MusicCatalogFake } from '../../_fakes/music-library/music-catalog.fake'
 import { MusicFolderAccessFake } from '../../_fakes/music-library/music-folder-access.fake';
 import { ScreenWakeLockFake } from '../../_fakes/screen-wake-lock/screen-wake-lock.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
-import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+import { watchAppState } from '../../_fixtures/app-state';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
+import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
+import { passSeconds } from '../../_fixtures/routine-run/timed-run';
 
 const music = { id: 'music', name: 'Music', problem: null };
 const addedAt = '2026-12-01T08:00:00.000Z';
+
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 describe('a scan and a cleared library on the Music library page', () => {
   it('says "Finding music" with "1,020 / 1,340 folders" while a scan lists the folders', async () => {
@@ -71,6 +78,31 @@ describe('a scan and a cleared library on the Music library page', () => {
 
     expect(await screen.findByText('1 track')).toBeOnTheScreen();
     expect(screenWakeLock.events).toEqual(['taken 1', 'released 1']);
+  });
+
+  it('says nothing after 2 minutes in the background, and says that it failed after 60 seconds on the screen', async () => {
+    jest.useFakeTimers();
+    const sendAppState = watchAppState();
+    const musicCatalog = new MusicCatalogFake([music]);
+    const musicFolderAccess = new MusicFolderAccessFake([], {
+      music: { 'a.mp3': new Promise<TagsRead>(() => undefined) },
+    });
+    const clients = createAppClientsFake({ musicCatalog, musicFolderAccess });
+    await openSettings(clients, '/settings/music-library');
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await user.press(await screen.findByRole('button', { name: 'Scan' }));
+    expect(await screen.findByText('0 / 1 files')).toBeOnTheScreen();
+
+    await sendAppState('background');
+    await passSeconds(120);
+    await sendAppState('active');
+    expect(screen.getByText('0 / 1 files')).toBeOnTheScreen();
+    await passSeconds(61);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The scan could not finish. Press Scan to try again.'
+    );
+    expect(screen.getByRole('button', { name: 'Scan' })).toBeEnabled();
   });
 
   it('clears the 2 tracks and the file not added after "Clear", and keeps the folder', async () => {
