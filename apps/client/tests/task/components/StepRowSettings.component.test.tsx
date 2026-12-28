@@ -62,9 +62,7 @@ describe('the page of a step', () => {
     await act(() => jest.runOnlyPendingTimersAsync());
 
     expect(backgroundSwitch).toBeChecked();
-    expect(
-      screen.getByText('Other tasks go on until its time is up, like a dishwasher.')
-    ).toBeOnTheScreen();
+    expect(screen.getByText('Do other tasks while it runs.')).toBeOnTheScreen();
     expect(screen.queryByRole('switch', { name: 'Wait for done' })).toBeNull();
     expect(taskApi.tasks[0]?.steps.map(step => step.runsInBackground ?? false)).toEqual([
       true,

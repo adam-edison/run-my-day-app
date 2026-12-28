@@ -52,7 +52,7 @@ export function StepSettings({
       )}
       <StepSwitchRow
         label="Runs in the background"
-        note="Other tasks go on until its time is up, like a dishwasher."
+        note="Do other tasks while it runs."
         isOn={runsInBackground}
         canEdit={canEdit}
         onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
