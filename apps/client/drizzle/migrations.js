@@ -13,7 +13,7 @@ import m0008 from './0008_drop_joined_genre.sql';
 import m0009 from './0009_playlists.sql';
 import m0010 from './0010_track_album_order.sql';
 import m0011 from './0011_labels.sql';
-import m0012 from './0012_music_player.sql';
+import m0012 from './0012_kept_music.sql';
 
 export default {
   journal,
