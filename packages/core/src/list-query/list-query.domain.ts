@@ -4,6 +4,7 @@ import type {
   dateOperators,
   emptyOperators,
   numberOperators,
+  numberRangeOperators,
   optionListOperators,
   textOperators,
 } from './list-field-types.helpers';
@@ -13,20 +14,37 @@ export type ListOperator =
   | (typeof optionListOperators)[number]
   | (typeof emptyOperators)[number]
   | (typeof dateOperators)[number]
-  | (typeof numberOperators)[number];
+  | (typeof numberOperators)[number]
+  | (typeof numberRangeOperators)[number];
 
 export type ListGroupMatch = 'all' | 'any';
 
-export type ListOperand = string | number | boolean | string[] | { daysFromToday: number };
+export interface ListNumberRange {
+  lowest?: number | undefined;
+  highest?: number | undefined;
+}
 
-export type ListResolvedOperand = string | number | boolean | string[] | undefined;
+export type ListOperand =
+  string | number | boolean | string[] | { daysFromToday: number } | ListNumberRange;
+
+export type ListResolvedOperand =
+  string | number | boolean | string[] | ListNumberRange | undefined;
 
 export type ListSingleValue = string | number | boolean | null;
 
 export type ListValue = ListSingleValue | string[];
 
 export type ListValueKind =
-  'none' | 'text' | 'number' | 'date' | 'option' | 'options' | 'boolean' | 'ids' | 'values';
+  | 'none'
+  | 'text'
+  | 'number'
+  | 'numberRange'
+  | 'date'
+  | 'option'
+  | 'options'
+  | 'boolean'
+  | 'ids'
+  | 'values';
 
 export interface ListCondition<Property extends string> {
   type: 'condition';

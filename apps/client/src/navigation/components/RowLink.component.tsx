@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
 import { useContext } from 'react';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useRowHold } from '../hooks/use-row-hold.hook';
-import type { RowLinkProps } from '../navigation.domain';
+import { holdableStyle, type RowLinkProps } from '../navigation.domain';
 import { TrailContext } from '../trail.context';
 import { toTrailParams } from '../trail';
 
@@ -19,7 +19,7 @@ export function RowLink({
   const trail = useContext(TrailContext);
   const trailParams = toTrailParams(trail);
   const holdProps = useRowHold(onHold);
-  const linkStyle = StyleSheet.flatten([style, onHold !== undefined && styles.holdable]);
+  const linkStyle = StyleSheet.flatten([style, onHold !== undefined && holdableStyle]);
 
   if (isDisabled) {
     return (
@@ -37,7 +37,3 @@ export function RowLink({
     </Link>
   );
 }
-
-const styles = StyleSheet.create({
-  holdable: { userSelect: 'none', WebkitTouchCallout: 'none' } as ViewStyle,
-});

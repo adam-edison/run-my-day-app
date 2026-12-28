@@ -1,4 +1,8 @@
-import { createLibraryScreenMachine, toFoundTracks } from '@run-my-day/core/library-screen';
+import {
+  createLibraryScreenMachine,
+  toFoundTracks,
+  toTrackDay,
+} from '@run-my-day/core/library-screen';
 import { useMachine } from '@xstate/react';
 import { useMemo, useState } from 'react';
 
@@ -25,5 +29,15 @@ export function useFoundTracks() {
     [tracks, dayAndTimeHistory, search, filter, sorts, deviceTimeZone, clock]
   );
 
-  return { snapshot, send, foundTracks };
+  const trackDay = useMemo(
+    () =>
+      toTrackDay({
+        dayAndTimeHistory,
+        deviceTimeZone: deviceTimeZone.readTimeZone(),
+        now: clock.now().toISOString(),
+      }),
+    [dayAndTimeHistory, deviceTimeZone, clock]
+  );
+
+  return { snapshot, send, foundTracks, trackDay };
 }

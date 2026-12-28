@@ -6,7 +6,6 @@ import {
   openLibrary,
   openMusicLibrary,
   openTrackSearch,
-  scanAgain,
   scanMusicFolder,
   shownText,
 } from './_fixtures/library';
@@ -24,9 +23,15 @@ import {
 } from './_fixtures/music-folders';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
+import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
+import {
+  checkLongTrackScreen,
+  checkSortedRowsScreen,
+  checkTrackDetailsScreens,
+} from './_fixtures/track-details-layout';
 
 test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -53,19 +58,12 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await writeTaggedSong(page, 'Music/a.flac', { title: 'Go', album: 'Dawn' });
     await scanMusicFolder(page, '1 track');
     await openLibrary(page);
-    await expect(rows).toHaveText(['Go']);
+    await expect(rows).toHaveText(['Go3:20']);
   });
 
-  await checkScreen(page, 'a very long title and artist', async () => {
-    await writeTaggedSong(page, 'Music/b.flac', {
-      title: 'Zebra Song About Every Morning '.repeat(5),
-      artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
-      album: longAlbum,
-    });
-    await scanAgain(page);
-    await expect(rows).toHaveCount(2);
-  });
-
+  await checkLongTrackScreen(page, longAlbum);
+  await checkTrackDetailsScreens(page);
+  await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
   await checkFullPlaylistScreens(page);
 
@@ -74,6 +72,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(page.getByRole('menuitem', { name: 'Music folders' })).toBeVisible();
   });
   await page.keyboard.press('Escape');
+
+  await checkEmptyRangeScreen(page);
 
   await checkScreen(page, 'three levels of filters', async () => {
     await openFilters(page);
@@ -106,6 +106,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(filters.getByRole('button', { name: longAlbum })).toBeVisible();
     await expect(filters.getByRole('button', { name: 'Dawn' })).toBeVisible();
   });
+
+  await checkLongRangesScreen(page);
   await closeSheet(page);
 
   await checkScreen(page, 'all eleven sorts', async () => {

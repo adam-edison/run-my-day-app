@@ -36,7 +36,7 @@ export function resolveListOperand(
   operand: ListOperand | undefined,
   today: string
 ): ListResolvedOperand {
-  if (typeof operand !== 'object' || Array.isArray(operand)) {
+  if (typeof operand !== 'object' || !('daysFromToday' in operand)) {
     return operand;
   }
 

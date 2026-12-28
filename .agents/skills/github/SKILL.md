@@ -35,4 +35,4 @@ Use this client first. Use `gh` only when the client has no command for the requ
 - `pulls open` starts the title with the ticket number of the branch, such as `#817: `. The title of a branch without a ticket number stays as given.
 - When a message says that a change may still have worked, look on GitHub before you send the change again.
 
-A command changes GitHub right away. The approval rules of the other skills still apply. For example, the developer approves a ticket before `tickets file` runs. No command merges a pull request, because only the developer merges.
+A command changes GitHub right away. The approval rules of the other skills still apply. For example, the developer asks for a ticket or approves its draft before `tickets file` runs. No command merges a pull request, because only the developer merges.
