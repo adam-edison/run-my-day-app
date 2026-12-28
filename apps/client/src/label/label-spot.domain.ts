@@ -30,10 +30,7 @@ export interface LabelDrag extends Pick<HeldLabel, 'height' | 'level' | 'deepest
   hiddenIds: string[];
 }
 
-export interface DragShift {
-  down: number;
-  right: number;
-}
+export type DragPlace = Pick<HeldLabel, 'center' | 'shift'>;
 
 export interface MovedSpot {
   spot: LabelSpot;
@@ -43,7 +40,6 @@ export interface MovedSpot {
 export interface DragStart {
   id: string;
   x: number;
-  y: number;
 }
 
 export interface LabelSortValues {

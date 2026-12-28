@@ -1,6 +1,6 @@
 import { toHeldIndex, toIntoIndex } from './label-held.helpers';
 import {
-  type DragShift,
+  type DragPlace,
   type HeldLabel,
   type LabelDrag,
   type LabelSpot,
@@ -45,13 +45,12 @@ export function toLabelSpot(held: HeldLabel, others: SpotRow[]): LabelSpot {
 export function toMovedSpot(
   dragged: LabelDrag,
   previous: LabelSpot | null,
-  { down, right }: DragShift
+  { center, shift }: DragPlace
 ): MovedSpot {
   'worklet';
   const { startIndex, height, others } = dragged;
-  const center = (startIndex + 0.5) * height + down;
   const index = previous?.heldIndex ?? startIndex;
-  const spot = toLabelSpot({ ...dragged, index, center, shift: right }, others);
+  const spot = toLabelSpot({ ...dragged, index, center, shift }, others);
   return { spot, settleDistance: (spot.index + 0.5) * height - center };
 }
 

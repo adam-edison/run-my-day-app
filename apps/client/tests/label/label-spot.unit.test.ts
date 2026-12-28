@@ -110,7 +110,7 @@ describe('where a dragged tag goes', () => {
       hiddenIds: [],
     };
 
-    expect(toMovedSpot(dragged, null, { down: -height, right: 0 })).toEqual({
+    expect(toMovedSpot(dragged, null, { center: 0.5 * height, shift: 0 })).toEqual({
       spot: { heldIndex: 1, index: 1, level: 2, intoId: 'home', isTooDeep: false },
       settleDistance: height,
     });

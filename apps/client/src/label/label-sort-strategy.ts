@@ -14,7 +14,7 @@ export function createLabelSortStrategy(values: LabelSortValues): SortStrategyFa
       const started = start.get();
 
       if (started?.id !== activeKey) {
-        start.set({ id: activeKey, x: position.x, y: position.y });
+        start.set({ id: activeKey, x: position.x });
         return undefined;
       }
 
@@ -25,9 +25,9 @@ export function createLabelSortStrategy(values: LabelSortValues): SortStrategyFa
       const keys = indexToKey.get();
       const above = keys.slice(0, activeIndex);
       const hiddenAbove = above.filter(key => dragged.hiddenIds.includes(key)).length;
-      const down = position.y - started.y - hiddenAbove * hiddenRowHeight;
+      const center = position.y - hiddenAbove * hiddenRowHeight;
       const previous = spot.get();
-      const next = toMovedSpot(dragged, previous, { down, right: position.x - started.x });
+      const next = toMovedSpot(dragged, previous, { center, shift: position.x - started.x });
 
       if (next.spot.intoId !== null) {
         settleDistance.set(next.settleDistance);
