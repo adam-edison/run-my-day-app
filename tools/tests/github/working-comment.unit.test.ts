@@ -25,6 +25,14 @@ describe('the sections of a working comment', () => {
       expect(listSectionNames(changed)).toEqual(['Answers', 'Plan', 'Build finished']);
     });
 
+    it('puts the assumptions between the answers and the plan', () => {
+      const comment = '# Working comment\n\n## Answers\n\nA\n\n## Plan\n\nP';
+
+      const changed = replaceSection(comment, 'Assumptions', '1. One assumption.');
+
+      expect(listSectionNames(changed)).toEqual(['Answers', 'Assumptions', 'Plan']);
+    });
+
     it('puts a section with an unknown name at the end', () => {
       const comment = '# Working comment\n\n## Answers\n\nA\n\n## Findings\n\nF';
 

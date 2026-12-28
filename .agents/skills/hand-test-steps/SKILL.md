@@ -20,7 +20,7 @@ Write two sections in the ticket's working comment, as the `next-ticket` skill d
 - The automated steps also check the display of each screen the change touches, at phone width, for the kinds of display bugs found before: content cut off or outside the screen, elements overlapping, a gap under a bar, and text outside its menu or dialog. These checks join an existing end-to-end test, as section 2 of the `verify-ticket` skill says. Use the measuring helpers in `e2e/_fixtures/layout.ts`, and add one when a check needs it.
 - Each display check measures both the easiest case and the hardest case. Both cases use 393 by 659, the visible area of an iPhone 16 in Safari with its toolbars showing. Until Alpha 2, no check uses a desktop size, as DR-0105 states. The easiest case is the plain content. The hardest case is the content that makes the screen tallest or widest: every optional field and row shown, the longest text the feature can produce, and an error message. For example, the date dialog with a repeat, an end date, and an error, and a task row with the longest repeat text.
 - Check layout and sizes in one theme. The theme changes only colors, so ask for both light and dark theme only when the change sets colors.
-- Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result.
+- Mark each behavior that `docs/domain-model` does not state with `[assumption]`, on its own line under the expected result. Also add it to the "Assumptions" section, as the `decide` skill describes.
 - At the end of the automated steps, list the related open tickets that stay separate.
 
 ## Format

@@ -46,7 +46,7 @@ Ask the developer to test only after this section has run for that branch, every
 
 ## 2. Hand over
 
-Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Then give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed and which checks passed, and give the address again.
+Report the pull request link, what the branch adds, which checks and test files passed, and each finding from the review with its fix. Also list each assumption that the developer has not seen yet, after the check in section 2 of the `decide` skill, and each behavior that no test checks. When you list an assumption, end the message with "Is one of these assumptions wrong?", because the hand test page shows a message beside a waiting hand test only when it holds a question. Before that line, give the developer the address of the test on the hand test page. Never repeat its steps in chat. After a fix, report what changed, which checks passed, and each new assumption in the same way, and give the address again.
 
 The developer marks each test case on the page. When they submit the test, the harness wakes this chat with every result, note, and screenshot path. Read each screenshot before handling its test case.
 
@@ -56,7 +56,7 @@ A branch that waits for its hand test stays as it is when `main` moves, so the d
 
 Never restart the plan for a finding.
 
-1. Follow the `ask` skill before changing any behavior. A finding is a bug, where the code breaks a rule, a changed rule, a case that no rule covers, or a detail of the screen, such as its look or its wording.
+1. Follow the `decide` skill before changing any behavior, and never answer a finding with a question. A finding is a bug, where the code breaks a rule, a changed rule, a case that no rule covers, or a detail of the screen, such as its look or its wording.
 2. For a changed or new rule, correct `docs/domain-model` first. For every changed behavior or screen detail, update the design files, the hand test steps, the automated steps, the ticket's scope, and the pull request description that no longer match.
 3. Fix the code and its tests. When a finding needs work outside the feature, add it to the working comment of the open ticket that covers it. When no ticket covers it, file one by following the `file-issue` skill.
 4. Follow the `verify-ticket` skill for the parts that the fix affects.
