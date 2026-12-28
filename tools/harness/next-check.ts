@@ -11,7 +11,7 @@ interface CheckTimes {
 }
 
 export async function waitForNextCheck(
-  { databasePath }: Harness,
+  harness: Harness,
   { lastCheckAt, longestWaitMilliseconds, pauseMilliseconds }: CheckTimes
 ): Promise<void> {
   const endsAt = Date.now() + longestWaitMilliseconds;
@@ -20,8 +20,18 @@ export async function waitForNextCheck(
   while (Date.now() < endsAt) {
     await wait(pauseMilliseconds);
 
-    if (withProgressStore(databasePath, database => hasNewAnswer(database, since))) {
+    if (isAnswerSaved(harness, since)) {
       return;
     }
+  }
+}
+
+function isAnswerSaved({ databasePath }: Harness, since: string): boolean {
+  try {
+    return withProgressStore(databasePath, database => hasNewAnswer(database, since));
+  } catch (error) {
+    const time = new Date().toISOString();
+    process.stdout.write(`${time} The new answers could not be read. ${String(error)}\n`);
+    return false;
   }
 }

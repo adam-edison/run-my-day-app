@@ -10,6 +10,8 @@ const main = document.querySelector('main') ?? document.body;
 const dialog = document.querySelector('dialog');
 let openView: OpenTestView | undefined;
 let shownList: string | undefined;
+let newestRequest = 0;
+let answeredRequest = 0;
 const leftViews = new Set<OpenTestView>();
 
 dialog?.addEventListener('click', () => dialog.close());
@@ -83,9 +85,17 @@ async function saveLeftViews(): Promise<void> {
 }
 
 async function refreshList(): Promise<void> {
+  newestRequest += 1;
+  const request = newestRequest;
   try {
     const pageList = await loadJson<PageList>('/api/tests');
     const list = JSON.stringify([pageList, Math.floor(Date.now() / MINUTE)]);
+
+    if (request < answeredRequest) {
+      return;
+    }
+
+    answeredRequest = request;
 
     if (!isTestOpen() && list !== shownList) {
       const focused = document.activeElement?.getAttribute('href');

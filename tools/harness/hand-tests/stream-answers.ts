@@ -1,23 +1,30 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 export interface StreamAnswer {
+  question: string;
   text: string;
   answeredAt: string;
   isDelivered: boolean;
 }
 
 interface StreamAnswerRow {
+  question: string;
   text: string;
   answered_at: string;
   is_delivered: number;
 }
 
-export function saveStreamAnswer(database: DatabaseSync, ticketNumber: number, text: string): void {
+export function saveStreamAnswer(
+  database: DatabaseSync,
+  ticketNumber: number,
+  { question, text }: Pick<StreamAnswer, 'question' | 'text'>
+): void {
   const save = database.prepare(
-    `INSERT OR REPLACE INTO stream_answers (ticket_number, text, answered_at, is_delivered)
-    VALUES (?, ?, ?, 0)`
+    `INSERT OR REPLACE INTO stream_answers 
+    (ticket_number, question, text, answered_at, is_delivered)
+    VALUES (?, ?, ?, ?, 0)`
   );
-  save.run(ticketNumber, text, new Date().toISOString());
+  save.run(ticketNumber, question, text, new Date().toISOString());
 }
 
 export function readStreamAnswer(
@@ -28,7 +35,12 @@ export function readStreamAnswer(
   const row = query.get(ticketNumber) as unknown as StreamAnswerRow | undefined;
   return row === undefined
     ? undefined
-    : { text: row.text, answeredAt: row.answered_at, isDelivered: row.is_delivered === 1 };
+    : {
+        question: row.question,
+        text: row.text,
+        answeredAt: row.answered_at,
+        isDelivered: row.is_delivered === 1,
+      };
 }
 
 export function markAnswerDelivered(

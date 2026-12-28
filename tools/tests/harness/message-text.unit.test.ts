@@ -24,6 +24,8 @@ describe('the text of a stream on the hand test page', () => {
       '```',
       '| Name | Size |',
       '| ---- | ---- |',
+      '',
+      '```npm run one-line```',
     ].join('\n');
 
     const blocks = readMessageBlocks(text);
@@ -36,6 +38,7 @@ describe('the text of a stream on the hand test page', () => {
       { kind: 'quote', text: 'A rule' },
       { kind: 'code', text: '- not a list\n\nconst a = 1;' },
       { kind: 'code', text: '| Name | Size |\n| ---- | ---- |' },
+      { kind: 'paragraph', text: '```npm run one-line```' },
     ]);
   });
 

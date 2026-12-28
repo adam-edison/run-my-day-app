@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { waitForNextCheck } from '../../harness/next-check';
 import { checkStreams } from '../../harness/stream-check';
 import { readPageList, sendToPage } from '../_fixtures/harness/hand-tests';
 import { changeFakeSession, listClaudeCalls } from '../_fixtures/harness/harness';
@@ -77,7 +76,8 @@ describe('the questions of the streams on the hand test page', () => {
     expect(whenSent).toMatchObject({ answer: { text, state: 'undelivered' } });
     expect(whenSent).not.toHaveProperty('question');
     expect(lines).toEqual(['Stream 1: woken with an answer from the developer']);
-    expect(wake?.at(-1)).toBe(`The developer wrote to you on the hand test page:\n\n${text}`);
+    expect(wake?.at(-1)).toContain(`that starts with:\n\n> Which one?\n\n`);
+    expect(wake?.at(-1)).toContain(`This is their answer:\n\n${text}`);
     expect(whenDelivered).toMatchObject({ answer: { text, state: 'working' } });
     expect(whenReplied).toMatchObject({ question: { id: 'second', earlier: [] } });
     expect(whenReplied).not.toHaveProperty('answer');
@@ -164,20 +164,36 @@ describe('the questions of the streams on the hand test page', () => {
     });
   });
 
-  it('starts the next check early for a new text, but not for one that the last check saw', async () => {
-    const { harness, address } = await startWithQuestion([writeByStream('first', 'Which one?')]);
-    const beforeText = new Date();
-    const times = { longestWaitMilliseconds: 400, pauseMilliseconds: 20 };
-    await new Promise(resolve => setTimeout(resolve, 5));
-    await sendAnswer(address, 'first', 'Folders.');
+  it('does not show a short answer again when a later message contains it', async () => {
+    const { harness, address } = await startWithQuestion([writeByStream('first', 'A or B?')]);
+    await sendAnswer(address, 'first', 'A');
+    await checkStreams(harness);
+    const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
+    await addToTranscript(harness, [
+      writeByDeveloper(wake?.at(-1) ?? ''),
+      writeByStream('second', 'A it is.'),
+      writeByDeveloper('All test cases passed.'),
+    ]);
 
-    const startedAt = Date.now();
-    await waitForNextCheck(harness, { ...times, lastCheckAt: beforeText });
-    const waitForNewText = Date.now() - startedAt;
-    await waitForNextCheck(harness, { ...times, lastCheckAt: new Date() });
-    const waitForSeenText = Date.now() - startedAt - waitForNewText;
+    const whileWorkingOnResults = await readQuestion(address);
 
-    expect(waitForNewText).toBeLessThan(400);
-    expect(waitForSeenText).toBeGreaterThanOrEqual(400);
+    expect(whileWorkingOnResults).toBeUndefined();
+  });
+
+  it('opens the box again when the stream stops with an error instead of a reply', async () => {
+    const { harness, address } = await startWithQuestion([writeByStream('first', 'A or B?')]);
+    await sendAnswer(address, 'first', 'A');
+    await checkStreams(harness);
+    const wake = (await listClaudeCalls(harness, '--bg')).at(-1);
+    const { message } = writeByStream('error', 'API Error: Overloaded');
+    const stopped = { ...(message as object), stop_reason: 'stop_sequence' };
+    await waitForDeveloper(harness, [
+      writeByDeveloper(wake?.at(-1) ?? ''),
+      { type: 'assistant', message: stopped },
+    ]);
+
+    const listed = await readQuestion(address);
+
+    expect(listed).toMatchObject({ question: { text: 'API Error: Overloaded' } });
   });
 });

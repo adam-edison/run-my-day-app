@@ -76,7 +76,7 @@ export async function readStreamActivity(
 
   const { ticketNumber } = held;
   const finished = findFinishedTicket(harness, ticketNumber);
-  const news = readHandTestNews(harness, ticketNumber, session?.hasBackgroundWork === true);
+  const news = readHandTestNews(harness, ticketNumber);
   const quiet = { outcome: QUIET, finished, ticketNumber, ...news };
 
   if (overview === undefined || finished?.isSessionDone === true) {
@@ -108,7 +108,7 @@ export function describeNews(
   const parts = messages.map(message => ({ news: 'a hand test message', text: message.text }));
 
   if (answer !== undefined) {
-    parts.push({ news: 'an answer from the developer', text: writeAnswerMessage(answer.text) });
+    parts.push({ news: 'an answer from the developer', text: writeAnswerMessage(answer) });
   }
 
   if (outcome.kind === 'posts') {
@@ -193,14 +193,13 @@ function writeFinishMessage(harness: Harness, { ticketNumber, reason }: Finished
 
 function readHandTestNews(
   harness: Harness,
-  ticketNumber: number,
-  hasBackgroundWork: boolean
+  ticketNumber: number
 ): Pick<StreamActivity, 'messages' | 'answer' | 'isUpdating'> {
   return withProgressStore(harness.databasePath, database => {
     const answer = readStreamAnswer(database, ticketNumber);
     return {
       messages: listStreamMessages(database, ticketNumber),
-      answer: answer?.isDelivered === false && !hasBackgroundWork ? answer : undefined,
+      answer: answer?.isDelivered === false ? answer : undefined,
       isUpdating: readHandTest(database, ticketNumber)?.app.state === 'updating',
     };
   });

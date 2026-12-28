@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isReadyToTest, type AppState } from '../../harness/hand-tests/hand-test.domain';
 import { changeApp, tellProblem } from '../../harness/hand-tests/hand-test-changes';
+import { HarnessError } from '../../harness/harness.error';
 import { checkStreams } from '../../harness/stream-check';
 import {
   publishText,
@@ -61,7 +62,7 @@ describe('the hand tests that the developer can do right now', () => {
     ]);
     await publishText(harness, TWO_CASES);
     changeApp(harness, 38, { state: 'fixing' });
-    tellProblem(harness, 38, new Error('The checks did not pass.'));
+    tellProblem(harness, 38, new HarnessError('The checks did not pass.'));
 
     const whileUndelivered = await readPageList(address);
     await checkStreams(harness);

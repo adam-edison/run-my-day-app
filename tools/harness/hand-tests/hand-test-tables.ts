@@ -37,6 +37,7 @@ export const CREATE_HAND_TEST_TABLES = `
   );
   CREATE TABLE IF NOT EXISTS stream_answers (
     ticket_number INTEGER PRIMARY KEY,
+    question TEXT NOT NULL,
     text TEXT NOT NULL,
     answered_at TEXT NOT NULL,
     is_delivered INTEGER NOT NULL

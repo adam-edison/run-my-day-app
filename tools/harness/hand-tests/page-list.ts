@@ -1,6 +1,6 @@
-import { listClaudeSessions } from '../claude-sessions';
+import { findChatAddress, listClaudeSessions } from '../claude-sessions';
 import { readFinishedTicket } from '../finished-tickets';
-import type { HeldTicket, PageHarness } from '../harness.domain';
+import type { PageHarness } from '../harness.domain';
 import { describeHarnessError } from '../harness.error';
 import { listSavedPlaces } from '../place-store';
 import { listHeldTickets, withProgressStore } from '../progress-store';
@@ -17,15 +17,28 @@ import { listOpenPullRequests } from './open-pull-requests';
 import { findStream, readResultsState } from './results-progress';
 import { readStreamWords } from './stream-questions';
 
+const STREAM_PROBLEM = 'The harness could not read its work streams. This list can be old.';
+
+interface AskingTicket {
+  stream: number;
+  ticketNumber: number;
+  ticketTitle: string;
+  isFinished: boolean;
+}
+
 export async function readPageList(harness: PageHarness): Promise<PageList> {
   const { handTests, held } = withProgressStore(harness.databasePath, database => ({
     handTests: listHandTests(database),
-    held: listHeldTickets(database).filter(
-      ({ ticketNumber }) => readFinishedTicket(database, ticketNumber) === undefined
-    ),
+    held: listHeldTickets(database).flatMap(ticket => {
+      const finished = readFinishedTicket(database, ticket.ticketNumber);
+      const isFinished = finished !== undefined;
+      return finished?.isSessionDone === true ? [] : [{ ...ticket, isFinished }];
+    }),
   }));
   const isEmpty = handTests.length === 0 && held.length === 0;
-  const sessions = isEmpty ? [] : await readSessions(harness);
+  const listed = isEmpty ? [] : await readSessions(harness);
+  const sessions = listed ?? [];
+  const hasProblem = listed === undefined && held.length > 0;
   const tests = await Promise.all(
     handTests.map(async test => ({
       ...test,
@@ -41,15 +54,16 @@ export async function readPageList(harness: PageHarness): Promise<PageList> {
     pullRequests,
     questions: asked,
     tests: tests.filter(({ ticketNumber }) => !listedAbove.includes(ticketNumber)),
+    streamProblem: hasProblem ? STREAM_PROBLEM : undefined,
   };
 }
 
-async function readSessions(harness: PageHarness): Promise<ClaudeSession[]> {
+async function readSessions(harness: PageHarness): Promise<ClaudeSession[] | undefined> {
   try {
     return await listClaudeSessions(harness);
   } catch (error) {
     describeHarnessError(error);
-    return [];
+    return undefined;
   }
 }
 
@@ -76,20 +90,21 @@ function listPullRequests(
 
 async function listQuestions(
   harness: PageHarness,
-  held: HeldTicket[],
+  held: AskingTicket[],
   { tests, sessions }: { tests: TestInList[]; sessions: ClaudeSession[] }
 ): Promise<QuestionInList[]> {
   const places = listSavedPlaces(harness).filter(({ isRunning }) => isRunning);
   const running = held.filter(({ stream }) => places.some(place => place.stream === stream));
-  const listed = running.map(async ({ ticketNumber, ticketTitle }) => {
+  const listed = running.map(async ({ ticketNumber, ticketTitle, isFinished }) => {
     const test = findTest(tests, ticketNumber);
     const stream = findStream(harness, ticketNumber, sessions);
     const words = await readStreamWords(harness, {
       ...stream,
       ticketNumber,
-      hasWaitingTest: test?.isWaiting === true,
+      mayOnlyReport: isFinished || test?.isWaiting === true,
     });
-    const { chatAddress } = await readResultsState(harness, ticketNumber, { test, sessions });
+    const pid = stream.session?.pid;
+    const chatAddress = pid === undefined ? undefined : await findChatAddress(harness, pid);
     const ownRow = test !== undefined && isReadyToTest(test);
     const listedTest = ownRow ? undefined : test;
     return { ticketNumber, title: ticketTitle, chatAddress, ...words, test: listedTest };

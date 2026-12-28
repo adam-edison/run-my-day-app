@@ -118,6 +118,7 @@ export interface PageList {
   pullRequests: PullRequestInList[];
   questions: QuestionInList[];
   tests: TestInList[];
+  streamProblem: string | undefined;
 }
 
 export const EMPTY_ENTRY: CaseEntry = {

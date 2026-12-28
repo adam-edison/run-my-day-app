@@ -44,7 +44,8 @@ export function findStream(
 
 function chooseProgress({ session, hasMessages }: TicketStream): ResultsProgress | undefined {
   if (hasMessages) {
-    return session?.isWorking === true ? 'undeliveredWhileBusy' : 'undelivered';
+    const isBusy = session?.isWorking === true || session?.hasBackgroundWork === true;
+    return isBusy ? 'undeliveredWhileBusy' : 'undelivered';
   }
 
   if (session?.pid === undefined) {

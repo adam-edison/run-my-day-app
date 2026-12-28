@@ -1,4 +1,4 @@
-const FENCE = /^\s*```/;
+const FENCE = /^\s*```[^`]*$/;
 const TABLE_ROW = /^\s*\|/;
 const HEADING = /^#{1,6}\s+(.*)$/;
 const BULLET = /^\s*[-*]\s+(.*)$/;

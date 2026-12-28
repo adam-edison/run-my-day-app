@@ -7,7 +7,9 @@ import type { Harness } from './harness.domain';
 const FIRST_READ_LENGTH = 1_000_000;
 const READ_GROWTH = 4;
 const PROMPT_MARK = '"origin":{"kind":"human"';
-const NEEDED_MARKS = [PROMPT_MARK, '"end_turn"', '"file_uuid"'];
+const FINAL_REASONS = ['end_turn', 'stop_sequence'];
+const FINAL_MARKS = FINAL_REASONS.map(reason => `"stop_reason":"${reason}"`);
+const NEEDED_MARKS = [PROMPT_MARK, ...FINAL_MARKS, '"file_uuid"'];
 
 type TranscriptLine = Record<string, unknown>;
 
@@ -112,7 +114,9 @@ function isPrompt({ type, origin }: TranscriptLine): boolean {
 }
 
 function isFinalMessage({ type, message }: TranscriptLine): boolean {
-  return type === 'assistant' && isRecord(message) && message.stop_reason === 'end_turn';
+  return (
+    type === 'assistant' && isRecord(message) && FINAL_REASONS.includes(String(message.stop_reason))
+  );
 }
 
 function joinMessages(lines: TranscriptLine[]): ChatMessage[] {

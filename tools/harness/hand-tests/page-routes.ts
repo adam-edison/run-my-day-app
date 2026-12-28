@@ -29,7 +29,7 @@ import { submitResults } from './submit-results';
 const RESULTS: unknown[] = ['passed', 'failed', null, undefined];
 const NOTES_TYPES = ['string', 'undefined'];
 const GONE = 'This hand test is no longer on the page.';
-const NEWER = 'The work stream wrote something new or works again. Read it before you send.';
+const NEWER = 'This question is not open any more. Read the newest message, and then send again.';
 const LONGEST_ANSWER = 100_000;
 
 interface RouteRequest {
@@ -165,7 +165,7 @@ async function sendAnswer({ harness, request, parts }: RouteRequest): Promise<Pa
         throw new RefusedRequest(409, NEWER);
       }
 
-      saveStreamAnswer(database, ticketNumber, text.trim());
+      saveStreamAnswer(database, ticketNumber, { question: asked.text, text: text.trim() });
     })
   );
   return answerJson({});

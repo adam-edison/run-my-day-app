@@ -4,6 +4,7 @@ import { listHeldTickets, withProgressStore } from '../progress-store';
 import { listStreamSessions } from '../session-store';
 import type { ClaudeSession } from '../stream-session.domain';
 import type { AnswerState, QuestionInList, StreamQuestion } from './hand-test.domain';
+import { writeAnswerMessage } from './hand-test-message.domain';
 import { readStreamAnswer, type StreamAnswer } from './stream-answers';
 
 const ASKS_SOMETHING = /\?(?=[\s"')*]|$)/;
@@ -15,7 +16,7 @@ interface WaitingTicket {
   ticketNumber: number;
   session: ClaudeSession | undefined;
   hasMessages: boolean;
-  hasWaitingTest: boolean;
+  mayOnlyReport: boolean;
 }
 
 export async function readStreamWords(
@@ -76,21 +77,24 @@ function chooseAnswerState(
 }
 
 function isUnanswered(
-  { text, answeredAt }: StreamAnswer,
+  answer: StreamAnswer,
   { prompt, messages }: Conversation,
   isWorking: boolean
 ): boolean {
-  const isUnread = prompt === undefined || prompt.writtenAt < answeredAt;
-  return isUnread || (prompt.text.includes(text) && (isWorking || messages.length === 0));
+  const isUnread = prompt === undefined || prompt.writtenAt < answer.answeredAt;
+  return (
+    isUnread ||
+    (prompt.text.includes(writeAnswerMessage(answer)) && (isWorking || messages.length === 0))
+  );
 }
 
 function chooseQuestion(
-  { ticketNumber, hasWaitingTest }: WaitingTicket,
+  { ticketNumber, mayOnlyReport }: WaitingTicket,
   { messages, pictures }: Conversation
 ): StreamQuestion | undefined {
   const newest = messages.at(-1);
 
-  if (newest === undefined || (hasWaitingTest && !ASKS_SOMETHING.test(newest.text))) {
+  if (newest === undefined || (mayOnlyReport && !ASKS_SOMETHING.test(newest.text))) {
     return undefined;
   }
 

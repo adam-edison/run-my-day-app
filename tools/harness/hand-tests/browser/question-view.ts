@@ -9,13 +9,18 @@ import { sendAnswer } from './entries';
 import { formatMessage } from './message-view';
 
 const ANSWER_LINES: Record<AnswerState, string> = {
-  undelivered: 'Sent. The work stream gets it in a few seconds.',
-  undeliveredWhileBusy: 'Sent. The work stream gets it when its background work ends.',
+  undelivered: 'Sent. The work stream gets it soon.',
+  undeliveredWhileBusy: 'Sent. The work stream gets it when its current work ends.',
   working: 'The work stream is working on it.',
   delivered: 'The work stream has it, and has not replied yet.',
 };
-const NOT_WAITING = 'The work stream works again. Your text stays here for its next question.';
+const NOT_WAITING = 'This question is not open right now. Your text stays here.';
 const CHANGED = 'The work stream wrote something new. Read it before you send.';
+
+interface Draft {
+  text: string;
+  questionId: string | undefined;
+}
 
 export class QuestionView {
   readonly element: HTMLElement;
@@ -28,6 +33,7 @@ export class QuestionView {
   private readonly send = makeButton({ class: 'main' }, ['Send'], () => void this.sendText());
   private shown = '';
   private question: StreamQuestion | undefined;
+  private draftQuestionId: string | undefined;
 
   constructor(
     private readonly ticketNumber: number,
@@ -36,9 +42,11 @@ export class QuestionView {
     const label = `Answer to #${ticketNumber}`;
     const placeholder = 'Answer, or ask for simpler words or designs.';
     this.field = make('textarea', { 'aria-label': label, placeholder });
-    this.field.value = localStorage.getItem(this.key) ?? '';
+    this.readDraft();
     this.field.addEventListener('input', () => {
-      localStorage.setItem(this.key, this.field.value);
+      this.draftQuestionId = this.question?.id;
+      const draft: Draft = { text: this.field.value, questionId: this.draftQuestionId };
+      localStorage.setItem(this.key, JSON.stringify(draft));
       this.problem.textContent = '';
     });
     this.form = make('div', { class: 'notes' }, this.field);
@@ -100,7 +108,7 @@ export class QuestionView {
   }
 
   private showQuestion(question: StreamQuestion): void {
-    const isNewer = this.question !== undefined && this.hasText;
+    const isNewer = this.hasText && this.draftQuestionId !== question.id;
     this.problem.textContent = isNewer ? CHANGED : '';
     this.body.replaceChildren(...makeQuestion(question));
   }
@@ -130,7 +138,10 @@ export class QuestionView {
   }
 
   private async sendText(): Promise<void> {
-    if (this.question === undefined || !this.hasText) {
+    const { question } = this;
+    const text = this.field.value.trim();
+
+    if (question === undefined || text === '') {
       this.field.focus();
       return;
     }
@@ -139,14 +150,26 @@ export class QuestionView {
     this.problem.textContent = '';
 
     try {
-      await sendAnswer(this.ticketNumber, this.question.id, this.field.value);
-      this.clearText();
+      await sendAnswer(this.ticketNumber, question.id, text);
+      this.shown = '';
+      this.question = undefined;
+      this.showAnswer({ text, state: 'undelivered' });
     } catch (error) {
       this.problem.textContent = `Not sent. ${(error as Error).message}`;
+      this.send.disabled = false;
     }
 
-    this.send.disabled = false;
     await this.refresh();
+  }
+
+  private readDraft(): void {
+    const saved = localStorage.getItem(this.key);
+
+    if (saved !== null) {
+      const { text, questionId } = JSON.parse(saved) as Draft;
+      this.field.value = text;
+      this.draftQuestionId = questionId;
+    }
   }
 
   private clearText(): void {

@@ -36,14 +36,19 @@ const questionViews = new Map<number, QuestionView>();
 
 export function showList(
   main: HTMLElement,
-  { pullRequests, questions, tests }: PageList,
+  { pullRequests, questions, tests, streamProblem }: PageList,
   refresh: () => Promise<void>
 ): void {
   const waiting = tests.filter(isReadyToTest);
   const unready = tests.filter(test => test.isWaiting && !isReadyToTest(test));
   const submitted = tests.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
-  const questionRows = updateQuestions(questions, refresh);
+
+  if (streamProblem === undefined) {
+    updateQuestions(questions, refresh);
+  }
+
+  const questionRows = listQuestionRows();
   const isNothingWaiting =
     pullRequests.length === 0 && questionRows.length === 0 && waiting.length === 0;
   const waitingGroups = [
@@ -67,19 +72,27 @@ export function showList(
     keepChildren(section, [make('h2', { class: 'group' }, title), ...rows]);
     return section;
   });
-  keepChildren(main, [makeHeader(), ...sections]);
+  const problems = streamProblem === undefined ? [] : [makeProblem(streamProblem)];
+  keepChildren(main, [makeHeader(), ...problems, ...sections]);
 }
 
 export function showListProblem(main: HTMLElement, message: string): void {
-  const problem = make('p', { class: 'empty', role: 'alert' }, message);
-  keepChildren(main, [makeHeader(), problem, ...main.querySelectorAll<HTMLElement>('.list')]);
+  keepChildren(main, [
+    makeHeader(),
+    makeProblem(message),
+    ...main.querySelectorAll<HTMLElement>('.list'),
+  ]);
+}
+
+function makeProblem(message: string): HTMLElement {
+  return make('p', { class: 'empty', role: 'alert' }, message);
 }
 
 function makeHeader(): HTMLElement {
   return make('header', { class: 'top' }, make('h1', {}, 'Hand tests'));
 }
 
-function updateQuestions(questions: QuestionInList[], refresh: () => Promise<void>): HTMLElement[] {
+function updateQuestions(questions: QuestionInList[], refresh: () => Promise<void>): void {
   questions.forEach(question => {
     const { ticketNumber } = question;
     const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, refresh);
@@ -97,6 +110,9 @@ function updateQuestions(questions: QuestionInList[], refresh: () => Promise<voi
       questionViews.delete(ticketNumber);
     }
   });
+}
+
+function listQuestionRows(): HTMLElement[] {
   const inOrder = [...questionViews].sort(([first], [second]) => first - second);
   return inOrder.map(([, view]) => view.element);
 }
