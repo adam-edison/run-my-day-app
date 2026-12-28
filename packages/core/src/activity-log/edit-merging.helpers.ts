@@ -6,7 +6,7 @@ import {
   type OpenEditEventInput,
   type TaskEditedEvent,
 } from './activity-log.domain';
-import { mergeTaskEditedChanges } from './task-events.helpers';
+import { mergeTaskEditedChanges } from './task-edit-changes.helpers';
 
 export function toOpenItemEvents(
   latestEvents: ActivityEvent[],

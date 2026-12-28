@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  mergeTaskEditedChanges,
-  toTaskEditedEvents,
-} from '../../src/activity-log/task-events.helpers';
+import { mergeTaskEditedChanges } from '../../src/activity-log/task-edit-changes.helpers';
+import { toTaskEditedEvents } from '../../src/activity-log/task-events.helpers';
 
 describe('notes events in the activity log', () => {
   it('records a notes edit with the old and new notes', () => {
