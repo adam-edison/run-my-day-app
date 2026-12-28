@@ -9,6 +9,10 @@ export function toRoutineEntrySteps(
   { playCount, outTaskIds }: Pick<BlockProgress, 'playCount' | 'outTaskIds'>,
   { tasks, history, now }: Pick<BlockLists, 'tasks' | 'history' | 'now'>
 ): RunStep[] {
+  if (routine.isArchived) {
+    return [];
+  }
+
   const taskEntries = tasks.map(task => [task.id, task] as const);
   const tasksById = new Map(taskEntries);
   const current = toCurrentRoutine(routine, tasksById);

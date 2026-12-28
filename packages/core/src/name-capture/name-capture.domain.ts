@@ -11,7 +11,9 @@ export interface NameCaptureRequest {
 export type NameCaptureRejection = 'invalidName' | 'unauthorized' | 'forbidden';
 
 type NameCaptureResult =
-  { type: 'created'; id: string } | { type: 'rejected'; rejection: NameCaptureRejection };
+  | { type: 'created'; id: string }
+  | { type: 'nameRefused'; message: string }
+  | { type: 'rejected'; rejection: NameCaptureRejection };
 
 export type CreateNamedItem = (
   request: NameCaptureRequest,
@@ -36,6 +38,7 @@ export type NameCaptureEvent =
   | { type: 'nameChanged' }
   | { type: 'submitted'; name: string; operationId: string; isEditorWanted: boolean }
   | { type: 'saved'; id: string }
+  | { type: 'nameRefused'; message: string }
   | { type: 'saveRefused'; rejection: NameCaptureRejection }
   | { type: 'saveUnconfirmed' };
 

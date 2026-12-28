@@ -23,6 +23,7 @@ export function createNameCaptureMachine(createItem: CreateNamedItem, effects: N
     actions: {
       clearErrors: assign({ nameError: null, saveRejection: null, isSaveUnconfirmed: false }),
       recordNameError: assign(toNameErrorContents),
+      recordNameRefusal: assign(toNameRefusalContents),
       recordRequest: assign(toRequestContents),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordUnconfirmedSave: assign(toUnconfirmedContents),
@@ -50,6 +51,7 @@ export function createNameCaptureMachine(createItem: CreateNamedItem, effects: N
         invoke: { src: 'createItem', input: ({ context }) => context.request },
         on: {
           saved: { target: 'ready', actions: ['forgetUnconfirmedSave', 'finishCapture'] },
+          nameRefused: { target: 'ready', actions: 'recordNameRefusal' },
           saveRefused: { target: 'ready', actions: 'recordSaveRefusal' },
           saveUnconfirmed: {
             target: 'ready',
@@ -69,6 +71,11 @@ function isSubmittedNameInvalid({ event }: NameCapturePieceInput): boolean {
 function toNameErrorContents({ event }: NameCapturePieceInput) {
   assertEvent(event, 'submitted');
   return { nameError: readNameError(event.name) };
+}
+
+function toNameRefusalContents({ event }: NameCapturePieceInput) {
+  assertEvent(event, 'nameRefused');
+  return { nameError: event.message };
 }
 
 function toRequestContents({ context, event }: NameCapturePieceInput) {

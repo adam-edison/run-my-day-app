@@ -30,9 +30,12 @@ async function attemptCreation(
 ): Promise<NameCaptureEvent> {
   try {
     const result = await createItem(request, signal);
-    return result.type === 'created'
-      ? { type: 'saved', id: result.id }
-      : { type: 'saveRefused', rejection: result.rejection };
+
+    if (result.type === 'rejected') {
+      return { type: 'saveRefused', rejection: result.rejection };
+    }
+
+    return result.type === 'created' ? { type: 'saved', id: result.id } : result;
   } catch {
     return { type: 'saveUnconfirmed' };
   }
