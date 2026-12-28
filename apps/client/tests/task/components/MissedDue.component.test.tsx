@@ -189,15 +189,18 @@ describe('the setting for a missed due date', () => {
     expect(taskApi.tasks[0]?.due).toEqual({ date: '2026-12-19', time: null, isOptional: true });
   });
 
-  it('shows the setting of a Canceled task without a way to change it', async () => {
-    const task = {
-      ...toOneStepTask(taskId, 'Stretch', 'canceled'),
-      due: { date: '2026-12-19', time: null, isOptional: true },
-    };
-    const taskApi = new TaskApiFake([task]);
-    await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}`);
+  it.each(['done', 'canceled'] as const)(
+    'shows the setting of a %s task without a way to change it',
+    async status => {
+      const task = {
+        ...toOneStepTask(taskId, 'Stretch', status),
+        due: { date: '2026-12-19', time: null, isOptional: true },
+      };
+      const taskApi = new TaskApiFake([task]);
+      await openTasks(createAppClientsFake({ taskApi }), `/tasks/${taskId}`);
 
-    expect(await screen.findByLabelText('If missed, Move it to the next day')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /^If missed, / })).toBeNull();
-  });
+      expect(await screen.findByLabelText('If missed, Move it to the next day')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^If missed, / })).toBeNull();
+    }
+  );
 });

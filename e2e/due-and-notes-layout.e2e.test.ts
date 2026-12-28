@@ -147,6 +147,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect(dialog).toBeHidden();
     await expect(page.getByText('All changes saved')).toBeVisible();
     await completeAllSteps(page, 'Ready');
+    await page.getByRole('status').getByRole('button', { name: 'Close' }).click();
     const lastDone = page.getByRole('group', { name: /^Last done, / });
     await expect(lastDone).toBeVisible();
     const missed = page.getByRole('button', { name: 'If missed, Move it to the next day' });

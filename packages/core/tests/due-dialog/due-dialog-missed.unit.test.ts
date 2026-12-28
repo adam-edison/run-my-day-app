@@ -92,6 +92,35 @@ describe('the setting for a missed due date in the due date dialog', () => {
     ]);
   });
 
+  it('changes "Keep just one" to "Keep them all" for specific dates, and back when a daily repeat is chosen again', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-14', time: '', isOptional: false },
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      },
+      today: '2026-12-14',
+    });
+    actor.send({ type: 'customChosen' });
+    const page = actor.getSnapshot().children.customRepeat;
+    page?.send({ type: 'typeChosen', repeatType: 'specificDates' });
+    page?.send({ type: 'dateToggled', date: '2026-12-20' });
+    page?.send({ type: 'repeatSet' });
+    const specificDates = toShownMissedSetting(actor.getSnapshot().context);
+    actor.send({ type: 'presetChosen', preset: 'daily' });
+    const daily = toShownMissedSetting(actor.getSnapshot().context);
+
+    expect([specificDates.chosen.label, daily.chosen.label]).toEqual([
+      'Keep them all',
+      'Keep just one',
+    ]);
+  });
+
   it('names the setting by the repeat while the typed date is not a real date', () => {
     const { actor } = startDueDialog();
 
