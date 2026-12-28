@@ -3,9 +3,12 @@ import { router } from 'expo-router';
 import { screen } from 'expo-router/testing-library';
 
 import { MusicCatalogFake } from '../../_fakes/music-library/music-catalog.fake';
+import { PlaylistApiFake } from '../../_fakes/playlist/playlist-api.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toCatalogTrack } from '../../_fixtures/music-library/catalog-track';
 import { openLibraryWith } from '../../_fixtures/music-library/library-filters';
+import { openMusicScreens } from '../../_fixtures/playlist/playlist-routes';
+import { toPlaylist, toSavedTitles } from '../../_fixtures/playlist/test-playlist';
 import { openTasks } from '../../_fixtures/task/task-routes';
 
 describe('the page of one artist, album, or genre', () => {
@@ -86,7 +89,7 @@ describe('the page of one artist, album, or genre', () => {
     ]);
   });
 
-  it('opens the details of a pressed track, and the playlists from its + button', async () => {
+  it('opens the details of a pressed track', async () => {
     const tracks = [toCatalogTrack('a.mp3', { title: 'Go', genres: ['Jazz'], bpm: 88 })];
     const musicCatalog = new MusicCatalogFake([], [], tracks);
     await openTasks(createAppClientsFake({ musicCatalog }), '/library/genre?name=Jazz');
@@ -94,11 +97,22 @@ describe('the page of one artist, album, or genre', () => {
 
     await user.press(await screen.findByRole('button', { name: /^Go/ }));
     const details = within(screen.getByLabelText('Track details'));
-    expect(within(details.getByLabelText('BPM')).getByText('88')).toBeOnTheScreen();
-    await user.press(details.getByRole('button', { name: 'Close' }));
-    await user.press(screen.getByRole('button', { name: 'Add Go to a playlist' }));
 
-    expect(screen.getByLabelText('Add to a playlist')).toBeOnTheScreen();
+    expect(within(details.getByLabelText('BPM')).getByText('88')).toBeOnTheScreen();
+  });
+
+  it('adds a track to a playlist from its + button', async () => {
+    const tracks = [toCatalogTrack('a.mp3', { title: 'Go', genres: ['Jazz'] })];
+    const musicCatalog = new MusicCatalogFake([], [], tracks);
+    const playlistApi = new PlaylistApiFake([toPlaylist('Kitchen')]);
+    await openMusicScreens('/library/genre?name=Jazz', { playlistApi, musicCatalog });
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Add Go to a playlist' }));
+    await user.press(await screen.findByRole('button', { name: 'Kitchen, 0 tracks' }));
+
+    expect(await screen.findByText('Added to Kitchen.')).toBeOnTheScreen();
+    expect(toSavedTitles(playlistApi.savedPlaylists[0])).toEqual(['Go']);
   });
 
   it('goes back to the Library from an address that was opened directly', async () => {
