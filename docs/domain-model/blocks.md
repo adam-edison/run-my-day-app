@@ -8,6 +8,17 @@ block "Morning"
 "Mornings"                         -> no match
 ```
 
+Each block name is used once, because the name connects an event to its block. Capital letters and leading or trailing spaces make no difference. A name must contain text. An archived block does not count, and restoring it is refused while another block has its name.
+
+```text
+You have the block "Morning".
+
+add the block " MORNING "        -> refused: You already have a block named Morning
+rename "Evening" to "morning"    -> refused, it stays "Evening"
+archive "Morning", add "Morning" -> saved
+restore the archived "Morning"   -> refused: You already have a block named Morning
+```
+
 An all-day event never starts a block. A block event of any length starts its block, such as a 10-minute "Stretch" event.
 
 An event on a blocks calendar that matches no block still reserves its time: nothing runs, and the time is not free time. When the event begins, Run My Day warns you once that it matches no block.
@@ -50,7 +61,7 @@ Morning block 07:00-07:30
 07:18  the list has nothing left -> "Morning ended" -> free time starts
 ```
 
-A block that ended early starts again whenever its list has something to run before its event ends. A block can therefore run more than once in one event.
+A block that ended early starts again when its list gets new work before its event ends. A block can therefore run more than once in one event. Only work that was not there when the block ended counts as new. A task that you skipped does not start the block again, and neither does a late repeating task that you completed and that is still overdue.
 
 ```text
 Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
@@ -58,7 +69,15 @@ Morning block event 07:00-07:30, Tidy view's filter matches tasks tagged "Home"
 07:22  you capture "Wipe mirror" tagged Home -> "Morning" -> Wipe mirror runs
 ```
 
-A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, so a block with a routine in its list runs until its time is up. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
+```text
+Morning block event 07:00-08:00, its list: Morning routine
+07:15  you skip "Vitamins" in the routine; it stays due
+07:18  the list is finished -> "Morning ended"; Vitamins does not start Morning again
+```
+
+You cannot stop a block that a calendar event started. You can pause it, or change its event in the calendar, and the block follows the event.
+
+A block runs its list in order. The list can have the same task view in more than one position. Each run of a view continues from the point where the view's previous run ended. A block can repeat its list until the block ends. A block that repeats its list ends when a full pass over its list runs nothing. A routine in a repeating list plays on every pass, with the entries that play at that moment. Example: the Housework block, 09:00 to 11:00, repeats its list with the Tidy view. At 09:40 a pass runs nothing, so "Housework ended" plays and free time starts.
 
 A task view can have a limit: a number of tasks, a number of steps, or a number of minutes. Each run of the view in a block ends when its limit is reached. A minutes limit ends the run when a step ends, at whichever comes first: the time is up, or the next step's estimate does not fit in the minutes remaining. A minutes limit does not interrupt a step. The first step of each run always starts, so a step longer than the limit still runs. A task that a limit stops partway resumes at its next step with the Ready or Interrupted status in the view's next run. A task that a limit stopped partway, and that you finish somewhere else before the view's next run, is passed over in that run. A task that a limit stopped in the view's last position in the block stays partly done and due.
 
@@ -78,6 +97,15 @@ A partly done task that a view continues counts toward that view's tasks limit, 
 Email view, limit 2 tasks: Invoice Joe (4 steps), Call bank, Book flight
 Mon  Invoice Joe steps 1-2 done, then the block ends
 Tue  Email view: Invoice Joe (steps 3-4), Call bank   -> 2 tasks, limit reached
+```
+
+A task that starts to match the filter during the view's run joins that run, in the place that the view's sort gives it. It does not interrupt the current step. The filter and the sort stay as they were when the block started.
+
+```text
+Morning block 07:00-08:00, Tidy view's filter matches tasks tagged "Home"
+07:05  Tidy view: Water plants runs
+07:10  you capture "Wipe mirror", tagged Home -> Water plants continues
+07:12  Water plants done                      -> Wipe mirror runs in this run of Tidy view
 ```
 
 The run of a view without a limit ends when the view's filter matches no more tasks that can run. A position is passed over when its view's filter matches no task that can run.
@@ -110,7 +138,7 @@ Errands view: limit 10 min
 7 min   next step C is 5 min, only 3 min left -> switch now, C runs in the view's next run
 ```
 
-When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event.
+When the filters of several views in a block match the same task, the task runs in whichever view run reaches it first. A completed task does not run again in any view in that block run. A skipped task stays out of every view and every routine of the block for the rest of the block's calendar event, because a skip means "not now". This rule applies across restarts of the block within the same event. A skip belongs only to that run: when you pause the block and start something else, the other run can still play the task.
 
 ```text
 Work block event 09:00-10:00, repeating: Email view (limit 1), Urgent view (limit 1)
@@ -188,7 +216,7 @@ Housework block 09:00-11:00, Dentist 09:30-09:45
 
 Each block has a buffer, in minutes. The buffer is 0 until you set it.
 
-A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The plan view and the overbooked check use the block's length minus its buffer.
+A step starts only when its estimate minus its elapsed time fits before the next known stop. The next known stop is the earliest of these: the running block's end minus its buffer, the start of the next calendar block, and the start of an appointment. An on-demand run has no block end, so only the other two apply. A step that does not fit does not start, and the run waits for the stop. The run then shows how many steps do not fit, and when the block ends. You can skip the waiting step, and the next step starts when it fits. The plan view and the overbooked check use the block's length minus its buffer.
 
 ```text
 Morning block 07:00-07:30, buffer 5 min: room 25 min

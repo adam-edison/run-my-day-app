@@ -4,7 +4,7 @@
 
 A task view is a saved filter and sort over tasks. It is the only way a task outside a routine reaches a block. A filter can include or exclude tasks that belong to a routine. A filter condition can match tasks with an ID in a list you choose, such as "Prep slides" and "Call bank". A filter is a group, as in a Notion view. A group matches all or any of its conditions. Each condition is a field condition or another group. A filter nests at most 3 group levels deep. A filter with no conditions matches every task. Example: a filter that matches any of (tag "writing", ID in ["Prep slides"]) shows every task tagged "writing" and also "Prep slides".
 
-A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
+A task view has a name. A name must contain text, and the app trims it the same way as a task title. Two views can have the same name. You can rename a view and delete it. Renaming changes only the name: the filter, the sort, and any unsaved changes to them stay as they are. Deleting a view removes it for good. It also takes the view out of the list of every block. Before you delete the view, the app names the blocks that use it. When you delete the view you are looking at, the list shows every task again, as with no view chosen, and unsaved changes to that view are dropped. Deleting or renaming another view leaves the view you are looking at open.
 
 A view can be deleted on another device while it is open here. The filter and sort changes that you made since you opened it are kept: the list shows every task with those changes applied, and you can save them as a new view. The app says that the view was deleted on another device.
 
@@ -15,6 +15,9 @@ rename "Reading" to " Books "      -> "Books"; "Errands" stays open
 rename "Books" to "Errands"        -> two views named "Errands"
 rename "Books" to "   "            -> refused, it stays "Books"
 delete the open "Errands"          -> every task shows; its unsaved changes are dropped
+delete "Tidy", in the lists of the blocks Morning and Housework
+  the app says: Morning and Housework use this view
+  you confirm                      -> "Tidy" leaves both lists
 
 On the phone, "Errands" is open with the unsaved filter Title contains "milk".
 The laptop deletes "Errands".
