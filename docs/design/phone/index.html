@@ -1624,10 +1624,11 @@ PAGES.RoutineMusic = () => {
 PAGES.BlockSays = () => { const block = blocks[top().id], key = 'block/' + block.name; return subHeader(esc(block.name), 'Announcements') + list(`${sayRow(key + '/begin', 'When it starts', block.name, true)}${sayRow(key + '/over', 'When it has too much work', `${block.name} is overbooked by {minutes over}`, true)}${sayRow(key + '/warn', 'Before it ends', `${block.name} ends in 5 minutes`, true)}${pref(key + '/warn', true) ? countRow(key + '/warnTime', 'How long before', 'min', 5, 1, 60) : ''}${sayRow(key + '/finish', 'When it ends', `${block.name} ended`, true)}`); };
 routines.forEach((routine) => { const [cat, ...tags] = (routine.tag ?? '').split(' '); Object.assign(routine, { cat: cat || undefined, tags: tags.map((tag) => tag.slice(1)) }); });
 const LABEL_COLORS = [["berry-red","Berry red"],["red","Red"],["orange","Orange"],["yellow","Yellow"],["olive-green","Olive green"],["lime-green","Lime green"],["green","Green"],["mint-green","Mint green"],["teal","Teal"],["sky-blue","Sky blue"],["light-blue","Light blue"],["blue","Blue"],["grape","Grape"],["violet","Violet"],["lavender","Lavender"],["magenta","Magenta"],["salmon","Salmon"],["charcoal","Charcoal"],["grey","Grey"],["taupe","Taupe"]];
-const label = (name, color = 'charcoal', c = []) => ({ name, color, open: true, c });
+const randomColor = () => LABEL_COLORS[Math.floor(Math.random() * LABEL_COLORS.length)][0];
+const label = (name, color = randomColor(), c = []) => ({ name, color, open: true, c });
 const LABELS = {
   cats: [label('Admin', 'taupe'), label('Car', 'light-blue'), label('Errands', 'orange'), label('Health', 'green'), label('Home', 'teal'), label('Money', 'olive-green'), label('Travel', 'grape'), label('Work', 'blue')],
-  tags: [label('Home', 'teal', [label('Kitchen', 'orange'), label('Garden', 'green', [label('Balcony', 'lime-green'), label('Watering', 'sky-blue')])]), label('Calls', 'blue'), label('Gym', 'red', [label('Strength', 'berry-red')]), label('Town'), label('Travel', 'grape')],
+  tags: [label('Home', 'teal', [label('Kitchen', 'orange'), label('Garden', 'green', [label('Balcony', 'lime-green'), label('Watering', 'sky-blue')])]), label('Calls', 'blue'), label('Gym', 'red', [label('Strength', 'berry-red')]), label('Town', 'taupe'), label('Travel', 'grape')],
 };
 const LABEL_WORDS = { cats: ['category', 'categories', ''], tags: ['tag', 'tags', ''] };
 const labelMark = (kind, name, size = 16) => `<span class="labelmark" style="color:var(--c-${entryNamed(kind, name)?.one.color ?? 'charcoal'})">${icon(kind === 'cats' ? 'folder' : 'tag', size)}</span>`;
@@ -1685,7 +1686,7 @@ Object.assign(ACTIONS, {
   labelCreate: (kind) => { const name = state.overlay.find.trim().replace('#', ''); LABELS[kind].push(label(name)); state.overlay.find = ''; if (kind === 'cats') ACTIONS.catPick(name); else ACTIONS.tagFlip(name); },
   labelPage: (page) => { state.labelFind = null; enter(page); }, labelSearch: () => { state.labelFind = state.labelFind === null ? '' : null; if (state.labelFind !== null) focusLater('labelfind'); },
   labelFold: (name) => { const { one } = entryNamed('tags', name); one.open = !one.open; }, labelFoldAll: () => { const parents = labelEntries(LABELS.tags).map(({ one }) => one).filter((one) => one.c.length), isOpen = parents.some((one) => one.open); parents.forEach((one) => { one.open = !isOpen; }); },
-  labelNew: (kind) => labelDialog('New ' + LABEL_WORDS[kind][0], '', 'charcoal', (name, color) => { LABELS[kind].push(label(name.replace('#', ''), color)); }),
+  labelNew: (kind) => labelDialog('New ' + LABEL_WORDS[kind][0], '', randomColor(), (name, color) => { LABELS[kind].push(label(name.replace('#', ''), color)); }),
   labelMore: (value, node) => { const [kind, name] = value.split('|'), entry = entryNamed(kind, name), word = LABEL_WORDS[kind][0]; openPick(node, 'More for ' + name, ['Edit', 'Delete'], null, (choice) => (choice === 'Edit' ? labelDialog('Edit ' + word, name, entry.one.color, (next, color) => { renameLabel(kind, entry.one, next.replace('#', '')); entry.one.color = color; }) : ask(`Delete this ${word}?`, esc(name), [cancelButton, ['Delete', 'danger', () => deleteLabel(kind, entry)]]))); },
 });
 let pulled = null;

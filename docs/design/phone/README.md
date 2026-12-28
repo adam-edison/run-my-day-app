@@ -65,7 +65,7 @@ mockup are samples.
     off.
   - It always shows Date, Repeat, Status, Priority, Category, and Tags.
 - Each category and tag has one of 20 colors, which are Todoist's colors with some shades adjusted.
-  You choose the color where you add or edit it. A new one is charcoal.
+  You choose the color where you add or edit it. A new one starts with a random color.
   - The color is on an icon next to the name, a folder for a category and a tag for a tag. The name
     keeps the text color, and there are 8 pixels between them.
 - Category and tags are separate fields. Each has its own row on the task page, and each row opens a
