@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
 import type { RoutineRunStart } from '@run-my-day/core/routine';
 
-import type { ActivityLogRepositoryInterface } from '../../../src/activity-log/activity-log.domain';
+import {
+  type ActivityLogRepositoryInterface,
+  runEventTypes,
+} from '../../../src/activity-log/activity-log.domain';
 
 export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface {
   private readonly eventsByUser = new Map<string, ActivityEvent[]>();
@@ -32,9 +35,11 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
     return [...(this.eventsByUser.get(userId) ?? [])];
   }
 
-  async findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]> {
+  async findLatestChanges(itemId: string, userId: string): Promise<ActivityEvent[]> {
     const events = await this.findEvents(userId);
-    const itemEvents = events.filter(event => event.itemId === itemId);
+    const itemEvents = events.filter(
+      event => event.itemId === itemId && !runEventTypes.includes(event.eventType)
+    );
     return itemEvents.slice(-1);
   }
 

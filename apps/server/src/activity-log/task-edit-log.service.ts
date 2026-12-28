@@ -30,7 +30,7 @@ export class TaskEditLogService implements TaskEditLogServiceInterface {
     const latestEvents =
       editEventId === null
         ? []
-        : await this.activityLogRepository.findLatestEvents(taskId, this.userId);
+        : await this.activityLogRepository.findLatestChanges(taskId, this.userId);
     const openEvents = toOpenEditEvents({ latestEvents, editEventId, now: occurredAt });
     const action = toEditEventAction(openEvents, edits);
     return this.applyEditAction(action, editEventId);
