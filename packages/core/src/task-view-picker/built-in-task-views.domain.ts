@@ -2,8 +2,6 @@ import type { TaskView } from '../task-view/task-view.domain';
 
 export type BuiltInTaskView = Pick<TaskView, 'id' | 'name' | 'filter' | 'sorts'>;
 
-const recentDayCount = 7;
-
 export const recentlyAddedTaskView: BuiltInTaskView = {
   id: 'recentlyAdded',
   name: 'Recently Added',
@@ -14,8 +12,8 @@ export const recentlyAddedTaskView: BuiltInTaskView = {
       {
         type: 'condition',
         property: 'createdAt',
-        operator: 'isOnOrAfter',
-        value: { daysFromToday: 1 - recentDayCount },
+        operator: 'isAfter',
+        value: { daysFromToday: -7 },
       },
     ],
   },

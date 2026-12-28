@@ -6,7 +6,7 @@ import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { openTasks } from '../../_fixtures/task/task-routes';
 import { openAddWindow } from '../../_fixtures/task/add-window';
-import { openViews } from '../../_fixtures/task-view/view-tools';
+import { chooseView, openFilters, openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('adding a task on the Tasks page with a view chosen', () => {
   it('lists Recently Added with its count and no menu, shows only the tasks of the last 7 days, and puts a new Ready task first', async () => {
@@ -45,6 +45,19 @@ describe('adding a task on the Tasks page with a view chosen', () => {
       ['Prep slides', 'ready'],
       ['Book flight', 'ready'],
     ]);
+  });
+
+  it('shows the filter of Recently Added as created after 1 week ago', async () => {
+    const user = userEvent.setup();
+    const taskApi = new TaskApiFake([toOneStepTask('a', 'Prep slides', 'ready')]);
+    await openTasks(createAppClientsFake({ taskApi }));
+    await chooseView(user, 'Recently Added');
+
+    const filters = within(await openFilters(user));
+
+    expect(filters.getByText('Created')).toBeOnTheScreen();
+    expect(filters.getByText('after')).toBeOnTheScreen();
+    expect(filters.getByText('1 week ago')).toBeOnTheScreen();
   });
 
   it('starts the new task as Ready and due today in a view of Ready tasks with a due date, and keeps a status chosen before adding', async () => {

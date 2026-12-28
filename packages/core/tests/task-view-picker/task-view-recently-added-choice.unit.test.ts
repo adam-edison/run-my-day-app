@@ -27,8 +27,8 @@ describe('choosing the built-in Recently Added view', () => {
             {
               type: 'condition',
               property: 'createdAt',
-              operator: 'isOnOrAfter',
-              value: { daysFromToday: -6 },
+              operator: 'isAfter',
+              value: { daysFromToday: -7 },
             },
           ],
         },
