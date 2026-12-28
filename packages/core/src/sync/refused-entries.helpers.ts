@@ -21,7 +21,7 @@ export function toItemId({ id, change }: OutboxEntry): string {
 }
 
 export function isSentWithoutChangeId(change: OutboxChange): boolean {
-  return isCreation(change) || isRunRecord(change) || change.type === 'saveRunningDevice';
+  return isCreation(change) || isRunRecord(change);
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {

@@ -1,14 +1,11 @@
 import type { RoutineRunClock } from './routine-run.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
-import { toMovedRun } from '../running-device/running-device.helpers';
+import { isFurtherAlong, toMovedRun } from '../running-device/running-device.helpers';
 import { toRunPhase } from './routine-run-state.helpers';
 import type { ListedRun, RunActorStart, RunListContext } from './run-list.domain';
-import { isGoing } from './run-list-state.helpers';
+import { isGoing, toWaitingRuns } from './run-list-state.helpers';
 import type { SavedRun } from './saved-run.domain';
-
-export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
-  return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
-}
+import { toPauseOrder, toRunsInPauseOrder } from './saved-run.helpers';
 
 export function toRestoredRuns(
   savedRuns: SavedRun[],
@@ -23,8 +20,8 @@ export function toRestoredRuns(
   });
 }
 
-export function toRunsMovedHere(
-  context: Pick<RunListContext, 'deviceTimeZone' | 'elsewhere'>,
+export function toRunsJoinedHere(
+  context: Pick<RunListContext, 'deviceTimeZone' | 'elsewhere' | 'runs'>,
   clock: RoutineRunClock,
   startActor: RunActorStart
 ): ListedRun[] {
@@ -32,26 +29,40 @@ export function toRunsMovedHere(
   const movedAt = now.getTime();
   const runs = context.elsewhere?.runs ?? [];
   const moved = runs.map(run => toMovedRun(run, movedAt));
-  return toRestoredRuns(moved, context, startActor);
+  const joined = toRestoredRuns(moved, context, startActor);
+  return withJoinedRuns(context.runs, joined);
 }
 
-export function toRunsLeftHere(listed: ListedRun[], { elsewhere }: DeviceRuns): ListedRun[] {
+export function toRunsLeftHere(listed: ListedRun[], { runs, elsewhere }: DeviceRuns): ListedRun[] {
   const isMovedAway = elsewhere !== null && listed.some(isGoing);
-  return isMovedAway ? listed.filter(run => toRunPhase(run.snapshot) === 'loading') : listed;
+
+  if (isMovedAway) {
+    return listed.filter(run => toRunPhase(run.snapshot) === 'loading');
+  }
+
+  return listed.filter(({ snapshot }) => {
+    const { context } = snapshot;
+    const isOutdated = runs.some(
+      run => run.runId === context.runId && isFurtherAlong(run, context)
+    );
+    return toRunPhase(snapshot) !== 'paused' || !isOutdated;
+  });
+}
+
+export function withJoinedRuns(listed: ListedRun[], joined: ListedRun[]): ListedRun[] {
+  const waiting = toWaitingRuns(listed);
+  const others = listed.filter(run => !waiting.includes(run));
+  const inPauseOrder = [...joined, ...waiting].sort(
+    (one, other) => toPauseOrder(one.snapshot.context) - toPauseOrder(other.snapshot.context)
+  );
+  return [...inPauseOrder, ...others];
 }
 
 export function hasRunsElsewhere({ elsewhere }: Pick<DeviceRuns, 'elsewhere'>): boolean {
   return elsewhere !== null && elsewhere.runs.length > 0;
 }
 
-export function toUnlistedRuns(
-  { runs: listed }: Pick<RunListContext, 'runs'>,
-  { runs }: DeviceRuns
-): SavedRun[] {
+export function toUnlistedRuns(listed: ListedRun[], { runs }: DeviceRuns): SavedRun[] {
   const listedIds = listed.map(run => run.snapshot.context.runId);
   return runs.filter(run => !listedIds.includes(run.runId));
-}
-
-function toPauseOrder({ pausedAt }: SavedRun): number {
-  return pausedAt ?? Number.MAX_SAFE_INTEGER;
 }

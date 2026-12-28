@@ -25,8 +25,8 @@ export async function sendFirstEntry(
   return entry.change.type === 'saveRunningDevice' ? 'runsSent' : 'sent';
 }
 
-export function refreshRuns({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {
-  return syncServer.refreshRuns(signal);
+export async function refreshRuns({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {
+  await syncServer.refreshRuns(signal);
 }
 
 export function refreshDevice({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {

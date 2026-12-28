@@ -1,6 +1,14 @@
 import type { RoutineRunContext } from './routine-run.domain';
-import type { SavedRun } from './saved-run.domain';
+import type { Downtime, SavedRun } from './saved-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
+
+export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
+  return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
+}
+
+export function toPauseOrder({ pausedAt }: Pick<SavedRun, 'pausedAt'>): number {
+  return pausedAt ?? Number.MAX_SAFE_INTEGER;
+}
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
@@ -18,6 +26,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     runStartedAt,
     stepRuns,
     pauseChanges,
+    downtimes,
     extensions,
     skippedIndexes,
     innerRuns,
@@ -39,6 +48,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     runStartedAt,
     stepRuns,
     pauseChanges,
+    downtimes,
     extensions,
     skippedIndexes,
     innerRuns,
@@ -53,6 +63,7 @@ export function toRestoredContents(
     savedAt,
     pauseSeconds = null,
     pauseChanges = [],
+    downtimes = [],
     extendedMilliseconds = 0,
     extensions = [],
     skippedIndexes = [],
@@ -74,8 +85,20 @@ export function toRestoredContents(
   };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
-  const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
-  const downtime = run.pausedAt === null ? Math.max(0, now - downtimeStart) : 0;
-  const pausedMilliseconds = run.pausedMilliseconds + downtime;
-  return { ...run, pausedMilliseconds, isRestored: true, notes: [] };
+  const startedAt = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);
+  const restored = withDowntime({ ...run, downtimes }, { startedAt, endedAt: now });
+  return { ...restored, isRestored: true, notes: [] };
+}
+
+function withDowntime<
+  Run extends Pick<RoutineRunContext, 'pausedAt' | 'pausedMilliseconds' | 'downtimes'>,
+>(run: Run, downtime: Downtime): Run {
+  const { startedAt, endedAt } = downtime;
+
+  if (run.pausedAt !== null || startedAt >= endedAt) {
+    return run;
+  }
+
+  const pausedMilliseconds = run.pausedMilliseconds + endedAt - startedAt;
+  return { ...run, pausedMilliseconds, downtimes: [...run.downtimes, downtime] };
 }

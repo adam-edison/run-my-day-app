@@ -18,6 +18,7 @@ import type {
   SyncServerInterface,
 } from '../../../src/sync/sync.domain';
 import { createSyncMachine } from '../../../src/sync/sync.machine';
+import type { DeviceRuns } from '../../../src/running-device/running-device.domain';
 import type { StepChanges } from '../../../src/task/step-changes.domain';
 
 export class OutboxFake implements OutboxInterface {
@@ -102,8 +103,9 @@ export function createSyncServer(
       server.sentIds.push(entry.id);
       return sendEntry(entry);
     },
-    async refreshRuns(): Promise<void> {
+    async refreshRuns(): Promise<DeviceRuns> {
       server.runsRefreshCount += 1;
+      return { runs: [], elsewhere: null };
     },
     async refresh(): Promise<void> {
       server.refreshCount += 1;

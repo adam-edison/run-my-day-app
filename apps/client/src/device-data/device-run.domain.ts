@@ -6,11 +6,15 @@ export interface RunsSave {
   now: number;
 }
 
+export interface FollowedRuns extends DeviceRuns {
+  isSaved: boolean;
+}
+
 export interface DeviceRunStoreInterface {
   readRuns(): DeviceRuns;
   readRunningDevice(): RunningDevice;
   saveRun(run: SavedRun, save: RunsSave): void;
   removeRun(runId: string, save: RunsSave): void;
   takeRuns(save: RunsSave): void;
-  followServer(server: RunningDevice | null): void;
+  followServer(server: RunningDevice | null): FollowedRuns;
 }

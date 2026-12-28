@@ -20,7 +20,8 @@ import {
   toMorningRoutine,
   toRunnableTask,
 } from '../../_fixtures/routine-run/signed-in-run';
-import { getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
+import { finishSteps, getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
+import { toRoutine } from '../../_fixtures/routine/routine-editor';
 import { openAddWindow } from '../../_fixtures/task/add-window';
 
 beforeEach(() => {
@@ -123,9 +124,57 @@ describe('the phone while a routine runs on the laptop', () => {
     expect(screen.getByRole('heading', { name: 'Morning routine' })).toBeOnTheScreen();
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
   });
+
+  it('opens no page on "Run here" when the run has just ended on the laptop, after Stretch ended on the phone', async () => {
+    const user = userEvent.setup();
+    const hamstrings = toRunnableTask(1, 'Hamstrings');
+    const shower = toRunnableTask(2, 'Shower');
+    const stretchId = '4d0c9e5a-2b3c-4d4e-9f5a-6b7c8d9e0f1a';
+    const server = new DeviceServerFake({
+      tasks: [hamstrings, shower],
+      routines: [toRoutine(stretchId, 'Stretch', [hamstrings]), toMorningRoutine([shower])],
+    });
+    await openSignedInApp(await openDeviceDatabase(), server, '/routines');
+    await user.press(await screen.findByRole('button', { name: 'Start Stretch' }));
+    await screen.findByLabelText('Current step');
+    await finishSteps(user, 1);
+    await screen.findByText('Stretch complete');
+    await act(async () => router.dismissTo('/routines'));
+    await changeRunsOnLaptop(server, [toMorningRun([shower], 120)]);
+    runOnLaptop(server, []);
+
+    await user.press(screen.getByRole('button', { name: 'Run here' }));
+    await passSeconds(3);
+
+    expect(screen).toHavePathname('/routines');
+    expect(screen.queryByLabelText('Morning routine on another device')).not.toBeOnTheScreen();
+  });
 });
 
 describe('the phone while it runs a routine', () => {
+  it('shows the bar when it opens again after the laptop took the run over, although its last save was never sent', async () => {
+    const shower = toRunnableTask(1, 'Shower');
+    const server = new DeviceServerFake({
+      tasks: [shower],
+      routines: [toMorningRoutine([shower])],
+    });
+    const database = await openDeviceDatabase();
+    await openSignedInRun(database, server);
+    await passSeconds(5);
+    server.fail('saveRunningDevice');
+    await passSeconds(40);
+    await screen.unmount();
+    runOnLaptop(server, [toMorningRun([shower], 45)]);
+
+    await openSignedInApp(database, server, '/routines');
+    await screen.findByLabelText('Morning routine on another device');
+    await passSeconds(20);
+
+    expect(screen.getByLabelText('Morning routine on another device')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: /^Open the run of / })).not.toBeOnTheScreen();
+    expect(server.runningDeviceApi.stored?.deviceId).toBe(laptopId);
+  });
+
   it('sends its run again after the server failed', async () => {
     const shower = toRunnableTask(1, 'Shower');
     const server = new DeviceServerFake({

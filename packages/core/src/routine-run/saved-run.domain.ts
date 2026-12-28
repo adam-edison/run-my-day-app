@@ -50,6 +50,8 @@ const innerRunSchema = z.strictObject({
   earlierStepRunCount: countSchema,
 });
 
+const downtimeSchema = z.strictObject({ startedAt: momentSchema, endedAt: momentSchema });
+
 const stepSaveSchema = z.strictObject({
   request: markStepDoneRequestSchema,
   stepTitle: z.string(),
@@ -70,6 +72,7 @@ export const savedRunSchema = z.strictObject({
   runStartedAt: z.iso.datetime(),
   stepRuns: z.array(stepRunRecordSchema),
   pauseChanges: z.array(pauseChangeSchema).optional(),
+  downtimes: z.array(downtimeSchema).optional(),
   extensions: z.array(stepExtensionSchema).optional(),
   skippedIndexes: z.array(countSchema).optional(),
   innerRuns: z.array(innerRunSchema).optional(),
@@ -85,6 +88,8 @@ export type RunRoutine = z.infer<typeof runRoutineSchema>;
 export type RunStep = z.infer<typeof runStepSchema>;
 
 export type InnerRun = z.infer<typeof innerRunSchema>;
+
+export type Downtime = z.infer<typeof downtimeSchema>;
 
 export type StepSave = z.infer<typeof stepSaveSchema>;
 

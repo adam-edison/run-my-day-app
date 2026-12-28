@@ -20,7 +20,7 @@ import type {
   StepRunRecord,
 } from './run-record.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
-import type { InnerRun, RunRoutine, RunStep, SavedRun } from './saved-run.domain';
+import type { Downtime, InnerRun, RunRoutine, RunStep, SavedRun } from './saved-run.domain';
 
 export interface PlayedTask {
   entryKey: string;
@@ -77,6 +77,7 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   deviceTimeZone: string;
   pauseSeconds: number | null;
   pauseChanges: PauseChange[];
+  downtimes: Downtime[];
   extendedMilliseconds: number;
   extensions: StepExtension[];
   skippedIndexes: number[];

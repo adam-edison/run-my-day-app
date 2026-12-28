@@ -28,3 +28,13 @@ export interface RunningDeviceRead {
   device: FollowingDevice;
   server: RunningDevice | null;
 }
+
+export type RunProgress = Pick<
+  SavedRun,
+  'stepRuns' | 'currentStartedAt' | 'pausedAt' | 'pausedMilliseconds'
+>;
+
+export interface RunStop {
+  startedAt: number;
+  endedAt: number;
+}

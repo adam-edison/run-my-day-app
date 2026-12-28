@@ -33,8 +33,7 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
 
   async readNewestRuns(): Promise<DeviceRuns> {
     const deadline = AbortSignal.timeout(LONGEST_NEWEST_READ_MILLISECONDS);
-    await this.deviceLoader.refreshRuns(deadline).catch(() => undefined);
-    return this.readRuns();
+    return this.deviceLoader.refreshRuns(deadline).catch(() => this.readRuns());
   }
 
   async takeRuns(takenAt: number): Promise<void> {

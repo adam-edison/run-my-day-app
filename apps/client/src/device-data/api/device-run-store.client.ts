@@ -10,7 +10,7 @@ import { eq, inArray, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data.domain';
 import { deviceRun, deviceRunningDevice, outboxEntry } from '../device-data.schema';
-import type { DeviceRunStoreInterface, RunsSave } from '../device-run.domain';
+import type { DeviceRunStoreInterface, FollowedRuns, RunsSave } from '../device-run.domain';
 import { readStoredEntries } from './device-outbox.client';
 
 const LONGEST_PIECE = 100_000;
@@ -71,18 +71,18 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
     });
   }
 
-  followServer(server: RunningDevice | null): void {
-    this.database.transaction(transaction => {
+  followServer(server: RunningDevice | null): FollowedRuns {
+    return this.database.transaction(transaction => {
+      const { deviceId, takenAt, savedAt } = readDevice(transaction);
+      const device = { deviceId, takenAt, savedAt, ...readDeviceRuns(transaction) };
+      const { runs, elsewhere } = toDeviceRuns({ device, server });
       const entries = readStoredEntries(transaction);
       const isSaveWaiting = entries.some(entry => isRunsSave(entry) && entry.refusal === null);
 
       if (isSaveWaiting) {
-        return;
+        return { runs, elsewhere, isSaved: false };
       }
 
-      const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const device = { deviceId, takenAt, savedAt, ...readDeviceRuns(transaction) };
-      const { runs, elsewhere } = toDeviceRuns({ device, server });
       transaction.delete(deviceRun).run();
 
       for (const run of elsewhere?.runs ?? runs) {
@@ -93,6 +93,7 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         .update(deviceRunningDevice)
         .set({ elsewhere: elsewhere === null ? null : toDeviceFields(elsewhere) })
         .run();
+      return { runs, elsewhere, isSaved: true };
     });
   }
 }

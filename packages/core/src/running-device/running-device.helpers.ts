@@ -1,4 +1,3 @@
-import { toContextAfterPause, toPausedContents } from '../routine-run/run-pause.helpers';
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import type {
   DeviceRuns,
@@ -6,9 +5,9 @@ import type {
   RunningDevice,
   RunningDeviceJoin,
   RunningDeviceRead,
+  RunProgress,
 } from './running-device.domain';
-
-const LONGEST_LIVE_SAVE_MILLISECONDS = 35_000;
+import { toLastCountedAt, toRunPausedFrom } from './run-paused-from.helpers';
 
 export function joinRunningDevices({
   stored,
@@ -20,11 +19,10 @@ export function joinRunningDevices({
   }
 
   const [winner, other] = isLater(stored, sent) ? [stored, sent] : [sent, stored];
-  const otherRuns = withoutRuns(other.runs, winner.runs);
-  const waitingRuns = otherRuns
+  const otherRuns = other.runs
     .filter(run => !endedRunIds.includes(run.runId))
     .map(run => toRunPausedFrom(run, winner.takenAt));
-  return { ...winner, runs: [...waitingRuns, ...winner.runs] };
+  return { ...winner, runs: withFurtherRuns(winner.runs, otherRuns) };
 }
 
 export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns {
@@ -35,8 +33,7 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
   }
 
   if (server.deviceId === device.deviceId) {
-    const joinedRuns = withoutRuns(server.runs, runs);
-    return { runs: [...joinedRuns, ...runs], elsewhere: null };
+    return { runs: withFurtherRuns(runs, server.runs), elsewhere: null };
   }
 
   return server.takenAt > device.takenAt
@@ -45,8 +42,12 @@ export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns 
 }
 
 export function toMovedRun(run: SavedRun, now: number): SavedRun {
-  const isLive = now - run.savedAt <= LONGEST_LIVE_SAVE_MILLISECONDS;
-  return isLive ? { ...run, savedAt: now } : run;
+  return { ...run, savedAt: toLastCountedAt(run, now) };
+}
+
+export function isFurtherAlong(run: RunProgress, other: RunProgress): boolean {
+  const stepDifference = run.stepRuns.length - other.stepRuns.length;
+  return stepDifference === 0 ? toPausedElapsed(run) > toPausedElapsed(other) : stepDifference > 0;
 }
 
 export function toTakenAt(now: number, lastTakenAt: number): number {
@@ -68,19 +69,17 @@ function isLater(one: RunningDevice, other: RunningDevice): boolean {
     : one.deviceId > other.deviceId;
 }
 
-function withoutRuns(runs: SavedRun[], others: SavedRun[]): SavedRun[] {
-  return runs.filter(run => others.every(other => other.runId !== run.runId));
+function withFurtherRuns(runs: SavedRun[], others: SavedRun[]): SavedRun[] {
+  const added = others.filter(other => runs.every(run => run.runId !== other.runId));
+  const kept = runs.map(run => {
+    const further = others.find(
+      other => other.runId === run.runId && run.pausedAt !== null && isFurtherAlong(other, run)
+    );
+    return further ?? run;
+  });
+  return [...added, ...kept];
 }
 
-function toRunPausedFrom(savedRun: SavedRun, from: number): SavedRun {
-  const { pauseSeconds = null, pauseChanges = [] } = savedRun;
-  const run = toContextAfterPause({ ...savedRun, pauseSeconds, pauseChanges }, from);
-
-  if (run.pausedAt !== null && run.pauseSeconds === null) {
-    return run;
-  }
-
-  const stepCountsFrom = run.currentStartedAt + run.pausedMilliseconds;
-  const pausedAt = Math.max(from, stepCountsFrom);
-  return { ...run, ...toPausedContents(run, pausedAt, null) };
+function toPausedElapsed({ currentStartedAt, pausedAt, pausedMilliseconds }: RunProgress): number {
+  return pausedAt === null ? 0 : pausedAt - currentStartedAt - pausedMilliseconds;
 }

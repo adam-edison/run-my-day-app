@@ -18,9 +18,10 @@ import {
 import {
   hasRunsElsewhere,
   toRestoredRuns,
+  toRunsJoinedHere,
   toRunsLeftHere,
-  toRunsMovedHere,
   toUnlistedRuns,
+  withJoinedRuns,
 } from './run-list-moves.helpers';
 import { createNewestRunsRead, createSavedRunsRead, takeRuns } from './run-list-requests.helpers';
 import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
@@ -83,14 +84,14 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         assertEvent(event, 'runsRead');
         const left = toRunsLeftHere(context.runs, event);
         const movedAway = context.runs.filter(run => !left.includes(run));
-        const unlisted = toUnlistedRuns(context, event);
-        const message = movedAway.length > 0 ? null : context.message;
+        const unlisted = toUnlistedRuns(left, event);
+        const message = event.elsewhere !== null && movedAway.length > 0 ? null : context.message;
         movedAway.forEach(({ actor }) => enqueue.stopChild(actor));
         enqueue.assign(({ spawn }) => {
           const joined = toRestoredRuns(unlisted, context, input =>
             spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
           );
-          return { runs: [...joined, ...left], elsewhere: event.elsewhere, message };
+          return { runs: withJoinedRuns(left, joined), elsewhere: event.elsewhere, message };
         });
       }),
       joinRunsElsewhere: assign(({ context, spawn }) => {
@@ -98,18 +99,16 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           return {};
         }
 
-        const joined = toRunsMovedHere(context, clock, input =>
+        const runs = toRunsJoinedHere(context, clock, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
-        const movedFromTakenAt = context.elsewhere.takenAt;
-        return { runs: [...joined, ...context.runs], elsewhere: null, movedFromTakenAt };
+        return { runs, elsewhere: null, movedFromTakenAt: context.elsewhere.takenAt };
       }),
       moveRunsHere: assign(({ context, spawn }) => {
-        const moved = toRunsMovedHere(context, clock, input =>
+        const runs = toRunsJoinedHere(context, clock, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
         const movedFromTakenAt = context.elsewhere?.takenAt ?? context.movedFromTakenAt;
-        const runs = [...context.runs, ...moved];
         return { runs, elsewhere: null, movedFromTakenAt, message: null };
       }),
       takeRuns: () => takeRuns(apis.runStore, clock),

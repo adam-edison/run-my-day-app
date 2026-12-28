@@ -1,3 +1,4 @@
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 import {
   isSentWithoutChangeId,
   type OutboxChange,
@@ -69,15 +70,22 @@ export class SyncServerClient implements SyncServerInterface {
     return { type: 'refused', rejection: result.rejection };
   }
 
-  async refreshRuns(signal: AbortSignal): Promise<void> {
+  async refreshRuns(signal: AbortSignal): Promise<DeviceRuns> {
     const { runs } = await this.deviceData.whenOpen();
     const runningDevice = await this.serverApis.runningDeviceApi.readRunningDevice(signal);
     const { runs: openRuns } = await this.deviceData.whenOpen();
 
-    if (openRuns === runs) {
-      runs.followServer(runningDevice);
+    if (openRuns !== runs) {
+      return openRuns.readRuns();
+    }
+
+    const { isSaved, ...followed } = runs.followServer(runningDevice);
+
+    if (isSaved) {
       this.deviceData.notify('runsChanged');
     }
+
+    return followed;
   }
 
   async refresh(signal: AbortSignal): Promise<void> {

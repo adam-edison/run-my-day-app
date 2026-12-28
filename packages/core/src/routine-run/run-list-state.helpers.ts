@@ -2,7 +2,7 @@ import type { RoutineRunState } from './routine-run.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type { ListedRun, RunListSnapshot, RunListState, WaitingRun } from './run-list.domain';
-import { toRunsInPauseOrder } from './run-list-moves.helpers';
+import { toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
   routineId: '',

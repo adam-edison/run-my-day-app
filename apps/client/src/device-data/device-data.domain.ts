@@ -29,6 +29,7 @@ import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
@@ -173,7 +174,7 @@ export interface DeviceLoaderInterface {
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
-  refreshRuns(signal: AbortSignal): Promise<void>;
+  refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
   queueChange(): void;
   noticeTakenRuns(): void;
 }

@@ -11,7 +11,7 @@ export function useRunElsewhere() {
   const runHere = useCallback(async () => {
     const { phase, routineId } = await moveRunHere(actor);
 
-    if (phase !== 'idle') {
+    if (phase === 'running' || phase === 'paused') {
       router.push({ pathname: '/routines/[id]/run', params: { id: routineId } });
     }
   }, [actor]);

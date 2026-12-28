@@ -23,7 +23,7 @@ import type {
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
-import type { RunningDevice } from '../running-device/running-device.domain';
+import type { DeviceRuns, RunningDevice } from '../running-device/running-device.domain';
 import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
@@ -101,7 +101,7 @@ export interface OutboxInterface {
 
 export interface SyncServerInterface {
   sendEntry(entry: OutboxEntry, signal: AbortSignal): Promise<SendResult>;
-  refreshRuns(signal: AbortSignal): Promise<void>;
+  refreshRuns(signal: AbortSignal): Promise<DeviceRuns>;
   refresh(signal: AbortSignal): Promise<void>;
 }
 
