@@ -7,6 +7,7 @@ import type { AwilixContainer } from 'awilix';
 import type { ActivityLogServiceInterface } from '../activity-log/activity-log.domain';
 import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
+import type { BlockServiceInterface } from '../block/block.domain';
 import type {
   CalendarEventsReadServiceInterface,
   CalendarServiceInterface,
@@ -42,6 +43,7 @@ interface ApiServices {
   routineService: RoutineServiceInterface;
   taskViewService: TaskViewServiceInterface;
   playlistService: PlaylistServiceInterface;
+  blockService: BlockServiceInterface;
   activityLogService: ActivityLogServiceInterface;
   dayAndTimeService: DayAndTimeServiceInterface;
   calendarService: CalendarServiceInterface;
@@ -62,6 +64,7 @@ export interface ApiRouterInput {
   routineController: { routes: Router<typeof contract.routines, ApiContext> };
   taskViewController: { routes: Router<typeof contract.taskViews, ApiContext> };
   playlistController: { routes: Router<typeof contract.playlists, ApiContext> };
+  blockController: { routes: Router<typeof contract.blocks, ApiContext> };
   activityLogController: { routes: Router<typeof contract.activityLog, ApiContext> };
   dayAndTimeController: { routes: Router<typeof contract.dayAndTime, ApiContext> };
   deviceSyncController: { routes: Router<typeof contract.deviceSync, ApiContext> };

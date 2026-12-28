@@ -40,6 +40,7 @@ import { MusicFolderAccessFake } from '../_fakes/music-library/music-folder-acce
 import { TracksPerPageFake } from '../_fakes/music-library/tracks-per-page.fake';
 import { ClipboardFake } from '../_fakes/clipboard/clipboard.fake';
 import { ScreenWakeLockFake } from '../_fakes/screen-wake-lock/screen-wake-lock.fake';
+import { BlockApiFake } from '../_fakes/block/block-api.fake';
 import { PlaylistApiFake } from '../_fakes/playlist/playlist-api.fake';
 import { RoutineApiFake } from '../_fakes/routine/routine-api.fake';
 import { TaskApiFake } from '../_fakes/task/task-api.fake';
@@ -64,6 +65,7 @@ interface AppClientFakes {
   taskViewApi?: TaskViewApiInterface;
   routineApi?: AppClients['routineApi'];
   playlistApi?: AppClients['playlistApi'];
+  blockApi?: AppClients['blockApi'];
   taskCommentApi?: TaskCommentApiInterface;
   taskImageApi?: TaskImageApiInterface;
   imagePicker?: ImagePickerInterface;
@@ -155,10 +157,12 @@ function createItemClientsFake({
   taskViewApi = new TaskViewApiFake(),
   routineApi = new RoutineApiFake(),
   playlistApi = new PlaylistApiFake(),
+  blockApi = new BlockApiFake(),
   taskCommentApi = new TaskCommentApiFake(),
   historyApi = new HistoryApiFake(),
 }: AppClientFakes) {
-  return { taskApi, taskViewApi, routineApi, playlistApi, taskCommentApi, historyApi };
+  const listApis = { taskApi, taskViewApi, routineApi, playlistApi, blockApi };
+  return { ...listApis, taskCommentApi, historyApi };
 }
 
 function createSettingClientsFake({

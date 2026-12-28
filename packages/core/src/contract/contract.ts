@@ -1,4 +1,5 @@
 import { activityLogContract } from './activity-log.contract';
+import { blockContract } from './block.contract';
 import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
 import { deviceSyncContract } from './device-sync.contract';
@@ -24,6 +25,7 @@ export const contract = {
   routines: routineContract,
   taskViews: taskViewContract,
   playlists: playlistContract,
+  blocks: blockContract,
   activityLog: activityLogContract,
   dayAndTime: dayAndTimeContract,
   deviceSync: deviceSyncContract,

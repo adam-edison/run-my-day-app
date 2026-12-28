@@ -24,12 +24,14 @@ describe('server copy with refused items kept', () => {
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
     };
     const device = {
       tasks: [{ ...vitamins, title: 'Take vitamins' }, payRent],
       routines: [],
       taskViews: [],
       playlists: [],
+      blocks: [],
     };
 
     const kept = toKeptCopy(server, device, [vitamins.id]);
@@ -70,7 +72,7 @@ describe('server copy with refused items kept', () => {
       ...cleaning,
       entries: [{ id: '5a2b3c4d-0000-4000-8000-000000000013', routineId: weekday.id }],
     };
-    const noOthers = { tasks: [], taskViews: [], playlists: [] };
+    const noOthers = { tasks: [], taskViews: [], playlists: [], blocks: [] };
     const server = { ...noOthers, routines: [cleaning, serverWeekday, morning] };
     const device = { ...noOthers, routines: [deviceCleaning, weekday, morning] };
 
@@ -92,7 +94,7 @@ describe('server copy with refused items kept', () => {
     };
     const reading = { ...errands, id: '6a2b3c4d-0000-4000-8000-000000000002', name: 'Reading' };
     const deviceErrands = { ...errands, manualOrder: [buyMilkId, payRentId] };
-    const noOthers = { tasks: [], routines: [], playlists: [] };
+    const noOthers = { tasks: [], routines: [], playlists: [], blocks: [] };
     const server = { ...noOthers, taskViews: [errands] };
     const device = { ...noOthers, taskViews: [deviceErrands, reading] };
 
@@ -110,7 +112,7 @@ describe('server copy with refused items kept', () => {
       entries: [],
     };
     const focus = { ...kitchen, id: '7a2b3c4d-0000-4000-8000-000000000002', name: 'Focus' };
-    const noOthers = { tasks: [], routines: [], taskViews: [] };
+    const noOthers = { tasks: [], routines: [], taskViews: [], blocks: [] };
     const server = { ...noOthers, playlists: [kitchen, { ...focus, name: 'Deep focus' }] };
     const device = { ...noOthers, playlists: [{ ...kitchen, name: 'Cooking' }, focus] };
 

@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
@@ -5,6 +6,7 @@ import type { TaskView } from '@run-my-day/core/task-view';
 
 import type { DeviceServerApis } from '../../../src/device-data/device-data.domain';
 import { SessionFake } from '../authentication/session.fake';
+import { BlockApiFake } from '../block/block-api.fake';
 import { ConnectionEventsFake } from '../connection/connection-events.fake';
 import { ChangeStreamFake } from './change-stream.fake';
 import { DeviceCopyApiFake } from './device-copy-api.fake';
@@ -22,6 +24,7 @@ interface DeviceServerContents {
   taskViews?: TaskView[];
   routines?: Routine[];
   playlists?: Playlist[];
+  blocks?: Block[];
 }
 
 type ServerMethod = {
@@ -39,6 +42,7 @@ export class DeviceServerFake {
   readonly routineApi: CurrentTasksRoutineApiFake;
   readonly taskViewApi: TaskViewServerFake;
   readonly playlistApi: PlaylistApiFake;
+  readonly blockApi: BlockApiFake;
   readonly runLogApi = new RunLogServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
@@ -51,16 +55,19 @@ export class DeviceServerFake {
     taskViews = [],
     routines = [],
     playlists = [],
+    blocks = [],
   }: DeviceServerContents = {}) {
     this.taskApi = new RunTaskApiFake(tasks);
     this.routineApi = new CurrentTasksRoutineApiFake(routines, this.taskApi);
     this.taskViewApi = new TaskViewServerFake(taskViews);
     this.playlistApi = new PlaylistApiFake(playlists);
+    this.blockApi = new BlockApiFake(blocks);
     const listApis = {
       taskApi: this.toAnswering(this.taskApi),
       taskViewApi: this.toAnswering(this.taskViewApi),
       routineApi: this.toAnswering(this.routineApi),
       playlistApi: this.toAnswering(this.playlistApi),
+      blockApi: this.toAnswering(this.blockApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);

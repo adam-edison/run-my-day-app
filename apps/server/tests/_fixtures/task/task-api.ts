@@ -4,6 +4,7 @@ import request from 'supertest';
 import { ActivityLogRepositoryFake } from '../../_fakes/activity-log/activity-log-repository.fake';
 import { AppliedChangeRepositoryFake } from '../../_fakes/applied-change/applied-change-repository.fake';
 import { SignedInAuthenticationClientFake } from '../../_fakes/authentication/authentication-client.fake';
+import { BlockRepositoryFake } from '../../_fakes/block/block-repository.fake';
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeRepositoryFake } from '../../_fakes/day-and-time/day-and-time-repository.fake';
 import { PlaylistRepositoryFake } from '../../_fakes/playlist/playlist-repository.fake';
@@ -31,6 +32,7 @@ export function createTaskApiContainer(userId: string, clockClient: ClockClientF
     taskCommentRepository: asValue(new TaskCommentRepositoryFake()),
     routineRepository: asValue(new RoutineRepositoryFake()),
     playlistRepository: asValue(new PlaylistRepositoryFake()),
+    blockRepository: asValue(new BlockRepositoryFake()),
     taskViewRepository: asValue(new TaskViewRepositoryFake()),
     activityLogRepository: asValue(new ActivityLogRepositoryFake()),
     appliedChangeRepository: asValue(new AppliedChangeRepositoryFake()),

@@ -1,0 +1,125 @@
+import { z } from 'zod';
+
+import { changeIdShape } from '../change/change-id.domain';
+import { itemIdsSchema, itemOrderSchema } from '../change/item-changes.domain';
+import { createRequiredTextSchemas } from '../task/required-text.domain';
+
+const nameSchemas = createRequiredTextSchemas('name');
+
+export const maxBufferMinutes = 240;
+
+export const blockNameSchema = nameSchemas.request;
+
+export const bufferMinutesSchema = z.int().min(0).max(maxBufferMinutes);
+
+export const viewLimitSchema = z.strictObject({
+  unit: z.enum(['tasks', 'steps', 'minutes']),
+  count: z.int().min(1),
+});
+
+const routineEntrySchema = z.strictObject({ id: z.uuid(), routineId: z.uuid() });
+
+const viewEntrySchema = z.strictObject({
+  id: z.uuid(),
+  taskViewId: z.uuid().nullable(),
+  limit: viewLimitSchema.nullable(),
+});
+
+export const blockEntrySchema = z.union([routineEntrySchema, viewEntrySchema]);
+
+export const blockSchema = z.strictObject({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  name: nameSchemas.stored,
+  isArchived: z.boolean(),
+  bufferMinutes: bufferMinutesSchema,
+  isRepeating: z.boolean(),
+  entries: z.array(blockEntrySchema),
+});
+
+export const blockListSchema = z.array(blockSchema);
+
+export const createBlockRequestSchema = z.strictObject({
+  name: blockNameSchema,
+  operationId: z.uuid().optional(),
+});
+
+export const blockIdRequestSchema = z.strictObject({ id: z.uuid() });
+
+export const blockChangeRequestSchema = blockIdRequestSchema.extend(changeIdShape);
+
+const viewLimitChangeSchema = z.strictObject({
+  id: z.uuid(),
+  limit: viewLimitSchema.nullable(),
+});
+
+export const updateBlockRequestSchema = blockChangeRequestSchema.extend({
+  name: blockNameSchema.optional(),
+  bufferMinutes: bufferMinutesSchema.optional(),
+  isRepeating: z.boolean().optional(),
+  entryChanges: z
+    .strictObject({
+      added: z.array(blockEntrySchema),
+      changed: z.array(viewLimitChangeSchema),
+      deletedIds: itemIdsSchema,
+      order: itemOrderSchema.optional(),
+    })
+    .optional(),
+});
+
+export type ViewLimit = z.infer<typeof viewLimitSchema>;
+
+export type BlockEntry = z.infer<typeof blockEntrySchema>;
+
+export type Block = z.infer<typeof blockSchema>;
+
+export type CreateBlockRequest = z.infer<typeof createBlockRequestSchema>;
+
+export type BlockIdRequest = z.infer<typeof blockIdRequestSchema>;
+
+export type BlockChangeRequest = z.infer<typeof blockChangeRequestSchema>;
+
+export type UpdateBlockRequest = z.infer<typeof updateBlockRequestSchema>;
+
+export type BlockEntryChanges = NonNullable<UpdateBlockRequest['entryChanges']>;
+
+export type BlockUpdate = Omit<Block, 'createdAt' | 'isArchived'>;
+
+export interface NamedBlock {
+  id?: string;
+  name: string;
+}
+
+export type BlockRejection =
+  'invalidBlock' | 'nameTaken' | 'notFound' | 'blockLocked' | 'unauthorized' | 'forbidden';
+
+export interface BlockNameRefusal {
+  rejection: 'nameTaken';
+  takenName: string;
+}
+
+export type BlockRefusal = { rejection: 'notFound' | 'blockLocked' } | BlockNameRefusal;
+
+export type BlockUpdateResult =
+  { type: 'update'; update: BlockUpdate } | { type: 'refused'; refusal: BlockRefusal };
+
+interface BlockRejected {
+  type: 'rejected';
+  rejection: BlockRejection;
+  takenName?: string;
+}
+
+export type CreateBlockResult = { type: 'created'; block: Block } | BlockRejected;
+
+export type LoadBlockResult = { type: 'loaded'; block: Block } | BlockRejected;
+
+export type SaveBlockResult = { type: 'saved'; block: Block } | BlockRejected;
+
+export interface BlockApiInterface {
+  listBlocks(signal: AbortSignal): Promise<Block[]>;
+  createBlock(request: CreateBlockRequest, signal: AbortSignal): Promise<CreateBlockResult>;
+  getBlock(request: BlockIdRequest, signal: AbortSignal): Promise<LoadBlockResult>;
+  saveBlock(request: UpdateBlockRequest, signal: AbortSignal): Promise<SaveBlockResult>;
+  archiveBlock(request: BlockChangeRequest, signal: AbortSignal): Promise<SaveBlockResult>;
+  restoreBlock(request: BlockChangeRequest, signal: AbortSignal): Promise<SaveBlockResult>;
+}

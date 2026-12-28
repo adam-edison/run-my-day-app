@@ -1,3 +1,4 @@
+import { type Block, withoutTaskView } from '@run-my-day/core/block';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
@@ -12,6 +13,7 @@ import { asc, gt, inArray, max } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
+  deviceBlock,
   deviceDayAndTimeVersion,
   devicePlaylist,
   deviceRoutine,
@@ -24,7 +26,12 @@ export const WRITE_PAGE_SIZE = 100;
 
 export function toNextPosition(
   transaction: DeviceTransaction,
-  table: typeof deviceTask | typeof deviceRoutine | typeof deviceTaskView | typeof devicePlaylist
+  table:
+    | typeof deviceTask
+    | typeof deviceRoutine
+    | typeof deviceTaskView
+    | typeof devicePlaylist
+    | typeof deviceBlock
 ): number {
   const last = max(table.position);
   const row = transaction.select({ last }).from(table).get();
@@ -63,6 +70,19 @@ export function writePlaylists(transaction: DeviceTransaction, playlists: Playli
   playlists.forEach((playlist, position) =>
     transaction.insert(devicePlaylist).values({ id: playlist.id, position, playlist }).run()
   );
+}
+
+export function writeBlocks(transaction: DeviceTransaction, blocks: Block[]): void {
+  transaction.delete(deviceBlock).run();
+  blocks.forEach((block, position) =>
+    transaction.insert(deviceBlock).values({ id: block.id, position, block }).run()
+  );
+}
+
+export function takeViewFromBlocks(transaction: DeviceTransaction, taskViewId: string): void {
+  const rows = readBlockRows(transaction);
+  const blocks = rows.map(row => withoutTaskView(row.block, taskViewId));
+  writeBlocks(transaction, blocks);
 }
 
 export function writeHistory(transaction: DeviceTransaction, history: DayAndTimeVersion[]): void {
@@ -156,6 +176,11 @@ export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
 export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(devicePlaylist.position);
   return database.select().from(devicePlaylist).orderBy(byPosition).all();
+}
+
+export function readBlockRows(database: DeviceDatabase | DeviceTransaction) {
+  const byPosition = asc(deviceBlock.position);
+  return database.select().from(deviceBlock).orderBy(byPosition).all();
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

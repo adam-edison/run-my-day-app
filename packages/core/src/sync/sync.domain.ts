@@ -1,3 +1,4 @@
+import type { BlockIdRequest, CreateBlockRequest, UpdateBlockRequest } from '../block/block.domain';
 import type { EntryListChanges, Identified } from '../change/item-changes.domain';
 import type {
   CreatePlaylistRequest,
@@ -50,10 +51,19 @@ export type OutboxChange =
   | { type: 'updatePlaylist'; request: UpdatePlaylistRequest }
   | { type: 'archivePlaylist'; request: PlaylistIdRequest }
   | { type: 'restorePlaylist'; request: PlaylistIdRequest }
+  | { type: 'createBlock'; request: CreateBlockRequest }
+  | { type: 'updateBlock'; request: UpdateBlockRequest }
+  | { type: 'archiveBlock'; request: BlockIdRequest }
+  | { type: 'restoreBlock'; request: BlockIdRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
+
+export type ListSave = Extract<
+  OutboxChange,
+  { type: 'updateRoutine' | 'updatePlaylist' | 'updateBlock' }
+>;
 
 export interface EntryListSave<Entry extends Identified> {
   id: string;

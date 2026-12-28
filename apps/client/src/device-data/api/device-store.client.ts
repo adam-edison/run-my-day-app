@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Playlist } from '@run-my-day/core/playlist';
 import {
@@ -6,12 +7,7 @@ import {
   type SavedRoutine,
   withRunStart,
 } from '@run-my-day/core/routine';
-import {
-  findRefusedEntryIds,
-  findRefusedItemIds,
-  toSendableEntries,
-  toKeptCopy,
-} from '@run-my-day/core/sync';
+import { findRefusedEntryIds, findRefusedItemIds, toSendableEntries } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import { asc, eq, inArray } from 'drizzle-orm';
@@ -26,6 +22,7 @@ import type {
   ServerCopy,
 } from '../device-data.domain';
 import {
+  deviceBlock,
   deviceDayAndTimeVersion,
   deviceLoad,
   devicePlaylist,
@@ -34,21 +31,19 @@ import {
   deviceTaskView,
   outboxEntry,
 } from '../device-data.schema';
-import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { replaceDeviceCopy } from '../device-copy-rows.helpers';
 import {
+  readBlockRows,
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
+  takeViewFromBlocks,
   toNextPosition,
   toTaskFields,
   writeHistory,
 } from '../device-store-rows.helpers';
-import {
-  toTaskValuesMoment,
-  replaceTaskValues,
-  writeTaskValues,
-} from '../device-task-values.helpers';
+import { toTaskValuesMoment, writeTaskValues } from '../device-task-values.helpers';
 import { readStoredEntries } from './device-outbox.client';
 
 export class DeviceStoreClient implements DeviceStoreInterface {
@@ -73,6 +68,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   hasLoadedPlaylists(): boolean {
     const loads = this.database.select().from(deviceLoad).all();
     return loads.some(load => load.hasPlaylists);
+  }
+
+  hasLoadedBlocks(): boolean {
+    const loads = this.database.select().from(deviceLoad).all();
+    return loads.some(load => load.hasBlocks);
   }
 
   hasTasks(): boolean {
@@ -107,6 +107,11 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   readPlaylists(): Playlist[] {
     const rows = readPlaylistRows(this.database);
     return rows.map(row => row.playlist);
+  }
+
+  readBlocks(): Block[] {
+    const rows = readBlockRows(this.database);
+    return rows.map(row => row.block);
   }
 
   readHistory(): DayAndTimeVersion[] {
@@ -166,6 +171,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     this.database.transaction(transaction => {
       const matchesTaskView = eq(deviceTaskView.id, change.itemId);
       transaction.delete(deviceTaskView).where(matchesTaskView).run();
+      takeViewFromBlocks(transaction, change.itemId);
       queueChange(transaction, change);
     });
   }
@@ -176,6 +182,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const values = { id: playlist.id, position, playlist };
       const update = { set: { playlist }, target: devicePlaylist.id };
       transaction.insert(devicePlaylist).values(values).onConflictDoUpdate(update).run();
+      queueChange(transaction, change);
+    });
+  }
+
+  saveBlock(block: Block, change: DeviceChange): void {
+    this.database.transaction(transaction => {
+      const position = toNextPosition(transaction, deviceBlock);
+      const values = { id: block.id, position, block };
+      const update = { set: { block }, target: deviceBlock.id };
+      transaction.insert(deviceBlock).values(values).onConflictDoUpdate(update).run();
       queueChange(transaction, change);
     });
   }
@@ -198,17 +214,8 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       }
 
       const refusedItemIds = findRefusedItemIds(entries);
-      const server = toDeviceCopy(copy);
-      const device = readDeviceCopy(transaction);
-      const kept = toKeptCopy(server, device, refusedItemIds);
-      writeDeviceCopy(transaction, kept);
-      writeHistory(transaction, copy.history);
       const moment = toTaskValuesMoment(copy.history, this.momentSource);
-      const replacement = { before: device.tasks, after: kept.tasks };
-      replaceTaskValues(transaction, replacement, moment);
-      transaction.delete(deviceLoad).run();
-      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true, hasPlaylists: true };
-      transaction.insert(deviceLoad).values(load).run();
+      replaceDeviceCopy(transaction, { copy, refusedItemIds, moment });
       return 'replaced';
     });
   }

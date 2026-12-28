@@ -116,7 +116,7 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi, taskViewApi, playlistApi, runLogApi }: DeviceServerApis,
+  { taskApi, routineApi, taskViewApi, playlistApi, blockApi, runLogApi }: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
@@ -143,6 +143,10 @@ function sendChange(
     updatePlaylist: request => playlistApi.savePlaylist(request, signal),
     archivePlaylist: request => playlistApi.archivePlaylist(request, signal),
     restorePlaylist: request => playlistApi.restorePlaylist(request, signal),
+    createBlock: request => blockApi.createBlock(request, signal),
+    updateBlock: request => blockApi.saveBlock(request, signal),
+    archiveBlock: request => blockApi.archiveBlock(request, signal),
+    restoreBlock: request => blockApi.restoreBlock(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
   };

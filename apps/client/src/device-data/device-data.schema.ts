@@ -1,3 +1,4 @@
+import type { Block } from '@run-my-day/core/block';
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Playlist } from '@run-my-day/core/playlist';
@@ -70,6 +71,12 @@ export const devicePlaylist = sqliteTable('playlist', {
   playlist: text('playlist', { mode: 'json' }).$type<Playlist>().notNull(),
 });
 
+export const deviceBlock = sqliteTable('block', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  block: text('block', { mode: 'json' }).$type<Block>().notNull(),
+});
+
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
   position: integer('position').primaryKey(),
   version: text('version', { mode: 'json' }).$type<DayAndTimeVersion>().notNull(),
@@ -102,4 +109,5 @@ export const deviceLoad = sqliteTable('device_load', {
   loadedAt: text('loaded_at').notNull(),
   hasTaskViews: integer('has_task_views', { mode: 'boolean' }).notNull().default(false),
   hasPlaylists: integer('has_playlists', { mode: 'boolean' }).notNull().default(false),
+  hasBlocks: integer('has_blocks', { mode: 'boolean' }).notNull().default(false),
 });

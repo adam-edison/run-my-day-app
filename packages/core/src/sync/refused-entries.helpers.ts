@@ -1,6 +1,12 @@
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from './sync.domain';
 
-const creationTypes = ['createTask', 'createRoutine', 'createTaskView', 'createPlaylist'] as const;
+const creationTypes = [
+  'createTask',
+  'createRoutine',
+  'createTaskView',
+  'createPlaylist',
+  'createBlock',
+] as const;
 
 export function toItemId({ id, change }: OutboxEntry): string {
   if (isCreation(change)) {
