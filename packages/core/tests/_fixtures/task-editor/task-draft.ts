@@ -10,6 +10,8 @@ export function toTaskDraft(steps: StepDraft[], groups: StepGroupDraft[] = []): 
     title: 'Tabata',
     status: 'ready',
     priority: 'none',
+    categoryId: null,
+    tagIds: [],
     notes: '',
     groups,
     steps,

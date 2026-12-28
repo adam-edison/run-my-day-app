@@ -18,6 +18,8 @@ export interface ClaudeSession {
   folder: string;
   pid: number | undefined;
   isWorking: boolean;
+  isDone: boolean | undefined;
+  hasBackgroundWork: boolean;
   startedAt: number;
 }
 

@@ -5,6 +5,7 @@ import type {
   ManualOrderRequest,
   RenameTaskViewRequest,
   TaskView,
+  TaskViewProperty,
   UpdateTaskViewRequest,
 } from '@run-my-day/core/task-view';
 import type {
@@ -17,7 +18,8 @@ import type {
 } from '@run-my-day/core/task-view-picker';
 
 import type { UndoControls } from '../form/editor.domain';
-import type { QueryCounts } from '../list-query/list-query.domain';
+import type { LabelDialogsProps, LabelManage, LoadedLabels } from '../label/label.domain';
+import type { FilterIdsProps, QueryCounts } from '../list-query/list-query.domain';
 import type { PageListMove } from '../navigation/page-list-drag.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
@@ -47,7 +49,19 @@ export interface TaskViewServerInterface {
   addToManualOrder: TaskViewSend<ManualOrderRequest>;
 }
 
+export interface LabelViewsProps {
+  list: LoadedLabels;
+  manage: Pick<LabelManage, 'move' | 'refusedMoveCount' | 'openEdit' | 'openDelete'>;
+  problem: string | null;
+  onRefused: (text: string) => void;
+}
+
+export interface FilterLabelValueProps extends FilterIdsProps<TaskViewProperty> {
+  list: LoadedLabels;
+}
+
 export interface TaskViewListProps {
+  labelViews: LabelViewsProps;
   phase: TaskViewPickerPhase;
   allTasksCount: number;
   builtInChoices: TaskViewChoice[];
@@ -122,6 +136,7 @@ export interface TaskViewActor {
 }
 
 export interface TaskViews extends TaskViewActor {
+  labelList: LoadedLabels;
   refresh: () => void;
   viewAutosaveProps: ViewAutosaveProps;
   shownQuery: ShownTaskViewQuery;
@@ -188,4 +203,5 @@ export interface TaskViewDialogsProps {
   saveViewProps: SaveViewProps;
   renameViewProps: RenameViewProps;
   deleteViewProps: DeleteViewProps;
+  labelDialogsProps: LabelDialogsProps;
 }

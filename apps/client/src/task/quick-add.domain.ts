@@ -9,6 +9,8 @@ import type {
 import type { ReactNode } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 
+import type { TaskLabelValues } from '../label/label.domain';
+
 export interface QuickAddFormProps {
   isShown: boolean;
   draft: NewTaskDraft;
@@ -21,6 +23,8 @@ export interface QuickAddFormProps {
   onChangeStatus: (status: NewTaskStatus) => void;
   onChangePriority: (priority: TaskPriority) => void;
   onChangeDue: (due: DueDraft, repeat: Repeat | null) => void;
+  onChangeCategory: (categoryId: string | null) => void;
+  onChangeTags: (tagIds: string[]) => void;
   onClear: () => void;
   onAdd: () => void;
   onAddAndOpen: () => void;
@@ -28,8 +32,10 @@ export interface QuickAddFormProps {
 
 export interface QuickAddChipProps {
   label: string;
-  leading: ReactNode;
+  leading?: ReactNode;
   text: string;
+  spokenText?: string;
+  contents?: ReactNode;
   isChosen?: boolean;
   isMenuOpen?: boolean;
   canChoose: boolean;
@@ -46,6 +52,12 @@ export interface PriorityChipProps {
   priority: TaskPriority;
   canChoose: boolean;
   onChangePriority: (priority: TaskPriority) => void;
+}
+
+export interface LabelChipsProps extends TaskLabelValues {
+  canChoose: boolean;
+  onChangeCategory: (categoryId: string | null) => void;
+  onChangeTags: (tagIds: string[]) => void;
 }
 
 export interface DueChipsProps {

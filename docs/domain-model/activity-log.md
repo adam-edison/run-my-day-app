@@ -5,7 +5,8 @@ The activity log records each event with its time, the item it is about, and the
 - Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
-- Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.
+- Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
+- Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine is recorded with its own start and end.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
@@ -74,6 +75,17 @@ A step group is an item of its own, the same as a step. Adding, deleting, renami
 10:00  you ungroup "Round"
     -> group "Round": one deleted event
     -> task "Tabata": step order Round (Work, Rest, Set break) -> Work, Rest, Set break
+```
+
+A change to a task's category or tags is an edit of the task. The event holds the names of the category and the tags at that time, so a later rename or delete does not change it. When two tags have the same name, the event also names the tags above a nested one, such as Work › Planning.
+
+```text
+10:00  you give "Water plants" the tags Garden and Watering
+10:01  you remove Garden, and leave the task
+    -> task "Water plants": one edit event at 10:01, tags none -> Watering
+11:00  you rename the tag Watering to "Plants"
+    -> tag "Plants": one edit event, name "Watering" -> "Plants"
+    -> the event at 10:01 still says Watering
 ```
 
 A comment is an item of its own too. Its events in one editing session merge the same way: a comment added and then edited in one session is one added event with its last text, and a comment added and then deleted in the same session leaves no event.

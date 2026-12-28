@@ -7,6 +7,8 @@ export const pauseLengthSecondsSchema = z.int().positive();
 
 export const addedSecondsSchema = z.int().positive();
 
+export const doneStepCountSchema = z.int().nonnegative().optional();
+
 export const stepRunResultSchema = z.strictObject({
   estimateSeconds: stepEstimateSecondsSchema,
   realSeconds: z.int().nonnegative().max(maxTimeSpentSeconds),
@@ -31,6 +33,7 @@ export const routineRunEndedEventSchema = routineEventFieldsSchema.extend({
     runId: z.uuid(),
     routineName: routineNameSchema,
     outcome: z.enum(['complete', 'incomplete']),
+    doneStepCount: doneStepCountSchema,
   }),
 });
 

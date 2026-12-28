@@ -7,6 +7,8 @@ import { toAllFilter } from '../_fixtures/task-view/view-filters';
 const defaults = {
   status: 'inbox' as const,
   priority: 'none' as const,
+  categoryId: null,
+  tagIds: [],
   due: { date: '', time: '', isOptional: false },
   repeat: null,
 };
@@ -58,7 +60,12 @@ describe('the status a new task takes from each status condition', () => {
       'inbox',
     ],
   ])('for "status %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.status).toBe(expected);
   });
@@ -81,7 +88,12 @@ describe('the priority a new task takes from each priority condition', () => {
     ['is not empty', [{ property: 'priority', operator: 'isNotEmpty' }], 'none'],
     ['is empty', [{ property: 'priority', operator: 'isEmpty' }], 'none'],
   ])('for "priority %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.priority).toBe(expected);
   });
@@ -149,7 +161,12 @@ describe('the due date a new task takes from each due condition, with today Dece
       '2026-12-19',
     ],
   ])('for "due %s" with %j takes "%s"', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect(values.due).toEqual({ date: expected, time: '', isOptional: false });
   });
@@ -163,6 +180,6 @@ describe('fields a new task cannot set', () => {
       { property: 'createdAt', operator: 'is', value: { daysFromToday: 0 } }
     );
 
-    expect(toNewTaskValues({ filter, defaults, today })).toEqual(defaults);
+    expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual(defaults);
   });
 });

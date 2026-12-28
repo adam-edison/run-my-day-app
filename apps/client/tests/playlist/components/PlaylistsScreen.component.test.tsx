@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, within } from '@testing-library/react-native';
 import { FlatList } from 'react-native';
 
 import { FailingPlaylistListApiFake } from '../../_fakes/playlist/failing-playlist-list-api.fake';
@@ -116,7 +116,7 @@ describe('playlists page', () => {
     await user.type(screen.getByLabelText('Playlist name'), '   ');
     await user.press(screen.getByRole('button', { name: 'Add playlist' }));
     await screen.findByText('Enter a name.');
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await fireEvent(screen.getByLabelText('Playlist name'), 'requestClose');
 
     await user.press(screen.getByRole('button', { name: 'New playlist' }));
 

@@ -86,6 +86,25 @@ describe('delivering GitHub posts to a stream', () => {
     });
   });
 
+  describe('when a program of the session still runs in the background', () => {
+    it('leaves the session alone, and delivers the new posts once the program ends', async () => {
+      const harness = await startIdleStreams(ONE_TICKET);
+      await changeFakeSession(harness, SESSION_NAME, { state: 'blocked', status: 'busy' });
+      answerGitHub(harness, {
+        'issues/38/comments': [makeGitHubComment('developer', TICKET_COMMENT)],
+      });
+
+      const linesWhileBusy = await checkStreams(harness);
+      const stopsWhileBusy = await listClaudeCalls(harness, 'stop');
+      await changeFakeSession(harness, SESSION_NAME, { status: 'idle' });
+      const linesWhenIdle = await checkStreams(harness);
+
+      expect(linesWhileBusy).toEqual([]);
+      expect(stopsWhileBusy).toEqual([]);
+      expect(linesWhenIdle).toEqual(['Stream 1: woken with new posts from GitHub']);
+    });
+  });
+
   describe('when claude lists an idle session as working after a stop and a start', () => {
     it('wakes the stream with the new posts', async () => {
       const harness = await startIdleStreams(ONE_TICKET);

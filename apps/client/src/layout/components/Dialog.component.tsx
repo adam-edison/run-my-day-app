@@ -20,6 +20,7 @@ export function Dialog({
   isFullScreenOnPhone,
   hasHeaderBar,
   isNearTop,
+  isUnpadded,
   onShow,
   onDismiss,
   onEscape,
@@ -73,7 +74,7 @@ export function Dialog({
           <RaisedSurface
             {...dialogProps}
             shape="dialog"
-            style={[styles.dialog, footer !== undefined && styles.scrollingDialog]}
+            style={[styles.dialog, ...toContentStyles(styles, { footer, isUnpadded })]}
           >
             {contents}
           </RaisedSurface>
@@ -81,6 +82,14 @@ export function Dialog({
       )}
     </Modal>
   );
+}
+
+function toContentStyles(
+  styles: ReturnType<typeof useStyles>,
+  { footer, isUnpadded = false }: Pick<DialogProps, 'footer' | 'isUnpadded'>
+) {
+  const canScroll = isUnpadded || footer !== undefined;
+  return [isUnpadded && styles.unpaddedDialog, canScroll && styles.scrollingDialog];
 }
 
 const fullScreenHeight: DimensionValue =
@@ -99,6 +108,7 @@ const useStyles = themedStyles(colors => ({
   },
   nearTop: { justifyContent: 'flex-start', paddingTop: nearTopOffset },
   dialog: { width: '100%', maxWidth: 420, gap: spacing.md, padding: 14 },
+  unpaddedDialog: { gap: 0, padding: 0 },
   scrollingDialog: { maxHeight: '100%' },
   fullScreenDialog: {
     width: '100%',

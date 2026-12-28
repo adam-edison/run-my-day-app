@@ -1,5 +1,6 @@
 import type { AppClients } from '../../../src/app.domain';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
+import { DeviceLabelClient } from '../../../src/device-data/api/device-label.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
 import { DevicePlaylistClient } from '../../../src/device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
@@ -27,15 +28,17 @@ export function createDeviceAppClients(
   const syncServer = new SyncServerClient({ deviceData, serverApis: apis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const deviceRun = new DeviceRunClient(deviceLoader, ids);
+  const changeInput = { deviceLoader, ids, clock };
   return {
     ...clients,
     deviceData,
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
-    taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
+    taskApi: new DeviceTaskClient(changeInput),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
-    taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
-    routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
-    playlistApi: new DevicePlaylistClient({ deviceLoader, ids, clock }),
+    taskViewApi: new DeviceTaskViewClient(changeInput),
+    routineApi: new DeviceRoutineClient(changeInput),
+    labelApi: new DeviceLabelClient(changeInput),
+    playlistApi: new DevicePlaylistClient(changeInput),
     runLogApi: deviceRun,
     runStore: deviceRun,
     dayAndTimeApi: new DeviceDayAndTimeClient({

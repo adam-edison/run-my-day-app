@@ -1,37 +1,37 @@
-import { findChatAddress, listClaudeSessions } from '../claude-sessions';
+import { findChatAddress } from '../claude-sessions';
 import type { PageHarness } from '../harness.domain';
-import { describeHarnessError } from '../harness.error';
 import { listHeldTickets, withProgressStore } from '../progress-store';
 import { listStreamSessions } from '../session-store';
 import type { ClaudeSession } from '../stream-session.domain';
 import type { ListedHandTest, ResultsProgress, TestInList } from './hand-test.domain';
-import { listHandTests } from './hand-test-store';
 import { listStreamMessages } from './stream-messages';
 
 type ResultsState = Pick<TestInList, 'progress' | 'chatAddress'>;
 
-export async function listTestsWithProgress(harness: PageHarness): Promise<TestInList[]> {
-  const tests = withProgressStore(harness.databasePath, listHandTests);
-  const sessions = tests.length === 0 ? [] : await readSessions(harness);
-  return Promise.all(
-    tests.map(async test => ({ ...test, ...(await readState(harness, test, sessions)) }))
-  );
+interface TicketStream {
+  session: ClaudeSession | undefined;
+  hasMessages: boolean;
 }
 
-async function readSessions(harness: PageHarness): Promise<ClaudeSession[]> {
-  try {
-    return await listClaudeSessions(harness);
-  } catch (error) {
-    describeHarnessError(error);
-    return [];
-  }
-}
-
-async function readState(
+export async function readResultsState(
   harness: PageHarness,
-  { ticketNumber, isWaiting, submission }: ListedHandTest,
-  sessions: ClaudeSession[]
+  ticketNumber: number,
+  { test, sessions }: { test: ListedHandTest | undefined; sessions: ClaudeSession[] }
 ): Promise<ResultsState> {
+  const stream = findStream(harness, ticketNumber, sessions);
+  const { session } = stream;
+  const chatAddress =
+    session?.pid === undefined ? undefined : await findChatAddress(harness, session.pid);
+  const hasResults = test?.isWaiting === false && test.submission !== undefined;
+  const progress = hasResults ? chooseProgress(stream) : undefined;
+  return { progress, chatAddress };
+}
+
+export function findStream(
+  harness: PageHarness,
+  ticketNumber: number,
+  sessions: ClaudeSession[]
+): TicketStream {
   const { messages, held, savedSessions } = withProgressStore(harness.databasePath, database => ({
     messages: listStreamMessages(database, ticketNumber),
     held: listHeldTickets(database).find(ticket => ticket.ticketNumber === ticketNumber),
@@ -39,19 +39,13 @@ async function readState(
   }));
   const saved = savedSessions.find(({ stream }) => stream === held?.stream);
   const session = sessions.find(({ sessionId }) => sessionId === saved?.sessionId);
-  const chatAddress =
-    session?.pid === undefined ? undefined : await findChatAddress(harness, session.pid);
-  const hasResults = !isWaiting && submission !== undefined;
-  const progress = hasResults ? chooseProgress(session, messages.length > 0) : undefined;
-  return { progress, chatAddress };
+  return { session, hasMessages: messages.length > 0 };
 }
 
-function chooseProgress(
-  session: ClaudeSession | undefined,
-  hasMessages: boolean
-): ResultsProgress | undefined {
+function chooseProgress({ session, hasMessages }: TicketStream): ResultsProgress | undefined {
   if (hasMessages) {
-    return session?.isWorking === true ? 'undeliveredWhileBusy' : 'undelivered';
+    const isBusy = session?.isWorking === true || session?.hasBackgroundWork === true;
+    return isBusy ? 'undeliveredWhileBusy' : 'undelivered';
   }
 
   if (session?.pid === undefined) {

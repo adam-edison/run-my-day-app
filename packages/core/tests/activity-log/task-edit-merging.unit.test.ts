@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mergeTaskEditedChanges } from '../../src/activity-log/task-events.helpers';
+import { mergeTaskEditedChanges } from '../../src/activity-log/task-edit-changes.helpers';
 
 describe('merging two edits of one task', () => {
   it('keeps the value before the first edit and the value after the last edit', () => {

@@ -35,6 +35,10 @@ export function toDoneStepCounts(events: ActivityEvent[]): Map<string, number> {
       const { runId } = event.changes;
       counts.set(runId, (counts.get(runId) ?? 0) + 1);
     }
+
+    if (event.eventType === 'runEnded' && event.changes.doneStepCount !== undefined) {
+      counts.set(event.changes.runId, event.changes.doneStepCount);
+    }
   }
 
   return counts;

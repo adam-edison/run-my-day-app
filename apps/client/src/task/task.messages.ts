@@ -48,6 +48,14 @@ export const PRIORITY_MENU_LABELS: Record<TaskPriority, string> = {
   none: 'No priority',
 };
 
+export const PRIORITY_SHORT_LABELS: Record<TaskPriority, string> = {
+  urgent: 'P1',
+  high: 'P2',
+  medium: 'P3',
+  low: 'P4',
+  none: 'Priority',
+};
+
 const SHORTEN_TASK_MESSAGE = 'Shorten the task to save again.';
 
 const repeatedStepMessage =

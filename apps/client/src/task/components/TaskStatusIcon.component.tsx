@@ -8,7 +8,7 @@ import type { ComponentType } from 'react';
 
 import type { IconProps } from '../../form/form.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
-import { iconStrokeWidth, type ThemeColors } from '../../theme/theme.domain';
+import { iconStrokeWidth, type ThemeColorName } from '../../theme/theme.domain';
 import type { TaskStatusIconProps } from '../task.domain';
 import { ProgressCircle } from './ProgressCircle.component';
 
@@ -22,7 +22,7 @@ const statusIcons: Record<Exclude<TaskStatus, 'started'>, ComponentType<IconProp
   archived: Archive,
 };
 
-const statusColors: Record<TaskStatus, keyof ThemeColors> = {
+const statusColors: Record<TaskStatus, ThemeColorName> = {
   inbox: 'mutedForeground',
   ready: 'mutedForeground',
   started: 'mutedForeground',

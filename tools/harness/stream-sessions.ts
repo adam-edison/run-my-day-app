@@ -117,7 +117,7 @@ export async function deliverMessage(
   const session = sessions.find(listed => listed.sessionId === saved.sessionId);
   const isRunning = session?.pid !== undefined;
 
-  if (isRunning && session.isWorking) {
+  if (isRunning && (session.isWorking || session.hasBackgroundWork)) {
     return 'busy';
   }
 

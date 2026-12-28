@@ -2,7 +2,8 @@ import type { ActivityEvent } from '../activity-log/activity-log.domain';
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 import { isStepOfRunEvent } from './history-run-text.helpers';
-import type { EventTitles } from './history-screen.domain';
+import type { EventTitles, HistoryLabelEvent } from './history-screen.domain';
+import { isLabelEvent } from './history-value.helpers';
 
 export function toEventTitles(
   newestFirst: ActivityEvent[],
@@ -138,9 +139,12 @@ function toTitleAfter(event: ActivityEvent, laterTitle: string): string {
 }
 
 function toNamedTitleAfter(
-  event: Extract<ActivityEvent, { itemType: 'task' | 'step' }>,
+  event: Extract<ActivityEvent, { itemType: 'task' | 'step' }> | HistoryLabelEvent,
   laterTitle: string
 ): string {
+  if (isLabelEvent(event)) {
+    return event.changes.name.new ?? event.changes.name.old;
+  }
   if (event.eventType === 'deleted') {
     return event.changes.title.old;
   }
@@ -167,6 +171,9 @@ function toTitleBefore(event: ActivityEvent, titleAfter: string): string {
   }
   if (event.itemType === 'group') {
     return toGroupOldName(event.changes, titleAfter);
+  }
+  if (isLabelEvent(event)) {
+    return event.changes.name.old;
   }
   return event.changes.title?.old ?? titleAfter;
 }

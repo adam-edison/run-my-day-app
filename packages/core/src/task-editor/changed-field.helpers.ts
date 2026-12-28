@@ -1,36 +1,34 @@
+import { isSameValue } from '../change/item-changes.helpers';
 import type { TaskDraft } from './task-editor.domain';
 
 export function toChangedField(previous: TaskDraft, draft: TaskDraft): string {
-  if (previous.title !== draft.title) {
-    return 'title';
-  }
+  const previousFields = toComparedFields(previous);
+  const fields = toComparedFields(draft);
+  const changed = fields.find(({ value }, index) => {
+    const previousField = previousFields[index];
+    return !isSameValue(previousField?.value, value);
+  });
 
-  if (previous.notes !== draft.notes) {
-    return 'notes';
-  }
-
-  if (previous.status !== draft.status) {
-    return 'status';
-  }
-
-  if (previous.priority !== draft.priority) {
-    return 'priority';
-  }
-
-  if (previous.due.date !== draft.due.date) {
-    return 'dueDate';
-  }
-
-  if (previous.due.time !== draft.due.time) {
-    return 'dueTime';
-  }
-
-  if (JSON.stringify(previous.repeat) !== JSON.stringify(draft.repeat)) {
-    return 'repeat';
+  if (changed !== undefined) {
+    return changed.name;
   }
 
   const titleEntries = previous.steps.map(step => [step.key, step.title] as const);
   const previousTitles = new Map(titleEntries);
   const renamed = draft.steps.find(step => previousTitles.get(step.key) !== step.title);
   return renamed === undefined ? 'steps' : `step:${renamed.key}`;
+}
+
+function toComparedFields({ due, ...draft }: TaskDraft): { name: string; value: unknown }[] {
+  return [
+    { name: 'title', value: draft.title },
+    { name: 'notes', value: draft.notes },
+    { name: 'status', value: draft.status },
+    { name: 'priority', value: draft.priority },
+    { name: 'category', value: draft.categoryId },
+    { name: 'tags', value: draft.tagIds },
+    { name: 'dueDate', value: due.date },
+    { name: 'dueTime', value: due.time },
+    { name: 'repeat', value: draft.repeat },
+  ];
 }

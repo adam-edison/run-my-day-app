@@ -1,4 +1,5 @@
 import { toUserDate } from '../day-and-time/user-date.helpers';
+import { withNestedTags } from '../label/label-references.helpers';
 import { toQueriedItems } from '../list-query/list-items.helpers';
 import type { ListSort } from '../list-query/list-query.domain';
 import type { Task, TaskStatus } from '../task/task.domain';
@@ -27,7 +28,8 @@ export function toTaskViewTasks<ViewTask extends Task>(
   const hidden = toHiddenStatuses(filter);
   const shownTasks = tasks.filter(task => !hidden.includes(task.status));
   const fieldSorts = sorts.filter(isFieldSort);
-  const viewTasks = toQueriedItems({ filter, sorts: fieldSorts }, shownTasks, {
+  const query = { filter: withNestedTags(filter, context.labels), sorts: fieldSorts };
+  const viewTasks = toQueriedItems(query, shownTasks, {
     fields: taskViewProperties,
     moment,
     compareTies: compareByCreation,
