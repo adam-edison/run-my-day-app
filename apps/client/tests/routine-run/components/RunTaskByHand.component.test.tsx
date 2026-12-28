@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
@@ -81,6 +81,25 @@ describe('running a task by hand', () => {
     expect(screen).toHavePathname(kitchenPath);
     expect(await screen.findByRole('button', { name: 'Start' })).toBeDisabled();
     expect(server.taskApi.tasks[0]?.status).toBe('done');
+  });
+
+  it('lists Dishes and Counters on the page of steps, and returns to the run with Back', async () => {
+    const user = userEvent.setup();
+    const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
+    await openSignedInApp(await openDeviceDatabase(), server, kitchenPath);
+    await user.press(await screen.findByRole('button', { name: 'Start' }));
+
+    await user.press(await screen.findByRole('button', { name: 'Next Counters' }));
+
+    expect(screen).toHavePathname(`${kitchenPath}/run/steps`);
+    const list = within(await screen.findByLabelText('Steps in this run'));
+    expect(list.getByText('Dishes')).toBeOnTheScreen();
+    expect(list.getByText('Counters')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen).toHavePathname(`${kitchenPath}/run`);
+    expect(getCurrentStep().getByRole('heading', { name: 'Dishes' })).toBeOnTheScreen();
   });
 
   it('turns Start off after the server refuses the new name', async () => {
