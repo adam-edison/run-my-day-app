@@ -108,8 +108,8 @@ ticket.
 
 ## Not designed yet
 
-The domain model has these rules, but the mockup has no place for them. Ask the developer where each
-one goes before building it.
+The domain model has these rules, but the mockup has no place for them. The ticket that builds one
+draws it first, and shows the drawing to the developer with its plan.
 
 - Undoing the last done or skip during a run
 - Sending a task to the background, and "Start a timer"

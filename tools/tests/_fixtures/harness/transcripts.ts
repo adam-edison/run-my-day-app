@@ -1,4 +1,4 @@
-import { appendFile, mkdir } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { QuestionInList } from '../../../harness/hand-tests/hand-test.domain';
@@ -19,9 +19,13 @@ export function writeByDeveloper(text: string): TranscriptLine {
   };
 }
 
-export function writeByStream(id: string, text: string): TranscriptLine {
+export function writeByStream(
+  id: string,
+  text: string,
+  timestamp = new Date().toISOString()
+): TranscriptLine {
   const content = [{ type: 'text', text }];
-  return { type: 'assistant', message: { id, stop_reason: 'end_turn', content } };
+  return { type: 'assistant', timestamp, message: { id, stop_reason: 'end_turn', content } };
 }
 
 export function writeSentFile(id: string, path: string, caption: string): TranscriptLine {
@@ -29,17 +33,34 @@ export function writeSentFile(id: string, path: string, caption: string): Transc
   return { type: 'user', toolUseResult: { caption, attachments } };
 }
 
-export async function addToTranscript(harness: Harness, lines: TranscriptLine[]): Promise<void> {
-  const { sessionId } = await findFakeSession(harness, SESSION);
+export async function addToTranscript(
+  harness: Harness,
+  lines: TranscriptLine[],
+  sessionName = SESSION
+): Promise<void> {
+  const { sessionId } = await findFakeSession(harness, sessionName);
   const folder = join(harness.transcriptsFolder, 'stream-1');
   await mkdir(folder, { recursive: true });
   const text = lines.map(line => `${JSON.stringify(line)}\n`).join('');
   await appendFile(join(folder, `${sessionId}.jsonl`), text);
 }
 
-export async function waitForDeveloper(harness: Harness, lines: TranscriptLine[]): Promise<void> {
-  await addToTranscript(harness, lines);
-  await changeFakeSession(harness, SESSION, { state: 'blocked', status: 'idle', startedAt: 0 });
+export async function waitForDeveloper(
+  harness: Harness,
+  lines: TranscriptLine[],
+  sessionName = SESSION
+): Promise<void> {
+  await addToTranscript(harness, lines, sessionName);
+  await changeFakeSession(harness, sessionName, { state: 'blocked', status: 'idle', startedAt: 0 });
+}
+
+export async function copyTranscript(
+  harness: Harness,
+  fromSessionId: string,
+  toSessionId: string
+): Promise<void> {
+  const folder = join(harness.transcriptsFolder, 'stream-1');
+  await copyFile(join(folder, `${fromSessionId}.jsonl`), join(folder, `${toSessionId}.jsonl`));
 }
 
 export async function startWithQuestion(
