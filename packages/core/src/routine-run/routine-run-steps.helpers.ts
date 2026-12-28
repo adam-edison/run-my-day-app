@@ -71,8 +71,9 @@ export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
 
 export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
   const { runId, routineId, routineName, steps, currentIndex, awayTaskIds } = context;
-  const { stepRuns, pauseChanges, extensions } = context;
-  const isComplete = currentIndex >= steps.length && awayTaskIds.length === 0;
+  const { stoppedTaskIds, stepRuns, pauseChanges, extensions } = context;
+  const openTaskIds = [...awayTaskIds, ...stoppedTaskIds];
+  const isComplete = currentIndex >= steps.length && openTaskIds.length === 0;
   const outcome = isComplete ? 'complete' : 'incomplete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
   return {

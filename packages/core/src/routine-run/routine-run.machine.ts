@@ -54,7 +54,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       handOverTask: sendParent(contents.taskHandedOver),
       leaveTask: assign(contents.taskLeft),
       placeTasks: assign(contents.tasksPlaced),
-      recordBackgroundStep: assign(contents.backgroundStepEnded),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -85,7 +84,6 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         on: {
           stepRefused: { actions: 'recordStepRefusal' },
           noteClosed: { actions: 'closeNote' },
-          backgroundStepEnded: { actions: 'recordBackgroundStep' },
           pageHidden: { guard: isRunGoing, actions: 'saveRun' },
         },
         states: {
@@ -100,6 +98,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 always: [
                   backgroundStepLeft,
                   { guard: 'isWaitingForTask', target: 'waiting' },
+                  { guard: 'isTaskStopped', target: 'stopped' },
                   { guard: 'isRunOver', target: 'complete' },
                   { guard: 'isPaused', target: 'paused' },
                   { target: 'running' },

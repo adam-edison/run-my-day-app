@@ -12,12 +12,7 @@ import type {
 } from '../task-editor/task-editor-api.domain';
 import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
-import type {
-  BackgroundStepEnd,
-  BackgroundTask,
-  TaskOrigin,
-  TaskPlacement,
-} from './background-task.domain';
+import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   PauseChange,
@@ -98,6 +93,7 @@ export interface SavedRun {
   extensions?: StepExtension[];
   skippedIndexes?: number[];
   awayTaskIds?: string[];
+  stoppedTaskIds?: string[];
   saves: StepSave[];
   savedAt: number;
 }
@@ -140,6 +136,7 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   extensions: StepExtension[];
   skippedIndexes: number[];
   awayTaskIds: string[];
+  stoppedTaskIds: string[];
   busyTaskIds: string[];
   isRestored: boolean;
   isStartRecorded: boolean;
@@ -167,7 +164,6 @@ export type RunCommand =
 export type RoutineRunEvent =
   | RunCommand
   | ({ type: 'tasksPlaced' } & TaskPlacement)
-  | ({ type: 'backgroundStepEnded' } & BackgroundStepEnd)
   | { type: 'loaded'; routine: Routine; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused' }
   | { type: 'loadFailed' }

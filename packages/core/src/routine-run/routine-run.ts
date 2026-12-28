@@ -11,8 +11,14 @@ export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export { toRunPositionText } from './run-parts.helpers';
 export type { BackgroundStep, BackgroundTask } from './background-task.domain';
-export { listNextSteps, toBackgroundSteps } from './background-task.helpers';
-export type { RunListActor, RunListEvent, RunMessage, WaitingRun } from './run-list.domain';
+export { listNextSteps, toBackgroundSteps, toBackgroundTimeLeft } from './background-step.helpers';
+export type {
+  GoingRun,
+  RunListActor,
+  RunListEvent,
+  RunMessage,
+  WaitingRun,
+} from './run-list.domain';
 export { createRunListMachine } from './run-list.machine';
 export { isGoingPhase, toRoutineRunState, toRunListState } from './run-list-state.helpers';
 export type { RunBarTime } from './run-bar.domain';

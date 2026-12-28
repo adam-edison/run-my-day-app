@@ -20,6 +20,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     extensions,
     skippedIndexes,
     awayTaskIds,
+    stoppedTaskIds,
     saves,
   } = context;
   return {
@@ -40,6 +41,7 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     extensions,
     skippedIndexes,
     awayTaskIds,
+    stoppedTaskIds,
     saves,
     savedAt,
   };
@@ -54,6 +56,7 @@ export function toRestoredContents(
     extensions = [],
     skippedIndexes = [],
     awayTaskIds = [],
+    stoppedTaskIds = [],
     ...savedRun
   }: SavedRun,
   now: number
@@ -66,6 +69,7 @@ export function toRestoredContents(
     extensions,
     skippedIndexes,
     awayTaskIds,
+    stoppedTaskIds,
     busyTaskIds: [],
   };
   const run = toContextAfterPause(kept, now);

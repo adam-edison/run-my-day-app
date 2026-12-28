@@ -1,7 +1,12 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { BackgroundTask } from './background-task.domain';
-import type { RoutineRunSnapshot, RunCommand, SavedRun } from './routine-run.domain';
+import type {
+  RoutineRunPhase,
+  RoutineRunSnapshot,
+  RunCommand,
+  SavedRun,
+} from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
 
@@ -27,7 +32,13 @@ export interface WaitingRun {
   routineName: string;
 }
 
+export interface GoingRun {
+  routineId: string;
+  phase: RoutineRunPhase;
+}
+
 export interface RunListState {
+  goingRuns: GoingRun[];
   waitingRuns: WaitingRun[];
   message: RunMessage | null;
 }

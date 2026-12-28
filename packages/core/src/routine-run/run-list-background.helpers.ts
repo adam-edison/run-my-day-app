@@ -1,15 +1,18 @@
 import type { BackgroundTask, TaskPlacement } from './background-task.domain';
+import { toBackgroundSteps } from './background-step.helpers';
 import {
+  isTaskFinished,
   toAdoptedTasks,
-  toBackgroundSteps,
+  toEndedTasks,
   toReadyTasks,
   toReturnedSteps,
 } from './background-task.helpers';
-import type { SavedRun } from './routine-run.domain';
+import type { RoutineRunContext, RunStep, SavedRun } from './routine-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
-import { listPlacedKeys, listStartedKeys } from './run-background.helpers';
+import { listPlacedKeys, listStartedKeys, toEndContents } from './run-background.helpers';
 import type { ListedRun, RunListContext } from './run-list.domain';
 import { isGoing, listShownRun } from './run-list-state.helpers';
+import { toCurrentEndsAt } from './run-time.helpers';
 
 const LONGEST_TIMER_MILLISECONDS = 2_147_483_647;
 
@@ -19,13 +22,20 @@ export function listBackgroundDelays(background: BackgroundTask[], now: number):
   return timeLeft.map(milliseconds => Math.min(milliseconds, LONGEST_TIMER_MILLISECONDS));
 }
 
-export function listRecordingRun(
-  runs: ListedRun[],
-  { origin }: Pick<BackgroundTask, 'origin'>
-): ListedRun[] {
-  const going = runs.filter(isGoing);
-  const started = going.filter(run => run.actor.id === origin.runId);
-  return started.length > 0 ? started : going.slice(-1);
+export function toRecordedTasks({
+  runs,
+  background,
+}: Pick<RunListContext, 'runs' | 'background'>): BackgroundTask[] {
+  return runs.some(isGoing) ? withoutEnds(background) : background;
+}
+
+export function listBusyTaskIds({
+  runs,
+  background,
+}: Pick<RunListContext, 'runs' | 'background'>): string[] {
+  const inBackground = background.flatMap(task => task.steps.slice(task.currentIndex));
+  const returned = runs.filter(isGoing).flatMap(listReturnedSteps);
+  return [...inBackground, ...returned].map(({ taskId }) => taskId);
 }
 
 export function toUnstartedTasks({
@@ -45,21 +55,30 @@ export function listChangedPlacements({
 }: Pick<RunListContext, 'runs' | 'background'>): (TaskPlacement & Pick<ListedRun, 'actor'>)[] {
   const going = runs.filter(isGoing);
   return going.flatMap(run => {
-    const isShown = run === going.at(-1);
-    const ready = isShown ? toReadyTasks(background) : [];
+    const runId = run.actor.id;
+    const { context } = run.actor.getSnapshot();
+    const ready = run === going.at(-1) ? listReturningTasks(background, context) : [];
     const awaited = background.filter(
-      task => task.origin.runId === run.actor.id && !ready.includes(task)
+      task => task.origin.runId === runId && !ready.includes(task) && !isTaskFinished(task)
     );
     const others = going.filter(other => other !== run);
-    const playedElsewhere = others.flatMap(other => listPlayedKeys(other, run.actor.id));
+    const playedElsewhere = others.flatMap(other => listPlayedKeys(other, runId));
     const awayTaskIds = [...new Set([...awaited.map(({ id }) => id), ...playedElsewhere])];
+    const stopped = runs.filter(({ snapshot }) => toRunPhase(snapshot) === 'stopped');
+    const stoppedKeys = stopped.flatMap(other => listPlayedKeys(other, runId));
+    const stoppedTaskIds = context.awayTaskIds.filter(
+      id => stoppedKeys.includes(id) && !awayTaskIds.includes(id)
+    );
+    const recorded = background.filter(task => isRecordedIn(task, run, going));
+    const ends = recorded.flatMap(task => task.ends);
     const returningIds = ready.map(({ id }) => id);
-    const { context } = run.actor.getSnapshot();
     const placedKeys = listPlacedKeys(context);
     const isKept =
-      isSameList(placedKeys, returningIds) && isSameList(context.awayTaskIds, awayTaskIds);
+      ends.length === 0 &&
+      isSameList(placedKeys, returningIds) &&
+      isSameList(context.awayTaskIds, awayTaskIds);
     const returning = ready.flatMap(toReturnedSteps);
-    return isKept ? [] : [{ actor: run.actor, returning, awayTaskIds }];
+    return isKept ? [] : [{ actor: run.actor, ends, returning, awayTaskIds, stoppedTaskIds }];
   });
 }
 
@@ -72,14 +91,16 @@ export function isReturnedRunDue({
   const [shown] = listShownRun(runs);
   const isLoading = shown !== undefined && toRunPhase(shown.snapshot) === 'loading';
   const isRunAhead = startingRun !== null || request !== null || isLoading;
-  return !isRunAhead && !runs.some(isGoing) && toReadyTasks(background).length > 0;
+  return !isRunAhead && !runs.some(isGoing) && toEndedTasks(background).length > 0;
 }
 
 export function toReturnedRuns(
   background: BackgroundTask[],
   { runId, now }: { runId: string; now: number }
 ): { savedRun: SavedRun; background: BackgroundTask[] }[] {
-  const [first] = toReadyTasks(background);
+  const ready = toReadyTasks(background);
+  const ended = toEndedTasks(background);
+  const [first] = [...ready, ...ended];
 
   if (first === undefined) {
     return [];
@@ -87,28 +108,59 @@ export function toReturnedRuns(
 
   const { routineId, routineName } = first.origin;
   const adopted = toAdoptedTasks(background, first.origin, runId);
+  const startedAt = ready.length > 0 ? now : (ended.at(-1)?.endedAt ?? now);
+  const ends = ended.flatMap(task => task.ends);
+  const playedSteps = ended.filter(isTaskFinished).flatMap(task => task.steps);
+  const returning = toReadyTasks(adopted).flatMap(toReturnedSteps);
   const savedRun = {
     runId,
     routineId,
     routineName,
     timeZone: first.timeZone,
-    steps: toReadyTasks(adopted).flatMap(toReturnedSteps),
-    currentIndex: 0,
-    currentStartedAt: now,
+    steps: [...playedSteps, ...returning],
+    currentIndex: playedSteps.length,
+    currentStartedAt: startedAt,
     pausedAt: null,
     pausedMilliseconds: 0,
-    runStartedAt: new Date(now).toISOString(),
-    stepRuns: [],
-    saves: [],
+    runStartedAt: new Date(startedAt).toISOString(),
+    ...toEndContents(ends),
     savedAt: now,
   };
-  return [{ savedRun, background: adopted.filter(({ id }) => id !== first.id) }];
+  const others = adopted.filter(({ id }) => id !== first.id);
+  const counting = others.filter(({ endedAt }) => endedAt === null);
+  const waiting = others.filter(({ endedAt }) => endedAt !== null);
+  return [{ savedRun, background: [...counting, ...withoutEnds(waiting)] }];
 }
 
-function listPlayedKeys({ actor }: ListedRun, originRunId: string): string[] {
+function listReturningTasks(
+  background: BackgroundTask[],
+  context: RoutineRunContext
+): BackgroundTask[] {
+  const step = context.steps[context.currentIndex];
+  const isEndOpen = step === undefined || step.waitForDone || context.pausedAt !== null;
+  const endsAt = isEndOpen ? Number.POSITIVE_INFINITY : toCurrentEndsAt(context);
+  return toReadyTasks(background).filter(({ endedAt }) => (endedAt ?? 0) <= endsAt);
+}
+
+function isRecordedIn({ origin }: BackgroundTask, run: ListedRun, going: ListedRun[]): boolean {
+  const own = going.find(({ actor }) => actor.id === origin.runId);
+  return run === (own ?? going.at(-1));
+}
+
+function withoutEnds(background: BackgroundTask[]): BackgroundTask[] {
+  const unfinished = background.filter(task => !isTaskFinished(task));
+  return unfinished.map(task => (task.ends.length === 0 ? task : { ...task, ends: [] }));
+}
+
+function listReturnedSteps({ actor }: ListedRun): RunStep[] {
   const { steps, currentIndex } = actor.getSnapshot().context;
-  const left = steps.slice(currentIndex);
-  const played = left.filter(({ returned }) => returned?.origin.runId === originRunId);
+  return steps.slice(currentIndex).filter(({ returned }) => returned !== undefined);
+}
+
+function listPlayedKeys(run: ListedRun, originRunId: string): string[] {
+  const played = listReturnedSteps(run).filter(
+    ({ returned }) => returned?.origin.runId === originRunId
+  );
   return played.map(({ entryKey }) => entryKey);
 }
 

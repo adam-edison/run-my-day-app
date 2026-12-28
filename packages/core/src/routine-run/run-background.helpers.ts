@@ -1,7 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { toContentsWithoutTask, toLeavingTasks } from './background-task.helpers';
-import type { TaskPlacement } from './background-task.domain';
+import type { BackgroundStepEnd, TaskPlacement } from './background-task.domain';
 import type {
   RoutineRunClock,
   RoutineRunContext,
@@ -25,6 +25,8 @@ export const backgroundGuards = {
     context.steps[context.currentIndex]?.runsInBackground === true,
   isWaitingForTask: ({ context }: RoutineRunPieceInput) =>
     context.currentIndex >= context.steps.length && context.awayTaskIds.length > 0,
+  isTaskStopped: ({ context }: RoutineRunPieceInput) =>
+    context.currentIndex >= context.steps.length && context.stoppedTaskIds.length > 0,
 };
 
 export function createBackgroundContents(clock: RoutineRunClock) {
@@ -38,14 +40,6 @@ export function createBackgroundContents(clock: RoutineRunClock) {
       assertEvent(event, 'tasksPlaced');
       const now = readNow(clock);
       return toPlacedContents(context, event, now);
-    },
-    backgroundStepEnded: ({ context, event }: RoutineRunPieceInput) => {
-      assertEvent(event, 'backgroundStepEnded');
-      return {
-        stepRuns: [...context.stepRuns, event.stepRun],
-        extensions: [...context.extensions, ...event.extensions],
-        saves: [...context.saves, event.save],
-      };
     },
   };
 }
@@ -67,18 +61,38 @@ export function listPlacedKeys(context: RoutineRunContext): string[] {
   return [...new Set(keys)];
 }
 
-function toPlacedContents(
-  context: RoutineRunContext,
-  { returning, awayTaskIds }: TaskPlacement,
-  now: number
-) {
+export function toEndContents(ends: BackgroundStepEnd[]) {
+  return {
+    stepRuns: ends.map(end => end.stepRun),
+    extensions: ends.flatMap(end => end.extensions),
+    saves: ends.map(end => end.save),
+  };
+}
+
+function toPlacedContents(context: RoutineRunContext, placement: TaskPlacement, now: number) {
   const { steps, currentIndex } = context;
+  const { ends, returning, awayTaskIds, stoppedTaskIds } = placement;
   const placedKeys = listPlacedKeys(context);
   const started = steps.slice(0, currentIndex + 1);
   const left = steps.slice(currentIndex + 1).filter(step => !placedKeys.includes(step.entryKey));
-  const placed = { steps: [...started, ...returning, ...left], awayTaskIds };
+  const { stepRuns, extensions, saves } = toEndContents(ends);
+  const placed = {
+    steps: [...started, ...returning, ...left],
+    awayTaskIds,
+    stoppedTaskIds: [...context.stoppedTaskIds, ...stoppedTaskIds],
+    stepRuns: [...context.stepRuns, ...stepRuns],
+    extensions: [...context.extensions, ...extensions],
+    saves: [...context.saves, ...saves],
+  };
   const isWaiting = currentIndex >= steps.length;
-  return isWaiting
-    ? { ...placed, currentStartedAt: now, pausedMilliseconds: 0, extendedMilliseconds: 0 }
-    : placed;
+  const isStillWaiting = returning.length === 0 && awayTaskIds.length > 0;
+
+  if (!isWaiting || isStillWaiting) {
+    return placed;
+  }
+
+  const endTimes = ends.map(({ endedAt }) => endedAt);
+  const isOver = returning.length === 0 && endTimes.length > 0;
+  const currentStartedAt = isOver ? Math.max(...endTimes) : now;
+  return { ...placed, currentStartedAt, pausedMilliseconds: 0, extendedMilliseconds: 0 };
 }

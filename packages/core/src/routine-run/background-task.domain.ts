@@ -19,30 +19,29 @@ export interface BackgroundTask {
   extendedMilliseconds: number;
   extensions: StepExtension[];
   endedAt: number | null;
+  ends: BackgroundStepEnd[];
   skippedStepIds: string[];
 }
 
 export interface BackgroundStepEnd {
+  endedAt: number;
   stepRun: StepRunRecord;
   extensions: StepExtension[];
   save: StepSave;
 }
 
 export interface TaskPlacement {
+  ends: BackgroundStepEnd[];
   returning: RunStep[];
   awayTaskIds: string[];
-}
-
-export interface SettledBackground {
-  tasks: BackgroundTask[];
-  ends: { origin: TaskOrigin; end: BackgroundStepEnd }[];
+  stoppedTaskIds: string[];
 }
 
 export interface BackgroundStep {
   id: string;
   stepTitle: string;
   estimateSeconds: number;
-  startedAt: number;
+  countsFrom: number;
   endsAt: number;
   nextSteps: RunStep[];
 }

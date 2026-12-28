@@ -1,3 +1,4 @@
+import { toBackgroundTimeLeft } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
@@ -11,7 +12,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 
 export function RunWaitPanel({ step, now, onExtend }: RunWaitPanelProps) {
   const styles = useStyles();
-  const { stepTitle, estimateSeconds, endsAt } = step;
+  const { stepTitle, estimateSeconds } = step;
 
   return (
     <View role="region" aria-label="Waiting">
@@ -21,7 +22,7 @@ export function RunWaitPanel({ step, now, onExtend }: RunWaitPanelProps) {
         </ThemedText>
       </RunStepHeading>
       <Countdown
-        leftMilliseconds={endsAt - now}
+        leftMilliseconds={toBackgroundTimeLeft(step, now)}
         totalMilliseconds={estimateSeconds * MILLISECONDS_PER_SECOND}
         isOvertime={false}
         pauseText={null}

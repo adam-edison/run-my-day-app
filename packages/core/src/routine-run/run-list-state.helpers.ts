@@ -36,7 +36,11 @@ export function toRunListState({ context }: RunListSnapshot): RunListState {
     const { runId, routineId, routineName } = snapshot.context;
     return { runId, routineId, routineName };
   });
-  return { waitingRuns, message: context.message };
+  const goingRuns = context.runs.filter(isGoing).map(({ snapshot }) => ({
+    routineId: snapshot.context.routineId,
+    phase: toRunPhase(snapshot),
+  }));
+  return { goingRuns, waitingRuns, message: context.message };
 }
 
 export function listShownRun(runs: ListedRun[]): ListedRun[] {

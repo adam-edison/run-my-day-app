@@ -89,35 +89,41 @@ describe('a background step in a run', () => {
     actor.stop();
   });
 
-  it('waits with nothing else left, and starts Load dryer at once when Wash ends', async () => {
+  it('waits 20 min for Wash after Vacuum is done at 09:30, and starts Load dryer at once', async () => {
     const { actor } = await openRunAt('09:00', {
-      Housework: [toLaundry(), toStepTask('Vacuum', [['Vacuum', 20]])],
+      Housework: [toLaundry(), toStepTask('Vacuum', [['Vacuum', 25]])],
     });
     await startRoutine(actor, 'Housework');
 
-    await playUntil('09:25');
-    const waiting = readCurrent(actor);
+    await playUntil('09:30');
+    const waiting = [readCurrent(actor), ...readBackground(actor)];
     await playUntil('09:50');
     const back = readCurrent(actor);
 
-    expect(waiting).toBe('Housework: nothing, waiting');
+    expect(waiting).toEqual(['Housework: nothing, waiting', 'Wash, 20 min']);
     expect(back).toBe('Housework: Load dryer, running');
     actor.stop();
   });
 
-  it('marks Dishwasher done when the time of its last step runs out, and nothing comes back', async () => {
+  it('goes on with Wipe counters after Load it, and marks Dishwasher done when the time of its last step runs out, and nothing comes back', async () => {
     const dishwasher = toStepTask('Dishwasher', [
       ['Load it', 10],
       ['Run it', 90, 'background'],
     ]);
-    const { actor, markStepDone } = await openRunAt('19:00', { Evening: [dishwasher] });
+    const { actor, markStepDone } = await openRunAt('19:00', {
+      Evening: [dishwasher, toStepTask('Tidy', [['Wipe counters', 20]])],
+    });
     await startRoutine(actor, 'Evening');
+
+    await playUntil('19:10');
+    const afterLoadIt = readCurrent(actor);
 
     await playUntil('20:39');
     const before = readCurrent(actor);
     await playUntil('20:40');
     const after = readCurrent(actor);
 
+    expect(afterLoadIt).toBe('Evening: Wipe counters, running');
     expect(before).toBe('Evening: nothing, waiting');
     expect(after).toBe('Evening: nothing, complete');
     expect(markStepDone).toHaveBeenLastCalledWith(

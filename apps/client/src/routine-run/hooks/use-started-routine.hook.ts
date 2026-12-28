@@ -2,13 +2,11 @@ import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import type { StartedRunPhase } from '../routine-run.domain';
-import { useRunningRoutine, useRunStart, useWaitingRuns } from './use-routine-run.hook';
+import { useGoingRuns, useRunStart } from './use-routine-run.hook';
 
 export function useStartedRoutine() {
-  const { state, isGoing } = useRunningRoutine(false);
-  const waitingRuns = useWaitingRuns();
+  const goingRuns = useGoingRuns();
   const startRun = useRunStart();
-  const goingPhase: StartedRunPhase = state.phase === 'paused' ? 'paused' : 'running';
   const openRun = useCallback(
     (routineId: string) => {
       startRun(routineId);
@@ -19,11 +17,13 @@ export function useStartedRoutine() {
 
   return {
     toRunPhase: (routineId: string): StartedRunPhase => {
-      if (isGoing && state.routineId === routineId) {
-        return goingPhase;
+      const going = goingRuns.find(run => run.routineId === routineId);
+
+      if (going === undefined) {
+        return 'none';
       }
 
-      return waitingRuns.some(run => run.routineId === routineId) ? 'paused' : 'none';
+      return going.phase === 'paused' ? 'paused' : 'running';
     },
     openRun,
   };

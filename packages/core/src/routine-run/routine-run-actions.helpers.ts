@@ -71,6 +71,7 @@ const emptyRunContents = {
   extensions: [],
   skippedIndexes: [],
   awayTaskIds: [],
+  stoppedTaskIds: [],
   busyTaskIds: [],
   saves: [],
   notes: [],

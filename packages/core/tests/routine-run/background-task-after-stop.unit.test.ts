@@ -84,23 +84,29 @@ describe('a task in the background after a stop', () => {
     actor.stop();
   });
 
-  it('starts Housework again with Vacuum while Wash runs, and Load dryer comes up when Wash ends', async () => {
+  it('starts Housework again at 09:30 with Vacuum, and plays Load dryer when Vacuum ends after Wash', async () => {
     const { actor } = await openRunAt('09:00', {
-      Housework: [toLaundry(), toStepTask('Vacuum', [['Vacuum', 20]])],
+      Housework: [
+        toLaundry(),
+        toStepTask('Vacuum', [['Vacuum', 25]]),
+        toStepTask('Dust', [['Dust', 15]]),
+      ],
     });
     await startRoutine(actor, 'Housework');
-    await playUntil('09:20');
+    await playUntil('09:10');
     actor.send({ type: 'stopConfirmed' });
     await playUntil('09:30');
 
     await startRoutine(actor, 'Housework');
     const again = [readCurrent(actor), ...readBackground(actor)];
-    await playUntil('09:49');
-    await playUntil('09:50');
-    const back = readCurrent(actor);
+    await playUntil('09:51');
+    const afterWash = readCurrent(actor);
+    await playUntil('09:55');
+    const afterVacuum = readCurrent(actor);
 
     expect(again).toEqual(['Housework: Vacuum, running', 'Wash, 20 min']);
-    expect(back).toBe('Housework: Load dryer, running');
+    expect(afterWash).toBe('Housework: Vacuum, running');
+    expect(afterVacuum).toBe('Housework: Load dryer, running');
     actor.stop();
   });
 

@@ -65,6 +65,7 @@ export function toBackgroundTask(id: string, stepTitle: string): BackgroundTask 
     extendedMilliseconds: 0,
     extensions: [],
     endedAt: null,
+    ends: [],
     skippedStepIds: [],
   };
 }

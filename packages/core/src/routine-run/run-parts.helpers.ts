@@ -1,29 +1,32 @@
 import type { BackgroundTask } from './background-task.domain';
-import { toBackgroundEndsAt } from './background-task.helpers';
-import type { RoutineRunState } from './routine-run.domain';
+import { toBackgroundEndsAt } from './background-step.helpers';
+import { listFirstBackgroundSteps } from './background-task.helpers';
+import type { RoutineRunState, RunStep } from './routine-run.domain';
 import type { RunOutlineNode, RunPart, RunProgress } from './run-outline.domain';
 
 export function toRunParts(progress: RunProgress): RunPart[] {
   const { steps, currentIndex, skippedIndexes } = progress;
-  const sentTasks = new Map<number, BackgroundTask>();
-  const sent = listSentTasks(progress);
-  sent.forEach(task => {
-    const entryKey = task.steps[0]?.entryKey;
-    const playedKeys = steps.slice(0, currentIndex).map(step => step.entryKey);
-    const sentIndex = playedKeys.lastIndexOf(entryKey ?? '');
-    sentTasks.set(sentIndex, task);
+  const playedKeys = steps.slice(0, currentIndex).map(step => step.entryKey);
+  const sent = listSentTasks(progress).map(task => {
+    const lastIndex = playedKeys.lastIndexOf(task.steps[0]?.entryKey ?? '');
+    const stepCount = listFirstBackgroundSteps(task.steps).length;
+    return { task, firstIndex: lastIndex - stepCount + 1, lastIndex };
   });
   return steps.flatMap((step, index) => {
-    const task = sentTasks.get(index);
-    const part = { step, index, isSkipped: skippedIndexes.includes(index), backgroundEndsAt: null };
-    return task === undefined ? [part] : toSentParts(task, index);
+    const own = sent.find(({ firstIndex, lastIndex }) => index >= firstIndex && index <= lastIndex);
+
+    if (own === undefined) {
+      return [{ step, index, isSkipped: skippedIndexes.includes(index), backgroundEndsAt: null }];
+    }
+
+    const { task, firstIndex, lastIndex } = own;
+    const part = toSentPart(task, step, { stepIndex: index - firstIndex, runIndex: index });
+    return index === lastIndex ? [part, ...listLaterParts(task)] : [part];
   });
 }
 
 export function toRunPositionText(state: RoutineRunState): string {
-  const waitingSteps = listSentTasks(state)
-    .filter(task => task.endedAt === null)
-    .flatMap(task => task.steps.slice(1));
+  const waitingSteps = listSentTasks(state).flatMap(listLaterParts);
   const stepCount = state.steps.length + waitingSteps.length;
   const position = Math.min(state.currentIndex + 1, state.steps.length);
   return `Step ${position} of ${stepCount}`;
@@ -53,13 +56,27 @@ function listSentTasks({
   return background.filter(task => task.hostRunId === runId);
 }
 
-function toSentParts(task: BackgroundTask, sentIndex: number): RunPart[] {
-  const isCounting = task.endedAt === null;
-  const shown = isCounting ? task.steps : task.steps.slice(0, task.currentIndex);
-  return shown.map((step, index) => ({
+function toSentPart(
+  task: BackgroundTask,
+  step: RunStep,
+  { stepIndex, runIndex }: { stepIndex: number; runIndex: number }
+): RunPart {
+  const isCounting = task.endedAt === null && stepIndex === task.currentIndex;
+  return {
     step,
-    index: index < task.currentIndex ? sentIndex : Number.POSITIVE_INFINITY,
+    index: stepIndex < task.currentIndex ? runIndex : Number.POSITIVE_INFINITY,
     isSkipped: false,
-    backgroundEndsAt: isCounting && index === task.currentIndex ? toBackgroundEndsAt(task) : null,
+    backgroundEndsAt: isCounting ? toBackgroundEndsAt(task) : null,
+  };
+}
+
+function listLaterParts(task: BackgroundTask): RunPart[] {
+  const { length } = listFirstBackgroundSteps(task.steps);
+  const later = task.endedAt === null ? task.steps.slice(length) : [];
+  return later.map(step => ({
+    step,
+    index: Number.POSITIVE_INFINITY,
+    isSkipped: false,
+    backgroundEndsAt: null,
   }));
 }

@@ -1,4 +1,8 @@
-import { toCountdownText, toMinutesLeftText } from '@run-my-day/core/routine-run';
+import {
+  toBackgroundTimeLeft,
+  toCountdownText,
+  toMinutesLeftText,
+} from '@run-my-day/core/routine-run';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
@@ -11,8 +15,8 @@ import { WaitingSheet } from './WaitingSheet.component';
 export function BackgroundStepLine({ shownStep, steps, now, onExtend }: BackgroundStepLineProps) {
   const styles = useStyles();
   const [isOpen, setIsOpen] = useState(false);
-  const { stepTitle, endsAt } = shownStep;
-  const leftMilliseconds = endsAt - now;
+  const { stepTitle } = shownStep;
+  const leftMilliseconds = toBackgroundTimeLeft(shownStep, now);
 
   return (
     <>

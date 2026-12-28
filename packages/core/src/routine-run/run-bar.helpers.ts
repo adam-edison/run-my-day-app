@@ -1,4 +1,4 @@
-import { toBackgroundSteps } from './background-task.helpers';
+import { toBackgroundSteps } from './background-step.helpers';
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunBarState, RunBarStep, RunBarTime } from './run-bar.domain';
 import {
@@ -37,7 +37,8 @@ export function toRunBarStep(state: RoutineRunState, now: number): RunBarStep {
     pausedAt: null,
     isOvertime: false,
   };
-  return { stepTitle: awaited.stepTitle, time: toRunBarTime(countdown, now) };
+  const countedNow = Math.max(now, awaited.countsFrom);
+  return { stepTitle: awaited.stepTitle, time: toRunBarTime(countdown, countedNow) };
 }
 
 export function toRunBarTime(state: RunBarState, now: number): RunBarTime {

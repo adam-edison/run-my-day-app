@@ -48,7 +48,7 @@ Step "10 push-ups", estimate 2 min, x 3 loops
                                           -> event: "10 push-ups", loop 3 of 3, 2 min, the step is Done
 ```
 
-A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, or the wait for done setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
+A step is an item of its own. Adding, deleting, renaming, or changing the estimate, the loop count, the wait for done setting, or the runs in the background setting of a step is an event on that step, not on its task. The task records only the new order when its steps move. A step's events in one editing session merge the same way: a step added and then renamed in one session is one added event with its last title, and a step added and then deleted in the same session leaves no event.
 
 ```text
 11:00  in "Clean kitchen", you add the step "Floor"

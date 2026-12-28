@@ -1,4 +1,4 @@
-import { toMinutesLeftText } from '@run-my-day/core/routine-run';
+import { toBackgroundTimeLeft, toMinutesLeftText } from '@run-my-day/core/routine-run';
 import { Pressable } from 'react-native';
 
 import { RowListItem } from '../../layout/components/RowListItem.component';
@@ -9,7 +9,8 @@ import type { AlsoTodayRowProps } from '../day-timeline.domain';
 
 export function AlsoTodayRow({ step, now, index, onPress }: AlsoTodayRowProps) {
   const styles = useStyles();
-  const timeText = toMinutesLeftText(step.endsAt - now);
+  const leftMilliseconds = toBackgroundTimeLeft(step, now);
+  const timeText = toMinutesLeftText(leftMilliseconds);
 
   return (
     <RowListItem index={index} isCurrent={false}>

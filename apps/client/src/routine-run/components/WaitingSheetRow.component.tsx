@@ -1,4 +1,4 @@
-import { toMinutesLeftText } from '@run-my-day/core/routine-run';
+import { toBackgroundTimeLeft, toMinutesLeftText } from '@run-my-day/core/routine-run';
 import Timer from 'lucide-react-native/icons/timer';
 import { View } from 'react-native';
 
@@ -13,7 +13,8 @@ import { AddTimeButton } from './AddTimeButton.component';
 export function WaitingSheetRow({ step, now, onExtend }: WaitingSheetRowProps) {
   const styles = useStyles();
   const colors = useThemeColors();
-  const { id, stepTitle, endsAt } = step;
+  const { id, stepTitle } = step;
+  const leftMilliseconds = toBackgroundTimeLeft(step, now);
 
   return (
     <View role="listitem" style={styles.row}>
@@ -23,7 +24,7 @@ export function WaitingSheetRow({ step, now, onExtend }: WaitingSheetRowProps) {
           {stepTitle}
         </ThemedText>
         <ThemedText variant="muted" style={styles.time}>
-          {toMinutesLeftText(endsAt - now)}
+          {toMinutesLeftText(leftMilliseconds)}
         </ThemedText>
       </View>
       <View style={styles.addTime}>

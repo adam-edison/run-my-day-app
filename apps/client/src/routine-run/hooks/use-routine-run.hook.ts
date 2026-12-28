@@ -1,11 +1,11 @@
 import {
+  type GoingRun,
   isGoingPhase,
   type RunListActor,
   type RunListEvent,
   toBackgroundSteps,
   toRoutineRunState,
   toRunListState,
-  type WaitingRun,
 } from '@run-my-day/core/routine-run';
 import { useSelector } from '@xstate/react';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -81,10 +81,10 @@ export function useBackgroundSteps() {
   return { steps, now, onExtend };
 }
 
-export function useWaitingRuns(): WaitingRun[] {
+export function useGoingRuns(): GoingRun[] {
   const actor = useRoutineRunActorRef();
-  const { waitingRuns } = useRunList(actor);
-  return waitingRuns;
+  const { goingRuns } = useRunList(actor);
+  return goingRuns;
 }
 
 export function useRunMessage() {

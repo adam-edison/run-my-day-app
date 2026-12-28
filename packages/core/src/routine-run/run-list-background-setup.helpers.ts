@@ -1,6 +1,7 @@
 import { assertEvent, assign, cancel, enqueueActions } from 'xstate';
 
-import { toExtendedTasks, toSettledBackground } from './background-task.helpers';
+import { toSettledTask } from './background-step-end.helpers';
+import { toExtendedTasks } from './background-task.helpers';
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { writeRun } from './routine-run-requests.helpers';
 import { readNow } from './routine-run-steps.helpers';
@@ -8,7 +9,7 @@ import {
   isReturnedRunDue,
   listBackgroundDelays,
   listChangedPlacements,
-  listRecordingRun,
+  toRecordedTasks,
   toReturnedRuns,
   toUnstartedTasks,
 } from './run-list-background.helpers';
@@ -42,19 +43,9 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
           enqueue.raise({ type: 'backgroundTimeUp' }, { id: BACKGROUND_TIMER_ID, delay })
         );
       }),
-      endBackgroundSteps: enqueueActions(({ context, enqueue }) => {
+      endBackgroundSteps: assign(({ context }) => {
         const now = readNow(clock);
-        const { tasks, ends } = toSettledBackground(context.background, now);
-        enqueue.assign({ background: tasks });
-        ends.forEach(({ origin, end }) => {
-          const [recording] = listRecordingRun(context.runs, { origin });
-
-          if (recording === undefined) {
-            enqueue.spawnChild('saveStep', { input: end.save });
-          } else {
-            enqueue.sendTo(recording.actor, { type: 'backgroundStepEnded', ...end });
-          }
-        });
+        return { background: context.background.map(task => toSettledTask(task, now)) };
       }),
       takeStartedTasks: enqueueActions(({ context, enqueue }) => {
         const background = toUnstartedTasks(context);
@@ -68,6 +59,12 @@ export function createBackgroundListSetup(apis: RoutineRunApis, clock: RoutineRu
         listChangedPlacements(context).forEach(({ actor, ...placement }) =>
           enqueue.sendTo(actor, { type: 'tasksPlaced', ...placement })
         );
+
+        if (context.background.some(({ ends }) => ends.length > 0)) {
+          const background = toRecordedTasks(context);
+          enqueue.assign({ background });
+          enqueue(() => writeRun(() => apis.runStore.saveBackgroundTasks(background)));
+        }
       }),
       startReturnedRun: enqueueActions(({ context, enqueue }) => {
         if (!isReturnedRunDue(context)) {

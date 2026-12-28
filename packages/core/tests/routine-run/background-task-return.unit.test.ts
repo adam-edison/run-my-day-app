@@ -113,35 +113,35 @@ describe('a task that returns from the background', () => {
     actor.stop();
   });
 
-  it('plays Fold and then Bake, when Dry ends one minute before Rise during one step', async () => {
+  it('plays Fold and then Carve at 10:33, when Dry ends at 10:30 and Roast at 10:31', async () => {
     const { actor } = await openRunAt('10:00', {
       Housework: [
-        toStepTask('Bread', [
-          ['Rise', 31, 'background'],
-          ['Bake', 20],
+        toStepTask('Dinner', [
+          ['Roast', 31, 'background'],
+          ['Carve', 20],
         ]),
         toStepTask('Laundry', [
           ['Dry', 30, 'background'],
           ['Fold', 10],
         ]),
         toStepTask('Tidy', [
-          ['Wipe counters', 40],
+          ['Wipe counters', 33],
           ['Sweep', 5],
         ]),
       ],
     });
     await startRoutine(actor, 'Housework');
 
-    await playUntil('10:40');
+    await playUntil('10:33');
     const first = readCurrent(actor);
-    await playUntil('10:50');
+    await playUntil('10:43');
     const second = readCurrent(actor);
-    await playUntil('11:10');
+    await playUntil('11:03');
     const third = readCurrent(actor);
 
     expect([first, second, third]).toEqual([
       'Housework: Fold, running',
-      'Housework: Bake, running',
+      'Housework: Carve, running',
       'Housework: Sweep, running',
     ]);
     actor.stop();
