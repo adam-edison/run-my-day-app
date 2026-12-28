@@ -22,6 +22,7 @@ const emptyQuery: Pick<LibraryScreenContext, 'filter' | 'sorts' | 'pageNumber'> 
 const initialContext: LibraryScreenContext = {
   tracks: [],
   dayAndTimeHistory: [],
+  list: 'track',
   search: '',
   ...emptyQuery,
 };
@@ -35,6 +36,10 @@ export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
         assertEvent(event, 'loaded');
         const { dayAndTimeHistory } = event;
         return { tracks: toLibraryTracks(event.tracks), dayAndTimeHistory };
+      }),
+      recordList: assign(({ event }) => {
+        assertEvent(event, 'listChosen');
+        return { list: event.list };
       }),
       recordSearch: assign(({ event }) => {
         assertEvent(event, 'searched');
@@ -60,6 +65,7 @@ export function createLibraryScreenMachine(ports: LibraryScreenPorts) {
     context: initialContext,
     initial: 'loading',
     on: {
+      listChosen: { actions: 'recordList' },
       searched: { actions: 'recordSearch' },
       filterEdited: { actions: 'recordFilter' },
       sortsEdited: { actions: 'recordSorts' },
