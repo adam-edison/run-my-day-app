@@ -6,7 +6,7 @@ import { writeSettingsDownload } from './development-settings.domain';
 import { runGit } from './git-folder';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
-import { withHeavyTurn } from './heavy-turns';
+import { withAppTurn, withHeavyTurn } from './heavy-turns';
 import {
   INSTALL_PACKAGES,
   listPartsOptions,
@@ -63,10 +63,12 @@ export async function openAppCopy(
 ): Promise<string> {
   const copy = await planAppCopy(harness, place, folder);
   markComputerUsed(harness, place.computer);
-  await withHeavyTurn(harness, place.computer, async () => {
-    await createAppCopy(harness, copy);
-    await waitForApp(harness, copy);
-  });
+  await withAppTurn(harness, place.stream, () =>
+    withHeavyTurn(harness, place.computer, async () => {
+      await createAppCopy(harness, copy);
+      await waitForApp(harness, copy);
+    })
+  );
   return `${copy.address}${START_HAND_TEST_PATH}`;
 }
 

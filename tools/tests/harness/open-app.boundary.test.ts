@@ -80,6 +80,29 @@ describe('opening the app of a stream', { timeout: TIMEOUT_MILLISECONDS }, () =>
     });
   });
 
+  describe('when two programs open the same app at the same time', () => {
+    it('opens it for the second program only after it is open for the first one', async () => {
+      const harness = await startWithTickets(
+        { 38: 'Scan folders', 267: 'Show tasks' },
+        { macMini: 0, macBookPro: 4 }
+      );
+
+      const results = await Promise.all([openStreamApp(harness, '2'), openStreamApp(harness, '2')]);
+
+      const calls = await listContainerCalls(harness);
+      const steps = calls.flatMap(call => {
+        const isCreation = call.includes('docker create') && call.includes('-app ');
+        const isSignUp = call.includes('/api/auth/sign-up/email');
+        return [...(isCreation ? ['created'] : []), ...(isSignUp ? ['open'] : [])];
+      });
+      expect(results).toEqual([
+        'The app of #267 is open at http://localhost:3300/api/start-hand-test',
+        'The app of #267 is open at http://localhost:3300/api/start-hand-test',
+      ]);
+      expect(steps).toEqual(['created', 'open', 'created', 'open']);
+    });
+  });
+
   describe('when the app starts', () => {
     it('answers on its published port through the entrance, and moves the server to another port', async () => {
       const harness = await startWithTickets(
