@@ -119,7 +119,7 @@ describe('scan of music folders', () => {
   it('marks a folder that disappears during its scan as not found, and lists none of its files', async () => {
     const catalog = new MemoryMusicCatalog(['Card']);
     const folderAccess = new FakeMusicFolderAccess();
-    folderAccess.setFolder('Card', { 'a.mp3': { type: 'gone' } }, 'notFound');
+    folderAccess.setFolder('Card', { 'a.mp3': { type: 'notRead' } }, 'notFound');
     const actor = await startScreen(catalog, folderAccess);
 
     const { summary } = await scan(actor);

@@ -53,7 +53,8 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
       recordPickRefusal: assign(toPickRefusalContents),
       stopScan: sendTo('scan', { type: 'stop' }),
       giveUpScan: sendTo('scan', { type: 'giveUp' }),
-      skipPause: sendTo('scan', { type: 'skipPause' }),
+      pauseScan: sendTo('scan', { type: 'pause' }),
+      resumeScan: sendTo('scan', { type: 'resume' }),
     },
     delays: { stalledScanTime: STALLED_SCAN_MILLISECONDS },
   }).createMachine({
@@ -124,14 +125,14 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
         initial: 'opening',
         states: {
           opening: {
-            on: { progressed: { target: 'reading', actions: 'recordProgress' } },
+            on: {
+              progressed: { target: 'reading', actions: 'recordProgress' },
+              pageHidden: 'hidden',
+            },
           },
           reading: {
             after: {
-              stalledScanTime: {
-                target: 'ending',
-                actions: 'giveUpScan',
-              },
+              stalledScanTime: { target: 'ending', actions: 'giveUpScan' },
             },
             on: {
               progressed: { target: 'reading', reenter: true, actions: 'recordProgress' },
@@ -139,21 +140,16 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
             },
           },
           hidden: {
+            entry: 'pauseScan',
             on: {
               progressed: { actions: 'recordProgress' },
-              pageShown: {
-                target: 'reading',
-                actions: 'skipPause',
-              },
+              pageShown: { target: 'reading', actions: 'resumeScan' },
             },
           },
           ending: {},
         },
         on: {
-          stopRequested: {
-            target: '.ending',
-            actions: 'stopScan',
-          },
+          stopRequested: { target: '.ending', actions: 'stopScan' },
           scanned: { target: 'ready', actions: 'recordScan' },
           scanFailed: { target: 'ready', actions: 'recordScanFailed' },
         },

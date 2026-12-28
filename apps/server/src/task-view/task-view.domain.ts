@@ -9,6 +9,7 @@ import type {
 
 import type { api } from '../api/api.domain';
 import type { SignedInUser } from '../authentication/authentication.domain';
+import type { LabelServiceInterface } from '../label/label.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
 
 export interface NewTaskView extends CreateTaskViewRequest {
@@ -46,6 +47,7 @@ export interface TaskViewRepositoryInput {
 export interface TaskViewServiceInput {
   signedInUser: SignedInUser;
   taskViewRepository: TaskViewRepositoryInterface;
+  labelService: LabelServiceInterface;
 }
 
 export interface TaskViewControllerInput {

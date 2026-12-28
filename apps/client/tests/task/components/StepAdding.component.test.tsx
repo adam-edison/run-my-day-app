@@ -52,7 +52,7 @@ describe('adding with the + button on the page of a task', () => {
     expect(taskApi.savedRequests).toEqual([]);
   });
 
-  it('opens the page of a new step from "Add and open the editor"', async () => {
+  it('opens the page of a new step from "Add and open"', async () => {
     const taskApi = new TaskApiFake([toTabataTask(false)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -60,7 +60,7 @@ describe('adding with the + button on the page of a task', () => {
 
     await user.press(screen.getByRole('button', { name: 'Add' }));
     await user.type(screen.getByLabelText('Step name'), 'Stretch');
-    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByRole('button', { name: 'Back to the task' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Step name')).toHaveDisplayValue('Stretch');

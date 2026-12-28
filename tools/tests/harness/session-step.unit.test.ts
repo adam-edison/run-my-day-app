@@ -10,6 +10,8 @@ const RUNNING = {
   folder: '/repositories/run-my-day-app-stream-1',
   pid: 501,
   isWorking: false,
+  isDone: true,
+  hasBackgroundWork: false,
   startedAt: NOW - 600_000,
 };
 

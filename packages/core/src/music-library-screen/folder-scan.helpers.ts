@@ -94,7 +94,7 @@ async function readFile(
   const opened = await file.open();
 
   if (opened.type !== 'opened') {
-    return { type: opened.type, version: null };
+    return opened;
   }
 
   if (isSameVersion(opened.version, savedVersion)) {
@@ -102,7 +102,7 @@ async function readFile(
   }
 
   const read = await opened.readTags();
-  return { ...read, version: opened.version };
+  return read.type === 'notRead' ? read : { ...read, version: opened.version };
 }
 
 function isSameVersion(version: FileVersion, savedVersion: FileVersion | undefined): boolean {
@@ -112,7 +112,7 @@ function isSameVersion(version: FileVersion, savedVersion: FileVersion | undefin
 async function saveRead(path: string, read: FileRead, reading: FolderReading): Promise<void> {
   const { catalog, control, scannedAt } = reading.run;
 
-  if (read.type === 'unreadable' || read.type === 'gone') {
+  if (read.type !== 'read' && read.type !== 'unchanged') {
     const access = reading.opened.checkAccess();
     reading.problem = await control.untilEnd(access);
   }
@@ -125,14 +125,15 @@ async function saveRead(path: string, read: FileRead, reading: FolderReading): P
 
   if (read.type !== 'unchanged') {
     const scannedFile = toFile(reading.folderId, path, read);
-    await catalog.saveFile({ scannedFile, version: read.version }, scannedAt);
+    const version = read.type === 'notRead' ? null : read.version;
+    await catalog.saveFile({ scannedFile, version }, scannedAt);
   }
 }
 
 function toFile(
   folderId: string,
   path: string,
-  read: Extract<FileRead, { type: 'read' | 'unreadable' | 'gone' }>
+  read: Exclude<FileRead, { type: 'unchanged' | 'gone' }>
 ): ScannedFile {
   return read.type === 'read'
     ? toScannedFile(folderId, path, read.tags)

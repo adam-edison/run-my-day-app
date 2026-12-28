@@ -3,12 +3,14 @@ export type { CommentState } from './comment-events.domain';
 export { toCommentEditAction } from './comment-events.helpers';
 export { toEditEventAction, toOpenEditEvents, toOpenItemEvents } from './edit-merging.helpers';
 export {
-  mergeTaskEditedChanges,
   toStatusChangedEvents,
   toStepsFinishedEvents,
   toTaskAddedEvent,
   toTaskEditedEvents,
+  toTaskSavedEvents,
 } from './task-events.helpers';
+export { mergeTaskEditedChanges } from './task-edit-changes.helpers';
+export { toLabelEvents } from './label-events.helpers';
 export { toRoutineArchiveEvent } from './routine-events.helpers';
 export {
   toLastProgressEventIds,

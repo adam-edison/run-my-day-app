@@ -9,7 +9,12 @@ import type {
   StepSave,
 } from './routine-run.domain';
 import { readFirstSave } from './routine-run-steps.helpers';
-import type { RunEndRecord, RunStartRecord } from './run-record.domain';
+import type {
+  InnerRunRecord,
+  RunEndRecord,
+  RunLogApiInterface,
+  RunStartRecord,
+} from './run-record.domain';
 
 export function createRoutineRunRequests(apis: RoutineRunApis) {
   return {
@@ -27,6 +32,9 @@ export function createRoutineRunRequests(apis: RoutineRunApis) {
     }),
     recordRunStart: fromPromise<void, RunStartRecord>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunStart(input))
+    ),
+    recordInnerRun: fromPromise<void, InnerRunRecord | undefined>(({ input }) =>
+      attemptRecord(() => sendInnerRunRecord(apis.runLogApi, input))
     ),
     recordRunEnd: fromPromise<void, RunEndRecord>(({ input }) =>
       attemptRecord(() => apis.runLogApi.recordRunEnd(input))
@@ -59,6 +67,19 @@ function toSaveNoteReason(rejection: TaskEditorRejection): SaveNoteReason {
   }
 
   return rejection === 'taskLocked' ? 'taskEnded' : 'refused';
+}
+
+async function sendInnerRunRecord(
+  runLogApi: RunLogApiInterface,
+  inner: InnerRunRecord | undefined
+): Promise<void> {
+  if (inner?.type === 'started') {
+    await runLogApi.recordRunStart(inner.record);
+  }
+
+  if (inner?.type === 'ended') {
+    await runLogApi.recordRunEnd(inner.record);
+  }
 }
 
 async function attemptRecord(record: () => Promise<void>): Promise<void> {

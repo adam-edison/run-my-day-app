@@ -65,6 +65,8 @@ describe('tasks with PostgreSQL', () => {
             title: 'Pay rent',
             status: 'ready',
             priority: 'none',
+            categoryId: null,
+            tagIds: [],
             groups: [],
             steps: [
               {
@@ -159,6 +161,8 @@ describe('tasks with PostgreSQL', () => {
           title: 'Pay rent',
           status: 'ready',
           priority: 'none',
+          categoryId: null,
+          tagIds: [],
           groups: [],
           steps: [
             {

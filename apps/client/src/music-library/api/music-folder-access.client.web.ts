@@ -145,7 +145,7 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
       const version = { size: file.size, modifiedAt: file.lastModified };
       return { type: 'opened', version, readTags: () => this.tags.readTags(file) };
     } catch (error) {
-      return { type: isNotFound(error) ? 'gone' : 'unreadable' };
+      return { type: isNotFound(error) ? 'gone' : 'notRead' };
     }
   }
 }

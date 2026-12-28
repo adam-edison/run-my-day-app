@@ -24,7 +24,7 @@ export function DueChips({ due, repeat, canChoose, calendarSettings, onChangeDue
   const dueText =
     parsedDue === null ? 'Date' : toDueChipText({ due: parsedDue, today: calendarSettings.today });
   const iconProps = {
-    size: 15,
+    size: 17,
     color: colors.mutedForeground,
     strokeWidth: iconStrokeWidth,
     'aria-hidden': true,

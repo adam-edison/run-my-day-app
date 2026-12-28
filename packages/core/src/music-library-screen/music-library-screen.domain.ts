@@ -47,7 +47,8 @@ type MusicFolderRefusal =
 export type MusicFolderPick =
   { type: 'picked'; folder: PickedMusicFolder } | { type: 'canceled' } | MusicFolderRefusal;
 
-export type TagsRead = { type: 'read'; tags: ReadFileTags } | { type: 'unreadable' | 'gone' };
+export type TagsRead =
+  { type: 'read'; tags: ReadFileTags } | { type: 'unreadable' } | { type: 'notRead' };
 
 export interface MusicFileEntry {
   path: string;
@@ -56,7 +57,8 @@ export interface MusicFileEntry {
 
 export type OpenedMusicFile =
   | { type: 'opened'; version: FileVersion; readTags(): Promise<TagsRead> }
-  | { type: 'unreadable' | 'gone' };
+  | { type: 'notRead' }
+  | { type: 'gone' };
 
 export type OpenedMusicFolder =
   | { type: 'opened'; files: MusicFileEntry[]; checkAccess(): Promise<MusicFolderProblem | 'open'> }
@@ -186,7 +188,9 @@ type OpenMusicFolder = Extract<OpenedMusicFolder, { type: 'opened' }>;
 export type FileRead =
   | { type: 'unchanged' }
   | { type: 'read'; tags: ReadFileTags; version: FileVersion }
-  | { type: 'unreadable' | 'gone'; version: FileVersion | null };
+  | { type: 'unreadable'; version: FileVersion }
+  | { type: 'notRead' }
+  | { type: 'gone' };
 
 export interface FolderReading {
   folderId: string;
@@ -197,7 +201,8 @@ export interface FolderReading {
   problem: MusicFolderProblem | 'open';
 }
 
-export type ScanOrder = { type: 'stop' } | { type: 'giveUp' } | { type: 'skipPause' };
+export type ScanOrder =
+  { type: 'stop' } | { type: 'giveUp' } | { type: 'pause' } | { type: 'resume' };
 
 export interface ScanControl {
   signal: AbortSignal;
@@ -211,7 +216,14 @@ export interface ScanReport {
   reportFolders(counts: FolderCounts): void;
   startFiles(fileCount: number): void;
   countFile(): void;
-  skipPause(): void;
+  pause(): void;
+  resume(): void;
+}
+
+export interface ScanTiming {
+  startedAt: number;
+  files: FilesRead;
+  beforePause: { readCount: number; elapsed: number } | null;
 }
 
 export interface ScanProgressControl {

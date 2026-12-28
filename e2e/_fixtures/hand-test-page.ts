@@ -87,6 +87,7 @@ export const test = base.extend<{ handTestPage: HandTestPage }>({
       page,
       claude,
       sessionRecordsFolder: folder,
+      transcriptsFolder: folder,
     });
     await handTestPage.start();
     await provide(handTestPage);

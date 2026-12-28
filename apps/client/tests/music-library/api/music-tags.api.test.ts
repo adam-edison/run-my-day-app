@@ -101,4 +101,47 @@ describe('music file tags', () => {
     expect(read).toMatchObject({ type: 'read', tags: { title: 'Thunderstruck' } });
     expect(readFile).toHaveBeenCalledTimes(2);
   });
+
+  it('reads the length of an M4A file whose details come after its first 300,000 bytes', async () => {
+    const song = await readAudioFile('song.m4a');
+    const typeBoxLength = new DataView(await song.slice(0, 4).arrayBuffer()).getUint32(0);
+    const emptyBox = new Uint8Array(300_000);
+    new DataView(emptyBox.buffer).setUint32(0, 300_000);
+    emptyBox.set(new TextEncoder().encode('free'), 4);
+    const parts = [song.slice(0, typeBoxLength), emptyBox, song.slice(typeBoxLength)];
+
+    const read = await new MusicTagsClient().readTags(new File(parts, 'long.m4a'));
+
+    expect(read).toMatchObject({
+      type: 'read',
+      tags: { lengthInSeconds: expect.closeTo(40, 0) },
+    });
+  });
+
+  it('answers that a file was not read when its bytes cannot be read', async () => {
+    const file = await readAudioFile('tagged.mp3');
+    const failure = new DOMException('The file could not be read', 'NotReadableError');
+    vi.spyOn(file, 'slice').mockReturnValue(
+      Object.assign(new Blob(), { arrayBuffer: () => Promise.reject(failure) })
+    );
+
+    expect(await new MusicTagsClient().readTags(file)).toEqual({ type: 'notRead' });
+  });
+
+  it('reads the length at the end of an Ogg file of more than 300,000 bytes', async () => {
+    const song = await readAudioFile('song.ogg');
+    const bytes = Buffer.from(await song.arrayBuffer());
+    const middlePage = bytes.indexOf('OggS', bytes.length / 2);
+    const nextPage = bytes.indexOf('OggS', middlePage + 4);
+    const page = bytes.subarray(middlePage, nextPage);
+    const pages = Array.from({ length: Math.ceil(300_000 / page.length) }, () => page);
+    const parts = [bytes.subarray(0, middlePage), ...pages, bytes.subarray(middlePage)];
+
+    const read = await new MusicTagsClient().readTags(new File(parts, 'long.ogg'));
+
+    expect(read).toMatchObject({
+      type: 'read',
+      tags: { lengthInSeconds: expect.closeTo(40, 0) },
+    });
+  });
 });

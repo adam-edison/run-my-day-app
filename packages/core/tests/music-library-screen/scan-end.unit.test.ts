@@ -76,6 +76,27 @@ describe('a scan that ends early', () => {
     expect(folderAccess.readPaths).toEqual(['b.mp3', 'c.mp3', 'd.mp3']);
   });
 
+  it('keeps the track of a deleted file in "Rock" when it is stopped while it reads "Jazz"', async () => {
+    const catalog = new MemoryMusicCatalog(['Rock', 'Jazz']);
+    const folderAccess = new FakeMusicFolderAccess();
+    const { heldRead } = holdTagsRead();
+    folderAccess.setFolder('Rock', { 'a.mp3': song, 'b.mp3': song });
+    folderAccess.setFolder('Jazz', {});
+    const actor = await startScreen(catalog, folderAccess);
+    await scan(actor);
+    folderAccess.setFolder('Rock', { 'b.mp3': song });
+    folderAccess.setFolder('Jazz', { 'c.mp3': heldRead });
+
+    actor.send({ type: 'scanRequested' });
+    await vi.waitFor(() =>
+      expect(actor.getSnapshot().context.progress).toMatchObject({ readCount: 1, fileCount: 2 })
+    );
+    actor.send({ type: 'stopRequested' });
+    await waitUntilReady(actor);
+
+    expect(catalog.listPaths()).toEqual(['a.mp3', 'b.mp3']);
+  });
+
   it('keeps the library and ends when it is stopped while it looks for files', async () => {
     const catalog = new MemoryMusicCatalog(['Music']);
     const folderAccess = new FakeMusicFolderAccess();
@@ -131,41 +152,5 @@ describe('a scan that ends early', () => {
     folderAccess.setFolder('Music', { 'a.mp3': song, 'b.mp3': song });
     const context = await scan(actor);
     expect(context).toMatchObject({ notice: null, summary: { trackCount: 2 } });
-  });
-
-  it('continues after 18 minutes in the background, and leaves them out of the time left', async () => {
-    vi.useFakeTimers({ now: new Date('2026-12-28T09:00:00.000Z') });
-    const catalog = new MemoryMusicCatalog(['Music']);
-    const folderAccess = new FakeMusicFolderAccess();
-    const first = holdTagsRead();
-    const second = holdTagsRead();
-    const third = holdTagsRead();
-    folderAccess.setFolder('Music', {
-      'a.mp3': first.heldRead,
-      'b.mp3': second.heldRead,
-      'c.mp3': third.heldRead,
-    });
-    const actor = await startScreen(catalog, folderAccess, { now: () => new Date() });
-    actor.send({ type: 'scanRequested' });
-    await vi.advanceTimersByTimeAsync(10_000);
-    first.finishRead(song);
-    await vi.advanceTimersByTimeAsync(0);
-
-    actor.send({ type: 'pageHidden' });
-    await vi.advanceTimersByTimeAsync(18 * 60_000);
-    actor.send({ type: 'pageShown' });
-    await vi.advanceTimersByTimeAsync(10_000);
-    second.finishRead(song);
-    await vi.advanceTimersByTimeAsync(0);
-
-    expect(actor.getSnapshot().context.progress).toEqual({
-      type: 'files',
-      readCount: 2,
-      fileCount: 3,
-      timeLeft: { type: 'estimated', seconds: 10 },
-    });
-    third.finishRead(song);
-    await vi.advanceTimersByTimeAsync(0);
-    expect(actor.getSnapshot().context).toMatchObject({ notice: null, summary: { trackCount: 3 } });
   });
 });

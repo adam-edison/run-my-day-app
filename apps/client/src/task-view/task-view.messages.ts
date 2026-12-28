@@ -9,6 +9,8 @@ export const FILTER_PROPERTY_LABELS: Record<TaskViewProperty, string> = {
   title: 'Title',
   status: 'Status',
   priority: 'Priority',
+  category: 'Category',
+  tags: 'Tags',
   due: 'Due',
   repeat: 'Repeats',
   estimate: 'Estimate',
@@ -22,6 +24,8 @@ export const FILTER_PROPERTY_ORDER: readonly TaskViewProperty[] = [
   'title',
   'status',
   'priority',
+  'category',
+  'tags',
   'due',
   'repeat',
   'estimate',
@@ -41,8 +45,17 @@ export const SORT_PROPERTY_LABELS: Record<TaskViewSort['property'], string> = {
   manual: 'Manual',
 };
 
-export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] =
-  FILTER_PROPERTY_ORDER.filter(property => property !== 'id');
+export const SORT_PROPERTY_ORDER: readonly TaskViewSort['property'][] = [
+  'title',
+  'status',
+  'priority',
+  'due',
+  'repeat',
+  'estimate',
+  'steps',
+  'createdAt',
+  'routine',
+];
 
 export const VIEW_SAVE_STATUS_TEXTS: Record<TaskViewSaveStatus, string> = {
   saved: 'All changes saved',

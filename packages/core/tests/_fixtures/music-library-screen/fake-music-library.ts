@@ -154,7 +154,7 @@ export class FakeMusicFolderAccess implements MusicFolderAccessInterface {
     access: MusicFolderProblem | 'open'
   ): OpenedMusicFile {
     if (access !== 'open') {
-      return { type: access === 'notFound' ? 'gone' : 'unreadable' };
+      return { type: access === 'notFound' ? 'gone' : 'notRead' };
     }
 
     const readTags = async () => {

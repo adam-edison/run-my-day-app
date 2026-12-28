@@ -33,6 +33,8 @@ describe('archived tasks with PostgreSQL', () => {
           title: 'Old report',
           status: 'archived',
           priority: 'none',
+          categoryId: null,
+          tagIds: [],
           groups: [],
           steps,
         });

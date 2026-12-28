@@ -53,6 +53,23 @@ describe('the files that a scan reads', () => {
     ]);
   });
 
+  it('adds the track of a file in the next scan after its first read failed', async () => {
+    const catalog = new MemoryMusicCatalog(['Music']);
+    const folderAccess = new FakeMusicFolderAccess();
+    folderAccess.setFolder('Music', { 'a.mp3': { type: 'notRead' } });
+    const actor = await startScreen(catalog, folderAccess);
+    const { summary } = await scan(actor);
+    expect(summary).toMatchObject({
+      trackCount: 0,
+      unaddedFiles: [{ folderId: 'Music', path: 'a.mp3', reason: 'unreadableTags' }],
+    });
+    folderAccess.setFolder('Music', { 'a.mp3': song });
+
+    const next = await scan(actor);
+
+    expect(next.summary).toMatchObject({ trackCount: 1, unaddedFiles: [] });
+  });
+
   it('reads 8 of 9 files at the same time, and the ninth after one of them ends', async () => {
     const catalog = new MemoryMusicCatalog(['Music']);
     const folderAccess = new FakeMusicFolderAccess();

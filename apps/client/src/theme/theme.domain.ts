@@ -1,11 +1,16 @@
+import type { LabelColor } from '@run-my-day/core/label';
 import type { ColorSchemeName, ThemeChoice } from '@run-my-day/core/theme';
 import type { ImageStyle, TextProps, TextStyle, ViewStyle } from 'react-native';
+
+import { darkLabelColors, lightLabelColors } from './label-colors.domain';
 
 type TextVariant = 'body' | 'muted' | 'label' | 'sectionTitle' | 'pageTitle' | 'error';
 
 export interface ThemedTextProps extends TextProps {
   variant?: TextVariant;
 }
+
+export type ThemeColorName = Exclude<keyof ThemeColors, 'labels'>;
 
 export interface ThemeColors {
   background: string;
@@ -40,6 +45,7 @@ export interface ThemeColors {
   onToast: string;
   toastEdge: string;
   toastAction: string;
+  labels: Record<LabelColor, string>;
 }
 
 export type ThemeColorsName = ColorSchemeName | 'darkRaised';
@@ -97,6 +103,7 @@ const lightColors: ThemeColors = {
   onToast: '#FFFDF8',
   toastEdge: '#EADFC9',
   toastAction: '#F5C46A',
+  labels: lightLabelColors,
 };
 
 const darkColors: ThemeColors = {
@@ -132,6 +139,7 @@ const darkColors: ThemeColors = {
   onToast: '#D8D8D6',
   toastEdge: '#6E6E6E',
   toastAction: '#DCC591',
+  labels: darkLabelColors,
 };
 
 export const themeColors: Record<ThemeColorsName, ThemeColors> = {

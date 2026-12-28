@@ -17,6 +17,7 @@ export interface RowDragHandleProps {
   isDraggable: boolean;
   isSortable?: boolean;
   onMove?: (offset: number) => void;
+  onIndent?: (levels: number) => void;
 }
 
 export interface EntryActions {

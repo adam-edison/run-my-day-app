@@ -18,7 +18,7 @@ export function SearchField({
   const colors = useThemeColors();
 
   return (
-    <View style={[styles.search, style]}>
+    <View style={[styles.search, !isIconShown && styles.plainSearch, style]}>
       {isIconShown && (
         <Search
           size={17}
@@ -34,7 +34,7 @@ export function SearchField({
         placeholderTextColor={colors.mutedForeground}
         autoFocus={autoFocus}
         value={value}
-        style={styles.searchInput}
+        style={[styles.searchInput, !isIconShown && styles.plainInput]}
         onChangeText={onChangeText}
       />
     </View>
@@ -53,6 +53,7 @@ const useStyles = themedStyles(colors => ({
     borderRadius: radius.base,
     backgroundColor: colors.card,
   },
+  plainSearch: { paddingHorizontal: 0 },
   icon: { flexShrink: 0 },
   searchInput: {
     flex: 1,
@@ -62,4 +63,5 @@ const useStyles = themedStyles(colors => ({
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
+  plainInput: { height: 42, margin: -1, paddingHorizontal: 13, borderRadius: radius.base },
 }));

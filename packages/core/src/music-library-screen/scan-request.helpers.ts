@@ -5,12 +5,14 @@ import { toTimeLeft } from '../music-library/music-library.helpers';
 import { countFiles, scanFolder, toFolderScans } from './folder-scan.helpers';
 import type {
   FileProgress,
+  FolderScanResult,
   MusicLibraryClock,
   MusicLibraryPorts,
   MusicLibraryRequestEvent,
   ScanOrder,
   ScanProgressControl,
   ScanReport,
+  ScanTiming,
 } from './music-library-screen.domain';
 import { createScanControl } from './scan-control.helpers';
 
@@ -19,7 +21,9 @@ export function createScanRequest(ports: MusicLibraryPorts) {
     const control = createScanControl();
     const report = createScanReport(ports.clock, sendBack);
     let isClosed = false;
-    receive(({ type }) => (type === 'skipPause' ? report.skipPause() : control[type]()));
+    receive(({ type }) =>
+      type === 'pause' || type === 'resume' ? report[type]() : control[type]()
+    );
     const answer = runScan(ports, input, { control, report });
     void answer.then(event => {
       if (!isClosed) {
@@ -38,31 +42,50 @@ function createScanReport(
   clock: MusicLibraryClock,
   sendBack: (event: MusicLibraryRequestEvent) => void
 ): ScanReport {
-  let startedAt = 0;
-  let lastReadAt = 0;
-  let files = { readCount: 0, fileCount: 0 };
+  const timing: ScanTiming = {
+    startedAt: 0,
+    files: { readCount: 0, fileCount: 0 },
+    beforePause: null,
+  };
 
   return {
     reportFolders(counts) {
       sendBack({ type: 'progressed', progress: { type: 'folders', ...counts } });
     },
     startFiles(fileCount) {
-      startedAt = clock.now().getTime();
-      lastReadAt = startedAt;
-      files = { readCount: 0, fileCount };
-      sendBack({ type: 'progressed', progress: toFileProgress(files, 0) });
+      timing.startedAt = clock.now().getTime();
+      timing.files = { readCount: 0, fileCount };
+      timing.beforePause &&= { readCount: 0, elapsed: 0 };
+      sendBack({ type: 'progressed', progress: toFileProgress(timing.files, 0) });
     },
     countFile() {
-      lastReadAt = clock.now().getTime();
-      files = { ...files, readCount: files.readCount + 1 };
-      sendBack({ type: 'progressed', progress: toFileProgress(files, lastReadAt - startedAt) });
+      timing.files.readCount += 1;
+      const elapsed = readElapsed(timing, clock);
+      sendBack({ type: 'progressed', progress: toFileProgress(timing.files, elapsed) });
     },
-    skipPause() {
-      const now = clock.now().getTime();
-      startedAt += now - lastReadAt;
-      lastReadAt = now;
+    pause() {
+      timing.beforePause = {
+        readCount: timing.files.readCount,
+        elapsed: readElapsed(timing, clock),
+      };
+    },
+    resume() {
+      timing.startedAt = clock.now().getTime() - readElapsed(timing, clock);
+      timing.beforePause = null;
     },
   };
+}
+
+function readElapsed(
+  { startedAt, files, beforePause }: ScanTiming,
+  clock: MusicLibraryClock
+): number {
+  if (beforePause === null) {
+    return clock.now().getTime() - startedAt;
+  }
+
+  const { readCount, elapsed } = beforePause;
+  return readCount === 0 ? elapsed : (elapsed / readCount) * files.readCount;
 }
 
 function toFileProgress(files: FilesRead, elapsedMilliseconds: number): FileProgress {
@@ -101,9 +124,16 @@ async function scanFolders(
   const fileCount = countFiles(scans);
   report.startFiles(fileCount);
 
+  const results: FolderScanResult[] = [];
+
   for (const scan of scans) {
     const result = await scanFolder(scan, { catalog, control, report, scannedAt });
-    signal.throwIfAborted();
+    results.push(result);
+  }
+
+  signal.throwIfAborted();
+
+  for (const result of results) {
     await catalog.saveFolder(result);
   }
 }

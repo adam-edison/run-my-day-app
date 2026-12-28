@@ -41,6 +41,7 @@ export interface Harness {
   databasePath: string;
   cloneFolderPrefix: string;
   sessionRecordsFolder: string;
+  transcriptsFolder: string;
   personalSkillsFolder: string;
   check: BackgroundProgram;
   page: PageProgram;
@@ -66,7 +67,7 @@ export interface BuildOrderTicket {
 
 export type PageHarness = Pick<
   Harness,
-  'databasePath' | 'page' | 'claude' | 'sessionRecordsFolder'
+  'databasePath' | 'page' | 'claude' | 'sessionRecordsFolder' | 'transcriptsFolder'
 >;
 
 export interface HeldTicket {

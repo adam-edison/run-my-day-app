@@ -63,6 +63,8 @@ describe('leaving the task editor machine before the server confirms', () => {
         title: 'Pay December rent',
         status: 'ready' as const,
         priority: 'none' as const,
+        categoryId: null,
+        tagIds: [],
         notes: '',
         groups: [],
         steps,
