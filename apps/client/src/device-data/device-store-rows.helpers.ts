@@ -166,7 +166,12 @@ export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
 
 export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(devicePlaylist.position);
-  return database.select().from(devicePlaylist).orderBy(byPosition).all();
+  const rows = database.select().from(devicePlaylist).orderBy(byPosition).all();
+  return rows.map(row => ({ ...row, playlist: toPlaylistFields(row.playlist) }));
+}
+
+function toPlaylistFields(playlist: Playlist): Playlist {
+  return { ...playlist, order: playlist.order ?? 'inOrder' };
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

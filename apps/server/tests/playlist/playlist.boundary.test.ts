@@ -47,9 +47,24 @@ describe('playlists with PostgreSQL', () => {
         createdAt: create.body.createdAt,
         name: 'Kitchen',
         isArchived: false,
+        order: 'inOrder',
         entries: [second, first],
       },
     ]);
+  });
+
+  it('saves the order shuffle with the playlist, and reads it back after a rename', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.187');
+    const create = await client.post('/api/playlists').send({ name: 'Kitchen' });
+    const path = '/api/playlists/' + create.body.id;
+
+    await client.patch(path).send({ order: 'shuffle' });
+    await client.patch(path).send({ name: 'Cooking' });
+    const get = await client.get(path);
+
+    expect(create.body.order).toBe('inOrder');
+    expect(get.body).toMatchObject({ name: 'Cooking', order: 'shuffle' });
   });
 
   it('stores one track for two places with the same five values, and another one for a new length', async () => {
@@ -83,7 +98,7 @@ describe('playlists with PostgreSQL', () => {
     const path = '/api/playlists/' + create.body.id;
 
     const get = await other.get(path);
-    const update = await other.patch(path).send({ name: 'Taken over' });
+    const update = await other.patch(path).send({ name: 'Taken over', order: 'shuffle' });
     const archive = await other.post(path + '/archive').send({});
     const restore = await other.post(path + '/restore').send({});
     const otherList = await other.get('/api/playlists');

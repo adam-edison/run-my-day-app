@@ -27,7 +27,7 @@ export const playlistContract = {
     .route({
       method: 'PATCH',
       path: '/playlists/{id}',
-      summary: "Save a playlist's changed name and its changed tracks",
+      summary: "Save a playlist's changed name, order, and tracks",
     })
     .input(updatePlaylistRequestSchema)
     .output(playlistSchema),

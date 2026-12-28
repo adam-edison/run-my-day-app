@@ -109,6 +109,7 @@ describe('server copy with refused items kept', () => {
       createdAt: '2026-12-16T10:00:00.000Z',
       name: 'Kitchen',
       isArchived: false,
+      order: 'inOrder' as const,
       entries: [],
     };
     const focus = { ...kitchen, id: '7a2b3c4d-0000-4000-8000-000000000002', name: 'Focus' };
