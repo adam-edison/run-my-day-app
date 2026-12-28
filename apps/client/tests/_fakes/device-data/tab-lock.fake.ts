@@ -1,7 +1,4 @@
-import type {
-  TabLockInterface,
-  TabLockListener,
-} from '../../../src/device-data/device-data.domain';
+import type { TabLockInterface, TabLockListener } from '../../../src/device-data/tab-lock.domain';
 
 export class TabLockFake implements TabLockInterface {
   private listener: TabLockListener | null = null;

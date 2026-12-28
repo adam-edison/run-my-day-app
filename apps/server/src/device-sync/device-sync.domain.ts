@@ -32,6 +32,7 @@ export const CHANGED_AREAS: Partial<Record<keyof typeof contract, ChangedArea>> 
   routines: 'copy',
   taskViews: 'copy',
   playlists: 'copy',
+  labels: 'copy',
   dayAndTime: 'copy',
   activityLog: 'copy',
   taskComments: 'comments',

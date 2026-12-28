@@ -52,6 +52,10 @@ export function toPriority(priority: TaskPriority | null): HistoryValue {
   return toText(taskPriorityLabels[priority ?? 'none']);
 }
 
+export function toTags(tags: string[] | null): HistoryValue {
+  return tags === null || tags.length === 0 ? toText('No tags') : toList(tags);
+}
+
 export function toRepeat(repeat: Repeat | null): HistoryValue {
   if (repeat === null) {
     return toText('No repeat');

@@ -3,6 +3,7 @@ import {
   toDayAndTimeHistory,
   toUserDate,
 } from '@run-my-day/core/day-and-time';
+import type { Label } from '@run-my-day/core/label';
 import type { Task } from '@run-my-day/core/task';
 import {
   type TaskListPage,
@@ -21,6 +22,7 @@ export interface EngineTasks {
   tasks: Task[];
   dayAndTimeHistory: DayAndTimeVersion[];
   routineTaskIds: string[];
+  labels: Label[];
   deviceTimeZone: string;
   now: string;
 }

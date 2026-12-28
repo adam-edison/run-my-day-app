@@ -74,7 +74,7 @@ describe('quick add', () => {
     expect(screen.getByRole('button', { name: 'Priority' })).toBeOnTheScreen();
   });
 
-  it('opens the editor of the new task when the user presses Add and open the editor', async () => {
+  it('opens the editor of the new task when the user presses Add and open', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -82,7 +82,7 @@ describe('quick add', () => {
     await openAddWindow(user);
 
     await user.type(screen.getByLabelText('Task title'), 'Plan the trip');
-    await user.press(screen.getByRole('button', { name: 'Add and open the editor' }));
+    await user.press(screen.getByRole('button', { name: 'Add and open' }));
 
     expect(await screen.findByRole('button', { name: 'Back to tasks' })).toBeOnTheScreen();
     expect(screen.queryByLabelText('Add a task')).toBeNull();

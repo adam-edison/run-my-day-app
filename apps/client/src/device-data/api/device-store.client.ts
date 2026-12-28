@@ -1,11 +1,7 @@
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
-import {
-  type RoutineRunStart,
-  type SavedEntries,
-  type SavedRoutine,
-  withRunStart,
-} from '@run-my-day/core/routine';
+import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import {
   findRefusedEntryIds,
   findRefusedItemIds,
@@ -14,7 +10,7 @@ import {
 } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import type {
   CopyReplacement,
@@ -25,23 +21,24 @@ import type {
   DeviceTransaction,
   ServerCopy,
 } from '../device-data.domain';
-import {
-  deviceDayAndTimeVersion,
-  deviceLoad,
-  devicePlaylist,
-  deviceRoutine,
-  deviceTask,
-  deviceTaskView,
-  outboxEntry,
-} from '../device-data.schema';
+import { deviceLoad, deviceTask, deviceTaskView, outboxEntry } from '../device-data.schema';
 import { readDeviceCopy, toDeviceCopy, writeDeviceCopy } from '../device-copy-rows.helpers';
+import { readLabelledTasks, readLabels, saveLabelRows } from '../device-label-rows.helpers';
 import {
+  savePlaylistRow,
+  saveRoutineRow,
+  saveRunStartRow,
+  saveTaskRow,
+  saveTaskViewRow,
+} from '../device-saved-rows.helpers';
+import {
+  readHistory,
+  readLoads,
   readPlaylistRows,
   readRoutineRows,
   readTaskRows,
   readTaskViewRows,
   toCurrentDeviceTask,
-  toNextPosition,
   toTaskFields,
   writeHistory,
 } from '../device-store-rows.helpers';
@@ -62,18 +59,19 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   hasLoaded(): boolean {
-    const loads = this.database.select().from(deviceLoad).all();
-    return loads.length > 0;
+    return readLoads(this.database).length > 0;
   }
 
   hasLoadedTaskViews(): boolean {
-    const loads = this.database.select().from(deviceLoad).all();
-    return loads.some(load => load.hasTaskViews);
+    return readLoads(this.database).some(load => load.hasTaskViews);
   }
 
   hasLoadedPlaylists(): boolean {
-    const loads = this.database.select().from(deviceLoad).all();
-    return loads.some(load => load.hasPlaylists);
+    return readLoads(this.database).some(load => load.hasPlaylists);
+  }
+
+  hasLoadedLabels(): boolean {
+    return readLoads(this.database).some(load => load.hasLabels);
   }
 
   hasTasks(): boolean {
@@ -112,10 +110,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     return rows.map(row => row.playlist);
   }
 
+  readLabels(): Label[] {
+    return readLabels(this.database);
+  }
+
+  readLabelledTasks(): LabelledTask[] {
+    return readLabelledTasks(this.database);
+  }
+
   readHistory(): DayAndTimeVersion[] {
-    const byPosition = asc(deviceDayAndTimeVersion.position);
-    const rows = this.database.select().from(deviceDayAndTimeVersion).orderBy(byPosition).all();
-    return rows.map(row => row.version);
+    return readHistory(this.database);
   }
 
   saveTask(task: Task, change: DeviceChange): void {
@@ -123,44 +127,28 @@ export class DeviceStoreClient implements DeviceStoreInterface {
     const moment = toTaskValuesMoment(history, this.momentSource);
     this.database.transaction(transaction => {
       writeTaskValues(transaction, task, moment);
-      const position = toNextPosition(transaction, deviceTask);
-      const values = { id: task.id, position, task };
-      const update = { set: { task }, target: deviceTask.id };
-      transaction.insert(deviceTask).values(values).onConflictDoUpdate(update).run();
+      saveTaskRow(transaction, task);
       queueChange(transaction, change);
     });
   }
 
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const position = toNextPosition(transaction, deviceRoutine);
-      const values = { id: routine.id, position, routine };
-      const update = { set: { routine }, target: deviceRoutine.id };
-      transaction.insert(deviceRoutine).values(values).onConflictDoUpdate(update).run();
+      saveRoutineRow(transaction, routine);
       queueChange(transaction, change);
     });
   }
 
   saveRunStart(runStart: RoutineRunStart, change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const matchesRoutine = eq(deviceRoutine.id, runStart.routineId);
-      const row = transaction.select().from(deviceRoutine).where(matchesRoutine).get();
-
-      if (row !== undefined) {
-        const routine = withRunStart(row.routine, runStart);
-        transaction.update(deviceRoutine).set({ routine }).where(matchesRoutine).run();
-      }
-
+      saveRunStartRow(transaction, runStart);
       queueChange(transaction, change);
     });
   }
 
   saveTaskView(taskView: TaskView, change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const position = toNextPosition(transaction, deviceTaskView);
-      const values = { id: taskView.id, position, taskView };
-      const update = { set: { taskView }, target: deviceTaskView.id };
-      transaction.insert(deviceTaskView).values(values).onConflictDoUpdate(update).run();
+      saveTaskViewRow(transaction, taskView);
       queueChange(transaction, change);
     });
   }
@@ -175,10 +163,16 @@ export class DeviceStoreClient implements DeviceStoreInterface {
 
   savePlaylist(playlist: Playlist, change: DeviceChange): void {
     this.database.transaction(transaction => {
-      const position = toNextPosition(transaction, devicePlaylist);
-      const values = { id: playlist.id, position, playlist };
-      const update = { set: { playlist }, target: devicePlaylist.id };
-      transaction.insert(devicePlaylist).values(values).onConflictDoUpdate(update).run();
+      savePlaylistRow(transaction, playlist);
+      queueChange(transaction, change);
+    });
+  }
+
+  saveLabels(saved: LabelsAfterChange, change: DeviceChange): void {
+    const history = this.readHistory();
+    const moment = toTaskValuesMoment(history, this.momentSource);
+    this.database.transaction(transaction => {
+      saveLabelRows(transaction, saved, moment);
       queueChange(transaction, change);
     });
   }
@@ -210,7 +204,8 @@ export class DeviceStoreClient implements DeviceStoreInterface {
       const replacement = { before: device.tasks, after: kept.tasks };
       replaceTaskValues(transaction, replacement, moment);
       transaction.delete(deviceLoad).run();
-      const load = { id: 1, loadedAt: copy.loadedAt, hasTaskViews: true, hasPlaylists: true };
+      const loaded = { hasTaskViews: true, hasPlaylists: true, hasLabels: true };
+      const load = { id: 1, loadedAt: copy.loadedAt, ...loaded };
       transaction.insert(deviceLoad).values(load).run();
       return 'replaced';
     });

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { EditorTitleField } from '../../form/components/EditorTitleField.component';
 import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
+import { TaskLabelRows } from '../../label/components/TaskLabelRows.component';
 import { cardPadding } from '../../layout/layout.domain';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { TaskEditorFormProps } from '../task.domain';
@@ -27,6 +28,9 @@ export function TaskEditorForm({
   onCompleteTask,
   priority,
   onChangePriority,
+  categoryId,
+  tagIds,
+  onChangeLabels,
   notes,
   commentCount,
   onOpenNotes,
@@ -80,6 +84,12 @@ export function TaskEditorForm({
         canEdit={canEdit}
         calendarSettings={calendarSettings}
         onChangeDue={onChangeDue}
+      />
+      <TaskLabelRows
+        categoryId={categoryId}
+        tagIds={tagIds}
+        canEdit={canEdit}
+        onChange={onChangeLabels}
       />
       <NotesRow notes={notes} commentCount={commentCount} onPress={onOpenNotes} />
       <StepList {...stepListProps} canEdit={canEdit} isReadOnly={isReadOnly} />

@@ -1,5 +1,11 @@
 import type { EntryListChanges, Identified } from '../change/item-changes.domain';
 import type {
+  CreateLabelRequest,
+  DeleteLabelRequest,
+  MoveLabelRequest,
+  UpdateLabelRequest,
+} from '../label/label.domain';
+import type {
   CreatePlaylistRequest,
   PlaylistIdRequest,
   UpdatePlaylistRequest,
@@ -50,6 +56,10 @@ export type OutboxChange =
   | { type: 'updatePlaylist'; request: UpdatePlaylistRequest }
   | { type: 'archivePlaylist'; request: PlaylistIdRequest }
   | { type: 'restorePlaylist'; request: PlaylistIdRequest }
+  | { type: 'createLabel'; request: CreateLabelRequest }
+  | { type: 'updateLabel'; request: UpdateLabelRequest }
+  | { type: 'moveLabel'; request: MoveLabelRequest }
+  | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord };
 

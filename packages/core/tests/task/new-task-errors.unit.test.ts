@@ -16,6 +16,8 @@ describe('a new task draft', () => {
       title: '  ',
       status: 'inbox' as const,
       priority: 'none' as const,
+      categoryId: null,
+      tagIds: [],
       due: { date: '', time: '', isOptional: false },
       repeat: null,
     };
@@ -28,6 +30,8 @@ describe('a new task draft', () => {
       title: 'Take out recycling',
       status: 'inbox' as const,
       priority: 'none' as const,
+      categoryId: null,
+      tagIds: [],
       due: { date: '', time: '', isOptional: false },
       repeat: weeklyRepeat,
     };
@@ -43,6 +47,8 @@ describe('a new task draft', () => {
       title: ' Confirm catering ',
       status: 'started' as const,
       priority: 'low' as const,
+      categoryId: null,
+      tagIds: [],
       due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: null,
     };
@@ -51,6 +57,8 @@ describe('a new task draft', () => {
       title: 'Confirm catering',
       status: 'started',
       priority: 'low',
+      categoryId: null,
+      tagIds: [],
       due: { date: '2026-12-18', time: '12:00', isOptional: false },
       repeat: null,
     });
@@ -63,6 +71,8 @@ describe('a new task draft', () => {
       title: 'Call the dentist',
       status: 'inbox',
       priority: 'none',
+      categoryId: null,
+      tagIds: [],
       due: null,
       repeat: null,
     });

@@ -8,6 +8,8 @@ export function toCreatedTask({
   priority = 'none',
   due = null,
   repeat = null,
+  categoryId = null,
+  tagIds = [],
   operationId,
   stepId,
 }: CreateTaskInput): Task {
@@ -30,6 +32,8 @@ export function toCreatedTask({
     steps: [{ ...step, ...freshProgress }],
     due,
     repeat,
+    categoryId,
+    tagIds,
     lastCompletedAt: null,
     completionCount: 0,
   };

@@ -1,3 +1,4 @@
+import { toTagIds } from '../label/label-references.helpers';
 import { toStepRefusals } from '../task-editor/step-refusal.helpers';
 import { defaultStepLoopCount, defaultStepWaitForDone } from '../task/step-limits.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
@@ -35,7 +36,7 @@ import type {
 } from './device-changes.domain';
 
 export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
-  const { operationId, stepId, title, status, priority, due, repeat } = request;
+  const { operationId, stepId, title, status, priority, categoryId, tagIds, due, repeat } = request;
   const step = {
     id: stepId,
     title,
@@ -45,7 +46,8 @@ export function toNewDeviceTask({ request, createdAt }: NewDeviceTask): Task {
     ...freshProgress,
     groupId: null,
   };
-  const fields = { title, status, priority, notes: '', due, repeat };
+  const labels = { categoryId, tagIds: toTagIds(tagIds) };
+  const fields = { title, status, priority, ...labels, notes: '', due, repeat };
   const completion = { lastCompletedAt: null, completionCount: 0 };
   return { id: operationId, createdAt, ...fields, ...completion, groups: [], steps: [step] };
 }

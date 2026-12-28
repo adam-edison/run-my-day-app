@@ -1,4 +1,5 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ComponentRef, PropsWithChildren, ReactNode, RefObject } from 'react';
+import type { TextInput } from 'react-native';
 
 export type AddFormFrameProps = PropsWithChildren<{
   fieldLabel: string;
@@ -15,3 +16,12 @@ export type AddFormFrameProps = PropsWithChildren<{
   onAdd: () => void;
   onAddAndOpen?: () => void;
 }>;
+
+export interface AddFormTitleProps extends Pick<
+  AddFormFrameProps,
+  'fieldLabel' | 'placeholder' | 'title' | 'titleError' | 'onChangeTitle' | 'onClear'
+> {
+  ref: RefObject<ComponentRef<typeof TextInput> | null>;
+  isSaving: boolean;
+  onSubmit: () => void;
+}

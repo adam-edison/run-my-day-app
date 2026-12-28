@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { categoryIdSchema, tagIdsSchema } from '../label/label.domain';
 import { newTaskStatusSchema } from './new-task.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { taskPrioritySchema } from './task-priority.domain';
@@ -10,6 +11,8 @@ const createTaskShape = z.strictObject({
   title: taskTitleSchema,
   status: newTaskStatusSchema.default('ready'),
   priority: taskPrioritySchema.default('none'),
+  categoryId: categoryIdSchema.default(null),
+  tagIds: tagIdsSchema.default([]),
   due: optionalDueSchema.default(null),
   repeat: optionalRepeatSchema.default(null),
   operationId: z.uuid().optional(),
