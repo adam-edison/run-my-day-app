@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { DayAndTimeHistory, DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type {
   ListFilterEdit,
   ListGroup,
@@ -39,6 +39,13 @@ export type TrackSortEdit = ListSortEdit<TrackSortProperty>;
 
 export interface LibraryTrack extends CatalogTrack {
   shownTitle: string;
+}
+
+export type TrackQueryProperty = Exclude<TrackSortProperty, 'title' | 'artist' | 'length'>;
+
+export interface TrackDay {
+  history: DayAndTimeHistory;
+  today: string;
 }
 
 export interface TrackMoment {
@@ -97,6 +104,8 @@ export interface FoundTracksInput extends Pick<
   deviceTimeZone: string;
   now: string;
 }
+
+export type TrackDayInput = Pick<FoundTracksInput, 'dayAndTimeHistory' | 'deviceTimeZone' | 'now'>;
 
 export interface TrackPage {
   tracks: LibraryTrack[];

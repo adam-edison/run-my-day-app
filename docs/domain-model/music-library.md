@@ -39,6 +39,17 @@ BPM is between no lowest and 130   -> matches "Slow Kettle"
 BPM is between 140 and 120         -> matches no track
 ```
 
+A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have.
+
+```text
+"Slow Kettle" by Mara Lindqvist has 88 BPM, the year 2020, and no mood.
+no filter and no sort                        -> Mara Lindqvist
+BPM is between 80 and 90                     -> Mara Lindqvist · 88 BPM
+BPM is at least 80 AND year is at least 2000 -> Mara Lindqvist · 88 BPM · 2020
+BPM is at least 80, sorted by mood and BPM   -> Mara Lindqvist · 88 BPM
+BPM is between no lowest and no highest      -> Mara Lindqvist
+```
+
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.
 
 ```text

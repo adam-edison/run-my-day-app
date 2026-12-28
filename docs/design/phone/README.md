@@ -21,7 +21,8 @@ mockup are samples.
 ### One question for each screen
 
 - Each screen answers one question, and its details are one tap away.
-- A row in a list shows its name and one more detail. A row of a track also shows its length.
+- A row in a list shows its name and one more detail. A row of a track also shows its length,
+  and each value that the filter or the sort uses, such as "Lumen Trio · 118 BPM".
 - The task page is different: it shows the task's main fields at the top, above the steps. Rarely
   changed settings are on the Task settings page, in the three-dot menu.
 - Notes and comments have their own page. The Notes row on the task page shows how many comments
@@ -53,6 +54,10 @@ mockup are samples.
 - A page's less common actions are in its three-dot menu.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
+- Holding a track in the Library, or right-clicking it, opens Track details.
+  - Until #761, Track details only shows the values, as text without boxes and without Save. It also
+    shows the length and the date added.
+  - Until #769, pressing a track opens Track details too. After that, pressing a track plays it.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page

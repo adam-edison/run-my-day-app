@@ -6,6 +6,7 @@ import {
   type TrackSortProperty,
 } from '@run-my-day/core/library-screen';
 
+import type { TrackDetail } from './music-library.domain';
 import type { FilterFields, SortFields } from '../list-query/list-query.domain';
 import { toTrackCountText } from './music-library.messages';
 
@@ -57,6 +58,16 @@ export const trackFilterFields: FilterFields<TrackProperty> = {
   optionLabels: tagLabels,
 };
 
+export const trackDetailLines: readonly (readonly TrackDetail[])[] = [
+  [toTrackDetail('title')],
+  [toTrackDetail('artist')],
+  [toTrackDetail('album')],
+  [toTrackDetail('genre'), toTrackDetail('mood')],
+  [toTrackDetail('year'), toTrackDetail('bpm')],
+  [toTrackDetail('key'), toTrackDetail('language')],
+  [toTrackDetail('length'), toTrackDetail('addedAt')],
+];
+
 export function toFoundCountText(foundCount: number, trackCount: number): string {
   const total = toTrackCountText(trackCount);
   return foundCount === trackCount ? total : `${numberFormat.format(foundCount)} of ${total}`;
@@ -79,4 +90,8 @@ export function toMatchCountText(foundCount: number, trackCount: number): string
 
 export function toTotalText(trackCount: number): string {
   return numberFormat.format(trackCount);
+}
+
+function toTrackDetail(property: TrackSortProperty): TrackDetail {
+  return { property, label: sortLabels[property] };
 }

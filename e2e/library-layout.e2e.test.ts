@@ -6,7 +6,6 @@ import {
   openLibrary,
   openMusicLibrary,
   openTrackSearch,
-  scanAgain,
   scanMusicFolder,
   shownText,
 } from './_fixtures/library';
@@ -28,6 +27,11 @@ import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
+import {
+  checkLongTrackScreen,
+  checkSortedRowsScreen,
+  checkTrackDetailsScreens,
+} from './_fixtures/track-details-layout';
 
 test('nothing in the Library, in its filters and sorts, in the playlists, or on the pages for music folders is cut off, overlaps, or lies under a bar', async ({
   page,
@@ -57,18 +61,9 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(rows).toHaveText(['Go3:20']);
   });
 
-  await checkScreen(page, 'a very long title and artist', async () => {
-    await writeTaggedSong(page, 'Music/b.flac', {
-      title: 'Zebra Song About Every Morning '.repeat(5),
-      artist: 'The Very Long Named Orchestra Of The Northern Coast '.repeat(4),
-      album: longAlbum,
-      lengthInSeconds: 3725,
-    });
-    await scanAgain(page);
-    await expect(rows).toHaveCount(2);
-    expect(await isTextWholeOnOneLine(rows.last().getByText('1:02:05'))).toBe(true);
-  });
-
+  await checkLongTrackScreen(page, longAlbum);
+  await checkTrackDetailsScreens(page);
+  await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
   await checkFullPlaylistScreens(page);
 

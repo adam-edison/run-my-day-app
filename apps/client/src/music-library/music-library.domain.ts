@@ -1,5 +1,6 @@
 import type {
   LibraryTrack,
+  TrackDay,
   TrackPage,
   TrackProperty,
   TrackSortProperty,
@@ -121,5 +122,18 @@ export interface TrackPagerProps {
 export interface TrackRowProps {
   track: LibraryTrack;
   index: number;
+  queryText: string;
+  onOpen: (track: LibraryTrack) => void;
   onPickPlaylist: (track: LibraryTrack) => void;
+}
+
+export interface TrackDetail {
+  property: TrackSortProperty;
+  label: string;
+}
+
+export interface TrackDetailsDialogProps {
+  track: LibraryTrack | null;
+  day: TrackDay;
+  onClose: () => void;
 }
