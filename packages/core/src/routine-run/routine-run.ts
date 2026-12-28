@@ -25,6 +25,8 @@ export {
 export { toPauseText } from './run-pause.helpers';
 export { toRunEndedEvents, toRunStartedEvent } from './run-events.helpers';
 export type {
+  LoggedRunEnd,
+  LoggedRunStart,
   RunEndRecord,
   RunLogApiInterface,
   RunStartRecord,

@@ -1,7 +1,7 @@
 import type { ActivityEvent, NewActivityEvent } from '@run-my-day/core/activity-log';
 import {
-  type RunEndRecord,
-  type RunStartRecord,
+  type LoggedRunEnd,
+  type LoggedRunStart,
   toRunEndedEvents,
   toRunStartedEvent,
 } from '@run-my-day/core/routine-run';
@@ -28,12 +28,12 @@ export class ActivityLogService implements ActivityLogServiceInterface {
     return this.activityLogRepository.findEvents(this.userId);
   }
 
-  async recordRunStart(record: RunStartRecord): Promise<void> {
+  async recordRunStart(record: LoggedRunStart): Promise<void> {
     const event = toRunStartedEvent(record);
     await this.addRunEvent(record.runId, event, 'start');
   }
 
-  async recordRunEnd(record: RunEndRecord): Promise<void> {
+  async recordRunEnd(record: LoggedRunEnd): Promise<void> {
     const events = toRunEndedEvents(record);
 
     for (const [index, event] of events.entries()) {

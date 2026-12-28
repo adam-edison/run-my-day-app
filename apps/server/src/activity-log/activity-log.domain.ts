@@ -4,7 +4,7 @@ import type {
   NewActivityEvent,
 } from '@run-my-day/core/activity-log';
 import type { RoutineRunStart } from '@run-my-day/core/routine';
-import type { RunEndRecord, RunStartRecord } from '@run-my-day/core/routine-run';
+import type { LoggedRunEnd, LoggedRunStart } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 
 import type { api } from '../api/api.domain';
@@ -91,8 +91,8 @@ export interface ItemEditLogServiceInput {
 
 export interface ActivityLogServiceInterface {
   findEvents(): Promise<ActivityEvent[]>;
-  recordRunStart(record: RunStartRecord): Promise<void>;
-  recordRunEnd(record: RunEndRecord): Promise<void>;
+  recordRunStart(record: LoggedRunStart): Promise<void>;
+  recordRunEnd(record: LoggedRunEnd): Promise<void>;
 }
 
 export interface ActivityLogRepositoryInput {

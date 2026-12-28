@@ -17,7 +17,7 @@ import type {
   RenameTaskViewRequest,
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
-import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
+import type { LoggedRunEnd, LoggedRunStart } from '../routine-run/run-record.domain';
 import type {
   CompleteTaskRequest,
   InterruptStepRequest,
@@ -60,8 +60,8 @@ export type OutboxChange =
   | { type: 'updateBlock'; request: UpdateBlockRequest }
   | { type: 'archiveBlock'; request: BlockIdRequest }
   | { type: 'restoreBlock'; request: BlockIdRequest }
-  | { type: 'recordRunStart'; request: RunStartRecord }
-  | { type: 'recordRunEnd'; request: RunEndRecord };
+  | { type: 'recordRunStart'; request: LoggedRunStart }
+  | { type: 'recordRunEnd'; request: LoggedRunEnd };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
 

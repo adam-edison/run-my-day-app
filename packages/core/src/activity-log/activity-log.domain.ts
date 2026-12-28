@@ -21,14 +21,7 @@ import {
   commentDeletedEventSchema,
   commentEditedEventSchema,
 } from './comment-event-schemas.domain';
-import {
-  routineRunEndedEventSchema,
-  routineRunStartedEventSchema,
-  stepExtendedEventSchema,
-  stepPausedEventSchema,
-  stepResumedEventSchema,
-  stepRunEventSchema,
-} from './run-event.domain';
+import { newRunEventSchemas, runEventSchemas } from './run-event.domain';
 import {
   stepAddedEventSchema,
   stepDeletedEventSchema,
@@ -141,12 +134,7 @@ export const newActivityEventSchema = z.union([
   groupAddedEventSchema,
   groupDeletedEventSchema,
   groupEditedEventSchema,
-  routineRunStartedEventSchema,
-  routineRunEndedEventSchema,
-  stepPausedEventSchema,
-  stepResumedEventSchema,
-  stepExtendedEventSchema,
-  stepRunEventSchema,
+  ...newRunEventSchemas,
   routineArchivedEventSchema,
   routineRestoredEventSchema,
   commentAddedEventSchema,
@@ -169,12 +157,7 @@ export const activityEventSchema = z.union([
   groupAddedEventSchema.extend({ id: z.uuid() }),
   groupDeletedEventSchema.extend({ id: z.uuid() }),
   groupEditedEventSchema.extend({ id: z.uuid() }),
-  routineRunStartedEventSchema.extend({ id: z.uuid() }),
-  routineRunEndedEventSchema.extend({ id: z.uuid() }),
-  stepPausedEventSchema.extend({ id: z.uuid() }),
-  stepResumedEventSchema.extend({ id: z.uuid() }),
-  stepExtendedEventSchema.extend({ id: z.uuid() }),
-  stepRunEventSchema.extend({ id: z.uuid() }),
+  ...runEventSchemas,
   routineArchivedEventSchema.extend({ id: z.uuid() }),
   routineRestoredEventSchema.extend({ id: z.uuid() }),
   commentAddedEventSchema.extend({ id: z.uuid() }),

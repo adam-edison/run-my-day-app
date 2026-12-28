@@ -1,7 +1,7 @@
 import type {
-  RunEndRecord,
+  LoggedRunEnd,
   RunLogApiInterface,
-  RunStartRecord,
+  LoggedRunStart,
   RunStoreInterface,
   SavedRun,
 } from '@run-my-day/core/routine-run';
@@ -46,14 +46,20 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     database.delete(deviceRun).where(isRun).run();
   }
 
-  async recordRunStart(request: RunStartRecord): Promise<void> {
+  async recordRunStart(request: LoggedRunStart): Promise<void> {
     const { store } = await this.deviceLoader.whenOpen();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
-    store.saveRunStart(request, change);
+
+    if ('routineId' in request) {
+      store.saveRunStart(request, change);
+    } else {
+      store.queueChange(change);
+    }
+
     this.deviceLoader.queueChange();
   }
 
-  async recordRunEnd(request: RunEndRecord): Promise<void> {
+  async recordRunEnd(request: LoggedRunEnd): Promise<void> {
     const { store } = await this.deviceLoader.whenOpen();
     const change = this.toDeviceChange({ type: 'recordRunEnd', request });
     store.queueChange(change);

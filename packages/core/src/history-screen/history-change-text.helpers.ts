@@ -4,6 +4,7 @@ import {
   toLoopEndedSearchText,
   toLoopEndedText,
   toRunEndedSearchText,
+  toRunNames,
   toStepRunSearchText,
   toStepRunText,
 } from './history-run-text.helpers';
@@ -18,9 +19,16 @@ const eventTypeTexts = {
   statusChanged: 'Status changed',
   runStarted: 'Run started',
   runEnded: 'Run ended',
+  runRestarted: 'Restarted',
   paused: 'Paused',
   resumed: 'Resumed',
   extended: 'Extended',
+} as const;
+
+const blockRunTexts = {
+  runStarted: 'Started',
+  runRestarted: 'Restarted',
+  runEnded: 'Ended',
 } as const;
 
 const stepListChanges = ['stepOrder', 'stepGroups'];
@@ -40,6 +48,10 @@ export function toChangeText(event: ActivityEvent): string {
       : stepStatusLabels[event.changes.status.new];
   }
 
+  if (event.itemType === 'block') {
+    return blockRunTexts[event.eventType];
+  }
+
   if (event.itemType === 'task' && isStepListEdit(event)) {
     return 'Steps changed';
   }
@@ -56,7 +68,7 @@ export function toChangeSearchTexts(
 
 function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, number>): string[] {
   if (event.eventType === 'run') {
-    return [event.changes.routineName, toStepRunSearchText(event)];
+    return [...toRunNames(event), toStepRunSearchText(event)];
   }
 
   if (
@@ -64,10 +76,10 @@ function toEventSearchTexts(event: ActivityEvent, doneStepCounts: Map<string, nu
     event.eventType === 'resumed' ||
     event.eventType === 'extended'
   ) {
-    return [event.changes.routineName];
+    return toRunNames(event);
   }
 
-  if (event.eventType === 'runEnded') {
+  if (event.itemType === 'routine' && event.eventType === 'runEnded') {
     const { runId, outcome } = event.changes;
     return [toRunEndedSearchText(doneStepCounts.get(runId) ?? 0, outcome)];
   }

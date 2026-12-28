@@ -1,4 +1,4 @@
-import type { ActivityEvent } from '../../../src/activity-log/activity-log';
+import type { ActivityEvent, NewActivityEvent } from '../../../src/activity-log/activity-log';
 import { type HistoryKindFilter, toHistoryDays } from '../../../src/history-screen/history-screen';
 import type { Task } from '../../../src/task/task';
 
@@ -61,6 +61,10 @@ export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEven
       outcome,
     },
   };
+}
+
+export function withEventIds(events: NewActivityEvent[]): ActivityEvent[] {
+  return events.map(event => ({ ...event, id: crypto.randomUUID() }));
 }
 
 export function toRunStartedEvent(runId: string, routineName: string, at: string): ActivityEvent {
