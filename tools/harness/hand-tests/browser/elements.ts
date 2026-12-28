@@ -55,10 +55,27 @@ export function keepChildren(parent: Element, wanted: HTMLElement[]): void {
         child)
   );
   before.filter(child => !children.includes(child)).forEach(child => child.remove());
-  children.forEach((child, index) => {
-    if (parent.children[index] !== child) {
-      parent.insertBefore(child, parent.children[index] ?? null);
+  const { activeElement } = document;
+  const inUse = children.findIndex(child => child.contains(activeElement));
+  const start = Math.max(inUse, 0);
+
+  if (children[start]?.parentElement !== parent) {
+    parent.prepend(...children.slice(start, start + 1));
+  }
+
+  children.slice(start).reduce((before, child) => {
+    if (before.nextElementSibling !== child) {
+      before.after(child);
     }
+
+    return child;
+  });
+  children.slice(0, start + 1).reduceRight((after, child) => {
+    if (child.nextElementSibling !== after) {
+      after.before(child);
+    }
+
+    return child;
   });
 }
 

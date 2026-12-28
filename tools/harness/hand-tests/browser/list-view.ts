@@ -109,6 +109,7 @@ function updateQuestions(questions: QuestionInList[], follow: () => Promise<void
   questions.forEach(question => {
     const { ticketNumber } = question;
     const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, follow);
+    questionViews.delete(ticketNumber);
     questionViews.set(ticketNumber, view);
     view.update(question);
   });
@@ -126,8 +127,7 @@ function updateQuestions(questions: QuestionInList[], follow: () => Promise<void
 }
 
 function listQuestionRows(isWanted: (view: QuestionView) => boolean): HTMLElement[] {
-  const inOrder = [...questionViews].sort(([first], [second]) => first - second);
-  return inOrder.filter(([, view]) => isWanted(view)).map(([, view]) => view.element);
+  return [...questionViews.values()].filter(isWanted).map(view => view.element);
 }
 
 function makeWaitingRow(test: TestInList): HTMLElement {
