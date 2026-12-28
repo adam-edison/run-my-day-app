@@ -1,8 +1,9 @@
-import { writeEntranceCommand } from './app-copy-entrance';
+import { START_HAND_TEST_PATH, writeEntranceCommand } from './app-copy-entrance';
 import { runOnComputer } from './computer-shell';
 import { APP_COPY_LABEL, HARNESS_LABEL, HTTPS_PORT_LABEL } from './container-part.domain';
 import { writeRemovalScript } from './containers';
 import { writeSettingsDownload } from './development-settings.domain';
+import { runGit } from './git-folder';
 import type { Harness } from './harness.domain';
 import { HarnessError } from './harness.error';
 import { withHeavyTurn } from './heavy-turns';
@@ -52,6 +53,7 @@ interface AppCopy extends StreamPlace {
   port: number;
   httpsPort: number;
   address: string;
+  appVersion: string;
 }
 
 export async function openAppCopy(
@@ -65,7 +67,7 @@ export async function openAppCopy(
     await createAppCopy(harness, copy);
     await waitForApp(harness, copy);
   });
-  return copy.address;
+  return `${copy.address}${START_HAND_TEST_PATH}`;
 }
 
 export async function isAppCopyOpen(harness: Harness, place: StreamPlace): Promise<boolean> {
@@ -86,7 +88,9 @@ async function planAppCopy(harness: Harness, place: StreamPlace, folder: string)
     place.computer === 'macMini'
       ? `https://${await readTailscaleHost(harness, place.computer)}:${httpsPort}`
       : `http://localhost:${port}`;
-  return { ...place, folder, name, worktree, port, httpsPort, address };
+  const commit = await runGit(harness, folder, ['rev-parse', 'HEAD']);
+  const appVersion = `${place.appCopyId}-${commit}`;
+  return { ...place, folder, name, worktree, port, httpsPort, address, appVersion };
 }
 
 function nameAppCopy({
@@ -139,10 +143,10 @@ async function createAppCopy(harness: Harness, copy: AppCopy): Promise<void> {
   await runOnComputer(harness, computer, { input: writeFilePacking(copy.folder), script });
 }
 
-function writeAppStart({ port, appCopyId }: AppCopy): string {
+function writeAppStart({ port, appVersion }: AppCopy): string {
   return [
     'set -e',
-    `${writeEntranceCommand({ port, appPort: APP_PORT, appCopyId })} &`,
+    `${writeEntranceCommand({ port, appPort: APP_PORT, appVersion })} &`,
     INSTALL_PACKAGES,
     'npm run build:web',
     'npm run db:migrate --workspace @run-my-day/server',
