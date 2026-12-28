@@ -62,6 +62,16 @@ export function keepChildren(parent: Element, wanted: HTMLElement[]): void {
   });
 }
 
+export function showGroup(main: HTMLElement, title: string, rows: HTMLElement[]): HTMLElement {
+  const section =
+    main.querySelector<HTMLElement>(`.list[aria-label="${title}"]`) ??
+    make('section', { class: 'list', 'aria-label': title });
+  const tickets = rows.filter(row => row.matches('.row'));
+  const count = tickets.length === 0 ? [] : [' ', make('em', {}, String(tickets.length))];
+  keepChildren(section, [make('h2', { class: 'group' }, title, ...count), ...rows]);
+  return section;
+}
+
 export function formatText(text: string): (Node | string)[] {
   const isAssumption = text.startsWith(ASSUMPTION);
   const shown = isAssumption ? text.slice(ASSUMPTION.length).trim() : text;
