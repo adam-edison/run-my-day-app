@@ -143,7 +143,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .grip{width:22px;height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;flex:none}.grip.tall{height:50px}
 .steprow .tickbox{margin:0 3px 0 6px}
 .len{height:34px;min-width:46px;text-align:right}
-.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
+.dropline{position:absolute;right:0;height:0;border-top:2px solid var(--honey);z-index:3;pointer-events:none}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
 .setrow{min-height:50px;padding:6px 15px;gap:10px;border-bottom:1px solid var(--line)}.setname{display:block;font-size:15px;line-height:20px;white-space:normal}.setnote{display:block;font-size:13.5px;line-height:18px;white-space:normal;margin-top:1px}.setinfo{margin:0;padding:13px 15px;font-size:14px;line-height:20px;white-space:normal}
 .planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
 .statepage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100%;padding:24px;text-align:center;font-size:15.5px;line-height:22px;white-space:normal}.spin.big{width:26px;height:26px}
@@ -514,7 +514,7 @@ const views = [
 const BUILT_IN = ['All tasks', 'Recently Added', 'Archived'];
 const savedView = () => views.find((view) => view.name === state.view);
 const countFilters = (group) => group.items.reduce((sum, item) => sum + (item.items ? countFilters(item) : 1), 0);
-const inView = (task, view = state.view) => view === 'Archived' ? task.status === 'Archived' : task.status !== 'Archived' && (view === 'Recently Added' ? task.added >= '2026-12-20' : view[0] === '#' ? task.tags.includes(view.slice(1)) : true);
+const inView = (task, view = state.view) => view === 'Archived' ? task.status === 'Archived' : task.status !== 'Archived' && (view === 'Recently Added' ? task.added >= '2026-12-20' : view[0] === '#' ? hasLabel('tags', task, view.slice(1)) : view.startsWith('Category: ') ? task.cat === view.slice(10) : true);
 const isShownByStatus = (task) => state.showDone || isOpen(task) || task.justDone || state.view === 'Archived' || JSON.stringify(queries.tasks.filter).includes('"status"');
 const isManual = (key) => queries[key].sorts[0]?.field === 'manual';
 const hasHandles = () => Boolean(savedView()) && isManual('tasks') && !state.query;
@@ -566,7 +566,7 @@ const LIST_PAGES = {
 };
 const viewRow = (name) => `<div class="r choice ${state.view === name ? 'on' : ''}" ${act('setView', name)}><span class="g e">${esc(name)}</span><span class="m">${viewCount(name)}</span>${views.some((view) => view.name === name) ? `<button class="b" style="margin-right:-12px" aria-label="More for ${esc(name)}" title="Rename or delete" ${act('viewMore', name)}>${icon('more', 17)}</button>` : ''}</div>`;
 const DRAWERS = {
-  tasks: () => { const find = (state.overlay.find ?? '').toLowerCase(), fits = (name) => name.toLowerCase().includes(find); const mine = views.map((view) => view.name).filter(fits), tags = ['#Kitchen', '#Calls', '#Travel'].filter(fits); return ['Choose a view', `<div style="padding:0 15px 6px">${field('viewfind', state.overlay.find ?? '', 'Find a view', 'viewfind', 'class="input" placeholder="Find a view"')}</div>${BUILT_IN.map(viewRow).join('')}<h3>Views</h3>${mine.map(viewRow).join('') || empty(views.length ? 'No view matches.' : 'No views yet.')}${tags.length ? `<h3>Tags</h3>${tags.map(viewRow).join('')}` : ''}`]; },
+  tasks: () => { const find = (state.overlay.find ?? '').toLowerCase(), fits = (name) => name.toLowerCase().includes(find); const mine = views.map((view) => view.name).filter(fits); return ['Choose a view', `<div style="padding:0 15px 6px">${field('viewfind', state.overlay.find ?? '', 'Find a view', 'viewfind', 'class="input" placeholder="Find a view"')}</div>${BUILT_IN.map(viewRow).join('')}<h3>Views</h3>${mine.map(viewRow).join('') || empty(views.length ? 'No view matches.' : 'No views yet.')}${drawerLabels('cats', 'Categories', find)}${drawerLabels('tags', 'Tags', find)}`]; },
   metrics: () => ['Choose a list', ['My metrics', 'System metrics'].map((name) => `<button class="r choice ${state.metricList === name ? 'on' : ''}" ${act('setMetrics', name)}><span class="g">${name}</span><span class="m">${name === 'My metrics' ? metrics.length : systemMetrics.length}</span></button>`).join('')],
 };
 const edited = () => { const view = savedView(); if (view) { view.base ??= clone(view.query); view.query = queries.tasks; } };
@@ -1277,7 +1277,7 @@ PAGES.Task = () => {
   return editorHeader(task, off, 'task') + list(`<div class="titlerow r">${area('title', task.title, 'Title', 'title', `class="title g" ${off ? 'disabled' : ''}`)}${off ? '' : `<button class="startbtn" ${act('startTask')}>${icon('play', 15, ON)}Start</button>`}</div>`
     + detail(`<span style="display:inline-flex;width:16px;justify-content:center">${statusIcon(task.status, shareDone(task), 18)}</span>`, 'Status', task.status, 'down', ['pickStatus']) + detail(`<span style="display:inline-flex">${flagIcon(task.p, 16)}</span>`, 'Priority', task.p ? PRIORITY_NAMES[task.p] : '<span class="m">No priority</span>', 'down', ['pickPriority'], off)
     + dueRow + detail('repeat', 'Repeat', task.repeat ? repeatLong(task.repeat, start) : `<span class="m">Doesn't repeat</span>`, 'right', ['openDue', 'repeat'], off) + (task.repeat && task.ends.type !== 'never' ? detail('end', 'Ends', endLong(task.ends), 'right', ['openDue', 'ends'], off) : '') + (task.repeat && task.last ? detail('tick', 'Last done', `<span class="m">${task.last}</span>`, null) : '') + (task.postponed ? detail('postponed', 'Postponed', `<span class="m">${plural(task.postponed, 'time')}</span>`, null) : '')
-    + detail('tag', 'Tags', tagText(task) || '<span class="m">None</span>', 'right', ['tags'], off)
+    + labelRows(task, off)
     + detail('note', 'Notes', `<span class="r"><span class="g e">${esc(note) || '<span class="m">None</span>'}</span><span class="m" style="padding-left:10px">${plural(comments, 'comment')}</span></span>`, 'right', ['taskNotes', task.id])
     + sectionLine('Steps', stepText(task)) + stepRows(task, off));
 };
@@ -1295,7 +1295,7 @@ PAGES.Routine = () => {
     return `<div class="r row plain" style="padding-left:2px;gap:6px" data-row="${index}" ${press}>${lead(index)}${icon(task ? 'check' : 'routine', 17, SOFT)}<span class="g t wrap" style="padding-left:3px">${esc(task ? task.title : inner.name)}</span><span class="m side">${hours(task ? taskTime(task) : routineTotals(inner).time)}</span></div>`;
   }).join('');
   return editorHeader(routine, off, 'routine') + list(`<div class="titlerow r">${area('title', routine.name, 'Name', 'routineName', `class="title g" ${off ? 'disabled' : ''}`)}${off ? `<button class="startbtn" ${act('archiveRoutine')}>Restore</button>` : `<button class="startbtn" ${running ? act('openRun') : act('start', routine.id)}>${icon(running ? 'up' : 'play', 15, ON)}${running ? 'Open' : 'Start'}</button>`}</div>`
-    + detail('tag', 'Tags', tagText(routine) || '<span class="m">None</span>', 'right', ['tags'], off) + detail('music', 'Music', musicOf(routine).map(esc).join(', ') || '<span class="m">None</span>', 'right', ['routineMusic'], off) + detail('tick', 'Last run', `<span class="m">${routine.last ?? 'Not run yet'}</span>`, null) + sectionLine('Tasks and routines', routine.entries.length ? hours(routineTotals(routine).time) : '') + (rows || empty('No tasks or routines yet.')) + (off || state.selecting ? '' : `<button class="r addrow" ${act('openPicker')}>${icon('plus', 17, DEEP)}Add a task or routine</button>`));
+    + labelRows(routine, off) + detail('music', 'Music', musicOf(routine).map(esc).join(', ') || '<span class="m">None</span>', 'right', ['routineMusic'], off) + detail('tick', 'Last run', `<span class="m">${routine.last ?? 'Not run yet'}</span>`, null) + sectionLine('Tasks and routines', routine.entries.length ? hours(routineTotals(routine).time) : '') + (rows || empty('No tasks or routines yet.')) + (off || state.selecting ? '' : `<button class="r addrow" ${act('openPicker')}>${icon('plus', 17, DEEP)}Add a task or routine</button>`));
 };
 const drawRun = PAGES.Run;
 PAGES.RunSteps = () => {
@@ -1489,6 +1489,8 @@ PAGES.Metric = () => {
 };
 PAGES.Units = () => subHeader('Metrics', 'Custom units', button('plus', 'New unit', 'unitNew')) + list(state.units.map((one, index) => plain('Units', one.name, act('unitOpen', index), esc(one.name), `${one.amount} ${one.unit}`, { end: button('trash', 'Delete ' + one.name, 'unitDelete', index) })).join('') || empty('No custom units yet.'));
 SETTING_PAGES['Custom units'] = ['gauge', () => String(state.units.length), () => ''];
+SETTING_PAGES.Categories = ['folder', () => String(allNames('cats').length), () => ''];
+SETTING_PAGES.Tags = ['tag', () => String(allNames('tags').length), () => ''];
 SHEETS.systemMetric = () => { const [name, kind, spent, completions, misses] = systemMetrics.find((one) => one[0] === state.overlay.id); return [name, `<div class="m" style="padding:0 15px 8px;font-size:14px">${kind}, today</div>${[['Time spent', spent], ['Completions', completions], ['Misses', misses]].map(([label, value]) => `<div class="r detail"><span class="m g" style="font-size:14px">${label}</span><b style="font-size:15px;font-weight:600">${value}</b></div>`).join('')}`]; };
 SHEETS.metricFilter = () => ['Filter', `<div style="padding:0 15px 12px">${[['Kind', Object.keys(KINDS)], ['Dimension', Object.keys(UNITS)]].map(([name, options]) => `${label2(name)}<div class="r" style="gap:6px;flex-wrap:wrap">${['All', ...options].map((one) => `<button class="chip ${picked(name) === one ? 'on' : ''}" aria-pressed="${picked(name) === one}" ${act('metricFilter', name + '|' + one)}>${one}</button>`).join('')}</div>`).join('')}</div>`];
 SHEETS.archivedMetrics = () => ['Archived metrics', metrics.filter((one) => one.archived).map((one) => `<div class="r row plain" style="padding-right:4px"><span class="g t e">${esc(one[0])}</span><button class="word deep" ${act('metricRestore', one[0])}>Restore</button></div>`).join('') || empty('No archived metrics.')];
@@ -1514,7 +1516,7 @@ Object.assign(BINDS, {
 const addNew = ACTIONS.addNew, openSetting = ACTIONS.settingPage;
 Object.assign(ACTIONS, {
   addNew: (page) => (page === 'Metrics' ? openNewMetric('', (name) => goTo('Metrics', name)) : addNew(page)),
-  settingPage: (name) => (name === 'Custom units' ? enter('Units') : openSetting(name)), units: () => enter('Units'),
+  settingPage: (name) => (name === 'Custom units' ? enter('Units') : name === 'Categories' ? enter('CategoryList') : name === 'Tags' ? enter('TagList') : openSetting(name)), units: () => enter('Units'),
   closeDialog: () => { const { dialog } = state; dialog.onClose?.(); state.dialog = dialog.back ?? null; },
   metricKind: (_, node) => { const { values } = state.dialog; searchPick(node, 'Kind', 'Search kinds', Object.entries(KINDS).map(([name, words]) => ({ v: name, label: `${name}<span class="m" style="display:block;font-weight:400">${words}</span>` })), values.kind, (kind) => { values.kind = kind; if (kind === 'Interval') Object.assign(values, { dimension: 'Time', unit: 'min' }); else if (values.dimension === 'Time') Object.assign(values, { dimension: 'Count', unit: 'repetitions' }); }); },
   metricDimension: (_, node) => dimensionPick(node), metricUnit: (_, node) => { const { values } = state.dialog; searchPick(node, 'Unit', 'Search units', unitOptions(values.dimension), values.unit, (unit) => { values.unit = unit; }); },
@@ -1609,15 +1611,96 @@ PAGES.RoutineMusic = () => {
 };
 PAGES.BlockSays = () => { const block = blocks[top().id], key = 'block/' + block.name; return subHeader(esc(block.name), 'Announcements') + list(`${sayRow(key + '/begin', 'When it starts', block.name, true)}${sayRow(key + '/over', 'When it has too much work', `${block.name} is overbooked by {minutes over}`, true)}${sayRow(key + '/warn', 'Before it ends', `${block.name} ends in 5 minutes`, true)}${pref(key + '/warn', true) ? countRow(key + '/warnTime', 'How long before', 'min', 5, 1, 60) : ''}${sayRow(key + '/finish', 'When it ends', `${block.name} ended`, true)}`); };
 routines.forEach((routine) => { const [cat, ...tags] = (routine.tag ?? '').split(' '); Object.assign(routine, { cat: cat || undefined, tags: tags.map((tag) => tag.slice(1)) }); });
-const tagText = (thing) => [thing.cat, ...(thing.tags ?? []).map((tag) => '#' + tag)].filter(Boolean).map(esc).join(' ');
-const extraTags = { cats: [], tags: [] };
-const allNames = (kind) => [...new Set([...tasks, ...routines].flatMap((one) => (kind === 'cats' ? [one.cat] : one.tags ?? [])).filter(Boolean).concat(extraTags[kind]))].sort();
-SHEETS.tags = () => {
-  const thing = current(), find = (state.tagFind ?? '').trim(), fits = (name) => name.toLowerCase().includes(find.toLowerCase().replace('#', ''));
-  const chipRow = (names, isOn, name) => `<div class="r" style="gap:6px;flex-wrap:wrap">${names.map((one) => `<button class="chip ${isOn(one) ? 'on' : ''}" aria-pressed="${isOn(one)}" ${act(name, one)}>${name === 'tagFlip' ? '#' : ''}${esc(one)}</button>`).join('')}</div>`;
-  const cats = allNames('cats').filter(fits), tags = allNames('tags').filter(fits);
-  return ['Category and tags', `<div style="padding:0 15px 14px">${field('tagfind', state.tagFind ?? '', 'Find or add', 'tagFind', 'class="input" placeholder="Find or add"')}${find && !allNames('tags').some((name) => name.toLowerCase() === find.toLowerCase()) ? `<button class="word deep" style="padding-left:0" ${act('tagNew')}>${icon('plus', 16)}Add the tag #${esc(find.replace('#', ''))}</button>` : ''}${cats.length ? label2('Category, one at most') + chipRow(cats, (one) => thing.cat === one, 'tagCat') : ''}${tags.length ? label2('Tags') + chipRow(tags, (one) => (thing.tags ?? []).includes(one), 'tagFlip') : ''}</div>`];
+const label = (name, c = []) => ({ name, open: true, c });
+const LABELS = {
+  cats: ['Admin', 'Car', 'Errands', 'Health', 'Home', 'Money', 'Travel', 'Work'].map((name) => label(name)),
+  tags: [label('Home', [label('Kitchen'), label('Garden', [label('Balcony'), label('Watering')])]), label('Calls'), label('Gym', [label('Strength')]), label('Town'), label('Travel')],
 };
+const LABEL_WORDS = { cats: ['category', 'categories', ''], tags: ['tag', 'tags', '#'] };
+const labelEntries = (list, every = true, up = null) => list.flatMap((one) => { const entry = { one, list, up, depth: up ? up.depth + 1 : 0 }; return [entry, ...(every || one.open ? labelEntries(one.c, every, entry) : [])]; });
+const labelNames = (one) => [one.name, ...one.c.flatMap(labelNames)];
+const labelLevels = (one) => (one.c.length ? 1 + Math.max(...one.c.map(labelLevels)) : 0);
+const labelTrail = (entry) => (entry.up ? [...labelTrail(entry.up), '#' + entry.up.one.name] : []);
+const allNames = (kind) => LABELS[kind].flatMap(labelNames);
+const entryNamed = (kind, name) => labelEntries(LABELS[kind]).find((entry) => entry.one.name === name);
+const hasLabel = (kind, task, name) => (kind === 'cats' ? task.cat === name : labelNames(entryNamed(kind, name)?.one ?? label(name)).some((one) => task.tags.includes(one)));
+const labelCount = (kind, name) => tasks.filter((task) => isOpen(task) && hasLabel(kind, task, name)).length;
+const labelsFound = (kind, find) => { const wanted = find.trim().replace('#', '').toLowerCase(); return labelEntries(LABELS[kind], Boolean(wanted)).filter((entry) => entry.one.name.toLowerCase().includes(wanted)); };
+const labelRows = (thing, off) => detail('folder', 'Category', thing.cat ? esc(thing.cat) : '<span class="m">None</span>', 'right', ['category'], off) + detail('tag', 'Tags', (thing.tags ?? []).map((tag) => '#' + esc(tag)).join(' ') || '<span class="m">None</span>', 'right', ['tags'], off);
+const labelFold = (kind, one) => (kind === 'cats' ? '<span style="width:6px"></span>' : one.c.length ? `<button class="r" style="width:24px;height:44px;justify-content:center;flex:none" aria-expanded="${one.open}" aria-label="${one.open ? 'Collapse' : 'Expand'} #${esc(one.name)}" ${act('labelFold', one.name)}>${icon(one.open ? 'down' : 'right', 16, SOFT)}</button>` : '<span style="width:24px;flex:none"></span>');
+const foldAll = () => { const isOpen = labelEntries(LABELS.tags).some(({ one }) => one.c.length && one.open); return button(isOpen ? 'collapseAll' : 'expandAll', isOpen ? 'Collapse all' : 'Expand all', 'labelFoldAll'); };
+const guides = (depth) => '<i class="guide"></i>'.repeat(depth);
+const manageRow = (kind, entry, find, press, count) => { const { one } = entry, name = LABEL_WORDS[kind][2] + esc(one.name); return `<div class="r labelrow ${press ? '' : 'row'} ${press && state.view === press ? 'choice on' : ''}" data-label="${esc(one.name)}" data-kind="${kind}" ${press ? act('setView', press) : ''}>${find ? '<span style="width:13px"></span>' : `${guides(entry.depth)}<span class="grip m tall" data-pull="${esc(one.name)}" ${act('labelGrip')} title="Drag to move">${icon('grip', 15)}</span>`}${find ? '' : labelFold(kind, one)}<span class="g e ${press ? '' : 't'}" style="padding-left:3px">${name}${find && entry.up ? ` <span class="m" style="font-weight:400">in ${esc(labelTrail(entry).join(' › '))}</span>` : ''}</span><span class="m side">${count}</span>${button('more', 'More for ' + one.name, 'labelMore', kind + '|' + one.name)}</div>`; };
+const drawerLabels = (kind, title, find) => { const found = labelsFound(kind, find); return `<div class="r" style="height:42px;padding:0 0 0 15px"><span class="g m" style="font-size:13px;font-weight:600">${title}</span>${kind === 'tags' && !find ? foldAll() : ''}</div>` + (found.map((entry) => manageRow(kind, entry, find, kind === 'cats' ? 'Category: ' + entry.one.name : '#' + entry.one.name, labelCount(kind, entry.one.name))).join('') || empty(`No ${LABEL_WORDS[kind][0]} matches.`)); };
+const labelSearch = (id, find, bind, kind) => `<div style="padding:0 15px 9px">${field(id, find, 'Search ' + LABEL_WORDS[kind][1], bind, `class="input" placeholder="Search ${LABEL_WORDS[kind][1]}"`)}</div>`;
+const labelBar = (title, tools = '') => `<div class="r section"><span class="g" style="font-weight:600;font-size:14.5px">${title}</span>${tools}</div>`;
+const editList = (page) => `<button class="r word" ${act('labelPage', page)}>${icon('pencil', 15)}Edit list</button>`;
+const pickLabel = (press, name, info, end) => `<div class="r row" style="height:50px;gap:10px" ${press}><div class="g"><div class="t e">${name}</div>${info ? `<div class="m e">${info}</div>` : ''}</div>${end}</div>`;
+const createLabel = (kind, find) => { const name = find.trim().replace('#', ''); return name && !allNames(kind).some((one) => one.toLowerCase() === name.toLowerCase()) ? `<div class="r row" style="height:50px;gap:10px" ${act('labelCreate', kind)}><span class="kind">${icon('plus', 15)}</span><div class="g"><div class="t e">Create "${esc(name)}"</div><div class="m e">New ${LABEL_WORDS[kind][0]}</div></div></div>` : ''; };
+const tickBox = (isOn) => `<span class="tickbox ${isOn ? 'on' : ''}">${isOn ? icon('tick', 14, ON, 3) : ''}</span>`;
+FULL.category = () => {
+  const thing = current(), find = state.overlay.find, mark = icon('tick', 18, DEEP, 2.25);
+  return ['Category', labelSearch('catfind', find, 'pickerfind', 'cats') + `<div class="list">${createLabel('cats', find)}${labelBar('Categories', editList('CategoryList'))}${find ? '' : pickLabel(act('catPick', ''), 'No category', '', thing.cat ? '' : mark)}${labelsFound('cats', find).map(({ one }) => pickLabel(act('catPick', one.name), esc(one.name), plural(labelCount('cats', one.name), 'task'), thing.cat === one.name ? mark : '')).join('')}</div>`];
+};
+FULL.tags = () => {
+  const mine = current().tags ?? [], find = state.overlay.find, inside = (name) => { const entry = entryNamed('tags', name); return entry?.up ? 'In ' + esc(labelTrail(entry).join(' › ')) : ''; };
+  const tree = ({ one, depth }) => `<div class="r row labelrow" style="padding:0 15px 0 4px" ${act('tagFlip', one.name)}>${guides(depth)}${labelFold('tags', one)}<span class="g t e" style="padding-left:3px">#${esc(one.name)}</span>${tickBox(mine.includes(one.name))}</div>`;
+  const body = find ? createLabel('tags', find) + labelBar('Tags') + labelsFound('tags', find).map(({ one }) => pickLabel(act('tagFlip', one.name), '#' + esc(one.name), inside(one.name), tickBox(mine.includes(one.name)))).join('')
+    : (mine.length ? labelBar('On this ' + (onTask() ? 'task' : 'routine')) + mine.map((name) => `<div class="r row" style="height:50px;padding-right:4px"><div class="g"><div class="t e">#${esc(name)}</div>${inside(name) ? `<div class="m e">${inside(name)}</div>` : ''}</div>${button('close', 'Remove #' + name, 'tagFlip', name)}</div>`).join('') : '') + labelBar('All tags', editList('TagList') + foldAll()) + labelsFound('tags', '').map(tree).join('');
+  return ['Tags', labelSearch('tagfind', find, 'pickerfind', 'tags') + `<div class="list">${body}</div>`];
+};
+const labelPage = (kind, title) => {
+  const find = state.labelFind ?? '', before = state.stack.at(-2), from = before?.page === 'Task' ? tasks.find((task) => task.id === before.id).title : before?.page === 'Routine' ? routines[before.id].name : 'Settings';
+  return subHeader(esc(from), title, button('search', 'Search ' + LABEL_WORDS[kind][1], 'labelSearch') + (kind === 'tags' ? foldAll() : '') + button('plus', 'New ' + LABEL_WORDS[kind][0], 'labelNew', kind)) + (state.labelFind === null ? '' : `<div style="padding-top:9px;border-bottom:1px solid ${LINE};background:var(--page)">${labelSearch('labelfind', find, 'labelFind', kind)}</div>`) + list(labelsFound(kind, find).map((entry) => manageRow(kind, entry, find, '', plural(labelCount(kind, entry.one.name), 'task'))).join('') || empty(find ? `No ${LABEL_WORDS[kind][0]} matches.` : `No ${LABEL_WORDS[kind][1]} yet.`));
+};
+PAGES.CategoryList = () => labelPage('cats', 'Categories');
+PAGES.TagList = () => labelPage('tags', 'Tags');
+Object.assign(PAGE_TITLES, { CategoryList: 'Categories', TagList: 'Tags' });
+Object.assign(PLACES, { CategoryList: 'A task, then Category, then "Edit list", or Settings, then Categories', TagList: 'A task, then Tags, then "Edit list", or Settings, then Tags' });
+state.labelFind = null;
+BINDS.labelFind = (value) => { state.labelFind = value; };
+const renameLabel = (kind, one, name) => { const old = one.name; one.name = name; for (const thing of [...tasks, ...routines]) { if (kind === 'cats' && thing.cat === old) thing.cat = name; if (kind === 'tags') thing.tags = (thing.tags ?? []).map((tag) => (tag === old ? name : tag)); } if (state.view === '#' + old) state.view = '#' + name; if (state.view === 'Category: ' + old) state.view = 'Category: ' + name; };
+const deleteLabel = (kind, { one, list: home }) => { home.splice(home.indexOf(one), 1, ...one.c); for (const thing of [...tasks, ...routines]) { if (kind === 'cats' && thing.cat === one.name) thing.cat = undefined; if (kind === 'tags') thing.tags = (thing.tags ?? []).filter((tag) => tag !== one.name); } if ([kind === 'tags' ? '#' + one.name : 'Category: ' + one.name].includes(state.view)) setView('All tasks'); };
+Object.assign(ACTIONS, {
+  category: () => { state.overlay = { kind: 'full', name: 'category', find: '' }; }, tags: () => { state.overlay = { kind: 'full', name: 'tags', find: '' }; }, labelGrip: () => {},
+  catPick: (name) => { change(current(), (thing) => { thing.cat = name || undefined; }); state.overlay = null; },
+  tagFlip: (name) => change(current(), (thing) => { thing.tags = (thing.tags ?? []).includes(name) ? thing.tags.filter((one) => one !== name) : [...(thing.tags ?? []), name]; }),
+  labelCreate: (kind) => { const name = state.overlay.find.trim().replace('#', ''); LABELS[kind].push(label(name)); state.overlay.find = ''; if (kind === 'cats') ACTIONS.catPick(name); else ACTIONS.tagFlip(name); },
+  labelPage: (page) => { state.labelFind = null; enter(page); }, labelSearch: () => { state.labelFind = state.labelFind === null ? '' : null; if (state.labelFind !== null) focusLater('labelfind'); },
+  labelFold: (name) => { const { one } = entryNamed('tags', name); one.open = !one.open; }, labelFoldAll: () => { const parents = labelEntries(LABELS.tags).map(({ one }) => one).filter((one) => one.c.length), isOpen = parents.some((one) => one.open); parents.forEach((one) => { one.open = !isOpen; }); },
+  labelNew: (kind) => nameDialog('New ' + LABEL_WORDS[kind][0], '', (name) => { LABELS[kind].push(label(name.replace('#', ''))); }),
+  labelMore: (value, node) => { const [kind, name] = value.split('|'), entry = entryNamed(kind, name), word = LABEL_WORDS[kind][0]; openPick(node, 'More for ' + name, ['Rename', 'Delete'], null, (choice) => (choice === 'Rename' ? nameDialog('Rename ' + word, name, (next) => renameLabel(kind, entry.one, next.replace('#', ''))) : ask(`Delete this ${word}?`, esc(name), [cancelButton, ['Delete', 'danger', () => deleteLabel(kind, entry)]]))); },
+});
+let pulled = null;
+const labelSpot = ({ clientX, clientY }) => {
+  const { kind, entry, x } = pulled, shown = labelEntries(LABELS[kind], false), inside = labelNames(entry.one), rest = shown.filter(({ one }) => !inside.includes(one.name));
+  const row = $$('[data-label]').find((node) => { const { top, bottom } = node.getBoundingClientRect(); return node.dataset.kind === kind && clientY >= top && clientY < bottom; }), over = row && shown.find(({ one }) => one.name === row.dataset.label);
+  if (!over) return null;
+  const isSelf = inside.includes(over.one.name), box = row.getBoundingClientRect(), share = (clientY - box.top) / box.height, room = (kind === 'cats' ? 0 : 2) - labelLevels(entry.one);
+  if (kind === 'tags' && !isSelf && share > 0.25 && share < 0.75) return over.depth < room ? { into: over } : { isTooDeep: true };
+  const index = isSelf ? rest.filter((one) => shown.indexOf(one) < shown.findIndex(({ one: each }) => each === entry.one)).length : rest.indexOf(over) + (share >= 0.5 ? 1 : 0), above = rest[index - 1], below = rest[index];
+  const lowest = below?.depth ?? 0, highest = Math.min(room, above ? above.depth + (above.one.c.length && !above.one.open ? 0 : 1) : 0);
+  return lowest > highest ? { isTooDeep: true } : { above, below, depth: Math.max(lowest, Math.min(highest, entry.depth + Math.round((clientX - x) / 18))) };
+};
+const showSpot = (spot) => {
+  $$('.dropline').forEach((node) => node.remove()); $$('.droptarget').forEach((node) => node.classList.remove('droptarget'));
+  const rowOf = (entry) => $$('[data-label]').find((node) => node.dataset.kind === pulled.kind && node.dataset.label === entry.one.name);
+  if (spot?.into) rowOf(spot.into).classList.add('droptarget');
+  else if (spot && !spot.isTooDeep) rowOf(spot.above ?? spot.below)?.insertAdjacentHTML('beforeend', `<i class="dropline" style="left:${4 + spot.depth * 18}px;${spot.above ? 'bottom:-1px' : 'top:-1px'}"></i>`);
+};
+const moveLabel = ({ into, above, depth }) => {
+  const { kind, entry } = pulled;
+  entry.list.splice(entry.list.indexOf(entry.one), 1);
+  if (into) { into.one.c.push(entry.one); into.one.open = true; return; }
+  if (!above) { LABELS[kind].unshift(entry.one); return; }
+  if (depth > above.depth) { above.one.c.unshift(entry.one); return; }
+  let next = above;
+  while (next.depth > depth) next = next.up;
+  next.list.splice(next.list.indexOf(next.one) + 1, 0, entry.one);
+};
+document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-pull]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); const { kind } = grip.closest('[data-label]').dataset; pulled = { kind, entry: entryNamed(kind, grip.dataset.pull), x: event.clientX, spot: null }; const names = labelNames(pulled.entry.one); $$('[data-label]').forEach((node) => { if (node.dataset.kind === kind && names.includes(node.dataset.label)) node.classList.add('dragged'); }); });
+document.addEventListener('pointermove', (event) => { if (!pulled) return; pulled.spot = labelSpot(event); showSpot(pulled.spot); });
+document.addEventListener('pointerup', () => { if (!pulled) return; const { spot } = pulled; if (spot?.isTooDeep) toast('Tags nest up to three levels deep.'); else if (spot) moveLabel(spot); pulled = null; render(); });
 blocks.forEach((block) => { block.entries = block.entries.map(([glyph, name, time]) => ({ kind: glyph === 'routine' ? 'routine' : 'view', name, time, limit: name === 'Due today' ? '3 tasks' : undefined })); });
 const limitText = (entry) => (entry.kind === 'view' && entry.limit ? `at most ${entry.limit}` : entry.time);
 PAGES.Block = () => {
@@ -1680,7 +1763,7 @@ Object.assign(ACTIONS, {
   duplicate: (id) => { const task = tasks.find((one) => one.id === Number(id)), copy = newTask({ ...clone(task), id: undefined, title: task.title + ' (copy)' }); copy.id = Math.max(...tasks.map((one) => one.id ?? 0)) + 1; goTo('Tasks', copy.id); },
   musicChoice: (key) => { state.musicFind = ''; enter('MusicChoice', key); }, musicPick: (name) => { const key = top().id; state.stack.pop(); if (!key.startsWith('routine/')) { prefs[key] = name; return; } const mine = musicOf(routines[key.split('/')[1]]); if (!mine.includes(name)) mine.push(name); }, routineMusic: () => enter('RoutineMusic', top().id), routineMusicRemove: (index) => { musicOf(routines[top().id]).splice(index, 1); }, routineSays: () => enter('RoutineSays', top().id),
   stopTask: (_, node) => { const routine = routines[top().id], key = `routine/${routine.id}/stopTask`; openPick(node, 'Stop the music at', ['No task', ...routine.entries.map((entry) => entry.routine ?? tasks.find((task) => task.id === entry.task).title)], pref(key, 'No task'), (name) => { prefs[key] = name; }); },
-  tags: () => { state.tagFind = ''; state.overlay = { kind: 'sheet', name: 'tags' }; }, tagCat: (name) => change(current(), (thing) => { thing.cat = thing.cat === name ? undefined : name; }), tagFlip: (name) => change(current(), (thing) => { thing.tags = (thing.tags ?? []).includes(name) ? thing.tags.filter((one) => one !== name) : [...(thing.tags ?? []), name]; }), tagNew: () => { const name = state.tagFind.trim().replace('#', ''); extraTags.tags.push(name); state.tagFind = ''; ACTIONS.tagFlip(name); },
+
   blockBuffer: () => { const block = blocks[top().id], key = `block/${block.name}/buffer`; prefSpecs[key] = { label: 'Buffer', unit: 'min', fallback: block.plan.includes('buffer') ? Number.parseInt(block.plan.split('buffer ')[1], 10) : 0, least: 0, most: 240 }; ACTIONS.prefCount(key); },
   blockRepeat: (_, node) => { const key = `block/${blocks[top().id].name}/repeat`; openPick(node, 'Repeat', [{ v: false, label: 'Plays its list once' }, { v: true, label: 'Repeats its list until it ends' }], pref(key, false), (value) => { prefs[key] = value; }); }, blockSays: () => enter('BlockSays', top().id),
   blockEntry: (index) => { state.overlay = { kind: 'sheet', name: 'blockEntry', id: Number(index) }; }, blockPut: (value) => { const [kind, name] = value.split('|'); blocks[top().id].entries.push({ kind, name, time: kind === 'routine' ? hours(routineTotals(routineNamed(name)).time) : plural(viewCount(name), 'task') }); state.overlay = null; }, blockTake: (index) => { blocks[top().id].entries.splice(index, 1); state.overlay = null; },
@@ -1690,7 +1773,7 @@ Object.assign(ACTIONS, {
   planView: () => enter('PlanView', 1), planMove: (n) => { top().id = Math.max(0, Number(top().id) + Number(n)); }, planSpan: (name) => { state.planWeek = name === 'Week'; },
   routineView: (name) => { state.routineView = name; queries.routines = clone(routineViews[name]); state.overlay = null; }, routineViewSave: () => nameDialog('Save view', '', (name) => { routineViews[name] = clone(queries.routines); state.routineView = name; }),
 });
-Object.assign(BINDS, { playlistName: (value) => { const one = songListNamed(top().id); one.name = value.replace(/\n/g, ' '); top().id = one.name; }, musicFind: (value) => { state.musicFind = value; }, tagFind: (value) => { state.tagFind = value; }, blockLimit: (value) => { const entry = blocks[top().id].entries[state.overlay.id], n = Number(value.replace(/\D/g, '')) || 1; entry.limit = entry.limit.endsWith('min') ? `${n} min` : plural(n, entry.limit.split(' ')[1].replace(/s$/, '')); } });
+Object.assign(BINDS, { playlistName: (value) => { const one = songListNamed(top().id); one.name = value.replace(/\n/g, ' '); top().id = one.name; }, musicFind: (value) => { state.musicFind = value; }, blockLimit: (value) => { const entry = blocks[top().id].entries[state.overlay.id], n = Number(value.replace(/\D/g, '')) || 1; entry.limit = entry.limit.endsWith('min') ? `${n} min` : plural(n, entry.limit.split(' ')[1].replace(/s$/, '')); } });
 const reorderable = () => ({ Block: () => blocks[top().id].entries, Playlist: () => songListNamed(top().id).songs, Level: () => levelAt(top().id).slots, QuickAdd: () => chipsShown })[here()]?.();
 Object.assign(PAGE_TITLES, { StepSettings: 'One step › Settings', TaskSettings: 'One task › Settings', MusicChoice: 'Choose the music', RoutineMusic: 'One routine › Music', RoutineSays: 'One routine › Announcements', BlockSays: 'One block › Announcements', PlanView: 'Blocks › Plan view' });
 metricEntries['Standing hold'] = [newEntry(TODAY, '07:14', 66, 's', 'Tree pose'), newEntry(TUE, '07:12', 63, 's', 'Tree pose'), newEntry(MON, '07:15', 65, 's', 'Horse stance')];

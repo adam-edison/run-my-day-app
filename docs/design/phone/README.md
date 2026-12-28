@@ -57,6 +57,14 @@ mockup are samples.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
   of its own. A step group has the same kind of page.
+- Category and tags are separate fields. Each has its own row on the task page, and each row opens a
+  full page with a search box, like the picker of a routine.
+- Categories and Tags each have a page to add, order, rename, and delete them. It opens from the
+  picker and from Settings. The "Choose a view" drawer can order, rename, and delete them too.
+- Every list of nested tags has expand and collapse arrows, and a button for all of them.
+- A tag moves by dragging, from any level to any other level.
+  - Dropped onto a tag, it goes into that tag, which has an outline during the drag.
+  - Dropped between two tags, it goes to the level of the line. Moving left or right changes the level.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
 
