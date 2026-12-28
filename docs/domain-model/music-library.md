@@ -6,7 +6,7 @@ A music folder includes its subfolders. A device refuses a folder that is alread
 
 A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. A scan keeps running while you use other pages. Closing or reloading the app stops the scan and leaves the catalog as it was before the scan. Run My Day reads music files where they are and never copies them.
 
-The library lists every track in the device's catalog, sorted by title from A to Z when it opens. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
+The library lists every track in the device's catalog, sorted by title from A to Z when it opens. Each track shows its title, its artist, and its length in minutes and seconds, such as 3:26. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
 
 ```text
 03_eye-of-the-tiger.mp3       -> Eye Of The Tiger
@@ -26,6 +26,28 @@ The artist, album, genre, mood, key, and language filters list the values that t
 genre is any of Rock       -> matches "Slow Kettle"
 genre is any of Pop, Jazz  -> matches "Slow Kettle" and "Green Hour"
 genre is none of Rock      -> matches "Green Hour" and "First Coffee"
+```
+
+The BPM, length, and year filters can match a range with "is between", which takes a lowest and a highest value. Both ends are in the range. A range with only one end has no limit on the other side. A range whose lowest value is above its highest matches no track. A track with no value is never in a range.
+
+```text
+"Slow Kettle" has 120 BPM. "Green Hour" has 140 BPM. "First Coffee" has no BPM.
+BPM is between 120 and 140         -> matches "Slow Kettle" and "Green Hour"
+BPM is between 121 and 139         -> matches no track
+BPM is between 130 and no highest  -> matches "Green Hour"
+BPM is between no lowest and 130   -> matches "Slow Kettle"
+BPM is between 140 and 120         -> matches no track
+```
+
+A track in the list also shows each other value that a finished filter or a sort uses, in the order of the filters and then the sorts. A value shows once, and a tag that the track does not have is left out. The details of a track show all its values, with "None" for each one that it does not have.
+
+```text
+"Slow Kettle" by Mara Lindqvist has 88 BPM, the year 2020, and no mood.
+no filter and no sort                        -> Mara Lindqvist
+BPM is between 80 and 90                     -> Mara Lindqvist · 88 BPM
+BPM is at least 80 AND year is at least 2000 -> Mara Lindqvist · 88 BPM · 2020
+BPM is at least 80, sorted by mood and BPM   -> Mara Lindqvist · 88 BPM
+BPM is between no lowest and no highest      -> Mara Lindqvist
 ```
 
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.

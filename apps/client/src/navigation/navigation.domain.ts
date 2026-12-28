@@ -212,3 +212,5 @@ export interface BackLabelInput {
   fallback: string;
   names: ReadonlyMap<string, string>;
 }
+
+export const holdableStyle = { userSelect: 'none', WebkitTouchCallout: 'none' } as ViewStyle;

@@ -8,6 +8,8 @@ import {
   defaultTracksPerPage,
   type FoundTracksInput,
   type LibraryTrack,
+  type TrackDay,
+  type TrackDayInput,
   type TrackPage,
   type TracksPerPage,
   tracksPerPageChoices,
@@ -29,8 +31,7 @@ export function toFoundTracks({
   deviceTimeZone,
   now,
 }: FoundTracksInput): LibraryTrack[] {
-  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const today = toUserDate(history, now);
+  const { history, today } = toTrackDay({ dayAndTimeHistory, deviceTimeZone, now });
   const addedDates = toAddedDates(tracks, history);
   const query = { filter: toFinishedListFilter(trackFieldSet, filter), sorts };
   const searchedTracks = toSearchedTracks(tracks, search);
@@ -39,6 +40,11 @@ export function toFoundTracks({
     moment: { addedDates, today },
     compareTies,
   });
+}
+
+export function toTrackDay({ dayAndTimeHistory, deviceTimeZone, now }: TrackDayInput): TrackDay {
+  const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
+  return { history, today: toUserDate(history, now) };
 }
 
 export function toTrackPage(

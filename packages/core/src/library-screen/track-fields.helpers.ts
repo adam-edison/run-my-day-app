@@ -1,6 +1,6 @@
 import {
   dateField,
-  numberField,
+  numberRangeField,
   optionListField,
   textField,
   valuesField,
@@ -32,11 +32,11 @@ export const trackFields: Record<TrackProperty, ListFieldDefinition<LibraryTrack
   album: valuesField(trackValues.album),
   genre: valuesField(trackValues.genre),
   mood: valuesField(trackValues.mood),
-  year: numberField(track => track.year),
-  bpm: numberField(track => track.bpm),
+  year: numberRangeField(track => track.year),
+  bpm: numberRangeField(track => track.bpm),
   key: valuesField(trackValues.key),
   language: valuesField(trackValues.language),
-  length: numberField(track => Math.round(track.lengthInSeconds)),
+  length: numberRangeField(track => Math.round(track.lengthInSeconds)),
   addedAt: dateField(
     (track, moment) => moment.addedDates.get(track.addedAt) ?? null,
     track => track.addedAt

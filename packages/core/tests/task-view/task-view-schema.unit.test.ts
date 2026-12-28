@@ -64,6 +64,17 @@ describe('task view filter rules', () => {
     expect(taskViewFilterSchema.safeParse(filter).success).toBe(false);
   });
 
+  it.each(['estimate', 'steps'])('refuses a range of %s', property => {
+    const value = { lowest: 1, highest: 5 };
+    const filter = {
+      type: 'group',
+      match: 'all',
+      conditions: [{ type: 'condition', property, operator: 'isBetween', value }],
+    };
+
+    expect(taskViewFilterSchema.safeParse(filter).success).toBe(false);
+  });
+
   it('refuses a status value that is not one of the six statuses', () => {
     const filter = {
       type: 'group',

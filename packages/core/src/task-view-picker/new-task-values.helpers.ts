@@ -45,6 +45,7 @@ const candidatesByOperator: Record<
   lessThan: () => [],
   greaterThanOrEqualTo: () => [],
   lessThanOrEqualTo: () => [],
+  isBetween: () => [],
 };
 
 export function toNewTaskValues({ filter, defaults, today }: NewTaskValuesInput): NewTaskValues {

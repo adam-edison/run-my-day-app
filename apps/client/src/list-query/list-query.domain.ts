@@ -141,6 +141,14 @@ export interface FilterTextInputProps {
   onChangeText: (text: string) => void;
 }
 
+export interface FilterNumberInputProps {
+  label: string;
+  placeholder?: string;
+  value: number | undefined;
+  scale: number;
+  onChange: (value: number | undefined) => void;
+}
+
 export interface FilterAddButtonProps {
   label: string;
   accessibleLabel?: string;

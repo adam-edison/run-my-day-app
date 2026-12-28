@@ -6,6 +6,7 @@ import type {
   ListTextPair,
   ListValue,
 } from './list-query.domain';
+import { isInNumberRange } from './number-range.helpers';
 
 const textOrder = new Intl.Collator();
 
@@ -40,6 +41,7 @@ export const listOperators: Record<ListOperator, ListOperatorTest> = {
   lessThan: (value, operand) => compareOrdered(value, operand) < 0,
   greaterThanOrEqualTo: (value, operand) => compareOrdered(value, operand) >= 0,
   lessThanOrEqualTo: (value, operand) => compareOrdered(value, operand) <= 0,
+  isBetween: isInNumberRange,
 };
 
 export function hasListValue(values: string[], value: string): boolean {
