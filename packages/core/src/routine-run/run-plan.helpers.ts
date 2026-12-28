@@ -1,16 +1,9 @@
-import { Temporal } from 'temporal-polyfill';
-
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
-import { toUserDate } from '../day-and-time/user-date.helpers';
 import type { Routine } from '../routine/routine.domain';
-import { toLoopsLeft, toNextLoop, toRoundCount } from '../task/step-loops.helpers';
-import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
-import { toCompletionRecord } from '../task/completion-record.helpers';
-import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
-import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
-
-const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
+import { toLoopsLeft } from '../task/step-loops.helpers';
+import type { Step, Task } from '../task/task.domain';
+import type { PlayedTask, RunRoutine, RunStep, StepSave } from './routine-run.domain';
+import { isTaskPlaying, readRoundCount, toCompletedTask, toOpenRunSteps } from './run-task.helpers';
 
 export function toRunSteps(routine: Routine, history: DayAndTimeHistory, now: string): RunStep[] {
   return toPlayedTasks(routine, history, now).flatMap(toOpenRunSteps);
@@ -43,6 +36,17 @@ export function toLooplessStepSaves(
   });
 }
 
+export function toRoutineWithoutTasks(routine: Routine, taskIds: string[]): Routine {
+  const entries = routine.entries.flatMap((entry): Routine['entries'] => {
+    if ('routine' in entry) {
+      return [{ ...entry, routine: toRoutineWithoutTasks(entry.routine, taskIds) }];
+    }
+
+    return taskIds.includes(entry.task.id) ? [] : [entry];
+  });
+  return { ...routine, entries };
+}
+
 function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string): PlayedTask[] {
   const tasksAfterRun = new Map<string, Task>();
   return toEntryTasks(routine, []).flatMap((entry, index) => {
@@ -72,85 +76,7 @@ function toEntryTasks(
   });
 }
 
-function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
-  const itemIds = task.steps.map(step => step.groupId ?? step.id);
-  const groupIds = [...new Set(itemIds)];
-  return groupIds.flatMap(groupId => {
-    const steps = task.steps.filter(step => (step.groupId ?? step.id) === groupId);
-    const openSteps = steps.filter(step => step.status !== 'done');
-    const [first] = steps;
-    const roundCount = first === undefined ? 1 : readRoundCount(task, first);
-    const rounds = Array.from({ length: roundCount }, (_, index) => index);
-    return rounds.flatMap(round =>
-      openSteps.flatMap(step => {
-        const [group = null] = toRunGroups(task, step, round);
-        const loops = toLoopsOfRound(step, round);
-        return loops.map(loop => ({
-          entryKey,
-          routines,
-          taskId: task.id,
-          taskTitle: task.title,
-          completionCount: task.completionCount,
-          stepId: step.id,
-          stepTitle: step.title,
-          estimateSeconds: step.estimateSeconds,
-          waitForDone: step.waitForDone,
-          loopNumber: loop + 1,
-          loopCount: step.loopCount,
-          group,
-        }));
-      })
-    );
-  });
-}
-
-function toLoopsOfRound(step: Step, round: number): number[] {
-  const next = toNextLoop(step);
-
-  if (round < next.round) {
-    return [];
-  }
-
-  const firstLoop = round === next.round ? next.loop : 0;
-  return Array.from({ length: step.loopCount - firstLoop }, (_, index) => firstLoop + index);
-}
-
-function toRunGroups(task: Task, step: Step, round: number): RunGroup[] {
-  const groups = task.groups.filter(group => group.id === step.groupId);
-  return groups.map(group => ({
-    id: group.id,
-    name: group.name,
-    roundNumber: round + 1,
-    roundCount: group.loopCount,
-    estimateSeconds: toGroupEstimateSeconds(task.steps, group),
-  }));
-}
-
 function hasLoopsLeft(task: Task, step: Step): boolean {
   const roundCount = readRoundCount(task, step);
   return toLoopsLeft(step, roundCount) > 0;
-}
-
-function readRoundCount(task: Task, step: Step): number {
-  return toRoundCount(step.groupId, task.groups);
-}
-
-function toCompletedTask(task: Task, history: DayAndTimeHistory, now: string): Task {
-  const steps = completeAllSteps(task.steps, task.groups);
-  const completion = toCompletionRecord(task, 'done', now);
-  const done = { ...task, steps, status: 'done' as const, ...completion };
-  return restartRecurringTask(done, { history, now });
-}
-
-function isTaskPlaying(task: Task, history: DayAndTimeHistory, now: string): boolean {
-  if (!runnableStatuses.has(task.status)) {
-    return false;
-  }
-
-  if (task.due === null) {
-    return true;
-  }
-
-  const today = toUserDate(history, now);
-  return Temporal.PlainDate.compare(task.due.date, today) <= 0;
 }

@@ -4,6 +4,7 @@ import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import { optionalRepeatSchema } from './repeat.domain';
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
+  elapsedSecondsSchema,
   finishedLoopsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
@@ -94,6 +95,7 @@ export const stepSchema = z.strictObject({
   waitForDone: z.boolean(),
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
   groupId: z.uuid().nullable(),

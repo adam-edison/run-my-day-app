@@ -48,6 +48,7 @@ export interface RunStep {
   stepId: string;
   stepTitle: string;
   estimateSeconds: number;
+  elapsedSeconds?: number;
   waitForDone: boolean;
   loopNumber: number;
   loopCount: number;
