@@ -9,7 +9,7 @@ import {
   type ResultsProgress,
   type TestInList,
 } from '../hand-test.domain';
-import { keepChildren, make, makeIcon, makeProblem, writeTestTitle } from './elements';
+import { keepChildren, make, makeIcon, makeProblem, showGroup, writeTestTitle } from './elements';
 import { QuestionView } from './question-view';
 import { describeAge, describeTime } from './times';
 
@@ -92,13 +92,7 @@ function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: 
     return { title, rows: [...workingRows, ...listed.map(makeSubmittedRow)] };
   });
   const groups = [...waitingGroups, ...submittedGroups].filter(({ rows }) => rows.length > 0);
-  const sections = groups.map(({ title, rows }) => {
-    const section =
-      main.querySelector<HTMLElement>(`.list[aria-label="${title}"]`) ??
-      make('section', { class: 'list', 'aria-label': title });
-    keepChildren(section, [make('h2', { class: 'group' }, title), ...rows]);
-    return section;
-  });
+  const sections = groups.map(({ title, rows }) => showGroup(main, title, rows));
   const problems = streamProblem === undefined ? [] : [makeProblem(streamProblem)];
   keepChildren(main, [makeHeader(), ...problems, ...sections]);
 
