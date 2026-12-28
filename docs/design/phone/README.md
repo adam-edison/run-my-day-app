@@ -62,9 +62,11 @@ mockup are samples.
 - Categories and Tags each have a page to add, order, rename, and delete them. It opens from the
   picker and from Settings. The "Choose a view" drawer can order, rename, and delete them too.
 - Every list of nested tags has expand and collapse arrows, and a button for all of them.
-- A tag moves by dragging, from any level to any other level.
-  - Dropped onto a tag, it goes into that tag, which has an outline during the drag.
-  - Dropped between two tags, it goes to the level of the line. Moving left or right changes the level.
+- A tag moves by dragging, from any level to any other level. The tag follows the finger, the other
+  tags make room for it, and it is indented to the level it goes to.
+  - Moving left or right between two tags changes the level.
+  - Held over a tag, it settles underneath as the first tag inside it, and that tag has an outline.
+  - Its nested tags are hidden during the drag, and move with it.
 - A task view sorted by Manual shows a six-dot handle at the left of each task. The other views have
   no handles.
 

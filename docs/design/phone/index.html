@@ -143,7 +143,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .grip{width:22px;height:42px;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;flex:none}.grip.tall{height:50px}
 .steprow .tickbox{margin:0 3px 0 6px}
 .len{height:34px;min-width:46px;text-align:right}
-.dropline{position:absolute;right:0;height:0;border-top:2px solid var(--honey);z-index:3;pointer-events:none}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
+.making-room{transition:transform .15s}.held{z-index:4;background:var(--now)!important;box-shadow:0 6px 16px -6px rgba(42,33,22,.45)}@media(prefers-reduced-motion:reduce){.making-room{transition:none}}.labelrow{position:relative;height:46px;padding:0 0 0 2px}.drawer .labelrow{font-size:15px;height:44px}.labelrow .guide{margin:0 5px 0 11px}.dragged{opacity:.5}.droptarget{box-shadow:inset 0 0 0 2px var(--honey)}
 .setrow{min-height:50px;padding:6px 15px;gap:10px;border-bottom:1px solid var(--line)}.setname{display:block;font-size:15px;line-height:20px;white-space:normal}.setnote{display:block;font-size:13.5px;line-height:18px;white-space:normal;margin-top:1px}.setinfo{margin:0;padding:13px 15px;font-size:14px;line-height:20px;white-space:normal}
 .planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
 .statepage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100%;padding:24px;text-align:center;font-size:15.5px;line-height:22px;white-space:normal}.spin.big{width:26px;height:26px}
@@ -1672,34 +1672,49 @@ Object.assign(ACTIONS, {
   labelMore: (value, node) => { const [kind, name] = value.split('|'), entry = entryNamed(kind, name), word = LABEL_WORDS[kind][0]; openPick(node, 'More for ' + name, ['Rename', 'Delete'], null, (choice) => (choice === 'Rename' ? nameDialog('Rename ' + word, name, (next) => renameLabel(kind, entry.one, next.replace('#', ''))) : ask(`Delete this ${word}?`, esc(name), [cancelButton, ['Delete', 'danger', () => deleteLabel(kind, entry)]]))); },
 });
 let pulled = null;
-const labelSpot = ({ clientX, clientY }) => {
-  const { kind, entry, x } = pulled, shown = labelEntries(LABELS[kind], false), inside = labelNames(entry.one), rest = shown.filter(({ one }) => !inside.includes(one.name));
-  const row = $$('[data-label]').find((node) => { const { top, bottom } = node.getBoundingClientRect(); return node.dataset.kind === kind && clientY >= top && clientY < bottom; }), over = row && shown.find(({ one }) => one.name === row.dataset.label);
-  if (!over) return null;
-  const isSelf = inside.includes(over.one.name), box = row.getBoundingClientRect(), share = (clientY - box.top) / box.height, room = (kind === 'cats' ? 0 : 2) - labelLevels(entry.one);
-  if (kind === 'tags' && !isSelf && share > 0.25 && share < 0.75) return over.depth < room ? { into: over } : { isTooDeep: true };
-  const index = isSelf ? rest.filter((one) => shown.indexOf(one) < shown.findIndex(({ one: each }) => each === entry.one)).length : rest.indexOf(over) + (share >= 0.5 ? 1 : 0), above = rest[index - 1], below = rest[index];
-  const lowest = below?.depth ?? 0, highest = Math.min(room, above ? above.depth + (above.one.c.length && !above.one.open ? 0 : 1) : 0);
-  return lowest > highest ? { isTooDeep: true } : { above, below, depth: Math.max(lowest, Math.min(highest, entry.depth + Math.round((clientX - x) / 18))) };
+const labelSpot = () => {
+  const { kind, entry, rest, index, center, height, dx } = pulled, room = (kind === 'cats' ? 0 : 2) - labelLevels(entry.one), canHold = (one) => kind === 'tags' && one.depth < room, share = (one) => (canHold(one) ? 0.7 : 0.5);
+  let at = index, into = null;
+  while (at < rest.length && center > (at + 1 + share(rest[at])) * height) at += 1;
+  while (at > 0 && center < (at - share(rest[at - 1])) * height) at -= 1;
+  pulled.index = at;
+  if (center > (at + 1.3) * height) into = rest[at];
+  if (center < (at - 0.3) * height) into = rest[at - 1];
+  if (into && canHold(into)) return { into, depth: into.depth + 1 };
+  const above = rest[at - 1], below = rest[at], lowest = below?.depth ?? 0, highest = Math.min(room, above ? above.depth + (above.one.c.length && !above.one.open ? 0 : 1) : 0);
+  return lowest > highest ? { isTooDeep: true, depth: entry.depth } : { above, depth: Math.max(lowest, Math.min(highest, entry.depth + Math.round(dx / 18))) };
 };
-const showSpot = (spot) => {
-  $$('.dropline').forEach((node) => node.remove()); $$('.droptarget').forEach((node) => node.classList.remove('droptarget'));
-  const rowOf = (entry) => $$('[data-label]').find((node) => node.dataset.kind === pulled.kind && node.dataset.label === entry.one.name);
-  if (spot?.into) rowOf(spot.into).classList.add('droptarget');
-  else if (spot && !spot.isTooDeep) rowOf(spot.above ?? spot.below)?.insertAdjacentHTML('beforeend', `<i class="dropline" style="left:${4 + spot.depth * 18}px;${spot.above ? 'bottom:-1px' : 'top:-1px'}"></i>`);
+const showSpot = () => {
+  const { rows, held, start, height, spot, rest } = pulled, index = spot.into ? rest.indexOf(spot.into) + 1 : pulled.index, dy = spot.into ? (index - start) * height : pulled.dy;
+  rows.forEach((row, at) => { row.style.transform = 'translateY(' + (at < start && index <= at ? height : at >= start && index > at ? -height : 0) + 'px)'; row.classList.toggle('droptarget', Boolean(spot.into) && rest[at] === spot.into); });
+  held.classList.toggle('making-room', Boolean(spot.into));
+  held.style.transform = 'translateY(' + dy + 'px)';
+  held.querySelectorAll('.guide').forEach((node) => node.remove());
+  held.insertAdjacentHTML('afterbegin', guides(spot.depth));
 };
 const moveLabel = ({ into, above, depth }) => {
   const { kind, entry } = pulled;
   entry.list.splice(entry.list.indexOf(entry.one), 1);
-  if (into) { into.one.c.push(entry.one); into.one.open = true; return; }
+  if (into) { into.one.c.unshift(entry.one); into.one.open = true; return; }
   if (!above) { LABELS[kind].unshift(entry.one); return; }
   if (depth > above.depth) { above.one.c.unshift(entry.one); return; }
   let next = above;
   while (next.depth > depth) next = next.up;
   next.list.splice(next.list.indexOf(next.one) + 1, 0, entry.one);
 };
-document.addEventListener('pointerdown', (event) => { const grip = event.target.closest('[data-pull]'); if (!grip) return; event.preventDefault(); grip.releasePointerCapture?.(event.pointerId); const { kind } = grip.closest('[data-label]').dataset; pulled = { kind, entry: entryNamed(kind, grip.dataset.pull), x: event.clientX, spot: null }; const names = labelNames(pulled.entry.one); $$('[data-label]').forEach((node) => { if (node.dataset.kind === kind && names.includes(node.dataset.label)) node.classList.add('dragged'); }); });
-document.addEventListener('pointermove', (event) => { if (!pulled) return; pulled.spot = labelSpot(event); showSpot(pulled.spot); });
+document.addEventListener('pointerdown', (event) => {
+  const grip = event.target.closest('[data-pull]');
+  if (!grip) return;
+  event.preventDefault();
+  grip.releasePointerCapture?.(event.pointerId);
+  const held = grip.closest('[data-label]'), { kind } = held.dataset, entry = entryNamed(kind, grip.dataset.pull), inside = labelNames(entry.one), shown = labelEntries(LABELS[kind], false), all = $$('[data-kind="' + kind + '"]');
+  const rest = shown.filter(({ one }) => !inside.includes(one.name)), rows = all.filter((row) => !inside.includes(row.dataset.label)), start = all.indexOf(held);
+  all.forEach((row) => { if (row !== held && inside.includes(row.dataset.label)) row.style.display = 'none'; });
+  rows.forEach((row) => row.classList.add('making-room'));
+  held.classList.add('held');
+  pulled = { kind, entry, held, rest, rows, start, index: start, height: held.offsetHeight, x: event.clientX, y: event.clientY, dy: 0, dx: 0, spot: null };
+});
+document.addEventListener('pointermove', (event) => { if (!pulled) return; pulled.dx = event.clientX - pulled.x; pulled.dy = event.clientY - pulled.y; pulled.center = (pulled.start + 0.5) * pulled.height + pulled.dy; pulled.spot = labelSpot(); showSpot(); });
 document.addEventListener('pointerup', () => { if (!pulled) return; const { spot } = pulled; if (spot?.isTooDeep) toast('Tags nest up to three levels deep.'); else if (spot) moveLabel(spot); pulled = null; render(); });
 blocks.forEach((block) => { block.entries = block.entries.map(([glyph, name, time]) => ({ kind: glyph === 'routine' ? 'routine' : 'view', name, time, limit: name === 'Due today' ? '3 tasks' : undefined })); });
 const limitText = (entry) => (entry.kind === 'view' && entry.limit ? `at most ${entry.limit}` : entry.time);
