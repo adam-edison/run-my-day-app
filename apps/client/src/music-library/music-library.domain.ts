@@ -120,11 +120,6 @@ export interface ClearLibraryDialogProps {
   onClose: () => void;
 }
 
-export interface ClearLibraryMenuProps {
-  trackCount: number;
-  onClear: () => void;
-}
-
 export interface MusicFolderRowProps {
   folder: MusicFolder;
   isDisabled: boolean;

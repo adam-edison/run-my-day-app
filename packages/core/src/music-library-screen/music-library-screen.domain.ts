@@ -67,7 +67,7 @@ export type MusicFolderSupport =
 
 export type FolderAccessAnswer = 'allowed' | 'refused';
 
-export interface FolderCounts {
+interface FolderCounts {
   checkedCount: number;
   foundCount: number;
 }
@@ -181,7 +181,7 @@ export interface FolderScan {
   opened: OpenedMusicFolder;
 }
 
-export type OpenMusicFolder = Extract<OpenedMusicFolder, { type: 'opened' }>;
+type OpenMusicFolder = Extract<OpenedMusicFolder, { type: 'opened' }>;
 
 export type FileRead =
   | { type: 'unchanged' }

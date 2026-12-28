@@ -4,11 +4,11 @@ import {
 } from '@run-my-day/core/music-library-screen';
 import { useActorRef, useSelector } from '@xstate/react';
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
 import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
 import { useKeptScreenOn } from '../../screen-wake-lock/hooks/use-kept-screen-on.hook';
+import { useScanPause } from './use-scan-pause.hook';
 
 export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
   const { musicCatalog, musicFolderAccess, clock, deviceData } = useAppClients();
@@ -35,13 +35,7 @@ export function useMusicLibraryActor(isShown: boolean): MusicLibraryActor {
     return () => actor.send({ type: 'closed' });
   }, [isShown, userId, deviceData, actor]);
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', appState =>
-      actor.send({ type: appState === 'active' ? 'pageShown' : 'pageHidden' })
-    );
-    return () => subscription.remove();
-  }, [actor]);
-
+  useScanPause(actor);
   const isScanning = useSelector(actor, snapshot => snapshot.matches('scanning'));
   useKeptScreenOn(isScanning);
 

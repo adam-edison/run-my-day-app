@@ -7,24 +7,25 @@ import {
   openMusicLibrary,
   openTrackSearch,
   scanMusicFolder,
-  shownText,
 } from './_fixtures/library';
 import {
   allowMusicFolders,
   deleteMusicEntry,
-  holdMusicFiles,
   pickMusicFolder,
   refuseMusicFolder,
-  releaseMusicFiles,
   useMusicFolders,
   writeMusicFile,
-  writeNumberedSongs,
   writeTaggedSong,
 } from './_fixtures/music-folders';
 import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
+import {
+  checkClearLibraryScreens,
+  checkScanOfManyFolders,
+  checkScanScreens,
+} from './_fixtures/scan-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { closeSheet, openFilters, openSorts } from './_fixtures/task-view-tools';
 import { expect, test } from './_fixtures/test-with-server';
@@ -134,19 +135,8 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
   await page.getByRole('button', { name: 'Close search' }).click();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
 
-  await checkScreen(page, 'a scan with its time left', async () => {
-    await writeNumberedSongs(page, 'Music', 1100);
-    await openMusicLibrary(page);
-    await holdMusicFiles(page);
-    await scan.click();
-    await expect(page.getByText('0 / 1,102 files')).toBeVisible();
-    await page.waitForTimeout(1100);
-    await releaseMusicFiles(page);
-    await expect(page.getByText(/min left$/)).toBeVisible();
-    await holdMusicFiles(page);
-  });
-  await releaseMusicFiles(page);
-  await expect(shownText(page, '1,102 tracks')).toBeVisible({ timeout: 30_000 });
+  await checkScanScreens(page);
+  await checkClearLibraryScreens(page);
 
   await checkScreen(page, 'the end of the last page of 1,102 tracks', async () => {
     const range = pager.getByText('1,001–1,102 of 1,102');
@@ -182,12 +172,17 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
     await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeVisible();
   });
 
-  await checkScreen(page, '20 folders, both marks, and the message about the limit', async () => {
+  await checkScreen(page, '20 folders', async () => {
     await allowMusicFolders(page);
     await page.getByRole('button', { name: 'Allow', exact: true }).click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await pickMusicFolder(page, `19 ${longName}`);
     await expect(page.getByRole('button', { name: `Remove 19 ${longName}` })).toBeEnabled();
+  });
+
+  await checkScanOfManyFolders(page);
+
+  await checkScreen(page, '20 folders, both marks, and the message about the limit', async () => {
     await deleteMusicEntry(page, `1 ${longName}`);
     await refuseMusicFolder(page, `2 ${longName}`);
     await scan.click();
