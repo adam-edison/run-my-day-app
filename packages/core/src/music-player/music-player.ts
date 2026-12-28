@@ -7,6 +7,7 @@ export type {
   MusicSoundInterface,
   MusicStoreInterface,
   NextTrack,
+  RunMoment,
   SavedMusic,
   SoundCommand,
   SoundReport,
@@ -16,10 +17,12 @@ export type {
 export type {
   MusicFile,
   MusicSource,
+  MusicQueue,
   PlaylistPlace,
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
 export { toFileKey } from '../music-queue/music-queue.helpers';
 export { createMusicPlayerMachine } from './music-player.machine';
-export { toMusicPlayerState } from './music-player-state.helpers';
+export { isSameMusic, toMusicPlayerState } from './music-player-state.helpers';
+export { toRunMusicEvents } from './run-music.helpers';

@@ -29,6 +29,8 @@ const pauses = {
   runPaused: { target: 'paused', actions: ['holdForRun', 'pauseSound', 'savePlace'] },
 } as const;
 
+const runEnded = { actions: ['releaseFromRun', 'savePlace'] } as const;
+
 const playingSound = { target: 'playing', actions: ['recordPlaying', ...saved] } as const;
 
 export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
@@ -42,7 +44,6 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
         type: 'parallel',
         on: {
           closed: { target: 'closed', actions: 'reset' },
-          runEnded: { actions: 'releaseFromRun' },
           messageClosed: { actions: 'closeMessage' },
         },
         states: {
@@ -70,6 +71,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 id: 'held',
                 on: {
                   ...trackChoices,
+                  runEnded,
                   playRequested: { target: 'sounding', actions: 'releaseFromRun' },
                   runResumed: {
                     guard: 'isHeldByRun',
@@ -88,6 +90,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 initial: 'starting',
                 on: {
                   ...trackChoices,
+                  runEnded,
                   soundMoved: [
                     { guard: 'isSaveDue', actions: ['recordMove', 'savePlace'] },
                     { actions: 'recordMove' },

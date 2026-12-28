@@ -112,6 +112,21 @@ describe('music after a reload', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
   });
 
+  it('stays paused with a later run when the run that paused it was stopped before the reload', async () => {
+    const store = new MusicStoreFake();
+    const before = await startMusicPlayer({ store });
+    before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
+    before.report({ type: 'soundPlaying' });
+    before.actor.send({ type: 'runPaused' });
+    before.actor.send({ type: 'runEnded' });
+    before.actor.stop();
+
+    const { actor } = await startMusicPlayer({ store });
+    actor.send({ type: 'runResumed' });
+
+    expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: false });
+  });
+
   it('keeps the bar and says why when access to the folder is refused after the reload', async () => {
     const store = new MusicStoreFake();
     const before = await startMusicPlayer({ store });

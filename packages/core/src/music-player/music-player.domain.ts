@@ -8,6 +8,7 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
+import type { RoutineRunState } from '../routine-run/routine-run.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
 
 export interface MusicPlace {
@@ -100,10 +101,7 @@ export interface MusicPlayerMachineTypes {
   events: MusicPlayerEvent;
 }
 
-export interface MusicPlayerPieceInput {
-  context: MusicPlayerContext;
-  event: MusicPlayerEvent;
-}
+export type RunMoment = Pick<RoutineRunState, 'routineId' | 'phase'>;
 
 export interface NextTrack {
   queued: QueuedTrack;

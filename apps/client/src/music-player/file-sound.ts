@@ -1,0 +1,122 @@
+import type { SoundCommand, SoundReport, StartedSound } from '@run-my-day/core/music-player';
+
+import type { OpenedMusicFile } from './music-player.domain';
+
+export class FileSound implements StartedSound {
+  private readonly element: HTMLAudioElement;
+  private readonly listening = new AbortController();
+  private readonly report: (event: SoundReport) => void;
+  private startSeconds: number;
+  private address: string | null = null;
+  private isWanted = true;
+
+  constructor(
+    element: HTMLAudioElement,
+    startSeconds: number,
+    report: (event: SoundReport) => void
+  ) {
+    this.element = element;
+    this.startSeconds = startSeconds;
+    this.report = event => {
+      if (!this.listening.signal.aborted) {
+        report(event);
+      }
+    };
+  }
+
+  receive(opened: OpenedMusicFile): void {
+    if (this.listening.signal.aborted) {
+      return;
+    }
+
+    if (opened.type !== 'opened') {
+      this.report({ type: opened.type === 'refused' ? 'accessRefused' : 'fileUnplayable' });
+      return;
+    }
+
+    this.listen();
+    this.address = URL.createObjectURL(opened.file);
+    this.element.src = this.address;
+    this.element.currentTime = this.startSeconds;
+
+    if (this.isWanted) {
+      void this.play();
+    }
+  }
+
+  send(command: SoundCommand): void {
+    if (command.type === 'seek') {
+      this.seek(command.seconds);
+      return;
+    }
+
+    this.isWanted = command.type === 'resume';
+
+    if (this.address === null) {
+      return;
+    }
+
+    if (this.isWanted) {
+      void this.play();
+    } else {
+      this.element.pause();
+    }
+  }
+
+  stop(): void {
+    this.listening.abort();
+
+    if (this.address !== null) {
+      this.element.pause();
+      this.element.removeAttribute('src');
+      this.element.load();
+      URL.revokeObjectURL(this.address);
+    }
+  }
+
+  private seek(seconds: number): void {
+    this.startSeconds = seconds;
+
+    if (this.address !== null) {
+      this.element.currentTime = seconds;
+    }
+  }
+
+  private listen(): void {
+    const { element, report } = this;
+    const { signal } = this.listening;
+    element.addEventListener('playing', () => report({ type: 'soundPlaying' }), { signal });
+    element.addEventListener('ended', () => report({ type: 'soundEnded' }), { signal });
+    element.addEventListener('error', () => report({ type: 'fileUnplayable' }), { signal });
+    element.addEventListener('pause', () => this.reportPause(), { signal });
+    element.addEventListener(
+      'timeupdate',
+      () => report({ type: 'soundMoved', seconds: element.currentTime }),
+      { signal }
+    );
+  }
+
+  private reportPause(): void {
+    if (this.element.paused && !this.element.ended) {
+      this.report({ type: 'soundPaused' });
+    }
+  }
+
+  private async play(): Promise<void> {
+    try {
+      await this.element.play();
+    } catch (error) {
+      this.reportRefusedPlay(error);
+    }
+  }
+
+  private reportRefusedPlay(error: unknown): void {
+    const name = error instanceof Error ? error.name : '';
+
+    if (name === 'NotAllowedError') {
+      this.report({ type: 'soundPaused' });
+    } else if (name !== 'AbortError') {
+      this.report({ type: 'fileUnplayable' });
+    }
+  }
+}
