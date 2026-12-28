@@ -265,11 +265,27 @@ Skip exists only during a run, and it goes to the next thing. Skipping a step st
 
 Outside a run, you can set a step to Ready or Done by hand. The Current, Background, and Interrupted statuses come only from a run.
 
-You can start a step by hand, outside a run. It is an on-demand run, with no end time, as blocks.md describes. When you confirm it done, its real time is recorded, the same as in any run.
+You can start a step by hand, outside a run. It is an on-demand run, with no end time, as blocks.md describes. The step can start before its task is due. It follows its own "Wait for done" setting, and you can pause and resume it, the same as in any run. When the step ends, its real time is recorded without the question about the time spent. Paused time is left out.
 
 ```text
-14:00  you start the step "Buy stamps", estimate 20 min
+"Buy stamps", estimate 20 min, wait for done on
+14:00  you start the step
 14:35  you confirm done -> the step is Done with 35 min real time
+
+"Buy stamps", estimate 20 min, wait for done on
+14:00  you start the step
+14:10  you pause
+14:16  you resume
+14:41  you confirm done -> the step is Done with 35 min real time
+```
+
+You can also start a whole task by hand. It plays its open steps in order, with every loop that is left. A step that you start alone plays the loops that are left too, but a step in a group plays for one round, and its other rounds stay for later.
+
+```text
+Group "Core", x 3 loops, with the steps "Plank" and "Rest"
+  you start "Plank" by hand, and it ends  -> 1 of 3 loops of "Plank", and "Plank" stays Ready
+  you start the task by hand              -> "Rest" plays its first round, then both steps play
+                                             rounds 2 and 3
 ```
 
 "Start a timer" is a shortcut. You give a name and a length. Run My Day creates a one-time task with the Ready status and one background step of that length. You can start it at once, or first edit the task like any other, such as to add steps, sounds, or a metric, and then start it. A background step is not a run, so starting a timer pauses nothing, and whatever else is running stays in the foreground. When the background step ends, its announcements play, and the task completes like any other.

@@ -7,6 +7,7 @@ The activity log records each event with its time, the item it is about, and the
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Categories and tags: each add, each rename, and each delete. A delete is one event, not one for each task that had it.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete. The run of a routine inside another routine is recorded with its own start and end.
+- Runs that you start by hand: the start of the run of a task or a step, and the end of the run of a task as complete or incomplete. The run of a step ends with its step run.
 - Progressions and habits: each session skip, and each level move up or down.
 - Goals and achievements: each goal reached and each achievement earned.
 - Definitions: each edit to a condition, a level, a habit, or a goal.
