@@ -11,6 +11,7 @@ export function EditorHeaderActions({
   backLabel,
   undoControls,
   menuItems,
+  extraAction,
   onLeave,
   onClose,
 }: EditorHeaderActionsProps) {
@@ -30,6 +31,7 @@ export function EditorHeaderActions({
     end: isLoaded ? (
       <>
         {undoControls !== null && <BarUndoRedo {...undoControls} />}
+        {extraAction}
         <EditorMenu items={menuItems} />
       </>
     ) : null,

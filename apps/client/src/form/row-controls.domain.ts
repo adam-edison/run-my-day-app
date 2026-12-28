@@ -51,6 +51,7 @@ export type SortableEntryRowProps = PropsWithChildren<{
   canEdit: boolean;
   isHandleShown?: boolean;
   isSelected: boolean;
+  isCurrent?: boolean;
   onMove: (toIndex: number) => void;
   onToggle: (() => void) | null;
 }>;

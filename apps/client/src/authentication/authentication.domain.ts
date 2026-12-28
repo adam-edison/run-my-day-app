@@ -1,3 +1,4 @@
+import type { MusicStoreInterface } from '@run-my-day/core/music-player';
 import type { NewAccount, SignInCredentials } from '@run-my-day/core/authentication';
 import type { CreateAccountFailure } from '@run-my-day/core/create-account';
 import type { SignInFailure } from '@run-my-day/core/sign-in';
@@ -122,4 +123,11 @@ export interface KeptInputInterface {
 
 export interface SignInReloadInterface {
   reloadSignIn(): void;
+}
+
+export interface AuthenticationEffectsInput {
+  rememberedSignIn: RememberedSignInInterface;
+  signInReload: SignInReloadInterface;
+  keptInput: KeptInputInterface;
+  musicStore: MusicStoreInterface;
 }
