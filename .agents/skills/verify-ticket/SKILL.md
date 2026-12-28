@@ -38,7 +38,7 @@ A ticket never adds an end-to-end test, not even when its text asks for one or f
 
 - Add a layout check to an existing end-to-end test that checks layout. When none opens the new screen, let one of them open it.
 - Check a reload with the unit or component test of what the app saves and reads again.
-- When none of the three levels can check something else, such as dragging with real touch, ask the developer before you write or extend an end-to-end test. Name the behavior, and say why no lower level can check it.
+- When none of the three levels can check something else, such as dragging with real touch, leave it without a test. Name the behavior in the "Verify finished" section, and say why no level can check it. The developer sees it with the hand test.
 - An end-to-end test uses the `test` from `e2e/_fixtures/test-with-server.ts` and a viewport of 393 by 659 pixels. The fixture starts its own database and server, so the app copy for the hand test and its data stay untouched.
 - Never keep an end-to-end test only for its screenshots. The `pr-screenshots` skill takes them with a temporary test.
 - Commit the tests with the branch.
@@ -51,8 +51,8 @@ Audit every flow of each screen the change touches, and write the audit to `work
 - List each change from elsewhere: the item deleted, renamed, or given another status, an edit from another device, a reload mid-edit, a server error, an expired session, back and forward navigation, an empty list, a long list, duplicate names, and long text.
 - Skip cases of the app open in more than one tab of the same browser, because the app allows one active tab. An edit from another device still counts.
 - Give each case its expected result, and name the test that checks it. When no test does, add one at the first level of section 2 that can.
-- Fix each case that fails. When a case needs work outside the feature, file it as its own ticket by following the `file-issue` skill.
-- Follow the `ask` skill for each behavior that `docs/domain-model` does not settle.
+- Fix each case that fails. When a case needs work outside the feature, propose its own ticket by following the `file-issue` skill.
+- Follow the `decide` skill for each behavior that `docs/domain-model` does not settle.
 
 ## 4. Save the result
 
