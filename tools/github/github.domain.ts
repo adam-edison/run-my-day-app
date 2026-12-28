@@ -29,6 +29,7 @@ export interface ProjectTicket {
   isOpen: boolean;
   status: string;
   milestone: string | null;
+  isMilestoneOpen: boolean;
   labels: string[];
   openBlockers: number;
 }

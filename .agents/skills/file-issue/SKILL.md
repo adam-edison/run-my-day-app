@@ -35,7 +35,7 @@ node_modules/.bin/tsx tools/github/run-github.script.ts milestones list
 
 ## 3. Suggest the area labels
 
-The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick tickets that do not overlap. Read the labels and what each one covers:
+The `area: ` labels name the parts of the app, and the work outside it, that a ticket changes. The harness compares them to pick the ticket that shares the fewest areas with unfinished work. Read the labels and what each one covers:
 
 ```bash
 node_modules/.bin/tsx tools/github/run-github.script.ts labels list --prefix "area: "
@@ -47,7 +47,7 @@ An issue that changes every screen gets every `area: ` label whose description d
 
 ## 4. Suggest a place in the build order
 
-Tickets are built one milestone after another. Within a milestone, the order of the "Run My Day build order" project counts. Read its open tickets in order:
+Tickets are built one milestone after another. The harness moves a ticket of a later milestone into the current one only when nothing else can start. Within a milestone, it prefers the tickets that share the fewest areas with unfinished work. The order of the "Run My Day build order" project decides between equal ones. Read its open tickets in order:
 
 ```bash
 node_modules/.bin/tsx tools/github/run-github.script.ts tickets list
