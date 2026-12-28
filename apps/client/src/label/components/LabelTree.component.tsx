@@ -24,8 +24,9 @@ export function LabelTree({
   const pageScroll = useContext(PageScrollContext);
   const moves = useLabelMoves({
     labels: list.labels,
+    refusedMoveCount: manage.refusedMoveCount,
     toRows: labels => toLabelRows({ labels, kind, collapsedIds: folds.collapsedIds }),
-    onMove: manage.move,
+    onMove: request => manage.move(kind, request),
     onRefused: problem => {
       const text = toLabelProblemText(problem, kind);
       onRefused(text);
@@ -73,7 +74,6 @@ export function LabelTree({
               level={toShownLevel(item, drag)}
               isHeld={item.label.id === drag.draggedId}
               isDropTarget={drag.spot !== null && drag.spot.intoId === item.label.id}
-              isDraggable
               settle={drag.settle}
               count={list.taskCounts[item.label.id] ?? 0}
               isChosen={item.label.id === chosenId}

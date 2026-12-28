@@ -87,7 +87,7 @@ export function TaskViewTitle({
           labelViews={{
             ...labelViews,
             manage: {
-              move: labelViews.manage.move,
+              ...labelViews.manage,
               openEdit: label => {
                 setIsOpen(false);
                 labelChoice.edit(label);

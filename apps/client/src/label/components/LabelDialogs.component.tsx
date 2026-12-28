@@ -23,7 +23,6 @@ export function LabelDialogs({
   isDeleting,
   onConfirmDelete,
   onCloseDelete,
-  onDismiss,
 }: LabelDialogsProps) {
   const nameRef = useRef<ComponentRef<typeof TextInput>>(null);
   const { one } = LABEL_KIND_TEXTS[kind];
@@ -37,7 +36,6 @@ export function LabelDialogs({
         isDismissible={!isSaving}
         isNearTop
         onShow={() => nameRef.current?.focus()}
-        onDismiss={onDismiss}
         onClose={onCloseDraft}
       >
         <FormField
@@ -68,7 +66,6 @@ export function LabelDialogs({
         problem={deleteProblem}
         onConfirm={onConfirmDelete}
         onCancel={onCloseDelete}
-        onDismiss={onDismiss}
       />
     </>
   );

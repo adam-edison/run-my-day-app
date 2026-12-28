@@ -1,11 +1,5 @@
 import { isSamePlaceAndName, joinSameNames } from './label-join.helpers';
-import {
-  toAncestors,
-  toFamilyIds,
-  toLabelHeight,
-  toLabelLevel,
-  toNestedLabels,
-} from './label-tree.helpers';
+import { toFamilyIds, toLabelHeight, toLabelLevel, toNestedLabels } from './label-tree.helpers';
 import {
   type Label,
   type LabelChangeResult,
@@ -18,16 +12,12 @@ import {
 } from './label.domain';
 
 export function addLabel(labels: Label[], label: Label, rule: SameNameRule): LabelChangeResult {
-  const openParent = toOpenLine(labels, label).at(-1);
-  const parentId = rule === 'join' ? (openParent?.id ?? null) : label.parentId;
-
-  if (isParentMissing(labels, { ...label, parentId })) {
+  if (isParentMissing(labels, label)) {
     return refuse('notFound');
   }
 
-  const added = { ...label, parentId };
-  const after = [...labels, added];
-  return isTooDeep(after, label.id) ? refuse('tooDeep') : settle(after, added, rule);
+  const after = [...labels, label];
+  return isTooDeep(after, label.id) ? refuse('tooDeep') : settle(after, label, rule);
 }
 
 export function updateLabel(
@@ -105,12 +95,6 @@ function isParentMissing(labels: Label[], { kind, parentId }: Label): boolean {
 function isTooDeep(labels: Label[], id: string): boolean {
   const lowestLevel = toLabelLevel(labels, id) + toLabelHeight(labels, id) - 1;
   return lowestLevel > maxTagLevels;
-}
-
-function toOpenLine(labels: Label[], { parentId }: Label): Label[] {
-  const parent = labels.find(label => label.id === parentId);
-  const line = parent === undefined ? [] : [...toAncestors(labels, parent.id), parent];
-  return line.slice(0, maxTagLevels - 1);
 }
 
 function toPlace(others: Label[], moved: Label, afterId: string | null): number {

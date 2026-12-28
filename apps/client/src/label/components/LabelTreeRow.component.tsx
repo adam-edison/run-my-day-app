@@ -17,7 +17,6 @@ export function LabelTreeRow({
   level,
   isHeld,
   isDropTarget,
-  isDraggable,
   settle,
   count,
   isChosen,
@@ -51,7 +50,7 @@ export function LabelTreeRow({
         <RowDragHandle
           name={label.name}
           height={labelRowHeights[look]}
-          isDraggable={isDraggable}
+          isDraggable
           onMove={rows => onMoveByKeys(label.id, { rows, levels: 0 })}
           onIndent={
             label.kind === 'tag' ? levels => onMoveByKeys(label.id, { rows: 0, levels }) : undefined

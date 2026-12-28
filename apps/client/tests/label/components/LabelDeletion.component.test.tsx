@@ -37,7 +37,7 @@ describe('deleting categories and tags', () => {
     await screen.findByLabelText('Move Home');
 
     await chooseLabelAction(user, 'Home', 'Delete');
-    expect(await screen.findByText('"Home" is on 2 tasks, which change.')).toBeOnTheScreen();
+    expect(await screen.findByText('"Home" will be removed from 2 tasks.')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Cancel' }));
     expect(readLabelRows('Tags')).toEqual(['Home', '> Garden']);
 

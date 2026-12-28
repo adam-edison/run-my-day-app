@@ -5,7 +5,6 @@ import {
   type DeleteLabelRequest,
   deleteLabel,
   type Label,
-  type LabelChangeResult,
   type LabelReplacement,
   moveLabel,
   type TaskLabels,
@@ -21,6 +20,7 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { TaskViewRepositoryInterface } from '../task-view/task-view.domain';
 import type {
+  LabelChangeToSave,
   LabelRepositoryInterface,
   LabelServiceInput,
   LabelServiceInterface,
@@ -53,30 +53,37 @@ export class LabelService implements LabelServiceInterface {
     return this.labelRepository.findLabels(this.userId);
   }
 
-  async createLabel({ operationId, ...fields }: CreateLabelRequest): Promise<void> {
-    const createdAt = this.readTime();
-    const label = { ...fields, id: operationId, createdAt };
-    await this.changeLabels(operationId, before => addLabel(before, label, 'join'));
+  async createLabel({ operationId: id, ...fields }: CreateLabelRequest): Promise<void> {
+    const before = await this.labelRepository.lockLabels(this.userId);
+    const label = { ...fields, id, createdAt: this.readTime() };
+    const result = addLabel(before, label, 'join');
+    await this.saveChange({ id, before, result });
   }
 
   async updateLabel(request: UpdateLabelRequest): Promise<void> {
+    const before = await this.labelRepository.lockLabels(this.userId);
     const id = await this.findCurrentId(request.id);
-    await this.changeLabels(id, before => updateLabel(before, { ...request, id }, 'join'));
+    const result = updateLabel(before, { ...request, id }, 'join');
+    await this.saveChange({ id, before, result });
   }
 
   async moveLabel(request: MoveLabelRequest): Promise<void> {
+    const before = await this.labelRepository.lockLabels(this.userId);
     const { afterId, parentId } = request;
     const id = await this.findCurrentId(request.id);
     const place = {
       parentId: parentId === null ? null : await this.findCurrentId(parentId),
       afterId: afterId === null ? null : await this.findCurrentId(afterId),
     };
-    await this.changeLabels(id, before => moveLabel(before, { id, ...place }, 'join'));
+    const result = moveLabel(before, { id, ...place }, 'join');
+    await this.saveChange({ id, before, result });
   }
 
   async deleteLabel(request: DeleteLabelRequest): Promise<void> {
+    const before = await this.labelRepository.lockLabels(this.userId);
     const id = await this.findCurrentId(request.id);
-    await this.changeLabels(id, before => deleteLabel(before, { id }));
+    const result = deleteLabel(before, { id });
+    await this.saveChange({ id, before, result });
   }
 
   async findReplacements(ids: string[]): Promise<LabelReplacement[]> {
@@ -114,13 +121,7 @@ export class LabelService implements LabelServiceInterface {
     };
   }
 
-  private async changeLabels(
-    id: string,
-    apply: (before: Label[]) => LabelChangeResult
-  ): Promise<void> {
-    const before = await this.labelRepository.lockLabels(this.userId);
-    const result = apply(before);
-
+  private async saveChange({ id, before, result }: LabelChangeToSave): Promise<void> {
     if (result.type === 'refused') {
       throw result.refusal === 'notFound' ? new LabelNotFoundError() : new LabelMoveRefusedError();
     }

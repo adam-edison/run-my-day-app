@@ -85,6 +85,72 @@ describe('categories and tags with PostgreSQL', () => {
     expect(view.body.filter.conditions).toEqual([{ ...condition, value: [laptopId] }]);
   });
 
+  it('joins Home/Garden/Watering with the older Home/Watering when Garden is deleted, and gives both tasks Home/Watering', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.206');
+    const tag = { kind: 'tag', color: 'green' };
+    const home = 'b1b2c3d4-0000-4000-8000-000000000051';
+    const homeWatering = 'b1b2c3d4-0000-4000-8000-000000000052';
+    const garden = 'b1b2c3d4-0000-4000-8000-000000000053';
+    const gardenWatering = 'b1b2c3d4-0000-4000-8000-000000000054';
+    const labels = [
+      { ...tag, name: 'Home', operationId: home },
+      { ...tag, name: 'Watering', operationId: homeWatering, parentId: home },
+      { ...tag, name: 'Garden', operationId: garden, parentId: home },
+      { ...tag, name: 'Watering', operationId: gardenWatering, parentId: garden },
+    ];
+    for (const label of labels) {
+      await client.post('/api/labels').send(label);
+    }
+    const tagIds = [garden, gardenWatering];
+    await client.post('/api/tasks').send({ title: 'Water plants', tagIds });
+    await client.post('/api/tasks').send({ title: 'Fix gate', tagIds: [homeWatering] });
+
+    const deleted = await client.delete('/api/labels/' + garden);
+    const list = await client.get('/api/labels');
+    const tasks = await client.get('/api/tasks');
+
+    expect(deleted.status).toBe(200);
+    expect(list.body).toEqual([
+      expect.objectContaining({ id: home, parentId: null }),
+      expect.objectContaining({ id: homeWatering, parentId: home }),
+    ]);
+    expect(tasks.body).toEqual([
+      expect.objectContaining({ title: 'Water plants', tagIds: [homeWatering] }),
+      expect.objectContaining({ title: 'Fix gate', tagIds: [homeWatering] }),
+    ]);
+  });
+
+  it('joins Work/Calls and its nested Bank with the older Calls and its Bank when Work is deleted', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.207');
+    const tag = { kind: 'tag', color: 'green' };
+    const calls = 'b1b2c3d4-0000-4000-8000-000000000061';
+    const bank = 'b1b2c3d4-0000-4000-8000-000000000062';
+    const work = 'b1b2c3d4-0000-4000-8000-000000000063';
+    const workCalls = 'b1b2c3d4-0000-4000-8000-000000000064';
+    const workBank = 'b1b2c3d4-0000-4000-8000-000000000065';
+    const labels = [
+      { ...tag, name: 'Calls', operationId: calls },
+      { ...tag, name: 'Bank', operationId: bank, parentId: calls },
+      { ...tag, name: 'Work', operationId: work },
+      { ...tag, name: 'Calls', operationId: workCalls, parentId: work },
+      { ...tag, name: 'Bank', operationId: workBank, parentId: workCalls },
+    ];
+    for (const label of labels) {
+      await client.post('/api/labels').send(label);
+    }
+
+    const deleted = await client.delete('/api/labels/' + work);
+    const list = await client.get('/api/labels');
+
+    expect(deleted.status).toBe(200);
+    expect(list.body).toEqual([
+      expect.objectContaining({ id: calls, parentId: null }),
+      expect.objectContaining({ id: bank, parentId: calls }),
+    ]);
+  });
+
   it('refuses to change a tag of another user, and gives a task no tag of another user', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const owner = await signUpAgent(app, '203.0.113.203');

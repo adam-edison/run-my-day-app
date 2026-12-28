@@ -20,7 +20,6 @@ export function useTaskViews() {
   const [machine] = useState(() => createTaskViewPickerMachine(taskViewApi));
   const [snapshot, send, actorRef] = useMachine(machine);
   const viewAutosaveProps = useTaskViewSaving(snapshot, actorRef, taskViewApi);
-  useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
   const labelList = useLabels();
@@ -30,6 +29,8 @@ export function useTaskViews() {
     send({ type: 'labelsLoaded', labels });
   }, [labels, send]);
   useLabelChange(labelList, refresh);
+  const areViewsReady = toTaskViewPickerPhase(snapshot) === 'ready';
+  useKeptTaskViewEdit(snapshot, actorRef, areViewsReady && labelList.phase !== 'loading');
 
   const { taskViews, search } = snapshot.context;
   const shownQuery = toShownQuery(snapshot.context);

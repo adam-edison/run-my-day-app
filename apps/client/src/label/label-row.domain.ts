@@ -16,7 +16,7 @@ export interface LabelListProps {
   look: LabelLook;
   list: LoadedLabels;
   folds: LabelFolds;
-  manage: Pick<LabelManage, 'move' | 'openEdit' | 'openDelete'>;
+  manage: Pick<LabelManage, 'move' | 'refusedMoveCount' | 'openEdit' | 'openDelete'>;
   chosenId?: string | null;
   onChoose?: (id: string) => void;
   onRefused: (text: string) => void;
@@ -35,7 +35,6 @@ export interface LabelTreeRowProps {
   level: number;
   isHeld: boolean;
   isDropTarget: boolean;
-  isDraggable: boolean;
   settle: LabelSettle;
   count: number;
   isChosen: boolean;

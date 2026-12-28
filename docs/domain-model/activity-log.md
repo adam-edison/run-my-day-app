@@ -77,7 +77,7 @@ A step group is an item of its own, the same as a step. Adding, deleting, renami
     -> task "Tabata": step order Round (Work, Rest, Set break) -> Work, Rest, Set break
 ```
 
-A change to a task's category or tags is an edit of the task. The event holds the names of the category and the tags at that time, so a later rename or delete does not change it.
+A change to a task's category or tags is an edit of the task. The event holds the names of the category and the tags at that time, so a later rename or delete does not change it. When two tags have the same name, the event also names the tags above a nested one, such as Work › Planning.
 
 ```text
 10:00  you give "Water plants" the tags Garden and Watering

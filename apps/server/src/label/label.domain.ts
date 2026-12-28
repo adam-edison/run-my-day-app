@@ -2,6 +2,7 @@ import type {
   CreateLabelRequest,
   DeleteLabelRequest,
   Label,
+  LabelChangeResult,
   LabelReplacement,
   LabelsAfterChange,
   MoveLabelRequest,
@@ -24,6 +25,12 @@ export interface LabelsChange extends LabelsAfterChange {
 export interface TaskLabelChanges {
   categoryId?: string | null | undefined;
   tagChanges?: TagChanges | undefined;
+}
+
+export interface LabelChangeToSave {
+  id: string;
+  before: Label[];
+  result: LabelChangeResult;
 }
 
 export interface LabelRepositoryInterface {

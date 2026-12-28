@@ -11,8 +11,8 @@ export function useLabelViews(list: LoadedLabels): {
   const notice = useNotice();
   const manage = useLabelManage({
     labelledTasks: list.labelledTasks,
-    onMoveRefused: problem => {
-      const text = toLabelProblemText(problem, 'tag');
+    onMoveRefused: (problem, kind) => {
+      const text = toLabelProblemText(problem, kind);
       notice.show(text);
       list.refresh();
     },

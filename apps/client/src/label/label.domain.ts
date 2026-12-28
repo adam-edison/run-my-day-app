@@ -57,7 +57,7 @@ export interface LoadedLabels {
 export interface LabelManageInput {
   labelledTasks: LabelledTask[];
   onSaved?: (label: Label) => void;
-  onMoveRefused?: (problem: LabelProblem) => void;
+  onMoveRefused?: (problem: LabelProblem, kind: LabelKind) => void;
 }
 
 export interface LabelDialogsProps {
@@ -74,7 +74,6 @@ export interface LabelDialogsProps {
   isDeleting: boolean;
   onConfirmDelete: () => void;
   onCloseDelete: () => void;
-  onDismiss?: () => void;
 }
 
 export interface LabelManage {
@@ -85,7 +84,8 @@ export interface LabelManage {
   openEdit: (label: Label) => void;
   openDelete: (label: Label) => void;
   create: (kind: LabelKind, name: string) => void;
-  move: (request: MoveLabelRequest) => void;
+  move: (kind: LabelKind, request: MoveLabelRequest) => void;
+  refusedMoveCount: number;
 }
 
 export interface LabelChoiceInput {
@@ -110,16 +110,26 @@ export interface LabelDragInput {
 
 export interface LabelMovesInput {
   labels: Label[];
+  refusedMoveCount: number;
   toRows: (labels: Label[]) => LabelRow[];
   onMove: (request: MoveLabelRequest) => void;
   onRefused: (problem: LabelProblem) => void;
   onOpen: (id: string) => void;
 }
 
-export interface LabelDropContext extends Omit<LabelMovesInput, 'labels' | 'toRows'> {
+export interface LabelDropContext extends Omit<
+  LabelMovesInput,
+  'labels' | 'refusedMoveCount' | 'toRows'
+> {
   rows: LabelRow[];
   labels: Label[];
   onMoved: (labels: Label[]) => void;
+}
+
+export interface LabelsMoved {
+  from: Label[];
+  to: Label[];
+  refusedMoveCount: number;
 }
 
 export interface LabelKeyMove {

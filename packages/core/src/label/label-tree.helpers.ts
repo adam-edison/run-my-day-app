@@ -17,12 +17,6 @@ export function toNestedLabels(labels: Label[], parentId: string): Label[] {
   return labels.filter(label => label.parentId === parentId);
 }
 
-export function toAncestors(labels: Label[], id: string): Label[] {
-  const label = labels.find(item => item.id === id);
-  const parent = labels.find(item => item.id === label?.parentId);
-  return parent === undefined ? [] : [...toAncestors(labels, parent.id), parent];
-}
-
 export function toLabelLevel(labels: Label[], id: string): number {
   return toAncestors(labels, id).length + 1;
 }
@@ -76,7 +70,13 @@ export function toTaskLabelNames(
 ): TaskLabelNames {
   const category = labels.find(label => label.id === categoryId);
   const tags = toOrderedLabels(labels, 'tag').filter(label => tagIds.includes(label.id));
-  return { category: category?.name ?? null, tags: tags.map(({ name }) => name) };
+  return { category: category?.name ?? null, tags: tags.map(tag => toRecordedName(labels, tag)) };
+}
+
+function toRecordedName(labels: Label[], { id, name }: Label): string {
+  const others = labels.filter(label => label.id !== id);
+  const path = toLabelPath(labels, id);
+  return path !== '' && hasLabelName(others, 'tag', name) ? `${path} › ${name}` : name;
 }
 
 function toRowsUnder(
@@ -92,4 +92,10 @@ function toRowsUnder(
     const nested = isCollapsed ? [] : toRowsUnder(labels, collapsedIds, place);
     return [{ label, level, hasNested, isCollapsed }, ...nested];
   });
+}
+
+function toAncestors(labels: Label[], id: string): Label[] {
+  const label = labels.find(item => item.id === id);
+  const parent = labels.find(item => item.id === label?.parentId);
+  return parent === undefined ? [] : [...toAncestors(labels, parent.id), parent];
 }

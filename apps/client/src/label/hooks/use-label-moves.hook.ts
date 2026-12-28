@@ -1,28 +1,30 @@
-import { type Label, moveLabel, toLabelMove } from '@run-my-day/core/label';
+import { moveLabel, toLabelMove } from '@run-my-day/core/label';
 import { useState } from 'react';
 
-import type { LabelDropContext, LabelMoves, LabelMovesInput } from '../label.domain';
+import type { LabelDropContext, LabelMoves, LabelMovesInput, LabelsMoved } from '../label.domain';
 import { toDeepestLevel, toOtherRows, toSpotRows } from '../label-rows.helpers';
 import type { LabelSpot } from '../label-spot.domain';
 import { toSpotBetween } from '../label-spot.helpers';
 
 export function useLabelMoves({
   labels,
+  refusedMoveCount,
   toRows,
   onMove,
   onRefused,
   onOpen,
 }: LabelMovesInput): LabelMoves {
-  const [moved, setMoved] = useState<{ from: Label[]; to: Label[] } | null>(null);
+  const [moved, setMoved] = useState<LabelsMoved | null>(null);
   const [refusalCount, setRefusalCount] = useState(0);
-  const shownLabels = moved?.from === labels ? moved.to : labels;
+  const isShown = moved?.from === labels && moved.refusedMoveCount === refusedMoveCount;
+  const shownLabels = isShown ? moved.to : labels;
   const rows = toRows(shownLabels);
   const context: LabelDropContext = {
     rows,
     labels: shownLabels,
     onMove,
     onOpen,
-    onMoved: to => setMoved({ from: labels, to }),
+    onMoved: to => setMoved({ from: labels, to, refusedMoveCount }),
     onRefused: problem => {
       setRefusalCount(count => count + 1);
       onRefused(problem);

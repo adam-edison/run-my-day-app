@@ -67,6 +67,9 @@ export class LabelRepository implements LabelRepositoryInterface {
       }
     }
 
+    const replacedIds = replacements.map(({ id }) => id);
+    await this.takeOutOfParents(replacedIds, userId);
+
     for (const replacement of replacements) {
       await this.replaceLabel(replacement, userId);
     }
@@ -92,6 +95,17 @@ export class LabelRepository implements LabelRepositoryInterface {
       .insert(tag)
       .values({ ...values, parentId })
       .onConflictDoUpdate(update);
+  }
+
+  private async takeOutOfParents(ids: string[], userId: string): Promise<void> {
+    if (ids.length === 0) {
+      return;
+    }
+
+    const isListed = inArray(tag.id, ids);
+    const ownedByUser = eq(tag.userId, userId);
+    const isOwnedAndListed = and(isListed, ownedByUser);
+    await this.transaction.update(tag).set({ parentId: null }).where(isOwnedAndListed);
   }
 
   private async replaceLabel({ id, newId }: LabelReplacement, userId: string): Promise<void> {

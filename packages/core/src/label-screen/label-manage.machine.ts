@@ -49,9 +49,12 @@ export function createLabelManageMachine(
         assertEvent(event, 'labelSaved');
         effects.finishSave(event.label);
       },
-      finishRefusedMove: ({ event }) => {
+      finishRefusedMove: ({ context: { change }, event }) => {
         assertEvent(event, 'changeRefused');
-        effects.finishRefusedMove(event.problem);
+
+        if (change?.type === 'move') {
+          effects.finishRefusedMove(event.problem, change.kind);
+        }
       },
     },
   }).createMachine({

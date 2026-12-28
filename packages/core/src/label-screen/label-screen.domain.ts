@@ -1,6 +1,7 @@
 import type {
   Label,
   LabelApiInterface,
+  LabelKind,
   LabelledTask,
   LabelRejection,
   MoveLabelRequest,
@@ -34,7 +35,7 @@ export type LabelProblem = LabelRejection | 'unconfirmed';
 
 export type LabelChange =
   | { type: 'save'; draft: LabelDraft }
-  | { type: 'move'; request: MoveLabelRequest }
+  | { type: 'move'; kind: LabelKind; request: MoveLabelRequest }
   | { type: 'delete'; label: Label };
 
 export interface LabelManageContext {
@@ -51,7 +52,7 @@ export type LabelManageEvent =
   | { type: 'draftClosed' }
   | { type: 'saveRequested' }
   | { type: 'createRequested'; draft: LabelDraft }
-  | { type: 'moveRequested'; request: MoveLabelRequest }
+  | { type: 'moveRequested'; kind: LabelKind; request: MoveLabelRequest }
   | { type: 'deleteOpened'; label: Label }
   | { type: 'deleteClosed' }
   | { type: 'deleteConfirmed' }
@@ -72,5 +73,5 @@ export interface LabelManagePieceInput {
 
 export interface LabelManageEffects {
   finishSave: (label: Label) => void;
-  finishRefusedMove: (problem: LabelProblem) => void;
+  finishRefusedMove: (problem: LabelProblem, kind: LabelKind) => void;
 }

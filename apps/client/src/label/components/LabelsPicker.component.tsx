@@ -65,7 +65,7 @@ export function LabelsPicker({
       )}
       <LabelPickerHeading
         title={`All ${LABEL_KIND_TEXTS[kind].many}`}
-        folds={folds}
+        folds={kind === 'tag' ? folds : undefined}
         onEditList={onEditList}
       />
       <View role="list" aria-label={`All ${LABEL_KIND_TEXTS[kind].many}`}>

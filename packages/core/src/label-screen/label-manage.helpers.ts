@@ -36,7 +36,8 @@ export function toSaveChange({ context: { draft } }: LabelManagePieceInput) {
 
 export function toMoveChange({ event }: LabelManagePieceInput) {
   assertEvent(event, 'moveRequested');
-  return { change: { type: 'move' as const, request: event.request } };
+  const { kind, request } = event;
+  return { change: { type: 'move' as const, kind, request } };
 }
 
 export function toDeleteChange({ context: { deletedLabel } }: LabelManagePieceInput) {

@@ -107,6 +107,20 @@ describe('views by category and tag', () => {
     expect(readTaskTitles()).toHaveLength(3);
   });
 
+  it('has no button to collapse the categories in their filter, also when tags are nested', async () => {
+    const { user } = await openWithLabels({ labels, tasks }, '/tasks');
+    await screen.findByRole('link', { name: 'Pay rent' });
+
+    const filters = within(await openFilters(user));
+    await user.press(filters.getByRole('button', { name: 'Add filter' }));
+    await user.press(filters.getByRole('button', { name: 'Field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Category' }));
+    await user.press(filters.getByRole('button', { name: 'Add Category' }));
+
+    expect(await screen.findByRole('checkbox', { name: 'Work' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Collapse all tags' })).toBeNull();
+  });
+
   it('filters by tags with "is any of", and then "is empty"', async () => {
     const { user } = await openWithLabels({ labels, tasks }, '/tasks');
     await screen.findByRole('link', { name: 'Pay rent' });

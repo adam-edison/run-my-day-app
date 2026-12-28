@@ -22,10 +22,14 @@ export function useLabelManage({
   const { labelApi } = useAppClients();
   const [effects] = useState(() => ({ latest: { onSaved, onMoveRefused } }));
   effects.latest = { onSaved, onMoveRefused };
+  const [refusedMoveCount, setRefusedMoveCount] = useState(0);
   const [machine] = useState(() =>
     createLabelManageMachine(labelApi, {
       finishSave: label => effects.latest.onSaved?.(label),
-      finishRefusedMove: problem => effects.latest.onMoveRefused?.(problem),
+      finishRefusedMove: (problem, movedKind) => {
+        setRefusedMoveCount(count => count + 1);
+        effects.latest.onMoveRefused?.(problem, movedKind);
+      },
     })
   );
   const [snapshot, send] = useMachine(machine);
@@ -64,7 +68,8 @@ export function useLabelManage({
         type: 'createRequested',
         draft: { id: null, kind: newKind, name, color: toRandomColor() },
       }),
-    move: request => send({ type: 'moveRequested', request }),
+    move: (movedKind, request) => send({ type: 'moveRequested', kind: movedKind, request }),
+    refusedMoveCount,
   };
 }
 

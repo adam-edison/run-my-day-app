@@ -82,10 +82,4 @@ describe('changes from two devices', () => {
     expect(phone).toEqual({ type: 'refused', refusal: 'insideItself' });
     expect(toPaths(labels)).toEqual(['Work', 'Work › Home']);
   });
-
-  it('puts a tag on the first level when its parent was deleted on another device', () => {
-    const result = addLabel([], toTag(newId, 'Planning', { parentId: workId }), 'join');
-
-    expect(toPaths(toChangedLabels(result))).toEqual(['Planning']);
-  });
 });

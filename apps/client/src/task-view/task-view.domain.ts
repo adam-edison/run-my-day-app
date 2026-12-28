@@ -51,7 +51,7 @@ export interface TaskViewServerInterface {
 
 export interface LabelViewsProps {
   list: LoadedLabels;
-  manage: Pick<LabelManage, 'move' | 'openEdit' | 'openDelete'>;
+  manage: Pick<LabelManage, 'move' | 'refusedMoveCount' | 'openEdit' | 'openDelete'>;
   problem: string | null;
   onRefused: (text: string) => void;
 }

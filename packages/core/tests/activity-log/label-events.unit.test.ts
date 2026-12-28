@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { toLabelEvents } from '../../src/activity-log/label-events.helpers';
 import { mergeTaskEditedChanges } from '../../src/activity-log/task-edit-changes.helpers';
 import { toTaskSavedEvents } from '../../src/activity-log/task-events.helpers';
-import { gardenId, gardenWateringId, toTag } from '../_fixtures/label/labels';
+import {
+  gardenId,
+  gardenWateringId,
+  homeId,
+  newId,
+  toTag,
+  workId,
+  workPlanningId,
+} from '../_fixtures/label/labels';
 import { toViewTask } from '../_fixtures/task-view/view-tasks';
 
 const garden = toTag(gardenId, 'Garden');
@@ -38,6 +46,25 @@ describe('the tags in the edit event of a task', () => {
     expect(first?.changes).toEqual({ tags: { old: [], new: ['Garden', 'Watering'] } });
     expect(second?.changes).toEqual({ tags: { old: ['Garden', 'Watering'], new: ['Watering'] } });
     expect(merged).toEqual({ tags: { old: [], new: ['Watering'] } });
+  });
+});
+
+describe('two tags with the same name in the edit event of a task', () => {
+  it('says Work › Planning -> Home › Planning after one replaces the other', () => {
+    const labels = [
+      toTag(workId, 'Work'),
+      toTag(workPlanningId, 'Planning', { parentId: workId }),
+      toTag(homeId, 'Home'),
+      toTag(newId, 'Planning', { parentId: homeId }),
+    ];
+    const before = toViewTask({ title: 'Plan the week', tagIds: [workPlanningId] });
+    const after = { ...before, tagIds: [newId] };
+
+    const [edited] = toTaskSavedEvents({ before, after, labels, occurredAt });
+
+    expect(edited?.changes).toEqual({
+      tags: { old: ['Work › Planning'], new: ['Home › Planning'] },
+    });
   });
 });
 

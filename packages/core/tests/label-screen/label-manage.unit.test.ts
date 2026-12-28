@@ -53,11 +53,12 @@ describe('changes to the list of tags', () => {
 
     actor.send({
       type: 'moveRequested',
+      kind: 'tag',
       request: { id: gardenId, parentId: homeId, afterId: null },
     });
     await waitFor(actor, snapshot => snapshot.value === 'ready');
 
-    expect(finishRefusedMove).toHaveBeenCalledWith('nameTaken');
+    expect(finishRefusedMove).toHaveBeenCalledWith('nameTaken', 'tag');
     actor.stop();
   });
 

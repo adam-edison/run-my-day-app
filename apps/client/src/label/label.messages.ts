@@ -34,9 +34,10 @@ export const LABELS_LOAD_FAILED = 'Could not load your categories and tags.';
 
 export function toLabelProblemText(problem: LabelProblem, kind: LabelKind): string {
   const { one } = LABEL_KIND_TEXTS[kind];
+  const taken = kind === 'tag' ? 'exists in the same place' : 'already exists';
   const texts: Record<LabelProblem, string> = {
     invalidName: 'Enter a name.',
-    nameTaken: `A ${one} with this name exists in the same place.`,
+    nameTaken: `A ${one} with this name ${taken}.`,
     tooDeep: 'Tags nest up to three levels deep.',
     insideItself: 'A tag cannot go inside itself.',
     notFound: `This ${one} was deleted on another device.`,
@@ -46,8 +47,7 @@ export function toLabelProblemText(problem: LabelProblem, kind: LabelKind): stri
 }
 
 export function toDeleteDetail(name: string, taskCount: number): string {
-  const verb = taskCount === 1 ? 'changes' : 'change';
   return taskCount === 0
     ? `"${name}" is on no tasks.`
-    : `"${name}" is on ${toCountText(taskCount, 'task')}, which ${verb}.`;
+    : `"${name}" will be removed from ${toCountText(taskCount, 'task')}.`;
 }

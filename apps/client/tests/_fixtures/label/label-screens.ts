@@ -22,7 +22,9 @@ export async function openWithLabels(
 }
 
 export function readLabelRows(list: 'Tags' | 'Categories'): string[] {
-  const rows = screen.getByLabelText(list).queryAll(element => element.props.role === 'listitem');
+  const labelled = screen.getAllByLabelText(list);
+  const [shownList] = labelled.filter(element => element.props.role === 'list');
+  const rows = shownList?.queryAll(element => element.props.role === 'listitem') ?? [];
   return rows.map(row => {
     const level = Number(row.props['aria-level'] ?? 1);
     return `${'> '.repeat(level - 1)}${String(row.props['aria-label'])}`;
