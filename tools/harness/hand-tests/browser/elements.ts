@@ -42,6 +42,10 @@ export function makePictureButton(source: string, name: string): HTMLElement {
   return makeButton({ 'aria-label': `Open the ${name}` }, [image], () => showFullSize(source));
 }
 
+export function makeProblem(message: string): HTMLElement {
+  return make('p', { class: 'empty', role: 'alert' }, message);
+}
+
 export function keepChildren(parent: Element, wanted: HTMLElement[]): void {
   const before = [...parent.children];
   const children = wanted.map(child =>
