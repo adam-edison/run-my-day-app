@@ -7,6 +7,7 @@ import type { RunningDeviceServerInterface } from '../running-device.domain';
 
 const REJECTION_BY_CODE: Partial<Record<string, RunRecordRejection>> = {
   BAD_REQUEST: 'invalidRecord',
+  PAYLOAD_TOO_LARGE: 'invalidRecord',
   UNAUTHORIZED: 'unauthorized',
   FORBIDDEN: 'forbidden',
 };

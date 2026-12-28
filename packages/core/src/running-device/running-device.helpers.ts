@@ -2,6 +2,7 @@ import { toContextAfterPause, toPausedContents } from '../routine-run/run-pause.
 import type { SavedRun } from '../routine-run/saved-run.domain';
 import type {
   DeviceRuns,
+  FollowingDevice,
   RunningDevice,
   RunningDeviceJoin,
   RunningDeviceRead,
@@ -27,22 +28,20 @@ export function joinRunningDevices({
 }
 
 export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns {
-  if (server === null) {
-    return { runs: device.runs, elsewhere: null };
-  }
+  const { runs, elsewhere } = device;
 
-  if (server.deviceId === device.deviceId && server.savedAt < device.savedAt) {
-    return { runs: device.runs, elsewhere: null };
+  if (server === null || isOlderAnswer(server, device)) {
+    return { runs, elsewhere };
   }
 
   if (server.deviceId === device.deviceId) {
-    const joinedRuns = withoutRuns(server.runs, device.runs);
-    return { runs: [...joinedRuns, ...device.runs], elsewhere: null };
+    const joinedRuns = withoutRuns(server.runs, runs);
+    return { runs: [...joinedRuns, ...runs], elsewhere: null };
   }
 
   return server.takenAt > device.takenAt
     ? { runs: [], elsewhere: server }
-    : { runs: device.runs, elsewhere: null };
+    : { runs, elsewhere: null };
 }
 
 export function toMovedRun(run: SavedRun, now: number): SavedRun {
@@ -52,6 +51,11 @@ export function toMovedRun(run: SavedRun, now: number): SavedRun {
 
 export function toTakenAt(now: number, lastTakenAt: number): number {
   return Math.max(now, lastTakenAt + 1);
+}
+
+function isOlderAnswer(server: RunningDevice, device: FollowingDevice): boolean {
+  const isOlderOwnSave = server.deviceId === device.deviceId && server.savedAt < device.savedAt;
+  return isOlderOwnSave || server.takenAt < (device.elsewhere?.takenAt ?? 0);
 }
 
 function isLater(one: RunningDevice, other: RunningDevice): boolean {

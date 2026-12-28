@@ -13,6 +13,7 @@ const movingState = {
     runOpened: {},
     runHere: {},
     runsRead: [
+      { guard: 'isReadBeforeMove' },
       {
         guard: 'isRequestElsewhere',
         target: 'settled',
@@ -53,7 +54,10 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
         states: { settled: {}, moving: movingState },
         on: {
           closed: { target: 'closed', actions: 'closeRuns' },
-          runsRead: { actions: ['followDevice', 'holdWaitingRuns'] },
+          runsRead: [
+            { guard: 'isReadBeforeMove' },
+            { actions: ['followDevice', 'holdWaitingRuns'] },
+          ],
           runHere: { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
           runRequested: [
             { guard: 'isRunListed', actions: ['takeRuns', 'resumeRun', 'holdWaitingRuns'] },

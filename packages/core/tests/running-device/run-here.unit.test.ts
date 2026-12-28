@@ -100,6 +100,19 @@ describe('"Run here"', () => {
     expect(phone.read()).toMatchObject({ elsewhere: 'Morning' });
   });
 
+  it('keeps the run when an answer from before the move arrives after it', async () => {
+    const { phone, laptop, server } = openPhoneAndLaptop({ Morning: [toTask('Shower', 10 * 60)] });
+    phone.start('Morning');
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    const beforeMove = server.stored;
+    laptop.actor.send({ type: 'runHere' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    laptop.actor.send({ type: 'runsRead', runs: [], elsewhere: beforeMove });
+
+    expect(laptop.read()).toMatchObject({ shown: 'Morning', phase: 'running', elsewhere: null });
+  });
+
   it('does nothing when the run ended on the phone before the laptop heard of it', async () => {
     const { phone, laptop } = openPhoneAndLaptop({ Morning: [toTask('Shower', 10 * 60)] });
     phone.start('Morning');

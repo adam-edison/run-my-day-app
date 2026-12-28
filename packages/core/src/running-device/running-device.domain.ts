@@ -22,7 +22,9 @@ export interface RunningDeviceJoin {
   endedRunIds: string[];
 }
 
+export interface FollowingDevice extends Omit<RunningDevice, 'runs'>, DeviceRuns {}
+
 export interface RunningDeviceRead {
-  device: RunningDevice;
+  device: FollowingDevice;
   server: RunningDevice | null;
 }

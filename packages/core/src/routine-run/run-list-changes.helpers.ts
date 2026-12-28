@@ -36,6 +36,14 @@ export function isOccupied({ context }: RunListPieceInput): boolean {
   return isStartingRun || hasRunsElsewhere(context) || context.runs.some(isGoing);
 }
 
+export function isReadBeforeMove({ context, event }: RunListPieceInput): boolean {
+  if (event.type !== 'runsRead' || event.elsewhere === null) {
+    return false;
+  }
+
+  return event.elsewhere.takenAt <= context.movedFromTakenAt;
+}
+
 export function isRequestElsewhere({ context, event }: RunListPieceInput): boolean {
   const { request } = context;
 

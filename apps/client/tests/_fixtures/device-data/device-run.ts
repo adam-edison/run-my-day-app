@@ -1,4 +1,3 @@
-import type { RunningDevice } from '@run-my-day/core/running-device';
 import { vi } from 'vitest';
 
 import { DeviceRunClient } from '../../../src/device-data/api/device-run.client';
@@ -22,9 +21,9 @@ export async function openDeviceRun() {
   return { runs, store: stores.store, outbox: stores.outbox, queueChange, runStore: stores.runs };
 }
 
-export function readWaitingRunSaves(outbox: DeviceOutboxInterface): RunningDevice[] {
-  const changes = outbox.readQueuedEntries().map(entry => entry.change);
-  return changes.flatMap(change => (change.type === 'saveRunningDevice' ? [change.request] : []));
+export function countWaitingRunSaves(outbox: DeviceOutboxInterface): number {
+  const entries = outbox.readQueuedEntries();
+  return entries.filter(({ change }) => change.type === 'saveRunningDevice').length;
 }
 
 export function acceptWaitingEntries(outbox: DeviceOutboxInterface): void {

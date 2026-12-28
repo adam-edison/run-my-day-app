@@ -63,7 +63,7 @@ export type OutboxChange =
   | { type: 'deleteLabel'; request: DeleteLabelRequest }
   | { type: 'recordRunStart'; request: RunStartRecord }
   | { type: 'recordRunEnd'; request: RunEndRecord }
-  | { type: 'saveRunningDevice'; request: RunningDevice };
+  | { type: 'saveRunningDevice'; request: Pick<RunningDevice, 'deviceId'> };
 
 export type TaskSave = Extract<OutboxChange, { type: 'updateTask' }>;
 

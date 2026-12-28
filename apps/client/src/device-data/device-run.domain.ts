@@ -8,6 +8,7 @@ export interface RunsSave {
 
 export interface DeviceRunStoreInterface {
   readRuns(): DeviceRuns;
+  readRunningDevice(): RunningDevice;
   saveRun(run: SavedRun, save: RunsSave): void;
   removeRun(runId: string, save: RunsSave): void;
   takeRuns(save: RunsSave): void;

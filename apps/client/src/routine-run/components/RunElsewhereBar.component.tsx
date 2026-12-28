@@ -16,10 +16,12 @@ export function RunElsewhereBar() {
 
   return (
     <View role="group" aria-label={`${routineName} on another device`} style={styles.bar}>
-      <Text numberOfLines={1} style={styles.text}>
-        <Text style={styles.name}>{routineName}</Text>
-        {'  on another device'}
-      </Text>
+      <View style={styles.text}>
+        <Text numberOfLines={1} style={styles.name}>
+          {routineName}
+        </Text>
+        <Text style={styles.device}>on another device</Text>
+      </View>
       <Pressable role="button" style={styles.button} onPress={() => void runHere()}>
         <Text style={styles.runHere}>Run here</Text>
       </Pressable>
@@ -37,14 +39,15 @@ const useStyles = themedStyles(colors => ({
     borderColor: colors.border,
     backgroundColor: colors.now,
   },
-  text: {
-    flex: 1,
-    minWidth: 0,
+  text: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 7, minWidth: 0 },
+  device: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.label,
   },
   name: {
+    flexShrink: 1,
+    minWidth: 0,
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
     fontSize: fontSize.button,

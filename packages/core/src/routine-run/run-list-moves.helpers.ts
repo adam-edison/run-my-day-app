@@ -1,3 +1,4 @@
+import type { RoutineRunClock } from './routine-run.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
 import { toMovedRun } from '../running-device/running-device.helpers';
 import { toRunPhase } from './routine-run-state.helpers';
@@ -24,9 +25,10 @@ export function toRestoredRuns(
 
 export function toRunsMovedHere(
   context: Pick<RunListContext, 'deviceTimeZone' | 'elsewhere'>,
-  now: Date,
+  clock: RoutineRunClock,
   startActor: RunActorStart
 ): ListedRun[] {
+  const now = clock.now();
   const movedAt = now.getTime();
   const runs = context.elsewhere?.runs ?? [];
   const moved = runs.map(run => toMovedRun(run, movedAt));

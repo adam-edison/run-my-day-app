@@ -107,7 +107,7 @@ export const deviceRunningDevice = sqliteTable('running_device', {
   deviceId: text('device_id').notNull(),
   takenAt: integer('taken_at').notNull(),
   savedAt: integer('saved_at').notNull(),
-  elsewhere: text('elsewhere', { mode: 'json' }).$type<RunningDevice>(),
+  elsewhere: text('elsewhere', { mode: 'json' }).$type<Omit<RunningDevice, 'runs'>>(),
 });
 
 export const deviceAppVersion = sqliteTable('app_version', {

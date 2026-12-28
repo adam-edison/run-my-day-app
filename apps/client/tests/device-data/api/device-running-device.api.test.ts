@@ -5,11 +5,12 @@ import { deviceRun } from '../../../src/device-data/device-data.schema';
 import {
   createDeviceDatabase,
   migrateDeviceDatabase,
+  openDeviceDatabase,
 } from '../../_fixtures/device-data/device-database';
 import {
   acceptWaitingEntries,
   openDeviceRun,
-  readWaitingRunSaves,
+  countWaitingRunSaves,
 } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
@@ -19,7 +20,7 @@ const laptopId = 'd1b2c3d4-0000-4000-8000-000000000002';
 
 describe('the running device on SQLite', () => {
   it('keeps one waiting save with every run, also after a third save offline', async () => {
-    const { runs, outbox } = await openDeviceRun();
+    const { runs, outbox, runStore } = await openDeviceRun();
     const morning = toSavedRun(morningRunId, 'Morning routine');
     const evening = toSavedRun(eveningRunId, 'Evening routine');
     const later = { ...evening, savedAt: Date.parse('2026-12-16T07:01:30.000Z') };
@@ -28,14 +29,14 @@ describe('the running device on SQLite', () => {
     await runs.saveRun(evening);
     await runs.saveRun(later);
 
-    const saves = readWaitingRunSaves(outbox);
-    expect(saves).toHaveLength(1);
-    expect(saves[0]?.runs).toHaveLength(2);
-    expect(saves[0]?.runs).toEqual(expect.arrayContaining([morning, later]));
+    const { runs: sent } = runStore.readRunningDevice();
+    expect(countWaitingRunSaves(outbox)).toBe(1);
+    expect(sent).toHaveLength(2);
+    expect(sent).toEqual(expect.arrayContaining([morning, later]));
   });
 
   it('sends the end of a run before the save without that run', async () => {
-    const { runs, outbox } = await openDeviceRun();
+    const { runs, outbox, runStore } = await openDeviceRun();
     const run = toSavedRun(morningRunId, 'Morning routine');
     const { runId, routineId, routineName } = run;
     await runs.saveRun(run);
@@ -54,7 +55,7 @@ describe('the running device on SQLite', () => {
 
     const types = outbox.readQueuedEntries().map(({ change }) => change.type);
     expect(types).toEqual(['recordRunEnd', 'saveRunningDevice']);
-    expect(readWaitingRunSaves(outbox)[0]?.runs).toEqual([]);
+    expect(runStore.readRunningDevice().runs).toEqual([]);
   });
 
   it('holds no run after the laptop took over, and saves nothing until it takes the run back', async () => {
@@ -66,13 +67,14 @@ describe('the running device on SQLite', () => {
     runStore.followServer(laptop);
     await runs.saveRun(run);
     const whileElsewhere = await runs.readRuns();
-    const savesWhileElsewhere = readWaitingRunSaves(outbox);
+    const savesWhileElsewhere = countWaitingRunSaves(outbox);
     await runs.takeRuns(Date.parse('2026-12-16T08:00:00.000Z'));
 
     expect(whileElsewhere).toEqual({ runs: [], elsewhere: laptop });
-    expect(savesWhileElsewhere).toEqual([]);
+    expect(savesWhileElsewhere).toBe(0);
     expect(await runs.readRuns()).toEqual({ runs: [run], elsewhere: null });
-    expect(readWaitingRunSaves(outbox)).toMatchObject([{ takenAt: takenAt + 1, runs: [run] }]);
+    expect(countWaitingRunSaves(outbox)).toBe(1);
+    expect(runStore.readRunningDevice()).toMatchObject({ takenAt: takenAt + 1, runs: [run] });
   });
 
   it('ignores the runs of the server while a save of this device waits', async () => {
@@ -92,10 +94,10 @@ describe('the running device on SQLite', () => {
     const pausedAt = Date.parse('2026-12-16T07:02:00.000Z');
     const morning = { ...toSavedRun(morningRunId, 'Morning routine'), pausedAt };
     await runs.saveRun(evening);
-    const [saved] = readWaitingRunSaves(outbox);
+    const saved = runStore.readRunningDevice();
     acceptWaitingEntries(outbox);
 
-    runStore.followServer({ ...saved!, runs: [morning, evening] });
+    runStore.followServer({ ...saved, runs: [morning, evening] });
 
     const { runs: joined, elsewhere } = await runs.readRuns();
     expect(joined).toHaveLength(2);
@@ -106,11 +108,11 @@ describe('the running device on SQLite', () => {
   it('keeps an ended run away when an older answer of the server still holds it', async () => {
     const { runs, outbox, runStore } = await openDeviceRun();
     await runs.saveRun(toSavedRun(morningRunId, 'Morning routine'));
-    const [olderAnswer] = readWaitingRunSaves(outbox);
+    const olderAnswer = runStore.readRunningDevice();
     await runs.removeRun(morningRunId);
     acceptWaitingEntries(outbox);
 
-    runStore.followServer(olderAnswer!);
+    runStore.followServer(olderAnswer);
 
     expect(await runs.readRuns()).toEqual({ runs: [], elsewhere: null });
   });
@@ -132,5 +134,26 @@ describe('the running device on SQLite', () => {
 
     expect(afterEarlierStart).toEqual({ runs: [run], elsewhere: null });
     expect(store.readRuns()).toEqual({ runs: [], elsewhere: laptop });
+  });
+
+  it('reads back a run of 2 million characters without a read above 1 MB', async () => {
+    const reads: number[] = [];
+    const database = await openDeviceDatabase((_sql, _rowCount, characters) =>
+      reads.push(characters)
+    );
+    const run = toSavedRun(morningRunId, 'Morning routine');
+    const [step] = run.steps;
+    const steps = Array.from({ length: 4000 }, (_, index) => ({
+      ...step!,
+      stepTitle: `${index} “Squats” ${'with a slow count '.repeat(14)}`,
+    }));
+    const longRun = { ...run, steps };
+    const store = new DeviceRunStoreClient(database);
+
+    store.saveRun(longRun, { changeId: 'first-change', now: longRun.savedAt });
+
+    expect(JSON.stringify(longRun).length).toBeGreaterThan(2_000_000);
+    expect(store.readRuns()).toEqual({ runs: [longRun], elsewhere: null });
+    expect(Math.max(...reads)).toBeLessThan(500_000);
   });
 });

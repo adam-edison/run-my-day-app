@@ -38,7 +38,7 @@ describe('a routine that runs on the laptop', () => {
 
     const bar = await screen.findByLabelText('Morning routine on another device');
 
-    expect(bar).toHaveTextContent('Morning routine  on another deviceRun here');
+    expect(bar).toHaveTextContent('Morning routineon another deviceRun here');
     expect(screen.queryByRole('link', { name: /^Open the run of / })).not.toBeOnTheScreen();
 
     await passSeconds(20);

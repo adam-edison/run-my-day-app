@@ -6,6 +6,7 @@ import { emptyRunList, type RunListMachineTypes, shownRunCommands } from './run-
 import {
   isOccupied,
   isPlainPaused,
+  isReadBeforeMove,
   isRequestElsewhere,
   isRunChanged,
   isSettled,
@@ -38,6 +39,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isRunListed: input => listRequestedRun(input).length > 0,
       isStarting,
       isOccupied,
+      isReadBeforeMove,
       isRequestElsewhere,
       hasRunsElsewhere: ({ context }) => hasRunsElsewhere(context),
       isFromStartingRun: ({ context, event }) =>
@@ -96,18 +98,19 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           return {};
         }
 
-        const now = clock.now();
-        const joined = toRunsMovedHere(context, now, input =>
+        const joined = toRunsMovedHere(context, clock, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
-        return { runs: [...joined, ...context.runs], elsewhere: null };
+        const movedFromTakenAt = context.elsewhere.takenAt;
+        return { runs: [...joined, ...context.runs], elsewhere: null, movedFromTakenAt };
       }),
       moveRunsHere: assign(({ context, spawn }) => {
-        const now = clock.now();
-        const moved = toRunsMovedHere(context, now, input =>
+        const moved = toRunsMovedHere(context, clock, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
-        return { runs: [...context.runs, ...moved], elsewhere: null, message: null };
+        const movedFromTakenAt = context.elsewhere?.takenAt ?? context.movedFromTakenAt;
+        const runs = [...context.runs, ...moved];
+        return { runs, elsewhere: null, movedFromTakenAt, message: null };
       }),
       takeRuns: () => takeRuns(apis.runStore, clock),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {

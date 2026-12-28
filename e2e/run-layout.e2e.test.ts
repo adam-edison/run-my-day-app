@@ -11,6 +11,7 @@ import {
   openRunSteps,
   startRoutine,
 } from './_fixtures/routine-run';
+import { checkRunElsewhere } from './_fixtures/run-elsewhere';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect, test } from './_fixtures/test-with-server';
 import { openPauseLengthDialog } from './_fixtures/timed-pause';
@@ -18,8 +19,9 @@ import { openPauseLengthDialog } from './_fixtures/timed-pause';
 test('nothing on the screens of a running routine or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
   context,
+  openOtherDevice,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const longName = `Routine ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
@@ -176,4 +178,8 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
       ratio: 1,
     });
   });
+
+  await context.setOffline(false);
+  const laptop = await openOtherDevice();
+  await checkRunElsewhere(page, laptop);
 });

@@ -5,12 +5,15 @@ import {
   toDeviceRuns,
   toTakenAt,
 } from '@run-my-day/core/running-device';
-import { eq, inArray } from 'drizzle-orm';
+import type { OutboxEntry } from '@run-my-day/core/sync';
+import { eq, inArray, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data.domain';
 import { deviceRun, deviceRunningDevice, outboxEntry } from '../device-data.schema';
 import type { DeviceRunStoreInterface, RunsSave } from '../device-run.domain';
 import { readStoredEntries } from './device-outbox.client';
+
+const LONGEST_PIECE = 100_000;
 
 export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   private readonly database: DeviceDatabase;
@@ -20,9 +23,14 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   }
 
   readRuns(): DeviceRuns {
+    return this.database.transaction(readDeviceRuns);
+  }
+
+  readRunningDevice(): RunningDevice {
     return this.database.transaction(transaction => {
-      const { elsewhere } = readDevice(transaction);
-      return { runs: readRunRows(transaction), elsewhere };
+      const { deviceId, takenAt, savedAt } = readDevice(transaction);
+      const { runs } = readDeviceRuns(transaction);
+      return { deviceId, takenAt, savedAt, runs };
     });
   }
 
@@ -58,7 +66,6 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
       const device = readDevice(transaction);
       const lastTakenAt = Math.max(device.takenAt, device.elsewhere?.takenAt ?? 0);
       const takenAt = toTakenAt(save.now, lastTakenAt);
-      insertRuns(transaction, device.elsewhere?.runs ?? []);
       transaction.update(deviceRunningDevice).set({ takenAt, elsewhere: null }).run();
       queueRuns(transaction, save);
     });
@@ -66,16 +73,26 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
 
   followServer(server: RunningDevice | null): void {
     this.database.transaction(transaction => {
-      if (findQueuedSaveIds(transaction).length > 0) {
+      const entries = readStoredEntries(transaction);
+      const isSaveWaiting = entries.some(entry => isRunsSave(entry) && entry.refusal === null);
+
+      if (isSaveWaiting) {
         return;
       }
 
       const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const device = { deviceId, takenAt, savedAt, runs: readRunRows(transaction) };
+      const device = { deviceId, takenAt, savedAt, ...readDeviceRuns(transaction) };
       const { runs, elsewhere } = toDeviceRuns({ device, server });
       transaction.delete(deviceRun).run();
-      insertRuns(transaction, runs);
-      transaction.update(deviceRunningDevice).set({ elsewhere }).run();
+
+      for (const run of elsewhere?.runs ?? runs) {
+        transaction.insert(deviceRun).values({ id: run.runId, run }).run();
+      }
+
+      transaction
+        .update(deviceRunningDevice)
+        .set({ elsewhere: elsewhere === null ? null : toDeviceFields(elsewhere) })
+        .run();
     });
   }
 }
@@ -90,37 +107,46 @@ function readDevice(transaction: DeviceTransaction) {
   return device;
 }
 
-function readRunRows(transaction: DeviceTransaction): SavedRun[] {
+function readDeviceRuns(transaction: DeviceTransaction): DeviceRuns {
+  const { elsewhere } = readDevice(transaction);
   const saved = transaction.select({ id: deviceRun.id }).from(deviceRun).all();
-  const rows = saved.flatMap(({ id }) => {
-    const isRun = eq(deviceRun.id, id);
-    return transaction.select().from(deviceRun).where(isRun).all();
+  const runs = saved.map(({ id }) => readRun(transaction, id));
+  return elsewhere === null
+    ? { runs, elsewhere: null }
+    : { runs: [], elsewhere: { ...elsewhere, runs } };
+}
+
+function readRun(transaction: DeviceTransaction, id: string): SavedRun {
+  const isRun = eq(deviceRun.id, id);
+  const length = sql<number>`length(${deviceRun.run})`;
+  const row = transaction.select({ length }).from(deviceRun).where(isRun).get();
+  const pieceCount = Math.ceil((row?.length ?? 0) / LONGEST_PIECE);
+  const pieces = Array.from({ length: pieceCount }, (_, index) => {
+    const start = index * LONGEST_PIECE + 1;
+    const text = sql<string>`substr(${deviceRun.run}, ${start}, ${LONGEST_PIECE})`;
+    return transaction.select({ text }).from(deviceRun).where(isRun).get()?.text ?? '';
   });
-  return rows.map(row => row.run);
+  const savedRun = pieces.join('');
+  return JSON.parse(savedRun) as SavedRun;
 }
 
-function insertRuns(transaction: DeviceTransaction, runs: SavedRun[]): void {
-  for (const run of runs) {
-    transaction.insert(deviceRun).values({ id: run.runId, run }).onConflictDoNothing().run();
-  }
+function toDeviceFields({ deviceId, takenAt, savedAt }: RunningDevice) {
+  return { deviceId, takenAt, savedAt };
 }
 
-function findQueuedSaveIds(transaction: DeviceTransaction): string[] {
-  const entries = readStoredEntries(transaction);
-  const saves = entries.filter(({ change }) => change.type === 'saveRunningDevice');
-  return saves.filter(entry => entry.refusal === null).map(({ id }) => id);
+function isRunsSave({ change }: OutboxEntry): boolean {
+  return change.type === 'saveRunningDevice';
 }
 
 function queueRuns(transaction: DeviceTransaction, { changeId, now }: RunsSave): void {
-  const { deviceId, takenAt, savedAt: lastSavedAt } = readDevice(transaction);
+  const { deviceId, savedAt: lastSavedAt } = readDevice(transaction);
   const savedAt = Math.max(now, lastSavedAt + 1);
-  const request = { deviceId, takenAt, savedAt, runs: readRunRows(transaction) };
   const entries = readStoredEntries(transaction);
-  const olderSaves = entries.filter(({ change }) => change.type === 'saveRunningDevice');
+  const olderSaves = entries.filter(isRunsSave);
   const olderIds = olderSaves.map(({ id }) => id);
   const isOlderSave = inArray(outboxEntry.id, olderIds);
   transaction.delete(outboxEntry).where(isOlderSave).run();
-  const change = { type: 'saveRunningDevice', request } as const;
+  const change = { type: 'saveRunningDevice', request: { deviceId } } as const;
   transaction.insert(outboxEntry).values({ id: changeId, change }).run();
   transaction.update(deviceRunningDevice).set({ savedAt }).run();
 }

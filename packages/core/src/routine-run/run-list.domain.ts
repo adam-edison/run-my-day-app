@@ -9,6 +9,7 @@ export const emptyRunList = {
   runs: [],
   startingRun: null,
   elsewhere: null,
+  movedFromTakenAt: 0,
   request: null,
   message: null,
 };
@@ -71,6 +72,7 @@ export interface RunListContext extends RunListInput {
   runs: ListedRun[];
   startingRun: ListedRun | null;
   elsewhere: RunningDevice | null;
+  movedFromTakenAt: number;
   request: RunRequest | null;
   message: RunMessage | null;
 }

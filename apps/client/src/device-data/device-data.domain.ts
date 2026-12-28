@@ -194,9 +194,11 @@ export interface DeviceTaskListInput extends DeviceMomentSource {
   deviceLoader: DeviceLoaderInterface;
 }
 
+export type RequestChange = Exclude<OutboxChange, { type: 'saveRunningDevice' }>;
+
 export type ChangeSenders = {
-  [Type in OutboxChange['type']]: (
-    request: Extract<OutboxChange, { type: Type }>['request']
+  [Type in RequestChange['type']]: (
+    request: Extract<RequestChange, { type: Type }>['request']
   ) => Promise<ServerResult>;
 };
 

@@ -21,12 +21,7 @@ const savedRunsEntry: OutboxEntry = {
   id: 'a1b2c3d4-0000-4000-8000-000000000009',
   change: {
     type: 'saveRunningDevice',
-    request: {
-      deviceId: 'd1b2c3d4-0000-4000-8000-000000000001',
-      takenAt: Date.parse('2026-12-16T07:00:00.000Z'),
-      savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
-      runs: [],
-    },
+    request: { deviceId: 'd1b2c3d4-0000-4000-8000-000000000001' },
   },
 };
 

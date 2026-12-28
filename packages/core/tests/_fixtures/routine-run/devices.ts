@@ -84,9 +84,9 @@ class DeviceFake implements RunStoreInterface {
       return;
     }
 
-    const { deviceId, takenAt, savedAt, runs, server } = this;
+    const { deviceId, takenAt, savedAt, runs, elsewhere, server } = this;
     const followed = toDeviceRuns({
-      device: { deviceId, takenAt, savedAt, runs },
+      device: { deviceId, takenAt, savedAt, runs, elsewhere },
       server: server.stored,
     });
     this.runs = followed.runs;
