@@ -25,6 +25,7 @@ export interface FilterFields<Property extends string> {
   optionLabels: Record<string, string>;
   renderIds?: (props: FilterIdsProps<Property>) => ReactNode;
   renderValues?: (props: FilterIdsProps<Property>) => ReactNode;
+  renderAddValue?: (props: FilterIdsProps<Property>) => ReactNode;
   listValues?: (property: Property) => string[];
 }
 

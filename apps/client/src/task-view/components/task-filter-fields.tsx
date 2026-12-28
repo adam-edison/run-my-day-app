@@ -14,6 +14,7 @@ import {
   SORT_PROPERTY_LABELS,
   SORT_PROPERTY_ORDER,
 } from '../task-view.messages';
+import { FilterLabelAdd } from './FilterLabelAdd.component';
 import { FilterLabelValue } from './FilterLabelValue.component';
 import { FilterTaskValue } from './FilterTaskValue.component';
 
@@ -35,5 +36,6 @@ export function toTaskFilterFields(list: LoadedLabels): FilterFields<TaskViewPro
     optionLabels: FILTER_OPTION_LABELS,
     renderIds: props => <FilterTaskValue {...props} />,
     renderValues: props => <FilterLabelValue {...props} list={list} />,
+    renderAddValue: props => <FilterLabelAdd {...props} list={list} />,
   };
 }
