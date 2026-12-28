@@ -2,6 +2,7 @@ import { assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toEditedFilter } from '../task-view-builder/filter-edits.helpers';
 import { toEditedSorts } from '../list-query/sort-edits.helpers';
+import { toLoadedLabels } from './label-views.helpers';
 import { toAutosaveMissing, toOrderMissing } from './missing-task-view.helpers';
 import { isChosenViewSaved, toChosenView, toDraftQuery } from './picked-tasks.helpers';
 import {
@@ -102,6 +103,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
     },
     actions: {
       recordLoadedViews: assign(toLoadedViews),
+      recordLabels: assign(toLoadedLabels),
       recordChosenView: assign(toChosenView),
       recordSearch: assign(({ event }) => {
         assertEvent(event, 'searched');
@@ -167,6 +169,7 @@ export function createTaskViewPickerMachine(taskViewApi: TaskViewApiInterface) {
     context: initialTaskViewPickerContext,
     initial: 'loading',
     on: {
+      labelsLoaded: { actions: 'recordLabels' },
       viewChosen: { actions: 'recordChosenView' },
       searched: { actions: 'recordSearch' },
       viewsFound: { actions: 'recordFind' },

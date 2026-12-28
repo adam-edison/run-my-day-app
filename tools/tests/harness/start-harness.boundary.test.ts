@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { startHarness } from '../../harness/start-harness';
 import { stopHarness } from '../../harness/stop-harness';
+import { checkStreams } from '../../harness/stream-check';
 import {
   changeFakeSession,
   createHarness,
@@ -22,7 +23,7 @@ import { PROJECT_ITEMS_PATH } from '../_fixtures/github/connected-github';
 import { makeBuildOrder } from '../_fixtures/harness/project-items';
 
 describe('starting the harness', () => {
-  describe('when two tickets fit and no clone exists', () => {
+  describe('when two tickets can start and no clone exists', () => {
     it('creates four clones with their packages, and starts one session per ticket', async () => {
       const harness = await createHarness(
         makeBuildOrder({ 38: 'Scan folders', 267: 'Show tasks' })
@@ -38,7 +39,7 @@ describe('starting the harness', () => {
         'Stream 1 on the MacBook Pro: started #38 Scan folders\n' +
           'Stream 2 on the MacBook Pro: started #267 Show tasks\n' +
           'Stream 3 on the MacBook Pro: free\nStream 4 on the MacBook Pro: free\n' +
-          'Nothing more picked. Nothing in "3. Alpha 0" fits.'
+          'Nothing more picked. No open ticket can start.'
       );
       expect(hasFiles).toEqual([true, true, true, true]);
       expect(hasPackages).toEqual([true, true, true, true]);
@@ -203,6 +204,18 @@ describe('starting the harness', () => {
 
       expect(result).toContain('Stream 1 on the MacBook Pro: resumed #38 Scan folders');
       expect(result).toContain('Nothing more picked. Cannot read the build order: ');
+    });
+
+    it('gives the reason in the lines of the minute check while a stream is free', async () => {
+      const harness = await createHarness(makeBuildOrder({ 38: 'Scan folders' }));
+      await startHarness(harness);
+      failGitHub(harness, PROJECT_ITEMS_PATH);
+
+      const lines = await checkStreams(harness);
+
+      expect(lines).toEqual([
+        expect.stringContaining('Cannot read the build order: GitHub failed: Bad Gateway'),
+      ]);
     });
   });
 });

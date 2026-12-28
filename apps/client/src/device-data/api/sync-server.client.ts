@@ -21,14 +21,17 @@ const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
 const OUTDATING_EVENTS = new Set<DeviceDataEvent>(['changeSent', 'changeNoticed']);
 
-const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string>> = {
-  markStepDone: 'alreadyDone',
-  createTaskView: 'notFound',
-  updateTaskView: 'notFound',
-  renameTaskView: 'notFound',
-  saveManualOrder: 'notFound',
-  addToManualOrder: 'notFound',
-  deleteTaskView: 'notFound',
+const SETTLED_REJECTIONS: Partial<Record<OutboxChange['type'], string[]>> = {
+  markStepDone: ['alreadyDone'],
+  createTaskView: ['notFound'],
+  updateTaskView: ['notFound'],
+  renameTaskView: ['notFound'],
+  saveManualOrder: ['notFound'],
+  addToManualOrder: ['notFound'],
+  deleteTaskView: ['notFound'],
+  updateLabel: ['notFound'],
+  moveLabel: ['notFound', 'moveRefused'],
+  deleteLabel: ['notFound'],
 };
 
 export class SyncServerClient implements SyncServerInterface {
@@ -49,7 +52,9 @@ export class SyncServerClient implements SyncServerInterface {
     const { change } = entry;
     const result = await sendChange(this.serverApis, entry, signal);
 
-    if (!('rejection' in result) || SETTLED_REJECTIONS[change.type] === result.rejection) {
+    const settled = SETTLED_REJECTIONS[change.type] ?? [];
+
+    if (!('rejection' in result) || settled.includes(result.rejection)) {
       return { type: 'sent' };
     }
 
@@ -116,7 +121,7 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi, taskViewApi, playlistApi, runLogApi }: DeviceServerApis,
+  { taskApi, routineApi, taskViewApi, playlistApi, labelApi, runLogApi }: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
@@ -143,6 +148,10 @@ function sendChange(
     updatePlaylist: request => playlistApi.savePlaylist(request, signal),
     archivePlaylist: request => playlistApi.archivePlaylist(request, signal),
     restorePlaylist: request => playlistApi.restorePlaylist(request, signal),
+    createLabel: request => labelApi.createLabel(request, signal),
+    updateLabel: request => labelApi.updateLabel(request, signal),
+    moveLabel: request => labelApi.moveLabel(request, signal),
+    deleteLabel: request => labelApi.deleteLabel(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
   };

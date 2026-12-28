@@ -8,6 +8,7 @@ export const taskColumns = {
   title: task.title,
   status: task.status,
   priority: task.priority,
+  categoryId: task.categoryId,
   notes: task.notes,
   createdAt: task.createdAt,
   dueDate: task.dueDate,

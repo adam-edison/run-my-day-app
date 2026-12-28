@@ -1,5 +1,6 @@
 import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
+import type { Label } from '@run-my-day/core/label';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
 import type { BackgroundTask, SavedRun } from '@run-my-day/core/routine-run';
@@ -32,6 +33,8 @@ export const deviceTaskValues = sqliteTable(
     statusOrder: comparedValue('status_order'),
     priority: comparedValue('priority'),
     priorityOrder: comparedValue('priority_order'),
+    category: comparedValue('category'),
+    tags: comparedValue('tags'),
     due: comparedValue('due'),
     dueOrder: comparedValue('due_order'),
     repeat: comparedValue('repeat'),
@@ -68,6 +71,12 @@ export const devicePlaylist = sqliteTable('playlist', {
   id: text('id').primaryKey(),
   position: integer('position').notNull(),
   playlist: text('playlist', { mode: 'json' }).$type<Playlist>().notNull(),
+});
+
+export const deviceLabel = sqliteTable('label', {
+  id: text('id').primaryKey(),
+  position: integer('position').notNull(),
+  label: text('label', { mode: 'json' }).$type<Label>().notNull(),
 });
 
 export const deviceDayAndTimeVersion = sqliteTable('day_and_time_version', {
@@ -107,4 +116,5 @@ export const deviceLoad = sqliteTable('device_load', {
   loadedAt: text('loaded_at').notNull(),
   hasTaskViews: integer('has_task_views', { mode: 'boolean' }).notNull().default(false),
   hasPlaylists: integer('has_playlists', { mode: 'boolean' }).notNull().default(false),
+  hasLabels: integer('has_labels', { mode: 'boolean' }).notNull().default(false),
 });

@@ -1,3 +1,4 @@
+import { applyTagChanges, toTaskLabels } from '../label/label-references.helpers';
 import { applyStepChanges, toStepList } from './step-changes.helpers';
 import {
   type UpdateTaskRequest,
@@ -12,13 +13,18 @@ export function parseWholeTaskRequest(before: Task, request: UpdateTaskRequest) 
 }
 
 export function toWholeTaskRequest(before: Task, request: UpdateTaskRequest): WholeTaskRequest {
-  const { stepChanges: _stepChanges, ...sent } = request;
+  const { stepChanges: _stepChanges, tagChanges, ...sent } = request;
   const { title = before.title, priority = before.priority, notes = before.notes } = request;
+  const saved = toTaskLabels(before);
+  const categoryId = request.categoryId === undefined ? saved.categoryId : request.categoryId;
+  const tagIds =
+    tagChanges === undefined ? saved.tagIds : applyTagChanges(saved.tagIds, tagChanges);
   const due = request.due === undefined ? before.due : request.due;
   const keptRepeat = due === null ? null : before.repeat;
   const repeat = request.repeat === undefined ? keptRepeat : request.repeat;
   const stepList = toRequestedSteps(before, request);
-  return { ...sent, title, priority, notes, ...stepList, due, repeat };
+  const labels = { categoryId, tagIds };
+  return { ...sent, title, priority, ...labels, notes, ...stepList, due, repeat };
 }
 
 function toRequestedSteps(

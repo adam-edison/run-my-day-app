@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2530fa60-e507-43ec-996a-abe0f395349a",
+  "id": "9f9f2115-d484-4538-82b0-fab1904875a9",
   "prevId": "146407ef-7b23-4ecd-9b09-296073ff642e",
   "tables": {
     "app_version": {
@@ -16,30 +16,6 @@
         },
         "version": {
           "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "background_tasks": {
-      "name": "background_tasks",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tasks": {
-          "name": "tasks",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -100,6 +76,37 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "label": {
+      "name": "label",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "device_load": {
       "name": "device_load",
       "columns": {
@@ -127,6 +134,14 @@
         },
         "has_playlists": {
           "name": "has_playlists",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "has_labels": {
+          "name": "has_labels",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -318,6 +333,20 @@
         },
         "priority_order": {
           "name": "priority_order",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tags": {
+          "name": "tags",
           "type": "blob",
           "primaryKey": false,
           "notNull": false,

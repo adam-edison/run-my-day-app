@@ -1,4 +1,4 @@
-import { newTaskStatusSchema, taskStatusLabels } from '@run-my-day/core/task';
+import { emptyNewTaskDraft, newTaskStatusSchema, taskStatusLabels } from '@run-my-day/core/task';
 
 import { Menu } from '../../layout/components/Menu.component';
 import { MenuItem } from '../../layout/components/MenuItem.component';
@@ -14,7 +14,8 @@ export function NewTaskStatusChip({ status, canChoose, onChangeStatus }: NewTask
     <>
       <QuickAddChip
         label="Status"
-        leading={<TaskStatusIcon status={status} />}
+        leading={<TaskStatusIcon status={status} size={17} />}
+        isChosen={status !== emptyNewTaskDraft.status}
         text={taskStatusLabels[status]}
         isMenuOpen={menu.isOpen}
         canChoose={canChoose}

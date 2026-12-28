@@ -9,6 +9,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
+import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
 import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
@@ -38,7 +39,8 @@ import type { ConnectionEventsInterface } from './connection/connection.domain';
 import type { ClipboardInterface } from './clipboard/clipboard.domain';
 import type { ClockClientInterface } from './clock/clock.domain';
 import type { DeviceTimeZoneInterface } from './day-and-time/day-and-time.domain';
-import type { DeviceDataInterface, TabLockInterface } from './device-data/device-data.domain';
+import type { DeviceDataInterface } from './device-data/device-data.domain';
+import type { TabLockInterface } from './device-data/tab-lock.domain';
 import type { IdClientInterface } from './id/id.domain';
 import type { ScreenWakeLockInterface } from './screen-wake-lock/screen-wake-lock.domain';
 import type { CopiedStepsInterface } from './task/step.domain';
@@ -53,6 +55,7 @@ export interface AppClients {
   taskViewApi: TaskViewApiInterface;
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   playlistApi: PlaylistApiInterface;
+  labelApi: LabelApiInterface;
   taskCommentApi: TaskCommentApiInterface;
   taskImageApi: TaskImageApiInterface;
   imagePicker: ImagePickerInterface;

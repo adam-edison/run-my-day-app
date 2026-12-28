@@ -7,6 +7,7 @@ import { toTitles, toViewTask } from '../_fixtures/task-view/view-tasks';
 const pickedInput = {
   search: '',
   routineTaskIds: [],
+  labels: [],
   dayAndTimeHistory: [],
   deviceTimeZone: 'America/New_York',
   now: '2026-12-16T15:00:00.000Z',

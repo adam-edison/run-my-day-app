@@ -2,6 +2,8 @@ import {
   isPassedBefore,
   type AppState,
   type ListedHandTest,
+  type PageList,
+  type PullRequestInList,
   type ResultsProgress,
   type TestInList,
 } from '../hand-test.domain';
@@ -26,16 +28,24 @@ const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)
   { title: 'Already submitted', progress: [undefined] },
 ];
 
-export function showList(main: HTMLElement, tests: TestInList[]): void {
+export function showList(main: HTMLElement, { pullRequests, tests }: PageList): void {
   const waiting = tests.filter(test => test.isWaiting);
   const submitted = tests.filter(test => !test.isWaiting);
   const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
-  const rows = waiting.length === 0 ? [nothing] : waiting.map(makeWaitingRow);
-  const submittedGroups = SUBMITTED_GROUPS.flatMap(({ title, progress }) => {
+  const isNothingWaiting = pullRequests.length === 0 && waiting.length === 0;
+  const waitingGroups = [
+    { title: 'Waiting for your approval', rows: pullRequests.map(makePullRequestRow) },
+    {
+      title: 'Waiting for you',
+      rows: isNothingWaiting ? [nothing] : waiting.map(makeWaitingRow),
+    },
+  ];
+  const submittedGroups = SUBMITTED_GROUPS.map(({ title, progress }) => {
     const listed = submitted.filter(test => progress.includes(test.progress));
-    return listed.length === 0 ? [] : [makeGroup(title, listed.map(makeSubmittedRow))];
+    return { title, rows: listed.map(makeSubmittedRow) };
   });
-  main.replaceChildren(makeHeader(), makeGroup('Waiting for you', rows), ...submittedGroups);
+  const groups = [...waitingGroups, ...submittedGroups].filter(({ rows }) => rows.length > 0);
+  main.replaceChildren(makeHeader(), ...groups.map(({ title, rows }) => makeGroup(title, rows)));
 }
 
 export function showListProblem(main: HTMLElement, message: string): void {
@@ -59,12 +69,36 @@ function makeWaitingRow(test: TestInList): HTMLElement {
   );
 }
 
+function makePullRequestRow(pull: PullRequestInList): HTMLElement {
+  const { ticketNumber, number, address, test } = pull;
+  const newTab = { href: address, target: '_blank', rel: 'noopener' };
+  const pullButton = {
+    class: 'main',
+    ...newTab,
+    'aria-label': `Go to PR #${number} of #${ticketNumber}`,
+  };
+  const title = make('b', {}, writeTestTitle(pull));
+  const line = make('span', {}, `Pull request #${number}`);
+  const testLines = test === undefined ? [] : [describeSubmission(test)];
+  const testButtons = test === undefined ? [] : [makeStepsButton(test)];
+  const button = make('a', pullButton, 'Go to PR', makeIcon('open', 16));
+  const link = make('a', { class: 'test', ...newTab }, title, line, ...testLines);
+  const choices = make('div', { class: 'choices' }, ...testButtons, button);
+  return make('div', { class: 'row' }, link, choices);
+}
+
 function makeSubmittedRow(test: TestInList): HTMLElement {
-  if (test.submission === undefined) {
-    return makeRow(test, [make('span', {}, 'Every test case passed before')]);
+  const progressLine = test.progress && PROGRESS_LINES[test.progress];
+  const progressLines = progressLine === undefined ? [] : [make('span', {}, progressLine)];
+  return makeRow(test, [describeSubmission(test), ...progressLines]);
+}
+
+function describeSubmission({ submission }: TestInList): HTMLElement {
+  if (submission === undefined) {
+    return make('span', {}, 'Every test case passed before');
   }
 
-  const { submittedAt, passed, failed, unchecked } = test.submission;
+  const { submittedAt, passed, failed, unchecked } = submission;
   const line = make('span', {}, `Submitted ${describeTime(submittedAt)} · ${passed} passed`);
 
   if (failed > 0) {
@@ -75,21 +109,14 @@ function makeSubmittedRow(test: TestInList): HTMLElement {
     line.append(`, ${unchecked} not checked`);
   }
 
-  const progressLine = test.progress && PROGRESS_LINES[test.progress];
-  const progressLines = progressLine === undefined ? [] : [make('span', {}, progressLine)];
-  return makeRow(test, [line, ...progressLines]);
+  return line;
 }
 
 function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
   const { chatAddress, isWaiting, ticketNumber } = test;
   const stepsAddress = `#${ticketNumber}`;
   const title = make('b', {}, writeTestTitle(test));
-  const stepsButton = {
-    class: isWaiting ? 'main' : 'main plain',
-    href: stepsAddress,
-    'aria-label': `Test steps of #${ticketNumber}`,
-  };
-  const buttons = [make('a', stepsButton, 'Test steps')];
+  const buttons = [makeStepsButton(test)];
 
   if (chatAddress !== undefined) {
     const chatButton = {
@@ -104,6 +131,15 @@ function makeRow(test: TestInList, lines: HTMLElement[]): HTMLElement {
 
   const link = make('a', { class: 'test', href: stepsAddress }, title, ...lines);
   return make('div', { class: 'row' }, link, make('div', { class: 'choices' }, ...buttons));
+}
+
+function makeStepsButton({ isWaiting, ticketNumber }: TestInList): HTMLAnchorElement {
+  const attributes = {
+    class: isWaiting ? 'main' : 'main plain',
+    href: `#${ticketNumber}`,
+    'aria-label': `Test steps of #${ticketNumber}`,
+  };
+  return make('a', attributes, 'Test steps');
 }
 
 function countCases({ cases }: ListedHandTest): string {

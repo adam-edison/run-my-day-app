@@ -9,7 +9,7 @@ import { View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { spacing } from '../../theme/theme.domain';
-import type { FilterConditionRowProps } from '../list-query.domain';
+import type { FilterConditionRowProps, FilterIdsProps } from '../list-query.domain';
 import { toNumberScale, toOperatorChoice } from '../list-query.messages';
 import { toShownNumber } from '../number-scale.helpers';
 import { ChoiceMenuButton } from './ChoiceMenuButton.component';
@@ -36,13 +36,11 @@ export function FilterConditionRow<Property extends string>({
   const scale = toNumberScale(fields, condition.property);
   const valueText = toValueText(condition.value, scale);
 
-  const valueField = (
-    <FilterValueField
-      condition={condition}
-      fields={fields}
-      onChange={change => onEdit({ type: 'conditionChanged', place, change })}
-    />
-  );
+  const valueProps: FilterIdsProps<Property> = {
+    condition,
+    onChange: change => onEdit({ type: 'conditionChanged', place, change }),
+  };
+  const valueField = <FilterValueField {...valueProps} fields={fields} />;
   const valueKind = toListValueKind(fieldSet, condition.property, condition.operator);
   const isOnOwnLine = OWN_LINE_VALUE_KINDS.includes(valueKind);
 
@@ -68,6 +66,7 @@ export function FilterConditionRow<Property extends string>({
               onEdit({ type: 'conditionChanged', place, change: { type: 'operator', operator } })
             }
           />
+          {valueKind === 'values' && fields.renderAddValue?.(valueProps)}
           {!isOnOwnLine && <View style={styles.value}>{valueField}</View>}
         </View>
         <RemoveButton
@@ -112,6 +111,7 @@ const useStyles = themedStyles(() => ({
     minWidth: 0,
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: spacing.xs,
   },
   value: { flexDirection: 'row', flexGrow: 1, flexBasis: 0, minWidth: 64, gap: 5 },

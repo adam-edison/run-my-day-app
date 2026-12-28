@@ -48,6 +48,7 @@ export function CaptureDialog({
       isOpen={isOpen}
       isDismissible={!isSaving}
       isHeaderHidden
+      isUnpadded
       isNearTop
       onClose={onClose}
     >
@@ -80,6 +81,8 @@ export function CaptureDialog({
           onChangeStatus={task.newTask.changeStatus}
           onChangePriority={task.newTask.changePriority}
           onChangeDue={task.newTask.changeDue}
+          onChangeCategory={task.newTask.changeCategory}
+          onChangeTags={task.newTask.changeTags}
           onClear={task.newTask.discard}
           onAdd={() => task.submitTask(false)}
           onAddAndOpen={() => task.submitTask(true)}

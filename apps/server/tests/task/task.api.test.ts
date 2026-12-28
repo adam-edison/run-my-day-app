@@ -18,6 +18,8 @@ describe('task API', () => {
       title: 'Pay rent',
       status: 'ready',
       priority: 'none',
+      categoryId: null,
+      tagIds: [],
       lastCompletedAt: null,
       completionCount: 0,
       postponeCount: 0,

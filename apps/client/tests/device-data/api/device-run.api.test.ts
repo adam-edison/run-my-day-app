@@ -122,6 +122,7 @@ describe('device run on SQLite', () => {
       routines: [morning, evening],
       taskViews: [],
       playlists: [],
+      labels: [],
       history: [],
       loadedAt: '2026-12-16T06:00:00.000Z',
     });

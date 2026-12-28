@@ -120,7 +120,7 @@ function toProjectPath({ settings }: GitHub): { username: string; project_number
 
 function toTicket(item: ProjectItem, statusFieldId: number): ProjectTicket {
   const content = toRecord(item.content);
-  const milestoneTitle = toRecord(content.milestone).title;
+  const { title: milestoneTitle, state: milestoneState } = toRecord(content.milestone);
   const { login } = toRecord(content.user);
   const labels = Array.isArray(content.labels) ? (content.labels as unknown[]) : [];
   const labelNames = labels.map(label => toRecord(label).name);
@@ -133,6 +133,7 @@ function toTicket(item: ProjectItem, statusFieldId: number): ProjectTicket {
     isOpen: content.state !== 'closed',
     status: readStatus(item, statusFieldId),
     milestone: typeof milestoneTitle === 'string' && milestoneTitle !== '' ? milestoneTitle : null,
+    isMilestoneOpen: milestoneState === 'open',
     labels: labelNames.filter(name => typeof name === 'string'),
     openBlockers: Number(toRecord(content.issue_dependencies_summary).blocked_by ?? 0),
   };

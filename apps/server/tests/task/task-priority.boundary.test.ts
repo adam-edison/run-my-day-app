@@ -33,6 +33,8 @@ describe('task priority with PostgreSQL', () => {
             title: 'Pay rent',
             status: 'ready',
             priority: 'critical' as 'urgent',
+            categoryId: null,
+            tagIds: [],
             groups: [],
             steps,
           }),

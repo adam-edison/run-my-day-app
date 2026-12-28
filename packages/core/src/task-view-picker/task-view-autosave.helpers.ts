@@ -117,7 +117,7 @@ export function toAutosavedViews({ context, event }: TaskViewPickerPieceInput) {
 
 export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskViewEdit[] {
   const { draft, saveName, renamingViewId, renameName, keptOrder } = context;
-  const isKnown = isKnownView(context.taskViews, context.chosenViewId);
+  const isKnown = isKnownView(context, context.chosenViewId);
   const viewId = isKnown ? context.chosenViewId : null;
   const renaming =
     renamingViewId === null ? {} : { renaming: { viewId: renamingViewId, name: renameName } };
@@ -129,7 +129,7 @@ export function toKeptTaskViewEdit(context: TaskViewPickerContext): KeptTaskView
 export function toRestoredEdit({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'editRestored');
   const { viewId, draft, saveName, renaming, manualOrder: keptOrder = [] } = event.edit;
-  const view = toKnownViews(context.taskViews).find(item => item.id === viewId);
+  const view = toKnownViews(context).find(item => item.id === viewId);
   const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
   const renamed = context.taskViews.find(item => item.id === renaming?.viewId);
   const rename =

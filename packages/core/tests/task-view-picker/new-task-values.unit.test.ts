@@ -11,6 +11,8 @@ import { toAllFilter } from '../_fixtures/task-view/view-filters';
 const defaults = {
   status: 'inbox' as const,
   priority: 'none' as const,
+  categoryId: null,
+  tagIds: [],
   due: { date: '', time: '', isOptional: false },
   repeat: null,
 };
@@ -19,18 +21,20 @@ const today = '2026-12-16';
 
 describe('the values a new task takes from the view filter', () => {
   it('keeps Inbox, no priority, and no due date for a view whose filter has no conditions', () => {
-    const values = toNewTaskValues({ filter: toAllFilter(), defaults, today });
+    const values = toNewTaskValues({ filter: toAllFilter(), defaults, labels: [], today });
 
     expect(values).toEqual({
       status: 'inbox',
       priority: 'none',
+      categoryId: null,
+      tagIds: [],
       due: { date: '', time: '', isOptional: false },
       repeat: null,
     });
   });
 
   it('keeps Inbox for the Inbox view', () => {
-    const values = toNewTaskValues({ filter: inboxTaskView.filter, defaults, today });
+    const values = toNewTaskValues({ filter: inboxTaskView.filter, defaults, labels: [], today });
 
     expect(values.status).toBe('inbox');
   });
@@ -38,7 +42,7 @@ describe('the values a new task takes from the view filter', () => {
   it('takes Ready for "status is Ready"', () => {
     const filter = toAllFilter({ property: 'status', operator: 'is', value: 'ready' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('ready');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
   });
 
   it('takes Started, the first value, for "status is any of (Started, Ready)"', () => {
@@ -48,15 +52,17 @@ describe('the values a new task takes from the view filter', () => {
       value: ['started', 'ready'],
     });
 
-    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('started');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('started');
   });
 
   it('keeps Inbox and takes High for "priority is High"', () => {
     const filter = toAllFilter({ property: 'priority', operator: 'is', value: 'high' });
 
-    expect(toNewTaskValues({ filter, defaults, today })).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual({
       status: 'inbox',
       priority: 'high',
+      categoryId: null,
+      tagIds: [],
       due: { date: '', time: '', isOptional: false },
       repeat: null,
     });
@@ -65,7 +71,7 @@ describe('the values a new task takes from the view filter', () => {
   it('takes today, December 16, for "due is not empty"', () => {
     const filter = toAllFilter({ property: 'due', operator: 'isNotEmpty' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).due).toEqual({
       date: '2026-12-16',
       time: '',
       isOptional: false,
@@ -75,7 +81,7 @@ describe('the values a new task takes from the view filter', () => {
   it('takes today, December 16, for "due before Friday"', () => {
     const filter = toAllFilter({ property: 'due', operator: 'isBefore', value: '2026-12-18' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).due).toEqual({
       date: '2026-12-16',
       time: '',
       isOptional: false,
@@ -85,7 +91,7 @@ describe('the values a new task takes from the view filter', () => {
   it('takes December 24 for "due is December 24"', () => {
     const filter = toAllFilter({ property: 'due', operator: 'is', value: '2026-12-24' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).due).toEqual({
       date: '2026-12-24',
       time: '',
       isOptional: false,
@@ -95,7 +101,7 @@ describe('the values a new task takes from the view filter', () => {
   it('keeps no due date for "due is empty"', () => {
     const filter = toAllFilter({ property: 'due', operator: 'isEmpty' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).due).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).due).toEqual({
       date: '',
       time: '',
       isOptional: false,
@@ -105,7 +111,7 @@ describe('the values a new task takes from the view filter', () => {
   it('keeps Inbox for "status is Done", because a new task cannot be Done', () => {
     const filter = toAllFilter({ property: 'status', operator: 'is', value: 'done' });
 
-    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('inbox');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('inbox');
   });
 
   it('takes Ready and a due date 2 days from today from conditions inside a nested group', () => {
@@ -120,9 +126,11 @@ describe('the values a new task takes from the view filter', () => {
       ],
     };
 
-    expect(toNewTaskValues({ filter, defaults, today })).toEqual({
+    expect(toNewTaskValues({ filter, defaults, labels: [], today })).toEqual({
       status: 'ready',
       priority: 'none',
+      categoryId: null,
+      tagIds: [],
       due: { date: '2026-12-18', time: '', isOptional: false },
       repeat: null,
     });
@@ -134,12 +142,12 @@ describe('the values a new task takes from the view filter', () => {
       { property: 'status', operator: 'is', value: 'ready' }
     );
 
-    expect(toNewTaskValues({ filter, defaults, today }).status).toBe('ready');
+    expect(toNewTaskValues({ filter, defaults, labels: [], today }).status).toBe('ready');
   });
 
   it('keeps Started chosen before adding in a "status is Ready" view', () => {
     const filter = toAllFilter({ property: 'status', operator: 'is', value: 'ready' });
-    const values = toNewTaskValues({ filter, defaults, today });
+    const values = toNewTaskValues({ filter, defaults, labels: [], today });
     const draft = { ...defaults, title: 'Call bank', status: 'started' as const };
 
     const added = withNewTaskValues(draft, ['status'], values);
@@ -152,7 +160,7 @@ describe('the values a new task takes from the view filter', () => {
       { property: 'status', operator: 'is', value: 'ready' },
       { property: 'due', operator: 'isNotEmpty' }
     );
-    const values = toNewTaskValues({ filter, defaults, today });
+    const values = toNewTaskValues({ filter, defaults, labels: [], today });
     const draft = { ...defaults, title: 'Pay rent', priority: 'high' as const };
 
     const added = withNewTaskValues(draft, ['priority'], values);
@@ -161,6 +169,8 @@ describe('the values a new task takes from the view filter', () => {
       title: 'Pay rent',
       status: 'ready',
       priority: 'high',
+      categoryId: null,
+      tagIds: [],
       due: { date: '2026-12-16', time: '', isOptional: false },
       repeat: null,
     });
@@ -168,7 +178,7 @@ describe('the values a new task takes from the view filter', () => {
 
   it('keeps the due date and repeat chosen before adding in a "repeat is checked" view', () => {
     const filter = toAllFilter({ property: 'repeat', operator: 'is', value: true });
-    const values = toNewTaskValues({ filter, defaults, today });
+    const values = toNewTaskValues({ filter, defaults, labels: [], today });
     const draft = {
       ...defaults,
       title: 'Water plants',

@@ -1,11 +1,17 @@
-import { toSortedJson } from '../task/sorted-json.helpers';
+import type { Label } from '../label/label.domain';
+import { toTaskLabelNames } from '../label/label-tree.helpers';
 import { toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
-import type { FieldChange, NewActivityEvent, TaskEditedChanges } from './activity-log.domain';
+import type { NewActivityEvent, TaskSave } from './activity-log.domain';
 import { toLoopEndedEvents } from './loop-events.helpers';
 import { toFieldChange } from './field-change.helpers';
 
-export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEvent {
+export function toTaskAddedEvent(
+  task: Task,
+  occurredAt: string,
+  labels: Label[] = []
+): NewActivityEvent {
+  const { category, tags } = toTaskLabelNames(labels, task);
   return {
     occurredAt,
     itemType: 'task',
@@ -16,6 +22,8 @@ export function toTaskAddedEvent(task: Task, occurredAt: string): NewActivityEve
       steps: { old: null, new: toStepDefinitions(task.steps) },
       ...(task.status === 'ready' ? {} : { status: { old: null, new: task.status } }),
       ...(task.priority === 'none' ? {} : { priority: { old: null, new: task.priority } }),
+      ...(category === null ? {} : { category: { old: null, new: category } }),
+      ...(tags.length === 0 ? {} : { tags: { old: null, new: tags } }),
       ...(task.due === null ? {} : { due: { old: null, new: task.due } }),
       ...(task.repeat === null ? {} : { repeat: { old: null, new: task.repeat } }),
     },
@@ -27,6 +35,17 @@ export function toTaskEditedEvents(
   after: Task,
   occurredAt: string
 ): NewActivityEvent[] {
+  return toTaskSavedEvents({ before, after, labels: [], occurredAt });
+}
+
+export function toTaskSavedEvents({
+  before,
+  after,
+  labels,
+  occurredAt,
+}: TaskSave): NewActivityEvent[] {
+  const oldNames = toTaskLabelNames(labels, before);
+  const newNames = toTaskLabelNames(labels, after);
   const oldOrder = toSharedStepOrder(before.steps, after.steps);
   const newOrder = toSharedStepOrder(after.steps, before.steps);
   const oldGroups = toSharedStepGroups(before.steps, after.steps);
@@ -34,6 +53,8 @@ export function toTaskEditedEvents(
   const changes = {
     ...toFieldChange('title', before.title, after.title),
     ...toFieldChange('priority', before.priority, after.priority),
+    ...toFieldChange('category', oldNames.category, newNames.category),
+    ...toFieldChange('tags', oldNames.tags, newNames.tags),
     ...toFieldChange('notes', before.notes, after.notes),
     ...toFieldChange('stepOrder', oldOrder, newOrder),
     ...toFieldChange('stepGroups', oldGroups, newGroups),
@@ -53,31 +74,6 @@ export function toTaskEditedEvents(
     changes,
   };
   return [event];
-}
-
-export function mergeTaskEditedChanges(
-  earlier: TaskEditedChanges,
-  later: TaskEditedChanges
-): TaskEditedChanges {
-  const [title] = mergeFieldChange(earlier.title, later.title);
-  const [priority] = mergeFieldChange(earlier.priority, later.priority);
-  const [notes] = mergeFieldChange(earlier.notes, later.notes);
-  const [steps] = mergeFieldChange(earlier.steps, later.steps);
-  const [stepOrder] = mergeFieldChange(earlier.stepOrder, later.stepOrder);
-  const [stepGroups] = mergeFieldChange(earlier.stepGroups, later.stepGroups);
-  const [due] = mergeFieldChange(earlier.due, later.due);
-  const [repeat] = mergeFieldChange(earlier.repeat, later.repeat);
-
-  return {
-    ...(title === undefined ? {} : { title }),
-    ...(priority === undefined ? {} : { priority }),
-    ...(notes === undefined ? {} : { notes }),
-    ...(steps === undefined ? {} : { steps }),
-    ...(stepOrder === undefined ? {} : { stepOrder }),
-    ...(stepGroups === undefined ? {} : { stepGroups }),
-    ...(due === undefined ? {} : { due }),
-    ...(repeat === undefined ? {} : { repeat }),
-  };
 }
 
 export function toStatusChangedEvents(
@@ -157,23 +153,6 @@ function toStepDefinitions(steps: Step[]) {
     waitForDone,
     ...(runsInBackground ? { runsInBackground } : {}),
   }));
-}
-
-function mergeFieldChange<Value>(
-  earlier: FieldChange<Value> | undefined,
-  later: FieldChange<Value> | undefined
-): FieldChange<Value>[] {
-  const first = earlier ?? later;
-  const last = later ?? earlier;
-
-  if (first === undefined || last === undefined) {
-    return [];
-  }
-
-  const change = { old: first.old, new: last.new };
-  const oldText = toSortedJson(change.old);
-  const newText = toSortedJson(change.new);
-  return oldText === newText ? [] : [change];
 }
 
 function toSharedStepOrder(steps: Step[], otherSteps: Step[]): string[] {

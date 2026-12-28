@@ -28,6 +28,8 @@ describe('a step that runs in the background with PostgreSQL', () => {
           title: 'Laundry',
           status: 'ready',
           priority: 'none',
+          categoryId: null,
+          tagIds: [],
           due: null,
           repeat: null,
           groups: [],

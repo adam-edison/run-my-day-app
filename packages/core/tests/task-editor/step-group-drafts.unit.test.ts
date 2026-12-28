@@ -8,6 +8,8 @@ describe('step group drafts', () => {
       title: 'Workout',
       status: 'ready' as const,
       priority: 'none' as const,
+      categoryId: null,
+      tagIds: [],
       notes: '',
       groups: [],
       steps: [
@@ -62,6 +64,8 @@ describe('step group drafts', () => {
       title: 'Tabata',
       status: 'ready' as const,
       priority: 'none' as const,
+      categoryId: null,
+      tagIds: [],
       notes: '',
       groups: [{ key: 'g1', name: 'Round', loopCount: 8, position: 0 }],
       steps: [
