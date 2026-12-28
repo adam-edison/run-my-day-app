@@ -14,8 +14,10 @@ import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
+  InnerRunRecord,
   PauseChange,
   RunLogApiInterface,
+  RunStartRecord,
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
@@ -31,7 +33,11 @@ export interface RunGroup {
 export interface RunRoutine {
   key: string;
   name: string;
+  routineId?: string;
+  runId?: string;
 }
+
+export type InnerRun = Omit<RunStartRecord, 'startedAt'>;
 
 export interface PlayedTask {
   entryKey: string;
@@ -89,6 +95,8 @@ export interface SavedRun {
   pauseChanges?: PauseChange[];
   extensions?: StepExtension[];
   skippedIndexes?: number[];
+  innerRuns?: InnerRun[];
+  innerRunRecords?: InnerRunRecord[];
   saves: StepSave[];
   savedAt: number;
 }
@@ -105,6 +113,11 @@ export interface RoutineRunApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
   runStore: RunStoreInterface;
+  ids: RunIdsInterface;
+}
+
+export interface RunIdsInterface {
+  createId(): string;
 }
 
 export interface RoutineRunClock {
@@ -125,6 +138,8 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   extendedMilliseconds: number;
   extensions: StepExtension[];
   skippedIndexes: number[];
+  innerRuns: InnerRun[];
+  innerRunRecords: InnerRunRecord[];
   isRestored: boolean;
   notes: SaveNote[];
 }
@@ -154,6 +169,8 @@ export type RoutineRunEvent =
   | { type: 'loadFailed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason };
+
+export type InnerRunContents = Pick<RoutineRunContext, 'innerRuns' | 'innerRunRecords'>;
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;

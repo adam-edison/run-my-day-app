@@ -4,6 +4,7 @@ import type {
   RoutineRunPieceInput,
   RunStep,
 } from './routine-run.domain';
+import { toInnerRunIds } from './inner-run.helpers';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
 
@@ -52,11 +53,12 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
     realSeconds: 0,
     endedAt,
   });
-  const laterRuns = toLaterSteps(loopsLeft).map(({ taskId, stepId, estimateSeconds }) => ({
-    taskId,
-    stepId,
+  const laterRuns = toLaterSteps(loopsLeft).map(step => ({
+    taskId: step.taskId,
+    stepId: step.stepId,
     startedAt: new Date(endedAt).toISOString(),
-    estimateSeconds,
+    estimateSeconds: step.estimateSeconds,
+    ...toInnerRunIds(step),
     realSeconds: 0,
     outcome: 'skipped' as const,
   }));

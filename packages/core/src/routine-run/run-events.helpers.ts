@@ -68,21 +68,13 @@ function toExtendedEvent(
 
 function toStepRunEvent(
   { runId, routineId, routineName }: RunEndRecord,
-  { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome }: StepRunRecord
+  { stepId, startedAt, ...stepRun }: StepRunRecord
 ): RunEvent {
   return {
     occurredAt: startedAt,
     itemType: 'step',
     itemId: stepId,
     eventType: 'run',
-    changes: {
-      runId,
-      routineId,
-      routineName,
-      taskId,
-      estimateSeconds,
-      realSeconds,
-      outcome,
-    },
+    changes: { runId, routineId, routineName, ...stepRun },
   };
 }

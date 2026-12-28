@@ -7,6 +7,10 @@ export const pauseLengthSecondsSchema = z.int().positive();
 
 export const addedSecondsSchema = z.int().positive();
 
+const innerRunIdSchema = z.uuid();
+
+export const innerRunIdsSchema = z.array(innerRunIdSchema).optional();
+
 export const stepRunResultSchema = z.strictObject({
   estimateSeconds: stepEstimateSecondsSchema,
   realSeconds: z.int().nonnegative().max(maxTimeSpentSeconds),
@@ -60,7 +64,9 @@ export const stepExtendedEventSchema = stepEventFieldsSchema.extend({
 
 export const stepRunEventSchema = stepEventFieldsSchema.extend({
   eventType: z.literal('run'),
-  changes: stepRunChangesSchema.extend(stepRunResultSchema.shape).refine(hasTimeUnlessSkipped),
+  changes: stepRunChangesSchema
+    .extend({ ...stepRunResultSchema.shape, innerRunIds: innerRunIdsSchema })
+    .refine(hasTimeUnlessSkipped),
 });
 
 export function hasTimeUnlessSkipped({

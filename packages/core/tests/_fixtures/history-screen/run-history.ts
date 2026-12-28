@@ -41,10 +41,13 @@ interface StepRunSetup {
   estimateSeconds: number;
   realSeconds: number;
   outcome?: 'done' | 'interrupted';
+  innerRunIds?: string[];
 }
 
-export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEvent {
-  const { stepId, routineName, startedAt, estimateSeconds, realSeconds, outcome = 'done' } = setup;
+export function toStepRunEvent(
+  runId: string,
+  { stepId, startedAt, outcome = 'done', ...stepRun }: StepRunSetup
+): ActivityEvent {
   return {
     id: crypto.randomUUID(),
     occurredAt: startedAt,
@@ -54,11 +57,9 @@ export function toStepRunEvent(runId: string, setup: StepRunSetup): ActivityEven
     changes: {
       runId,
       routineId,
-      routineName,
       taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
-      estimateSeconds,
-      realSeconds,
       outcome,
+      ...stepRun,
     },
   };
 }

@@ -32,8 +32,8 @@ export function toDoneStepCounts(events: ActivityEvent[]): Map<string, number> {
 
   for (const event of events) {
     if (event.eventType === 'run' && event.changes.outcome === 'done') {
-      const { runId } = event.changes;
-      counts.set(runId, (counts.get(runId) ?? 0) + 1);
+      const { runId, innerRunIds = [] } = event.changes;
+      [runId, ...innerRunIds].forEach(id => counts.set(id, (counts.get(id) ?? 0) + 1));
     }
   }
 

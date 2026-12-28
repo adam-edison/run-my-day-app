@@ -3,13 +3,19 @@ import { z } from 'zod';
 import {
   addedSecondsSchema,
   hasTimeUnlessSkipped,
+  innerRunIdsSchema,
   pauseLengthSecondsSchema,
   stepRunResultSchema,
 } from '../activity-log/run-event.domain';
 import { routineNameSchema } from '../routine/routine.domain';
 
 const stepRunRecordSchema = stepRunResultSchema
-  .extend({ taskId: z.uuid(), stepId: z.uuid(), startedAt: z.iso.datetime() })
+  .extend({
+    taskId: z.uuid(),
+    stepId: z.uuid(),
+    startedAt: z.iso.datetime(),
+    innerRunIds: innerRunIdsSchema,
+  })
   .refine(hasTimeUnlessSkipped);
 
 const stepChangeFieldsSchema = z.strictObject({
@@ -55,6 +61,9 @@ export type StepExtension = z.infer<typeof stepExtensionSchema>;
 export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 
 export type RunEndRecord = z.infer<typeof runEndRecordSchema>;
+
+export type InnerRunRecord =
+  { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
 
 export interface RunLogApiInterface {
   recordRunStart(record: RunStartRecord): Promise<void>;

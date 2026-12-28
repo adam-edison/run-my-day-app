@@ -6,6 +6,7 @@ import type {
   StepSave,
   StepEnd,
 } from './routine-run.domain';
+import { toInnerRunIds } from './inner-run.helpers';
 import { toPauseEndsAt } from './run-pause.helpers';
 import type { RunEndRecord, RunStartRecord } from './run-record.domain';
 import { toCurrentEndsAt, toRealSeconds } from './run-time.helpers';
@@ -102,7 +103,8 @@ export function toStepRunContents(
 
   const { taskId, stepId, estimateSeconds } = step;
   const startedAt = new Date(context.currentStartedAt).toISOString();
-  const stepRun = { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome };
+  const result = { startedAt, estimateSeconds, realSeconds, outcome };
+  const stepRun = { taskId, stepId, ...result, ...toInnerRunIds(step) };
   return {
     currentStartedAt: endedAt,
     pausedAt: null,
