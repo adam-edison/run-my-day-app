@@ -6,6 +6,7 @@ import type {
   DeviceCopyApiInterface,
   DeviceServerApis,
 } from '../../../src/device-data/device-data.domain';
+import type { RunningDeviceServerFake } from '../routine-run/running-device-server.fake';
 
 interface ListApis extends Omit<
   DeviceServerApis,
@@ -17,9 +18,11 @@ interface ListApis extends Omit<
 
 export class DeviceCopyApiFake implements DeviceCopyApiInterface {
   private readonly listApis: ListApis;
+  private readonly runningDeviceApi: Pick<RunningDeviceServerFake, 'stored'>;
 
-  constructor(listApis: ListApis) {
+  constructor(listApis: ListApis, runningDeviceApi: Pick<RunningDeviceServerFake, 'stored'>) {
     this.listApis = listApis;
+    this.runningDeviceApi = runningDeviceApi;
   }
 
   async readCopy(signal: AbortSignal): Promise<DeviceCopy> {
@@ -33,6 +36,7 @@ export class DeviceCopyApiFake implements DeviceCopyApiInterface {
       labelApi.listLabels(signal),
       dayAndTimeApi.listDayAndTimeHistory(signal),
     ]);
-    return { tasks, routines, taskViews, playlists, labels, history };
+    const { stored: runningDevice } = this.runningDeviceApi;
+    return { tasks, routines, taskViews, playlists, labels, history, runningDevice };
   }
 }

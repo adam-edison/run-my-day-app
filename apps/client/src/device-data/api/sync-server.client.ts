@@ -1,4 +1,4 @@
-import type { DeviceRuns } from '@run-my-day/core/running-device';
+import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
 import {
   isSentWithoutChangeId,
   type OutboxChange,
@@ -18,6 +18,7 @@ import type {
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
+import type { DeviceRunStoreInterface } from '../device-run.domain';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
@@ -74,18 +75,7 @@ export class SyncServerClient implements SyncServerInterface {
     const { runs } = await this.deviceData.whenOpen();
     const runningDevice = await this.serverApis.runningDeviceApi.readRunningDevice(signal);
     const { runs: openRuns } = await this.deviceData.whenOpen();
-
-    if (openRuns !== runs) {
-      return openRuns.readRuns();
-    }
-
-    const { isSaved, ...followed } = runs.followServer(runningDevice);
-
-    if (isSaved) {
-      this.deviceData.notify('runsChanged');
-    }
-
-    return followed;
+    return openRuns === runs ? this.followServer(runs, runningDevice) : openRuns.readRuns();
   }
 
   async refresh(signal: AbortSignal): Promise<void> {
@@ -120,6 +110,16 @@ export class SyncServerClient implements SyncServerInterface {
     return this.serverApis.runningDeviceApi.saveRunningDevice(runningDevice, signal);
   }
 
+  private followServer(runs: DeviceRunStoreInterface, server: RunningDevice | null): DeviceRuns {
+    const { isSaved, ...followed } = runs.followServer(server);
+
+    if (isSaved) {
+      this.deviceData.notify('runsChanged');
+    }
+
+    return followed;
+  }
+
   private async replaceCopy(store: DeviceStoreInterface, signal: AbortSignal): Promise<void> {
     this.startedReads += 1;
     const readNumber = this.startedReads;
@@ -128,12 +128,14 @@ export class SyncServerClient implements SyncServerInterface {
       isChangeSent ||= event === 'changeSent';
     });
     const read = this.serverApis.deviceCopyApi.readCopy(signal);
-    const copy = await read.finally(stopWatching);
-    const { store: openStore } = await this.deviceData.whenOpen();
+    const { runningDevice, ...copy } = await read.finally(stopWatching);
+    const { store: openStore, runs } = await this.deviceData.whenOpen();
 
     if (openStore !== store) {
       return this.refresh(signal);
     }
+
+    this.followServer(runs, runningDevice);
 
     if (isChangeSent || readNumber < this.newestSavedRead) {
       return;

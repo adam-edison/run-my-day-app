@@ -37,7 +37,7 @@ describe('the runs in the sync', () => {
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(syncServer.sentIds).toEqual(['a1b2c3d4-0000-4000-8000-000000000009']);
-    expect(syncServer.runsRefreshCount).toBe(2);
+    expect(syncServer.runsRefreshCount).toBe(1);
     expect(syncServer.refreshCount).toBe(1);
   });
 
@@ -49,7 +49,7 @@ describe('the runs in the sync', () => {
     actor.send({ type: 'runsNoticed' });
     await vi.advanceTimersByTimeAsync(2000);
 
-    expect(syncServer.runsRefreshCount).toBe(2);
+    expect(syncServer.runsRefreshCount).toBe(1);
     expect(syncServer.refreshCount).toBe(1);
   });
 
@@ -64,7 +64,19 @@ describe('the runs in the sync', () => {
     actor.send({ type: 'changeQueued' });
     await vi.advanceTimersByTimeAsync(2000);
 
-    expect(syncServer.runsRefreshCount).toBe(2);
+    expect(syncServer.runsRefreshCount).toBe(1);
+    expect(syncServer.refreshCount).toBe(2);
+  });
+
+  it('reads the whole copy, and not the runs, after another device changed a task', async () => {
+    const syncServer = createSyncServer(async () => ({ type: 'sent' }));
+    const actor = startSync(new OutboxFake([]), syncServer);
+    await vi.advanceTimersByTimeAsync(2000);
+
+    actor.send({ type: 'changeNoticed' });
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(syncServer.runsRefreshCount).toBe(0);
     expect(syncServer.refreshCount).toBe(2);
   });
 

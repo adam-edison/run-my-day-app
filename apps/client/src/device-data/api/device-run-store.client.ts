@@ -79,7 +79,7 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
       const entries = readStoredEntries(transaction);
       const isSaveWaiting = entries.some(entry => isRunsSave(entry) && entry.refusal === null);
 
-      if (isSaveWaiting) {
+      if (isSaveWaiting || hasSameRuns(device, { runs, elsewhere })) {
         return { runs, elsewhere, isSaved: false };
       }
 
@@ -129,6 +129,12 @@ function readRun(transaction: DeviceTransaction, id: string): SavedRun {
   });
   const savedRun = pieces.join('');
   return JSON.parse(savedRun) as SavedRun;
+}
+
+function hasSameRuns(device: DeviceRuns, followed: DeviceRuns): boolean {
+  const areKept = followed.runs.every(run => device.runs.includes(run));
+  const isSameCount = followed.runs.length === device.runs.length;
+  return areKept && isSameCount && followed.elsewhere === device.elsewhere;
 }
 
 function toDeviceFields({ deviceId, takenAt, savedAt }: RunningDevice) {

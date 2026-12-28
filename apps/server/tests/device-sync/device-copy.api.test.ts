@@ -5,7 +5,7 @@ import { openTaskApi } from '../_fixtures/task/task-api';
 const userId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
 describe('the copy of a user’s data for a device', () => {
-  it('reads the tasks, routines, task views, playlists, tags, and settings in one request', async () => {
+  it('reads the tasks, routines, task views, playlists, tags, settings, and the running device in one request', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     await client.post('/rpc/tasks/create').send({ json: { title: 'Pay rent' } });
     await client.post('/rpc/routines/create').send({ json: { name: 'Morning routine' } });
@@ -22,6 +22,13 @@ describe('the copy of a user’s data for a device', () => {
       },
     });
 
+    const phoneRuns = {
+      deviceId: 'd1b2c3d4-0000-4000-8000-000000000001',
+      takenAt: Date.parse('2026-12-16T07:00:00.000Z'),
+      savedAt: Date.parse('2026-12-16T07:00:30.000Z'),
+    };
+    await client.post('/rpc/runningDevice/save').send({ json: { ...phoneRuns, runs: [] } });
+
     const copy = await client.post('/rpc/deviceSync/readCopy').send({ json: {} });
     const taskViews = await client.post('/rpc/taskViews/list').send({ json: {} });
 
@@ -32,6 +39,7 @@ describe('the copy of a user’s data for a device', () => {
       playlists: [expect.objectContaining({ name: 'Kitchen', entries: [] })],
       labels: [expect.objectContaining({ ...tag, id: operationId, parentId: null })],
       history: [expect.objectContaining({ timeZone: 'UTC' })],
+      runningDevice: { ...phoneRuns, runs: [] },
     });
   });
 });

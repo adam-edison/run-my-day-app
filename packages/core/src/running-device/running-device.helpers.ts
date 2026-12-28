@@ -56,7 +56,7 @@ export function toTakenAt(now: number, lastTakenAt: number): number {
 
 function isOlderAnswer(server: RunningDevice, device: FollowingDevice): boolean {
   const isOlderOwnSave = server.deviceId === device.deviceId && server.savedAt < device.savedAt;
-  return isOlderOwnSave || server.takenAt < (device.elsewhere?.takenAt ?? 0);
+  return isOlderOwnSave || (device.elsewhere !== null && isLater(device.elsewhere, server));
 }
 
 function isLater(one: RunningDevice, other: RunningDevice): boolean {

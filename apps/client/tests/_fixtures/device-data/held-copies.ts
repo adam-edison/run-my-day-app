@@ -21,6 +21,7 @@ const emptyCopy: DeviceCopy = {
   playlists: [],
   labels: [],
   history: [],
+  runningDevice: null,
 };
 
 export async function openHeldCopies(onDevice: Task[] | null) {

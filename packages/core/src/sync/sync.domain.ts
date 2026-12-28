@@ -116,6 +116,8 @@ export interface SyncContext {
   hasQueuedChange: boolean;
   hasChangeNotice: boolean;
   isCopyOutdated: boolean;
+  areRunsOutdated: boolean;
+  reads: SyncReads;
 }
 
 export type SyncEvent =
@@ -143,10 +145,17 @@ export interface SyncState {
   isOffline: boolean;
 }
 
+export interface SyncReads {
+  copy: boolean;
+  runs: boolean;
+}
+
 export const initialSyncContext: SyncContext = {
   retryCount: 0,
   isOffline: false,
   hasQueuedChange: false,
   hasChangeNotice: false,
   isCopyOutdated: true,
+  areRunsOutdated: false,
+  reads: { copy: false, runs: false },
 };

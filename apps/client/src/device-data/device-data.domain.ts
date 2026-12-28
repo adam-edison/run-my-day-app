@@ -62,7 +62,7 @@ export interface TaskQueryMoment {
   labels: Label[];
 }
 
-export interface ServerCopy extends DeviceCopy {
+export interface ServerCopy extends Omit<DeviceCopy, 'runningDevice'> {
   loadedAt: string;
 }
 

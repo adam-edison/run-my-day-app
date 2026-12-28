@@ -45,7 +45,7 @@ export class DeviceServerFake {
   readonly playlistApi: PlaylistApiFake;
   readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
-  readonly runningDeviceApi = new RunningDeviceServerFake();
+  readonly runningDeviceApi = new RunningDeviceServerFake(this.runLogApi);
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
   private readonly losing = new Set<string>();
@@ -72,7 +72,7 @@ export class DeviceServerFake {
       labelApi: this.toAnswering(this.labelApi),
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
-    const deviceCopyApi = new DeviceCopyApiFake(listApis);
+    const deviceCopyApi = new DeviceCopyApiFake(listApis, this.runningDeviceApi);
     const runApis = {
       runLogApi: this.toAnswering(this.runLogApi),
       runningDeviceApi: this.toAnswering(this.runningDeviceApi),
