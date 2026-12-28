@@ -1,10 +1,15 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
-import { createRunListSetup, emptyRunList } from './run-list-setup.helpers';
+import {
+  changedBackground,
+  createBackgroundListSetup,
+  placedTasks,
+} from './run-list-background-setup.helpers';
+import { emptyRunList } from './run-list-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
 
 export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  return createRunListSetup(apis, clock).createMachine({
+  return createBackgroundListSetup(apis, clock).createMachine({
     id: 'runList',
     context: ({ input }) => ({ ...input, ...emptyRunList }),
     initial: 'closed',
@@ -24,23 +29,44 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
           runOpened: { actions: 'keepRequest' },
           runsRead: {
             target: 'open',
-            actions: ['listSavedRuns', 'holdWaitingRuns', 'raiseRequest'],
+            actions: [
+              'listSavedRuns',
+              'holdWaitingRuns',
+              'endBackgroundSteps',
+              ...changedBackground,
+              ...placedTasks,
+              'raiseRequest',
+            ],
           },
         },
       },
       open: {
         on: {
-          closed: { target: 'closed', actions: 'closeRuns' },
+          closed: { target: 'closed', actions: ['stopBackgroundTimer', 'closeRuns'] },
           runRequested: [
-            { guard: 'isRunListed', actions: ['resumeRun', 'holdWaitingRuns'] },
+            {
+              guard: 'isRunListed',
+              actions: ['resumeRun', 'holdWaitingRuns', ...placedTasks],
+            },
             { guard: 'isStarting' },
             { actions: ['dropEndedRuns', 'startRun'] },
           ],
           runOpened: [{ guard: 'isOccupied' }, { actions: ['dropEndedRuns', 'startRun'] }],
-          runResumed: { actions: ['resumeRun', 'holdWaitingRuns'] },
+          runResumed: { actions: ['resumeRun', 'holdWaitingRuns', ...placedTasks] },
+          tasksLeft: { actions: ['addBackgroundTasks', ...changedBackground, ...placedTasks] },
+          backgroundTimeUp: {
+            actions: ['endBackgroundSteps', ...changedBackground, ...placedTasks],
+          },
+          backgroundExtended: { actions: ['extendBackgroundTask', ...changedBackground] },
           'xstate.snapshot.*': [
-            { guard: 'isFromStartingRun', actions: ['recordStartingRun', 'holdWaitingRuns'] },
-            { guard: 'isRunChanged', actions: ['recordRunChange', 'holdWaitingRuns'] },
+            {
+              guard: 'isFromStartingRun',
+              actions: ['recordStartingRun', 'holdWaitingRuns', ...placedTasks],
+            },
+            {
+              guard: 'isRunChanged',
+              actions: ['recordRunChange', 'holdWaitingRuns', ...placedTasks],
+            },
           ],
           messageClosed: { actions: 'closeMessage' },
           noteClosed: { actions: 'closeOldestNote' },

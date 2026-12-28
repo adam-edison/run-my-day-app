@@ -1,3 +1,4 @@
+import { toRunPositionText } from '@run-my-day/core/routine-run';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { useScreenTitle } from '../../layout/hooks/use-screen-title.hook';
@@ -8,7 +9,8 @@ import { RunStepRows } from './RunStepRows.component';
 
 export function RunSteps({ state, now }: RunStepsProps) {
   const { scrollRef, measure } = useFirstScroll();
-  useScreenTitle(`Step ${state.currentIndex + 1} of ${state.steps.length}`);
+  const positionText = toRunPositionText(state);
+  useScreenTitle(positionText);
   useScreenTitleNote({ text: state.routineName, place: 'above' });
 
   return (

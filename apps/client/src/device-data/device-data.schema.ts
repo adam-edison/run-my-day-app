@@ -2,7 +2,7 @@ import type { CalendarEventsRead } from '@run-my-day/core/calendar';
 import type { DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { SavedRoutine } from '@run-my-day/core/routine';
-import type { SavedRun } from '@run-my-day/core/routine-run';
+import type { BackgroundTask, SavedRun } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
@@ -90,6 +90,11 @@ export const outboxEntry = sqliteTable('outbox_entry', {
 export const deviceRun = sqliteTable('routine_run', {
   id: text('id').primaryKey(),
   run: text('run', { mode: 'json' }).$type<SavedRun>().notNull(),
+});
+
+export const deviceBackgroundTasks = sqliteTable('background_tasks', {
+  id: integer('id').primaryKey(),
+  tasks: text('tasks', { mode: 'json' }).$type<BackgroundTask[]>().notNull(),
 });
 
 export const deviceAppVersion = sqliteTable('app_version', {

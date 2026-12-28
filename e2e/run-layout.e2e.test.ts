@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { createAccount } from './_fixtures/account';
 import { addLongestTime } from './_fixtures/add-time';
+import { checkBackgroundStep, checkLongestBackgroundSteps } from './_fixtures/background-run';
 import { isAbove } from './_fixtures/boxes';
 import { keptRunControls } from './_fixtures/kept-run';
 import {
@@ -19,7 +20,7 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
   page,
   context,
 }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const longName = `Routine ${'before the early train on weekdays '.repeat(8)}`
     .slice(0, 200)
     .trim();
@@ -176,4 +177,8 @@ test('nothing on the screens of a running routine or in their dialogs is cut off
       ratio: 1,
     });
   });
+
+  await context.setOffline(false);
+  await checkBackgroundStep(page);
+  await checkLongestBackgroundSteps(page, longText);
 });

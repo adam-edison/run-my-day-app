@@ -54,6 +54,12 @@ export function toEndedStepContents(
 }
 
 export function toStoppedStepContents(context: RoutineRunContext, now: number) {
+  const isWaiting = context.currentIndex >= context.steps.length;
+
+  if (isWaiting) {
+    return { currentStartedAt: now };
+  }
+
   const realSeconds = toCurrentRealSeconds(context, now);
   return toStepRunContents(context, { outcome: 'interrupted', realSeconds, endedAt: now });
 }
@@ -64,9 +70,10 @@ export function toRunStartRecord(context: RoutineRunContext): RunStartRecord {
 }
 
 export function toRunEndRecord(context: RoutineRunContext): RunEndRecord {
-  const { runId, routineId, routineName, steps, currentIndex } = context;
+  const { runId, routineId, routineName, steps, currentIndex, awayTaskIds } = context;
   const { stepRuns, pauseChanges, extensions } = context;
-  const outcome = currentIndex < steps.length ? 'incomplete' : 'complete';
+  const isComplete = currentIndex >= steps.length && awayTaskIds.length === 0;
+  const outcome = isComplete ? 'complete' : 'incomplete';
   const endedAt = new Date(context.currentStartedAt).toISOString();
   return {
     runId,
@@ -115,16 +122,20 @@ export function toStepRunContents(
 }
 
 function toRunLoop(step: RunStep, { steps, currentIndex, skippedIndexes }: RoutineRunContext) {
-  const { entryKey, stepId, completionCount, loopCount, group } = step;
+  const { entryKey, stepId, completionCount, loopCount, group, returned } = step;
   const unfinished = steps.filter(
     (other, index) =>
       other.entryKey === entryKey && (index > currentIndex || skippedIndexes.includes(index))
   );
+  const unfinishedIds = [
+    ...unfinished.map(other => other.stepId),
+    ...(returned?.skippedStepIds ?? []),
+  ];
   return {
     completionCount,
     roundCount: group?.roundCount ?? 1,
     loopCount,
-    isLastOfStep: unfinished.every(other => other.stepId !== stepId),
-    isLastOfTask: unfinished.length === 0,
+    isLastOfStep: !unfinishedIds.includes(stepId),
+    isLastOfTask: unfinishedIds.length === 0,
   } satisfies RunLoop;
 }

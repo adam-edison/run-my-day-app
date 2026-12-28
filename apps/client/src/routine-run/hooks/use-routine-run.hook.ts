@@ -1,6 +1,8 @@
 import {
+  isGoingPhase,
   type RunListActor,
   type RunListEvent,
+  toBackgroundSteps,
   toRoutineRunState,
   toRunListState,
   type WaitingRun,
@@ -21,7 +23,7 @@ export function useRunPages(): RunPage {
   const send = useCallback((event: RunListEvent) => actor.send(event), [actor]);
   const { waitingRuns } = useRunList(actor);
   useRefusedRunSteps(send);
-  const isGoing = state.phase === 'running' || state.phase === 'paused';
+  const isGoing = isGoingPhase(state.phase);
   const now = useRunTicker(isGoing);
   const screenOn = useKeptScreenOn(isGoing);
   return { state, waitingRuns, now, screenOn, isGoing, send };
@@ -61,9 +63,22 @@ export function useRunRequest(id: string, { state, send }: RunPage): void {
 export function useRunningRoutine(isShown: boolean) {
   const actor = useRoutineRunActorRef();
   const state = useRunningRoutineState(actor);
-  const isGoing = state.phase === 'running' || state.phase === 'paused';
+  const isGoing = isGoingPhase(state.phase);
   const now = useRunTicker(isShown && isGoing);
   return { state, now, isGoing };
+}
+
+export function useBackgroundSteps() {
+  const actor = useRoutineRunActorRef();
+  const state = useRunningRoutineState(actor);
+  const steps = toBackgroundSteps(state);
+  const now = useRunTicker(steps.length > 0);
+  const onExtend = useCallback(
+    (id: string, addedSeconds: number) =>
+      actor.send({ type: 'backgroundExtended', id, addedSeconds }),
+    [actor]
+  );
+  return { steps, now, onExtend };
 }
 
 export function useWaitingRuns(): WaitingRun[] {

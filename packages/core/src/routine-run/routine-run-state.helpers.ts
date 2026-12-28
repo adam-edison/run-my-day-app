@@ -2,13 +2,14 @@ import type { RoutineRunPhase, RoutineRunSnapshot, RoutineRunState } from './rou
 import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 
-export function toRunState(snapshot: RoutineRunSnapshot): RoutineRunState {
-  const { routineId, routineName, timeZone, steps, currentIndex, notes } = snapshot.context;
+export function toRunState(snapshot: RoutineRunSnapshot): Omit<RoutineRunState, 'background'> {
+  const { runId, routineId, routineName, timeZone, steps, currentIndex, notes } = snapshot.context;
   const { pausedAt, pauseSeconds, skippedIndexes } = snapshot.context;
   const currentEndsAt = toCurrentEndsAt(snapshot.context);
   const isPausedInOvertime = pausedAt !== null && pausedAt >= currentEndsAt;
   return {
     phase: toRunPhase(snapshot),
+    runId,
     routineId,
     routineName,
     steps,

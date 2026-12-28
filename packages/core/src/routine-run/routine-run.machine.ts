@@ -1,6 +1,12 @@
-import { assign, setup } from 'xstate';
+import { assign, sendParent, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
+import {
+  backgroundGuards,
+  backgroundStepLeft,
+  createBackgroundContents,
+  waitingState,
+} from './run-background.helpers';
 import {
   createRunContents,
   createRunDelays,
@@ -9,11 +15,10 @@ import {
   endedAtTimeUp,
   endedCountdown,
   extendedStep,
-  isRunEnded,
-  isRunGoing,
   overtimeState,
   toFirstContents,
 } from './routine-run-actions.helpers';
+import { isRunEnded, isRunGoing, keepingState } from './run-going.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
@@ -24,12 +29,16 @@ import {
 } from './routine-run-requests.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  const contents = { ...createRunContents(clock), ...createSkipContents(clock) };
+  const contents = {
+    ...createRunContents(clock),
+    ...createSkipContents(clock),
+    ...createBackgroundContents(clock),
+  };
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
     delays: createRunDelays(clock),
-    guards: createRunGuards(clock),
+    guards: { ...createRunGuards(clock), ...backgroundGuards },
     actions: {
       ...createRunWrites(apis, clock),
       startRun: assign(contents.started),
@@ -42,6 +51,10 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       extendStep: assign(contents.extended),
       stopStep: assign(contents.stopped),
       closeNote: assign(contents.noteClosed),
+      handOverTask: sendParent(contents.taskHandedOver),
+      leaveTask: assign(contents.taskLeft),
+      placeTasks: assign(contents.tasksPlaced),
+      recordBackgroundStep: assign(contents.backgroundStepEnded),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -72,6 +85,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
         on: {
           stepRefused: { actions: 'recordStepRefusal' },
           noteClosed: { actions: 'closeNote' },
+          backgroundStepEnded: { actions: 'recordBackgroundStep' },
           pageHidden: { guard: isRunGoing, actions: 'saveRun' },
         },
         states: {
@@ -79,10 +93,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             initial: 'advancing',
             on: {
               stopConfirmed: { guard: isRunGoing, target: '.stopped', actions: 'stopStep' },
+              tasksPlaced: { guard: isRunGoing, actions: ['placeTasks', 'saveRun'] },
             },
             states: {
               advancing: {
                 always: [
+                  backgroundStepLeft,
+                  { guard: 'isWaitingForTask', target: 'waiting' },
                   { guard: 'isRunOver', target: 'complete' },
                   { guard: 'isPaused', target: 'paused' },
                   { target: 'running' },
@@ -98,6 +115,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               overtime: overtimeState,
+              waiting: waitingState,
               paused: {
                 initial: 'starting',
                 states: pauseStates,
@@ -121,7 +139,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             states: {
               starting: {
                 always: [
-                  { guard: 'isRestored', target: 'waitingForEnd' },
+                  { guard: 'isStartRecorded', target: 'waitingForEnd' },
                   { target: 'recordingStart' },
                 ],
               },
@@ -168,21 +186,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               },
             },
           },
-          keeping: {
-            initial: 'waiting',
-            states: {
-              waiting: {
-                after: {
-                  runSaveInterval: {
-                    guard: isRunGoing,
-                    target: 'waiting',
-                    reenter: true,
-                    actions: 'saveRun',
-                  },
-                },
-              },
-            },
-          },
+          keeping: keepingState,
         },
       },
     },

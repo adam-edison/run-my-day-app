@@ -43,6 +43,17 @@ export function toLooplessStepSaves(
   });
 }
 
+export function toRoutineWithoutTasks(routine: Routine, taskIds: string[]): Routine {
+  const entries = routine.entries.flatMap((entry): Routine['entries'] => {
+    if ('routine' in entry) {
+      return [{ ...entry, routine: toRoutineWithoutTasks(entry.routine, taskIds) }];
+    }
+
+    return taskIds.includes(entry.task.id) ? [] : [entry];
+  });
+  return { ...routine, entries };
+}
+
 function toPlayedTasks(routine: Routine, history: DayAndTimeHistory, now: string): PlayedTask[] {
   const tasksAfterRun = new Map<string, Task>();
   return toEntryTasks(routine, []).flatMap((entry, index) => {
@@ -95,6 +106,7 @@ function toOpenRunSteps({ task, entryKey, routines }: PlayedTask): RunStep[] {
           stepTitle: step.title,
           estimateSeconds: step.estimateSeconds,
           waitForDone: step.waitForDone,
+          runsInBackground: step.runsInBackground,
           loopNumber: loop + 1,
           loopCount: step.loopCount,
           group,

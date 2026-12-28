@@ -3,15 +3,15 @@ import { View } from 'react-native';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
-import { type HistoryDayHeaderProps, historyDayHeaderHeight } from '../history.domain';
+import { cardPadding, listHeadingHeight, type ListHeadingProps } from '../layout.domain';
 
-export function HistoryDayHeader({ label }: HistoryDayHeaderProps) {
+export function ListHeading({ title }: ListHeadingProps) {
   const styles = useStyles();
 
   return (
     <View style={styles.header}>
-      <ThemedText role="heading" aria-level={2} variant="muted" style={styles.label}>
-        {label}
+      <ThemedText role="heading" aria-level={2} variant="muted" style={styles.title}>
+        {title}
       </ThemedText>
     </View>
   );
@@ -19,12 +19,12 @@ export function HistoryDayHeader({ label }: HistoryDayHeaderProps) {
 
 const useStyles = themedStyles(colors => ({
   header: {
-    height: historyDayHeaderHeight,
+    height: listHeadingHeight,
     paddingTop: 9,
-    paddingHorizontal: 15,
+    paddingHorizontal: cardPadding,
     borderBottomWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.background,
   },
-  label: { fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: 17 },
+  title: { fontFamily: fontFamily.semibold, fontSize: fontSize.caption, lineHeight: 17 },
 }));

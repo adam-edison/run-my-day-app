@@ -1,0 +1,128 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  openRunAt,
+  playUntil,
+  readBackground,
+  readCurrent,
+  startRoutine,
+  toLaundry,
+  toStepTask,
+} from '../_fixtures/routine-run/background-run';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('a task in the background after a stop', () => {
+  it('plays Fold in Work after you stopped Housework at 10:00 while Dry was in the background', async () => {
+    const { actor } = await openRunAt('09:57', {
+      Housework: [
+        toStepTask('Laundry', [
+          ['Dry', 90, 'background'],
+          ['Fold', 10],
+        ]),
+        toStepTask('Vacuum', [['Vacuum', 60]]),
+      ],
+      Work: [
+        toStepTask('Report', [
+          ['Draft', 95],
+          ['Review', 20],
+        ]),
+      ],
+    });
+    await startRoutine(actor, 'Housework');
+    await playUntil('10:00');
+    actor.send({ type: 'stopConfirmed' });
+    await startRoutine(actor, 'Work');
+
+    await playUntil('11:34');
+    const beforeDraftEnds = readCurrent(actor);
+    await playUntil('11:35');
+    const fold = readCurrent(actor);
+    await playUntil('11:45');
+    const afterFold = readCurrent(actor);
+
+    expect(beforeDraftEnds).toBe('Work: Draft, running');
+    expect(fold).toBe('Work: Fold, running');
+    expect(afterFold).toBe('Work: Review, running');
+    actor.stop();
+  });
+
+  it('starts Fold at once under the name of Housework when nothing is running', async () => {
+    const { actor, runLogApi } = await openRunAt('09:57', {
+      Housework: [
+        toStepTask('Laundry', [
+          ['Dry', 90, 'background'],
+          ['Fold', 10],
+        ]),
+        toStepTask('Vacuum', [['Vacuum', 60]]),
+      ],
+    });
+    await startRoutine(actor, 'Housework');
+    await playUntil('10:00');
+    actor.send({ type: 'stopConfirmed' });
+
+    await playUntil('11:26');
+    const before = readCurrent(actor);
+    await playUntil('11:27');
+    const fold = readCurrent(actor);
+    await playUntil('11:37');
+    const after = readCurrent(actor);
+
+    expect(before).toBe('Housework: Vacuum, stopped');
+    expect(fold).toBe('Housework: Fold, running');
+    expect(after).toBe('Housework: nothing, complete');
+    expect(runLogApi.recordRunStart.mock.calls.map(([start]) => start.startedAt)).toEqual([
+      '2026-12-16T09:57:00.000Z',
+      '2026-12-16T11:27:00.000Z',
+    ]);
+    actor.stop();
+  });
+
+  it('starts Housework again with Vacuum while Wash runs, and Load dryer comes up when Wash ends', async () => {
+    const { actor } = await openRunAt('09:00', {
+      Housework: [toLaundry(), toStepTask('Vacuum', [['Vacuum', 20]])],
+    });
+    await startRoutine(actor, 'Housework');
+    await playUntil('09:20');
+    actor.send({ type: 'stopConfirmed' });
+    await playUntil('09:30');
+
+    await startRoutine(actor, 'Housework');
+    const again = [readCurrent(actor), ...readBackground(actor)];
+    await playUntil('09:49');
+    await playUntil('09:50');
+    const back = readCurrent(actor);
+
+    expect(again).toEqual(['Housework: Vacuum, running', 'Wash, 20 min']);
+    expect(back).toBe('Housework: Load dryer, running');
+    actor.stop();
+  });
+
+  it('leaves Load dryer open and records Wash as done when you stop the run in which it returned', async () => {
+    const laundry = toLaundry();
+    const { actor, markStepDone, runLogApi } = await openRunAt('09:00', { Housework: [laundry] });
+    await startRoutine(actor, 'Housework');
+    await playUntil('09:52');
+
+    actor.send({ type: 'stopConfirmed' });
+    await playUntil('12:00');
+
+    expect(readCurrent(actor)).toBe('Housework: Load dryer, stopped');
+    expect(markStepDone.mock.calls.map(([request]) => request.stepId)).toEqual([
+      laundry.steps[0]?.id,
+      laundry.steps[1]?.id,
+    ]);
+    expect(runLogApi.recordRunEnd.mock.calls[0]?.[0].stepRuns).toMatchObject([
+      { stepId: laundry.steps[0]?.id, outcome: 'done', realSeconds: 300 },
+      { stepId: laundry.steps[1]?.id, outcome: 'done', realSeconds: 2700 },
+      { stepId: laundry.steps[2]?.id, outcome: 'interrupted', realSeconds: 120 },
+    ]);
+    actor.stop();
+  });
+});

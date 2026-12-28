@@ -2,7 +2,7 @@
 
 The activity log records each event with its time, the item it is about, and the old and new values of each field that changed. It records these events:
 
-- Steps: each add and delete, each edit of a step's title, estimate, loop count, or wait for done setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
+- Steps: each add and delete, each edit of a step's title, estimate, loop count, wait for done setting, or runs in the background setting, each step run with its estimate at the time it ran, its real time, and whether it ended Done, Skipped, or Interrupted, every step status change, each loop end with its real time, each extend with the time added, each pause and resume, each send to the background and return with its length, and each metric the step records.
 - Step groups: each add and delete, and each edit of a group's name or loop count.
 - Tasks: every task status change, archives and restores included, each add, each extra completion, each missed step, each due date move, each edit of a task field such as its title, each move of its steps into a new order, and each unscheduling with its reason, such as Overbooked.
 - Blocks and routines: each archive and restore of a routine, each block start, end, and restart within one event, each interruption by an appointment or a block end, and each routine run start and its end as complete or incomplete.

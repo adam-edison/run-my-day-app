@@ -2,8 +2,9 @@ import type { HistoryListItem } from '@run-my-day/core/history-screen';
 
 import { PageList } from '../../navigation/components/PageList.component';
 import { rowMinHeight } from '../../theme/theme.domain';
-import { historyDayHeaderHeight, type HistoryListProps } from '../history.domain';
-import { HistoryDayHeader } from './HistoryDayHeader.component';
+import { ListHeading } from '../../layout/components/ListHeading.component';
+import { listHeadingHeight } from '../../layout/layout.domain';
+import type { HistoryListProps } from '../history.domain';
 import { HistoryRow } from './HistoryRow.component';
 
 export function HistoryList({ items, filter, onOpenEntry }: HistoryListProps) {
@@ -17,7 +18,7 @@ export function HistoryList({ items, filter, onOpenEntry }: HistoryListProps) {
       keyExtractor={item => item.id}
       renderItem={item =>
         item.type === 'day' ? (
-          <HistoryDayHeader label={item.label} />
+          <ListHeading title={item.label} />
         ) : (
           <HistoryRow entry={item.entry} isStriped={item.isStriped} onOpen={onOpenEntry} />
         )
@@ -27,7 +28,7 @@ export function HistoryList({ items, filter, onOpenEntry }: HistoryListProps) {
 }
 
 function toItemHeight(item: HistoryListItem): number {
-  return isDay(item) ? historyDayHeaderHeight : rowMinHeight;
+  return isDay(item) ? listHeadingHeight : rowMinHeight;
 }
 
 function isDay(item: HistoryListItem): boolean {

@@ -1,8 +1,9 @@
-import type { RoutineRunState } from './routine-run.domain';
+import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type { ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
 
-const noRunState: Omit<RoutineRunState, 'phase'> = {
+const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
+  runId: '',
   routineId: '',
   routineName: '',
   steps: [],
@@ -18,18 +19,19 @@ const noRunState: Omit<RoutineRunState, 'phase'> = {
 };
 
 export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineRunState {
+  const { background } = context;
   const [shown] = listShownRun(context.runs);
 
   if (shown === undefined) {
-    return { ...noRunState, phase: value === 'open' ? 'idle' : 'loading' };
+    return { ...noRunState, background, phase: value === 'open' ? 'idle' : 'loading' };
   }
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
-  return { ...toRunState(shown.snapshot), notes };
+  return { ...toRunState(shown.snapshot), background, notes };
 }
 
 export function toRunListState({ context }: RunListSnapshot): RunListState {
-  const waiting = toWaitingRuns(context.runs);
+  const waiting = toWaitingRuns(context.runs).filter(run => toRunPhase(run.snapshot) === 'paused');
   const waitingRuns = waiting.map(({ snapshot }) => {
     const { runId, routineId, routineName } = snapshot.context;
     return { runId, routineId, routineName };
@@ -46,7 +48,11 @@ export function toWaitingRuns(runs: ListedRun[]): ListedRun[] {
   return runs.filter(isGoing).slice(0, -1);
 }
 
+export function isGoingPhase(phase: RoutineRunPhase): boolean {
+  return phase === 'running' || phase === 'paused' || phase === 'waiting';
+}
+
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
-  return phase === 'running' || phase === 'paused';
+  return isGoingPhase(phase);
 }

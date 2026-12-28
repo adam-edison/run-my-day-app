@@ -1,4 +1,6 @@
-import type { RunBarState, RunBarTime } from './routine-run.domain';
+import { toBackgroundSteps } from './background-task.helpers';
+import type { RoutineRunState } from './routine-run.domain';
+import type { RunBarState, RunBarStep, RunBarTime } from './run-bar.domain';
 import {
   toCountdownText,
   toOvertimeLabel,
@@ -17,6 +19,25 @@ export function toFillPercent(leftMilliseconds: number, totalMilliseconds: numbe
   const positiveLeft = Math.max(leftMilliseconds, 0);
   const left = Math.min(positiveLeft, totalMilliseconds);
   return (left / totalMilliseconds) * FULL_PERCENT;
+}
+
+export function toRunBarStep(state: RoutineRunState, now: number): RunBarStep {
+  const { steps, currentIndex, phase } = state;
+  const [awaited] = phase === 'waiting' ? toBackgroundSteps(state) : [];
+
+  if (awaited === undefined) {
+    const stepTitle = steps[currentIndex]?.stepTitle ?? '';
+    return { stepTitle, time: toRunBarTime(state, now) };
+  }
+
+  const countdown = {
+    steps: [awaited],
+    currentIndex: 0,
+    currentEndsAt: awaited.endsAt,
+    pausedAt: null,
+    isOvertime: false,
+  };
+  return { stepTitle: awaited.stepTitle, time: toRunBarTime(countdown, now) };
 }
 
 export function toRunBarTime(state: RunBarState, now: number): RunBarTime {

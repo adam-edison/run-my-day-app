@@ -76,7 +76,9 @@ export function toChangedRuns(
     return { runs: changedRuns, message };
   }
 
-  if (before.actor !== after.actor && before.actor.id === changedId) {
+  const isWaitingForTask = toRunPhase(after.snapshot) === 'waiting';
+
+  if (before.actor !== after.actor && before.actor.id === changedId && !isWaitingForTask) {
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
@@ -119,8 +121,9 @@ function toUpdatedRuns(
   return [...updated.filter(run => !justEnded.includes(run)), ...justEnded];
 }
 
-function toPauseOrder({ pausedAt }: SavedRun): number {
-  return pausedAt ?? Number.MAX_SAFE_INTEGER;
+function toPauseOrder({ pausedAt, steps, currentIndex, currentStartedAt }: SavedRun): number {
+  const isWaiting = currentIndex >= steps.length;
+  return isWaiting ? currentStartedAt : (pausedAt ?? Number.MAX_SAFE_INTEGER);
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {

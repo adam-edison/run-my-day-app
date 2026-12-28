@@ -2,6 +2,7 @@ import { assertEvent, assign, enqueueActions, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { createRoutineRunMachine } from './routine-run.machine';
+import { createRoutineRunRequests } from './routine-run-requests.helpers';
 import type { RunListMachineTypes } from './run-list.domain';
 import {
   isOccupied,
@@ -19,7 +20,13 @@ import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
 
-export const emptyRunList = { runs: [], startingRun: null, request: null, message: null };
+export const emptyRunList = {
+  runs: [],
+  startingRun: null,
+  request: null,
+  message: null,
+  background: [],
+};
 
 const shownRunCommands = [
   'retried',
@@ -38,6 +45,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
     actors: {
       readSavedRuns: createSavedRunsRead(apis.runStore),
       routineRun: createRoutineRunMachine(apis, clock),
+      saveStep: createRoutineRunRequests(apis).saveStep,
     },
     guards: {
       isRunListed: input => listRequestedRun(input).length > 0,
@@ -73,7 +81,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
           return { actor, snapshot: actor.getSnapshot() };
         });
-        return { runs };
+        return { runs, background: event.background };
       }),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
         const dropped = context.runs.filter(run => !isGoing(run) && isSettled(run));
@@ -88,8 +96,9 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         enqueue.assign(({ event, spawn }) => {
           assertEvent(event, ['runRequested', 'runOpened']);
           const { runId, routineId } = event;
-          const { deviceTimeZone, runs } = context;
-          const input = { deviceTimeZone, runId, routineId, savedRun: null };
+          const { deviceTimeZone, runs, background } = context;
+          const busyTaskIds = background.flatMap(task => task.steps.map(({ taskId }) => taskId));
+          const input = { deviceTimeZone, runId, routineId, savedRun: null, busyTaskIds };
           const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
           const started = { actor, snapshot: actor.getSnapshot() };
           return runs.some(isGoing)

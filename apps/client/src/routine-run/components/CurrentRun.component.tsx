@@ -1,4 +1,4 @@
-import { toRunEndText } from '@run-my-day/core/routine-run';
+import { listNextSteps, toBackgroundSteps, toRunEndText } from '@run-my-day/core/routine-run';
 import { View } from 'react-native';
 
 import { useScreenHeaderActions } from '../../layout/hooks/use-screen-header-actions.hook';
@@ -8,16 +8,23 @@ import { useScreenTools } from '../../layout/hooks/use-screen-tools.hook';
 import { KeepScreenOnButton } from '../../screen-wake-lock/components/KeepScreenOnButton.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import type { CurrentRunProps } from '../routine-run.domain';
+import { BackgroundStepLine } from './BackgroundStepLine.component';
 import { MinimizeButton } from './MinimizeButton.component';
 import { RunMenu } from './RunMenu.component';
 import { RunNextStep } from './RunNextStep.component';
 import { RunNotice } from './RunNotice.component';
 import { RunStepPanel } from './RunStepPanel.component';
+import { RunWaitPanel } from './RunWaitPanel.component';
 import { WaitingRunLine } from './WaitingRunLine.component';
 
 export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
   const styles = useStyles();
   const { state, waitingRuns, now, screenOn, send } = run;
+  const steps = toBackgroundSteps(state);
+  const [awaited, ...others] = steps;
+  const isWaiting = state.phase === 'waiting' && awaited !== undefined;
+  const [lineStep] = isWaiting ? others : steps;
+  const [nextStep] = listNextSteps(state);
   useScreenTitle(state.routineName);
   useScreenTitleNote({ text: `ends ${toRunEndText(state, now)}`, place: 'below' });
   useScreenHeaderActions({
@@ -25,11 +32,13 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
     end: (
       <>
         <KeepScreenOnButton screenOn={screenOn} />
-        <RunMenu
-          key={state.routineId}
-          onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
-          onSkipTask={() => send({ type: 'taskSkipped' })}
-        />
+        {!isWaiting && (
+          <RunMenu
+            key={state.routineId}
+            onPauseFor={lengthSeconds => send({ type: 'paused', lengthSeconds })}
+            onSkipTask={() => send({ type: 'taskSkipped' })}
+          />
+        )}
       </>
     ),
   });
@@ -39,14 +48,33 @@ export function CurrentRun({ run, onMinimize, onOpenSteps }: CurrentRunProps) {
         waitingRuns={waitingRuns}
         onResume={runId => send({ type: 'runResumed', runId })}
       />
-      <RunNextStep nextStep={state.steps[state.currentIndex + 1]} onPress={onOpenSteps} />
+      {lineStep !== undefined && (
+        <BackgroundStepLine
+          shownStep={lineStep}
+          steps={steps}
+          now={now}
+          onExtend={(id, addedSeconds) => send({ type: 'backgroundExtended', id, addedSeconds })}
+        />
+      )}
+      <RunNextStep nextStep={nextStep} onPress={onOpenSteps} />
     </>
   );
 
   return (
     <View style={styles.page}>
       <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
-      <RunStepPanel state={state} now={now} send={send} />
+      {isWaiting ? (
+        <RunWaitPanel
+          key={awaited.id}
+          step={awaited}
+          now={now}
+          onExtend={addedSeconds =>
+            send({ type: 'backgroundExtended', id: awaited.id, addedSeconds })
+          }
+        />
+      ) : (
+        <RunStepPanel state={state} now={now} send={send} />
+      )}
     </View>
   );
 }

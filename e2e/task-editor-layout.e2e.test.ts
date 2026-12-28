@@ -32,6 +32,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
   const insertBar = page.getByRole('toolbar', { name: 'Insert between steps' });
   const settings = page.getByRole('button', { name: /^Settings of / });
   const outline = page.getByRole('dialog', { name: 'Outline' });
+  const background = page.getByRole('switch', { name: 'Runs in the background' });
 
   await createAccount(page, 'editor-layout@example.com');
   await checkPlainTask(page);
@@ -107,7 +108,8 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
 
   await checkScreen(page, 'the page of a step', async () => {
     await settings.nth(1).click();
-    await expect(page.getByRole('form', { name: 'Edit step' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Wait for done' })).toBeVisible();
+    await expect(background).not.toBeChecked();
   });
 
   await checkScreen(page, 'the statuses of a step', async () => {
@@ -139,6 +141,18 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await expect(dialog.getByRole('alert')).toBeVisible();
   });
   await page.keyboard.press('Escape');
+  await closeStep(page);
+
+  await checkScreen(
+    page,
+    'the page of a step with a short name that runs in the background',
+    async () => {
+      await settings.last().click();
+      await background.click();
+      await expect(background).toBeChecked();
+      await expect(page.getByRole('switch', { name: 'Wait for done' })).toBeHidden();
+    }
+  );
   await closeStep(page);
 
   await checkScreen(page, 'the page of a group', async () => {
