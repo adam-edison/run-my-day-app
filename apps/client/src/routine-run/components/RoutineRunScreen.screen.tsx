@@ -1,6 +1,6 @@
 import { useRunPage, useRunRequest } from '../hooks/use-routine-run.hook';
 import type { RoutineRunScreenProps } from '../routine-run.domain';
-import { toEndPage, toMissingPage } from '../run-over-page';
+import { toEndPage, toMissingPage, toNothingRunningPage } from '../run-over-page';
 import { CurrentRun } from './CurrentRun.component';
 import { RunOver } from './RunOver.component';
 import { RunStart } from './RunStart.component';
@@ -19,6 +19,10 @@ export function RoutineRunScreen({ source, onMinimize, onOpenSteps }: RoutineRun
         onOpenSteps={onOpenSteps}
       />
     );
+  }
+
+  if (state.phase === 'idle' && source.type !== 'routine') {
+    return <RunOver page={toNothingRunningPage(source)} />;
   }
 
   const endPage = state.phase === 'notFound' ? toMissingPage(state.source) : toEndPage(state);

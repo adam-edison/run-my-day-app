@@ -86,12 +86,14 @@ export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditor
         titleError={state.titleError}
         errorMessage={toTaskErrorMessage(state)}
         startAction={
-          <RunTitleAction
-            source={{ type: 'task', id }}
-            canStart={access.canEdit}
-            saveStatus={saveStatus}
-            isSettled={access.isSettled}
-          />
+          access.isReadOnly ? null : (
+            <RunTitleAction
+              source={{ type: 'task', id }}
+              canStart={access.canEdit}
+              saveStatus={saveStatus}
+              isSettled={access.isSettled}
+            />
+          )
         }
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}

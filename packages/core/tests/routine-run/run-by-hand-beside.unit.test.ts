@@ -89,6 +89,47 @@ describe('a run by hand beside other runs', () => {
     actor.stop();
   });
 
+  it('says that Buy stamps ended, and not that it is complete, when you skip it while Morning routine waits', async () => {
+    const task = toTaskOf('Errands', [{ title: 'Buy stamps', estimateSeconds: 20 * 60 }]);
+    const { actor, start } = openRunsByHand(task);
+    start({ type: 'routine', id: 'Morning routine' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    start(toStepSource(task, 'Buy stamps'));
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    actor.send({ type: 'stepSkipped' });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readRunList(actor)).toEqual({
+      shown: 'Morning routine',
+      phase: 'paused',
+      waiting: [],
+      message: {
+        type: 'runEnded',
+        name: 'Buy stamps',
+        outcome: 'ended',
+        waitingName: 'Morning routine',
+      },
+    });
+    actor.stop();
+  });
+
+  it.each(['step', 'task'] as const)(
+    'starts nothing when the run page of a %s opens without a run',
+    async type => {
+      const task = toTaskOf('Errands', [{ title: 'Buy stamps' }]);
+      const source = type === 'step' ? toStepSource(task, 'Buy stamps') : { type, id: task.id };
+      const { actor, runLogApi } = openRunsByHand(task);
+
+      actor.send({ type: 'runOpened', source, runId: '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a' });
+      await vi.advanceTimersByTimeAsync(MINUTE);
+
+      expect(toRoutineRunState(actor.getSnapshot()).phase).toBe('idle');
+      expect(runLogApi.recordRunStart).not.toHaveBeenCalled();
+      actor.stop();
+    }
+  );
+
   it('keeps Morning routine running when Buy stamps is already done', async () => {
     const task = toTaskOf('Errands', [
       { title: 'Buy stamps', status: 'done' },

@@ -36,7 +36,11 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
             { guard: 'isStarting' },
             { actions: ['dropEndedRuns', 'startRun'] },
           ],
-          runOpened: [{ guard: 'isOccupied' }, { actions: ['dropEndedRuns', 'startRun'] }],
+          runOpened: [
+            { guard: 'isOccupied' },
+            { guard: 'isRoutineOpened', actions: ['dropEndedRuns', 'startRun'] },
+            { actions: 'dropEndedRuns' },
+          ],
           runResumed: { actions: ['resumeRun', 'holdWaitingRuns'] },
           'xstate.snapshot.*': [
             { guard: 'isFromStartingRun', actions: ['recordStartingRun', 'holdWaitingRuns'] },

@@ -211,6 +211,8 @@ export interface RoutineRunState {
   notes: SaveNote[];
 }
 
+export type RunEnding = 'stopped' | 'ended' | 'complete';
+
 export type RoutineRunSnapshot = SnapshotFrom<ReturnType<typeof createRoutineRunMachine>>;
 
 export interface RunBarState extends Pick<

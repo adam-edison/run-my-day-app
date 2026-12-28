@@ -1,6 +1,6 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
-import type { RoutineRunSnapshot, RunCommand, SavedRun } from './routine-run.domain';
+import type { RoutineRunSnapshot, RunCommand, RunEnding, SavedRun } from './routine-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type { createRunListMachine } from './run-list.machine';
 import type { RunSource } from './run-source.domain';
@@ -14,7 +14,7 @@ export type RunMessage =
   | {
       type: 'runEnded';
       name: string;
-      outcome: 'complete' | 'stopped';
+      outcome: RunEnding;
       waitingName: string;
     }
   | { type: 'nothingPlays'; sourceType: RunSource['type']; name: string }

@@ -43,6 +43,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isRunListed: input => listRequestedRun(input).length > 0,
       isStarting,
       isOccupied,
+      isRoutineOpened: ({ event }) => event.type === 'runOpened' && event.source.type === 'routine',
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
       isRunChanged: ({ context, event }) => {

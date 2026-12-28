@@ -2,7 +2,11 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 
 import { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
 import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
-import { openSignedInApp } from '../../_fixtures/routine-run/signed-in-run';
+import {
+  morningId,
+  openSignedInApp,
+  toMorningRoutine,
+} from '../../_fixtures/routine-run/signed-in-run';
 import { getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
 import { toKitchenTask } from '../../_fixtures/task/kitchen-task';
 
@@ -79,8 +83,25 @@ describe('running a task by hand', () => {
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
 
     expect(screen).toHavePathname(kitchenPath);
-    expect(await screen.findByRole('button', { name: 'Start' })).toBeDisabled();
+    expect(await screen.findByText('Done, read-only')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeOnTheScreen();
     expect(server.taskApi.tasks[0]?.status).toBe('done');
+  });
+
+  it('keeps the path through Morning routine after its run', async () => {
+    const user = userEvent.setup();
+    const task = toKitchenTask();
+    const server = new DeviceServerFake({ tasks: [task], routines: [toMorningRoutine([task])] });
+    const address = `${kitchenPath}?trail=${morningId}`;
+    await openSignedInApp(await openDeviceDatabase(), server, address);
+    await user.press(await screen.findByRole('button', { name: 'Start' }));
+    await user.press(await screen.findByRole('button', { name: 'Skip' }));
+    await user.press(await screen.findByRole('button', { name: 'Skip' }));
+
+    await user.press(await screen.findByRole('button', { name: 'Back to the task' }));
+
+    expect(screen).toHavePathname(kitchenPath);
+    expect(await screen.findByRole('link', { name: /Morning routine/ })).toBeOnTheScreen();
   });
 
   it('lists Dishes and Counters on the page of steps, and returns to the run with Back', async () => {
@@ -126,13 +147,14 @@ describe('running a task by hand', () => {
   });
 
   it.each(['done', 'canceled', 'archived'] as const)(
-    'turns Start off on a task with the status %s, and on its step',
+    'shows no Start on a task with the status %s, and turns it off on its step',
     async status => {
       const server = new DeviceServerFake({ tasks: [{ ...toKitchenTask(), status }] });
       const database = await openDeviceDatabase();
       await openSignedInApp(database, server, kitchenPath);
 
-      expect(await screen.findByRole('button', { name: 'Start' })).toBeDisabled();
+      expect(await screen.findByText(/, read-only$/)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Start' })).not.toBeOnTheScreen();
 
       await screen.unmount();
       await openSignedInApp(database, server, dishesPath);

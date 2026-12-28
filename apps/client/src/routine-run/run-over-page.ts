@@ -1,4 +1,4 @@
-import type { RoutineRunState, RunSource } from '@run-my-day/core/routine-run';
+import { type RoutineRunState, type RunSource, toRunEnding } from '@run-my-day/core/routine-run';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleX from 'lucide-react-native/icons/circle-x';
 
@@ -16,6 +16,12 @@ const nothingPlayedHints = {
   step: 'This step has nothing left to play.',
 };
 
+const skippedHints = {
+  routine: undefined,
+  task: 'What you skipped is still open.',
+  step: 'You skipped this step, so it is still open.',
+};
+
 export function toMissingPage(source: RunSource): RunOverPage {
   const { type } = source;
   return { source, title: `Run ${type}`, message: `This ${type} could not be found.` };
@@ -30,7 +36,11 @@ export function toEndPage({
   source,
   name,
   steps,
-}: Pick<RoutineRunState, 'phase' | 'source' | 'name' | 'steps'>): RunOverPage | null {
+  skippedIndexes,
+}: Pick<
+  RoutineRunState,
+  'phase' | 'source' | 'name' | 'steps' | 'skippedIndexes'
+>): RunOverPage | null {
   if (phase === 'stopped') {
     return { source, title: name, message: `${name} stopped`, icon: CircleX };
   }
@@ -39,11 +49,19 @@ export function toEndPage({
     return null;
   }
 
+  if (steps.length === 0 && source.type !== 'routine') {
+    return { source, title: name, message: nothingPlayedHints[source.type] };
+  }
+
+  if (toRunEnding({ phase, source, skippedIndexes }) === 'ended') {
+    return { source, title: name, message: `${name} ended`, hint: skippedHints[source.type] };
+  }
+
   return {
     source,
     title: name,
     message: `${name} complete`,
-    hint: steps.length === 0 ? nothingPlayedHints[source.type] : undefined,
+    hint: steps.length === 0 ? nothingPlayedHints.routine : undefined,
     icon: CircleCheck,
   };
 }

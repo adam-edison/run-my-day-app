@@ -1,7 +1,7 @@
 import { matchesState } from 'xstate';
 
 import type { RoutineRunSnapshot, SavedRun } from './routine-run.domain';
-import { toRunPhase } from './routine-run-state.helpers';
+import { toRunEnding, toRunPhase, toRunState } from './routine-run-state.helpers';
 import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
 import { isGoing, listShownRun } from './run-list-state.helpers';
 
@@ -124,10 +124,11 @@ function toPauseOrder({ pausedAt }: SavedRun): number {
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {
+  const state = toRunState(ended);
   return {
     type: 'runEnded',
     name: ended.context.name,
-    outcome: toRunPhase(ended) === 'stopped' ? 'stopped' : 'complete',
+    outcome: toRunEnding(state),
     waitingName: waiting.snapshot.context.name,
   };
 }

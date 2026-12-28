@@ -93,15 +93,39 @@ describe('running a step by hand', () => {
     expect(screen.getByLabelText('Paused Dishes')).toBeOnTheScreen();
   });
 
-  it('says that Dishes has nothing left to play when its run page opens after it is done', async () => {
-    const task = toKitchenTask();
-    const steps = task.steps.map(step => ({ ...step, status: 'done' as const }));
-    const server = new DeviceServerFake({ tasks: [{ ...task, steps, status: 'done' }] });
-    await openSignedInApp(await openDeviceDatabase(), server, `${dishesPath}/run`);
-
-    expect(await screen.findByText('This step has nothing left to play.')).toBeOnTheScreen();
-
+  it('says that Dishes ended and is still open after you skip it', async () => {
     const user = userEvent.setup();
+    const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
+    await openSignedInApp(await openDeviceDatabase(), server, dishesPath);
+    await user.press(await screen.findByRole('button', { name: 'Start this step now' }));
+
+    await user.press(await screen.findByRole('button', { name: 'Skip' }));
+
+    expect(await screen.findByText('Dishes ended')).toBeOnTheScreen();
+    expect(screen.getByText('You skipped this step, so it is still open.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Back to the task' }));
+
+    expect(await screen.findByRole('button', { name: 'Start this step now' })).toBeEnabled();
+  });
+
+  it('starts no second run when its last page is reloaded', async () => {
+    const user = userEvent.setup();
+    const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
+    const database = await openDeviceDatabase();
+    await openSignedInApp(database, server, dishesPath);
+    await user.press(await screen.findByRole('button', { name: 'Start this step now' }));
+    await user.press(await screen.findByRole('button', { name: 'Done' }));
+    await screen.findByText('Dishes complete');
+    await passSeconds(5);
+
+    await screen.unmount();
+    await openSignedInApp(database, server, `${dishesPath}/run`);
+
+    expect(await screen.findByText('Nothing is running')).toBeOnTheScreen();
+    expect(screen.getByText('Start the step from its page.')).toBeOnTheScreen();
+    expect(server.runLogApi.starts).toHaveLength(1);
+
     await user.press(screen.getByRole('button', { name: 'Back to the task' }));
 
     expect(screen).toHavePathname(dishesPath);
@@ -123,14 +147,6 @@ describe('running a step by hand', () => {
     expect(getTimeLeft()).toHaveTextContent(/^(4:0\d|3:5\d)$/);
   });
 
-  it('says that a step could not be found when it is not in its task', async () => {
-    const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
-    const missing = `${kitchenPath}/steps/9e1f3a5b-7c6d-4e8f-8a0b-2c4d6e8f0a1b/run`;
-    await openSignedInApp(await openDeviceDatabase(), server, missing);
-
-    expect(await screen.findByText('This step could not be found.')).toBeOnTheScreen();
-  });
-
   it('says that the time was not saved when the task was deleted during the run', async () => {
     const user = userEvent.setup();
     const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
@@ -147,7 +163,7 @@ describe('running a step by hand', () => {
     ).toBeOnTheScreen();
   });
 
-  it('starts without a connection, and sends the start and the end when it is back', async () => {
+  it('starts without a connection, shows Dishes done on its page, and sends the start and the end when it is back', async () => {
     const user = userEvent.setup();
     const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
     await openSignedInApp(await openDeviceDatabase(), server, dishesPath);
@@ -161,6 +177,11 @@ describe('running a step by hand', () => {
     await screen.findByText('Dishes complete');
 
     expect(server.runLogApi.starts).toEqual([]);
+
+    await user.press(screen.getByRole('button', { name: 'Back to the task' }));
+
+    expect(await screen.findByRole('button', { name: 'Status, Done' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Start this step now' })).toBeDisabled();
 
     await act(async () => server.connectionEvents.change(true));
     await passSeconds(5);

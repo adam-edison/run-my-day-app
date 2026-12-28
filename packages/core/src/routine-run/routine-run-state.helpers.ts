@@ -1,4 +1,9 @@
-import type { RoutineRunPhase, RoutineRunSnapshot, RoutineRunState } from './routine-run.domain';
+import type {
+  RoutineRunPhase,
+  RoutineRunSnapshot,
+  RoutineRunState,
+  RunEnding,
+} from './routine-run.domain';
 import { toCurrentCountsFrom } from './run-extension.helpers';
 import { toCurrentEndsAt } from './run-time.helpers';
 
@@ -36,4 +41,17 @@ export function toRunPhase(snapshot: RoutineRunSnapshot): RoutineRunPhase {
   }
 
   return run === 'advancing' || run === 'overtime' ? 'running' : run;
+}
+
+export function toRunEnding({
+  phase,
+  source,
+  skippedIndexes,
+}: Pick<RoutineRunState, 'phase' | 'source' | 'skippedIndexes'>): RunEnding {
+  if (phase === 'stopped') {
+    return 'stopped';
+  }
+
+  const hasOpenStep = source.type !== 'routine' && skippedIndexes.length > 0;
+  return hasOpenStep ? 'ended' : 'complete';
 }

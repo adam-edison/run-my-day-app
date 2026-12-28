@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
@@ -11,8 +10,8 @@ import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth, spacing } from '../../theme/theme.domain';
 import { useRunPage } from '../hooks/use-routine-run.hook';
+import { useRunLeave } from '../hooks/use-run-leave.hook';
 import type { RunOverProps } from '../routine-run.domain';
-import { toStartPath } from '../run-paths';
 import { RunNotice } from './RunNotice.component';
 
 export function RunOver({ page }: RunOverProps) {
@@ -21,13 +20,13 @@ export function RunOver({ page }: RunOverProps) {
   const { state, send } = useRunPage();
   const { source, title, message, hint, icon: Icon } = page;
   const isRoutine = source.type === 'routine';
-  const startPath = toStartPath(source);
+  const leaveRun = useRunLeave(source);
   useScreenTitle(title);
   useScreenTitleNote({ text: isRoutine ? 'Plan › Routines' : 'Plan › Tasks', place: 'above' });
 
   return (
     <View>
-      <BackButton onBack={() => router.dismissTo(startPath)} />
+      <BackButton onBack={leaveRun} />
       <RunNotice notes={state.notes} onClose={() => send({ type: 'noteClosed' })} />
       <View style={styles.contents}>
         {Icon !== undefined && (
@@ -41,7 +40,7 @@ export function RunOver({ page }: RunOverProps) {
           <Button
             title={isRoutine ? 'Back to routines' : 'Back to the task'}
             variant="primary"
-            onPress={() => router.dismissTo(startPath)}
+            onPress={leaveRun}
           />
         </View>
       </View>
