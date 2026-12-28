@@ -48,7 +48,7 @@ export function AddFormTitle({
           placeholder={placeholder}
           placeholderTextColor={colors.mutedForeground}
           value={title}
-          style={styles.title}
+          style={[styles.title, hiddenOutline]}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onChangeText={onChangeTitle}
@@ -73,6 +73,8 @@ export function AddFormTitle({
   );
 }
 
+const hiddenOutline = { outlineWidth: 0 };
+
 const useStyles = themedStyles(colors => ({
   line: {
     flexShrink: 0,
@@ -92,7 +94,6 @@ const useStyles = themedStyles(colors => ({
     color: colors.foreground,
     fontFamily: fontFamily.semibold,
     fontSize: 19,
-    outlineWidth: 0,
   },
   error: { paddingTop: 8, paddingHorizontal: 16 },
 }));

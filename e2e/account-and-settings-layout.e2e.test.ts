@@ -1,6 +1,7 @@
 import { chooseFromAccountMenu, fillNewAccount, fillSignIn } from './_fixtures/account';
 import { readBox } from './_fixtures/boxes';
 import { blocksCalendarMenu, calendarTest, readAheadDialog } from './_fixtures/calendar';
+import { checkLabelPages } from './_fixtures/label-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { expect } from './_fixtures/test-with-server';
 
@@ -77,6 +78,8 @@ calendarTest(
       const dark = page.getByRole('button', { name: 'Dark', exact: true });
       expect((await readBox(dark)).height).toBe(44);
     });
+
+    await checkLabelPages(page);
 
     await checkScreen(page, 'the choice of the first day of the week', async () => {
       await page.goto('/settings/day-and-time');

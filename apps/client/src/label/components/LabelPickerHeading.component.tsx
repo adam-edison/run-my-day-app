@@ -29,7 +29,7 @@ const useStyles = themedStyles(colors => ({
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 40,
+    height: 41,
     paddingLeft: cardPadding,
     paddingRight: 4,
     borderBottomWidth: 1,

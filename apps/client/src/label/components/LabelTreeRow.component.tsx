@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 
 import { RowDragHandle } from '../../form/components/RowDragHandle.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
+import { useLabelSettleStyle } from '../hooks/use-label-settle-style.hook';
 import { labelRowHeights, type LabelTreeRowProps } from '../label-row.domain';
 import { LabelFoldButton } from './LabelFoldButton.component';
 import { LabelRowMenu } from './LabelRowMenu.component';
@@ -17,7 +18,7 @@ export function LabelTreeRow({
   isHeld,
   isDropTarget,
   isDraggable,
-  settleStyle,
+  settle,
   count,
   isChosen,
   onChoose,
@@ -28,6 +29,7 @@ export function LabelTreeRow({
 }: LabelTreeRowProps) {
   const styles = useStyles();
   const { label } = row;
+  const settleStyle = useLabelSettleStyle(label.id, settle);
   const isStriped = look === 'page' && index % 2 === 1;
 
   return (
@@ -41,19 +43,21 @@ export function LabelTreeRow({
         look === 'page' && styles.pageRow,
         (isStriped || isChosen) && styles.stripedRow,
         isHeld && styles.heldRow,
-        isHeld && settleStyle,
+        settleStyle,
       ]}
     >
       <LevelGuides level={level} />
-      <RowDragHandle
-        name={label.name}
-        height={labelRowHeights[look]}
-        isDraggable={isDraggable}
-        onMove={rows => onMoveByKeys(label.id, { rows, levels: 0 })}
-        onIndent={
-          label.kind === 'tag' ? levels => onMoveByKeys(label.id, { rows: 0, levels }) : undefined
-        }
-      />
+      <View style={styles.handle}>
+        <RowDragHandle
+          name={label.name}
+          height={labelRowHeights[look]}
+          isDraggable={isDraggable}
+          onMove={rows => onMoveByKeys(label.id, { rows, levels: 0 })}
+          onIndent={
+            label.kind === 'tag' ? levels => onMoveByKeys(label.id, { rows: 0, levels }) : undefined
+          }
+        />
+      </View>
       <LabelFoldButton row={row} onToggle={onToggleFold} />
       <LabelRowName
         label={label}
@@ -72,9 +76,9 @@ const useStyles = themedStyles(colors => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 2,
     backgroundColor: colors.card,
   },
+  handle: { marginRight: -3 },
   pageRow: { borderBottomWidth: 1, borderColor: colors.border },
   stripedRow: { backgroundColor: colors.stripe },
   heldRow: { backgroundColor: colors.now, boxShadow: colors.raisedShadow },

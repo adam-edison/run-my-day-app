@@ -50,6 +50,7 @@ export function LabelTree({
       <Sortable.Grid
         key={`${moves.refusalCount}`}
         activeItemScale={1}
+        inactiveItemOpacity={1}
         columns={1}
         rowGap={0}
         data={rows}
@@ -73,7 +74,7 @@ export function LabelTree({
               isHeld={item.label.id === drag.draggedId}
               isDropTarget={drag.spot !== null && drag.spot.intoId === item.label.id}
               isDraggable
-              settleStyle={drag.settleStyle}
+              settle={drag.settle}
               count={list.taskCounts[item.label.id] ?? 0}
               isChosen={item.label.id === chosenId}
               onChoose={onChoose}

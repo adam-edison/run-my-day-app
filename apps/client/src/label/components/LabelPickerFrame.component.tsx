@@ -83,7 +83,7 @@ export function LabelPickerFrame({
 const desktopListHeight = 420;
 
 const useStyles = themedStyles(() => ({
-  search: { gap: 7, paddingTop: 8, paddingBottom: 9, paddingHorizontal: cardPadding },
+  search: { gap: 7, paddingBottom: 2, paddingHorizontal: cardPadding },
   list: { flexShrink: 1 },
   desktopList: { maxHeight: desktopListHeight },
   contents: { paddingBottom: 24 },

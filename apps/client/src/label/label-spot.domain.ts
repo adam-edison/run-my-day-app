@@ -53,6 +53,12 @@ export interface LabelSortValues {
   settleDistance: SharedValue<number>;
 }
 
+export interface LabelSettle {
+  id: SharedValue<string | null>;
+  share: SharedValue<number>;
+  distance: SharedValue<number>;
+}
+
 export const levelWidth = 18;
 
 export const hiddenRowHeight = 1;

@@ -12,6 +12,7 @@ import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { checkLabelPickers, checkLabelsOnTasksPage } from './_fixtures/label-layout';
 import { openStatusesInLowWindow } from './_fixtures/low-window';
 import { checkPlainTask, checkStepsFromOtherDevice } from './_fixtures/task-from-elsewhere';
 import { chooseStatus } from './_fixtures/tasks';
@@ -23,7 +24,7 @@ const SHOWN_UNDER_TITLE = {
   isReasonBelowSaveLineAndTitle: true,
 };
 
-test('nothing in the task editor, on the page of a step, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
+test('nothing in the task editor, on the page of a step, in the choice of categories and tags, or in their dialogs is cut off, overlaps, or lies under a bar', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -41,6 +42,8 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await openTask(page, task);
     await expect(page.getByRole('button', { name: /^Expand First / })).toBeVisible();
   });
+
+  await checkLabelPickers(page);
 
   await checkScreen(page, 'its groups when they are open', async () => {
     await page.getByRole('button', { name: /^Expand First / }).click();
@@ -202,4 +205,6 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
     await expect(page.getByText('Canceled, read-only')).toBeVisible();
     await expect.poll(() => readReadOnlyEditorLayout(page)).toEqual(readOnlyLaidOut);
   });
+
+  await checkLabelsOnTasksPage(page);
 });

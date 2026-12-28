@@ -29,8 +29,19 @@ export function RowDragHandle({
       aria-label={`Move ${name}`}
       focusable={move !== undefined}
       aria-keyshortcuts={move === undefined ? undefined : toShortcuts(indent !== undefined)}
-      accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
-      onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
+      accessibilityActions={toRowActions(move, indent)}
+      onAccessibilityAction={({ nativeEvent }) => {
+        const offset = ACTION_OFFSETS[nativeEvent.actionName];
+        const levels = ACTION_LEVELS[nativeEvent.actionName];
+
+        if (offset !== undefined) {
+          move?.(offset);
+        }
+
+        if (levels !== undefined) {
+          indent?.(levels);
+        }
+      }}
       style={[styles.handle, { height }]}
     >
       <GripVertical
@@ -66,6 +77,14 @@ function toAltArrowMove(move: (offset: number) => void, indent?: (levels: number
   };
 }
 
+function toRowActions(move?: (offset: number) => void, indent?: (levels: number) => void) {
+  if (move === undefined) {
+    return undefined;
+  }
+
+  return indent === undefined ? MOVE_ACTIONS : [...MOVE_ACTIONS, ...INDENT_ACTIONS];
+}
+
 function toShortcuts(canIndent: boolean): string {
   const moves = 'Alt+ArrowUp Alt+ArrowDown';
   return canIndent ? `${moves} Alt+ArrowLeft Alt+ArrowRight` : moves;
@@ -79,6 +98,15 @@ const MOVE_ACTIONS = [
   { name: 'moveUp', label: 'Move up' },
   { name: 'moveDown', label: 'Move down' },
 ];
+
+const INDENT_ACTIONS = [
+  { name: 'moveIn', label: 'Move in' },
+  { name: 'moveOut', label: 'Move out' },
+];
+
+const ACTION_OFFSETS: Partial<Record<string, number>> = { moveUp: -1, moveDown: 1 };
+
+const ACTION_LEVELS: Partial<Record<string, number>> = { moveIn: 1, moveOut: -1 };
 
 const styles = StyleSheet.create({
   handle: {

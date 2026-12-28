@@ -2,15 +2,23 @@ import type { CalendarStatus } from '@run-my-day/core/calendar';
 import { act, userEvent, waitFor } from '@testing-library/react-native';
 import { screen } from 'expo-router/testing-library';
 
+import {
+  gardenId,
+  homeId,
+  toCategory,
+  toTag,
+  workId,
+} from '../../../../../packages/core/tests/_fixtures/label/labels';
 import { CalendarApiFake } from '../../_fakes/calendar/calendar-api.fake';
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { FailingDayAndTimeApiFake } from '../../_fakes/day-and-time/failing-day-and-time-api.fake';
+import { LabelApiFake } from '../../_fakes/label/label-api.fake';
 import { ThemeChoiceFake } from '../../_fakes/theme/theme-choice.fake';
 import { createAppClientsFake } from '../../_fixtures/app-clients.fake';
 import { openSettings } from '../../_fixtures/day-and-time/settings-routes';
 
 describe('settings page', () => {
-  it('lists the four groups in order, each with its current value', async () => {
+  it('lists the six groups in order, each with its current value', async () => {
     const calendarApi = new CalendarApiFake({ state: 'notConnected' });
     const dayAndTimeApi = new DayAndTimeApiFake([
       {
@@ -23,15 +31,23 @@ describe('settings page', () => {
     ]);
     const themeChoice = new ThemeChoiceFake('dark');
 
-    await openSettings(createAppClientsFake({ calendarApi, dayAndTimeApi, themeChoice }));
+    const labelApi = new LabelApiFake([
+      toCategory(workId, 'Work'),
+      toTag(homeId, 'Home'),
+      toTag(gardenId, 'Garden', { parentId: homeId }),
+    ]);
+
+    await openSettings(createAppClientsFake({ calendarApi, dayAndTimeApi, themeChoice, labelApi }));
 
     expect(await screen.findByText('Day starts at 05:00')).toBeOnTheScreen();
     const rows = screen.getAllByRole('link');
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(6);
     expect(rows[0]).toHaveTextContent('CalendarNot connected');
     expect(rows[1]).toHaveTextContent('Music libraryNo tracks yet');
-    expect(rows[2]).toHaveTextContent('Day and timeDay starts at 05:00');
-    expect(rows[3]).toHaveTextContent('DisplayDark');
+    expect(rows[2]).toHaveTextContent('Categories1');
+    expect(rows[3]).toHaveTextContent('Tags2');
+    expect(rows[4]).toHaveTextContent('Day and timeDay starts at 05:00');
+    expect(rows[5]).toHaveTextContent('DisplayDark');
     expect(screen.queryByTestId('settings-problem')).toBeNull();
   });
 
@@ -49,9 +65,9 @@ describe('settings page', () => {
     await openSettings(createAppClientsFake({ calendarApi, dayAndTimeApi }));
 
     const rows = await screen.findAllByRole('link');
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(6);
     expect(rows[0]).toHaveTextContent(/^Calendar$/);
-    expect(rows[2]).toHaveTextContent(/^Day and time$/);
+    expect(rows[4]).toHaveTextContent(/^Day and time$/);
   });
 
   it.each<{ status: CalendarStatus; value: string }>([

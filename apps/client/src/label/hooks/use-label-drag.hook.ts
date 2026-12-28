@@ -1,11 +1,6 @@
 import { useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import {
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { useAnimatedReaction, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { createLabelSortStrategy } from '../label-sort-strategy';
@@ -14,6 +9,8 @@ import type { LabelDragInput } from '../label.domain';
 import { toDeepestLevel, toHiddenIds, toSpotRows } from '../label-rows.helpers';
 
 const settleMilliseconds = 150;
+
+const dropMilliseconds = 300;
 
 export function useLabelDrag({ rows, labels, rowHeight, onDrop }: LabelDragInput) {
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -25,26 +22,26 @@ export function useLabelDrag({ rows, labels, rowHeight, onDrop }: LabelDragInput
   const spot = useSharedValue<LabelSpot | null>(null);
   const settleDistance = useSharedValue(0);
   const settleShare = useSharedValue(0);
+  const settledId = useSharedValue<string | null>(null);
   const [strategy] = useState(() => createLabelSortStrategy({ drag, start, spot, settleDistance }));
   useAnimatedReaction(
     () => spot.get(),
     next => {
       const isInto = next !== null && next.intoId !== null;
-      const settled = withTiming(isInto ? 1 : 0, { duration: settleMilliseconds });
+      const settled = withTiming(isInto ? 1 : 0, {
+        duration: next === null ? dropMilliseconds : settleMilliseconds,
+      });
       settleShare.set(settled);
       scheduleOnRN(setShownSpot, next);
     }
   );
-  const settleStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: settleShare.get() * settleDistance.get() }],
-  }));
 
   return {
     strategy,
     draggedId,
     spot: draggedId === null ? null : shownSpot,
     heldHeight,
-    settleStyle,
+    settle: { id: settledId, share: settleShare, distance: settleDistance },
     hiddenIds: draggedId === null ? [] : toHiddenIds(labels, draggedId),
     measureList(event: LayoutChangeEvent): void {
       listHeight.current = event.nativeEvent.layout.height;
@@ -66,6 +63,7 @@ export function useLabelDrag({ rows, labels, rowHeight, onDrop }: LabelDragInput
         others,
         hiddenIds: toHiddenIds(labels, key),
       });
+      settledId.set(key);
       setHeldHeight(listHeight.current);
       setDraggedId(key);
     },

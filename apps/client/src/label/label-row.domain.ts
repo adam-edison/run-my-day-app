@@ -1,8 +1,7 @@
 import type { Label, LabelKind, LabelRow } from '@run-my-day/core/label';
-import type { ViewStyle } from 'react-native';
-import type { AnimatedStyle } from 'react-native-reanimated';
 
 import type { LabelFolds, LabelKeyMove, LabelManage, LoadedLabels } from './label.domain';
+import type { LabelSettle } from './label-spot.domain';
 
 export interface LevelGuidesProps {
   level: number;
@@ -37,7 +36,7 @@ export interface LabelTreeRowProps {
   isHeld: boolean;
   isDropTarget: boolean;
   isDraggable: boolean;
-  settleStyle: AnimatedStyle<ViewStyle>;
+  settle: LabelSettle;
   count: number;
   isChosen: boolean;
   onChoose?: (id: string) => void;

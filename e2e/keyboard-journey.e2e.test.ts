@@ -169,6 +169,10 @@ calendarTest(
       await page.keyboard.press('Escape');
       await expect(repeatRow(page)).toBeFocused();
       await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Category, None' })).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: 'Tags, None' })).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(notesRow(page)).toBeFocused();
     });
 
