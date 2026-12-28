@@ -173,7 +173,7 @@ function isSameText(value: string | null, wanted: string | undefined): boolean {
 
 function toListedTicket(
   ticket: ProjectTicket
-): Omit<ProjectTicket, 'itemId' | 'itemNodeId' | 'author' | 'openBlockers'> {
+): Omit<ProjectTicket, 'itemId' | 'itemNodeId' | 'author' | 'isMilestoneOpen' | 'openBlockers'> {
   const { number, title, isOpen, status, milestone, labels } = ticket;
   return { number, title, isOpen, status, milestone, labels };
 }

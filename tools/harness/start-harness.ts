@@ -36,6 +36,7 @@ import { listUsedComputers } from './used-computers';
 
 interface HandedOutTickets {
   stopReason: string;
+  problemLines: string[];
   statusLines: string[];
 }
 
@@ -85,14 +86,14 @@ export async function startFreeStreams(harness: Harness): Promise<string[]> {
     return [];
   }
 
-  const { statusLines } = await holdTicketsForFreeStreams(harness);
+  const { problemLines, statusLines } = await holdTicketsForFreeStreams(harness);
   const heldAfter = withProgressStore(harness.databasePath, listHeldTickets);
   const starts = freePlaces.flatMap(place => {
     const held = heldAfter.find(ticket => ticket.stream === place.stream);
     return held === undefined ? [] : [startStream(harness, place, held)];
   });
   const startLines = await Promise.all(starts);
-  return [...statusLines, ...startLines];
+  return [...problemLines, ...statusLines, ...startLines];
 }
 
 async function stopStreamsWithoutPlace(harness: Harness): Promise<void> {
@@ -139,25 +140,28 @@ async function listWorkFolders(harness: Harness): Promise<string[]> {
 }
 
 async function holdTicketsForFreeStreams(harness: Harness): Promise<HandedOutTickets> {
+  const tickets: ProjectTicket[] = [];
+  const problemLines: string[] = [];
+  let stopReason: string;
+
   try {
     const buildOrder = await readBuildOrder(harness);
     const streams = readPlaces(harness).map(place => place.stream);
-    const tickets: ProjectTicket[] = [];
-    const stopReason = withProgressStore(harness.databasePath, database => {
-      let pick = holdNextTicket(database, buildOrder, streams);
+    let pick = await holdNextTicket(harness, buildOrder, streams);
 
-      while (pick.kind === 'picked') {
-        tickets.push(pick.ticket);
-        pick = holdNextTicket(database, buildOrder, streams);
-      }
+    while (pick.kind === 'picked') {
+      tickets.push(pick.ticket);
+      pick = await holdNextTicket(harness, buildOrder, streams);
+    }
 
-      return pick.reason;
-    });
-    const statusLines = await setTicketsInProgress(harness, tickets);
-    return { stopReason, statusLines };
+    stopReason = pick.reason;
   } catch (error) {
-    return { stopReason: describeHarnessError(error), statusLines: [] };
+    stopReason = describeHarnessError(error);
+    problemLines.push(stopReason);
   }
+
+  const statusLines = await setTicketsInProgress(harness, tickets);
+  return { stopReason, problemLines, statusLines };
 }
 
 async function startStream(

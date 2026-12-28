@@ -1,4 +1,4 @@
-import { compareMilestones } from '../github/build-order.domain';
+import { compareMilestones, sortInBuildOrder } from '../github/build-order.domain';
 import type { GitHub } from '../github/github-client';
 import { IN_PROGRESS, TODO, type GitHubSettings } from '../github/github.domain';
 import type { StreamNumbers } from './stream-place.domain';
@@ -59,6 +59,7 @@ export interface BuildOrderTicket {
   title: string;
   status: string;
   milestone: string | null;
+  isMilestoneOpen?: boolean;
   labels: string[];
   openBlockers?: number;
 }
@@ -77,14 +78,6 @@ export interface HeldTicket {
 export type TicketPick<Ticket extends BuildOrderTicket> =
   { kind: 'picked'; stream: number; ticket: Ticket } | { kind: 'none'; reason: string };
 
-interface SkippedTickets {
-  held: number[];
-  overlapping: number[];
-  unlabeled: number[];
-  blocked: number[];
-  otherStatus: number[];
-}
-
 export function pickNextTicket<Ticket extends BuildOrderTicket>(
   buildOrder: Ticket[],
   heldTickets: HeldTicket[],
@@ -96,42 +89,29 @@ export function pickNextTicket<Ticket extends BuildOrderTicket>(
     return { kind: 'none', reason: describeFullStreams(streams.length) };
   }
 
-  const milestone = findCurrentMilestone(buildOrder);
-
-  if (milestone === undefined) {
+  if (buildOrder.length === 0) {
     return { kind: 'none', reason: 'The build order has no open ticket.' };
   }
 
-  const milestoneTickets = buildOrder.filter(ticket => ticket.milestone === milestone);
-  const candidates = listCandidates(milestoneTickets);
   const heldNumbers = new Set(heldTickets.map(held => held.ticketNumber));
   const unfinishedAreas = collectUnfinishedAreas(buildOrder, heldNumbers);
-  const otherStatus = milestoneTickets.filter(ticket => !candidates.includes(ticket));
-  const skipped: SkippedTickets = {
-    held: [],
-    overlapping: [],
-    unlabeled: [],
-    blocked: [],
-    otherStatus: otherStatus.map(ticket => ticket.number),
-  };
+  const startable = buildOrder.filter(
+    ticket => !heldNumbers.has(ticket.number) && !isBlocked(ticket) && isWaitingForStream(ticket)
+  );
+  const byOverlap = startable.sort(
+    (first, second) =>
+      countSharedAreas(first, unfinishedAreas) - countSharedAreas(second, unfinishedAreas)
+  );
+  const [ticket] = sortInBuildOrder(byOverlap);
+  return ticket === undefined
+    ? { kind: 'none', reason: describeNoStart(buildOrder, heldNumbers) }
+    : { kind: 'picked', stream: freeStream, ticket };
+}
 
-  for (const ticket of candidates) {
-    const areas = listAreaLabels(ticket);
-
-    if (heldNumbers.has(ticket.number)) {
-      skipped.held.push(ticket.number);
-    } else if (isBlocked(ticket)) {
-      skipped.blocked.push(ticket.number);
-    } else if (areas.length === 0) {
-      skipped.unlabeled.push(ticket.number);
-    } else if (areas.some(area => unfinishedAreas.has(area))) {
-      skipped.overlapping.push(ticket.number);
-    } else {
-      return { kind: 'picked', stream: freeStream, ticket };
-    }
-  }
-
-  return { kind: 'none', reason: describeNoFit(milestone, skipped) };
+export function findCurrentMilestone(buildOrder: BuildOrderTicket[]): string | null {
+  const openMilestones = buildOrder.filter(({ isMilestoneOpen = true }) => isMilestoneOpen);
+  const milestones = openMilestones.map(ticket => ticket.milestone);
+  return milestones.sort(compareMilestones)[0] ?? null;
 }
 
 export function describeTicket(ticketNumber: number, ticketTitle: string): string {
@@ -163,19 +143,6 @@ function findFreeStream(heldTickets: HeldTicket[], streams: number[]): number | 
   return streams.find(stream => !busyStreams.has(stream));
 }
 
-function findCurrentMilestone(buildOrder: BuildOrderTicket[]): string | null | undefined {
-  const milestones = buildOrder.map(ticket => ticket.milestone);
-  const uniqueMilestones = [...new Set(milestones)];
-  const sortedMilestones = uniqueMilestones.sort(compareMilestones);
-  return sortedMilestones[0];
-}
-
-function listCandidates<Ticket extends BuildOrderTicket>(milestoneTickets: Ticket[]): Ticket[] {
-  const inProgress = milestoneTickets.filter(ticket => ticket.status === IN_PROGRESS);
-  const todo = milestoneTickets.filter(ticket => ticket.status === TODO);
-  return [...inProgress, ...todo];
-}
-
 function collectUnfinishedAreas(
   buildOrder: BuildOrderTicket[],
   heldNumbers: Set<number>
@@ -195,33 +162,38 @@ function isBlocked({ openBlockers = 0 }: BuildOrderTicket): boolean {
   return openBlockers > 0;
 }
 
+function isWaitingForStream({ status }: BuildOrderTicket): boolean {
+  return status === IN_PROGRESS || status === TODO;
+}
+
+function countSharedAreas(ticket: BuildOrderTicket, unfinishedAreas: Set<string>): number {
+  const areas = listAreaLabels(ticket);
+  return areas.length === 0
+    ? unfinishedAreas.size
+    : areas.filter(area => unfinishedAreas.has(area)).length;
+}
+
 function listAreaLabels(ticket: BuildOrderTicket): string[] {
   return ticket.labels.filter(label => label.startsWith(AREA_LABEL_PREFIX));
 }
 
-function describeNoFit(milestone: string | null, skipped: SkippedTickets): string {
+function describeNoStart(buildOrder: BuildOrderTicket[], heldNumbers: Set<number>): string {
+  const held = buildOrder.filter(ticket => heldNumbers.has(ticket.number));
+  const others = buildOrder.filter(ticket => !heldNumbers.has(ticket.number));
   const groups = [
-    { label: 'Held by a stream', numbers: skipped.held },
-    { label: 'Sharing an area label with unfinished work', numbers: skipped.overlapping },
-    { label: 'Waiting for another ticket', numbers: skipped.blocked },
-    { label: 'With no area label', numbers: skipped.unlabeled },
-    { label: 'Not In Progress or Todo', numbers: skipped.otherStatus },
+    { label: 'Held by a stream', tickets: held },
+    { label: 'Waiting for another ticket', tickets: others.filter(isWaitingForStream) },
+    {
+      label: 'Not In Progress or Todo',
+      tickets: others.filter(ticket => !isWaitingForStream(ticket)),
+    },
   ];
-  const filledGroups = groups.filter(group => group.numbers.length > 0);
-  const groupTexts = filledGroups.map(group => `${group.label}: ${formatNumbers(group.numbers)}.`);
-  return [describeWaiting(milestone), ...groupTexts].join(' ');
+  const filledGroups = groups.filter(group => group.tickets.length > 0);
+  const groupTexts = filledGroups.map(group => `${group.label}: ${formatNumbers(group.tickets)}.`);
+  return ['No open ticket can start.', ...groupTexts].join(' ');
 }
 
-function describeWaiting(milestone: string | null): string {
-  if (milestone === null) {
-    return 'Nothing without a milestone fits.';
-  }
-
-  const nextMilestone = `The next milestone starts only when every ticket in "${milestone}" is closed.`;
-  return `Nothing in "${milestone}" fits. ${nextMilestone}`;
-}
-
-function formatNumbers(numbers: number[]): string {
-  const references = numbers.map(number => `#${number}`);
+function formatNumbers(tickets: BuildOrderTicket[]): string {
+  const references = tickets.map(({ number }) => `#${number}`);
   return references.join(', ');
 }

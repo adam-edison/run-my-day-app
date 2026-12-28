@@ -1,12 +1,12 @@
-import type { DatabaseSync } from 'node:sqlite';
-
+import { compareMilestones } from '../github/build-order.domain';
 import type { ProjectTicket } from '../github/github.domain';
-import { readBuildOrder, setTicketsInProgress } from './build-order';
+import { moveToMilestone, readBuildOrder, setTicketsInProgress } from './build-order';
 import { removeLeftoverContainers } from './containers';
 import { removeHandTest } from './hand-tests/hand-test-store';
 import { removeTicketScreenshots } from './hand-tests/screenshot-files';
 import {
   describeTicket,
+  findCurrentMilestone,
   listStreamChoices,
   parseStreamNumber,
   pickNextTicket,
@@ -34,9 +34,7 @@ const FAILED_EXIT_CODE = 1;
 export async function pickTicketForFreeStream(harness: Harness): Promise<string> {
   const buildOrder = await readBuildOrder(harness);
   const streams = readPlaces(harness).map(place => place.stream);
-  const pick = withProgressStore(harness.databasePath, database =>
-    holdNextTicket(database, buildOrder, streams)
-  );
+  const pick = await holdNextTicket(harness, buildOrder, streams);
 
   if (pick.kind === 'none') {
     return `Nothing picked. ${pick.reason}`;
@@ -48,22 +46,35 @@ export async function pickTicketForFreeStream(harness: Harness): Promise<string>
   return [pickLine, ...statusLines].join('\n');
 }
 
-export function holdNextTicket(
-  database: DatabaseSync,
+export async function holdNextTicket(
+  harness: Harness,
   buildOrder: ProjectTicket[],
   streams: number[]
-): TicketPick<ProjectTicket> {
-  return inTransaction(database, () => {
-    const heldTickets = listHeldTickets(database);
-    const pick = pickNextTicket(buildOrder, heldTickets, streams);
+): Promise<TicketPick<ProjectTicket>> {
+  const milestone = findCurrentMilestone(buildOrder);
+  const pick = withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      const heldTickets = listHeldTickets(database);
+      const next = pickNextTicket(buildOrder, heldTickets, streams);
 
-    if (pick.kind === 'picked') {
-      const { stream, ticket } = pick;
-      holdTicket(database, { stream, ticketNumber: ticket.number, ticketTitle: ticket.title });
-    }
+      if (next.kind === 'picked' && !isAfterMilestone(next.ticket, milestone)) {
+        const { stream, ticket } = next;
+        holdTicket(database, { stream, ticketNumber: ticket.number, ticketTitle: ticket.title });
+      }
 
+      return next;
+    })
+  );
+
+  if (pick.kind === 'none' || !isAfterMilestone(pick.ticket, milestone)) {
     return pick;
-  });
+  }
+
+  await moveToMilestone(harness, pick.ticket, milestone);
+  const movedOrder = buildOrder.map(ticket =>
+    ticket.number === pick.ticket.number ? { ...ticket, milestone, isMilestoneOpen: true } : ticket
+  );
+  return holdNextTicket(harness, movedOrder, streams);
 }
 
 export async function freeStreamByNumber(
@@ -133,6 +144,10 @@ export async function exitWithResult(run: () => Promise<number>): Promise<void> 
     process.stderr.write(`${error.message}\n`);
     process.exitCode = FAILED_EXIT_CODE;
   }
+}
+
+function isAfterMilestone(ticket: ProjectTicket, milestone: string | null): boolean {
+  return compareMilestones(ticket.milestone, milestone) > 0;
 }
 
 async function removeFreedAppCopy(harness: Harness): Promise<string[]> {
