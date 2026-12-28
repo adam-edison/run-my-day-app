@@ -36,13 +36,18 @@ export class MusicStoreFake {
 
 export async function startMusicPlayer({
   catalog = [],
+  listTracks = async () => catalog,
   store = new MusicStoreFake(),
-}: { catalog?: CatalogTrack[]; store?: MusicStoreFake } = {}) {
+}: {
+  catalog?: CatalogTrack[];
+  listTracks?: () => Promise<CatalogTrack[]>;
+  store?: MusicStoreFake;
+} = {}) {
   const started: SoundRequest[] = [];
   const commands: string[] = [];
   const reports: ((event: SoundReport) => void)[] = [];
   const machine = createMusicPlayerMachine({
-    catalog: { listTracks: async () => catalog },
+    catalog: { listTracks },
     sound: {
       start(request, report) {
         started.push(request);
