@@ -1,14 +1,15 @@
 import { useContext } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize } from '../../theme/theme.domain';
 import { ChosenMenuItemContext } from '../chosen-menu-item.context';
-import type { MenuItemProps } from '../layout.domain';
+import type { MenuItemProps } from '../menu-item.domain';
 import { ChosenMark } from './ChosenMark.component';
+import { MenuItemText } from './MenuItemText.component';
 
 export function MenuItem({
   label,
+  explanation,
   spokenLabel,
   leading,
   trailing,
@@ -26,7 +27,7 @@ export function MenuItem({
     <Pressable
       ref={isChosen ? chosenItemRef : undefined}
       role={toRole(isSwitchedOn)}
-      aria-label={spokenLabel ?? label}
+      aria-label={spokenLabel ?? toSpokenText(label, explanation)}
       aria-checked={isSwitchedOn}
       aria-busy={isBusy}
       disabled={isBusy || isDisabled}
@@ -39,11 +40,15 @@ export function MenuItem({
       onPress={onPress}
     >
       {leading}
-      <Text style={[styles.label, isChosen && styles.chosenLabel]}>{label}</Text>
+      <MenuItemText label={label} explanation={explanation} isChosen={isChosen} />
       {trailing}
       <ChosenMark isShown={isOption && isChosen} />
     </Pressable>
   );
+}
+
+function toSpokenText(label: string, explanation: string | undefined): string {
+  return explanation === undefined ? label : `${label}, ${explanation}`;
 }
 
 function toRole(isSwitchedOn: boolean | undefined) {
@@ -62,12 +67,4 @@ const useStyles = themedStyles(colors => ({
   option: { minHeight: 40 },
   chosenItem: { backgroundColor: colors.stripe },
   disabled: { opacity: 0.42 },
-  label: {
-    flexGrow: 1,
-    flexShrink: 1,
-    color: colors.foreground,
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.body,
-  },
-  chosenLabel: { fontFamily: fontFamily.semibold },
 }));

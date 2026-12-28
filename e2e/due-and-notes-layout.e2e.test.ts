@@ -54,6 +54,12 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect.poll(() => isShownInDialogMiddle(error)).toBe(true);
   });
 
+  await checkScreen(page, 'the three choices for a missed due date', async () => {
+    await dialog.getByRole('button', { name: 'If you miss one, Keep them all' }).click();
+    await expect(page.getByRole('menuitem', { name: /^Skip it, / })).toBeVisible();
+  });
+  await page.getByRole('menuitem', { name: /^Keep just one, / }).click();
+
   await checkScreen(page, 'the calendar for the end date', async () => {
     await dialog.getByRole('button', { name: /^Repeat ends, / }).click();
     await page.getByRole('menuitem', { name: 'End by a date' }).click();
@@ -79,6 +85,12 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect.poll(() => readDueDialogScroll(page)).toEqual(noScroll);
     expect(await hasDateButtonsInOneRow(page)).toBe(true);
   });
+
+  await checkScreen(page, 'the two choices for a one-time task that is missed', async () => {
+    await dialog.getByRole('button', { name: 'If you miss it, Keep it overdue' }).click();
+    await expect(page.getByRole('menuitem', { name: /^Move it to the next day, / })).toBeVisible();
+  });
+  await page.getByRole('menuitem', { name: /^Move it to the next day, / }).click();
 
   await checkScreen(page, 'a custom repeat of 7 days that skips weekends', async () => {
     await chooseCustom(page, "Doesn't repeat");
@@ -137,7 +149,9 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await completeAllSteps(page, 'Ready');
     const lastDone = page.getByRole('group', { name: /^Last done, / });
     await expect(lastDone).toBeVisible();
-    expect(await isAbove(repeatRow(page), lastDone)).toBe(true);
+    const missed = page.getByRole('button', { name: 'If missed, Move it to the next day' });
+    expect(await isAbove(repeatRow(page), missed)).toBe(true);
+    expect(await isAbove(missed, lastDone)).toBe(true);
     expect(await isAbove(dueRow(page), repeatRow(page))).toBe(true);
   });
 

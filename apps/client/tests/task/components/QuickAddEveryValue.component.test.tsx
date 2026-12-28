@@ -9,7 +9,7 @@ import { openTasks } from '../../_fixtures/task/task-routes';
 import { openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('the choices of the add window', () => {
-  it('adds a task with a status, a priority, a date, and a repeat, then starts empty for the next task', async () => {
+  it('adds a task with a status, a priority, a date, a repeat, and "Skip it", then starts empty for the next task', async () => {
     const taskApi = new TaskApiFake();
     await openTasks(createAppClientsFake({ taskApi }));
     await screen.findByText('No tasks yet.');
@@ -24,6 +24,8 @@ describe('the choices of the add window', () => {
     const dialog = within(screen.getByLabelText('Choose the due date'));
     await user.press(dialog.getByRole('button', { name: /^Repeat, / }));
     await user.press(screen.getByRole('menuitem', { name: 'Daily' }));
+    await user.press(dialog.getByRole('button', { name: 'If you miss one, Keep them all' }));
+    await user.press(screen.getByRole('menuitem', { name: /^Skip it/ }));
     await user.press(dialog.getByRole('button', { name: 'Set date' }));
     await user.press(screen.getByRole('button', { name: 'Add task' }));
 
@@ -33,7 +35,7 @@ describe('the choices of the add window', () => {
         title: 'Confirm catering',
         status: 'started',
         priority: 'high',
-        due: { date: '2026-12-17' },
+        due: { date: '2026-12-17', isOptional: true },
         repeat: { rule: { frequency: 'daily', interval: 1 } },
       },
     ]);

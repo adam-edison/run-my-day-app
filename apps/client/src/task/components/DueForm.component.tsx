@@ -1,7 +1,5 @@
 import { ChoiceRow } from '../../form/components/ChoiceRow.component';
-import { SwitchRow } from '../../form/components/SwitchRow.component';
 import type { DueFormProps } from '../due.domain';
-import { ifMissedChoices, ifMissedExplanations } from '../repeat.domain';
 import { DueCalendar } from './DueCalendar.component';
 import { DueDateFields } from './DueDateFields.component';
 import { DueShortcuts } from './DueShortcuts.component';
@@ -11,14 +9,14 @@ export function DueForm({
   draft,
   error,
   canEdit,
-  optional,
-  ifMissed,
+  missed,
   calendar,
   time,
   repeat,
   repeatEnds,
   dateRef,
   repeatRef,
+  missedRef,
   endsRef,
   onChangeDraft,
   onClearDraft,
@@ -46,13 +44,6 @@ export function DueForm({
         isInPage
         onPressDate={onChangeDraft}
       />
-      <SwitchRow
-        label="Optional"
-        info="never overdue"
-        isOn={optional.isOptional}
-        isDisabled={!canEdit}
-        onChange={optional.onChangeOptional}
-      />
       <ChoiceRow
         label="Repeat"
         valueText={repeat.valueText}
@@ -62,15 +53,15 @@ export function DueForm({
         isDisabled={!canEdit}
         onChoose={repeat.onChoosePreset}
       />
-      {ifMissed !== null && (
+      {missed !== null && (
         <ChoiceRow
-          label="If missed"
-          info={ifMissedExplanations[ifMissed.ifMissed]}
-          valueText={ifMissed.ifMissed === 'oweAll' ? 'Owe all' : 'Stay overdue'}
-          choices={ifMissedChoices}
-          selectedValue={ifMissed.ifMissed}
+          label={missed.label}
+          valueText={missed.chosen.label}
+          buttonRef={missedRef}
+          choices={missed.choices}
+          selectedValue={missed.chosen.value}
           isDisabled={!canEdit}
-          onChoose={ifMissed.onChooseIfMissed}
+          onChoose={missed.onChooseMissed}
         />
       )}
       {repeatEnds !== null && (

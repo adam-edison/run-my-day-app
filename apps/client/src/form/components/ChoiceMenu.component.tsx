@@ -22,10 +22,11 @@ export function ChoiceMenu({
       onDismiss={choice.applyChoice}
       onClose={menu.close}
     >
-      {choices.map(({ value, label: text, isDisabled }) => (
+      {choices.map(({ value, label: text, explanation, isDisabled }) => (
         <MenuItem
           key={value}
           label={text}
+          explanation={explanation}
           isChosen={value === selectedValue}
           isDisabled={isDisabled}
           isOption
