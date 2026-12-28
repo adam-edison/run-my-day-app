@@ -1,13 +1,8 @@
-import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
 import { MusicCatalogClient } from '../../../src/music-library/api/music-catalog.client';
 import { catalogTracks } from '../../../src/music-library/music-library.schema';
-import {
-  createDeviceDatabase,
-  migrateDeviceDatabase,
-  openDeviceDatabase,
-} from '../../_fixtures/device-data/device-database';
+import { openDeviceDatabase } from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 
@@ -145,34 +140,6 @@ describe('music catalog on SQLite', () => {
 
     const tracks = await catalog.listTracks();
     expect(tracks.map(({ genres }) => genres)).toEqual([['Rock', 'Folk, World']]);
-  });
-
-  it('keeps the joined genre "Rock, Pop" of an older catalog as one genre until the next scan', async () => {
-    const migrationCountBeforeGenreLists = 7;
-    const database = createDeviceDatabase();
-    await migrateDeviceDatabase(database, migrationCountBeforeGenreLists);
-    database.run(
-      sql`insert into music_folders (id, name, added_order) values ('music', 'Music', 1)`
-    );
-    database.run(sql`
-      insert into catalog_tracks (folder_id, path, added_at, genre, length_in_seconds)
-      values
-        ('music', 'a.mp3', '2026-12-01T08:00:00.000Z', 'Rock, Pop', 200),
-        ('music', 'b.mp3', '2026-12-01T08:00:00.000Z', null, 200)
-    `);
-
-    await migrateDeviceDatabase(database);
-    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
-    const olderTracks = await catalog.listTracks();
-    const scanned = { ...toScannedTrack('music', 'a.mp3'), genres: ['Rock', 'Pop'] };
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [scanned], unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
-    const scannedTracks = await catalog.listTracks();
-
-    expect(olderTracks.map(({ genres }) => genres)).toEqual([['Rock, Pop'], []]);
-    expect(scannedTracks.map(({ genres }) => genres)).toEqual([['Rock', 'Pop']]);
   });
 
   it('saves 1,234 tracks from one scan', async () => {

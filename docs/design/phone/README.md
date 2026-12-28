@@ -56,7 +56,7 @@ mockup are samples.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
 - Holding a track in the Library, or right-clicking it, opens Track details.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
-    shows the length and the date added.
+    shows the album artist, the disc number, the track number, the length, and the date added.
   - Until #769, pressing a track opens Track details too. After that, pressing a track plays it.
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.

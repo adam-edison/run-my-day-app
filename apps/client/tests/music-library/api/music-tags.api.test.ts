@@ -24,6 +24,20 @@ describe('music file tags', () => {
     });
   });
 
+  it.each(['album-tags.mp3', 'album-tags.flac'])(
+    'reads the album artist, disc 2 of 2, and track 3 of 12 of %s',
+    async name => {
+      const file = await readAudioFile(name);
+
+      const read = await new MusicTagsClient().readTags(file);
+
+      expect(read).toMatchObject({
+        type: 'read',
+        tags: { albumArtist: 'AC/DC', discNumber: 2, trackNumber: 3 },
+      });
+    }
+  );
+
   it('reads the two genres "Rock" and "Folk, World, & Country" of a FLAC file apart', async () => {
     const file = await readAudioFile('two-genres.flac');
 

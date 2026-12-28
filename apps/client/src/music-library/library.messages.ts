@@ -1,5 +1,6 @@
 import {
   type MissingTag,
+  type TrackDetailProperty,
   type TrackPage,
   type TrackProperty,
   trackFieldSet,
@@ -28,6 +29,13 @@ const sortLabels: Record<TrackSortProperty, string> = {
   ...tagLabels,
   length: 'Length',
   addedAt: 'Date added',
+};
+
+const detailLabels: Record<TrackDetailProperty, string> = {
+  ...sortLabels,
+  albumArtist: 'Album artist',
+  discNumber: 'Disc number',
+  trackNumber: 'Track number',
 };
 
 const sortOrder: readonly TrackSortProperty[] = [
@@ -62,6 +70,8 @@ export const trackDetailLines: readonly (readonly TrackDetail[])[] = [
   [toTrackDetail('title')],
   [toTrackDetail('artist')],
   [toTrackDetail('album')],
+  [toTrackDetail('albumArtist')],
+  [toTrackDetail('discNumber'), toTrackDetail('trackNumber')],
   [toTrackDetail('genre'), toTrackDetail('mood')],
   [toTrackDetail('year'), toTrackDetail('bpm')],
   [toTrackDetail('key'), toTrackDetail('language')],
@@ -92,6 +102,6 @@ export function toTotalText(trackCount: number): string {
   return numberFormat.format(trackCount);
 }
 
-function toTrackDetail(property: TrackSortProperty): TrackDetail {
-  return { property, label: sortLabels[property] };
+function toTrackDetail(property: TrackDetailProperty): TrackDetail {
+  return { property, label: detailLabels[property] };
 }

@@ -45,6 +45,33 @@ describe('library screen', () => {
     });
   });
 
+  it('keeps the filter, the sort, and the page of the tracks while it lists and searches the artists', async () => {
+    const machine = createLibraryScreenMachine({
+      catalog: { listTracks: async () => [toCatalogTrack('song.mp3')] },
+      dayAndTimeApi: { listDayAndTimeHistory: async () => [] },
+    });
+    const actor = createActor(machine).start();
+    await waitFor(actor, snapshot => snapshot.matches('ready'));
+    const openingList = actor.getSnapshot().context.list;
+    actor.send({ type: 'filterEdited', edit: { type: 'conditionAdded', groupPath: [] } });
+    actor.send({ type: 'sortsEdited', edit: { type: 'sortAdded', property: 'artist' } });
+    actor.send({ type: 'pageChosen', pageNumber: 2 });
+    const { filter, sorts } = actor.getSnapshot().context;
+
+    actor.send({ type: 'listChosen', list: 'artist' });
+    actor.send({ type: 'searched', search: 'lin' });
+    actor.send({ type: 'searched', search: '' });
+
+    expect(openingList).toBe('track');
+    expect([filter.conditions.length, sorts.length]).toEqual([1, 1]);
+    expect(actor.getSnapshot().context).toMatchObject({
+      list: 'artist',
+      filter,
+      sorts,
+      pageNumber: 2,
+    });
+  });
+
   it('keeps the listed track while it loads the tracks again', async () => {
     const pendingLoads: ((tracks: CatalogTrack[]) => void)[] = [];
     const listTracks = vi
