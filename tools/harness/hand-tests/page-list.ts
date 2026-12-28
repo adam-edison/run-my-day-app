@@ -112,7 +112,15 @@ async function listQuestions(
   const questions = await Promise.all(listed);
   return questions
     .filter(({ question, answer }) => question !== undefined || answer !== undefined)
-    .sort((first, second) => first.ticketNumber - second.ticketNumber);
+    .sort(
+      (first, second) =>
+        readQuestionTime(first).localeCompare(readQuestionTime(second)) ||
+        first.ticketNumber - second.ticketNumber
+    );
+}
+
+function readQuestionTime({ question }: QuestionInList): string {
+  return question?.writtenAt ?? '';
 }
 
 function findTest(tests: TestInList[], ticketNumber: number): TestInList | undefined {
