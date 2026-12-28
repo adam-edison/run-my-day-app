@@ -81,7 +81,13 @@ export class LabelService implements LabelServiceInterface {
 
   async deleteLabel(request: DeleteLabelRequest): Promise<void> {
     const before = await this.labelRepository.lockLabels(this.userId);
-    const id = await this.findCurrentId(request.id);
+    const { id } = request;
+    const isJoined = (await this.findCurrentId(id)) !== id;
+
+    if (isJoined) {
+      return;
+    }
+
     const result = deleteLabel(before, { id });
     await this.saveChange({ id, before, result });
   }

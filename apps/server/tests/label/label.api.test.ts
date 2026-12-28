@@ -57,6 +57,28 @@ describe('label API', () => {
     ]);
   });
 
+  it('keeps Calls of the laptop on "Call bank" after the phone adds its own Calls and deletes it', async () => {
+    const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
+    const calls = { kind: 'tag', name: 'Calls', color: 'red' };
+    const laptopId = 'b1b2c3d4-0000-4000-8000-000000000003';
+    const phoneId = 'b1b2c3d4-0000-4000-8000-000000000004';
+    const create = '/rpc/labels/create';
+    await client.post(create).send({ json: { ...calls, operationId: laptopId } });
+    const task = { title: 'Call bank', tagIds: [laptopId] };
+    await client.post('/rpc/tasks/create').send({ json: task });
+
+    await client.post(create).send({ json: { ...calls, operationId: phoneId } });
+    const deleted = await client.post('/rpc/labels/delete').send({ json: { id: phoneId } });
+    const labels = await client.post('/rpc/labels/list').send({ json: {} });
+    const tasks = await client.post('/rpc/tasks/list').send({ json: {} });
+
+    expect(deleted.status).toBe(200);
+    expect(labels.body.json).toEqual([expect.objectContaining({ id: laptopId, name: 'Calls' })]);
+    expect(tasks.body.json).toEqual([
+      expect.objectContaining({ title: 'Call bank', tagIds: [laptopId] }),
+    ]);
+  });
+
   it('records the add, the rename, and the delete of a tag, and keeps the old name in the edit of a task', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const task = await client.post('/rpc/tasks/create').send({ json: { title: 'Water plants' } });

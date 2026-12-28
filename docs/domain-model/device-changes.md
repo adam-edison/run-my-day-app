@@ -114,13 +114,18 @@ phone   you add the tag Watering
 the phone is online again  -> Garden, Watering on both
 ```
 
-The name, the color, and the place of a tag are three fields, and so are those of a category. A change to a tag or a category that was deleted on another device is dropped, because the deletion wins. When the same name is added in the same place on two devices, the two become one, as in tasks.md. A move that another device's move has made impossible is refused.
+The name, the color, and the place of a tag are three fields, and so are those of a category. A change to a tag or a category that was deleted on another device is dropped, because the deletion wins. When the same name is added in the same place on two devices, the two become one, as in tasks.md. When a device deletes a tag or a category that has become one with another device's, the other one stays, because the device deleted only the one it knew about. A move that another device's move has made impossible is refused.
 
 ```text
 The phone is offline.
 laptop  you add the tag Calls, and tag "Call bank" with it
 phone   you add the tag Calls, and tag "Call the dentist" with it
 the phone is online again  -> one tag Calls on both, with both tasks
+
+The phone is offline.
+laptop  you add the tag Calls, and tag "Call bank" with it
+phone   you add the tag Calls, and delete it
+the phone is online again  -> "Call bank" still has the tag Calls on both
 
 Tags: Home, Work. The phone is offline.
 laptop  you move Home into Work
