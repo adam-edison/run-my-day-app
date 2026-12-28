@@ -10,6 +10,8 @@ import type {
   TrackFileScan,
 } from './track-file.domain';
 
+const ENTRIES_PER_TURN = 10;
+
 const nameOrder = new Intl.Collator();
 
 const detailTexts: Record<TrackFileDetail, (details: PlaylistTrack) => string | null> = {
@@ -22,14 +24,26 @@ const detailTexts: Record<TrackFileDetail, (details: PlaylistTrack) => string | 
 
 const detailOrder: readonly TrackFileDetail[] = ['title', 'artist', 'album', 'length', 'fileName'];
 
-export function toTrackFiles({ entries, savedFiles, tracks }: TrackFileScan): TrackFile[] {
+export async function findTrackFiles({
+  entries,
+  savedFiles,
+  tracks,
+}: TrackFileScan): Promise<TrackFile[]> {
   const savedByEntry = toFilesByEntry(savedFiles);
   const searchCatalog = createClosestFileSearch(tracks);
   const search = rememberSearches(searchCatalog);
-  return entries.flatMap(entry => {
+  const files: TrackFile[] = [];
+
+  for (const [index, entry] of entries.entries()) {
     const saved = savedByEntry.get(entry.id);
-    return toTrackFile(entry, saved, search);
-  });
+    files.push(...toTrackFile(entry, saved, search));
+
+    if ((index + 1) % ENTRIES_PER_TURN === 0) {
+      await waitForNextTurn();
+    }
+  }
+
+  return files;
 }
 
 export function toChangedTracks(playlists: Playlist[], files: TrackFile[]): ChangedTrack[] {
@@ -52,6 +66,12 @@ export function toChangedTracks(playlists: Playlist[], files: TrackFile[]): Chan
   return [...changedTracks.values()].sort((first, second) =>
     nameOrder.compare(first.title, second.title)
   );
+}
+
+function waitForNextTurn(): Promise<void> {
+  return new Promise(resolve => {
+    setTimeout(resolve);
+  });
 }
 
 function toFilesByEntry(files: TrackFile[]): Map<string, TrackFile> {
@@ -105,5 +125,7 @@ function toChanges(before: PlaylistTrack, after: PlaylistTrack): TrackFileChange
     const toText = detailTexts[detail];
     return { detail, before: toText(before), after: toText(after) };
   });
-  return changes.filter(change => change.before !== change.after);
+  return changes.filter(
+    ({ before, after }) => before?.normalize('NFC') !== after?.normalize('NFC')
+  );
 }

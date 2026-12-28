@@ -8,7 +8,7 @@ import {
   toCurrentTask,
 } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
-import { asc, gt, inArray, max } from 'drizzle-orm';
+import { asc, eq, gt, inArray, max } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction, TaskValuesMoment } from './device-data.domain';
 import {
@@ -166,7 +166,15 @@ export function readTaskViewRows(database: DeviceDatabase | DeviceTransaction) {
 
 export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
   const byPosition = asc(devicePlaylist.position);
-  return database.select().from(devicePlaylist).orderBy(byPosition).all();
+  const ids = database
+    .select({ id: devicePlaylist.id })
+    .from(devicePlaylist)
+    .orderBy(byPosition)
+    .all();
+  return ids.flatMap(({ id }) => {
+    const isPlaylist = eq(devicePlaylist.id, id);
+    return database.select().from(devicePlaylist).where(isPlaylist).all();
+  });
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

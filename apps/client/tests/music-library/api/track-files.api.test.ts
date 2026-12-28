@@ -94,6 +94,25 @@ describe('the files that a device plays for its playlist tracks', () => {
     expect(changedTracks.map(changed => changed.title)).toEqual(titles);
   });
 
+  it('reads one playlist at a time, because one read returns at most 1 MB in a browser', async () => {
+    const playlistReads: number[] = [];
+    const database = await openDeviceDatabase((statement, rowCount) => {
+      if (
+        statement.startsWith('select') &&
+        statement.includes('"position", "playlist" from "playlist"')
+      ) {
+        playlistReads.push(rowCount);
+      }
+    });
+    const { catalog, savePlaylists } = await openDeviceMusic(database);
+    savePlaylists([toTestPlaylist('Focus', []), toTestPlaylist('Kitchen', [])]);
+    playlistReads.length = 0;
+
+    await catalog.saveScan([], '2026-12-21T09:00:00.000Z');
+
+    expect(playlistReads).toEqual([1, 1]);
+  });
+
   it('keeps the saved file while the device has no copy of the playlists', async () => {
     const database = await openDeviceDatabase();
     const { catalog, savePlaylists } = await openDeviceMusic(database);

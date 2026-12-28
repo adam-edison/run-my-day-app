@@ -12,8 +12,8 @@ import type {
 } from '@run-my-day/core/music-library-screen';
 import {
   type ChangedTrack,
+  findTrackFiles,
   toChangedTracks,
-  toTrackFiles,
   type TrackFile,
 } from '@run-my-day/core/track-file';
 import { asc, count, eq, max } from 'drizzle-orm';
@@ -104,10 +104,10 @@ export class MusicCatalogClient
 
   async saveScan(results: FolderScanResult[], scannedAt: string): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    database.transaction(transaction => {
-      results.forEach(result => saveFolderScan(transaction, result, scannedAt));
-      saveTrackFiles(transaction);
-    });
+    database.transaction(transaction =>
+      results.forEach(result => saveFolderScan(transaction, result, scannedAt))
+    );
+    await updateTrackFiles(database);
   }
 }
 
@@ -131,16 +131,18 @@ function saveFolderScan(
   toPages(result.unaddedFiles).forEach(page => transaction.insert(unaddedFiles).values(page).run());
 }
 
-function saveTrackFiles(transaction: DeviceTransaction): void {
-  if (!readLoads(transaction).some(load => load.hasPlaylists)) {
+async function updateTrackFiles(database: DeviceDatabase): Promise<void> {
+  if (!readLoads(database).some(load => load.hasPlaylists)) {
     return;
   }
 
-  const entries = readPlaylistRows(transaction).flatMap(row => row.playlist.entries);
-  const savedFiles = readTrackFiles(transaction);
-  const files = toTrackFiles({ entries, savedFiles, tracks: readTracks(transaction) });
-  transaction.delete(trackFiles).run();
-  toPages(files).forEach(page => transaction.insert(trackFiles).values(page).run());
+  const entries = readPlaylistRows(database).flatMap(row => row.playlist.entries);
+  const savedFiles = readTrackFiles(database);
+  const files = await findTrackFiles({ entries, savedFiles, tracks: readTracks(database) });
+  database.transaction(transaction => {
+    transaction.delete(trackFiles).run();
+    toPages(files).forEach(page => transaction.insert(trackFiles).values(page).run());
+  });
 }
 
 function readTrackFiles(database: DeviceDatabase | DeviceTransaction): TrackFile[] {

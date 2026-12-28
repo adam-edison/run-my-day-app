@@ -6,14 +6,14 @@ import { toTestFile } from '../_fixtures/track-file/test-file';
 describe('the closest file for a playlist track', () => {
   it('finds the MP3 file of "Eye of the Tiger" on the phone and the FLAC file on the laptop', () => {
     const tags = { title: 'Eye of the Tiger', artist: 'Survivor', album: 'Eye of the Tiger' };
-    const track = { ...tags, lengthInSeconds: 245, fileName: '01 - Eye of the Tiger.flac' };
+    const track = { ...tags, lengthInSeconds: 245, fileName: 'Eye of the Tiger.mp3' };
     const otherSong = toTestFile('Music/Burning Heart.mp3', {
       title: 'Burning Heart',
       artist: 'Survivor',
       lengthInSeconds: 230,
     });
-    const phoneSong = toTestFile('Music/eye of the tiger.mp3', { ...tags, lengthInSeconds: 245 });
-    const laptopSong = toTestFile('Rock/01 - Eye of the Tiger.flac', {
+    const phoneSong = toTestFile('Music/Eye of the Tiger.mp3', { ...tags, lengthInSeconds: 245 });
+    const laptopSong = toTestFile('Rock/Survivor - Eye of the Tiger.flac', {
       ...tags,
       lengthInSeconds: 245,
     });
@@ -21,8 +21,8 @@ describe('the closest file for a playlist track', () => {
     const onPhone = createClosestFileSearch([otherSong, phoneSong])(track);
     const onLaptop = createClosestFileSearch([otherSong, laptopSong])(track);
 
-    expect(onPhone.fileName).toBe('eye of the tiger.mp3');
-    expect(onLaptop.fileName).toBe('01 - Eye of the Tiger.flac');
+    expect(onPhone.fileName).toBe('Eye of the Tiger.mp3');
+    expect(onLaptop.fileName).toBe('Survivor - Eye of the Tiger.flac');
   });
 
   it('finds "Open Road (Live)" for "Open Road" when the other files are by other artists', () => {
