@@ -27,6 +27,7 @@ import {
 } from '../../authentication/hooks/use-kept-input.hook';
 import { useMinuteRender } from '../../clock/hooks/use-minute-render.hook';
 import { useRecordedRefusal } from '../../device-data/hooks/use-recorded-refusal.hook';
+import type { TaskLabelValues } from '../../label/label.domain';
 import type { TaskCommentControls } from '../../task-comment/task-comment.domain';
 import type { CompletionView, OpenStepsChoice } from '../completion.domain';
 import { isTaskEditorRejection } from '../task.messages';
@@ -134,6 +135,10 @@ export function useTaskEditor(id: string, onDone: () => void, comments: TaskComm
     changePriority(priority: TaskPriority): void {
       const latest = actor.getSnapshot().context.draft;
       send({ type: 'priorityChanged', draft: { ...latest, priority } });
+    },
+    changeLabels(labels: Partial<TaskLabelValues>): void {
+      const latest = actor.getSnapshot().context.draft;
+      send({ type: 'labelsChanged', draft: { ...latest, ...labels } });
     },
     changeNotes(notes: string): void {
       const latest = actor.getSnapshot().context.draft;

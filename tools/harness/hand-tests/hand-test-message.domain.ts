@@ -1,5 +1,6 @@
 import type { ListedCase, ListedHandTest } from './hand-test.domain';
 
+const QUOTE_LENGTH = 300;
 const NEXT_STEP =
   'Follow the hand-test skill. Handle each failed test case and each note as section 3 says. ' +
   'When every test case passed and no note asks for a change, continue with section 4.';
@@ -13,6 +14,17 @@ export function writeResultsMessage(
     `The developer sent the results of the hand test for #${ticketNumber}:`,
     lines.join('\n'),
     NEXT_STEP,
+  ].join('\n\n');
+}
+
+export function writeAnswerMessage({ question, text }: { question: string; text: string }): string {
+  const end = question.length > QUOTE_LENGTH ? '…' : '';
+  const quote = `${question.slice(0, QUOTE_LENGTH)}${end}`.replaceAll('\n', '\n> ');
+  return [
+    'The developer answered on the hand test page. They answered your message that starts with:',
+    `> ${quote}`,
+    'This is their answer:',
+    text,
   ].join('\n\n');
 }
 

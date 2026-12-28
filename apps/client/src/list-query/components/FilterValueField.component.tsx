@@ -27,7 +27,7 @@ export function FilterValueField<Property extends string>(props: FilterValueFiel
     options: () => <OptionsValue {...props} />,
     boolean: () => <YesNoValue {...props} />,
     ids: () => props.fields.renderIds?.(props) ?? null,
-    values: () => <FilterListedValues {...props} />,
+    values: () => props.fields.renderValues?.(props) ?? <FilterListedValues {...props} />,
   };
   return fields[valueKind]();
 }

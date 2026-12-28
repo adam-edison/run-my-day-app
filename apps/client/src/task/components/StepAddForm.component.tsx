@@ -17,7 +17,7 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
   const { title, estimateSeconds, loopCount } = draft;
   const isGroup = kind === 'group';
   const iconProps = {
-    size: 15,
+    size: 17,
     color: colors.mutedForeground,
     strokeWidth: iconStrokeWidth,
     'aria-hidden': true,
@@ -44,6 +44,7 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
           label="Length"
           leading={<Timer {...iconProps} />}
           text={formatEstimate(estimateSeconds)}
+          isChosen
           canChoose
           onPress={() => setOpenEntry('length')}
         />
@@ -52,6 +53,7 @@ export function StepAddForm({ kind, isShown, draft, onChange, onClear, onAdd }: 
         label="Loops"
         leading={<IterationCw {...iconProps} />}
         text={toCountText(loopCount, 'loop')}
+        isChosen={loopCount > 1}
         canChoose
         onPress={() => setOpenEntry('loops')}
       />

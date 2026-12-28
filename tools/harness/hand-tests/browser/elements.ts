@@ -37,6 +37,27 @@ export function makeIcon(name: string, size: number): SVGSVGElement {
   return icon;
 }
 
+export function makePictureButton(source: string, name: string): HTMLElement {
+  const image = make('img', { src: source, alt: name });
+  return makeButton({ 'aria-label': `Open the ${name}` }, [image], () => showFullSize(source));
+}
+
+export function keepChildren(parent: Element, wanted: HTMLElement[]): void {
+  const before = [...parent.children];
+  const children = wanted.map(child =>
+    child.parentElement === parent
+      ? child
+      : (before.find(other => other.isEqualNode(child) && !wanted.includes(other as HTMLElement)) ??
+        child)
+  );
+  before.filter(child => !children.includes(child)).forEach(child => child.remove());
+  children.forEach((child, index) => {
+    if (parent.children[index] !== child) {
+      parent.insertBefore(child, parent.children[index] ?? null);
+    }
+  });
+}
+
 export function formatText(text: string): (Node | string)[] {
   const isAssumption = text.startsWith(ASSUMPTION);
   const shown = isAssumption ? text.slice(ASSUMPTION.length).trim() : text;
@@ -51,4 +72,10 @@ export function writeTestTitle({
   title,
 }: Pick<ListedHandTest, 'ticketNumber' | 'title'>): string {
   return `#${ticketNumber} ${title}`;
+}
+
+function showFullSize(source: string): void {
+  const dialog = document.querySelector('dialog');
+  dialog?.querySelector('img')?.setAttribute('src', source);
+  dialog?.showModal();
 }

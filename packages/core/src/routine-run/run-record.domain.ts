@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   addedSecondsSchema,
+  doneStepCountSchema,
   hasTimeUnlessSkipped,
   pauseLengthSecondsSchema,
   stepRunResultSchema,
@@ -9,7 +10,11 @@ import {
 import { routineNameSchema } from '../routine/routine.domain';
 
 const stepRunRecordSchema = stepRunResultSchema
-  .extend({ taskId: z.uuid(), stepId: z.uuid(), startedAt: z.iso.datetime() })
+  .extend({
+    taskId: z.uuid(),
+    stepId: z.uuid(),
+    startedAt: z.iso.datetime(),
+  })
   .refine(hasTimeUnlessSkipped);
 
 const stepChangeFieldsSchema = z.strictObject({
@@ -41,6 +46,7 @@ export const runEndRecordSchema = z.strictObject({
   routineName: routineNameSchema,
   endedAt: z.iso.datetime(),
   outcome: z.enum(['complete', 'incomplete']),
+  doneStepCount: doneStepCountSchema,
   stepRuns: z.array(stepRunRecordSchema),
   pauseChanges: z.array(pauseChangeSchema).default([]),
   extensions: z.array(stepExtensionSchema).default([]),
@@ -55,6 +61,9 @@ export type StepExtension = z.infer<typeof stepExtensionSchema>;
 export type RunStartRecord = z.infer<typeof runStartRecordSchema>;
 
 export type RunEndRecord = z.infer<typeof runEndRecordSchema>;
+
+export type InnerRunRecord =
+  { type: 'started'; record: RunStartRecord } | { type: 'ended'; record: RunEndRecord };
 
 export interface RunLogApiInterface {
   recordRunStart(record: RunStartRecord): Promise<void>;

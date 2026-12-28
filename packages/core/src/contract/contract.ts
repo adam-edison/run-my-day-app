@@ -3,6 +3,7 @@ import { calendarContract } from './calendar.contract';
 import { dayAndTimeContract } from './day-and-time.contract';
 import { deviceSyncContract } from './device-sync.contract';
 import { healthContract } from './health.contract';
+import { labelContract } from './label.contract';
 import { playlistContract } from './playlist.contract';
 import { routineContract } from './routine.contract';
 import { taskContract } from './task.contract';
@@ -24,6 +25,7 @@ export const contract = {
   routines: routineContract,
   taskViews: taskViewContract,
   playlists: playlistContract,
+  labels: labelContract,
   activityLog: activityLogContract,
   dayAndTime: dayAndTimeContract,
   deviceSync: deviceSyncContract,

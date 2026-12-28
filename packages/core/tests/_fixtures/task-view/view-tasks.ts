@@ -47,7 +47,7 @@ export function toViewTask(fields: Partial<Task> & Pick<Task, 'title'>): Task {
 
 export function toNewYorkContext(now: string, routineTasks: Task[] = []): TaskViewContext {
   const routineTaskIds = routineTasks.map(task => task.id);
-  return { history: newYorkHistory, now, routineTaskIds: new Set(routineTaskIds) };
+  return { history: newYorkHistory, now, routineTaskIds: new Set(routineTaskIds), labels: [] };
 }
 
 export function toTitles(tasks: Task[]): string[] {
@@ -64,6 +64,7 @@ export function toNewYorkPickedInput(
     view,
     search: '',
     routineTaskIds: [],
+    labels: [],
     dayAndTimeHistory: [],
     deviceTimeZone: 'America/New_York',
     now,

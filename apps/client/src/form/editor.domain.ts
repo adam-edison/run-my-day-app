@@ -5,6 +5,7 @@ import type { IconProps } from './form.domain';
 
 export interface DeleteConfirmationProps {
   title: string;
+  detail?: string;
   actionTitle?: string;
   busyTitle?: string;
   isOpen: boolean;

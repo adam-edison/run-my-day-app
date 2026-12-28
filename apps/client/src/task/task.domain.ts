@@ -10,6 +10,7 @@ import type { TaskListItem } from '@run-my-day/core/task-screen';
 import type { NewTaskValueField, NewTaskValues } from '@run-my-day/core/task-view-picker';
 import type { PropsWithChildren } from 'react';
 
+import type { TaskLabelValues } from '../label/label.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 import type { TaskCommentControls } from '../task-comment/task-comment.domain';
 import type { TaskMoveHandler } from '../task-view/task-view.domain';
@@ -99,6 +100,7 @@ export interface TaskEditorFormProps
     StepListProps,
     Omit<StatusMenuProps, 'canEdit' | 'isRepeating'>,
     PriorityMenuProps,
+    TaskLabelValues,
     Omit<NotesRowProps, 'onPress'>,
     Omit<DueFieldsProps, 'canEdit'> {
   canChangeStatus: boolean;
@@ -106,6 +108,7 @@ export interface TaskEditorFormProps
   titleError: string | null;
   errorMessage: string | null;
   onChangeTitle: (title: string) => void;
+  onChangeLabels: (labels: Partial<TaskLabelValues>) => void;
   onOpenNotes: () => void;
 }
 

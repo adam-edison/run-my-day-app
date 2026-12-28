@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useChoiceAfterClose } from '../../form/hooks/use-choice-after-close.hook';
+import { useLabelChoiceAfterClose } from '../../label/hooks/use-label-choice-after-close.hook';
 import { Drawer } from '../../layout/components/Drawer.component';
 import { PageLineTitle } from '../../layout/components/PageLineTitle.component';
 import type { ViewElement } from '../../layout/layout.domain';
@@ -21,6 +22,7 @@ export function TaskViewTitle({
   onDelete,
   focusReturnViewId,
   onFocusReturned,
+  labelViews,
   ...listProps
 }: TaskViewTitleProps) {
   const styles = useStyles();
@@ -30,6 +32,10 @@ export function TaskViewTitle({
   const [isOpen, setIsOpen] = useState(false);
   const rename = useChoiceAfterClose(onRename, true);
   const deletion = useChoiceAfterClose(onDelete, true);
+  const labelChoice = useLabelChoiceAfterClose({
+    labels: labelViews.list.labels,
+    manage: labelViews.manage,
+  });
 
   useEffect(() => {
     if (wasOpen.current && !isOpen) {
@@ -72,11 +78,26 @@ export function TaskViewTitle({
         onDismiss={() => {
           rename.applyChoice();
           deletion.applyChoice();
+          labelChoice.applyChoice();
         }}
         onClose={() => setIsOpen(false)}
       >
         <TaskViewList
           {...listProps}
+          labelViews={{
+            ...labelViews,
+            manage: {
+              ...labelViews.manage,
+              openEdit: label => {
+                setIsOpen(false);
+                labelChoice.edit(label);
+              },
+              openDelete: label => {
+                setIsOpen(false);
+                labelChoice.delete(label);
+              },
+            },
+          }}
           focusReturnViewId={null}
           onFocusReturned={onFocusReturned}
           onChoose={id => {

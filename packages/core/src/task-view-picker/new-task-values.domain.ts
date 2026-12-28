@@ -1,3 +1,4 @@
+import type { Label } from '../label/label.domain';
 import type { ListResolvedOperand } from '../list-query/list-query.domain';
 import type { NewTaskDraft } from '../task/new-task.domain';
 import type {
@@ -6,9 +7,12 @@ import type {
   TaskViewValue,
 } from '../task-view/task-view.domain';
 
-export type NewTaskValues = Pick<NewTaskDraft, 'status' | 'priority' | 'due' | 'repeat'>;
+export type NewTaskValues = Pick<
+  NewTaskDraft,
+  'status' | 'priority' | 'categoryId' | 'tagIds' | 'due' | 'repeat'
+>;
 
-export type NewTaskValueField = 'status' | 'priority' | 'due';
+export type NewTaskValueField = 'status' | 'priority' | 'category' | 'tags' | 'due';
 
 export interface NewTaskRepeatInput {
   isRepeated: TaskViewValue;
@@ -20,6 +24,7 @@ export interface NewTaskRepeatInput {
 export interface NewTaskValuesInput {
   filter: TaskViewGroup;
   defaults: NewTaskValues;
+  labels: Label[];
   today: string;
 }
 

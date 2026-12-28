@@ -59,6 +59,8 @@ status is Ready                            -> Ready
 status is Started                          -> Started
 status is not Ready                        -> Started
 status is any of (Started, Ready)          -> Ready, the default
+category is any of (Home, Work)            -> Home
+tag is any of (Calls, Town)                -> Calls
 status is none of (Ready)                  -> Started
 status is none of (Ready, Started)         -> Ready; no value can satisfy it
 status is Done                             -> Ready; a new task cannot be Done
@@ -350,7 +352,7 @@ Dec 18 19:00  Evening routine -> Stretch does not play
 
 A task has one status. There are five fixed statuses, in this order: Ready, Started, Done, Canceled, and Archived. Statuses cannot be added, renamed, or removed. Task view filters can match one or more statuses.
 
-Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Setting one of its done steps to Ready also opens it again, and its other steps keep their progress. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
+Done and Canceled are terminal statuses. A task with a terminal status cannot be edited, except its status. Its title, priority, category, tags, due date, repeat, steps, and comments stay as they are until its status changes to one that is not terminal. A Done task changes back by undoing its completion, or by changing its status to any other status, Canceled included, which resets its steps to Ready, as in steps.md. Setting one of its done steps to Ready also opens it again, and its other steps keep their progress. Archiving a task with a terminal status stays possible, because archiving changes only its status. An archived Done task keeps its steps and their time spent, and undoing the archive brings back the Done task. Restoring an archived Done task to any status other than Done resets its steps to Ready, the same as leaving Done.
 
 A task with a terminal status, or an archived task, is never due or overdue. It keeps its due date.
 
@@ -406,6 +408,43 @@ Home
 
 filter on "Home"   -> matches "Water plants"
 filter on "Garden" -> matches "Water plants"
+```
+
+A category or a tag has a name and one of 20 colors. A new one gets a random color, which you can change. A name must contain text, and the app trims it the same way as a task title. Upper and lower case count as the same name. Two categories cannot have the same name. Two tags can have the same name when they are nested in different tags. A new name, a rename, or a move that would put two tags with the same name in the same place is refused. A move that would nest a tag more than three levels deep, or inside itself, is refused too. A tag moves together with the tags nested under it.
+
+```text
+Work                 Home
++-- Planning         +-- Garden
+                         +-- Watering
+
+add "Planning" under Home          -> added; Work/Planning and Home/Planning are two tags
+add " planning " under Work        -> refused, Work/Planning exists
+move Home/Planning into Work       -> refused, Work/Planning exists
+move Home into Work                -> refused, Watering would be on the fourth level
+move Garden to the first level     -> Garden/Watering moves with it
+```
+
+Deleting a tag removes it from every task, and the tags nested in it move up one level into its place. Deleting a category leaves its tasks without a category. The app asks before it deletes one, and says how many tasks change. This also changes Done, Canceled, and Archived tasks, which cannot be edited in any other way.
+
+When a deletion or a change from another device puts two tags with the same name in the same place, they become one tag. Every task that had either one has the single tag, and the tags nested in either one are nested in it. The older tag keeps its color and its place. Two categories with the same name become one in the same way.
+
+```text
+Home                 "Water plants" is tagged Home/Garden and Home/Garden/Watering
++-- Garden           "Fix gate" is tagged Home/Watering
+|   +-- Watering
++-- Watering
+
+delete Garden  -> Home/Garden/Watering moves up and joins Home/Watering
+               -> "Water plants" is tagged Home/Watering, "Fix gate" is tagged Home/Watering
+```
+
+A filter can match the category or the tags of a task with "is any of", "is none of", "is empty", and "is not empty". When you delete a tag or a category, it is removed from each condition that lists it. A condition that listed only that one is removed, and so is a group that is left with no conditions.
+
+```text
+"Errands" matches all of (tag is any of (Calls, Town), status is Ready)
+
+delete Calls  -> tag is any of (Town), status is Ready
+delete Town   -> status is Ready
 ```
 
 A task has notes: one Markdown text with the current facts. Notes can have headers, links, and embedded images. A task also has comments: a dated log of Markdown entries, each of which can have headers, links, and embedded images, like notes. You can add, edit, or delete a comment. The activity log records each comment add, and each comment edit and deletion with the old text. Each comment event records its task.

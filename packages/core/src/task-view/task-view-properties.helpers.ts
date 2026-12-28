@@ -10,6 +10,7 @@ import {
   numberField,
   optionField,
   textField,
+  valuesField,
 } from '../list-query/list-field-types.helpers';
 import type {
   TaskViewMoment,
@@ -21,6 +22,8 @@ export const taskViewProperties: Record<TaskViewProperty, TaskViewPropertyDefini
   title: textField(task => task.title),
   status: optionField(taskStatusSchema, task => task.status),
   priority: optionField(taskPrioritySchema, task => task.priority),
+  category: valuesField(({ categoryId }) => (categoryId ? [categoryId] : [])),
+  tags: valuesField(({ tagIds }) => tagIds ?? []),
   due: dateField(
     (task, moment) => (task.due === null ? null : toDueDay(task.due, moment)),
     task => (task.due === null ? null : `${task.due.date}T${task.due.time ?? '24:00'}`)

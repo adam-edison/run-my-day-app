@@ -11,6 +11,8 @@ import { taskViewFieldSet } from '@run-my-day/core/task-view-builder';
 import type { ListOperatorChoice, ListValueKind } from '@run-my-day/core/list-query';
 import fc from 'fast-check';
 
+import { categoryIds, tagIds } from './label-arbitraries';
+
 const taskIds = Array.from(
   { length: 12 },
   (_, index) => `5d8c6b0e-8d3a-4a43-8d2e-${String(index).padStart(12, '0')}`
@@ -94,6 +96,8 @@ const taskFields = fc.record({
   completionCount: fc.constant(0),
   status: statuses,
   priority: priorities,
+  categoryId: fc.option(categoryIds),
+  tagIds: fc.uniqueArray(tagIds, { maxLength: 2 }),
   notes: fc.constant(''),
   title: titles,
   due: fc.option(dues),
@@ -114,6 +118,8 @@ const properties: fc.Arbitrary<TaskViewProperty> = fc.constantFrom(
   'title',
   'status',
   'priority',
+  'category',
+  'tags',
   'due',
   'repeat',
   'estimate',
@@ -194,13 +200,13 @@ function toCondition(
 ): fc.Arbitrary<TaskViewCondition> {
   const condition = { type: 'condition' as const, property, operator };
 
-  if (valueKind === 'none' || valueKind === 'values' || valueKind === 'numberRange') {
+  if (valueKind === 'none' || valueKind === 'numberRange') {
     return fc.constant(condition);
   }
 
   const option = fc.constantFrom(...(options.length === 0 ? [''] : options));
   const values: Record<
-    Exclude<ListValueKind, 'none' | 'values' | 'numberRange'>,
+    Exclude<ListValueKind, 'none' | 'numberRange'>,
     fc.Arbitrary<TaskViewCondition['value']>
   > = {
     text: fc.oneof(words, fc.constantFrom('', 'E', 'ZEBRA', 'plants', '%', '_')),
@@ -210,6 +216,7 @@ function toCondition(
     options: fc.uniqueArray(option, { minLength: 1, maxLength: 3 }),
     boolean: fc.boolean(),
     ids: idLists,
+    values: fc.uniqueArray(property === 'category' ? categoryIds : tagIds, { minLength: 1 }),
   };
   return values[valueKind].map(value => ({ ...condition, value }));
 }
