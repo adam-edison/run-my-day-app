@@ -18,18 +18,23 @@ import {
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
 
-export const category = pgTable('category', createLabelColumns(), table => [
-  check('category_name_is_nonblank', sql`${table.name} <> ''`),
-  createKnownValueCheck('category_color_is_known', table.color, labelColorSchema.options),
-  index('category_user_id_position_index').on(table.userId, table.position),
-  createSignedInUserPolicy(table.userId),
-]).enableRLS();
+export const category = pgTable(
+  'category',
+  { ...createSharedColumns(), ...createLabelColumns() },
+  table => [
+    check('category_name_is_nonblank', sql`${table.name} <> ''`),
+    createKnownValueCheck('category_color_is_known', table.color, labelColorSchema.options),
+    index('category_user_id_position_index').on(table.userId, table.position),
+    createSignedInUserPolicy(table.userId),
+  ]
+).enableRLS();
 
 export const tag = pgTable(
   'tag',
   {
-    ...createLabelColumns(),
+    ...createSharedColumns(),
     parentId: uuid('parent_id').references((): AnyPgColumn => tag.id),
+    ...createLabelColumns(),
   },
   table => [
     check('tag_name_is_nonblank', sql`${table.name} <> ''`),
@@ -58,7 +63,6 @@ export const joinedLabel = pgTable(
 
 function createLabelColumns() {
   return {
-    ...createSharedColumns(),
     name: text('name').notNull(),
     color: text('color').$type<LabelColor>().notNull(),
     position: integer('position').notNull(),

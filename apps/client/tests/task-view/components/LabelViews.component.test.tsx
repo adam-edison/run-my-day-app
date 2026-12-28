@@ -13,6 +13,7 @@ import {
   sendChanges,
 } from '../../_fixtures/label/label-screens';
 import { openAddWindow } from '../../_fixtures/task/add-window';
+import { moveRow } from '../../_fixtures/form/move-row';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
 import { readTaskTitles } from '../../_fixtures/task-view/task-titles';
 import { closeSheet, openFilters, openViews } from '../../_fixtures/task-view/view-tools';
@@ -63,6 +64,32 @@ describe('views by category and tag', () => {
 
     expect(await screen.findByRole('button', { name: 'View, Work, 1 task' })).toBeOnTheScreen();
     expect(readTaskTitles()).toEqual(['Pay rent']);
+  });
+
+  it('shows only the name of a task in its row, without its tags', async () => {
+    await openWithLabels({ labels, tasks }, '/tasks');
+
+    const row = await screen.findByRole('link', { name: 'Buy milk' });
+
+    expect(within(row).getAllByText(/\S/)).toHaveLength(1);
+    expect(within(row).getByText('Buy milk')).toBeOnTheScreen();
+  });
+
+  it('renames and moves a tag in the drawer', async () => {
+    const { user, server } = await openWithLabels({ labels, tasks }, '/tasks');
+    await openViews(user);
+    await screen.findByLabelText('Move Garden');
+
+    await moveRow('Garden', 'moveOut');
+    await chooseLabelAction(user, 'Garden', 'Edit');
+    await user.type(await screen.findByLabelText('Name'), ' beds', { submitEditing: true });
+    await sendChanges();
+
+    expect(server.labelApi.labels).toMatchObject([
+      { name: 'Work' },
+      { name: 'Home' },
+      { name: 'Garden beds', parentId: null },
+    ]);
   });
 
   it('shows all tasks after the tag of the open view is deleted in the drawer', async () => {

@@ -121,6 +121,14 @@ export interface ToggleChoicesProps {
   onChange: (values: string[]) => void;
 }
 
+export type FilterChosenValuesProps = PropsWithChildren<{
+  label: string;
+  values: string[];
+  choices: ToggleChoicesProps['choices'];
+  onChange: (change: { type: 'value'; value: string[] }) => void;
+  onAdd: () => void;
+}>;
+
 export interface FilterValuePickerProps {
   title: string;
   values: string[];

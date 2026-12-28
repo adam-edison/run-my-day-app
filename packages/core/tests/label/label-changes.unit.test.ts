@@ -129,6 +129,18 @@ describe('editing a tag', () => {
     ]);
   });
 
+  it('keeps the new name from one device and the new color from another', () => {
+    const renamed = updateLabel(tags, { id: gardenId, name: 'Yard' }, 'join');
+    const recolored = updateLabel(
+      toChangedLabels(renamed),
+      { id: gardenId, color: 'teal' },
+      'join'
+    );
+
+    const garden = toChangedLabels(recolored).find(label => label.id === gardenId);
+    expect(garden).toMatchObject({ name: 'Yard', color: 'teal', parentId: homeId });
+  });
+
   it('refuses to rename Home to "work"', () => {
     const result = updateLabel(tags, { id: homeId, name: 'work' }, 'refuse');
 

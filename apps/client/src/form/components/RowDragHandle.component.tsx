@@ -7,6 +7,7 @@ import type { ViewElement } from '../../layout/layout.domain';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { iconStrokeWidth } from '../../theme/theme.domain';
 import { dragHandleWidth, type RowDragHandleProps } from '../row-controls.domain';
+import { toAltArrowMove } from '../alt-arrow-move.helpers';
 import { useElementKeyDown } from '../hooks/use-element-key-down.hook';
 
 export function RowDragHandle({
@@ -60,23 +61,6 @@ export function RowDragHandle({
   return <Sortable.Handle>{handle}</Sortable.Handle>;
 }
 
-function toAltArrowMove(move: (offset: number) => void, indent?: (levels: number) => void) {
-  return (event: KeyboardEvent) => {
-    const offset = OFFSETS[event.key];
-    const levels = LEVELS[event.key];
-
-    if (event.altKey && offset !== undefined) {
-      event.preventDefault();
-      move(offset);
-    }
-
-    if (event.altKey && levels !== undefined && indent !== undefined) {
-      event.preventDefault();
-      indent(levels);
-    }
-  };
-}
-
 function toRowActions(move?: (offset: number) => void, indent?: (levels: number) => void) {
   if (move === undefined) {
     return undefined;
@@ -89,10 +73,6 @@ function toShortcuts(canIndent: boolean): string {
   const moves = 'Alt+ArrowUp Alt+ArrowDown';
   return canIndent ? `${moves} Alt+ArrowLeft Alt+ArrowRight` : moves;
 }
-
-const LEVELS: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
-
-const OFFSETS: Partial<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 };
 
 const MOVE_ACTIONS = [
   { name: 'moveUp', label: 'Move up' },

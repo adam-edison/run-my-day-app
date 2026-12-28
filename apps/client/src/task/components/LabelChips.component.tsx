@@ -1,11 +1,8 @@
-import { toChosenLabels } from '@run-my-day/core/label';
-import { useState } from 'react';
-
 import { CategoryPicker } from '../../label/components/CategoryPicker.component';
 import { LabelIcon } from '../../label/components/LabelIcon.component';
 import { LabelsPicker } from '../../label/components/LabelsPicker.component';
 import { TagNames } from '../../label/components/TagNames.component';
-import { useLabels } from '../../label/hooks/use-labels.hook';
+import { useTaskLabels } from '../../label/hooks/use-task-labels.hook';
 import type { LabelChipsProps } from '../quick-add.domain';
 import { QuickAddChip } from './QuickAddChip.component';
 
@@ -18,11 +15,10 @@ export function LabelChips({
   onChangeCategory,
   onChangeTags,
 }: LabelChipsProps) {
-  const list = useLabels();
-  const [openPicker, setOpenPicker] = useState<'category' | 'tags' | null>(null);
-  const [category] = toChosenLabels(list.labels, categoryId === null ? [] : [categoryId]);
-  const tags = toChosenLabels(list.labels, tagIds);
-  const tagNames = tags.map(tag => tag.name).join(', ');
+  const { list, openPicker, setOpenPicker, category, tags, tagNames } = useTaskLabels({
+    categoryId,
+    tagIds,
+  });
 
   return (
     <>

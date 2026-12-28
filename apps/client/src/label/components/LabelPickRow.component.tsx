@@ -3,13 +3,12 @@ import { Pressable } from 'react-native';
 import { TickBox } from '../../form/components/TickBox.component';
 import { useSpaceToggle } from '../../form/hooks/use-space-toggle.hook';
 import { ChosenMark } from '../../layout/components/ChosenMark.component';
-import { cardPadding } from '../../layout/layout.domain';
-import { themedStyles } from '../../theme/themed-styles.hook';
+import { usePickRowStyles } from '../hooks/use-pick-row-styles.hook';
 import type { LabelPickRowProps } from '../label-picker.domain';
 import { LabelPickText } from './LabelPickText.component';
 
 export function LabelPickRow({ label, info, isChosen, role, onPress }: LabelPickRowProps) {
-  const styles = useStyles();
+  const styles = usePickRowStyles();
   const rowRef = useSpaceToggle(onPress);
 
   return (
@@ -26,16 +25,3 @@ export function LabelPickRow({ label, info, isChosen, role, onPress }: LabelPick
     </Pressable>
   );
 }
-
-const useStyles = themedStyles(colors => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    minHeight: 50,
-    paddingVertical: 5,
-    paddingHorizontal: cardPadding,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-  },
-}));

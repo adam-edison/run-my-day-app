@@ -10,7 +10,6 @@ import {
 } from '../../../../../packages/core/tests/_fixtures/label/labels';
 import { openWithLabels, sendChanges } from '../../_fixtures/label/label-screens';
 import { toOneStepTask } from '../../_fixtures/task/one-step-task';
-import { changeOpenTaskStatus } from '../../_fixtures/task/task-status';
 
 const milkId = '5d8c6b0e-8d3a-4a43-8d2e-0a1f4f7a9c11';
 
@@ -120,23 +119,23 @@ describe('the category and the tags of a task', () => {
     expect(await screen.findByRole('button', { name: 'Category, Work' })).toBeOnTheScreen();
   });
 
-  it('cannot change them while the task is Canceled', async () => {
-    const task = toOneStepTask(milkId, 'Buy milk', 'ready');
-    const { user } = await openWithLabels(
-      {
-        labels: [toCategory(workId, 'Work'), toTag(homeId, 'Errands')],
-        tasks: [{ ...task, categoryId: workId, tagIds: [homeId] }],
-      },
-      `/tasks/${milkId}`
-    );
-    await screen.findByRole('button', { name: 'Category, Work' });
+  it.each(['done', 'canceled', 'archived'] as const)(
+    'shows them, and cannot change them, while the task is %s',
+    async status => {
+      const task = toOneStepTask(milkId, 'Buy milk', status);
+      await openWithLabels(
+        {
+          labels: [toCategory(workId, 'Work'), toTag(homeId, 'Errands')],
+          tasks: [{ ...task, categoryId: workId, tagIds: [homeId] }],
+        },
+        `/tasks/${milkId}`
+      );
 
-    await changeOpenTaskStatus(user, 'Ready', 'Canceled');
-
-    expect(screen.queryByRole('button', { name: /^(Category|Tags), / })).toBeNull();
-    expect(screen.getByText('Work')).toBeOnTheScreen();
-    expect(screen.getByText('Errands')).toBeOnTheScreen();
-  });
+      expect(await screen.findByText('Work')).toBeOnTheScreen();
+      expect(screen.getByText('Errands')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^(Category|Tags), / })).toBeNull();
+    }
+  );
 
   it('shows the new name of a tag that another device renamed', async () => {
     const task = {
@@ -157,5 +156,21 @@ describe('the category and the tags of a task', () => {
     await sendChanges();
 
     expect(screen.getByRole('button', { name: 'Tags, House, Planning' })).toBeOnTheScreen();
+  });
+
+  it('drops a tag that another device deleted', async () => {
+    const labels = [toTag(homeId, 'Home'), toTag(workPlanningId, 'Planning')];
+    const task = {
+      ...toOneStepTask(milkId, 'Buy milk', 'ready'),
+      tagIds: [homeId, workPlanningId],
+    };
+    const { server } = await openWithLabels({ labels, tasks: [task] }, `/tasks/${milkId}`);
+    await screen.findByRole('button', { name: 'Tags, Home, Planning' });
+    await server.labelApi.deleteLabel({ id: homeId, changeId: workId });
+
+    await act(async () => server.changeStream.sendSignal({ type: 'changed', area: 'copy' }));
+    await sendChanges();
+
+    expect(screen.getByRole('button', { name: 'Tags, Planning' })).toBeOnTheScreen();
   });
 });

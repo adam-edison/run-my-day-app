@@ -1,9 +1,7 @@
-import { toChosenLabels } from '@run-my-day/core/label';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 
 import { DetailRow } from '../../layout/components/DetailRow.component';
-import { useLabels } from '../hooks/use-labels.hook';
+import { useTaskLabels } from '../hooks/use-task-labels.hook';
 import type { TaskLabelRowsProps } from '../label.domain';
 import { CategoryPicker } from './CategoryPicker.component';
 import { LabelIcon } from './LabelIcon.component';
@@ -12,11 +10,10 @@ import { TagNames } from './TagNames.component';
 
 export function TaskLabelRows({ categoryId, tagIds, canEdit, onChange }: TaskLabelRowsProps) {
   const router = useRouter();
-  const list = useLabels();
-  const [openPicker, setOpenPicker] = useState<'category' | 'tags' | null>(null);
-  const [category] = toChosenLabels(list.labels, categoryId === null ? [] : [categoryId]);
-  const tags = toChosenLabels(list.labels, tagIds);
-  const tagNames = tags.map(tag => tag.name).join(', ');
+  const { list, openPicker, setOpenPicker, category, tags, tagNames } = useTaskLabels({
+    categoryId,
+    tagIds,
+  });
 
   return (
     <>

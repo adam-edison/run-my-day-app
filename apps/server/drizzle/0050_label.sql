@@ -24,10 +24,10 @@ CREATE TABLE "tag" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"user_id" uuid NOT NULL,
+	"parent_id" uuid,
 	"name" text NOT NULL,
 	"color" text NOT NULL,
 	"position" integer NOT NULL,
-	"parent_id" uuid,
 	CONSTRAINT "tag_name_is_nonblank" CHECK ("tag"."name" <> ''),
 	CONSTRAINT "tag_is_not_inside_itself" CHECK ("tag"."parent_id" <> "tag"."id"),
 	CONSTRAINT "tag_color_is_known" CHECK ("tag"."color" in ('berryRed', 'red', 'orange', 'yellow', 'oliveGreen', 'limeGreen', 'green', 'mintGreen', 'teal', 'skyBlue', 'lightBlue', 'blue', 'grape', 'violet', 'lavender', 'magenta', 'salmon', 'charcoal', 'grey', 'taupe'))

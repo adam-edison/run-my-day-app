@@ -1,5 +1,4 @@
 import { toLabelRows } from '@run-my-day/core/label';
-import { toCountText } from '@run-my-day/core/task';
 import { Pressable, View } from 'react-native';
 
 import { ChosenMark } from '../../layout/components/ChosenMark.component';
@@ -8,9 +7,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
 import type { CategoryPickerProps } from '../label-picker.domain';
+import { CategoryPickRow } from './CategoryPickRow.component';
 import { LabelPickerFrame } from './LabelPickerFrame.component';
 import { LabelPickerHeading } from './LabelPickerHeading.component';
-import { LabelPickRow } from './LabelPickRow.component';
 
 export function CategoryPicker({
   list,
@@ -20,7 +19,8 @@ export function CategoryPicker({
   onClose,
 }: CategoryPickerProps) {
   const styles = useStyles();
-  const { labels, taskCounts } = list;
+  const { labels } = list;
+  const rowProps = { list, categoryId, onChoose };
   const rows = toLabelRows({ labels, kind: 'category', collapsedIds: [] });
 
   return (
@@ -29,16 +29,7 @@ export function CategoryPicker({
       list={list}
       onCreated={({ id }) => onChoose(id)}
       onClose={onClose}
-      renderFound={label => (
-        <LabelPickRow
-          key={label.id}
-          label={label}
-          info={toCountText(taskCounts[label.id] ?? 0, 'task')}
-          role="radio"
-          isChosen={label.id === categoryId}
-          onPress={() => onChoose(label.id)}
-        />
-      )}
+      renderFound={label => <CategoryPickRow key={label.id} label={label} {...rowProps} />}
     >
       <LabelPickerHeading title="Categories" onEditList={onEditList} />
       <View role="radiogroup" aria-label="Category">
@@ -53,14 +44,7 @@ export function CategoryPicker({
           <ChosenMark isShown={categoryId === null} />
         </Pressable>
         {rows.map(({ label }) => (
-          <LabelPickRow
-            key={label.id}
-            label={label}
-            info={toCountText(taskCounts[label.id] ?? 0, 'task')}
-            role="radio"
-            isChosen={label.id === categoryId}
-            onPress={() => onChoose(label.id)}
-          />
+          <CategoryPickRow key={label.id} label={label} {...rowProps} />
         ))}
       </View>
     </LabelPickerFrame>

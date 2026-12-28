@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import type { LabelFolds, LoadedLabels } from './label.domain';
 
-export interface LabelPickerProps {
+interface LabelPickerProps {
   list: LoadedLabels;
   onEditList?: () => void;
   onClose: () => void;
@@ -39,6 +39,13 @@ export interface LabelPickRowProps extends LabelPickTextProps {
   isChosen: boolean;
   role: 'radio' | 'checkbox';
   onPress: () => void;
+}
+
+export interface CategoryPickRowProps extends Pick<
+  CategoryPickerProps,
+  'list' | 'categoryId' | 'onChoose'
+> {
+  label: Label;
 }
 
 export interface ChosenLabelRowProps {
