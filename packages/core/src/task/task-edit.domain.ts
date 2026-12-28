@@ -3,7 +3,7 @@ import type { Step, Task } from './task.domain';
 import type { StepGroupRequest, StepRequest } from './step-request.domain';
 
 export type StepEdit = Omit<StepRequest, 'groupId'> &
-  Pick<Step, 'loopCount' | 'waitForDone'> & { groupId?: string | null };
+  Pick<Step, 'loopCount' | 'waitForDone' | 'runsInBackground'> & { groupId?: string | null };
 
 export type StepUpdate = Omit<StepEdit, 'progress'> & StepProgress;
 

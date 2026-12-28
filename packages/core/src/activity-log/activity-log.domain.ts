@@ -44,6 +44,7 @@ const taskStepValueSchema = z.strictObject({
   estimateSeconds: z.int().positive(),
   loopCount: stepLoopCountSchema,
   waitForDone: z.boolean(),
+  runsInBackground: z.boolean().optional(),
 });
 
 const taskStepsValueSchema = z.array(taskStepValueSchema).min(1);

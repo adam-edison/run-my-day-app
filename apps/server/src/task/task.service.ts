@@ -7,6 +7,7 @@ import {
   type CreateTaskRequest,
   defaultStepEstimateSeconds,
   defaultStepLoopCount,
+  defaultStepRunsInBackground,
   defaultStepWaitForDone,
   freshProgress,
   isTaskChange,
@@ -91,6 +92,7 @@ export class TaskService implements TaskServiceInterface {
         estimateSeconds: defaultStepEstimateSeconds,
         loopCount: defaultStepLoopCount,
         waitForDone: defaultStepWaitForDone,
+        runsInBackground: defaultStepRunsInBackground,
         ...freshProgress,
       },
     ];

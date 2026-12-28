@@ -17,12 +17,13 @@ import type { Task } from './task.domain';
 
 export function toStepList({ groups, steps }: Pick<Task, 'groups' | 'steps'>): StepList {
   const stepRequests = steps.map(
-    ({ id, title, estimateSeconds, loopCount, waitForDone, groupId }) => ({
+    ({ id, title, estimateSeconds, loopCount, waitForDone, runsInBackground, groupId }) => ({
       id,
       title,
       estimateSeconds,
       loopCount,
       waitForDone,
+      runsInBackground,
       groupId,
     })
   );

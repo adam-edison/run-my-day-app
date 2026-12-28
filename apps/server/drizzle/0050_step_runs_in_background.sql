@@ -1,0 +1,1 @@
+ALTER TABLE "step" ADD COLUMN "runs_in_background" boolean DEFAULT false NOT NULL;

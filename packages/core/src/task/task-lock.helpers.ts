@@ -1,3 +1,4 @@
+import { defaultStepRunsInBackground } from './step-limits.domain';
 import type { TaskEdit } from './task-edit.domain';
 import type { Task, TaskStatus } from './task.domain';
 
@@ -20,6 +21,7 @@ function toEditedFields({ title, priority, notes, groups, steps, due, repeat }: 
     estimateSeconds: step.estimateSeconds,
     loopCount: step.loopCount,
     waitForDone: step.waitForDone,
+    runsInBackground: step.runsInBackground ?? defaultStepRunsInBackground,
     groupId: step.groupId ?? null,
   }));
   const groupFields = groups.map(group => ({
