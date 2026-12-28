@@ -52,7 +52,7 @@ describe('the setting for a missed due date', () => {
     expect(setting.chosen.label).toBe('Skip it');
   });
 
-  it('turns each choice into the saved due date and repeat, and keeps the repeat for a choice about the due date', () => {
+  it('turns each choice into the saved due date and repeat, and keeps the repeat for "Skip it" and "Move it to the next day"', () => {
     const current = { isOptional: true, ifMissed: 'stayOverdue' as const };
 
     expect(toMissedDue('keepAll', current)).toEqual({ isOptional: false, ifMissed: 'oweAll' });
@@ -60,10 +60,7 @@ describe('the setting for a missed due date', () => {
       isOptional: false,
       ifMissed: 'stayOverdue',
     });
-    expect(toMissedDue('keepOverdue', current)).toEqual({
-      isOptional: false,
-      ifMissed: 'stayOverdue',
-    });
+    expect(toMissedDue('keepOverdue', current)).toEqual({ isOptional: false, ifMissed: 'oweAll' });
     expect(toMissedDue('skip', { ...current, isOptional: false })).toEqual(current);
     expect(toMissedDue('moveToNextDay', { ...current, isOptional: false })).toEqual(current);
   });

@@ -40,7 +40,7 @@ Example: "Water plants", due Monday the 1st.
 
 ### Finishing late by due dates
 
-By due dates, the next due date comes after the old due date, even when that date has passed. Each missed date is owed.
+By due dates, the next due date comes after the old due date, even when that date has passed. With "Keep them all", each missed date is owed.
 
 | Task                     | Due             | Completed     | Next due date                |
 | ------------------------ | --------------- | ------------- | ---------------------------- |
@@ -111,7 +111,7 @@ Canceling a recurring task keeps its repeat. The task stays Canceled and does no
 
 ### If you miss one: keep them all, keep just one, or skip it
 
-This setting applies to repeats by due dates. It decides what happens to the dates you miss.
+This setting applies to repeats by due dates and by specific dates. "Keep just one" is only for repeats by due dates. The setting decides what happens to the dates you miss.
 
 Example: "Push-ups", weekly on Monday, Wednesday, and Friday. You were sick on Monday and Wednesday, and today is Friday.
 

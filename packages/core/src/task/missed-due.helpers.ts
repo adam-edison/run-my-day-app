@@ -45,7 +45,7 @@ export function toMissedSetting(input: MissedDueInput): MissedSetting {
 }
 
 export function toMissedDue(choice: MissedChoice, current: MissedDue): MissedDue {
-  if (choice === 'keepAll') {
+  if (choice === 'keepAll' || choice === 'keepOverdue') {
     return { isOptional: false, ifMissed: 'oweAll' };
   }
 
@@ -53,7 +53,7 @@ export function toMissedDue(choice: MissedChoice, current: MissedDue): MissedDue
     return { isOptional: false, ifMissed: 'stayOverdue' };
   }
 
-  return { ...current, isOptional: choice !== 'keepOverdue' };
+  return { ...current, isOptional: true };
 }
 
 export function toMissedText(isOptional: boolean, repeat: Repeat | null): string {

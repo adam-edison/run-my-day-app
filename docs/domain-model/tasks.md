@@ -218,7 +218,7 @@ sort by due date             -> sorts as due December 22
 
 The TickTick import leaves keep the moment off, so every imported task keeps its clock time.
 
-A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself.
+A recurring task is one task with a due date that moves forward each time you complete it. A missed recurring task stays overdue until you complete it or move its due date yourself, unless it has "Skip it" or "Move it to the next day".
 
 A recurring task's repeat follows TickTick's repeat model. The one difference is the day start: every repeat counts dates by your days, which start at "day starts at". The [task settings guide](task-settings-guide.md) explains each setting with examples.
 
@@ -311,7 +311,7 @@ A task with a due date has one setting for a missed due date. Its name and its c
 | Repeats by completion date | If you miss it  | Keep it overdue, Move it to the next day |
 | One-time                   | If you miss it  | Keep it overdue, Move it to the next day |
 
-A task without a due date has no such setting. When you change the repeat, the setting changes to the closest choice of the new kind. "Skip it" and "Move it to the next day" become each other. "Keep them all" and "Keep it overdue" become each other. "Keep just one" becomes "Keep it overdue", or "Keep them all" for a repeat by specific dates.
+A task without a due date has no such setting. When you change the repeat, the setting changes to the closest choice of the new kind. "Skip it" and "Move it to the next day" become each other. "Keep them all" and "Keep it overdue" become each other. "Keep just one" becomes "Keep it overdue", or "Keep them all" for a repeat by specific dates. It comes back when you return to a repeat by due dates before you set the date, unless you chose something else in between.
 
 **Keep them all** moves the due date to the next occurrence after the old due date, so every missed one stays due. **Keep just one** moves it to the next occurrence after today, so one stays due, however many you missed. Both decide where the due date moves after a late completion. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
 

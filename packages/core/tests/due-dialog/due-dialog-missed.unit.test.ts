@@ -121,6 +121,28 @@ describe('the setting for a missed due date in the due date dialog', () => {
     ]);
   });
 
+  it('changes a chosen "Keep it overdue" to "Keep them all", also when the task had "Keep just one" before', () => {
+    const { actor } = startDueDialog();
+
+    actor.send({
+      type: 'opened',
+      due: { date: '2026-12-14', time: '', isOptional: true },
+      repeat: {
+        type: 'dueDates',
+        rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+        ifMissed: 'stayOverdue',
+        ends: { type: 'never' },
+      },
+      today: '2026-12-14',
+    });
+    actor.send({ type: 'presetChosen', preset: 'none' });
+    actor.send({ type: 'missedChosen', choice: 'keepOverdue' });
+    actor.send({ type: 'presetChosen', preset: 'weekly' });
+    const weekly = toShownMissedSetting(actor.getSnapshot().context);
+
+    expect(weekly.chosen.label).toBe('Keep them all');
+  });
+
   it('names the setting by the repeat while the typed date is not a real date', () => {
     const { actor } = startDueDialog();
 
