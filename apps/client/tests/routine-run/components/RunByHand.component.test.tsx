@@ -9,7 +9,7 @@ import {
   toMorningRoutine,
   toRunnableTask,
 } from '../../_fixtures/routine-run/signed-in-run';
-import { getCurrentStep, passSeconds } from '../../_fixtures/routine-run/timed-run';
+import { getCurrentStep, getTimeLeft, passSeconds } from '../../_fixtures/routine-run/timed-run';
 import { toKitchenTask } from '../../_fixtures/task/kitchen-task';
 
 const kitchenPath = '/tasks/2f6d8b1a-4c3e-4d5f-8a7b-9c0d1e2f3a4b';
@@ -91,6 +91,36 @@ describe('running a step by hand', () => {
 
     expect(getCurrentStep().getByRole('heading', { name: 'Shower' })).toBeOnTheScreen();
     expect(screen.getByLabelText('Paused Dishes')).toBeOnTheScreen();
+  });
+
+  it('says that Dishes has nothing left to play when its run page opens after it is done', async () => {
+    const task = toKitchenTask();
+    const steps = task.steps.map(step => ({ ...step, status: 'done' as const }));
+    const server = new DeviceServerFake({ tasks: [{ ...task, steps, status: 'done' }] });
+    await openSignedInApp(await openDeviceDatabase(), server, `${dishesPath}/run`);
+
+    expect(await screen.findByText('This step has nothing left to play.')).toBeOnTheScreen();
+
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('button', { name: 'Back to the task' }));
+
+    expect(screen).toHavePathname(dishesPath);
+  });
+
+  it('goes on with Dishes after its run page is reloaded', async () => {
+    const user = userEvent.setup();
+    const server = new DeviceServerFake({ tasks: [toKitchenTask()] });
+    const database = await openDeviceDatabase();
+    await openSignedInApp(database, server, dishesPath);
+    await user.press(await screen.findByRole('button', { name: 'Start this step now' }));
+    await screen.findByLabelText('Current step');
+    await passSeconds(60);
+
+    await screen.unmount();
+    await openSignedInApp(database, server, `${dishesPath}/run`);
+
+    expect(await screen.findByLabelText('Current step')).toBeOnTheScreen();
+    expect(getTimeLeft()).toHaveTextContent(/^(4:0\d|3:5\d)$/);
   });
 
   it('says that a step could not be found when it is not in its task', async () => {

@@ -88,6 +88,27 @@ describe('a run by hand beside other runs', () => {
     expect(readRunList(actor)).toMatchObject({ shown: 'Buy stamps', waiting: ['Errands'] });
     actor.stop();
   });
+
+  it('keeps Morning routine running when Buy stamps is already done', async () => {
+    const task = toTaskOf('Errands', [
+      { title: 'Buy stamps', status: 'done' },
+      { title: 'Mail the letter' },
+    ]);
+    const { actor, start } = openRunsByHand(task);
+    start({ type: 'routine', id: 'Morning routine' });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+
+    start(toStepSource(task, 'Buy stamps'));
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readRunList(actor)).toEqual({
+      shown: 'Morning routine',
+      phase: 'running',
+      waiting: [],
+      message: { type: 'nothingPlays', sourceType: 'step', name: 'Buy stamps' },
+    });
+    actor.stop();
+  });
 });
 
 describe('a run by hand after the app closes', () => {
@@ -113,4 +134,31 @@ describe('a run by hand after the app closes', () => {
       reopened.stop();
     }
   );
+
+  it('continues a run that the app saved when only a routine could run', async () => {
+    const task = toTaskOf('Errands', [{ title: 'Buy stamps' }]);
+    const runStore = toRunStore();
+    const { actor, start } = openRunsByHand(task, runStore);
+    start({ type: 'routine', id: 'morning' });
+    await vi.advanceTimersByTimeAsync(4 * MINUTE);
+    actor.send({ type: 'pageHidden' });
+    actor.stop();
+    const savedRuns = runStore.saveRun.mock.calls.map(([run]) => run);
+    const olderRuns = savedRuns.slice(-1).map(({ source, name, ...contents }) => ({
+      ...contents,
+      routineId: source.id,
+      routineName: name,
+    }));
+
+    const { actor: reopened } = openRunsByHand(task, {
+      ...toRunStore(),
+      readRuns: () => Promise.resolve(olderRuns),
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    const state = toRoutineRunState(reopened.getSnapshot());
+
+    expect(state.source).toEqual({ type: 'routine', id: 'morning' });
+    expect(state.currentEndsAt - Date.now()).toBe(6 * MINUTE);
+    reopened.stop();
+  });
 });
