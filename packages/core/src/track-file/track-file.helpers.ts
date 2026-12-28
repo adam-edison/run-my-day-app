@@ -1,6 +1,11 @@
-import { toPlaylistTrackTitle, toTrackLengthText } from '../playlist/playlist-track.helpers';
+import type { CatalogTrack } from '../music-library/music-library.domain';
+import {
+  toPlaylistTrack,
+  toPlaylistTrackTitle,
+  toTrackLengthText,
+} from '../playlist/playlist-track.helpers';
 import type { Playlist, PlaylistEntry, PlaylistTrack } from '../playlist/playlist.domain';
-import { createClosestFileSearch, toDetailsKey } from './closest-file.helpers';
+import { createClosestFileSearch, createDetailsSearch, toDetailsKey } from './closest-file.helpers';
 import type {
   ChangedTrack,
   ClosestFileSearch,
@@ -32,11 +37,16 @@ export async function findTrackFiles({
   const savedByEntry = toFilesByEntry(savedFiles);
   const searchCatalog = createClosestFileSearch(tracks);
   const search = rememberSearches(searchCatalog);
+  const catalogKeys = toCatalogKeys(tracks);
   const files: TrackFile[] = [];
 
   for (const [index, entry] of entries.entries()) {
     const saved = savedByEntry.get(entry.id);
-    files.push(...toTrackFile(entry, saved, search));
+    const knownFiles = toKnownFiles(entry, saved, catalogKeys);
+    const searchKnownFiles = createDetailsSearch(knownFiles);
+    const lastDetails = saved?.details ?? entry.track;
+    const found = knownFiles.length > 0 ? searchKnownFiles(entry.track) : search(lastDetails);
+    files.push(...toTrackFile(entry, saved, found));
 
     if ((index + 1) % ENTRIES_PER_TURN === 0) {
       await waitForNextTurn();
@@ -79,19 +89,41 @@ function toFilesByEntry(files: TrackFile[]): Map<string, TrackFile> {
   return new Map(pairs);
 }
 
+function toCatalogKeys(tracks: CatalogTrack[]): Set<string> {
+  const keys = tracks.map(track => {
+    const details = toPlaylistTrack(track);
+    return toDetailsKey(details);
+  });
+  return new Set(keys);
+}
+
+function toKnownFiles(
+  { track }: PlaylistEntry,
+  saved: TrackFile | undefined,
+  catalogKeys: Set<string>
+): PlaylistTrack[] {
+  const usedDetails = saved === undefined ? [] : [saved.details, ...saved.earlierDetails];
+  return [track, ...usedDetails].filter(details => {
+    const key = toDetailsKey(details);
+    return catalogKeys.has(key);
+  });
+}
+
 function toTrackFile(
   { id, track }: PlaylistEntry,
   saved: TrackFile | undefined,
-  search: ClosestFileSearch
+  found: PlaylistTrack
 ): TrackFile[] {
-  const wanted = saved?.details ?? track;
-  const found = search(wanted);
+  const previousDetails = saved?.details ?? track;
+  const foundKey = toDetailsKey(found);
 
-  if (toDetailsKey(found) !== toDetailsKey(wanted)) {
-    return [{ entryId: id, details: found, previousDetails: wanted }];
+  if (foundKey === toDetailsKey(previousDetails)) {
+    return saved === undefined ? [] : [{ ...saved, previousDetails: null }];
   }
 
-  return saved === undefined ? [] : [{ ...saved, previousDetails: null }];
+  const usedDetails = saved === undefined ? [] : [saved.details, ...saved.earlierDetails];
+  const earlierDetails = usedDetails.filter(details => toDetailsKey(details) !== foundKey);
+  return [{ entryId: id, details: found, previousDetails, earlierDetails }];
 }
 
 function toChangedTrack(

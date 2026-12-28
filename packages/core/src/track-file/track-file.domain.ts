@@ -5,6 +5,7 @@ export interface TrackFile {
   entryId: string;
   details: PlaylistTrack;
   previousDetails: PlaylistTrack | null;
+  earlierDetails: PlaylistTrack[];
 }
 
 export interface TrackFileScan {

@@ -10,7 +10,12 @@ import type {
 } from './track-file.domain';
 
 export function createClosestFileSearch(tracks: CatalogTrack[]): ClosestFileSearch {
-  const files = [...tracks].sort(compareFiles).map(toCatalogFile);
+  const files = [...tracks].sort(compareFiles).map(track => toPlaylistTrack(track));
+  return createDetailsSearch(files);
+}
+
+export function createDetailsSearch(knownDetails: PlaylistTrack[]): ClosestFileSearch {
+  const files = knownDetails.map(toComparedFile);
   const filesByKey = new Map<string, ComparedFile>();
 
   for (const file of files) {
@@ -79,11 +84,6 @@ function toDifference(
     compareTexts(album, second.texts.album) +
     compareTexts(fileName, second.texts.fileName)
   );
-}
-
-function toCatalogFile(track: CatalogTrack, position: number): ComparedFile {
-  const details = toPlaylistTrack(track);
-  return toComparedFile(details, position);
 }
 
 function toComparedFile(details: PlaylistTrack, position: number): ComparedFile {

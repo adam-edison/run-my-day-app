@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "4c0c8da6-b5fb-402c-8d4e-69dd6cc21481",
+  "id": "108c10f0-0ecf-4c78-bbdb-c49ac1eb3d65",
   "prevId": "9f9f2115-d484-4538-82b0-fab1904875a9",
   "tables": {
     "app_version": {
@@ -750,6 +750,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false,
+          "autoincrement": false
+        },
+        "earlier_details": {
+          "name": "earlier_details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
           "autoincrement": false
         }
       },
