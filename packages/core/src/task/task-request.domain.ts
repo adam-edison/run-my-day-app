@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { changeIdShape } from '../change/change-id.domain';
+import { categoryIdSchema, tagChangesSchema, tagIdsSchema } from '../label/label.domain';
 
 import { isEndOnOrAfterDue, isRepeatComingDue } from './repeat-coming-due.helpers';
 import { optionalRepeatSchema, type RepeatDueInput } from './repeat.domain';
@@ -58,6 +59,8 @@ const wholeTaskShape = {
   title: taskTitleSchema,
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  categoryId: categoryIdSchema.default(null),
+  tagIds: tagIdsSchema.default([]),
   notes: taskNotesSchema.optional(),
   groups: groupsSchema.default([]),
   steps: stepsSchema,
@@ -88,6 +91,8 @@ export const wholeTaskRequestSchema = withRepeatRules(wholeTaskWithGroups);
 export const updateTaskRequestSchema = taskIdRequestSchema.extend({
   title: taskTitleSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  categoryId: categoryIdSchema.optional(),
+  tagChanges: tagChangesSchema.optional(),
   notes: taskNotesSchema.optional(),
   groups: groupsSchema.optional(),
   steps: stepsSchema.optional(),

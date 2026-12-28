@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
-import type { TabLockState } from '../device-data.domain';
+import type { TabLockState } from '../tab-lock.domain';
 
 export function useTabLock(): TabLockState {
   const { tabLock } = useAppClients();

@@ -1,4 +1,5 @@
-import type { HistoryField, HistoryValue } from './history-screen.domain';
+import type { ActivityEvent } from '../activity-log/activity-log.domain';
+import type { HistoryField, HistoryLabelEvent, HistoryValue } from './history-screen.domain';
 
 export function toText(text: string): HistoryValue {
   return { type: 'text', text };
@@ -25,4 +26,8 @@ export function toKnownField(label: string, text: string): HistoryField[] {
 
 export function toTextField(label: string, text: string): HistoryField {
   return { label, type: 'value', value: toText(text) };
+}
+
+export function isLabelEvent(event: ActivityEvent): event is HistoryLabelEvent {
+  return event.itemType === 'category' || event.itemType === 'tag';
 }

@@ -15,6 +15,10 @@ const DOPPLER_SETTINGS = { DOPPLER_PROJECT: 'run-my-day', DOPPLER_CONFIG: 'dev' 
 const CHATS_ADDRESS = 'https://claude.ai/code';
 const PRINTED_ID = /backgrounded · ([0-9a-f]+)/;
 const UNREADABLE_LIST = 'Cannot read the sessions that claude lists';
+const DONE_STATES = new Map<unknown, boolean>([
+  ['done', true],
+  ['blocked', false],
+]);
 
 interface ListedSession {
   id?: unknown;
@@ -128,13 +132,16 @@ function parseJson(text: string): unknown {
 }
 
 function toClaudeSession(listed: ListedSession): ClaudeSession {
+  const isWorking = listed.state === 'working' && listed.status !== 'idle';
   return {
     id: String(listed.id),
     sessionId: String(listed.sessionId),
     name: String(listed.name),
     folder: String(listed.cwd),
     pid: typeof listed.pid === 'number' ? listed.pid : undefined,
-    isWorking: listed.state === 'working' && listed.status !== 'idle',
+    isWorking,
+    isDone: isWorking ? false : DONE_STATES.get(listed.state),
+    hasBackgroundWork: !isWorking && listed.status === 'busy',
     startedAt: Number(listed.startedAt),
   };
 }

@@ -3,6 +3,7 @@ import { act, fireEvent, screen, userEvent, within } from '@testing-library/reac
 import { ClockClientFake } from '../../_fakes/clock/clock-client.fake';
 import { DayAndTimeApiFake } from '../../_fakes/day-and-time/day-and-time-api.fake';
 import { DeviceTimeZoneFake } from '../../_fakes/day-and-time/device-time-zone.fake';
+import { LabelApiFake } from '../../_fakes/label/label-api.fake';
 import { TaskApiFake } from '../../_fakes/task/task-api.fake';
 import { TaskListApiFake } from '../../_fakes/task/task-list-api.fake';
 import { TaskViewApiFake } from '../../_fakes/task-view/task-view-api.fake';
@@ -25,6 +26,7 @@ describe('task list paging', () => {
     const taskApi = new TaskApiFake(toNumberedTasks(250));
     const taskListApi = new TaskListApiFake({
       taskApi,
+      labelApi: new LabelApiFake(),
       dayAndTimeApi: new DayAndTimeApiFake(),
       deviceTimeZone: new DeviceTimeZoneFake('America/New_York'),
       clock: new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),
@@ -51,6 +53,7 @@ describe('task list paging', () => {
     const taskApi = new TaskApiFake(toNumberedTasks(350));
     const taskListApi = new TaskListApiFake({
       taskApi,
+      labelApi: new LabelApiFake(),
       dayAndTimeApi: new DayAndTimeApiFake(),
       deviceTimeZone: new DeviceTimeZoneFake('America/New_York'),
       clock: new ClockClientFake(new Date('2026-12-18T06:00:00.000Z')),

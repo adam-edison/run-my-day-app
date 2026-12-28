@@ -1,9 +1,11 @@
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { useCloseRequest } from '../hooks/use-close-request.hook';
 import { useFocusReturn } from '../hooks/use-focus-return.hook';
 import type { EdgePanelProps } from '../layout.domain';
+import { PageScrollContext } from '../page-scroll.context';
 import { PanelHeader } from './PanelHeader.component';
 import { RaisedSurface } from './RaisedSurface.component';
 
@@ -21,6 +23,7 @@ export function EdgePanel({
   children,
 }: EdgePanelProps) {
   const styles = useStyles();
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const onRequestClose = useCloseRequest(isOpen, onClose);
   const returnFocus = useFocusReturn(isOpen, onDismiss);
 
@@ -40,13 +43,16 @@ export function EdgePanel({
           {hasList ? (
             <View style={styles.list}>{children}</View>
           ) : (
-            <ScrollView
-              automaticallyAdjustKeyboardInsets
-              keyboardShouldPersistTaps="handled"
-              style={styles.contents}
-            >
-              {children}
-            </ScrollView>
+            <PageScrollContext value={scrollRef}>
+              <Animated.ScrollView
+                ref={scrollRef}
+                automaticallyAdjustKeyboardInsets
+                keyboardShouldPersistTaps="handled"
+                style={styles.contents}
+              >
+                {children}
+              </Animated.ScrollView>
+            </PageScrollContext>
           )}
         </RaisedSurface>
       </View>

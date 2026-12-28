@@ -61,10 +61,12 @@ export function ProtectedStack() {
                       <Stack.Screen name="playlists/[id]" dangerouslySingular={toScreenId} />
                       <Stack.Screen name="settings/index" />
                       <Stack.Screen name="settings/calendar" />
+                      <Stack.Screen name="settings/categories" />
                       <Stack.Screen name="settings/music-library" />
                       <Stack.Screen name="settings/files-not-added" />
                       <Stack.Screen name="settings/day-and-time" />
                       <Stack.Screen name="settings/display" />
+                      <Stack.Screen name="settings/tags" />
                     </Stack.Protected>
                     <Stack.Protected guard={isSupportedBuild && !isSignedIn}>
                       <Stack.Screen name="sign-in" />

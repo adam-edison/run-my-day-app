@@ -35,6 +35,7 @@ export function openRunList(
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,
+    ids: { createId: () => crypto.randomUUID() },
   });
   return { actor, runLogApi };
 }

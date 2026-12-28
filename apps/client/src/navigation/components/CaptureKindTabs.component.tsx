@@ -1,19 +1,14 @@
-import Layers from 'lucide-react-native/icons/layers';
-import RefreshCw from 'lucide-react-native/icons/refresh-cw';
-import SquareCheck from 'lucide-react-native/icons/square-check';
-import Timer from 'lucide-react-native/icons/timer';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily, fontSize, iconStrokeWidth, radius } from '../../theme/theme.domain';
-import type { CaptureKindTabsProps } from '../capture.domain';
+import { fontFamily, fontSize, radius } from '../../theme/theme.domain';
+import type { CaptureKind, CaptureKindTabsProps } from '../capture.domain';
 
-const kindTabs = {
-  step: { label: 'Step', icon: Timer },
-  group: { label: 'Step group', icon: Layers },
-  task: { label: 'Task', icon: SquareCheck },
-  routine: { label: 'Routine', icon: RefreshCw },
+const kindLabels: Record<CaptureKind, string> = {
+  step: 'Step',
+  group: 'Step group',
+  task: 'Task',
+  routine: 'Routine',
 };
 
 export function CaptureKindTabs({
@@ -23,12 +18,10 @@ export function CaptureKindTabs({
   onChoose,
 }: CaptureKindTabsProps) {
   const styles = useStyles();
-  const colors = useThemeColors();
 
   return (
     <View role="tablist" aria-label="What to add" style={styles.tabs}>
       {kinds.map(kind => {
-        const { label, icon: Icon } = kindTabs[kind];
         const isChosen = kind === chosenKind;
         return (
           <Pressable
@@ -36,16 +29,10 @@ export function CaptureKindTabs({
             role="tab"
             aria-selected={isChosen}
             disabled={!canChoose}
-            style={StyleSheet.flatten([styles.tab, isChosen && styles.chosenTab])}
+            style={styles.tab}
             onPress={() => onChoose(kind)}
           >
-            <Icon
-              size={17}
-              color={isChosen ? colors.foreground : colors.mutedForeground}
-              strokeWidth={iconStrokeWidth}
-              aria-hidden
-            />
-            <Text style={[styles.label, isChosen && styles.chosenLabel]}>{label}</Text>
+            <Text style={[styles.label, isChosen && styles.chosenLabel]}>{kindLabels[kind]}</Text>
           </Pressable>
         );
       })}
@@ -54,23 +41,17 @@ export function CaptureKindTabs({
 }
 
 const useStyles = themedStyles(colors => ({
-  tabs: { flexDirection: 'row', gap: 6 },
+  tabs: { flexShrink: 0, flexDirection: 'row', gap: 1, paddingTop: 6, paddingHorizontal: 9 },
   tab: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    height: 42,
-    borderWidth: 1,
-    borderColor: colors.border,
+    height: 36,
+    paddingHorizontal: 8.5,
     borderRadius: radius.base,
   },
-  chosenTab: { borderColor: colors.foreground },
   label: {
     color: colors.mutedForeground,
     fontFamily: fontFamily.medium,
-    fontSize: fontSize.button,
+    fontSize: fontSize.body,
   },
-  chosenLabel: { color: colors.foreground, fontFamily: fontFamily.semibold },
+  chosenLabel: { color: colors.foreground, fontFamily: fontFamily.bold },
 }));

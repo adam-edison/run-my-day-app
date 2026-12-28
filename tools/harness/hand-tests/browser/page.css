@@ -182,6 +182,81 @@ a {
   flex: 1;
   min-width: 0;
 }
+.question {
+  padding: 11px 15px 14px;
+}
+.question > b {
+  display: block;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 21px;
+}
+.question .choices {
+  padding: 10px 0 0;
+}
+.question > .bad {
+  margin: 8px 0 0;
+  color: var(--late);
+}
+.question > .bad:empty {
+  display: none;
+}
+.message {
+  padding: 6px 0 10px;
+}
+.message > :last-child {
+  margin-bottom: 0;
+}
+.message p,
+.message blockquote,
+.message pre {
+  margin: 0 0 10px;
+}
+.message p,
+.message blockquote,
+.message li {
+  white-space: pre-line;
+}
+.message h3 {
+  color: var(--ink);
+}
+.message strong {
+  font-weight: 600;
+}
+.message a {
+  color: var(--focus);
+  text-decoration: underline;
+}
+.message blockquote {
+  padding-left: 11px;
+  border-left: 3px solid var(--line);
+}
+.message pre {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--page);
+  font:
+    13px/19px ui-monospace,
+    Menlo,
+    monospace;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+.message summary {
+  padding: 6px 0;
+  color: var(--focus);
+  font-weight: 500;
+  cursor: pointer;
+}
+.earlier {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.message .shots {
+  padding: 4px 0 10px;
+  border-top: 0;
+}
 .test b {
   display: block;
   font-weight: 500;

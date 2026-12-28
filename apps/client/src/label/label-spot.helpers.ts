@@ -1,0 +1,64 @@
+import { toHeldIndex, toIntoIndex } from './label-held.helpers';
+import {
+  type DragPlace,
+  type HeldLabel,
+  type LabelDrag,
+  type LabelSpot,
+  levelWidth,
+  type MovedSpot,
+  type SpotRow,
+} from './label-spot.domain';
+
+export function toSpotBetween(
+  { index, level, deepestLevel }: Pick<HeldLabel, 'index' | 'level' | 'deepestLevel'>,
+  others: SpotRow[],
+  wantedLevel: number
+): LabelSpot {
+  'worklet';
+  const above = others[index - 1];
+  const lowest = others[index]?.level ?? 1;
+  const levelInAbove = above === undefined ? 1 : above.level + (above.isClosed ? 0 : 1);
+  const highest = Math.min(deepestLevel, levelInAbove);
+  const isTooDeep = lowest > highest;
+  const fittingLevel = Math.min(highest, wantedLevel);
+  const spotLevel = isTooDeep ? level : Math.max(lowest, fittingLevel);
+  return { heldIndex: index, index, level: spotLevel, intoId: null, isTooDeep };
+}
+
+export function toLabelSpot(held: HeldLabel, others: SpotRow[]): LabelSpot {
+  'worklet';
+  const { center, height, deepestLevel } = held;
+  const heldIndex = toHeldIndex(held, others);
+  const intoIndex = toIntoIndex(center / height, heldIndex);
+  const into = others[intoIndex];
+
+  if (into !== undefined && into.level < deepestLevel) {
+    const level = into.level + 1;
+    return { heldIndex, index: intoIndex + 1, level, intoId: into.id, isTooDeep: false };
+  }
+
+  const levels = Math.round(held.shift / levelWidth);
+  const wantedLevel = held.level + levels;
+  return toSpotBetween({ ...held, index: heldIndex }, others, wantedLevel);
+}
+
+export function toMovedSpot(
+  dragged: LabelDrag,
+  previous: LabelSpot | null,
+  { center, shift }: DragPlace
+): MovedSpot {
+  'worklet';
+  const { startIndex, height, others } = dragged;
+  const index = previous?.heldIndex ?? startIndex;
+  const spot = toLabelSpot({ ...dragged, index, center, shift }, others);
+  return { spot, settleDistance: (spot.index + 0.5) * height - center };
+}
+
+export function toPlacedKeys(keys: string[], key: string, belowId: string | undefined): string[] {
+  'worklet';
+  const otherKeys = keys.filter(otherKey => otherKey !== key);
+  const place = belowId === undefined ? otherKeys.length : otherKeys.indexOf(belowId);
+  const above = otherKeys.slice(0, place);
+  const below = otherKeys.slice(place);
+  return [...above, key, ...below];
+}

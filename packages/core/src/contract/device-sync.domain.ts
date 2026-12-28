@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { dayAndTimeHistorySchema } from '../day-and-time/day-and-time.domain';
+import { labelListSchema } from '../label/label.domain';
 import { playlistListSchema } from '../playlist/playlist.domain';
 import { routineListSchema } from '../routine/routine.domain';
 import { taskViewListSchema } from '../task-view/task-view.domain';
@@ -22,6 +23,7 @@ export const deviceCopySchema = z.strictObject({
   routines: routineListSchema,
   taskViews: taskViewListSchema,
   playlists: playlistListSchema,
+  labels: labelListSchema,
   history: dayAndTimeHistorySchema,
 });
 

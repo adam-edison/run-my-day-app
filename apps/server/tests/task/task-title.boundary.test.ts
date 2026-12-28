@@ -20,6 +20,8 @@ describe('task titles with PostgreSQL', () => {
             title: '',
             status: 'ready',
             priority: 'none',
+            categoryId: null,
+            tagIds: [],
             groups: [],
             steps: [
               {

@@ -16,6 +16,8 @@ export interface TaskDraft {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  categoryId: string | null;
+  tagIds: string[];
   notes: string;
   groups: StepGroupDraft[];
   steps: StepDraft[];
@@ -115,6 +117,7 @@ export type TaskEditorEvent =
   | { type: 'titleChanged'; draft: TaskDraft }
   | { type: 'statusChanged'; draft: TaskDraft }
   | { type: 'priorityChanged'; draft: TaskDraft }
+  | { type: 'labelsChanged'; draft: TaskDraft }
   | { type: 'notesChanged'; draft: TaskDraft }
   | { type: 'dueChanged'; draft: TaskDraft; timing: SaveTiming }
   | { type: 'stepsChanged'; draft: TaskDraft; timing: SaveTiming }

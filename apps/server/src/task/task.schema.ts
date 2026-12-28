@@ -27,6 +27,7 @@ import {
   createSharedColumns,
   createSignedInUserPolicy,
 } from '../database/user-data-table.schema';
+import { category } from '../label/label.schema';
 
 export const task = pgTable(
   'task',
@@ -41,6 +42,7 @@ export const task = pgTable(
     repeat: jsonb('repeat').$type<Repeat>(),
     removedRepeat: jsonb('removed_repeat').$type<Repeat>(),
     priority: text('priority').$type<TaskPriority>().notNull(),
+    categoryId: uuid('category_id').references(() => category.id, { onDelete: 'set null' }),
     notes: text('notes').notNull().default(''),
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
@@ -74,6 +76,7 @@ export const task = pgTable(
       table.createdAt,
       table.sequence
     ),
+    index('task_category_id_index').on(table.categoryId),
     unique('task_user_id_operation_id_unique').on(table.userId, table.operationId),
     createSignedInUserPolicy(table.userId),
   ]

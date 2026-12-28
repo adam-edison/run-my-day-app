@@ -10,8 +10,10 @@ import {
 } from '../task-view/task-view.domain';
 import { toFinishedFilter } from '../task-view-builder/finished-filter.helpers';
 import { toTaskViewTasks, toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
+import { toLabelView } from './label-views.helpers';
 import { type BuiltInTaskView, builtInTaskViews } from './built-in-task-views.domain';
 import type {
+  KnownViewsInput,
   PickedTasksInput,
   TaskViewChoice,
   ShownTaskViewQuery,
@@ -31,17 +33,18 @@ export function toDraftQuery(context: TaskViewPickerContext): TaskViewQuery {
   return { filter, sorts };
 }
 
-export function toKnownViews(taskViews: TaskView[]): BuiltInTaskView[] {
-  return [...builtInTaskViews, ...taskViews];
+export function toKnownViews({ taskViews, labels }: KnownViewsInput): BuiltInTaskView[] {
+  const labelViews = labels.map(toLabelView);
+  return [...builtInTaskViews, ...taskViews, ...labelViews];
 }
 
-export function isKnownView(taskViews: TaskView[], id: string | null): boolean {
-  return toKnownViews(taskViews).some(view => view.id === id);
+export function isKnownView(input: KnownViewsInput, id: string | null): boolean {
+  return toKnownViews(input).some(view => view.id === id);
 }
 
 export function toChosenView({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'viewChosen');
-  const view = toKnownViews(context.taskViews).find(item => item.id === event.id);
+  const view = toKnownViews(context).find(item => item.id === event.id);
   const openedQuery = view === undefined ? null : { filter: view.filter, sorts: view.sorts };
   return {
     chosenViewId: event.id,
@@ -68,8 +71,8 @@ export function toOpenedOrder({ openedQuery, openedOrder }: TaskViewPickerContex
   return { sorts: openedQuery?.sorts ?? [], manualOrder: openedOrder };
 }
 
-export function toBaseQuery({ taskViews, chosenViewId }: TaskViewPickerContext): TaskViewQuery {
-  const view = toKnownViews(taskViews).find(item => item.id === chosenViewId);
+export function toBaseQuery(context: TaskViewPickerContext): TaskViewQuery {
+  const view = toKnownViews(context).find(item => item.id === context.chosenViewId);
   return view === undefined
     ? { filter: emptyTaskViewFilter, sorts: [] }
     : { filter: view.filter, sorts: view.sorts };
@@ -86,7 +89,7 @@ export function isSameQuery(first: TaskViewQuery, second: TaskViewQuery): boolea
 export function toShownQuery(context: TaskViewPickerContext): ShownTaskViewQuery {
   const { filter, sorts } = toDraftQuery(context);
   const finishedFilter = toFinishedFilter(filter);
-  const isChosen = isKnownView(context.taskViews, context.chosenViewId);
+  const isChosen = isKnownView(context, context.chosenViewId);
   const isEmpty = finishedFilter.conditions.length === 0 && sorts.length === 0;
   const query = { filter: finishedFilter, sorts, manualOrder: toManualOrder(context) };
   return { isQueried: isChosen || !isEmpty, query };
@@ -111,6 +114,7 @@ export function toViewTasks<PickedTask extends Task>({
   tasks,
   view,
   routineTaskIds,
+  labels,
   dayAndTimeHistory,
   deviceTimeZone,
   now,
@@ -120,7 +124,7 @@ export function toViewTasks<PickedTask extends Task>({
   }
 
   const history = toDayAndTimeHistory(dayAndTimeHistory, deviceTimeZone);
-  const context = { history, now, routineTaskIds: new Set(routineTaskIds) };
+  const context = { history, now, routineTaskIds: new Set(routineTaskIds), labels };
   return toTaskViewTasks(view, tasks, context);
 }
 
