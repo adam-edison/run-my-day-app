@@ -9,6 +9,8 @@ import {
   dateOperators,
   emptyOperators,
   numberOperators,
+  numberRangeOperators,
+  numberRangeSchema,
   optionListOperators,
   relativeDateSchema,
   textOperators,
@@ -43,6 +45,7 @@ export const taskViewOperatorSchema = z.enum([
   ...emptyOperators,
   ...dateOperators,
   ...numberOperators,
+  ...numberRangeOperators,
 ]);
 
 const textSchema = z.string();
@@ -55,6 +58,7 @@ const operandSchema = z.union([
   z.boolean(),
   textListSchema,
   relativeDateSchema,
+  numberRangeSchema,
 ]);
 
 export const taskViewConditionSchema = z

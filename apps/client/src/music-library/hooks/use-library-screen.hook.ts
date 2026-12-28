@@ -1,4 +1,9 @@
-import { toTrackPage, toTrackValues, type TrackProperty } from '@run-my-day/core/library-screen';
+import {
+  toQueryProperties,
+  toTrackPage,
+  toTrackValues,
+  type TrackProperty,
+} from '@run-my-day/core/library-screen';
 import { toConditionCount } from '@run-my-day/core/list-query';
 import type { MusicLibrarySummary } from '@run-my-day/core/music-library';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -11,7 +16,7 @@ import { useMusicLibrary } from './use-music-library.hook';
 import { useTracksPerPage } from './use-tracks-per-page.hook';
 
 export function useLibraryScreen() {
-  const { snapshot, send, foundTracks } = useFoundTracks();
+  const { snapshot, send, foundTracks, trackDay } = useFoundTracks();
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
   useRefreshOnCatalogChange(refresh);
@@ -53,6 +58,8 @@ export function useLibraryScreen() {
     foundCount: foundTracks.length,
     trackCount: tracks.length,
     query,
+    queryProperties: toQueryProperties(filter, sorts),
+    trackDay,
     retry: refresh,
     choosePage(chosenPage: number): void {
       send({ type: 'pageChosen', pageNumber: chosenPage });

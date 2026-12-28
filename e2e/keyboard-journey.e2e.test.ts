@@ -91,6 +91,7 @@ calendarTest(
       await page.keyboard.press('Enter');
       await more.focus();
       await page.keyboard.press('Enter');
+      await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
       await page.getByRole('menuitem', { name: 'Delete' }).focus();
       await page.keyboard.press('Enter');
       await question.getByRole('button', { name: 'Delete', exact: true }).focus();

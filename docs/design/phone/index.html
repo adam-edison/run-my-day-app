@@ -1039,9 +1039,14 @@ const REST_ACTIONS = {
   useHere: () => { state.otherTab = false; }, updateApp: () => { state.update = false; toast('Updated.'); },
 };
 const REST_BINDS = { stepName: (value, id) => { const { item: one, task } = stepAt(id); typed(task, 'name' + id, () => { one.n = value; }); }, draftTitle: (value) => { draftOf(state.adding).title = value; }, sign: (value, id) => { state.sign[id] = value; state.sign.error = null; } };
+const queryFields = (item) => (item.items ? item.items.flatMap(queryFields) : item.op.endsWith('empty') || String(item.value) ? [item.field] : []);
+const queryText = (track) => {
+  const { filter, sorts } = queries.tracks, fields = new Set([...queryFields(filter), ...sorts.map((sort) => sort.field)]);
+  return [...fields].filter((name) => !['missing', 'title', 'artist', 'length'].includes(name)).map((name) => (name === 'added' ? 'Added Dec 12' : [FIELDS.tracks[name][2](track), name === 'bpm' ? 'BPM' : ''].filter(Boolean).join(' '))).filter((text) => text && text !== 'BPM').join(' · ');
+};
 function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
-  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] ? `<div class="e m">${track[1]}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
+  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] || !inPlaylist && queryText(track) ? `<div class="e m">${[track[1], inPlaylist ? '' : queryText(track)].filter(Boolean).join(' · ')}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
 }
 tracks.push(
   ['Paper Boats', 'Mara Lindqvist', 'warm', 76, '4:44', 'Quiet Rooms', 'Piano', 2022], ['Open Road, Slowly', 'Inés Calder', 'upbeat', 112, '3:31', 'Long Way Home', 'Folk', 2018], ['Window Light', 'Teo Abara', 'calm', 70, '3:48', 'North Room', 'Ambient', 2024], ['Lindenstrasse', 'Odessa Fields', 'warm', 94, '5:10', 'Late Train Home', 'Jazz', 2017],
@@ -1961,8 +1966,7 @@ const songSheet = SHEETS.queue;
 SHEETS.queue = () => { const [title, body] = songSheet(); return [title, body.replace('<h3', `<button class="r choice" ${act('trackEdit', state.song)}>${icon('pencil', 17, SOFT)}<span class="g">Track details</span></button><h3`)]; };
 const TASK_DATES = [['sun', 'Today', 0], ['sunrise', 'Tomorrow', 1], ['nextweek', 'Next week', 7]];
 SHEETS.hold = () => {
-  const [kind, id] = state.overlay.id.split('|');
-  if (kind === 'play') return [tracks[id][0], `<button class="r choice" ${act('trackEdit', id)}>${icon('pencil', 17, SOFT)}<span class="g">Track details</span></button><button class="r choice" ${act('pickPlaylist', id)}>${icon('plus', 17, SOFT)}<span class="g">Add to a playlist</span></button>`];
+  const [, id] = state.overlay.id.split('|');
   const task = tasks.find((one) => one.id === Number(id)), date = (glyph, label, value) => `<button class="r choice" ${act('holdDate', `${id}|${value}`)}>${icon(glyph, 17, SOFT)}<span class="g">${label}</span></button>`;
   return [esc(task.title), `${isOpen(task) ? `<h3>Due</h3>${TASK_DATES.map(([glyph, label, n]) => date(glyph, label, n)).join('')}${task.repeat ? date('skip', 'Next date', 'skip') : ''}${date('calendar', 'Pick a date', 'pick')}${task.due ? date('close', 'No date', 'none') : ''}` : ''}<h3>Task</h3><button class="r choice" ${act('duplicate', id)}>${icon('copy', 17, SOFT)}<span class="g">Duplicate</span></button><button class="r choice" ${act('holdArchive', id)}>${icon('archive', 17, SOFT)}<span class="g">Archive</span></button>`];
 };
@@ -2028,7 +2032,7 @@ const jumpButtons = () => (state.signedOut || onRun() || state.overlay || state.
 let jumpTimer;
 document.addEventListener('scroll', (event) => { if (event.target.id !== 'list') return; const node = $('.jump'), box = event.target; if (!node || box.scrollHeight < box.clientHeight * 1.6 || state.quietScroll) return; node.hidden = false; node.children[0].disabled = box.scrollTop < 4; node.children[1].disabled = box.scrollTop + box.clientHeight > box.scrollHeight - 4; clearTimeout(jumpTimer); jumpTimer = setTimeout(() => { node.hidden = true; }, 2200); }, true);
 let holdTimer, held = false;
-const openHold = (row) => { const name = row.dataset.a === 'task' ? 'task' : 'play'; state.overlay = { kind: 'sheet', name: 'hold', id: `${name}|${row.dataset.v}` }; render(); };
+const openHold = (row) => { if (row.dataset.a === 'play') editTrack(Number(row.dataset.v)); else state.overlay = { kind: 'sheet', name: 'hold', id: `task|${row.dataset.v}` }; render(); };
 const holdRow = (event) => (['Tasks', 'Library', 'TrackGroup'].includes(here()) && !state.overlay ? event.target.closest?.('#list .row[data-a="task"], #list .row[data-a="play"]') : null);
 document.addEventListener('contextmenu', (event) => { const row = holdRow(event); if (!row) return; event.preventDefault(); clearTimeout(holdTimer); openHold(row); });
 document.addEventListener('pointerdown', (event) => { held = false; const row = event.button === 0 && holdRow(event); if (row) holdTimer = setTimeout(() => { held = true; openHold(row); }, 550); });

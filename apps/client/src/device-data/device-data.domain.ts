@@ -3,6 +3,7 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
@@ -48,7 +49,9 @@ export interface TaskReplacement {
   after: Task[];
 }
 
-export type ConditionTest = (value: SQLWrapper, operand: unknown) => SQL;
+export type SqlOperand = string | number | string[] | ListNumberRange;
+
+export type ConditionTest = (value: SQLWrapper, operand: SqlOperand) => SQL;
 
 export interface TaskQueryMoment {
   today: string;

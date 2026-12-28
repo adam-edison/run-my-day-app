@@ -2,6 +2,7 @@ import {
   type ListOperator,
   type ListResolvedOperand,
   resolveListOperand,
+  toNumberRange,
 } from '@run-my-day/core/list-query';
 import {
   isManualSort,
@@ -15,7 +16,7 @@ import {
 } from '@run-my-day/core/task-view';
 import { and, asc, desc, notInArray, or, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
 
-import type { ConditionTest, TaskQueryMoment } from './device-data.domain';
+import type { ConditionTest, SqlOperand, TaskQueryMoment } from './device-data.domain';
 import { deviceTask, deviceTaskValues } from './device-data.schema';
 
 const everyTask = sql`1`;
@@ -42,6 +43,7 @@ const operatorTests: Record<ListOperator, ConditionTest> = {
   lessThan: (value, operand) => sql`${value} < ${operand}`,
   greaterThanOrEqualTo: (value, operand) => sql`${value} >= ${operand}`,
   lessThanOrEqualTo: (value, operand) => sql`${value} <= ${operand}`,
+  isBetween: toRangeTest,
 };
 
 export function toViewCondition(filter: TaskViewGroup, moment: TaskQueryMoment): SQL {
@@ -113,7 +115,7 @@ function toConditionTest(
   return operatorTests[operator](filterValue, sqlOperand);
 }
 
-function toSqlOperand(operand: ListResolvedOperand): string | number | string[] {
+function toSqlOperand(operand: ListResolvedOperand): SqlOperand {
   if (typeof operand === 'boolean') {
     return Number(operand);
   }
@@ -121,7 +123,14 @@ function toSqlOperand(operand: ListResolvedOperand): string | number | string[] 
   return typeof operand === 'string' ? operand.toLocaleLowerCase() : (operand ?? '');
 }
 
-function toListTest(value: SQLWrapper, operand: unknown): SQL {
+function toRangeTest(value: SQLWrapper, operand: SqlOperand): SQL {
+  const { lowest, highest } = toNumberRange(operand);
+  const isAboveLowest = lowest === undefined ? sql`1` : sql`${value} >= ${lowest}`;
+  const isBelowHighest = highest === undefined ? sql`1` : sql`${value} <= ${highest}`;
+  return sql`(${value} is not null and ${isAboveLowest} and ${isBelowHighest})`;
+}
+
+function toListTest(value: SQLWrapper, operand: SqlOperand): SQL {
   const list = JSON.stringify(operand);
   return sql`(${value} in (select value from json_each(${list})))`;
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { hasRangeEnd } from './number-range.helpers';
 import type {
   ListFieldDefinition,
   ListOperatorChoice,
@@ -33,13 +34,23 @@ export const numberOperators = [
   'lessThanOrEqualTo',
 ] as const;
 
+export const numberRangeOperators = ['isBetween'] as const;
+
 const emptyOperation = z.strictObject({ operator: z.enum(emptyOperators) });
+
+const numberOperation = z.strictObject({ operator: z.enum(numberOperators), value: z.number() });
 
 const emptyChoices = toChoices(emptyOperators, 'none');
 
 export const relativeDateSchema = z.strictObject({
   daysFromToday: z.int().min(-36_600).max(36_600),
 });
+
+const rangeEndSchema = z.number().optional();
+
+export const numberRangeSchema = z
+  .strictObject({ lowest: rangeEndSchema, highest: rangeEndSchema })
+  .refine(hasRangeEnd);
 
 const dateOperandSchema = z.union([z.iso.date(), relativeDateSchema]);
 
@@ -108,11 +119,24 @@ export function dateField<Item, Moment>(
 export function numberField<Item, Moment>(
   read: ListRead<Item, Moment>
 ): ListFieldDefinition<Item, Moment> {
+  const operationSchema = z.discriminatedUnion('operator', [numberOperation, emptyOperation]);
+  const operators = [...toChoices(numberOperators, 'number'), ...emptyChoices];
+  return { operationSchema, operators, options: [], read, sortValue: read };
+}
+
+export function numberRangeField<Item, Moment>(
+  read: ListRead<Item, Moment>
+): ListFieldDefinition<Item, Moment> {
   const operationSchema = z.discriminatedUnion('operator', [
-    z.strictObject({ operator: z.enum(numberOperators), value: z.number() }),
+    numberOperation,
+    z.strictObject({ operator: z.enum(numberRangeOperators), value: numberRangeSchema }),
     emptyOperation,
   ]);
-  const operators = [...toChoices(numberOperators, 'number'), ...emptyChoices];
+  const operators = [
+    ...toChoices(numberOperators, 'number'),
+    ...toChoices(numberRangeOperators, 'numberRange'),
+    ...emptyChoices,
+  ];
   return { operationSchema, operators, options: [], read, sortValue: read };
 }
 
