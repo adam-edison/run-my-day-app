@@ -5,6 +5,7 @@ import { dragClockHandTo, dueDateDialog, dueTimeDialog } from './_fixtures/due';
 import { addCleaningTaskWithGroupAtTheEnd, cleaningSteps } from './_fixtures/editor-tasks';
 import { readSettledTops } from './_fixtures/insert-place';
 import { dragRowThroughEdge } from './_fixtures/step-drag';
+import { nestTagByTouch } from './_fixtures/labels-touch';
 import { useRoutineByTouch } from './_fixtures/routines-touch';
 import {
   addTabata,
@@ -21,7 +22,7 @@ import { dragStepByTouch } from './_fixtures/touch';
 
 test.use({ hasTouch: true, isMobile: true });
 
-test('tasks, steps, groups, the entries of a routine, and the hand of the clock move by touch and by drag, also past the edge of the screen', async ({
+test('tasks, steps, groups, the entries of a routine, tags, and the hand of the clock move by touch and by drag, also past the edge of the screen', async ({
   page,
 }) => {
   test.setTimeout(90_000);
@@ -122,6 +123,10 @@ test('tasks, steps, groups, the entries of a routine, and the hand of the clock 
   });
 
   await test.step('taps and drags change a routine', () => useRoutineByTouch(page));
+
+  await test.step('a finger drags a tag into another tag, and out of it', () =>
+    nestTagByTouch(page));
+
   await openTask(page, tabata);
 
   await test.step('the hand of the clock drags to minute 47', async () => {

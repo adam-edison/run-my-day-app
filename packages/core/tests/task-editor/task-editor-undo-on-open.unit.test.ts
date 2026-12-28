@@ -65,6 +65,8 @@ describe('undo when the task editor opens', () => {
         title: 'Clean the kitchen',
         status: 'ready' as const,
         priority: 'none' as const,
+        categoryId: null,
+        tagIds: [],
         notes: '',
         groups: [],
         steps,

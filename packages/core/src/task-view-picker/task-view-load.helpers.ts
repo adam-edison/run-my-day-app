@@ -26,7 +26,8 @@ export const taskViewReloadState = {
 export function toLoadedViews({ context, event }: TaskViewPickerPieceInput) {
   assertEvent(event, 'loaded');
   const taskViews = toViewsWithUnsavedOrders(event.taskViews, context.unsavedOrders);
-  const missing = isKnownView(taskViews, context.chosenViewId)
+  const { labels } = context;
+  const missing = isKnownView({ taskViews, labels }, context.chosenViewId)
     ? {}
     : toViewsWithoutMissing(context, context.chosenViewId);
   const { renamingViewId } = context;

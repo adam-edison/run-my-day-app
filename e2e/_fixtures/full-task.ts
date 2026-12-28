@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 
 import { dayFromToday, toIsoDate } from './dates';
+import { addLongLabels } from './labels';
 import { addTask } from './routine-run';
 import type { CreatedTask } from './routine-run.domain';
 import { changeTaskThroughApi } from './tasks';
@@ -53,7 +54,9 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
       },
     ],
   });
-  await changeTaskThroughApi(page, task.id, { postponeChange: 1 });
+  const { categoryId, tagIds } = await addLongLabels(page);
+  const tagChanges = { addedIds: tagIds, removedIds: [] };
+  await changeTaskThroughApi(page, task.id, { postponeChange: 1, categoryId, tagChanges });
   for (let number = 1; number <= 20; number += 1) {
     await page.request.post(`/api/tasks/${task.id}/comments`, {
       data: { operationId: randomUUID(), text: `${number} ${longTitle}` },

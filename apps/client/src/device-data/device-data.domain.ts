@@ -3,6 +3,7 @@ import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
+import type { Label, LabelledTask, LabelsAfterChange } from '@run-my-day/core/label';
 import type { ListNumberRange } from '@run-my-day/core/list-query';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
@@ -25,6 +26,7 @@ import type { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
+import type { LabelServerInterface } from '../label/label.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
@@ -56,6 +58,7 @@ export type ConditionTest = (value: SQLWrapper, operand: SqlOperand) => SQL;
 export interface TaskQueryMoment {
   today: string;
   routineTaskIds: string[];
+  labels: Label[];
 }
 
 export interface ServerCopy extends DeviceCopy {
@@ -71,12 +74,15 @@ export interface DeviceStoreInterface {
   hasLoaded(): boolean;
   hasLoadedTaskViews(): boolean;
   hasLoadedPlaylists(): boolean;
+  hasLoadedLabels(): boolean;
   hasTasks(): boolean;
   readTasks(): Task[];
   readTask(id: string): Task | null;
   readSavedEntries(): SavedEntries;
   readTaskViews(): TaskView[];
   readPlaylists(): Playlist[];
+  readLabels(): Label[];
+  readLabelledTasks(): LabelledTask[];
   readHistory(): DayAndTimeVersion[];
   saveTask(task: Task, change: DeviceChange): void;
   saveRoutine(routine: SavedRoutine, change: DeviceChange): void;
@@ -84,6 +90,7 @@ export interface DeviceStoreInterface {
   saveTaskView(taskView: TaskView, change: DeviceChange): void;
   deleteTaskView(change: DeviceChange): void;
   savePlaylist(playlist: Playlist, change: DeviceChange): void;
+  saveLabels(saved: LabelsAfterChange, change: DeviceChange): void;
   queueChange(change: DeviceChange): void;
   saveHistory(history: DayAndTimeVersion[]): void;
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement;
@@ -152,6 +159,7 @@ export interface DeviceServerApis {
   routineApi: RoutineApiInterface & RoutineEditorApiInterface;
   taskViewApi: TaskViewServerInterface;
   playlistApi: PlaylistServerInterface;
+  labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
 }
@@ -219,13 +227,4 @@ export interface SaveRefusalInput<Rejection extends string> {
   isOpen: boolean;
   isRejection: (refusal: string) => refusal is Rejection;
   send: (event: { type: 'saveRefused'; rejection: Rejection }) => void;
-}
-
-export type TabLockState = 'checking' | 'held' | 'heldElsewhere';
-
-export type TabLockListener = (state: TabLockState) => void;
-
-export interface TabLockInterface {
-  start(listener: TabLockListener): () => void;
-  takeOver(): void;
 }

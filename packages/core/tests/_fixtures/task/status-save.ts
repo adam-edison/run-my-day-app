@@ -9,7 +9,8 @@ export function saveStatus(before: Task, status: 'ready' | 'archived'): Task {
     estimateSeconds: step.estimateSeconds,
     groupId: step.groupId,
   }));
-  const request = { id, title, status, groups, steps, due, repeat, editEventId: null };
+  const labels = { categoryId: null, tagIds: [] };
+  const request = { id, title, status, ...labels, groups, steps, due, repeat, editEventId: null };
   const moment = { previousRepeat: repeat, now: '2026-12-17T09:00:00.000Z' };
   const result = toTaskUpdate(before, request, moment);
 

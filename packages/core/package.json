@@ -20,6 +20,8 @@
     "./due-dialog": "./src/due-dialog/due-dialog.ts",
     "./editor": "./src/editor/editor.ts",
     "./health": "./src/health/health.ts",
+    "./label": "./src/label/label.ts",
+    "./label-screen": "./src/label-screen/label-screen.ts",
     "./playlist": "./src/playlist/playlist.ts",
     "./playlist-editor": "./src/playlist-editor/playlist-editor.ts",
     "./playlist-picker": "./src/playlist-picker/playlist-picker.ts",

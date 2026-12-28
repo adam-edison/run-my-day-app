@@ -1,6 +1,7 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
 import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import type { Label } from '../label/label.domain';
 import type { Task } from '../task/task.domain';
 import type {
   CreateTaskViewRequest,
@@ -44,6 +45,7 @@ export interface TaskViewOrderQuestion {
 
 export interface TaskViewPickerContext {
   taskViews: TaskView[];
+  labels: Label[];
   chosenViewId: string | null;
   draft: TaskViewQuery | null;
   openedQuery: TaskViewQuery | null;
@@ -69,6 +71,8 @@ export interface TaskViewPickerContext {
   isDeletedElsewhere: boolean;
 }
 
+export type KnownViewsInput = Pick<TaskViewPickerContext, 'taskViews' | 'labels'>;
+
 export interface TaskViewSaveProblem {
   field: 'name' | 'filter';
   message: string;
@@ -77,6 +81,7 @@ export interface TaskViewSaveProblem {
 export type TaskViewPickerEvent =
   | { type: 'loaded'; taskViews: TaskView[] }
   | { type: 'loadFailed' }
+  | { type: 'labelsLoaded'; labels: Label[] }
   | { type: 'refreshed' }
   | { type: 'viewChosen'; id: string | null }
   | { type: 'searched'; search: string }
@@ -158,6 +163,7 @@ export interface PickedTasksInput<PickedTask extends Task> {
   view: OrderedTaskViewQuery | null;
   search: string;
   routineTaskIds: string[];
+  labels: Label[];
   dayAndTimeHistory: DayAndTimeVersion[];
   deviceTimeZone: string;
   now: string;
@@ -176,6 +182,7 @@ export interface TaskViewChoice {
 
 export const initialTaskViewPickerContext: TaskViewPickerContext = {
   taskViews: [],
+  labels: [],
   chosenViewId: null,
   draft: null,
   openedQuery: null,

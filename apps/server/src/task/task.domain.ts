@@ -28,6 +28,7 @@ import type {
 import type { SignedInUser } from '../authentication/authentication.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DatabaseTransaction } from '../database/database.domain';
+import type { LabelServiceInterface } from '../label/label.domain';
 import type { DayAndTimeRepositoryInterface } from '../day-and-time/day-and-time.domain';
 import type { RoutineServiceInterface } from '../routine/routine.domain';
 import type { api } from '../api/api.domain';
@@ -38,7 +39,7 @@ import type {
 
 export interface NewTask extends Pick<
   CreateTaskRequest,
-  'title' | 'priority' | 'due' | 'repeat' | 'operationId'
+  'title' | 'priority' | 'categoryId' | 'tagIds' | 'due' | 'repeat' | 'operationId'
 > {
   status: TaskStatus;
   groups: StepGroup[];
@@ -49,6 +50,12 @@ export interface NewTask extends Pick<
 export interface StepGroupsInput {
   taskId: string;
   groups: StepGroup[];
+  userId: string;
+}
+
+export interface TaskTagsInput {
+  taskId: string;
+  tagIds: string[];
   userId: string;
 }
 
@@ -71,6 +78,8 @@ export interface TaskUpdate extends TaskIdRequest {
   title: string;
   status: TaskStatus;
   priority: TaskPriority;
+  categoryId?: string | null | undefined;
+  tagIds?: string[] | undefined;
   notes: string;
   groups: StepGroup[];
   steps: StepUpdate[];
@@ -154,9 +163,19 @@ export interface StepGroupRepositoryInterface {
   findGroups(taskIds: string[], userId: string): Promise<Map<string, StepGroup[]>>;
 }
 
+export interface TaskTagRepositoryInput {
+  databaseTransaction: DatabaseTransaction;
+}
+
+export interface TaskTagRepositoryInterface {
+  saveTagIds(input: TaskTagsInput): Promise<string[]>;
+  findTagIds(taskIds: string[], userId: string): Promise<Map<string, string[]>>;
+}
+
 export interface TaskRepositoryInput {
   databaseTransaction: DatabaseTransaction;
   stepGroupRepository: StepGroupRepositoryInterface;
+  taskTagRepository: TaskTagRepositoryInterface;
 }
 
 export interface TaskServiceInput {
@@ -170,6 +189,7 @@ export interface TaskServiceInput {
   taskRecurrenceService: TaskRecurrenceServiceInterface;
   clockClient: ClockClientInterface;
   taskEditRefusalService: TaskEditRefusalServiceInterface;
+  labelService: LabelServiceInterface;
 }
 
 export interface OpenTaskLockServiceInterface {

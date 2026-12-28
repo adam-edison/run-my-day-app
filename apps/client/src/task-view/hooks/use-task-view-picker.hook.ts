@@ -20,7 +20,7 @@ import {
 
 import { useAppClients } from '../../app.context';
 import type { FilterBuilderProps } from '../../list-query/list-query.domain';
-import { taskFilterFields } from '../components/task-filter-fields';
+import { toTaskFilterFields } from '../components/task-filter-fields';
 import {
   allTasksName,
   type LoadedTaskList,
@@ -29,26 +29,29 @@ import {
   type TaskViews,
 } from '../task-view.domain';
 import { SAVE_FAILED_MESSAGE, toMatchCountText } from '../task-view.messages';
+import { useLabelViews } from './use-label-views.hook';
 import { useManualOrder } from './use-manual-order.hook';
 import { useTaskViewManage } from './use-task-view-manage.hook';
 
 export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
-  const { snapshot, send, viewAutosaveProps, shownQuery } = taskViews;
+  const { snapshot, send, viewAutosaveProps, shownQuery, labelList } = taskViews;
   const { deviceTimeZone, clock } = useAppClients();
   const manage = useTaskViewManage(snapshot, send);
+  const labelManage = useLabelViews(labelList);
   const manualOrder = useManualOrder(taskViews, list);
   const { renameViewProps, deleteViewProps } = manage;
 
   const page = list.page ?? emptyTaskListPage;
   const { context } = snapshot;
   const { chosenViewId, search, find } = context;
-  const chosenView = toKnownViews(context.taskViews).find(view => view.id === chosenViewId) ?? null;
+  const chosenView = toKnownViews(context).find(view => view.id === chosenViewId) ?? null;
   const { isQueried } = shownQuery;
   const { viewCounts, matchCount, queriedCount, allTasksCount, dayAndTimeHistory } = page;
   const builtInChoices = toChoices(builtInTaskViews, viewCounts);
   const choices = toChoices(context.taskViews, viewCounts);
 
   const viewListProps: TaskViewListProps = {
+    labelViews: labelManage.labelViews,
     phase: toTaskViewPickerPhase(snapshot),
     allTasksCount,
     builtInChoices,
@@ -69,12 +72,14 @@ export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
     deviceTimeZone: deviceTimeZone.readTimeZone(),
     now: clock.now().toISOString(),
   });
-  const newTaskQuery = { filter: shownQuery.query.filter, defaults: emptyNewTaskDraft, today };
+  const { filter: shownFilter } = shownQuery.query;
+  const { labels } = labelList;
+  const newTaskQuery = { filter: shownFilter, defaults: emptyNewTaskDraft, labels, today };
   const newTaskValues = chosenView === null ? null : toNewTaskValues(newTaskQuery);
   const { filter } = toDraftQuery(context);
   const filterBuilderProps: FilterBuilderProps<TaskViewProperty> = {
     filter,
-    fields: taskFilterFields,
+    fields: toTaskFilterFields(labelList),
     matchText: toMatchCountText(matchCount, queriedCount),
     onEdit: edit => send({ type: 'filterEdited', edit }),
   };
@@ -96,6 +101,7 @@ export function useTaskViewPicker(taskViews: TaskViews, list: LoadedTaskList) {
     viewAutosaveProps,
     renameViewProps,
     deleteViewProps,
+    labelDialogsProps: labelManage.dialogsProps,
     searchTasks(text: string): void {
       send({ type: 'searched', search: text });
     },

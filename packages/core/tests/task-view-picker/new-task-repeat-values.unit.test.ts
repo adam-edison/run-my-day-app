@@ -7,6 +7,8 @@ import { toAllFilter } from '../_fixtures/task-view/view-filters';
 const defaults = {
   status: 'inbox' as const,
   priority: 'none' as const,
+  categoryId: null,
+  tagIds: [],
   due: { date: '', time: '', isOptional: false },
   repeat: null,
 };
@@ -57,7 +59,12 @@ describe('the repeat a new task takes from each repeat condition, with today Dec
       { due: { date: '', time: '', isOptional: false }, repeat: null },
     ],
   ])('for "%s" with %j takes %j', (_name, conditions, expected) => {
-    const values = toNewTaskValues({ filter: toAllFilter(...conditions), defaults, today });
+    const values = toNewTaskValues({
+      filter: toAllFilter(...conditions),
+      defaults,
+      labels: [],
+      today,
+    });
 
     expect({ due: values.due, repeat: values.repeat }).toEqual(expected);
   });

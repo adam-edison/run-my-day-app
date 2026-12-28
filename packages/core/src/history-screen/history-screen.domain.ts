@@ -25,6 +25,8 @@ export type HistoryCommentEvent = Extract<ActivityEvent, { itemType: 'comment' }
 
 export type HistoryGroupEvent = Extract<ActivityEvent, { itemType: 'group' }>;
 
+export type HistoryLabelEvent = Extract<ActivityEvent, { itemType: 'category' | 'tag' }>;
+
 export interface HistoryStepValue {
   title: string;
   estimateSeconds: number;
@@ -52,7 +54,7 @@ export interface HistoryScreenApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
 }
 
-type HistoryItemKind = 'routine' | 'task' | 'step' | 'group' | 'comment';
+type HistoryItemKind = 'routine' | 'task' | 'step' | 'group' | 'comment' | 'category' | 'tag';
 
 export type HistoryKindFilter = 'all' | 'routine' | 'step' | 'task' | 'metric';
 
@@ -85,6 +87,8 @@ export const historyKindLabels: Record<HistoryItemKind, string> = {
   step: 'Step',
   group: 'Step group',
   comment: 'Comment',
+  category: 'Category',
+  tag: 'Tag',
 };
 
 export type HistoryValue = { type: 'text'; text: string } | { type: 'list'; items: string[] };

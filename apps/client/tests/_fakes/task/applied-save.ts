@@ -36,6 +36,8 @@ export function applySave(
   task.title = save.title;
   task.priority = save.priority ?? task.priority;
   task.notes = save.notes ?? task.notes;
+  task.categoryId = save.categoryId === undefined ? task.categoryId : save.categoryId;
+  task.tagIds = save.tagIds ?? task.tagIds;
   task.due = save.due;
   task.groups = toPlacedGroups(save.groups, save.steps);
   task.steps = steps.map(({ id, groupId = null, ...step }) => ({
