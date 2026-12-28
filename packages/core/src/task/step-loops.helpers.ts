@@ -8,11 +8,13 @@ export const freshProgress: StepProgress = {
   ...freshLoops,
   status: 'ready',
   timeSpentSeconds: null,
+  elapsedSeconds: undefined,
 };
 
 export function toStepProgress(step: StepProgress): StepProgress {
-  const { status, timeSpentSeconds, finishedRounds, finishedLoops } = step;
-  return { status, timeSpentSeconds, finishedRounds, finishedLoops };
+  const { status, timeSpentSeconds, elapsedSeconds, finishedRounds, finishedLoops } = step;
+  const elapsed = elapsedSeconds === undefined ? {} : { elapsedSeconds };
+  return { status, timeSpentSeconds, ...elapsed, finishedRounds, finishedLoops };
 }
 
 export function hasProgress(step: StepProgress): boolean {
@@ -50,7 +52,7 @@ export function toLoopProgressText(
   roundCount: number
 ): string {
   const finished = toFinishedLoopTotal(step, roundCount);
-  const isStarted = finished > 0 && step.status === 'ready';
+  const isStarted = finished > 0 && step.status !== 'done';
   return isStarted ? `${finished} of ${toLoopTotal(step, roundCount)}` : '';
 }
 
@@ -70,15 +72,16 @@ export function finishLoop(step: Step, roundCount: number, timeSpentSeconds: num
   const loops = toLoopsLeft(step, roundCount) === 0 ? {} : finished;
   const after = { ...step, ...loops };
   const isDone = toLoopsLeft(after, roundCount) === 0;
-  const status = isDone ? ('done' as const) : step.status;
-  return withAddedTime({ ...after, status }, timeSpentSeconds);
+  const status = isDone ? ('done' as const) : ('ready' as const);
+  return withAddedTime({ ...after, status, elapsedSeconds: undefined }, timeSpentSeconds);
 }
 
 export function finishEveryLoop(step: Step, roundCount: number): Step {
   const loopsLeft = toLoopsLeft(step, roundCount);
   const secondsLeft = loopsLeft === 0 ? null : loopsLeft * step.estimateSeconds;
   const finishedRounds = Math.max(roundCount, step.finishedRounds);
-  const finished = { ...step, status: 'done' as const, finishedRounds, finishedLoops: 0 };
+  const loops = { finishedRounds, finishedLoops: 0 };
+  const finished = { ...step, status: 'done' as const, elapsedSeconds: undefined, ...loops };
   return withAddedTime(finished, secondsLeft);
 }
 

@@ -4,7 +4,7 @@ import type { Routine } from '@run-my-day/core/routine';
 import type { Task } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 
-import type { DeviceServerApis } from '../../../src/device-data/device-data.domain';
+import type { DeviceServerApis } from '../../../src/device-data/device-server.domain';
 import { SessionFake } from '../authentication/session.fake';
 import { BlockApiFake } from '../block/block-api.fake';
 import { ConnectionEventsFake } from '../connection/connection-events.fake';

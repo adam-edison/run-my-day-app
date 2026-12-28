@@ -183,8 +183,8 @@ export class TaskRepository implements TaskRepositoryInterface {
   }
 
   private toStep(row: Pick<typeof step.$inferSelect, keyof typeof stepColumns>): Step {
-    const { taskId: _taskId, position: _position, ...fields } = row;
-    return fields;
+    const { taskId: _taskId, position: _position, elapsedSeconds, ...fields } = row;
+    return elapsedSeconds === null ? fields : { ...fields, elapsedSeconds };
   }
 
   private toTask(

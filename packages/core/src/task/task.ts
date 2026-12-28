@@ -35,8 +35,9 @@ export {
   toRoundCount,
 } from './step-loops.helpers';
 export { toTaskStepsText } from './task-steps-text.helpers';
-export type { StepDoneRefusal } from './step-done.domain';
+export type { StepDoneRefusal, StepDoneResult } from './step-done.domain';
 export { toStepDone } from './step-done.helpers';
+export { toStepInterrupted } from './step-interrupt.helpers';
 export { toStepReady } from './step-ready.helpers';
 export { toPlacedGroups } from './step-group-rules.helpers';
 export type { StepProgress } from './step-loops.domain';

@@ -18,7 +18,11 @@ import type {
   UpdateTaskViewRequest,
 } from '../task-view/task-view.domain';
 import type { RunEndRecord, RunStartRecord } from '../routine-run/run-record.domain';
-import type { CompleteTaskRequest, SetStepReadyRequest } from '../task/task-change.domain';
+import type {
+  CompleteTaskRequest,
+  InterruptStepRequest,
+  SetStepReadyRequest,
+} from '../task/task-change.domain';
 import type { CreateTaskRequest } from '../task/task-create.domain';
 import type {
   MarkStepDoneRequest,
@@ -33,6 +37,7 @@ export type OutboxChange =
   | { type: 'updateTask'; request: UpdateTaskRequest }
   | { type: 'markStepDone'; request: MarkStepDoneRequest }
   | { type: 'setStepReady'; request: SetStepReadyRequest }
+  | { type: 'interruptStep'; request: InterruptStepRequest }
   | { type: 'completeTask'; request: CompleteTaskRequest }
   | { type: 'restoreProgress'; request: RestoreProgressRequest }
   | { type: 'moveToNextDate'; request: NextDateRequest }

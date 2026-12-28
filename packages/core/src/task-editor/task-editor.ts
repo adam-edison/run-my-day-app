@@ -16,6 +16,8 @@ export type {
   LoadTaskResult,
   MarkStepDoneResult,
   SaveTaskResult,
+  InterruptStepResult,
+  RunStepApiInterface,
   SetStepReadyResult,
   TaskEditorApiInterface,
   TaskEditorRefusal,

@@ -4,5 +4,5 @@ export type LoopedStep = Pick<Step, 'loopCount' | 'finishedRounds' | 'finishedLo
 
 export type StepProgress = Pick<
   Step,
-  'status' | 'timeSpentSeconds' | 'finishedRounds' | 'finishedLoops'
+  'status' | 'timeSpentSeconds' | 'elapsedSeconds' | 'finishedRounds' | 'finishedLoops'
 >;

@@ -64,7 +64,7 @@ export function toCompletedProgress(
 export function applyStepProgress(steps: Step[], progress: TaskProgress['steps']): Step[] {
   return steps.map(step => {
     const restored = progress.find(stepProgress => stepProgress.id === step.id);
-    return restored === undefined ? step : { ...step, ...restored };
+    return restored === undefined ? step : { ...step, elapsedSeconds: undefined, ...restored };
   });
 }
 

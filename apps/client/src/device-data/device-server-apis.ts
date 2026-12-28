@@ -7,7 +7,7 @@ import type { ServerConnectionInterface } from '../server-connection/server-conn
 import { TaskApiClient } from '../task/api/task-api.client';
 import { TaskViewApiClient } from '../task-view/api/task-view-api.client';
 import { DeviceCopyApiClient } from './api/device-copy-api.client';
-import type { DeviceServerApis } from './device-data.domain';
+import type { DeviceServerApis } from './device-server.domain';
 
 export function createDeviceServerApis(
   serverConnection: ServerConnectionInterface

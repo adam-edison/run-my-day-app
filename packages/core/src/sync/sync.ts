@@ -11,6 +11,7 @@ export {
   applyNextDate,
   applyProgressRestore,
   applyStepDone,
+  applyStepInterruption,
   applyStepReady,
   applyTaskCompletion,
   applyTaskSave,

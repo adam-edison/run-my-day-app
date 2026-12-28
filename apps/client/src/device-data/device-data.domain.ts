@@ -6,29 +6,16 @@ import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
 import type { Playlist } from '@run-my-day/core/playlist';
 import type { RoutineRunStart, SavedEntries, SavedRoutine } from '@run-my-day/core/routine';
-import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
-import type { RoutineApiInterface } from '@run-my-day/core/routine-screen';
 import type { OutboxChange, OutboxEntry, StoredOutboxEntry } from '@run-my-day/core/sync';
-import type {
-  NextDateRequest,
-  Task,
-  TaskChangeRequest,
-  UndoCompletionRequest,
-} from '@run-my-day/core/task';
-import type { RestoreProgressResult, TaskEditorApiInterface } from '@run-my-day/core/task-editor';
-import type { MoveToNextDateResult } from '@run-my-day/core/task-menu';
-import type { TaskApiInterface } from '@run-my-day/core/task-screen';
+import type { Task, TaskChangeRequest } from '@run-my-day/core/task';
 import type { TaskView } from '@run-my-day/core/task-view';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
 import type { drizzle } from 'drizzle-orm/expo-sqlite';
 
-import type { BlockServerInterface } from '../block/block.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type { DeviceTimeZoneInterface } from '../day-and-time/day-and-time.domain';
 import type { IdClientInterface } from '../id/id.domain';
-import type { PlaylistServerInterface } from '../playlist/playlist.domain';
-import type { RunLogServerInterface } from '../routine-run/run-log.domain';
-import type { TaskViewServerInterface } from '../task-view/task-view.domain';
+import type { DeviceServerApis } from './device-server.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -139,30 +126,6 @@ export interface DeviceUserInterface {
 export interface AppliedTaskChange<Result> {
   change: Extract<OutboxChange, { request: TaskChangeRequest }> | null;
   result: Result;
-}
-
-interface TaskServerInterface
-  extends TaskApiInterface, Omit<TaskEditorApiInterface, 'undoCompletion'> {
-  moveToNextDate(request: NextDateRequest, signal: AbortSignal): Promise<MoveToNextDateResult>;
-  undoCompletion(
-    request: UndoCompletionRequest,
-    signal: AbortSignal
-  ): Promise<RestoreProgressResult>;
-}
-
-export interface DeviceCopyApiInterface {
-  readCopy(signal: AbortSignal): Promise<DeviceCopy>;
-}
-
-export interface DeviceServerApis {
-  deviceCopyApi: DeviceCopyApiInterface;
-  taskApi: TaskServerInterface;
-  routineApi: RoutineApiInterface & RoutineEditorApiInterface;
-  taskViewApi: TaskViewServerInterface;
-  playlistApi: PlaylistServerInterface;
-  blockApi: BlockServerInterface;
-  dayAndTimeApi: DayAndTimeApiInterface;
-  runLogApi: RunLogServerInterface;
 }
 
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };

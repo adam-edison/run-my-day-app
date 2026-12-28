@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { createRequiredTextSchemas } from './required-text.domain';
 import {
+  elapsedSecondsSchema,
   finishedLoopsSchema,
   stepEstimateSecondsSchema,
   stepLoopCountSchema,
@@ -21,6 +22,7 @@ export const stepGroupRequestSchema = z.strictObject({
 export const progressShape = {
   status: stepStatusSchema,
   timeSpentSeconds: timeSpentSecondsSchema,
+  elapsedSeconds: elapsedSecondsSchema.optional(),
   finishedRounds: finishedLoopsSchema,
   finishedLoops: finishedLoopsSchema,
 };

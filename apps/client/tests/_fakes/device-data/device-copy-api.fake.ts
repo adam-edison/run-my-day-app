@@ -5,7 +5,7 @@ import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type {
   DeviceCopyApiInterface,
   DeviceServerApis,
-} from '../../../src/device-data/device-data.domain';
+} from '../../../src/device-data/device-server.domain';
 
 interface ListApis extends Omit<DeviceServerApis, 'deviceCopyApi' | 'runLogApi'> {
   playlistApi: PlaylistApiInterface;

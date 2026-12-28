@@ -7,12 +7,11 @@ import {
 import {
   applyStepProgress,
   type CompleteTaskRequest,
-  endBeforeDueMessage,
   isLockedStatus,
   type MarkStepDoneRequest,
   moveToNextDate,
   type NextDateRequest,
-  type NextDateRefusal,
+  type InterruptStepRequest,
   type RestoreProgressRequest,
   type SetStepReadyRequest,
   type Task,
@@ -20,8 +19,8 @@ import {
   toCompletedProgress,
   toCompletionRecord,
   toRestoredRecord,
-  type StepDoneRefusal,
   toStepDone,
+  toStepInterrupted,
   toStepReady,
 } from '@run-my-day/core/task';
 
@@ -29,17 +28,14 @@ import type { ActivityLogRepositoryInterface } from '../activity-log/activity-lo
 import type { AppliedChangeServiceInterface } from '../applied-change/applied-change.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
 import type {
+  StepSave,
   TaskProgressServiceInput,
   TaskProgressServiceInterface,
   TaskRecurrenceServiceInterface,
   TaskRepositoryInterface,
 } from './task.domain';
-import {
-  InvalidTaskSaveError,
-  StepAlreadyDoneError,
-  StepNotFoundError,
-  TaskLockedError,
-} from './task.error';
+import { TaskLockedError } from './task.error';
+import { toNextDateError, toStepDoneError } from './task-refusal.error';
 
 export class TaskProgressService implements TaskProgressServiceInterface {
   private readonly taskRepository: TaskRepositoryInterface;
@@ -61,33 +57,20 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   async markStepDone(request: MarkStepDoneRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
     const result = toStepDone(before, request);
-
-    if (result.type === 'refused') {
-      throw toStepDoneError(result.refusal);
-    }
-
-    if (result.type === 'unchanged') {
-      return before;
-    }
-
     const toEvents = request.run === undefined ? toStepsFinishedEvents : toStatusChangedEvents;
-    return this.saveProgress(before, { ...result, changeId: request.changeId }, toEvents);
+    return this.saveStepResult(before, { result, changeId: request.changeId }, toEvents);
   }
 
   async setStepReady(request: SetStepReadyRequest): Promise<Task> {
     const before = await this.lockCurrentTask(request.id);
-    const result = toStepReady(before, request);
+    const save = { result: toStepReady(before, request), changeId: request.changeId };
+    return this.saveStepResult(before, save, toStatusChangedEvents);
+  }
 
-    if (result.type === 'refused') {
-      throw toStepDoneError(result.refusal);
-    }
-
-    if (result.type === 'unchanged') {
-      return before;
-    }
-
-    const change = { ...result, changeId: request.changeId };
-    return this.saveProgress(before, change, toStatusChangedEvents);
+  async interruptStep(request: InterruptStepRequest): Promise<Task> {
+    const before = await this.lockCurrentTask(request.id);
+    const save = { result: toStepInterrupted(before, request), changeId: request.changeId };
+    return this.saveStepResult(before, save, toStatusChangedEvents);
   }
 
   async completeTask(request: CompleteTaskRequest): Promise<Task> {
@@ -167,6 +150,20 @@ export class TaskProgressService implements TaskProgressServiceInterface {
     return this.taskRecurrenceService.toCurrentTask(saved);
   }
 
+  private async saveStepResult(
+    before: Task,
+    { result, changeId }: StepSave,
+    toEvents: typeof toStatusChangedEvents
+  ): Promise<Task> {
+    if (result.type === 'refused') {
+      throw toStepDoneError(result.refusal);
+    }
+
+    return result.type === 'unchanged'
+      ? before
+      : this.saveProgress(before, { ...result, changeId }, toEvents);
+  }
+
   private async saveProgress(
     before: Task,
     {
@@ -206,20 +203,4 @@ export class TaskProgressService implements TaskProgressServiceInterface {
   private readTime(): string {
     return this.clockClient.now().toISOString();
   }
-}
-
-function toNextDateError(refusal: NextDateRefusal): Error {
-  if (refusal === 'taskLocked') {
-    return new TaskLockedError();
-  }
-
-  return new InvalidTaskSaveError([{ message: endBeforeDueMessage, path: ['due', 'date'] }]);
-}
-
-function toStepDoneError(refusal: StepDoneRefusal): Error {
-  if (refusal === 'notFound') {
-    return new StepNotFoundError();
-  }
-
-  return refusal === 'taskLocked' ? new TaskLockedError() : new StepAlreadyDoneError();
 }

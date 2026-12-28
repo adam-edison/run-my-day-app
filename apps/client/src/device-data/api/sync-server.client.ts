@@ -11,11 +11,11 @@ import type {
   ChangeSenders,
   DeviceDataEvent,
   DeviceDataInterface,
-  DeviceServerApis,
   DeviceStoreInterface,
   ServerResult,
   SyncServerClientInput,
 } from '../device-data.domain';
+import type { DeviceServerApis } from '../device-server.domain';
 
 const SESSION_REJECTIONS = new Set(['unauthorized', 'forbidden']);
 
@@ -125,6 +125,7 @@ function sendChange(
     updateTask: request => taskApi.saveTask(request, signal),
     markStepDone: request => taskApi.markStepDone(request, signal),
     setStepReady: request => taskApi.setStepReady(request, signal),
+    interruptStep: request => taskApi.interruptStep(request, signal),
     completeTask: request => taskApi.completeTask(request, signal),
     restoreProgress: request => taskApi.restoreProgress(request, signal),
     moveToNextDate: request => taskApi.moveToNextDate(request, signal),

@@ -47,6 +47,6 @@ function finishRunLoop(step: Step, run: RunLoop, timeSpentSeconds: number | null
   return {
     ...finished,
     loopCount: step.loopCount,
-    status: isLastOfStep ? 'done' : step.status,
+    status: isLastOfStep ? 'done' : 'ready',
   };
 }
