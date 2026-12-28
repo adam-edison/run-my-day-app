@@ -5,7 +5,7 @@ description: File a GitHub issue of this repository in the standard format, with
 
 # File an issue
 
-File nothing until the developer approves the draft.
+When the developer asks for the ticket, such as in a note of a hand test, file it right away without showing a draft. File a ticket that is your own idea only after the developer approves the draft.
 
 ## 1. Draft the issue
 
@@ -55,13 +55,15 @@ node_modules/.bin/tsx tools/github/run-github.script.ts tickets list
 
 Choose the open ticket that the new issue goes after. Put it behind the tickets it depends on, and among the tickets of the same milestone and feature.
 
-## 5. Ask for approval
+## 5. Ask for approval of your own idea
+
+Skip this section when the developer asked for the ticket.
 
 Show the developer the title, the body, the milestone, the area labels, and the place, such as "after #123, Add a search field". Give the reason for the place in one sentence. Ask for approval, and wait. After a change from the developer, show the draft again.
 
 ## 6. File the issue
 
-1. Write the approved body to `working-files/issue.md`, and file the issue, with one `--label` for each approved area. `--after` takes the number of the ticket that it goes after.
+1. Write the body to `working-files/issue.md`, and file the issue, with one `--label` for each area. `--after` takes the number of the ticket that it goes after.
 
    ```bash
    node_modules/.bin/tsx tools/github/run-github.script.ts tickets file --title "<title>" --body-file working-files/issue.md --milestone "<milestone>" --label "area: <name>" --after <number>
@@ -70,4 +72,4 @@ Show the developer the title, the body, the milestone, the area labels, and the 
    The command creates the issue, sets it to Todo, and moves it to its place. It creates nothing when the milestone, a label, or the place is unknown. When it says that the issue is filed but a later step failed, do only that step with the `build-order` commands of the `github` skill, and never file the issue again.
 
 2. When the issue needs the work of another open ticket, save the link with `blockers add <number> <blocker>` of the `github` skill. The harness starts the issue only after that ticket is closed.
-3. Give the developer the issue address.
+3. Tell the developer the number, the title, and the address of the issue in one sentence. Ask nothing about it.
