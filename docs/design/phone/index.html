@@ -1024,7 +1024,8 @@ const REST_ACTIONS = {
   theme: (name) => { state.theme = name; state.dark = name === 'Dark'; },
   pickBlocks: (_, node) => openPick(node, 'Blocks calendar', ['Run My Day blocks', 'Personal', 'Family', 'Work'], state.blocksCalendar, (name) => { state.blocksCalendar = name; }), disconnect: () => { state.calendar = false; }, connect: () => { state.calendar = true; },
   removeFolder: (index) => { state.folders.splice(index, 1); }, addFolder: () => { state.folders.push({ name: 'Audiobooks', tracks: 0 }); },
-  scan: () => { state.scan = 0; scanTimer = setInterval(() => { state.scan += 2; if (state.scan >= 100) { clearInterval(scanTimer); state.scan = null; } render(); }, 180); },
+  scan: () => { state.scan = 0; scanTimer = setInterval(() => { state.scan += 2; if (state.scan >= 100) { clearInterval(scanTimer); state.scan = null; state.folders.forEach((folder) => { folder.tracks ||= folder.cleared ?? 0; }); } render(); }, 180); },
+  clearLibrary: () => { state.overlay = null; ask('Clear your library?', `This removes all ${folderTotal().toLocaleString('en-US')} tracks from the library. Your music files, folders, and playlists stay.`, [cancelButton, ['Clear', 'danger', () => { state.folders.forEach((folder) => { folder.cleared = folder.tracks; folder.tracks = 0; }); }]]); },
   stopScan: () => { clearInterval(scanTimer); state.scan = null; },
   pickDayStart: (_, node) => openPick(node, 'Day starts at', Array.from({ length: 24 }, (_, n) => String(n).padStart(2, '0') + ':00'), state.dayStart, (time) => { state.dayStart = time; }),
   pickZone: (_, node) => { openPick(node, 'Time zone', ZONES, state.zone, (zone) => { state.zone = zone; }); state.pick.search = 'Search time zones'; },
@@ -1334,7 +1335,8 @@ const SETTING_PAGES = {
   'Sign-in and security': ['key', () => '', null],
 };
 PAGES.Settings = () => subHeader('Account', 'Settings') + list(Object.entries(SETTING_PAGES).map(([name, [glyph, value]]) => plain('', '', act('settingPage', name), name, value(), { lead: icon(glyph, 18, SOFT), end: icon('right', 16, SOFT) })).join('') + '<p class="m" style="margin:0;padding:14px 15px">The server is running version 0.1.0</p>');
-PAGES.Setting = () => subHeader('Settings', top().id) + list(SETTING_PAGES[top().id][2]());
+const hasTracks = () => top().id === 'Music library' && folderTotal() > 0 && state.scan === null;
+PAGES.Setting = () => subHeader('Settings', top().id, hasTracks() ? button('more', 'More', 'menu', 'musicLibrary') : '') + list(SETTING_PAGES[top().id][2]());
 Object.assign(MENUS, {
   task: () => { const task = currentTask(), off = isLocked(task); return (off ? '' : item('select', 'Select steps', act('select')) + item('insert', 'Insert between steps', act('inserting'))) + item('outline', 'Outline', act('sheet', 'outline')) + (task.status === 'Archived' ? '' : item('archive', 'Archive task', act('archiveTask'))); },
   routine: () => { const routine = current(); return (routine.archived || !routine.entries.length ? '' : item('select', 'Select', act('select'))) + item('outline', 'Outline', act('sheet', 'outline')) + item('archive', routine.archived ? 'Restore routine' : 'Archive routine', act('archiveRoutine')); },
@@ -1835,6 +1837,7 @@ Object.assign(MENUS, {
 const taskMenu = MENUS.task, routineMenu = MENUS.routine;
 MENUS.task = () => taskMenu() + item('sliders', 'Task settings', act('taskSettings'));
 MENUS.routine = () => routineMenu() + (current().archived ? '' : item('sliders', 'Routine settings', act('routineSays')));
+MENUS.musicLibrary = () => item('trash', 'Clear library', act('clearLibrary'));
 MENUS.notes = () => item('archive', 'Archived notes', act('sheet', 'archivedNotes'));
 PAGES.RoutineSays = () => { const routine = routines[top().id], key = 'routine/' + routine.id; return subHeader(esc(routine.name), 'Routine settings') + list(`<h3>Say</h3>${sayRow(key + '/begin', 'When it starts', routine.name, true)}${sayRow(key + '/finish', 'When it ends', `${routine.name} complete`, true)}${pickRow(key + '/voice', 'Voice', ['Samantha', 'Daniel', 'Karen', 'Moira'])}<h3>Steps</h3>${flipRow(key + '/learn', "Learn every step's length", 'Uses the real time of past runs.')}${wideButton(`${icon('copy', 17)}Duplicate this routine`, act('duplicateRoutine', routine.id))}`); };
 const drawStepSettings = PAGES.StepSettings;
