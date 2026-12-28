@@ -19,11 +19,11 @@ describe('the kept music on SQLite', () => {
     const tracks = [toQueuedTrack('Sunday Socks'), toQueuedTrack('Second Cup')];
 
     await store.saveTracks({ source, tracks });
-    await store.savePlace({ index: 1, seconds: 63.5, isHeldByRun: true });
+    await store.savePlace({ index: 1, seconds: 63.5, heldByRun: 'morning-run' });
 
     const reopened = new MusicStoreClient({ deviceData });
     await expect(reopened.readMusic()).resolves.toEqual([
-      { source, tracks, index: 1, seconds: 63.5, isHeldByRun: true },
+      { source, tracks, index: 1, seconds: 63.5, heldByRun: 'morning-run' },
     ]);
   });
 
@@ -33,12 +33,12 @@ describe('the kept music on SQLite', () => {
     const source = { type: 'library' as const };
     const tracks = Array.from({ length: 1201 }, (_, index) => toQueuedTrack(`Track ${index}`));
     await store.saveTracks({ source, tracks: [toQueuedTrack('Sunday Socks')] });
-    await store.savePlace({ index: 0, seconds: 90, isHeldByRun: false });
+    await store.savePlace({ index: 0, seconds: 90, heldByRun: null });
 
     await store.saveTracks({ source, tracks });
 
     await expect(store.readMusic()).resolves.toEqual([
-      { source, tracks, index: 0, seconds: 0, isHeldByRun: false },
+      { source, tracks, index: 0, seconds: 0, heldByRun: null },
     ]);
   });
 
@@ -49,7 +49,7 @@ describe('the kept music on SQLite', () => {
     await store.saveTracks({ source: { type: 'library' }, tracks });
 
     await store.removeMusic();
-    await store.savePlace({ index: 0, seconds: 12, isHeldByRun: false });
+    await store.savePlace({ index: 0, seconds: 12, heldByRun: null });
 
     await expect(store.readMusic()).resolves.toEqual([]);
   });

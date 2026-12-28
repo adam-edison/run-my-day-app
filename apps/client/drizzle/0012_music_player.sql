@@ -3,7 +3,7 @@ CREATE TABLE `music_place` (
 	`source` text NOT NULL,
 	`track_index` integer NOT NULL,
 	`seconds` real NOT NULL,
-	`is_held_by_run` integer NOT NULL
+	`held_by_run` text
 );
 --> statement-breakpoint
 CREATE TABLE `queued_music` (

@@ -6,7 +6,7 @@ export const musicPlace = sqliteTable('music_place', {
   source: text('source', { mode: 'json' }).$type<MusicSource>().notNull(),
   trackIndex: integer('track_index').notNull(),
   seconds: real('seconds').notNull(),
-  isHeldByRun: integer('is_held_by_run', { mode: 'boolean' }).notNull(),
+  heldByRun: text('held_by_run'),
 });
 
 export const queuedMusic = sqliteTable('queued_music', {

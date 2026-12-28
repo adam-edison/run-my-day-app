@@ -8,13 +8,12 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
-import type { RoutineRunState } from '../routine-run/routine-run.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
 
 export interface MusicPlace {
   index: number;
   seconds: number;
-  isHeldByRun: boolean;
+  heldByRun: string | null;
 }
 
 export interface SavedMusic extends MusicPlace {
@@ -62,13 +61,14 @@ export interface MusicPlayerPorts {
 }
 
 export type MusicMessage =
-  'emptyPlaylist' | 'noFiles' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
+  'emptyPlaylist' | 'noFiles' | 'noFilesFromHere' | 'catalogUnread' | 'nothingPlays' | 'noAccess';
 
 export interface MusicPlayerContext {
   queue: MusicQueue;
   seconds: number;
   hasPlayed: boolean;
-  isHeldByRun: boolean;
+  isRestored: boolean;
+  heldByRun: string | null;
   savedTracks: QueuedTrack[] | null;
   request: PlaylistRequest | null;
   message: MusicMessage | null;
@@ -81,17 +81,16 @@ export type MusicPlayerEvent =
   | { type: 'tracksRequested'; tracks: CatalogTrack[]; index: number }
   | { type: 'playlistRequested'; playlist: PlaylistRequest }
   | { type: 'queueReady'; queue: MusicQueue }
-  | { type: 'nothingMatched' }
-  | { type: 'matchFailed' }
+  | { type: 'matchFailed'; message: MusicMessage }
   | { type: 'playRequested' }
   | { type: 'pauseRequested' }
   | { type: 'nextRequested' }
   | { type: 'previousRequested' }
   | { type: 'trackChosen'; index: number }
   | { type: 'seekRequested'; seconds: number }
-  | { type: 'runPaused' }
-  | { type: 'runResumed' }
-  | { type: 'runEnded' }
+  | { type: 'runPaused'; runId: string }
+  | { type: 'runResumed'; runId: string }
+  | { type: 'runEnded'; runId: string }
   | { type: 'pageHidden' }
   | { type: 'messageClosed' }
   | SoundReport;
@@ -100,8 +99,6 @@ export interface MusicPlayerMachineTypes {
   context: MusicPlayerContext;
   events: MusicPlayerEvent;
 }
-
-export type RunMoment = Pick<RoutineRunState, 'routineId' | 'phase'>;
 
 export interface NextTrack {
   queued: QueuedTrack;

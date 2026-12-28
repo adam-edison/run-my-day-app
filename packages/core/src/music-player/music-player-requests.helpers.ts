@@ -72,8 +72,14 @@ async function attemptPlaylistMatch(
   try {
     const tracks = await catalog.listTracks();
     const queue = toPlaylistQueue({ ...request, catalog: tracks, random });
-    return isQueueOver(queue) ? { type: 'nothingMatched' } : { type: 'queueReady', queue };
+
+    if (!isQueueOver(queue)) {
+      return { type: 'queueReady', queue };
+    }
+
+    const message = queue.tracks.length === 0 ? 'noFiles' : 'noFilesFromHere';
+    return { type: 'matchFailed', message };
   } catch {
-    return { type: 'matchFailed' };
+    return { type: 'matchFailed', message: 'catalogUnread' };
   }
 }

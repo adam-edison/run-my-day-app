@@ -2,40 +2,36 @@ import { describe, expect, it } from 'vitest';
 
 import { toRunMusicEvents } from '../../src/music-player/music-player';
 
-describe('what a run tells the music', () => {
-  it('pauses and resumes the music with the same run', () => {
-    const running = { routineId: 'morning', phase: 'running' } as const;
-    const paused = { routineId: 'morning', phase: 'paused' } as const;
+describe('what the runs tell the music', () => {
+  it('names the run that is paused, resumed, or over', () => {
+    const running = [{ runId: 'morning', isPaused: false }];
+    const paused = [{ runId: 'morning', isPaused: true }];
 
-    expect(toRunMusicEvents(running, paused)).toEqual([{ type: 'runPaused' }]);
-    expect(toRunMusicEvents(paused, running)).toEqual([{ type: 'runResumed' }]);
+    expect(toRunMusicEvents(running, paused)).toEqual([{ type: 'runPaused', runId: 'morning' }]);
+    expect(toRunMusicEvents(paused, running)).toEqual([{ type: 'runResumed', runId: 'morning' }]);
+    expect(toRunMusicEvents(paused, [])).toEqual([{ type: 'runEnded', runId: 'morning' }]);
+    expect(toRunMusicEvents(paused, paused)).toEqual([]);
   });
 
-  it('changes nothing when a run starts, or when another run takes the place of a paused one', () => {
-    const none = { routineId: '', phase: 'idle' } as const;
-    const pausedMorning = { routineId: 'morning', phase: 'paused' } as const;
-    const runningEvening = { routineId: 'evening', phase: 'running' } as const;
+  it('changes nothing when a run starts, also when it pauses the run before it', () => {
+    const morning = { runId: 'morning', isPaused: false };
+    const pausedMorning = { runId: 'morning', isPaused: true };
+    const evening = { runId: 'evening', isPaused: false };
 
-    expect(toRunMusicEvents(none, runningEvening)).toEqual([]);
-    expect(toRunMusicEvents(pausedMorning, runningEvening)).toEqual([]);
-    expect(toRunMusicEvents(runningEvening, pausedMorning)).toEqual([]);
+    expect(toRunMusicEvents([], [morning])).toEqual([]);
+    expect(toRunMusicEvents([morning], [pausedMorning, evening])).toEqual([]);
   });
 
   it('changes nothing when the app opens again with a paused run', () => {
-    const loading = { routineId: '', phase: 'loading' } as const;
-    const paused = { routineId: 'morning', phase: 'paused' } as const;
-
-    expect(toRunMusicEvents(loading, paused)).toEqual([]);
+    expect(toRunMusicEvents([], [{ runId: 'morning', isPaused: true }])).toEqual([]);
   });
 
-  it('ends the hold on the music when the run is stopped or complete', () => {
-    const paused = { routineId: 'morning', phase: 'paused' } as const;
-    const running = { routineId: 'morning', phase: 'running' } as const;
-    const stopped = { routineId: 'morning', phase: 'stopped' } as const;
-    const complete = { routineId: 'morning', phase: 'complete' } as const;
+  it('says that the evening run is over when it stops and the paused morning run shows again', () => {
+    const morning = { runId: 'morning', isPaused: true };
+    const evening = { runId: 'evening', isPaused: true };
 
-    expect(toRunMusicEvents(paused, stopped)).toEqual([{ type: 'runEnded' }]);
-    expect(toRunMusicEvents(running, complete)).toEqual([{ type: 'runEnded' }]);
-    expect(toRunMusicEvents(stopped, stopped)).toEqual([]);
+    expect(toRunMusicEvents([morning, evening], [morning])).toEqual([
+      { type: 'runEnded', runId: 'evening' },
+    ]);
   });
 });

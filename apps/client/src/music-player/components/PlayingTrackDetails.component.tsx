@@ -16,7 +16,8 @@ export function PlayingTrackDetails({ file }: PlayingTrackDetailsProps) {
   const { snapshot, trackDay } = useLibraryTracks();
   const [isOpen, setIsOpen] = useState(false);
   const { tracks } = snapshot.context;
-  const track = tracks.find(({ folderId, path }) => isFile({ folderId, path }, file)) ?? null;
+  const fileKey = toFileKey(file);
+  const track = tracks.find(candidate => toFileKey(candidate) === fileKey) ?? null;
 
   return (
     <>
@@ -37,13 +38,6 @@ export function PlayingTrackDetails({ file }: PlayingTrackDetailsProps) {
       />
     </>
   );
-}
-
-function isFile(
-  first: PlayingTrackDetailsProps['file'],
-  second: PlayingTrackDetailsProps['file']
-): boolean {
-  return toFileKey(first) === toFileKey(second);
 }
 
 const styles = StyleSheet.create({

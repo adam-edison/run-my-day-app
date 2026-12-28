@@ -12,7 +12,7 @@ export class MusicStoreFake implements MusicStoreInterface {
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
-    this.saved = [{ source, tracks, index: 0, seconds: 0, isHeldByRun: false }];
+    this.saved = [{ source, tracks, index: 0, seconds: 0, heldByRun: null }];
   }
 
   async savePlace(place: MusicPlace): Promise<void> {

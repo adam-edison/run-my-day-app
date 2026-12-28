@@ -22,10 +22,10 @@ export class MusicStoreFake {
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
-    this.saved = { index: 0, seconds: 0, isHeldByRun: false, source, tracks };
+    this.saved = { index: 0, seconds: 0, heldByRun: null, source, tracks };
   }
 
-  async savePlace(place: Pick<SavedMusic, 'index' | 'seconds' | 'isHeldByRun'>): Promise<void> {
+  async savePlace(place: Pick<SavedMusic, 'index' | 'seconds' | 'heldByRun'>): Promise<void> {
     this.saved = this.saved === null ? null : { ...this.saved, ...place };
   }
 

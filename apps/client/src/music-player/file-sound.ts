@@ -57,7 +57,7 @@ export class FileSound implements StartedSound {
     }
 
     if (this.isWanted) {
-      void this.play();
+      this.resume();
     } else {
       this.element.pause();
     }
@@ -71,6 +71,14 @@ export class FileSound implements StartedSound {
       this.element.removeAttribute('src');
       this.element.load();
       URL.revokeObjectURL(this.address);
+    }
+  }
+
+  private resume(): void {
+    if (this.element.ended) {
+      this.report({ type: 'soundEnded' });
+    } else {
+      void this.play();
     }
   }
 

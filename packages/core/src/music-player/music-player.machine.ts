@@ -25,13 +25,15 @@ const trackChoices = {
 } as const;
 
 const pauses = {
-  pauseRequested: { target: 'paused', actions: ['pauseSound', 'savePlace'] },
-  runPaused: { target: 'paused', actions: ['holdForRun', 'pauseSound', 'savePlace'] },
+  pauseRequested: { target: 'paused', actions: ['pauseSound', 'releaseFromRun', ...saved] },
+  runPaused: { target: 'paused', actions: ['holdForRun', 'pauseSound', ...saved] },
 } as const;
 
-const runEnded = { actions: ['releaseFromRun', 'savePlace'] } as const;
+const runEnded = { guard: 'isHeldByRun', actions: ['releaseFromRun', ...saved] } as const;
 
 const playingSound = { target: 'playing', actions: ['recordPlaying', ...saved] } as const;
+
+const pausedSound = { target: 'paused', actions: saved } as const;
 
 export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
   return createMusicPlayerSetup(ports).createMachine({
@@ -78,7 +80,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                     target: 'sounding',
                     actions: 'releaseFromRun',
                   },
-                  seekRequested: { actions: ['recordMove', 'savePlace'] },
+                  seekRequested: { actions: ['recordMove', ...saved] },
                 },
               },
               sounding: {
@@ -92,10 +94,10 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                   ...trackChoices,
                   runEnded,
                   soundMoved: [
-                    { guard: 'isSaveDue', actions: ['recordMove', 'savePlace'] },
+                    { guard: 'isSaveDue', actions: ['recordMove', ...saved] },
                     { actions: 'recordMove' },
                   ],
-                  seekRequested: { actions: ['seekSound', 'recordMove', 'savePlace'] },
+                  seekRequested: { actions: ['seekSound', 'recordMove', ...saved] },
                   soundEnded: [
                     { guard: 'hasNext', target: 'sounding', reenter: true, actions: 'goToNext' },
                     silenced,
@@ -110,20 +112,27 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                     silenced,
                   ],
                   accessRefused: [
-                    { guard: 'hasPlayed', target: 'held', actions: ['showNoAccess', ...saved] },
+                    { guard: 'isKept', target: 'held', actions: ['showNoAccess', ...saved] },
                     { target: 'silent', actions: ['showNoAccess', 'clearQueue', 'removeMusic'] },
                   ],
-                  pageHidden: { actions: 'savePlace' },
+                  pageHidden: { actions: saved },
                 },
                 states: {
                   starting: {
-                    on: { ...pauses, soundPlaying: playingSound, soundPaused: 'paused' },
+                    on: { ...pauses, soundPlaying: playingSound, soundPaused: pausedSound },
                   },
-                  playing: { on: { ...pauses, soundPlaying: playingSound, soundPaused: 'paused' } },
+                  playing: {
+                    on: { ...pauses, soundPlaying: playingSound, soundPaused: pausedSound },
+                  },
                   paused: {
                     on: {
                       soundPlaying: playingSound,
-                      fileUnplayable: { guard: 'hasNext', target: '#held', actions: 'dropTrack' },
+                      soundEnded: {},
+                      fileUnplayable: {
+                        guard: 'hasNext',
+                        target: '#held',
+                        actions: ['dropTrack', ...saved],
+                      },
                       playRequested: {
                         target: 'starting',
                         actions: ['releaseFromRun', 'resumeSound'],
@@ -157,8 +166,7 @@ export function createMusicPlayerMachine(ports: MusicPlayerPorts) {
                 },
                 on: {
                   queueReady: 'idle',
-                  nothingMatched: { target: 'idle', actions: 'showNoFiles' },
-                  matchFailed: { target: 'idle', actions: 'showCatalogUnread' },
+                  matchFailed: { target: 'idle', actions: 'showMatchMessage' },
                 },
               },
             },

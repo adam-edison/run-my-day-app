@@ -812,11 +812,11 @@
           "notNull": true,
           "autoincrement": false
         },
-        "is_held_by_run": {
-          "name": "is_held_by_run",
-          "type": "integer",
+        "held_by_run": {
+          "name": "held_by_run",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         }
       },

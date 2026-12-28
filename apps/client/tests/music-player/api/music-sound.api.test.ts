@@ -1,6 +1,6 @@
-import type { OpenedMusicFile } from '../../../src/music-player/music-player.domain';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { OpenedMusicFile } from '../../../src/music-player/music-player.domain';
 import { startSound } from '../../_fixtures/music-player/started-sound';
 
 describe('the sound of a music file in the browser', () => {
@@ -35,6 +35,18 @@ describe('the sound of a music file in the browser', () => {
       { type: 'soundPaused' },
       { type: 'soundPlaying' },
     ]);
+  });
+
+  it('reports the end when it resumes at the end, and does not start again', async () => {
+    const { audio, sound, reports } = startSound({ type: 'opened', file: new Blob(['a']) });
+    await vi.waitFor(() => expect(audio.paused).toBe(false));
+    sound.send({ type: 'pause' });
+    audio.ended = true;
+
+    sound.send({ type: 'resume' });
+
+    expect(audio.paused).toBe(true);
+    expect(reports.at(-1)).toEqual({ type: 'soundEnded' });
   });
 
   it('stays paused at the new place when it is paused and moved before the file is open', async () => {

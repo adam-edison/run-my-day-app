@@ -46,7 +46,7 @@ describe('music after the app opens again', () => {
 
   it('is forgotten after signing out', async () => {
     const tracks = [toQueuedTrack('Green Hour')];
-    const place = { index: 0, seconds: 12, isHeldByRun: false };
+    const place = { index: 0, seconds: 12, heldByRun: null };
     const musicStore = new MusicStoreFake([{ source: { type: 'library' }, tracks, ...place }]);
 
     await signOutFromAccountMenu(createAppClientsFake({ musicStore }));

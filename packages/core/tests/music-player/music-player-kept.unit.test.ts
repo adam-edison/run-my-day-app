@@ -13,10 +13,10 @@ describe('music during a run', () => {
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     report({ type: 'soundPlaying' });
 
-    actor.send({ type: 'runPaused' });
+    actor.send({ type: 'runPaused', runId: 'morning' });
     report({ type: 'soundPaused' });
     const paused = readMusic(actor);
-    actor.send({ type: 'runResumed' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
 
     expect(paused.isPlaying).toBe(false);
     expect(readMusic(actor).isPlaying).toBe(true);
@@ -27,8 +27,8 @@ describe('music during a run', () => {
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     actor.send({ type: 'pauseRequested' });
 
-    actor.send({ type: 'runPaused' });
-    actor.send({ type: 'runResumed' });
+    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
 
     expect(readMusic(actor).isPlaying).toBe(false);
   });
@@ -37,10 +37,37 @@ describe('music during a run', () => {
     const { actor } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
 
-    actor.send({ type: 'runPaused' });
-    actor.send({ type: 'runEnded' });
-    actor.send({ type: 'runPaused' });
-    actor.send({ type: 'runResumed' });
+    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send({ type: 'runEnded', runId: 'morning' });
+    actor.send({ type: 'runPaused', runId: 'morning' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
+
+    expect(readMusic(actor).isPlaying).toBe(false);
+  });
+
+  it('stays paused when another run resumes, and plays when the run that paused it resumes', async () => {
+    const { actor } = await startMusicPlayer();
+    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
+    actor.send({ type: 'runPaused', runId: 'morning' });
+
+    actor.send({ type: 'runPaused', runId: 'evening' });
+    actor.send({ type: 'runResumed', runId: 'evening' });
+    actor.send({ type: 'runEnded', runId: 'evening' });
+    const afterEvening = readMusic(actor);
+    actor.send({ type: 'runResumed', runId: 'morning' });
+
+    expect(afterEvening.isPlaying).toBe(false);
+    expect(readMusic(actor).isPlaying).toBe(true);
+  });
+
+  it('stays paused when you pause it yourself after the computer had started it again', async () => {
+    const { actor, report } = await startMusicPlayer();
+    actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
+    actor.send({ type: 'runPaused', runId: 'morning' });
+    report({ type: 'soundPlaying' });
+
+    actor.send({ type: 'pauseRequested' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
 
     expect(readMusic(actor).isPlaying).toBe(false);
   });
@@ -48,7 +75,7 @@ describe('music during a run', () => {
   it('plays when you start it yourself while the run is paused', async () => {
     const { actor } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
-    actor.send({ type: 'runPaused' });
+    actor.send({ type: 'runPaused', runId: 'morning' });
 
     actor.send({ type: 'playRequested' });
 
@@ -103,11 +130,11 @@ describe('music after a reload', () => {
     const before = await startMusicPlayer({ store });
     before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     before.report({ type: 'soundPlaying' });
-    before.actor.send({ type: 'runPaused' });
+    before.actor.send({ type: 'runPaused', runId: 'morning' });
     before.actor.stop();
 
     const { actor } = await startMusicPlayer({ store });
-    actor.send({ type: 'runResumed' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
 
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
   });
@@ -117,12 +144,12 @@ describe('music after a reload', () => {
     const before = await startMusicPlayer({ store });
     before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
     before.report({ type: 'soundPlaying' });
-    before.actor.send({ type: 'runPaused' });
-    before.actor.send({ type: 'runEnded' });
+    before.actor.send({ type: 'runPaused', runId: 'morning' });
+    before.actor.send({ type: 'runEnded', runId: 'morning' });
     before.actor.stop();
 
     const { actor } = await startMusicPlayer({ store });
-    actor.send({ type: 'runResumed' });
+    actor.send({ type: 'runResumed', runId: 'morning' });
 
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: false });
   });
@@ -143,6 +170,36 @@ describe('music after a reload', () => {
       isPlaying: false,
       message: 'noAccess',
     });
+  });
+
+  it('keeps the new tracks when you pause before the first one makes a sound', async () => {
+    const store = new MusicStoreFake();
+    const before = await startMusicPlayer({ store });
+    const old = toCatalogOf('Sunday Socks', 'Second Cup');
+    before.actor.send({ type: 'tracksRequested', tracks: old, index: 0 });
+    before.report({ type: 'soundPlaying' });
+    const tracks = toCatalogOf('First Coffee', 'Green Hour');
+    before.actor.send({ type: 'tracksRequested', tracks, index: 1 });
+    before.actor.send({ type: 'pauseRequested' });
+    before.actor.stop();
+
+    const { actor } = await startMusicPlayer({ store });
+
+    expect(readMusic(actor).title).toBe('Green Hour');
+  });
+
+  it('says that nothing can play when the file of the last kept track is gone', async () => {
+    const store = new MusicStoreFake();
+    const before = await startMusicPlayer({ store });
+    before.actor.send({ type: 'tracksRequested', tracks: toCatalogOf('Green Hour'), index: 0 });
+    before.report({ type: 'soundPlaying' });
+    before.actor.stop();
+
+    const { actor, report } = await startMusicPlayer({ store });
+    actor.send({ type: 'playRequested' });
+    report({ type: 'fileUnplayable' });
+
+    expect(readMusic(actor)).toMatchObject({ title: null, message: 'nothingPlays' });
   });
 
   it('plays the next track when the file of the kept track is gone', async () => {

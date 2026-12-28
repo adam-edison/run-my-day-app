@@ -1,4 +1,6 @@
 import {
+  type GoingRun,
+  listGoingRuns,
   type RunListActor,
   type RunListEvent,
   toRoutineRunState,
@@ -64,6 +66,12 @@ export function useRunningRoutine(isShown: boolean) {
   const isGoing = state.phase === 'running' || state.phase === 'paused';
   const now = useRunTicker(isShown && isGoing);
   return { state, now, isGoing };
+}
+
+export function useGoingRuns(): GoingRun[] {
+  const actor = useRoutineRunActorRef();
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => listGoingRuns(snapshot), [snapshot]);
 }
 
 export function useWaitingRuns(): WaitingRun[] {

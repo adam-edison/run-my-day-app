@@ -23,18 +23,18 @@ export class MusicStoreClient implements MusicStoreInterface {
     const { database } = await this.deviceData.whenOpen();
     const places = database.select().from(musicPlace).all();
     const tracks = places.length === 0 ? [] : readTracks(database);
-    return places.map(({ source, trackIndex, seconds, isHeldByRun }) => ({
+    return places.map(({ source, trackIndex, seconds, heldByRun }) => ({
       source,
       index: trackIndex,
       seconds,
-      isHeldByRun,
+      heldByRun,
       tracks,
     }));
   }
 
   async saveTracks({ source, tracks }: Pick<SavedMusic, 'source' | 'tracks'>): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    const place = { id: 1, source, trackIndex: 0, seconds: 0, isHeldByRun: false };
+    const place = { id: 1, source, trackIndex: 0, seconds: 0, heldByRun: null };
     database.transaction(transaction => {
       transaction.delete(musicPlace).run();
       transaction.delete(queuedMusic).run();
@@ -49,9 +49,9 @@ export class MusicStoreClient implements MusicStoreInterface {
     });
   }
 
-  async savePlace({ index, seconds, isHeldByRun }: MusicPlace): Promise<void> {
+  async savePlace({ index, seconds, heldByRun }: MusicPlace): Promise<void> {
     const { database } = await this.deviceData.whenOpen();
-    database.update(musicPlace).set({ trackIndex: index, seconds, isHeldByRun }).run();
+    database.update(musicPlace).set({ trackIndex: index, seconds, heldByRun }).run();
   }
 
   async removeMusic(): Promise<void> {

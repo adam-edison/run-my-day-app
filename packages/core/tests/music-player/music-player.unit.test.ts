@@ -160,6 +160,34 @@ describe('the music player', () => {
     expect(readMusic(actor)).toMatchObject({ title: 'Green Hour', isPlaying: true });
   });
 
+  it('names the pressed track when only the tracks above it are on the device', async () => {
+    const { actor } = await startMusicPlayer({ catalog: toCatalogOf('Sunday Socks') });
+    const places = toPlaces('Sunday Socks', 'Second Cup');
+    const kitchen = { id: 'kitchen', order: 'inOrder' as const, places, startKey: 'Second Cup' };
+
+    actor.send({ type: 'playlistRequested', playlist: kitchen });
+
+    await vi.waitFor(() => expect(readMusic(actor).message).toBe('noFilesFromHere'));
+    expect(readMusic(actor).title).toBeNull();
+  });
+
+  it('stays on the track when it is moved to its end while it is paused', async () => {
+    const { actor, report } = await startMusicPlayer();
+    const tracks = toCatalogOf('Green Hour', 'Slow Kettle');
+    actor.send({ type: 'tracksRequested', tracks, index: 0 });
+    report({ type: 'soundPlaying' });
+    actor.send({ type: 'pauseRequested' });
+    actor.send({ type: 'seekRequested', seconds: 180 });
+
+    report({ type: 'soundEnded' });
+    const paused = readMusic(actor);
+    actor.send({ type: 'playRequested' });
+    report({ type: 'soundEnded' });
+
+    expect(paused).toMatchObject({ title: 'Green Hour', isPlaying: false, seconds: 180 });
+    expect(readMusic(actor)).toMatchObject({ title: 'Slow Kettle', isPlaying: true });
+  });
+
   it('keeps the current music and shows a message when the library cannot be read', async () => {
     const { actor } = await startMusicPlayer({
       listTracks: () => Promise.reject(new Error('The library is locked.')),

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { testRouter } from 'expo-router/testing-library';
 
 import { CurrentTasksRoutineApiFake } from '../../_fakes/routine/current-tasks-routine-api.fake';
@@ -30,6 +30,38 @@ describe('music during a run', () => {
     expect(getMusicBar().getByRole('button', { name: 'Pause the music' })).toBeOnTheScreen();
     expect(commandsAfterStart).toEqual([]);
     expect(musicSound.commands).toEqual(['pause', 'resume']);
+  });
+
+  it('stays paused when Bedtime paused it and is stopped, and the waiting Cleaning resumes', async () => {
+    const sweep = toRunTask('Sweep floor');
+    const brush = toRunTask('Brush teeth');
+    const taskApi = new TaskApiFake([sweep, brush]);
+    const cleaning = toRoutine('cleaning', 'Cleaning', [sweep]);
+    const bedtime = toRoutine('bedtime', 'Bedtime', [brush]);
+    const routineApi = new CurrentTasksRoutineApiFake([cleaning, bedtime], taskApi);
+    const { user, musicSound } = await openMusic('/library', {
+      titles: ['Green Hour'],
+      taskApi,
+      routineApi,
+    });
+    await user.press(await screen.findByRole('button', { name: 'Play Green Hour' }));
+    await testRouter.push('/routines/cleaning/run');
+    await screen.findByLabelText('Current step');
+    await testRouter.push('/routines');
+    await user.press(await screen.findByRole('button', { name: 'Start Bedtime' }));
+    await screen.findByLabelText('Paused Cleaning');
+    const commandsWithBothRuns = [...musicSound.commands];
+
+    await user.press(screen.getByRole('button', { name: 'Pause' }));
+    await user.press(screen.getByRole('button', { name: 'Stop' }));
+    const question = within(screen.getByLabelText('Stop Bedtime?'));
+    await user.press(question.getByRole('button', { name: 'Stop' }));
+    await user.press(screen.getByRole('button', { name: 'Resume' }));
+
+    expect(screen.getByRole('heading', { name: 'Cleaning' })).toBeOnTheScreen();
+    expect(getMusicBar().getByRole('button', { name: 'Play the music' })).toBeOnTheScreen();
+    expect(commandsWithBothRuns).toEqual([]);
+    expect(musicSound.commands).toEqual(['pause']);
   });
 
   it('stays paused when the paused run is stopped', async () => {

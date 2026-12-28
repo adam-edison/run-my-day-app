@@ -1,20 +1,20 @@
-import type { RoutineRunPhase } from '../routine-run/routine-run.domain';
-import type { MusicPlayerEvent, RunMoment } from './music-player.domain';
+import type { GoingRun } from '../routine-run/run-list.domain';
+import type { MusicPlayerEvent } from './music-player.domain';
 
-const overPhases: RoutineRunPhase[] = ['idle', 'complete', 'stopped'];
+export function toRunMusicEvents(before: GoingRun[], after: GoingRun[]): MusicPlayerEvent[] {
+  const isAnyRunning = after.some(run => !run.isPaused);
+  return before.flatMap(({ runId, isPaused }): MusicPlayerEvent[] => {
+    const now = after.find(run => run.runId === runId);
 
-export function toRunMusicEvents(before: RunMoment, after: RunMoment): MusicPlayerEvent[] {
-  if (overPhases.includes(after.phase)) {
-    return before.phase === after.phase ? [] : [{ type: 'runEnded' }];
-  }
+    if (now === undefined) {
+      return [{ type: 'runEnded', runId }];
+    }
 
-  if (before.routineId !== after.routineId) {
-    return [];
-  }
+    if (isPaused && !now.isPaused) {
+      return [{ type: 'runResumed', runId }];
+    }
 
-  if (before.phase === 'running' && after.phase === 'paused') {
-    return [{ type: 'runPaused' }];
-  }
-
-  return before.phase === 'paused' && after.phase === 'running' ? [{ type: 'runResumed' }] : [];
+    const isPausedNow = !isPaused && now.isPaused;
+    return isPausedNow && !isAnyRunning ? [{ type: 'runPaused', runId }] : [];
+  });
 }
