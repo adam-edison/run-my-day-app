@@ -20,7 +20,9 @@ export function RunElsewhereBar() {
         <Text numberOfLines={1} style={styles.name}>
           {routineName}
         </Text>
-        <Text style={styles.device}>on another device</Text>
+        <Text numberOfLines={1} style={styles.device}>
+          on another device
+        </Text>
       </View>
       <Pressable role="button" style={styles.button} onPress={() => void runHere()}>
         <Text style={styles.runHere}>Run here</Text>
@@ -41,6 +43,7 @@ const useStyles = themedStyles(colors => ({
   },
   text: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 7, minWidth: 0 },
   device: {
+    flexShrink: 0,
     color: colors.mutedForeground,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.label,

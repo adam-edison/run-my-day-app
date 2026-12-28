@@ -24,6 +24,8 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
     await expect(longBar).toBeVisible();
     await expect(runHere).toBeInViewport({ ratio: 1 });
     await expect.poll(() => isAbove(longBar, bottomBar)).toBe(true);
+    const device = await longBar.getByText('on another device', { exact: true }).boundingBox();
+    expect(device?.height).toBeLessThan(24);
   });
 
   await checkScreen(
