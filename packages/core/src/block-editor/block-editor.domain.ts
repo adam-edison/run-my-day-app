@@ -1,5 +1,5 @@
 import type { Block, BlockApiInterface, BlockRejection, ViewLimit } from '../block/block.domain';
-import type { EditorDrafts, EditorPhase } from '../editor/editor.domain';
+import type { ArchivableEditorEvent, EditorDrafts, EditorPhase } from '../editor/editor.domain';
 import type { ListDraft, ListDraftChange } from '../editor/list-draft.domain';
 import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
 
@@ -84,13 +84,7 @@ export type BlockEditorEvent =
   | { type: 'saved'; block: Block }
   | { type: 'saveRefused'; problem: BlockProblem }
   | { type: 'saveUnconfirmed' }
-  | { type: 'leaveRequested' }
-  | { type: 'leaveCanceled' }
-  | { type: 'changesDiscarded' }
-  | { type: 'archiveRequested' }
-  | { type: 'archiveCanceled' }
-  | { type: 'archiveConfirmed' }
-  | { type: 'restoreRequested' }
+  | ArchivableEditorEvent
   | { type: 'archiveSaved'; change: BlockArchiveChange }
   | { type: 'archiveRefused'; problem: BlockProblem }
   | { type: 'archiveUnconfirmed'; change: BlockArchiveChange };

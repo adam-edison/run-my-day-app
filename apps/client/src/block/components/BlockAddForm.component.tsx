@@ -1,6 +1,6 @@
 import { AddFormFrame } from '../../form/components/AddFormFrame.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
-import type { BlockAddFormProps } from '../block.domain';
+import type { NameAddFormProps } from '../../form/name-capture.domain';
 
 export function BlockAddForm({
   isShown,
@@ -12,7 +12,7 @@ export function BlockAddForm({
   onClear,
   onAdd,
   onAddAndOpen,
-}: BlockAddFormProps) {
+}: NameAddFormProps) {
   return (
     <AddFormFrame
       fieldLabel="Block name"

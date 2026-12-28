@@ -1,4 +1,9 @@
-import type { EditorDrafts, EditorPhase, EntryListEvent } from '../editor/editor.domain';
+import type {
+  ArchivableEditorEvent,
+  EditorDrafts,
+  EditorPhase,
+  EntryListEvent,
+} from '../editor/editor.domain';
 import type { ListDraft } from '../editor/list-draft.domain';
 import type {
   DayAndTimeHistoryApiInterface,
@@ -155,13 +160,7 @@ export type RoutineEditorEvent =
   | { type: 'saved'; routine: Routine }
   | { type: 'saveRefused'; rejection: RoutineEditorRejection }
   | { type: 'saveUnconfirmed' }
-  | { type: 'leaveRequested' }
-  | { type: 'leaveCanceled' }
-  | { type: 'changesDiscarded' }
-  | { type: 'archiveRequested' }
-  | { type: 'archiveCanceled' }
-  | { type: 'archiveConfirmed' }
-  | { type: 'restoreRequested' }
+  | ArchivableEditorEvent
   | { type: 'archiveSaved'; routine: Routine }
   | { type: 'archiveRefused'; rejection: RoutineEditorRejection }
   | { type: 'archiveUnconfirmed'; change: UnconfirmedRoutineChange };

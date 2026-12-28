@@ -113,9 +113,3 @@ export interface PlaylistPickerSheetProps extends Pick<PlaylistPickerProps, 'onA
   track: CatalogTrack | null;
   onClose: () => void;
 }
-
-export interface PlaylistChoiceRowProps {
-  playlist: Playlist;
-  isDisabled: boolean;
-  onPress: () => void;
-}

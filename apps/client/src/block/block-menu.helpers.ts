@@ -6,11 +6,11 @@ import type { useBlockEditor } from './hooks/use-block-editor.hook';
 
 export function toBlockMenuItems({
   state,
-  archive,
+  requestArchive,
   restore,
 }: ReturnType<typeof useBlockEditor>): EditorMenuItem[] {
   const isDisabled = state.phase !== 'ready';
   return state.isArchived
     ? [{ label: 'Restore block', icon: ArchiveRestore, isDisabled, onPress: restore }]
-    : [{ label: 'Archive block', icon: Archive, isDisabled, onPress: archive }];
+    : [{ label: 'Archive block', icon: Archive, isDisabled, onPress: requestArchive }];
 }

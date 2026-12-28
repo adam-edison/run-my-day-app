@@ -1,22 +1,5 @@
-import { or, stateIn } from 'xstate';
-
-import { toArchiveDialogStates, toAutosaveGuards } from '../editor/editor-regions.helpers';
+import { toArchiveRegion } from '../editor/archive-region.helpers';
 import { readBlockIdRequest } from './block-editor-contents.helpers';
-
-const archiveDialogStates = toArchiveDialogStates('blockEditor');
-
-const { isSaved } = toAutosaveGuards('blockEditor');
-
-const isUnsavable = or([
-  stateIn('#blockEditor.open.autosave.invalid'),
-  stateIn('#blockEditor.open.autosave.refused'),
-]);
-
-const archiveAnswers = {
-  archiveSaved: { target: '#blockEditor.done', actions: 'recordFinished' },
-  archiveRefused: { target: 'closed', actions: 'recordRefusal' },
-  archiveUnconfirmed: { target: 'closed', actions: 'recordUnconfirmed' },
-} as const;
 
 export const entriesRegion = {
   initial: 'editing',
@@ -54,34 +37,13 @@ export const refreshingRegion = {
   },
 } as const;
 
-export const dialogRegion = {
-  initial: 'closed',
-  states: {
-    ...archiveDialogStates,
-    closed: {
-      ...archiveDialogStates.closed,
-      on: {
-        ...archiveDialogStates.closed.on,
-        restoreRequested: { target: 'restoring', actions: 'clearErrors' },
-      },
-    },
-    confirmingArchive: {
-      on: {
-        archiveCanceled: 'closed',
-        archiveConfirmed: { target: 'archiving', actions: 'clearErrors' },
-      },
-    },
-    archiving: {
-      initial: 'awaitingSave',
-      states: {
-        awaitingSave: { always: { guard: or([isSaved, isUnsavable]), target: 'sending' } },
-        sending: { invoke: { src: 'archiveBlock', input: readBlockIdRequest } },
-      },
-      on: archiveAnswers,
-    },
-    restoring: {
-      invoke: { src: 'restoreBlock', input: readBlockIdRequest },
-      on: archiveAnswers,
-    },
+export const dialogRegion = toArchiveRegion('blockEditor', {
+  archive: 'archiveBlock',
+  restore: 'restoreBlock',
+  input: readBlockIdRequest,
+  on: {
+    archiveSaved: { target: '#blockEditor.done', actions: 'recordFinished' },
+    archiveRefused: { target: 'closed', actions: 'recordRefusal' },
+    archiveUnconfirmed: { target: 'closed', actions: 'recordUnconfirmed' },
   },
-} as const;
+});

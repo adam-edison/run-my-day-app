@@ -1,6 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { isSameValue } from '../change/item-changes.helpers';
+import { joinNameChange } from '../editor/history-region.helpers';
 import { applyBlockDraftChange, toBlockDraftChange } from './block-draft.helpers';
 import type { BlockEditorEvent, BlockEditorPieceInput } from './block-editor.domain';
 
@@ -20,10 +21,8 @@ export function toRecordedHistory({ context, event }: BlockEditorPieceInput) {
 
 export function toJoinedHistory({ context, event }: BlockEditorPieceInput) {
   assertEvent(event, 'draftChanged');
-  const { name } = event.draft;
-  const older = context.undoEntries.slice(-1);
-  const joined = older.map(entry => ({ ...entry, redo: { ...entry.redo, name } }));
-  return { undoEntries: [...context.undoEntries.slice(0, -1), ...joined], redoEntries: [] };
+  const undoEntries = joinNameChange(context.undoEntries, event.draft.name);
+  return { undoEntries, redoEntries: [] };
 }
 
 export function toUndoChanges({ context }: BlockEditorPieceInput): BlockEditorEvent[] {

@@ -1,8 +1,7 @@
-import { and, assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
+import { and, assign, not, or, raise, setup, stateIn } from 'xstate';
 
-import { toRetryDelay } from '../editor/editor-regions.helpers';
+import { draftSaveDelays, toDraftGuards } from '../editor/draft-guards.helpers';
 import { hasUnsentListChange } from '../editor/list-draft-changes.helpers';
-import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import {
   toAddedTrackChange,
   toAllSelected,
@@ -39,17 +38,9 @@ export function setupPlaylistEditor(playlistApi: PlaylistEditorApiInterface) {
   return setup({
     types: {} as PlaylistEditorMachineTypes,
     actors: createPlaylistEditorRequests(playlistApi),
-    delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
+    delays: draftSaveDelays,
     guards: {
-      isDraftInvalid: ({ context }) => isNameInvalid(context.draft),
-      isEventDraftInvalid: ({ event }) => {
-        assertEvent(event, 'draftChanged');
-        return isNameInvalid(event.draft);
-      },
-      isTypedChange: ({ event }) => {
-        assertEvent(event, 'draftChanged');
-        return event.timing === 'typed';
-      },
+      ...toDraftGuards(isNameInvalid),
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
       isNothingUnsent: ({ context }) => !hasUnsentListChange(context),

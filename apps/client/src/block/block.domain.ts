@@ -1,5 +1,4 @@
 import type { Block, BlockApiInterface, ViewLimit } from '@run-my-day/core/block';
-import type { CapturedBlock } from '@run-my-day/core/block-capture';
 import type { BlockEntryContent, BlockEntryDraft } from '@run-my-day/core/block-editor';
 import type {
   BlockChoice,
@@ -9,7 +8,7 @@ import type {
   BlockScreenMoment,
 } from '@run-my-day/core/block-screen';
 
-import type { EntryActions } from '../form/row-controls.domain';
+import type { MoveActions } from '../form/row-controls.domain';
 import type { ServerConnectionInterface } from '../server-connection/server-connection.domain';
 
 export interface BlockApiClientInput {
@@ -17,23 +16,6 @@ export interface BlockApiClientInput {
 }
 
 export type BlockServerInterface = Omit<BlockApiInterface, 'listBlocks' | 'getBlock'>;
-
-export interface BlockCaptureInput {
-  onCaptured: (block: CapturedBlock) => void;
-  onUnconfirmed: () => void;
-}
-
-export interface BlockAddFormProps {
-  isShown: boolean;
-  name: string;
-  nameError: string | null;
-  saveError: string | null;
-  isSaving: boolean;
-  onChangeName: (name: string) => void;
-  onClear: () => void;
-  onAdd: () => void;
-  onAddAndOpen: () => void;
-}
 
 export interface BlockListMessageProps {
   phase: 'loading' | 'loadFailed';
@@ -88,14 +70,12 @@ export type BlockRepeatRowProps = Pick<
   'isRepeating' | 'canEdit' | 'onChangeRepeat'
 >;
 
-export type BlockEntryActions = Pick<EntryActions, 'moveEntry' | 'startDrag' | 'endDrag'>;
-
 export interface BlockEntryListProps {
   rows: BlockEntryRow[];
   canEdit: boolean;
   isArchived: boolean;
   isAdding: boolean;
-  entryActions: BlockEntryActions;
+  entryActions: MoveActions;
   onOpenEntry: (key: string) => void;
   onOpenAdd: () => void;
 }

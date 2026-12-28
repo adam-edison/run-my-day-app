@@ -31,13 +31,13 @@ export function createDeviceAppClients(
   return {
     ...clients,
     deviceData,
+    blockApi: new DeviceBlockClient({ deviceLoader, ids, clock }),
     syncApis: { outbox: new SyncOutboxClient(deviceData), syncServer },
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
     playlistApi: new DevicePlaylistClient({ deviceLoader, ids, clock }),
-    blockApi: new DeviceBlockClient({ deviceLoader, ids, clock }),
     runLogApi: deviceRun,
     runStore: deviceRun,
     dayAndTimeApi: new DeviceDayAndTimeClient({

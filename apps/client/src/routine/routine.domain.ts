@@ -1,5 +1,4 @@
 import type { Routine } from '@run-my-day/core/routine';
-import type { CapturedRoutine } from '@run-my-day/core/routine-capture';
 import type { EntryContent, EntryDraft, EntryMode } from '@run-my-day/core/routine-editor';
 import type { SaveStatus } from '@run-my-day/core/task-editor';
 import type { TextInputKeyPressEvent } from 'react-native';
@@ -15,23 +14,6 @@ export interface RoutineApiClientInput {
 }
 
 export const pickShownMilliseconds = 400;
-
-export interface RoutineCaptureInput {
-  onCaptured: (routine: CapturedRoutine) => void;
-  onUnconfirmed: () => void;
-}
-
-export interface RoutineAddFormProps {
-  isShown: boolean;
-  name: string;
-  nameError: string | null;
-  saveError: string | null;
-  isSaving: boolean;
-  onChangeName: (name: string) => void;
-  onClear: () => void;
-  onAdd: () => void;
-  onAddAndOpen: () => void;
-}
 
 export type RoutineListView = 'loading' | 'loadFailed' | 'empty' | 'routines';
 

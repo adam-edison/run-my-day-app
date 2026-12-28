@@ -1,5 +1,6 @@
 import { assertEvent } from 'xstate';
 
+import { joinNameChange } from '../editor/history-region.helpers';
 import { applyListDraftChange, toListDraftChange } from '../editor/list-draft-changes.helpers';
 import type { Task } from '../task/task.domain';
 import { toTaskProgress } from '../task/task-progress.helpers';
@@ -40,10 +41,8 @@ export function toRecordedHistory({ context, event }: RoutineEditorPieceInput) {
 
 export function toJoinedHistory({ context, event }: RoutineEditorPieceInput) {
   assertEvent(event, 'draftChanged');
-  const { name } = event.draft;
-  const older = context.undoEntries.slice(-1);
-  const joined = older.map(entry => ({ ...entry, redo: { ...entry.redo, name } }));
-  return { undoEntries: [...context.undoEntries.slice(0, -1), ...joined], redoEntries: [] };
+  const undoEntries = joinNameChange(context.undoEntries, event.draft.name);
+  return { undoEntries, redoEntries: [] };
 }
 
 export function toUndoStep({ context }: RoutineEditorPieceInput): RoutineHistoryStep {

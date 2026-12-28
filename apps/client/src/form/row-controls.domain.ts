@@ -1,7 +1,9 @@
-import type { PropsWithChildren, ReactElement, Ref } from 'react';
+import type { EntryListEvent } from '@run-my-day/core/editor';
+import type { ComponentType, PropsWithChildren, ReactElement, Ref } from 'react';
 
-import type { ViewElement } from '../layout/layout.domain';
+import { cardPadding, type ViewElement } from '../layout/layout.domain';
 import type { UndoControls } from './editor.domain';
+import type { IconProps } from './form.domain';
 
 export interface RowSelectToggleProps {
   name: string;
@@ -20,10 +22,25 @@ export interface RowDragHandleProps {
   onMove?: (offset: number) => void;
 }
 
-export interface EntryActions {
+export type MoveEvent = Extract<
+  EntryListEvent,
+  { type: 'entryMoved' | 'dragStarted' | 'dragEnded' }
+>;
+
+export interface MoveActions {
   moveEntry: (key: string, toIndex: number) => void;
   startDrag: () => void;
   endDrag: (key: string, toIndex: number) => void;
+}
+
+export interface ArchiveActions {
+  requestArchive: () => void;
+  cancelArchive: () => void;
+  confirmArchive: () => void;
+  restore: () => void;
+}
+
+export interface EntryActions extends MoveActions {
   startSelecting: () => void;
   stopSelecting: () => void;
   toggleEntry: (key: string) => void;
@@ -40,7 +57,7 @@ export interface SortableEntryListProps<Entry extends SortableEntry> {
   label: string;
   entries: Entry[];
   canSort: boolean;
-  entryActions: Pick<EntryActions, 'startDrag' | 'endDrag'>;
+  entryActions: Omit<MoveActions, 'moveEntry'>;
   renderEntry: (entry: Entry, index: number) => ReactElement;
 }
 
@@ -71,6 +88,24 @@ export interface SelectAllToggleProps {
   onSelectAll: () => void;
   onSelectNone: () => void;
 }
+
+export interface EntryRowContentsProps {
+  icon: ComponentType<IconProps>;
+  name: string;
+  text: string;
+  isQuiet?: boolean;
+}
+
+export const entryRowContentsStyle = {
+  flex: 1,
+  minWidth: 0,
+  alignSelf: 'stretch',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 9,
+  paddingVertical: 5,
+  paddingRight: cardPadding,
+} as const;
 
 export interface AddRowButtonProps {
   ref?: Ref<ViewElement>;

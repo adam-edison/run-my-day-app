@@ -1,6 +1,6 @@
 import { AddFormFrame } from '../../form/components/AddFormFrame.component';
 import { SaveStatus } from '../../form/components/SaveStatus.component';
-import type { RoutineAddFormProps } from '../routine.domain';
+import type { NameAddFormProps } from '../../form/name-capture.domain';
 
 export function RoutineAddForm({
   isShown,
@@ -12,7 +12,7 @@ export function RoutineAddForm({
   onClear,
   onAdd,
   onAddAndOpen,
-}: RoutineAddFormProps) {
+}: NameAddFormProps) {
   return (
     <AddFormFrame
       fieldLabel="Routine name"

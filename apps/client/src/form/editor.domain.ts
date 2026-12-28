@@ -46,6 +46,10 @@ export interface EditorConfirmationsProps {
   onCancelLeave: () => void;
 }
 
+export interface UndoEvent {
+  type: 'undoRequested' | 'redoRequested';
+}
+
 export interface UndoControls {
   canUndo: boolean;
   canRedo: boolean;

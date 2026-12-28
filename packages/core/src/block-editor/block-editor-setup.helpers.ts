@@ -1,7 +1,6 @@
-import { and, assertEvent, assign, enqueueActions, not, raise, setup, stateIn } from 'xstate';
+import { and, assign, enqueueActions, not, raise, setup, stateIn } from 'xstate';
 
-import { toRetryDelay } from '../editor/editor-regions.helpers';
-import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
+import { draftSaveDelays, toDraftGuards } from '../editor/draft-guards.helpers';
 import { hasUnsentBlockChange } from './block-draft.helpers';
 import {
   toAddedEntryChange,
@@ -39,18 +38,10 @@ import type { BlockEditorApiInterface, BlockEditorMachineTypes } from './block-e
 export function setupBlockEditor(blockApi: BlockEditorApiInterface) {
   return setup({
     types: {} as BlockEditorMachineTypes,
+    delays: draftSaveDelays,
     actors: createBlockEditorRequests(blockApi),
-    delays: { typedChangeSaveDelay: typedChangeSaveDelayMilliseconds, retryDelay: toRetryDelay },
     guards: {
-      isDraftInvalid: ({ context }) => isNameInvalid(context.draft),
-      isEventDraftInvalid: ({ event }) => {
-        assertEvent(event, 'draftChanged');
-        return isNameInvalid(event.draft);
-      },
-      isTypedChange: ({ event }) => {
-        assertEvent(event, 'draftChanged');
-        return event.timing === 'typed';
-      },
+      ...toDraftGuards(isNameInvalid),
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
       isNothingUnsent: ({ context }) => !hasUnsentBlockChange(context),
@@ -69,19 +60,23 @@ export function setupBlockEditor(blockApi: BlockEditorApiInterface) {
       raiseLimit: raise(toLimitChange),
       raiseRemoval: raise(toRemovalChange),
       raiseMove: raise(toMoveChange),
-      recordLoadedDraft: assign(toLoadedContents),
-      recordDraft: assign(toDraftContents),
-      recordSaving: assign(({ context }) => ({ sentDraft: context.sentDraft ?? context.draft })),
-      recordSaved: assign(toSavedContents),
-      recordRefreshed: assign(toRefreshedContents),
-      holdRefresh: assign(toHeldContents),
-      raiseHeldRefresh: raise(toHeldRefreshEvent),
-      recordRefusal: assign(toRefusalContents),
-      recordFinished: assign(toFinishedContents),
-      recordUnconfirmed: assign(toUnconfirmedContents),
       recordHistory: assign(toRecordedHistory),
       joinHistory: assign(toJoinedHistory),
       clearHistory: assign({ undoEntries: [], redoEntries: [] }),
+      raiseHeldRefresh: raise(toHeldRefreshEvent),
+      holdRefresh: assign(toHeldContents),
+      recordLoadedDraft: assign(toLoadedContents),
+      recordRefreshed: assign(toRefreshedContents),
+      recordDraft: assign(toDraftContents),
+      recordSaving: assign(({ context }) => ({ sentDraft: context.sentDraft ?? context.draft })),
+      recordSaved: assign(toSavedContents),
+      recordFinished: assign(toFinishedContents),
+      recordRefusal: assign(toRefusalContents),
+      recordUnconfirmed: assign(toUnconfirmedContents),
+      clearErrors: assign({ problem: null, unconfirmedChange: null }),
+      countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
+      markLeaving: assign({ isLeaving: true }),
+      clearLeaving: assign({ isLeaving: false }),
       raiseUndo: enqueueActions(({ context, event, enqueue }) => {
         const changes = toUndoChanges({ context, event });
         enqueue.assign(toUndoneHistory);
@@ -92,10 +87,6 @@ export function setupBlockEditor(blockApi: BlockEditorApiInterface) {
         enqueue.assign(toRedoneHistory);
         changes.forEach(change => enqueue.raise(change));
       }),
-      clearErrors: assign({ problem: null, unconfirmedChange: null }),
-      countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
-      markLeaving: assign({ isLeaving: true }),
-      clearLeaving: assign({ isLeaving: false }),
     },
   });
 }

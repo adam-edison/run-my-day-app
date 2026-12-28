@@ -154,6 +154,7 @@ export type ItemRowProps = PropsWithChildren<
     text: string;
     textStyle?: StyleProp<TextStyle>;
     badge?: ReactNode;
+    isStriped?: boolean;
     isHighlighted?: boolean;
     style: StyleProp<ViewStyle>;
   }
