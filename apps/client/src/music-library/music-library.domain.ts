@@ -1,8 +1,11 @@
 import type {
+  LibraryList,
   LibraryTrack,
   TrackDay,
+  TrackDetailProperty,
   TrackPage,
   TrackProperty,
+  TrackQueryProperty,
   TrackSortProperty,
   TracksPerPage,
 } from '@run-my-day/core/library-screen';
@@ -12,7 +15,11 @@ import type { ComponentType, PropsWithChildren } from 'react';
 
 import type { DeviceDataInterface } from '../device-data/device-data.domain';
 import type { IconProps } from '../form/form.domain';
-import type { QueryMenuProps, QuerySheetsProps } from '../list-query/list-query.domain';
+import type {
+  QueryLineProps,
+  QueryMenuProps,
+  QuerySheetsProps,
+} from '../list-query/list-query.domain';
 
 export interface MusicCatalogClientInput {
   deviceData: DeviceDataInterface;
@@ -102,10 +109,29 @@ export interface LibraryQuery extends LibraryQueryProps {
 }
 
 export interface LibraryLineProps extends Omit<QueryMenuProps, 'renderOtherItems'> {
-  foundCount: number;
-  trackCount: number;
+  list: LibraryList;
+  count: number;
+  foundText: string;
   search: string;
   onSearch: (text: string) => void;
+  onChooseList: (list: LibraryList) => void;
+}
+
+export interface LibraryTrackListProps {
+  library: LibraryTracksView;
+  counts: Omit<QueryLineProps, 'sortText' | 'children'>;
+  onClear: () => void;
+}
+
+interface LibraryTracksView {
+  view: LibraryView;
+  page: TrackPage;
+  scrollResetKey: string;
+  foundCount: number;
+  queryProperties: TrackQueryProperty[];
+  trackDay: TrackDay;
+  retry: () => void;
+  choosePage: (pageNumber: number) => void;
 }
 
 export interface LibraryMessageProps {
@@ -128,7 +154,7 @@ export interface TrackRowProps {
 }
 
 export interface TrackDetail {
-  property: TrackSortProperty;
+  property: TrackDetailProperty;
   label: string;
 }
 

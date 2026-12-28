@@ -1,29 +1,32 @@
 import {
+  type LibraryList,
   toQueryProperties,
   toTrackPage,
   toTrackValues,
   type TrackProperty,
 } from '@run-my-day/core/library-screen';
 import { toConditionCount } from '@run-my-day/core/list-query';
-import type { MusicLibrarySummary } from '@run-my-day/core/music-library';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 
-import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { toMatchCountText, trackFilterFields, trackSortFields } from '../library.messages';
+import {
+  toFoundCountText,
+  toMatchCountText,
+  trackFilterFields,
+  trackSortFields,
+} from '../library.messages';
 import type { LibraryQuery, LibraryView } from '../music-library.domain';
+import { toFoundGroupsText } from '../track-group.messages';
 import { useFoundTracks } from './use-found-tracks.hook';
-import { useMusicLibrary } from './use-music-library.hook';
+import { useLibraryGroups } from './use-library-groups.hook';
 import { useTracksPerPage } from './use-tracks-per-page.hook';
 
 export function useLibraryScreen() {
-  const { snapshot, send, foundTracks, trackDay } = useFoundTracks();
-  const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
-  useRefreshOnReturn(refresh);
-  useRefreshOnCatalogChange(refresh);
+  const { snapshot, send, refresh, foundTracks, trackDay } = useFoundTracks();
   const { tracksPerPage } = useTracksPerPage();
   useEffect(() => send({ type: 'tracksPerPageChanged' }), [send, tracksPerPage]);
 
-  const { tracks, search, filter, sorts, pageNumber } = snapshot.context;
+  const { tracks, list, search, filter, sorts, pageNumber } = snapshot.context;
+  const { groupCount, foundGroups } = useLibraryGroups(snapshot.context);
   const filterFields = useMemo(
     () => ({
       ...trackFilterFields,
@@ -55,33 +58,25 @@ export function useLibraryScreen() {
     view: toLibraryView(snapshot.value, tracks.length, foundTracks.length),
     page,
     scrollResetKey: JSON.stringify([page.pageNumber, search, filter, sorts]),
+    list,
     foundCount: foundTracks.length,
-    trackCount: tracks.length,
+    foundGroups,
+    shownCount: list === 'track' ? foundTracks.length : groupCount,
+    foundText:
+      list === 'track'
+        ? toFoundCountText(foundTracks.length, tracks.length)
+        : toFoundGroupsText(list, foundGroups.length, groupCount),
     query,
     queryProperties: toQueryProperties(filter, sorts),
     trackDay,
     retry: refresh,
+    chooseList(chosenList: LibraryList): void {
+      send({ type: 'listChosen', list: chosenList });
+    },
     choosePage(chosenPage: number): void {
       send({ type: 'pageChosen', pageNumber: chosenPage });
     },
   };
-}
-
-function useRefreshOnCatalogChange(refresh: () => void): void {
-  const { state, isLoaded } = useMusicLibrary();
-  const { summary } = state;
-  const shownSummary = useRef<MusicLibrarySummary | null>(null);
-
-  useEffect(() => {
-    if (!isLoaded) {
-      return;
-    }
-
-    if (shownSummary.current !== null && shownSummary.current !== summary) {
-      refresh();
-    }
-    shownSummary.current = summary;
-  }, [isLoaded, summary, refresh]);
 }
 
 function toLibraryView(
