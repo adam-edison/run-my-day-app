@@ -16,6 +16,7 @@ type TranscriptLine = Record<string, unknown>;
 interface ChatMessage {
   id: string;
   text: string;
+  writtenAt: string;
 }
 
 export interface SentPicture {
@@ -120,15 +121,15 @@ function isFinalMessage({ type, message }: TranscriptLine): boolean {
 }
 
 function joinMessages(lines: TranscriptLine[]): ChatMessage[] {
-  const texts = new Map<string, string[]>();
+  const messages = new Map<string, ChatMessage>();
 
   lines.forEach(line => {
     const id = isRecord(line.message) ? String(line.message.id) : '';
-    texts.set(id, [...(texts.get(id) ?? []), readText(line)]);
+    const { text, writtenAt } = messages.get(id) ?? { text: '', writtenAt: String(line.timestamp) };
+    messages.set(id, { id, text: `${text}\n\n${readText(line)}`.trim(), writtenAt });
   });
 
-  const messages = [...texts].map(([id, parts]) => ({ id, text: parts.join('\n\n').trim() }));
-  return messages.filter(({ text }) => text !== '');
+  return [...messages.values()].filter(({ text }) => text !== '');
 }
 
 function readText({ message }: TranscriptLine): string {

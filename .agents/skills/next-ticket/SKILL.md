@@ -16,7 +16,7 @@ Build one ticket at a time. Load each skill below when its piece starts, and fin
 | 5     | `open-pull-request` | The pull request is open                                     |
 | 6     | `hand-test`         | The developer merges the pull request, after any test rounds |
 
-Follow the `github` skill for every request to GitHub. Follow the `ask` skill whenever a question about the ticket comes up, in every piece. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
+Follow the `github` skill for every request to GitHub. Follow the `decide` skill for every open point of the ticket, in every piece. Never stop to ask the developer a question. When `pick-ticket` finds a full queue of pull requests, only `hand-test` runs, and no new ticket starts.
 
 ## Keep working files in the repository folder
 
@@ -26,7 +26,7 @@ Every working file, such as the flow audit, its screenshots, or a draft of a pul
 
 Each ticket has one working comment, which starts with the line `# Working comment`. It holds everything about the ticket that must survive a restart. Edit it in place, and never add a second comment to the ticket.
 
-Its sections, in this order, are "Answers", "Plan", the hand test steps, the automated steps, "Build finished", "Verify finished", and "Findings". Add each section when its piece of the work reaches it. The "Plan" heading becomes "Confirmed plan" when the developer confirms the plan.
+Its sections, in this order, are "Answers", "Assumptions", "Plan", the hand test steps, the automated steps, "Build finished", "Verify finished", and "Findings". Add each section when its piece of the work reaches it. The "Plan" heading becomes "Confirmed plan" when the developer confirms the plan.
 
 Read the whole comment, or one section of it:
 
@@ -66,9 +66,9 @@ Then look for the ticket's pull request, and start at the first line that fits:
 2. A "Verify finished" section: `open-pull-request`.
 3. A "Build finished" section: `verify-ticket`.
 4. A plan that the developer confirmed: `build-ticket`, on the ticket's branch.
-5. Anything else: `plan-ticket`, with the answers already in the working comment.
+5. Anything else: `plan-ticket`, with the answers and the assumptions already in the working comment.
 
-A plan counts as confirmed only when a comment records the developer's own confirmation, under any heading, and no later question is unanswered. When that is unclear, show the developer the saved plan and ask whether to build it.
+A plan counts as confirmed only when a comment records the developer's own confirmation, under any heading. When that is unclear, show the developer the saved plan again, as step 8 of the `plan-ticket` skill describes.
 
 ## Fit the work to the ticket
 
@@ -82,5 +82,5 @@ This section is only for the session of a stream. In any other chat, the ticket 
 
 A merge does not end the session of a stream. The harness tells the session once that its pull request merged or its ticket closed. The harness also cleans up the ticket's folder and branches by itself, so clean up nothing.
 
-1. Do each task that remains after the merge, other than cleanup. Most tickets have none.
+1. Do each task that remains after the merge, other than cleanup, such as filing a proposed ticket that the developer has seen and not refused. Most tickets have none.
 2. Follow the `harness-done` skill to mark the session done. The harness then ends the session, and gives the stream its next ticket.
