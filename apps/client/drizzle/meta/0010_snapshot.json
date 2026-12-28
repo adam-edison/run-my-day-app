@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c3c5100d-64fc-4fb5-ae4b-924e42c177aa",
+  "id": "146407ef-7b23-4ecd-9b09-296073ff642e",
   "prevId": "bf8976ff-2478-4160-9c0d-f612bff9a2b7",
   "tables": {
     "app_version": {
@@ -16,30 +16,6 @@
         },
         "version": {
           "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "background_tasks": {
-      "name": "background_tasks",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tasks": {
-          "name": "tasks",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -557,6 +533,27 @@
         "album": {
           "name": "album",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "album_artist": {
+          "name": "album_artist",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "disc_number": {
+          "name": "disc_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "track_number": {
+          "name": "track_number",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

@@ -38,7 +38,7 @@ export function toFoundTracks({
   return toQueriedItems(query, searchedTracks, {
     fields: trackFields,
     moment: { addedDates, today },
-    compareTies,
+    compareTies: compareTracksByTitle,
   });
 }
 
@@ -72,6 +72,14 @@ export function toTracksPerPage(storedChoice: string | null): TracksPerPage {
   );
 }
 
+export function compareTracksByTitle(first: LibraryTrack, second: LibraryTrack): number {
+  return (
+    textOrder.compare(first.shownTitle, second.shownTitle) ||
+    textOrder.compare(first.addedAt, second.addedAt) ||
+    textOrder.compare(first.path, second.path)
+  );
+}
+
 function toAddedDates(tracks: LibraryTrack[], history: DayAndTimeHistory): Map<string, string> {
   const dates = new Map<string, string>();
 
@@ -89,13 +97,5 @@ function toSearchedTracks(tracks: LibraryTrack[], search: string): LibraryTrack[
   const text = search.trim().normalize('NFC').toLocaleLowerCase();
   return tracks.filter(({ shownTitle, artist, album }) =>
     [shownTitle, artist, album].some(value => (value ?? '').toLocaleLowerCase().includes(text))
-  );
-}
-
-function compareTies(first: LibraryTrack, second: LibraryTrack): number {
-  return (
-    textOrder.compare(first.shownTitle, second.shownTitle) ||
-    textOrder.compare(first.addedAt, second.addedAt) ||
-    textOrder.compare(first.path, second.path)
   );
 }

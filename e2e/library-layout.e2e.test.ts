@@ -21,6 +21,7 @@ import {
   writeNumberedSongs,
   writeTaggedSong,
 } from './_fixtures/music-folders';
+import { checkLibraryListScreens } from './_fixtures/library-lists-layout';
 import { checkEmptyPlaylistScreens, checkFullPlaylistScreens } from './_fixtures/playlist-layout';
 import { addRoutine, addTask, startRoutine } from './_fixtures/routine-run';
 import { checkEmptyRangeScreen, checkLongRangesScreen } from './_fixtures/range-layout';
@@ -63,6 +64,7 @@ test('nothing in the Library, in its filters and sorts, in the playlists, or on 
 
   await checkLongTrackScreen(page, longAlbum);
   await checkTrackDetailsScreens(page);
+  await checkLibraryListScreens(page);
   await checkSortedRowsScreen(page);
   await checkEmptyPlaylistScreens(page);
   await checkFullPlaylistScreens(page);

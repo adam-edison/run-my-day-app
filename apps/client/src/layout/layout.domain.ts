@@ -17,8 +17,6 @@ export interface PageLineTitleProps {
 
 export const cardPadding = 15;
 
-export const listHeadingHeight = 31;
-
 export const pageColumn = {
   flexGrow: 1,
   width: '100%',
@@ -174,8 +172,6 @@ export interface MenuItemProps {
   isOption?: boolean;
   onPress: () => void;
 }
-
-export type ListHeadingProps = Pick<PanelHeaderProps, 'title'>;
 
 export type SheetHeadingProps = Pick<PanelHeaderProps, 'title'>;
 

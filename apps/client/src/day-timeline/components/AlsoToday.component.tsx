@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { ListHeading } from '../../layout/components/ListHeading.component';
+import { PageListHeader } from '../../navigation/components/PageListHeader.component';
 import { WaitingSheet } from '../../routine-run/components/WaitingSheet.component';
 import { useBackgroundSteps } from '../../routine-run/hooks/use-routine-run.hook';
 import type { AlsoTodayStepsProps } from '../day-timeline.domain';
@@ -17,7 +17,7 @@ function AlsoTodaySteps({ steps, now, onExtend }: AlsoTodayStepsProps) {
 
   return (
     <>
-      <ListHeading title="Also today" />
+      <PageListHeader label="Also today" />
       <View role="list" aria-label="Also today">
         {steps.map((step, index) => (
           <AlsoTodayRow

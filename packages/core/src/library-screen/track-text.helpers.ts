@@ -5,11 +5,11 @@ import { toMonthDayText } from '../task/due-text.helpers';
 import type {
   LibraryTrack,
   TrackDay,
+  TrackDetailProperty,
   TrackFilter,
   TrackProperty,
   TrackQueryProperty,
   TrackSort,
-  TrackSortProperty,
 } from './library-screen.domain';
 import { trackFieldSet } from './track-fields.helpers';
 
@@ -20,10 +20,13 @@ const alwaysShownProperties: readonly TrackProperty[] = [
   'missingMetadata',
 ];
 
-const trackTexts: Record<TrackSortProperty, (track: LibraryTrack, day: TrackDay) => string> = {
+const trackTexts: Record<TrackDetailProperty, (track: LibraryTrack, day: TrackDay) => string> = {
   title: track => track.shownTitle,
   artist: track => track.artist ?? '',
   album: track => track.album ?? '',
+  albumArtist: track => track.albumArtist ?? '',
+  discNumber: track => String(track.discNumber ?? ''),
+  trackNumber: track => String(track.trackNumber ?? ''),
   genre: track => track.genres.join(', '),
   mood: track => track.mood ?? '',
   year: track => String(track.year ?? ''),
@@ -56,7 +59,7 @@ export function toTrackQueryText(
 
 export function toTrackText(
   track: LibraryTrack,
-  property: TrackSortProperty,
+  property: TrackDetailProperty,
   day: TrackDay
 ): string {
   return trackTexts[property](track, day);
