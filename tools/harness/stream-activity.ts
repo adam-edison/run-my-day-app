@@ -16,8 +16,14 @@ import {
   type TicketOutcome,
 } from './github-posts.domain';
 import { writeReplyCommand } from './github-reply';
+import { writeAnswerMessage } from './hand-tests/hand-test-message.domain';
 import { readHandTest } from './hand-tests/hand-test-store';
 import { saveOpenPullRequest } from './hand-tests/open-pull-requests';
+import {
+  markAnswerDelivered,
+  readStreamAnswer,
+  type StreamAnswer,
+} from './hand-tests/stream-answers';
 import {
   listStreamMessages,
   removeStreamMessages,
@@ -43,6 +49,7 @@ export interface StreamActivity {
   finished: FinishedTicket | undefined;
   ticketNumber: number | undefined;
   messages: StreamMessage[];
+  answer: StreamAnswer | undefined;
   isUpdating: boolean;
   lines: string[];
 }
@@ -61,6 +68,7 @@ export async function readStreamActivity(
       finished: undefined,
       ticketNumber: undefined,
       messages: [],
+      answer: undefined,
       isUpdating: false,
       lines: [],
     };
@@ -95,9 +103,13 @@ export async function readStreamActivity(
 
 export function describeNews(
   harness: Harness,
-  { outcome, finished, messages }: StreamActivity
+  { outcome, finished, messages, answer }: StreamActivity
 ): { news: string; text: string } {
   const parts = messages.map(message => ({ news: 'a hand test message', text: message.text }));
+
+  if (answer !== undefined) {
+    parts.push({ news: 'an answer from the developer', text: writeAnswerMessage(answer) });
+  }
 
   if (outcome.kind === 'posts') {
     const text = writePostsMessage(outcome.posts, writeReplyCommand(harness));
@@ -117,11 +129,15 @@ export function describeNews(
 
 export function markDelivered(
   harness: Harness,
-  { outcome, finished, ticketNumber, messages }: StreamActivity
+  { outcome, finished, ticketNumber, messages, answer }: StreamActivity
 ): void {
   withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
       removeStreamMessages(database, messages);
+
+      if (answer !== undefined && ticketNumber !== undefined) {
+        markAnswerDelivered(database, ticketNumber, answer);
+      }
 
       if (finished !== undefined) {
         saveSessionTold(database, finished.ticketNumber);
@@ -178,9 +194,13 @@ function writeFinishMessage(harness: Harness, { ticketNumber, reason }: Finished
 function readHandTestNews(
   harness: Harness,
   ticketNumber: number
-): Pick<StreamActivity, 'messages' | 'isUpdating'> {
-  return withProgressStore(harness.databasePath, database => ({
-    messages: listStreamMessages(database, ticketNumber),
-    isUpdating: readHandTest(database, ticketNumber)?.app.state === 'updating',
-  }));
+): Pick<StreamActivity, 'messages' | 'answer' | 'isUpdating'> {
+  return withProgressStore(harness.databasePath, database => {
+    const answer = readStreamAnswer(database, ticketNumber);
+    return {
+      messages: listStreamMessages(database, ticketNumber),
+      answer: answer?.isDelivered === false ? answer : undefined,
+      isUpdating: readHandTest(database, ticketNumber)?.app.state === 'updating',
+    };
+  });
 }

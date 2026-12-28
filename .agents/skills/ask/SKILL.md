@@ -11,7 +11,7 @@ description: Check the domain model, the designs, and the developer's earlier an
    - the matching design in `docs/design/phone`, on `main` and on the ticket's branch
 2. When a rule, a design, or an answer settles the question, quote it and follow it. Do not ask the developer.
    - The developer's newest statement replaces an older rule, design, or answer. When the two conflict, quote the old rule, say that it changes, and follow the statement.
-3. Ask the developer only what those files leave open. Ask one decision at a time. Ask in the chat as normal text, never with the `AskUserQuestion` tool, because its card covers the text that the developer needs to read.
+3. Ask the developer only what those files leave open. Ask one decision at a time. Ask in the chat as normal text, never with the `AskUserQuestion` tool, because its card covers the text that the developer needs to read. The hand test page also shows your last message, with a text box for the answer, and the pictures that you send with `SendUserFile`. So put the whole question in your last message.
    Write the question so that the developer understands it in one quick reading:
    - Give one everyday scenario in one or two short sentences, with names and times, which you can make up. Then ask the question, and say what you recommend. Stay under 50 words, not counting options.
    - Choose a scenario that would really happen to the developer in a normal day.

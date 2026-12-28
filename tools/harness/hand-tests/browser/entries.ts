@@ -66,6 +66,15 @@ export async function submitResults(test: OpenTest): Promise<void> {
   });
 }
 
+export async function sendAnswer(
+  ticketNumber: number,
+  questionId: string,
+  text: string
+): Promise<void> {
+  const body = JSON.stringify({ questionId, text });
+  await send('POST', `/api/questions/${ticketNumber}/answer`, body);
+}
+
 async function saveWhileChanged(test: OpenTest, listed: OpenCase): Promise<void> {
   while (listed.unsaved !== undefined) {
     const change: EntryChange = listed.unsaved;

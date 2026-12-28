@@ -1,4 +1,4 @@
-import { formatText, make, makeButton, makeIcon } from './elements';
+import { formatText, make, makeButton, makeIcon, makePictureButton } from './elements';
 import { isPassedBefore, type CaseResult, type TestStep } from '../hand-test.domain';
 import {
   addScreenshot,
@@ -115,7 +115,7 @@ function makeLastNotes({ lastNotes }: OpenCase): HTMLElement[] {
   }
 
   const pictures = lastNotes.screenshots.map(name =>
-    make('div', { class: 'shot' }, makePictureButton(name))
+    make('div', { class: 'shot' }, makeScreenshotButton(name))
   );
   const title = make('h3', {}, 'Your last notes');
   const text = make('p', {}, lastNotes.notes);
@@ -185,18 +185,10 @@ function makePicture(view: TestView, listed: OpenCase, fileName: string): HTMLEl
     [makeIcon('cross', 14)],
     () => view.follow(removeScreenshot(listed, fileName).then(() => picture.remove()))
   );
-  const picture = make('div', { class: 'shot' }, makePictureButton(fileName), remove);
+  const picture = make('div', { class: 'shot' }, makeScreenshotButton(fileName), remove);
   return picture;
 }
 
-function makePictureButton(fileName: string): HTMLElement {
-  const source = `/screenshots/${fileName}`;
-  const image = make('img', { src: source, alt: 'Screenshot' });
-  return makeButton({ 'aria-label': 'Open the screenshot' }, [image], () => showFullSize(source));
-}
-
-function showFullSize(source: string): void {
-  const dialog = document.querySelector('dialog');
-  dialog?.querySelector('img')?.setAttribute('src', source);
-  dialog?.showModal();
+function makeScreenshotButton(fileName: string): HTMLElement {
+  return makePictureButton(`/screenshots/${fileName}`, 'screenshot');
 }
