@@ -15,6 +15,9 @@ export interface ReadFileTags {
   title?: string;
   artist?: string;
   album?: string;
+  albumArtist?: string;
+  discNumber?: number;
+  trackNumber?: number;
   genres?: string[];
   year?: number;
   bpm?: number;
@@ -30,6 +33,9 @@ export interface ScannedTrack {
   title: string | null;
   artist: string | null;
   album: string | null;
+  albumArtist: string | null;
+  discNumber: number | null;
+  trackNumber: number | null;
   genres: string[];
   year: number | null;
   bpm: number | null;
@@ -92,6 +98,9 @@ export const catalogTagsSchema = z.object({
   title: tagText,
   artist: tagText,
   album: tagText,
+  albumArtist: tagText,
+  discNumber: tagWholeNumber,
+  trackNumber: tagWholeNumber,
   genres: tagGenres,
   year: tagWholeNumber,
   bpm: tagWholeNumber,

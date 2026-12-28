@@ -33,8 +33,6 @@ export interface HistoryApiClientInput {
   serverConnection: ServerConnectionInterface;
 }
 
-export const historyDayHeaderHeight = 31;
-
 export interface LastHistory {
   lists: HistoryLists;
   keep: (lists: HistoryLists) => void;
@@ -53,10 +51,6 @@ export interface HistoryListProps {
   items: HistoryListItem[];
   filter: HistoryFilter;
   onOpenEntry: (id: string) => void;
-}
-
-export interface HistoryDayHeaderProps {
-  label: string;
 }
 
 export interface HistoryRowProps {

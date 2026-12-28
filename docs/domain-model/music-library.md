@@ -1,6 +1,6 @@
 # Music library
 
-Each device scans its own music folders into its own catalog. A device scans only when you press Scan. Each device has at most 20 music folders. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A file with a missing tag is still added, with that tag blank, unless the missing tag is its length. A scan does not add a file whose length or tags it cannot read. Instead, the device lists that file with its reason as not added, so you can fix its tags in another app and scan again.
+Each device scans its own music folders into its own catalog. A device scans only when you press Scan. Each device has at most 20 music folders. Run My Day reads each file's tags, such as artist, title, album, genre, year, BPM, key, language, mood, and length, and never writes them. A scan also reads the album artist, the disc number, and the track number. A file with a missing tag is still added, with that tag blank, unless the missing tag is its length. A scan does not add a file whose length or tags it cannot read. Instead, the device lists that file with its reason as not added, so you can fix its tags in another app and scan again.
 
 A music folder includes its subfolders. A device refuses a folder that is already on its list, a folder inside a listed folder, and a folder that contains a listed folder. Removing a folder takes its tracks out of the catalog at once and leaves its files on the device.
 
@@ -48,6 +48,28 @@ BPM is between 80 and 90                     -> Mara Lindqvist · 88 BPM
 BPM is at least 80 AND year is at least 2000 -> Mara Lindqvist · 88 BPM · 2020
 BPM is at least 80, sorted by mood and BPM   -> Mara Lindqvist · 88 BPM
 BPM is between no lowest and no highest      -> Mara Lindqvist
+```
+
+The library also lists its artists, albums, and genres, from A to Z, with the number of tracks of each. A track with several genres counts in each of them. Tracks with no artist, album, or genre are together in the last entry of that list. Names that differ only in capital letters are one name, with the most common spelling. Search in one of these lists finds text in its names. The filters and the sorts of the tracks do not change these lists.
+
+Tracks with the same album name and the same album artist are one album. A track with no album artist uses its artist instead. An album shows the year that most of its tracks have. When two years are equally common, it shows the earlier one.
+
+An album shows its tracks in order of disc number and then track number. A track with no disc number counts as disc 1. Tracks with no track number come last, by title. An artist shows their tracks by album, with the oldest album first. Albums with no year come after the others, and tracks with no album come last. The tracks of a genre, and the tracks with no album, are in order of title.
+
+```text
+"Under Glass" by Queen Anne, album Greatest Hits, track 2
+"Old Harbor" by Queen Anne, album Greatest Hits, track 1
+"Blue Door" by Marlow, album Greatest Hits, no track number
+"Snow Day" by Marlow, album Winter Mix, album artist Various Artists
+"First Coffee" by Lumen Trio, album Winter Mix, album artist Various Artists
+"Loose Thread" by Marlow, no album
+
+albums  -> Greatest Hits by Marlow, 1 track
+           Greatest Hits by Queen Anne, 2 tracks
+           Winter Mix by Various Artists, 2 tracks
+           No album, 1 track
+artists -> Lumen Trio, 1 track; Marlow, 3 tracks; Queen Anne, 2 tracks
+Greatest Hits by Queen Anne -> Old Harbor, Under Glass
 ```
 
 The Missing metadata filter finds tracks by the tags they lack. You choose one or more of title, artist, album, genre, mood, year, BPM, key, and language. "is any of" matches a track that lacks at least one of the chosen tags. "is none of" matches a track that has all of them. A track with no title in its tags lacks its title, even though the library shows one.

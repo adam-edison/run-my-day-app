@@ -1,66 +1,45 @@
-import { useRouter } from 'expo-router';
-import Folder from 'lucide-react-native/icons/folder';
-import { View } from 'react-native';
-
-import { MenuIcon } from '../../layout/components/MenuIcon.component';
-import { MenuItem } from '../../layout/components/MenuItem.component';
+import { MoreMenu } from '../../form/components/MoreMenu.component';
 import { PageSearchLine } from '../../layout/components/PageSearchLine.component';
+import { hiddenHeading } from '../../layout/layout.domain';
 import { QueryMenu } from '../../list-query/components/QueryMenu.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
-import { themedStyles } from '../../theme/themed-styles.hook';
-import { fontFamily } from '../../theme/theme.domain';
-import { toFoundCountText, toTotalText } from '../library.messages';
 import type { LibraryLineProps } from '../music-library.domain';
+import { toSearchLabel } from '../track-group.messages';
+import { LibraryTabs } from './LibraryTabs.component';
+import { MusicFoldersItem } from './MusicFoldersItem.component';
 
 export function LibraryLine({
-  foundCount,
-  trackCount,
+  list,
+  count,
+  foundText,
   search,
   onSearch,
+  onChooseList,
   ...menuProps
 }: LibraryLineProps) {
-  const styles = useStyles();
-  const router = useRouter();
-
   return (
     <>
       <PageSearchLine
-        label="Search tracks"
+        label={toSearchLabel(list)}
         search={search}
         trailing={
-          <QueryMenu
-            {...menuProps}
-            renderOtherItems={closeMenu => (
-              <MenuItem
-                label="Music folders"
-                leading={<MenuIcon icon={Folder} />}
-                onPress={() => {
-                  closeMenu();
-                  router.push('/settings/music-library');
-                }}
-              />
-            )}
-          />
+          list === 'track' ? (
+            <QueryMenu {...menuProps} renderOtherItems={renderFoldersItem} />
+          ) : (
+            <MoreMenu>{renderFoldersItem}</MoreMenu>
+          )
         }
         onSearch={onSearch}
       >
-        <View style={styles.title}>
-          <ThemedText style={styles.name}>Tracks</ThemedText>
-          <ThemedText variant="muted" style={styles.count}>
-            {toTotalText(foundCount)}
-          </ThemedText>
-        </View>
+        <LibraryTabs list={list} count={count} onChoose={onChooseList} />
       </PageSearchLine>
-      <ThemedText aria-live="polite" style={styles.spokenCount}>
-        {search === '' ? '' : toFoundCountText(foundCount, trackCount)}
+      <ThemedText aria-live="polite" style={hiddenHeading}>
+        {search === '' ? '' : foundText}
       </ThemedText>
     </>
   );
 }
 
-const useStyles = themedStyles(() => ({
-  title: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { fontFamily: fontFamily.semibold, fontSize: 15.5 },
-  count: { fontFamily: fontFamily.medium, fontSize: 12.5 },
-  spokenCount: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
-}));
+function renderFoldersItem(closeMenu: () => void) {
+  return <MusicFoldersItem closeMenu={closeMenu} />;
+}

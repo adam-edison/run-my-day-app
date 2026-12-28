@@ -52,7 +52,10 @@ export function ProtectedStack() {
                       <Stack.Screen name="tasks/index" />
                       <Stack.Screen name="tasks/[id]" />
                       <Stack.Screen name="history/index" />
-                      <Stack.Screen name="library" />
+                      <Stack.Screen name="library/index" />
+                      <Stack.Screen name="library/artist" />
+                      <Stack.Screen name="library/album" />
+                      <Stack.Screen name="library/genre" />
                       <Stack.Screen name="playlists/index" />
                       <Stack.Screen name="playlists/archived" />
                       <Stack.Screen name="playlists/[id]" dangerouslySingular={toScreenId} />
