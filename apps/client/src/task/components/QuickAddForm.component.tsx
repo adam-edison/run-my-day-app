@@ -3,6 +3,7 @@ import { FormErrorMessage } from '../../form/components/FormErrorMessage.compone
 import { SaveStatus } from '../../form/components/SaveStatus.component';
 import type { QuickAddFormProps } from '../quick-add.domain';
 import { DueChips } from './DueChips.component';
+import { LabelChips } from './LabelChips.component';
 import { NewTaskStatusChip } from './NewTaskStatusChip.component';
 import { PriorityChip } from './PriorityChip.component';
 
@@ -15,6 +16,8 @@ export function QuickAddForm({
   onChangeStatus,
   onChangePriority,
   onChangeDue,
+  onChangeCategory,
+  onChangeTags,
   ...frameProps
 }: QuickAddFormProps) {
   const canChoose = !isSaving;
@@ -50,6 +53,13 @@ export function QuickAddForm({
         priority={draft.priority}
         canChoose={canChoose}
         onChangePriority={onChangePriority}
+      />
+      <LabelChips
+        categoryId={draft.categoryId ?? null}
+        tagIds={draft.tagIds ?? []}
+        canChoose={canChoose}
+        onChangeCategory={onChangeCategory}
+        onChangeTags={onChangeTags}
       />
     </AddFormFrame>
   );

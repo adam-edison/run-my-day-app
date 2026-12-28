@@ -7,7 +7,6 @@ import { useLabels } from '../hooks/use-labels.hook';
 import type { TaskLabelRowsProps } from '../label.domain';
 import { CategoryPicker } from './CategoryPicker.component';
 import { LabelIcon } from './LabelIcon.component';
-import { LabelName } from './LabelName.component';
 import { LabelsPicker } from './LabelsPicker.component';
 import { TagNames } from './TagNames.component';
 
@@ -15,7 +14,7 @@ export function TaskLabelRows({ categoryId, tagIds, canEdit, onChange }: TaskLab
   const router = useRouter();
   const list = useLabels();
   const [openPicker, setOpenPicker] = useState<'category' | 'tags' | null>(null);
-  const [category = null] = toChosenLabels(list.labels, categoryId === null ? [] : [categoryId]);
+  const [category] = toChosenLabels(list.labels, categoryId === null ? [] : [categoryId]);
   const tags = toChosenLabels(list.labels, tagIds);
   const tagNames = tags.map(tag => tag.name).join(', ');
 
@@ -23,10 +22,9 @@ export function TaskLabelRows({ categoryId, tagIds, canEdit, onChange }: TaskLab
     <>
       <DetailRow
         label="Category"
-        icon={<LabelIcon kind="category" color={null} />}
+        icon={<LabelIcon kind="category" color={category?.color ?? null} />}
         value={category?.name ?? 'None'}
-        badge={category === null ? undefined : <LabelName label={category} />}
-        isEmpty={category === null}
+        isEmpty={category === undefined}
         arrow="dialog"
         canPress={canEdit}
         onPress={() => setOpenPicker('category')}
@@ -35,7 +33,7 @@ export function TaskLabelRows({ categoryId, tagIds, canEdit, onChange }: TaskLab
         label="Tags"
         icon={<LabelIcon kind="tag" color={null} />}
         value={tags.length === 0 ? 'None' : tagNames}
-        badge={tags.length === 0 ? undefined : <TagNames tags={tags} />}
+        badge={tags.length === 0 ? undefined : <TagNames tags={tags} size={15} />}
         isEmpty={tags.length === 0}
         arrow="dialog"
         canPress={canEdit}
