@@ -11,6 +11,7 @@ const RUNNING = {
   pid: 501,
   isWorking: false,
   isDone: true,
+  hasBackgroundWork: false,
   startedAt: NOW - 600_000,
 };
 

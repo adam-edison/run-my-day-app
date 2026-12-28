@@ -7,7 +7,7 @@ import type { CaseResult, ListedHandTest } from './hand-test.domain';
 import { readHandTest } from './hand-test-store';
 import { saveEntryFromPage } from './older-page';
 import { readPageFile } from './page-files';
-import { readPageList } from './results-progress';
+import { readPageList } from './page-list';
 import {
   answerJson,
   readBody,
@@ -17,15 +17,20 @@ import {
 } from './page-request';
 import {
   deleteScreenshot,
+  readPicture,
   readScreenshot,
   saveScreenshot,
   toScreenshotPath,
 } from './screenshot-files';
+import { readStreamAnswer, saveStreamAnswer } from './stream-answers';
+import { findSentPicture } from './stream-questions';
 import { submitResults } from './submit-results';
 
 const RESULTS: unknown[] = ['passed', 'failed', null, undefined];
 const NOTES_TYPES = ['string', 'undefined'];
 const GONE = 'This hand test is no longer on the page.';
+const NEWER = 'This question is not open any more. Read the newest message, and then send again.';
+const LONGEST_ANSWER = 100_000;
 
 interface RouteRequest {
   harness: PageHarness;
@@ -49,6 +54,12 @@ const ROUTES: Route[] = [
     answer: addPicture,
   },
   { method: 'POST', pattern: /^\/api\/tests\/(\d+)\/submission$/, answer: submit },
+  { method: 'POST', pattern: /^\/api\/questions\/(\d+)\/answer$/, answer: sendAnswer },
+  {
+    method: 'GET',
+    pattern: /^\/questions\/(\d+)\/pictures\/([\w-]+)$/,
+    answer: answerSentPicture,
+  },
   { method: 'GET', pattern: /^\/screenshots\/([\w-]+\.\w+)$/, answer: answerPicture },
   { method: 'DELETE', pattern: /^\/screenshots\/([\w-]+\.\w+)$/, answer: removePicture },
 ];
@@ -133,6 +144,42 @@ async function submit({ harness, request, parts }: RouteRequest): Promise<PageAn
   }
 
   return answerJson(submission);
+}
+
+async function sendAnswer({ harness, request, parts }: RouteRequest): Promise<PageAnswer> {
+  const { questionId, text } = await readJsonBody(request);
+
+  if (typeof text !== 'string' || text.trim() === '' || text.length > LONGEST_ANSWER) {
+    throw new RefusedRequest(400, 'This is not a text to send.');
+  }
+
+  const ticketNumber = Number(parts[0]);
+  const { questions } = await readPageList(harness);
+  const asked = questions.find(listed => listed.ticketNumber === ticketNumber)?.question;
+
+  withProgressStore(harness.databasePath, database =>
+    inTransaction(database, () => {
+      const isSending = readStreamAnswer(database, ticketNumber)?.isDelivered === false;
+
+      if (asked === undefined || asked.id !== questionId || isSending) {
+        throw new RefusedRequest(409, NEWER);
+      }
+
+      saveStreamAnswer(database, ticketNumber, { question: asked.text, text: text.trim() });
+    })
+  );
+  return answerJson({});
+}
+
+async function answerSentPicture({ harness, parts }: RouteRequest): Promise<PageAnswer> {
+  const sent = await findSentPicture(harness, Number(parts[0]), parts[1] ?? '');
+  const picture = sent === undefined ? undefined : await readPicture(sent.path);
+
+  if (picture === undefined) {
+    throw new RefusedRequest(404, 'This picture is no longer on the page.');
+  }
+
+  return { status: 200, ...picture };
 }
 
 async function answerPicture({ harness, parts }: RouteRequest): Promise<PageAnswer> {

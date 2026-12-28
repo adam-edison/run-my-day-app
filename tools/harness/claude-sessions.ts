@@ -141,6 +141,7 @@ function toClaudeSession(listed: ListedSession): ClaudeSession {
     pid: typeof listed.pid === 'number' ? listed.pid : undefined,
     isWorking,
     isDone: isWorking ? false : DONE_STATES.get(listed.state),
+    hasBackgroundWork: !isWorking && listed.status === 'busy',
     startedAt: Number(listed.startedAt),
   };
 }

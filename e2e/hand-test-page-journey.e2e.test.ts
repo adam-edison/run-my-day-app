@@ -42,10 +42,13 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
   const pictures = firstCase.getByRole('button', { name: 'Open the screenshot' });
   const submit = page.getByRole('button', { name: 'Submit results' });
 
-  await test.step('the list shows a new test by itself', async () => {
+  await test.step('the list shows a new test by itself, and waits once its app is ready', async () => {
     await page.goto(handTestPage.address);
     await expect(page.getByText('Nothing waits for you.')).toBeVisible();
     handTestPage.publish(HAND_TEST);
+    const unready = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
+    await expect(unready).toContainText('Its app is starting', { timeout: 8000 });
+    handTestPage.changeApp({ state: 'ready', address: `${handTestPage.address}/page.css` });
     const row = page.getByRole('region', { name: 'Waiting for you' }).getByRole('link').first();
     await expect(row).toContainText('2 test cases', { timeout: 8000 });
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
@@ -53,7 +56,6 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
   });
 
   await test.step('the app of the test opens in a new tab', async () => {
-    handTestPage.changeApp({ state: 'ready', address: `${handTestPage.address}/page.css` });
     const newTab = context.waitForEvent('page');
     await page.getByRole('link', { name: 'Open the app of #140' }).click({ timeout: 8000 });
     const appTab = await newTab;

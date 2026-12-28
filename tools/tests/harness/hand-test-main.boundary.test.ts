@@ -104,7 +104,7 @@ describe('a waiting hand test when main moves', { timeout: TIMEOUT_MILLISECONDS 
     const address = await openPage(harness);
     expect(waitingBefore).toEqual([38]);
     expect(listTestedTickets(harness)).toEqual([]);
-    expect(await readPageList(address)).toEqual({ pullRequests: [], tests: [] });
+    expect(await readPageList(address)).toEqual({ pullRequests: [], questions: [], tests: [] });
   });
 
   it('gives a conflict to the stream once for each commit of main', async () => {
