@@ -1,5 +1,6 @@
 import { listOpenProjectTickets, setTicketStatus } from '../github/build-order';
 import { IN_PROGRESS, type ProjectTicket } from '../github/github.domain';
+import { editTicket } from '../github/tickets';
 import type { Harness } from './harness.domain';
 import { describeHarnessError, HarnessError } from './harness.error';
 
@@ -24,6 +25,20 @@ export async function setTicketsInProgress(
   }
 
   return lines;
+}
+
+export async function moveToMilestone(
+  harness: Harness,
+  { number }: ProjectTicket,
+  milestone: string | null
+): Promise<void> {
+  try {
+    await editTicket(harness.github, number, { milestone, addedLabels: [], removedLabels: [] });
+  } catch (error) {
+    const reason = describeHarnessError(error);
+    const problem = `GitHub did not confirm the move of #${number} to the milestone "${milestone}"`;
+    throw new HarnessError(`${problem}, so no stream took it. ${reason}`);
+  }
 }
 
 async function setTicketInProgress(harness: Harness, ticket: ProjectTicket): Promise<string[]> {

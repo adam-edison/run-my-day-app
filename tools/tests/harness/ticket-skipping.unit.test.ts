@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { pickNextTicket } from '../../harness/harness.domain';
 
-describe('skipping tickets that do not fit', () => {
+describe('skipping tickets that cannot start', () => {
   describe('when the milestone has In Progress and Todo tickets', () => {
     it('takes the first In Progress ticket before any Todo ticket', () => {
       const buildOrder = [
@@ -79,65 +79,6 @@ describe('skipping tickets that do not fit', () => {
     });
   });
 
-  describe('when a ticket shares an area label with a held ticket', () => {
-    it('skips it', () => {
-      const buildOrder = [
-        {
-          number: 50,
-          title: 'Scan music',
-          status: 'In Progress',
-          milestone: '3. Alpha 0',
-          labels: ['area: music', 'area: settings'],
-        },
-        {
-          number: 51,
-          title: 'Choose a clock',
-          status: 'Todo',
-          milestone: '3. Alpha 0',
-          labels: ['area: settings'],
-        },
-        {
-          number: 52,
-          title: 'Pause a run',
-          status: 'Todo',
-          milestone: '3. Alpha 0',
-          labels: ['area: run'],
-        },
-      ];
-      const heldTickets = [{ stream: 1, ticketNumber: 50, ticketTitle: 'Scan music' }];
-
-      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
-
-      expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[2] });
-    });
-  });
-
-  describe('when a ticket shares only a label that is not an area label', () => {
-    it('takes it', () => {
-      const buildOrder = [
-        {
-          number: 60,
-          title: 'Scan music',
-          status: 'In Progress',
-          milestone: '3. Alpha 0',
-          labels: ['area: music', 'bug'],
-        },
-        {
-          number: 61,
-          title: 'Pause a run',
-          status: 'Todo',
-          milestone: '3. Alpha 0',
-          labels: ['area: run', 'bug'],
-        },
-      ];
-      const heldTickets = [{ stream: 1, ticketNumber: 60, ticketTitle: 'Scan music' }];
-
-      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
-
-      expect(pick).toEqual({ kind: 'picked', stream: 2, ticket: buildOrder[1] });
-    });
-  });
-
   describe('when a ticket is marked Done but is still open', () => {
     it('skips it', () => {
       const buildOrder = [
@@ -163,20 +104,68 @@ describe('skipping tickets that do not fit', () => {
     });
   });
 
-  describe('when a ticket has no area label', () => {
-    it('skips it and says so', () => {
+  describe('when a ticket waits for another open ticket', () => {
+    it('skips it, even when it is In Progress', () => {
       const buildOrder = [
-        { number: 80, title: 'Tidy up', status: 'Todo', milestone: '1. Cleanup', labels: ['bug'] },
+        {
+          number: 75,
+          title: 'Scan music',
+          status: 'In Progress',
+          milestone: '3. Alpha 0',
+          labels: ['area: music'],
+          openBlockers: 1,
+        },
+        {
+          number: 76,
+          title: 'Play music',
+          status: 'Todo',
+          milestone: '3. Alpha 0',
+          labels: ['area: music'],
+        },
       ];
 
       const pick = pickNextTicket(buildOrder, [], [1, 2, 3, 4]);
 
+      expect(pick).toEqual({ kind: 'picked', stream: 1, ticket: buildOrder[1] });
+    });
+  });
+
+  describe('when no open ticket can start', () => {
+    it('picks nothing, and names the tickets of every milestone with the reason', () => {
+      const buildOrder = [
+        {
+          number: 77,
+          title: 'Scan music',
+          status: 'In Progress',
+          milestone: '3. Alpha 0',
+          labels: ['area: music'],
+        },
+        {
+          number: 78,
+          title: 'Play music',
+          status: 'Todo',
+          milestone: '3. Alpha 0',
+          labels: ['area: music'],
+          openBlockers: 1,
+        },
+        {
+          number: 79,
+          title: 'Add trophies',
+          status: 'Todo',
+          milestone: '4. Alpha 1',
+          labels: ['area: progress'],
+          openBlockers: 2,
+        },
+      ];
+      const heldTickets = [{ stream: 1, ticketNumber: 77, ticketTitle: 'Scan music' }];
+
+      const pick = pickNextTicket(buildOrder, heldTickets, [1, 2, 3, 4]);
+
       expect(pick).toEqual({
         kind: 'none',
         reason:
-          'Nothing in "1. Cleanup" fits. ' +
-          'The next milestone starts only when every ticket in "1. Cleanup" is closed. ' +
-          'With no area label: #80.',
+          'No open ticket can start. ' +
+          'Held by a stream: #77. Waiting for another ticket: #78, #79.',
       });
     });
   });
@@ -191,10 +180,7 @@ describe('skipping tickets that do not fit', () => {
 
       expect(pick).toEqual({
         kind: 'none',
-        reason:
-          'Nothing in "1. Cleanup" fits. ' +
-          'The next milestone starts only when every ticket in "1. Cleanup" is closed. ' +
-          'Not In Progress or Todo: #81.',
+        reason: 'No open ticket can start. Not In Progress or Todo: #81.',
       });
     });
   });
