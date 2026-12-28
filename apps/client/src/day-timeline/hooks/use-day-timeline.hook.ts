@@ -10,8 +10,9 @@ import { useCalendarReadOnReturn } from './use-calendar-read-on-return.hook';
 import { useDayRead } from './use-day-read.hook';
 
 export function useDayTimeline(daysFromToday: number) {
-  const { calendarApi, dayAndTimeApi, deviceTimeZone, clock } = useAppClients();
-  const [machine] = useState(() => createDayTimelineMachine({ calendarApi, dayAndTimeApi }));
+  const clients = useAppClients();
+  const { deviceTimeZone, clock } = clients;
+  const [machine] = useState(() => createDayTimelineMachine(clients));
   const [snapshot, send] = useMachine(machine);
   const { isGoing: isRunGoing } = useRunningRoutine(false);
   useMinuteRender(clock);

@@ -2,6 +2,7 @@ import { assertEvent, assign, setup } from 'xstate';
 
 import { fromAttempt } from '../screen/attempt.helpers';
 import { toScreenRefreshingStates } from '../screen/screen-loading.helpers';
+import { loadBlockLists } from './block-lists.helpers';
 import type {
   BlockScreenApis,
   BlockScreenEvent,
@@ -36,17 +37,7 @@ async function attemptBlocksLoad(
   signal: AbortSignal
 ): Promise<BlockScreenEvent> {
   try {
-    const [blocks, routines, tasks, taskViews, calendarRead, dayAndTimeHistory] = await Promise.all(
-      [
-        apis.blockApi.listBlocks(signal),
-        apis.routineApi.listRoutines(signal),
-        apis.taskApi.listTasks(signal),
-        apis.taskViewApi.listTaskViews(signal),
-        apis.calendarApi.findEvents(),
-        apis.dayAndTimeApi.listDayAndTimeHistory(signal),
-      ] as const
-    );
-    const lists = { blocks, routines, tasks, taskViews, calendarRead, dayAndTimeHistory };
+    const lists = await loadBlockLists(apis, signal);
     return { type: 'loaded', lists };
   } catch {
     return { type: 'loadFailed' };
