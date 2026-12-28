@@ -13,7 +13,7 @@ While a run is going, the device saves the current time every 30 seconds. When t
 - Nothing that fell due during downtime is announced when the app runs again, such as a block-end warning, a block end, or a step sound. Only what starts now is announced.
 - An appointment that is still going when the app runs again pauses the run. An appointment that ended during downtime is ignored, and the step resumes.
 - A timed pause keeps running through downtime. It ends at the time it was set to end.
-- Another open device does not count while the running device is down. It shows the run stopped at the elapsed time of the last save, and it can take over the run.
+- Another open device does not count while the running device is down. It shows "Run here", and it can take over the run from the last save.
 
 ```text
 "Morning" 07:00-08:00

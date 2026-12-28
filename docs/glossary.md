@@ -544,7 +544,7 @@ Example: The Cleaning routine is a routine entry in the Morning routine.
 
 The running device is the one device that runs your day and plays its announcements. "Run here" on another device, or starting a run on it, makes that device the running device.
 
-Example: The phone runs Morning, and the open laptop shows it silently.
+Example: The phone runs Morning, and the open laptop shows "Morning" with "Run here".
 
 ### Session
 
