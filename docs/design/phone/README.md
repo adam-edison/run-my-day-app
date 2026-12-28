@@ -75,6 +75,8 @@ mockup are samples.
     keeps the text color, and there are 8 pixels between them.
 - Category and tags are separate fields. Each has its own row on the task page, and each row opens a
   full page with a search box, like the picker of a routine.
+- A filter lists its categories or tags one below another, each with its icon and name, as on a task.
+  They have no border and are not buttons. The list that adds one also removes one.
 - Categories and Tags each have a page to add, order, edit, and delete them. It opens from the
   picker and from Settings. The "Choose a view" drawer can order, edit, and delete them too.
 - Every list of nested tags has expand and collapse arrows, and a button for all of them.

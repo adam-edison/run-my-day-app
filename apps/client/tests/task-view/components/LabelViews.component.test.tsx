@@ -121,6 +121,28 @@ describe('views by category and tag', () => {
     expect(screen.queryByRole('button', { name: 'Collapse all tags' })).toBeNull();
   });
 
+  it('lists the categories of a filter as text, and removes one in the list of categories', async () => {
+    const { user } = await openWithLabels({ labels, tasks }, '/tasks');
+    await screen.findByRole('link', { name: 'Pay rent' });
+
+    const filters = within(await openFilters(user));
+    await user.press(filters.getByRole('button', { name: 'Add filter' }));
+    await user.press(filters.getByRole('button', { name: 'Field, Title' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Category' }));
+    await user.press(filters.getByRole('button', { name: 'Add Category' }));
+    await user.press(await screen.findByRole('checkbox', { name: 'Work' }));
+    await user.press(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+
+    expect(within(filters.getByLabelText('Chosen categories')).getByText('Work')).toBeOnTheScreen();
+    expect(filters.queryByRole('button', { name: 'Work' })).toBeNull();
+
+    await user.press(filters.getByRole('button', { name: 'Add Category' }));
+    await user.press(await screen.findByRole('button', { name: 'Remove Work' }));
+    await user.press(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+
+    expect(filters.queryByLabelText('Chosen categories')).toBeNull();
+  });
+
   it('filters by tags with "is any of", and then "is empty"', async () => {
     const { user } = await openWithLabels({ labels, tasks }, '/tasks');
     await screen.findByRole('link', { name: 'Pay rent' });
