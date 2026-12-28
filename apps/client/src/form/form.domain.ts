@@ -145,6 +145,26 @@ export interface ChoiceSearchFieldProps {
   onChangeText: (text: string) => void;
 }
 
+export interface NumberDialogProps {
+  title: string;
+  fieldLabel: string;
+  unit: string;
+  text: string;
+  errorMessage: string | null;
+  isOpen: boolean;
+  isSaving?: boolean;
+  onChange: (text: string) => void;
+  onClose: () => void;
+  onSave: () => void;
+}
+
+export interface SegmentedChoiceProps<Value extends string> {
+  label: string;
+  choices: { value: Value; label: string }[];
+  selectedValue: Value;
+  onChoose: (value: Value) => void;
+}
+
 export interface TickBoxProps {
   isChecked: boolean;
 }

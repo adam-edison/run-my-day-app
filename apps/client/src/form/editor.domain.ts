@@ -9,6 +9,7 @@ export interface DeleteConfirmationProps {
   busyTitle?: string;
   isOpen: boolean;
   isDeleting: boolean;
+  detail?: string;
   problem?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
@@ -37,6 +38,7 @@ export interface EditorHeaderActionsProps {
 
 export interface EditorConfirmationsProps {
   archiveTitle: string;
+  archiveDetail?: string;
   phase: EditorPhase;
   onConfirmArchive: () => void;
   onCancelArchive: () => void;

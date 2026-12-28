@@ -3,6 +3,9 @@ import type { BackLabelInput, NavigationScreens, PreviousScreen } from './naviga
 const placeNames: Partial<Record<string, string>> = {
   'routines/index': 'routines',
   'routines/[id]/run': 'the run',
+  'blocks/index': 'blocks',
+  'blocks/archived': 'the archived blocks',
+  'blocks/[id]': 'the block',
   'tasks/index': 'tasks',
   'tasks/[id]': 'the task',
   'history/index': 'history',

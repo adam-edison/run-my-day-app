@@ -6,7 +6,7 @@ import type { BlockPlan, PlannedEntry } from './block-plan.domain';
 const allTasksKey = 'all-tasks';
 
 export function toBlockPlan(
-  { isRepeating, entries }: Block,
+  { isRepeating, entries }: Pick<Block, 'isRepeating' | 'entries'>,
   { routines, taskViews }: { routines: Routine[]; taskViews: TaskView[] }
 ): BlockPlan {
   const planned = entries.flatMap((entry): PlannedEntry[] => {

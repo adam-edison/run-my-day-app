@@ -9,9 +9,9 @@ import { useConnection } from '../../connection/hooks/use-connection.hook';
 import { useAutomaticTimeZone } from '../../day-and-time/hooks/use-automatic-time-zone.hook';
 import { useDeviceSync } from '../../device-data/hooks/use-device-sync.hook';
 import { LastHistoryProvider } from '../../history/components/LastHistoryProvider.component';
+import { NextPageNoticeProvider } from '../../layout/components/NextPageNoticeProvider.component';
 import { MusicLibraryProvider } from '../../music-library/components/MusicLibraryProvider.component';
 import { AppNavigation } from '../../navigation/components/AppNavigation.component';
-import { PlaylistNoticeProvider } from '../../playlist/components/PlaylistNoticeProvider.component';
 import { RoutineRunProvider } from '../../routine-run/components/RoutineRunProvider.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { useReturnAddress } from '../hooks/use-return-address.hook';
@@ -36,7 +36,7 @@ export function ProtectedStack() {
           <RoutineRunProvider isShown={isAppShown}>
             <LastHistoryProvider isShown={isAppShown}>
               <AppNavigation isShown={isAppShown} isExpired={isExpired}>
-                <PlaylistNoticeProvider>
+                <NextPageNoticeProvider>
                   <Stack
                     screenOptions={{
                       headerShown: false,
@@ -49,6 +49,9 @@ export function ProtectedStack() {
                       <Stack.Screen name="routines/index" />
                       <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
                       <Stack.Screen name="routines/[id]/run" />
+                      <Stack.Screen name="blocks/index" />
+                      <Stack.Screen name="blocks/archived" />
+                      <Stack.Screen name="blocks/[id]" dangerouslySingular={toScreenId} />
                       <Stack.Screen name="tasks/index" />
                       <Stack.Screen name="tasks/[id]" />
                       <Stack.Screen name="history/index" />
@@ -71,7 +74,7 @@ export function ProtectedStack() {
                       <Stack.Screen name="unsupported-build" />
                     </Stack.Protected>
                   </Stack>
-                </PlaylistNoticeProvider>
+                </NextPageNoticeProvider>
               </AppNavigation>
             </LastHistoryProvider>
           </RoutineRunProvider>

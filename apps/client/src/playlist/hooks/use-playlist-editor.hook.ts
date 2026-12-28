@@ -17,14 +17,14 @@ import {
 import { useSaveRefusal } from '../../device-data/hooks/use-save-refusal.hook';
 import { toEntryActions } from '../../form/entry-actions.helpers';
 import { useNotice } from '../../layout/hooks/use-notice.hook';
+import { NextPageNoticeContext } from '../../layout/next-page-notice.context';
 import { useBlockedLeave } from '../../navigation/hooks/use-blocked-leave.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { PlaylistNoticeContext } from '../playlist-notice.context';
 import { ARCHIVE_NOTICES, isPlaylistRejection, toAddedNotice } from '../playlist.messages';
 
 export function usePlaylistEditor(id: string, onDone: () => void) {
   const { playlistApi, ids } = useAppClients();
-  const { show: showNextPageNotice } = useContext(PlaylistNoticeContext);
+  const { show: showNextPageNotice } = useContext(NextPageNoticeContext);
   const addedNotice = useNotice();
   const draftKey = useAddressKey('playlist-changes');
   const [machine] = useState(() => createPlaylistEditorMachine(playlistApi, { id }));

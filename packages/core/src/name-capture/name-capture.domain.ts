@@ -10,7 +10,7 @@ export interface NameCaptureRequest {
 
 export type NameCaptureRejection = 'invalidName' | 'unauthorized' | 'forbidden';
 
-type NameCaptureResult =
+export type NameCaptureResult =
   | { type: 'created'; id: string }
   | { type: 'nameRefused'; message: string }
   | { type: 'rejected'; rejection: NameCaptureRejection };

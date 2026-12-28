@@ -3,7 +3,7 @@ import type { CaptureKind } from './capture.domain';
 
 export function toCaptureKinds(stepAdder: StepAdder | null): CaptureKind[] {
   if (stepAdder === null) {
-    return ['task', 'routine'];
+    return ['task', 'routine', 'block'];
   }
 
   if (stepAdder.place === null) {

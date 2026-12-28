@@ -6,7 +6,11 @@ import { Platform } from 'react-native';
 import type { StepAdder } from '../../task/step-adder.domain';
 import type { CapturedItem, CaptureKind } from '../capture.domain';
 
-const editorPaths = { task: '/tasks/[id]', routine: '/routines/[id]' } as const;
+const editorPaths = {
+  task: '/tasks/[id]',
+  routine: '/routines/[id]',
+  block: '/blocks/[id]',
+} as const;
 
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 

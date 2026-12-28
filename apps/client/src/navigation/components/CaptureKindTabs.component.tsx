@@ -1,3 +1,4 @@
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
 import Layers from 'lucide-react-native/icons/layers';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
@@ -14,6 +15,7 @@ const kindTabs = {
   group: { label: 'Step group', icon: Layers },
   task: { label: 'Task', icon: SquareCheck },
   routine: { label: 'Routine', icon: RefreshCw },
+  block: { label: 'Block', icon: CalendarClock },
 };
 
 export function CaptureKindTabs({

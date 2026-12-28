@@ -36,6 +36,15 @@ export function withKnownViews(block: Block, taskViewIds: string[]): Block {
   return { ...block, entries };
 }
 
+export function toFoundBlocks(blocks: Block[], search: string): Block[] {
+  const text = toSearchedText(search).trim();
+  return blocks.filter(({ name }) => toSearchedText(name).includes(text));
+}
+
+function toSearchedText(text: string): string {
+  return text.normalize('NFC').toLocaleLowerCase();
+}
+
 function compareNames(first: Block, second: Block): number {
   return (
     nameOrder.compare(first.name, second.name) ||

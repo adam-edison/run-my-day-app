@@ -1,3 +1,5 @@
+import { BlockAddForm } from '../../block/components/BlockAddForm.component';
+import { useBlockCapture } from '../../block/hooks/use-block-capture.hook';
 import { Dialog } from '../../layout/components/Dialog.component';
 import { RoutineAddForm } from '../../routine/components/RoutineAddForm.component';
 import { useRoutineCapture } from '../../routine/hooks/use-routine-capture.hook';
@@ -15,6 +17,7 @@ const titles: Record<CaptureKind, string> = {
   group: 'Add a step group',
   task: 'Add a task',
   routine: 'Add a routine',
+  block: 'Add a block',
 };
 
 export function CaptureDialog({
@@ -37,10 +40,14 @@ export function CaptureDialog({
     onCaptured: item => onCaptured('routine', item),
     onUnconfirmed,
   });
+  const block = useBlockCapture({
+    onCaptured: item => onCaptured('block', item),
+    onUnconfirmed,
+  });
   const newStep = useNewStepDraft();
   const kinds = toCaptureKinds(stepAdder);
   const kind = kinds.find(candidate => candidate === chosenKind) ?? kinds[0] ?? 'task';
-  const isSaving = task.isSaving || routine.isSaving;
+  const isSaving = task.isSaving || routine.isSaving || block.isSaving;
 
   return (
     <Dialog
@@ -96,6 +103,19 @@ export function CaptureDialog({
           onClear={() => routine.changeName('')}
           onAdd={() => routine.submit(false)}
           onAddAndOpen={() => routine.submit(true)}
+        />
+      )}
+      {kind === 'block' && (
+        <BlockAddForm
+          isShown={isOpen}
+          name={block.name}
+          nameError={block.nameError}
+          saveError={block.saveError}
+          isSaving={block.isSaving}
+          onChangeName={block.changeName}
+          onClear={() => block.changeName('')}
+          onAdd={() => block.submit(false)}
+          onAddAndOpen={() => block.submit(true)}
         />
       )}
       {isStepKind(kind) && (

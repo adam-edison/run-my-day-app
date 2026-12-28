@@ -4,9 +4,9 @@ import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, iconStrokeWidth } from '../../theme/theme.domain';
-import type { AddEntryOpenerProps } from '../routine.domain';
+import type { AddRowButtonProps } from '../row-controls.domain';
 
-export function AddEntryOpener({ ref, label, isOpen, canAdd, onPress }: AddEntryOpenerProps) {
+export function AddRowButton({ ref, label, isOpen, canAdd, onPress }: AddRowButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
 

@@ -1,7 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 
 import { findBlocksOfTitle } from '../block/block-name.helpers';
-import type { Block } from '../block/block.domain';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
 import { toOverbookedMinutes, toWorkSeconds } from '../block-run/block-room.helpers';
@@ -18,12 +17,17 @@ import {
 import type { RunStep } from '../routine-run/routine-run.domain';
 import { toMonthDayText } from '../task/due-text.helpers';
 import { formatEstimate } from '../task/task-estimate.helpers';
-import type { BlockOutlook, BlockScreenMoment, EventTimes } from './block-screen.domain';
+import type {
+  BlockOutlook,
+  BlockScreenMoment,
+  EventTimes,
+  PlannedBlock,
+} from './block-screen.domain';
 
 const DAYS_WITH_NAMES = 6;
 const SECONDS_PER_MINUTE = 60;
 
-export function toBlockOutlook(block: Block, input: BlockScreenMoment): BlockOutlook {
+export function toBlockOutlook(block: PlannedBlock, input: BlockScreenMoment): BlockOutlook {
   const timeline = toTimelineMoment({ ...input, isRunGoing: false, dayRead: null });
   const event = timeline.events.find(
     ({ title, endsAt }) =>
@@ -61,7 +65,7 @@ export function toEventOverMinutes(event: EventTimes, input: BlockScreenMoment):
 }
 
 function listPlannedSteps(
-  block: Block,
+  block: PlannedBlock,
   input: BlockScreenMoment,
   startsAt: Temporal.Instant
 ): RunStep[] {
@@ -76,7 +80,7 @@ function listPlannedSteps(
 }
 
 function toOverMinutes(
-  { bufferMinutes }: Block,
+  { bufferMinutes }: PlannedBlock,
   { startsAt, endsAt }: EventTimes,
   steps: RunStep[]
 ): number {

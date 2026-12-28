@@ -51,11 +51,6 @@ export interface ArchivedPlaylistRowProps {
   index: number;
 }
 
-export interface ArchivedPlaylistsLinkProps {
-  count: number;
-  isStriped: boolean;
-}
-
 export interface PlaylistLoadMessageProps {
   phase: 'loading' | 'loadFailed';
   onRetry: () => void;

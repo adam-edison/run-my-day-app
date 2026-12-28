@@ -5,8 +5,8 @@ import { useCallback, useContext, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
 import { useNoticeToast } from '../../layout/hooks/use-notice-toast.hook';
+import { NextPageNoticeContext } from '../../layout/next-page-notice.context';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
-import { PlaylistNoticeContext } from '../playlist-notice.context';
 
 export function usePlaylistScreen() {
   const { playlistApi } = useAppClients();
@@ -14,7 +14,7 @@ export function usePlaylistScreen() {
   const [snapshot, send] = useMachine(machine);
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
-  const notice = useContext(PlaylistNoticeContext);
+  const notice = useContext(NextPageNoticeContext);
   useNoticeToast(notice);
   const { playlists } = snapshot.context;
 

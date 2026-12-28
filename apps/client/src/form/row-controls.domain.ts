@@ -1,5 +1,6 @@
-import type { PropsWithChildren, ReactElement } from 'react';
+import type { PropsWithChildren, ReactElement, Ref } from 'react';
 
+import type { ViewElement } from '../layout/layout.domain';
 import type { UndoControls } from './editor.domain';
 
 export interface RowSelectToggleProps {
@@ -39,7 +40,7 @@ export interface SortableEntryListProps<Entry extends SortableEntry> {
   label: string;
   entries: Entry[];
   canSort: boolean;
-  entryActions: EntryActions;
+  entryActions: Pick<EntryActions, 'startDrag' | 'endDrag'>;
   renderEntry: (entry: Entry, index: number) => ReactElement;
 }
 
@@ -69,6 +70,14 @@ export interface SelectAllToggleProps {
   canSelect: boolean;
   onSelectAll: () => void;
   onSelectNone: () => void;
+}
+
+export interface AddRowButtonProps {
+  ref?: Ref<ViewElement>;
+  label: string;
+  isOpen: boolean;
+  canAdd: boolean;
+  onPress: () => void;
 }
 
 export interface InsertLineProps {

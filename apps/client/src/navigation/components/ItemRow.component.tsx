@@ -10,6 +10,7 @@ export function ItemRow({
   name,
   text,
   textStyle,
+  badge,
   isHighlighted = false,
   style,
   children,
@@ -23,9 +24,11 @@ export function ItemRow({
         <ThemedText numberOfLines={2} style={styles.name}>
           {name}
         </ThemedText>
-        <ThemedText variant="muted" numberOfLines={1} style={[styles.text, textStyle]}>
-          {text}
-        </ThemedText>
+        {badge ?? (
+          <ThemedText variant="muted" numberOfLines={1} style={[styles.text, textStyle]}>
+            {text}
+          </ThemedText>
+        )}
       </RowLink>
       {children}
       {isHighlighted && (

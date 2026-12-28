@@ -6,7 +6,7 @@ export interface BlockEvent {
   endsAt: number;
 }
 
-export interface UnmatchedEvent {
+interface UnmatchedEvent {
   eventId: string;
   title: string;
 }
@@ -19,7 +19,7 @@ export interface BlockSchedule {
   nextChangeAt: number | null;
 }
 
-export type ScheduledRunState = 'going' | 'finished' | 'cutOff';
+type ScheduledRunState = 'going' | 'finished' | 'cutOff';
 
 export interface ScheduledRun {
   runId: string;

@@ -28,7 +28,7 @@ export interface KeptBlockDraft {
   draft: BlockDraft;
 }
 
-export interface BlockHistoryEntry {
+interface BlockHistoryEntry {
   undo: BlockDraftChange;
   redo: BlockDraftChange;
 }

@@ -155,9 +155,15 @@ export interface RenameViewDialogProps {
   rename: RenameViewProps;
 }
 
+export interface ViewBlocksText {
+  viewId: string;
+  text: string;
+}
+
 export interface DeleteViewProps {
   isOpen: boolean;
   isDeleting: boolean;
+  detail: string;
   problem: string | null;
   onConfirm: () => void;
   onCancel: () => void;

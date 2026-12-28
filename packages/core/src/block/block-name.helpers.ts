@@ -4,7 +4,10 @@ export function toBlockNameKey(name: string): string {
   return name.normalize('NFC').trim().toLowerCase();
 }
 
-export function findBlocksOfTitle(blocks: Block[], title: string): Block[] {
+export function findBlocksOfTitle<Named extends Pick<Block, 'name' | 'isArchived'>>(
+  blocks: Named[],
+  title: string
+): Named[] {
   const key = toBlockNameKey(title);
   return blocks.filter(block => !block.isArchived && toBlockNameKey(block.name) === key);
 }

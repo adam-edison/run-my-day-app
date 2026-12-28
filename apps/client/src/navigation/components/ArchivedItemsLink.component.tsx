@@ -7,9 +7,9 @@ import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { iconStrokeWidth, rowMinHeight } from '../../theme/theme.domain';
-import type { ArchivedPlaylistsLinkProps } from '../playlist.domain';
+import type { ArchivedItemsLinkProps } from '../navigation.domain';
 
-export function ArchivedPlaylistsLink({ count, isStriped }: ArchivedPlaylistsLinkProps) {
+export function ArchivedItemsLink({ href, name, count, isStriped }: ArchivedItemsLinkProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const iconProps = {
@@ -19,14 +19,14 @@ export function ArchivedPlaylistsLink({ count, isStriped }: ArchivedPlaylistsLin
   };
 
   return (
-    <Link href="/playlists/archived" asChild>
+    <Link href={href} asChild>
       <Pressable
-        aria-label={`Archived playlists, ${count}`}
+        aria-label={`${name}, ${count}`}
         style={StyleSheet.flatten([styles.row, isStriped && styles.stripedRow])}
       >
         <Archive size={17} {...iconProps} />
         <ThemedText variant="muted" style={styles.name}>
-          Archived playlists
+          {name}
         </ThemedText>
         <ThemedText variant="muted" style={styles.count}>
           {count}

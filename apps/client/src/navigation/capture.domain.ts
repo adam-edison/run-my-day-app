@@ -2,7 +2,7 @@ import type { NewTaskValues } from '@run-my-day/core/task-view-picker';
 
 import type { StepAdder, StepKind } from '../task/step-adder.domain';
 
-type SavedKind = 'task' | 'routine';
+type SavedKind = 'task' | 'routine' | 'block';
 
 export type CaptureKind = StepKind | SavedKind;
 

@@ -1,4 +1,5 @@
 import type { Block, BlockApiInterface } from '../block/block.domain';
+import type { BlockEntryContent, BlockEntryDraft } from '../block-editor/block-editor.domain';
 import type { CalendarEventsRead } from '../calendar/calendar.domain';
 import type {
   DayAndTimeHistoryApiInterface,
@@ -45,6 +46,30 @@ export interface BlockOutlook {
   workText: string;
   lengthText: string | null;
   overMinutes: number;
+}
+
+export type PlannedBlock = Omit<Block, 'id' | 'createdAt'>;
+
+export type RoutineDraft = Extract<BlockEntryDraft, { routineId: string }>;
+
+export type ViewDraft = Exclude<BlockEntryDraft, { routineId: string }>;
+
+export interface BlockChoice {
+  name: string;
+  text: string;
+  content: BlockEntryContent;
+}
+
+export interface BlockChoices {
+  routines: BlockChoice[];
+  views: BlockChoice[];
+}
+
+export interface BlockEntryRow {
+  key: string;
+  kind: 'routine' | 'view';
+  name: string;
+  text: string;
 }
 
 interface BlockScreenContext {

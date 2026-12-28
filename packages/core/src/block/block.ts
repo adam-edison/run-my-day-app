@@ -3,6 +3,7 @@ export {
   toActiveBlocks,
   toArchivedBlocks,
   toBlocksWithView,
+  toFoundBlocks,
   withoutTaskView,
 } from './block-list.helpers';
 export {
