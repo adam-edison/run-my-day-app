@@ -18,7 +18,7 @@ import {
 
 import type { ActivityLogRepositoryInterface } from '../activity-log/activity-log.domain';
 import type { ClockClientInterface } from '../clock/clock.domain';
-import type { TaskRepositoryInterface } from '../task/task.domain';
+import type { TaskRecurrenceServiceInterface, TaskRepositoryInterface } from '../task/task.domain';
 import type {
   RoutineRepositoryInterface,
   RoutineServiceInput,
@@ -38,6 +38,7 @@ import {
 export class RoutineService implements RoutineServiceInterface {
   private readonly routineRepository: RoutineRepositoryInterface;
   private readonly taskRepository: TaskRepositoryInterface;
+  private readonly taskRecurrenceService: TaskRecurrenceServiceInterface;
   private readonly activityLogRepository: ActivityLogRepositoryInterface;
   private readonly clockClient: ClockClientInterface;
   private readonly userId: string;
@@ -46,6 +47,7 @@ export class RoutineService implements RoutineServiceInterface {
     this.userId = input.signedInUser.id;
     this.routineRepository = input.routineRepository;
     this.taskRepository = input.taskRepository;
+    this.taskRecurrenceService = input.taskRecurrenceService;
     this.activityLogRepository = input.activityLogRepository;
     this.clockClient = input.clockClient;
   }
@@ -140,7 +142,8 @@ export class RoutineService implements RoutineServiceInterface {
     const entries = [...routines.flatMap(routine => routine.entries), ...requested];
     const taskIds = entries.flatMap(entry => ('taskId' in entry ? [entry.taskId] : []));
     const uniqueTaskIds = [...new Set(taskIds)];
-    const tasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
+    const savedTasks = await this.taskRepository.findTasksByIds(uniqueTaskIds, this.userId);
+    const tasks = await this.taskRecurrenceService.toCurrentTasks(savedTasks);
     const taskPairs = tasks.map(task => [task.id, task] as const);
     const routinePairs = routines.map(routine => [routine.id, routine] as const);
     return { tasksById: new Map(taskPairs), routinesById: new Map(routinePairs) };
