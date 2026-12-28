@@ -10,7 +10,8 @@ import {
   requireHandTest,
   TWO_CASES,
 } from '../_fixtures/harness/hand-tests';
-import { listClaudeCalls } from '../_fixtures/harness/harness';
+import { makeIssue } from '../_fixtures/github/answers';
+import { answerGitHub, listClaudeCalls } from '../_fixtures/harness/harness';
 import {
   addToTranscript,
   startWithQuestion,
@@ -79,6 +80,26 @@ describe('the hand tests that the developer can do right now', () => {
     expect(whileWorking).toMatchObject(inRepair);
     expect(whenAsked).toMatchObject({
       questions: [{ question: { id: 'second' }, test: { ticketNumber: 38 } }],
+      tests: [],
+    });
+  });
+
+  it('stop at the end of the ticket, while a last question of its stream stays on the page', async () => {
+    const { harness, address } = await startWithQuestion([
+      writeByStream('report', 'The ticket is finished.'),
+    ]);
+    await publishText(harness, TWO_CASES);
+    answerGitHub(harness, { 'issues/38': makeIssue(38, { state: 'closed' }) });
+    await checkStreams(harness);
+    await waitForDeveloper(harness, []);
+
+    const withReport = await readPageList(address);
+    await addToTranscript(harness, [writeByStream('question', 'Should I keep the notes?')]);
+    const withQuestion = await readPageList(address);
+
+    expect(withReport).toMatchObject({ questions: [], tests: [] });
+    expect(withQuestion).toMatchObject({
+      questions: [{ question: { id: 'question' } }],
       tests: [],
     });
   });
