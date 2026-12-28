@@ -95,6 +95,9 @@ export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditor
         onCompleteTask={editor.completeTask}
         priority={state.priority}
         onChangePriority={editor.changePriority}
+        categoryId={state.categoryId}
+        tagIds={state.tagIds}
+        onChangeLabels={editor.changeLabels}
         notes={state.notes}
         commentCount={comments.state.phase === 'open' ? comments.state.rows.length : null}
         onOpenNotes={() => {

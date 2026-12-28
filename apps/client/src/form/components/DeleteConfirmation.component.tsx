@@ -2,10 +2,12 @@ import { Button } from './Button.component';
 import { FormErrorMessage } from './FormErrorMessage.component';
 import { SubmitButton } from './SubmitButton.component';
 import { Dialog } from '../../layout/components/Dialog.component';
+import { ThemedText } from '../../theme/components/ThemedText.component';
 import type { DeleteConfirmationProps } from '../editor.domain';
 
 export function DeleteConfirmation({
   title,
+  detail,
   actionTitle = 'Delete',
   busyTitle = 'Deleting…',
   isOpen,
@@ -23,6 +25,7 @@ export function DeleteConfirmation({
       onDismiss={onDismiss}
       onClose={onCancel}
     >
+      {detail !== undefined && <ThemedText>{detail}</ThemedText>}
       <FormErrorMessage message={problem} />
       <SubmitButton
         title={actionTitle}

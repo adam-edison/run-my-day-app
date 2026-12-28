@@ -5,9 +5,11 @@ import {
   toTaskViewPickerPhase,
 } from '@run-my-day/core/task-view-picker';
 import { useMachine } from '@xstate/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useAppClients } from '../../app.context';
+import { useLabelChange } from '../../label/hooks/use-label-change.hook';
+import { useLabels } from '../../label/hooks/use-labels.hook';
 import { useRefreshOnReturn } from '../../navigation/hooks/use-refresh-on-return.hook';
 import type { TaskViewListQuery } from '../task-view.domain';
 import { useKeptTaskViewEdit } from './use-kept-task-view-edit.hook';
@@ -21,6 +23,13 @@ export function useTaskViews() {
   useKeptTaskViewEdit(snapshot, actorRef, toTaskViewPickerPhase(snapshot) === 'ready');
   const refresh = useCallback(() => send({ type: 'refreshed' }), [send]);
   useRefreshOnReturn(refresh);
+  const labelList = useLabels();
+  const { labels } = labelList;
+
+  useEffect(() => {
+    send({ type: 'labelsLoaded', labels });
+  }, [labels, send]);
+  useLabelChange(labelList, refresh);
 
   const { taskViews, search } = snapshot.context;
   const shownQuery = toShownQuery(snapshot.context);
@@ -31,5 +40,14 @@ export function useTaskViews() {
     countedViews: countedViews.map(({ id, filter }) => ({ id, filter })),
   };
 
-  return { snapshot, send, actorRef, refresh, viewAutosaveProps, shownQuery, listQuery };
+  return {
+    snapshot,
+    send,
+    actorRef,
+    refresh,
+    labelList,
+    viewAutosaveProps,
+    shownQuery,
+    listQuery,
+  };
 }

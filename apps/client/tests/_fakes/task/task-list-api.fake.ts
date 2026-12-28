@@ -25,7 +25,10 @@ const everyTask: TaskListQuery = {
 
 export class TaskListApiFake implements TaskListApiInterface {
   readonly readRanges: TaskListRange[] = [];
-  private readonly clients: Pick<AppClients, 'dayAndTimeApi' | 'deviceTimeZone' | 'clock'> & {
+  private readonly clients: Pick<
+    AppClients,
+    'labelApi' | 'dayAndTimeApi' | 'deviceTimeZone' | 'clock'
+  > & {
     taskApi: TaskApiInterface;
   };
 
@@ -62,14 +65,16 @@ export class TaskListApiFake implements TaskListApiInterface {
   }
 
   private async readEngineTasks(signal: AbortSignal): Promise<EngineTasks> {
-    const { taskApi, dayAndTimeApi, deviceTimeZone, clock } = this.clients;
-    const [tasks, dayAndTimeHistory] = await Promise.all([
+    const { taskApi, labelApi, dayAndTimeApi, deviceTimeZone, clock } = this.clients;
+    const [tasks, labels, dayAndTimeHistory] = await Promise.all([
       taskApi.listTasks(signal),
+      labelApi.listLabels(signal),
       dayAndTimeApi.listDayAndTimeHistory(signal),
     ]);
     return {
       tasks,
       dayAndTimeHistory,
+      labels,
       routineTaskIds: [],
       deviceTimeZone: deviceTimeZone.readTimeZone(),
       now: clock.now().toISOString(),

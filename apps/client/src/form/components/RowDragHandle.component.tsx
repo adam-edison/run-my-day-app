@@ -15,18 +15,20 @@ export function RowDragHandle({
   isDraggable,
   isSortable = true,
   onMove,
+  onIndent,
 }: RowDragHandleProps) {
   const colors = useThemeColors();
   const handleRef = useRef<ViewElement>(null);
   const move = isDraggable ? onMove : undefined;
-  useElementKeyDown({ elementRef: handleRef, onKeyDown: move && toAltArrowMove(move) });
+  const indent = isDraggable ? onIndent : undefined;
+  useElementKeyDown({ elementRef: handleRef, onKeyDown: move && toAltArrowMove(move, indent) });
 
   const handle = (
     <View
       ref={handleRef}
       aria-label={`Move ${name}`}
       focusable={move !== undefined}
-      aria-keyshortcuts={move === undefined ? undefined : 'Alt+ArrowUp Alt+ArrowDown'}
+      aria-keyshortcuts={move === undefined ? undefined : toShortcuts(indent !== undefined)}
       accessibilityActions={move === undefined ? undefined : MOVE_ACTIONS}
       onAccessibilityAction={event => move?.(event.nativeEvent.actionName === 'moveUp' ? -1 : 1)}
       style={[styles.handle, { height }]}
@@ -47,16 +49,29 @@ export function RowDragHandle({
   return <Sortable.Handle>{handle}</Sortable.Handle>;
 }
 
-function toAltArrowMove(move: (offset: number) => void) {
+function toAltArrowMove(move: (offset: number) => void, indent?: (levels: number) => void) {
   return (event: KeyboardEvent) => {
     const offset = OFFSETS[event.key];
+    const levels = LEVELS[event.key];
 
     if (event.altKey && offset !== undefined) {
       event.preventDefault();
       move(offset);
     }
+
+    if (event.altKey && levels !== undefined && indent !== undefined) {
+      event.preventDefault();
+      indent(levels);
+    }
   };
 }
+
+function toShortcuts(canIndent: boolean): string {
+  const moves = 'Alt+ArrowUp Alt+ArrowDown';
+  return canIndent ? `${moves} Alt+ArrowLeft Alt+ArrowRight` : moves;
+}
+
+const LEVELS: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
 
 const OFFSETS: Partial<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 };
 

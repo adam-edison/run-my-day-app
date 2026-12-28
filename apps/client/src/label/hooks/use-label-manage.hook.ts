@@ -1,0 +1,88 @@
+import {
+  type Label,
+  type LabelColor,
+  labelColorSchema,
+  type LabelKind,
+  type LabelledTask,
+  toLabelledTaskCount,
+} from '@run-my-day/core/label';
+import { createLabelManageMachine, type LabelProblem } from '@run-my-day/core/label-screen';
+import { useMachine } from '@xstate/react';
+import { useState } from 'react';
+
+import { useAppClients } from '../../app.context';
+import type { LabelManage, LabelManageInput } from '../label.domain';
+import { toDeleteDetail, toLabelProblemText } from '../label.messages';
+
+export function useLabelManage({
+  labelledTasks,
+  onSaved,
+  onMoveRefused,
+}: LabelManageInput): LabelManage {
+  const { labelApi } = useAppClients();
+  const [effects] = useState(() => ({ latest: { onSaved, onMoveRefused } }));
+  effects.latest = { onSaved, onMoveRefused };
+  const [machine] = useState(() =>
+    createLabelManageMachine(labelApi, {
+      finishSave: label => effects.latest.onSaved?.(label),
+      finishRefusedMove: problem => effects.latest.onMoveRefused?.(problem),
+    })
+  );
+  const [snapshot, send] = useMachine(machine);
+  const { draft, draftProblem, deletedLabel, deleteProblem } = snapshot.context;
+  const kind = draft?.kind ?? deletedLabel?.kind ?? 'tag';
+  const problem = toProblemText(draftProblem, kind);
+
+  return {
+    problem,
+    isSaving: snapshot.matches('saving'),
+    dialogsProps: {
+      draft,
+      kind,
+      draftProblem: problem,
+      isSaving: snapshot.matches('saving'),
+      onChangeDraft: changes => send({ type: 'draftChanged', changes }),
+      onSaveDraft: () => send({ type: 'saveRequested' }),
+      onCloseDraft: () => send({ type: 'draftClosed' }),
+      isDeleteOpen: deletedLabel !== null,
+      deleteDetail: toDetail(deletedLabel, labelledTasks),
+      deleteProblem: toProblemText(deleteProblem, kind),
+      isDeleting: snapshot.matches('deleting'),
+      onConfirmDelete: () => send({ type: 'deleteConfirmed' }),
+      onCloseDelete: () => send({ type: 'deleteClosed' }),
+    },
+    openNew: newKind =>
+      send({
+        type: 'draftOpened',
+        draft: { id: null, kind: newKind, name: '', color: toRandomColor() },
+      }),
+    openEdit: ({ id, kind: labelKind, name, color }) =>
+      send({ type: 'draftOpened', draft: { id, kind: labelKind, name, color } }),
+    openDelete: label => send({ type: 'deleteOpened', label }),
+    create: (newKind: LabelKind, name: string) =>
+      send({
+        type: 'createRequested',
+        draft: { id: null, kind: newKind, name, color: toRandomColor() },
+      }),
+    move: request => send({ type: 'moveRequested', request }),
+  };
+}
+
+function toProblemText(problem: LabelProblem | null, kind: LabelKind): string | null {
+  return problem === null ? null : toLabelProblemText(problem, kind);
+}
+
+function toDetail(label: Label | null, tasks: LabelledTask[]): string {
+  if (label === null) {
+    return '';
+  }
+
+  const taskCount = toLabelledTaskCount(tasks, label.id);
+  return toDeleteDetail(label.name, taskCount);
+}
+
+function toRandomColor(): LabelColor {
+  const { options } = labelColorSchema;
+  const index = Math.floor(Math.random() * options.length);
+  return options[index] ?? 'charcoal';
+}

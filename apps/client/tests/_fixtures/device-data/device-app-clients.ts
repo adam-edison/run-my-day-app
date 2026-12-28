@@ -1,5 +1,6 @@
 import type { AppClients } from '../../../src/app.domain';
 import { DeviceDayAndTimeClient } from '../../../src/device-data/api/device-day-and-time.client';
+import { DeviceLabelClient } from '../../../src/device-data/api/device-label.client';
 import { DeviceLoaderClient } from '../../../src/device-data/api/device-loader.client';
 import { DevicePlaylistClient } from '../../../src/device-data/api/device-playlist.client';
 import { DeviceRoutineClient } from '../../../src/device-data/api/device-routine.client';
@@ -35,6 +36,7 @@ export function createDeviceAppClients(
     taskListApi: new DeviceTaskListClient({ deviceLoader, clock, deviceTimeZone }),
     taskViewApi: new DeviceTaskViewClient({ deviceLoader, ids, clock }),
     routineApi: new DeviceRoutineClient({ deviceLoader, ids, clock }),
+    labelApi: new DeviceLabelClient({ deviceLoader, ids, clock }),
     playlistApi: new DevicePlaylistClient({ deviceLoader, ids, clock }),
     runLogApi: deviceRun,
     runStore: deviceRun,

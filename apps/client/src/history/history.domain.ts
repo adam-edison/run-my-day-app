@@ -1,8 +1,10 @@
 import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Folder from 'lucide-react-native/icons/folder';
 import Layers from 'lucide-react-native/icons/layers';
 import MessageSquare from 'lucide-react-native/icons/message-square';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import SquareCheck from 'lucide-react-native/icons/square-check';
+import Tag from 'lucide-react-native/icons/tag';
 import type {
   HistoryEntry,
   HistoryFilter,
@@ -23,6 +25,8 @@ export const historyKindIcons = {
   step: CircleCheck,
   group: Layers,
   comment: MessageSquare,
+  category: Folder,
+  tag: Tag,
 };
 
 export interface HistoryApiClientInput {

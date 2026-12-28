@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 
 import { Button } from '../../form/components/Button.component';
+import { FormErrorMessage } from '../../form/components/FormErrorMessage.component';
 import { SearchField } from '../../form/components/SearchField.component';
+import { LabelSection } from '../../label/components/LabelSection.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, spacing } from '../../theme/theme.domain';
@@ -9,6 +11,7 @@ import { allTasksName, type TaskViewListProps } from '../task-view.domain';
 import { TaskViewRow } from './TaskViewRow.component';
 
 export function TaskViewList({
+  labelViews: { problem, ...labelViews },
   phase,
   allTasksCount,
   builtInChoices,
@@ -83,9 +86,26 @@ export function TaskViewList({
             />
           ))}
       </View>
+      {labelKinds.map(kind => (
+        <LabelSection
+          key={kind}
+          {...labelViews}
+          kind={kind}
+          search={find}
+          chosenId={chosenViewId}
+          onChoose={onChoose}
+        />
+      ))}
+      {problem !== null && (
+        <View style={styles.message}>
+          <FormErrorMessage message={problem} />
+        </View>
+      )}
     </View>
   );
 }
+
+const labelKinds = ['category', 'tag'] as const;
 
 const useStyles = themedStyles(colors => ({
   picker: { paddingBottom: 10 },
