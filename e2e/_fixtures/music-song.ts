@@ -1,4 +1,5 @@
 import type { MusicTags } from './music-folders.domain';
+import { createSilence, SAMPLES_PER_FRAME } from './music-silence';
 
 const SAMPLES_PER_SECOND = 44_100;
 const FLAC_INFO_LENGTH = 34;
@@ -7,7 +8,8 @@ const FLAC_TAGS_BLOCK = 4;
 const LAST_BLOCK_FLAG = 0x80;
 
 export function createSong(lengthInSeconds: number, tags: MusicTags = {}): Buffer {
-  const info = createInfo(SAMPLES_PER_SECOND * lengthInSeconds);
+  const sampleCount = SAMPLES_PER_SECOND * lengthInSeconds;
+  const info = createInfo(sampleCount);
   const tagList = createTagList(tags);
   return Buffer.concat([
     Buffer.from('fLaC'),
@@ -15,16 +17,16 @@ export function createSong(lengthInSeconds: number, tags: MusicTags = {}): Buffe
     info,
     createBlockHeader(FLAC_TAGS_BLOCK | LAST_BLOCK_FLAG, tagList.length),
     tagList,
+    createSilence(sampleCount),
   ]);
 }
 
 function createInfo(sampleCount: number): Buffer {
   const info = Buffer.alloc(FLAC_INFO_LENGTH);
-  const blockSize = 4096;
   const stereo = 1 << 9;
   const sixteenBits = 15 << 4;
-  info.writeUInt16BE(blockSize, 0);
-  info.writeUInt16BE(blockSize, 2);
+  info.writeUInt16BE(SAMPLES_PER_FRAME, 0);
+  info.writeUInt16BE(SAMPLES_PER_FRAME, 2);
   info.writeUInt32BE(((SAMPLES_PER_SECOND << 12) | stereo | sixteenBits) >>> 0, 10);
   info.writeUInt32BE(sampleCount, 14);
   return info;

@@ -29,6 +29,21 @@ describe('music after the app opens again', () => {
     expect(getMusicBar().getByText('Green Hour')).toBeOnTheScreen();
   });
 
+  it('shows no bar when the last track had ended before', async () => {
+    const titles = ['Green Hour'];
+    const before = await openMusic('/library', { titles });
+    await before.user.press(await screen.findByRole('button', { name: 'Play Green Hour' }));
+    await before.reportSound({ type: 'soundEnded' });
+    await screen.unmount();
+
+    const { musicStore } = before;
+    await openMusic('/library', { titles, musicStore });
+
+    expect(await screen.findByRole('button', { name: 'Play Green Hour' })).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Music bar')).toBeNull();
+    expect(musicStore.saved).toEqual([]);
+  });
+
   it('is forgotten after signing out', async () => {
     const tracks = [toQueuedTrack('Green Hour')];
     const place = { index: 0, seconds: 12, isHeldByRun: false };
