@@ -27,7 +27,7 @@ export function TasksScreen() {
   const { state, items, areDoneAndCanceledShown, refreshTasks, showDoneAndCanceled } = list;
   const picker = useTaskViewPicker(taskViews, { page: state.page, query: list.query });
   const menu = useTaskMenu(state.page, refreshTasks);
-  useScreenToast({ edge: 'bottom', contents: <ClosableToast {...menu.toastProps} /> });
+  useScreenToast(<ClosableToast {...menu.toastProps} />);
   const [openSheet, setOpenSheet] = useState<QuerySheet | null>(null);
   useShareViewValues(picker.newTaskValues);
   const { matchCount, conditionCount, sortListProps } = picker;

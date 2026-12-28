@@ -12,6 +12,7 @@ import { readEditorRefusalLayout } from './_fixtures/refusal-layout';
 import { checkScreen } from './_fixtures/screen-fit';
 import { openTask } from './_fixtures/step-groups';
 import { addToSteps, closeStep, openAdd } from './_fixtures/step-list';
+import { checkMessageBelowStepName } from './_fixtures/step-message';
 import { openStatusesInLowWindow } from './_fixtures/low-window';
 import { checkPlainTask, checkStepsFromOtherDevice } from './_fixtures/task-from-elsewhere';
 import { chooseStatus } from './_fixtures/tasks';
@@ -153,6 +154,7 @@ test('nothing in the task editor, on the page of a step, or in their dialogs is 
       await expect(page.getByRole('switch', { name: 'Wait for done' })).toBeHidden();
     }
   );
+  await checkMessageBelowStepName(page, appBar);
   await closeStep(page);
 
   await checkScreen(page, 'the page of a group', async () => {

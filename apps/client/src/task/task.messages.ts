@@ -143,7 +143,7 @@ export function toTaskSaveProblem(state: TaskEditorState, isErrorShown: boolean)
   }
 
   return isErrorShown
-    ? SAVE_STATUS_TEXTS.invalid
+    ? 'Not saved. Fix the errors on this page to save.'
     : 'Not saved. Fix the errors on the task page to save.';
 }
 

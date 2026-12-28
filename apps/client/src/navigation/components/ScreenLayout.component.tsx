@@ -43,10 +43,11 @@ export function ScreenLayout({
           hasLine={!isOnPageColor}
         />
         <ScreenSlotsContext value={slots}>
-          <ScreenPage hasList={hasList} isWide={isWide} isOnPageColor={isOnPageColor} toast={toast}>
+          <ScreenPage hasList={hasList} isWide={isWide} isOnPageColor={isOnPageColor}>
             {children}
           </ScreenPage>
         </ScreenSlotsContext>
+        {toast}
         <RunMessage />
         <RunBar isShown={!hidesRunBar} />
         {tools !== null && (

@@ -16,7 +16,6 @@ import type {
   ScreenHeaderActions,
   ScreenSaveStatus,
   ScreenTitleNote,
-  ScreenToast,
 } from '../layout/screen.domain';
 
 interface NavigationPage {
@@ -88,7 +87,6 @@ export type ScreenPageProps = PropsWithChildren<{
   hasList: boolean;
   isWide: boolean;
   isOnPageColor: boolean;
-  toast: ScreenToast | null;
 }>;
 
 export interface ScreenTitlesProps {

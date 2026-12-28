@@ -51,6 +51,8 @@ mockup are samples.
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
 - A page's less common actions are in its three-dot menu.
+- A message, such as "Not saved", has its own row at the bottom of the page, above the run bar and
+  every other bar. It never covers a field.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
 - Steps move by dragging. They have no up and down buttons.

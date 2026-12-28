@@ -3,11 +3,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { addRoutine, addTask, openRunSteps, startRoutine } from './routine-run';
 import { keptRunControls } from './kept-run';
 import { checkScreen } from './screen-fit';
+import { openTask } from './step-groups';
+import { checkMessageBelowStepName } from './step-message';
 
 const LONG_WAIT_SECONDS = 9_000;
 
 export async function checkBackgroundStep(page: Page): Promise<void> {
-  const { current, done } = keptRunControls(page);
+  const { current, done, runBar } = keptRunControls(page);
   const { line, sheet, waiting } = backgroundControls(page);
   const laundry = await addTask(page, {
     title: 'Laundry',
@@ -37,6 +39,11 @@ export async function checkBackgroundStep(page: Page): Promise<void> {
   await checkScreen(page, 'the whole day with one step in the background', () =>
     openAlsoToday(page, 1)
   );
+
+  await openTask(page, vacuum);
+  await page.getByRole('button', { name: /^Settings of / }).click();
+  await checkMessageBelowStepName(page, runBar);
+  await page.goto('/day');
 
   await checkScreen(page, 'the wait for a step with a short name', async () => {
     await openRunAgain(page);
