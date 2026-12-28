@@ -47,7 +47,7 @@ export async function checkRunElsewhere(phone: Page, laptop: Page): Promise<void
   });
 
   await checkScreen(laptop, 'the run after it moved here', async () => {
-    await runHere.click();
+    await runHere.press('Enter');
     await expect(current).toBeVisible();
     await expect(shortBar).toBeHidden();
   });
