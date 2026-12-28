@@ -9,7 +9,7 @@ import {
   type ResultsProgress,
   type TestInList,
 } from '../hand-test.domain';
-import { keepChildren, make, makeIcon, writeTestTitle } from './elements';
+import { keepChildren, make, makeIcon, makeProblem, writeTestTitle } from './elements';
 import { QuestionView } from './question-view';
 import { describeAge, describeTime } from './times';
 
@@ -33,22 +33,49 @@ const SUBMITTED_GROUPS: { title: string; progress: (ResultsProgress | undefined)
 ];
 
 const questionViews = new Map<number, QuestionView>();
+let newestList: PageList | undefined;
 
 export function showList(
   main: HTMLElement,
-  { pullRequests, questions, tests, streamProblem }: PageList,
+  pageList: PageList,
   refresh: () => Promise<void>
 ): void {
-  const waiting = tests.filter(isReadyToTest);
-  const unready = tests.filter(test => test.isWaiting && !isReadyToTest(test));
-  const submitted = tests.filter(test => !test.isWaiting);
-  const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
+  newestList = pageList;
 
-  if (streamProblem === undefined) {
-    updateQuestions(questions, refresh);
+  if (pageList.streamProblem === undefined) {
+    updateQuestions(pageList.questions, () => followAnswer(main, refresh));
   }
 
-  const questionRows = listQuestionRows();
+  arrangeList(main, pageList);
+}
+
+export function showListProblem(main: HTMLElement, message: string): void {
+  keepChildren(main, [
+    makeHeader(),
+    makeProblem(message),
+    ...main.querySelectorAll<HTMLElement>('.list'),
+  ]);
+}
+
+async function followAnswer(main: HTMLElement, refresh: () => Promise<void>): Promise<void> {
+  if (newestList !== undefined && main.querySelector('.list') !== null) {
+    arrangeList(main, newestList);
+  }
+
+  await refresh();
+}
+
+function arrangeList(main: HTMLElement, { pullRequests, tests, streamProblem }: PageList): void {
+  const { activeElement } = document;
+  const waiting = tests.filter(isReadyToTest);
+  const others = tests.filter(
+    test => !isReadyToTest(test) && !questionViews.has(test.ticketNumber)
+  );
+  const unready = others.filter(test => test.isWaiting);
+  const submitted = others.filter(test => !test.isWaiting);
+  const nothing = make('p', { class: 'empty' }, 'Nothing waits for you.');
+  const questionRows = listQuestionRows(view => view.isOpen);
+  const answeredRows = listQuestionRows(view => !view.isOpen);
   const isNothingWaiting =
     pullRequests.length === 0 && questionRows.length === 0 && waiting.length === 0;
   const waitingGroups = [
@@ -61,8 +88,8 @@ export function showList(
   ];
   const submittedGroups = SUBMITTED_GROUPS.map(({ title, progress }) => {
     const listed = submitted.filter(test => progress.includes(test.progress));
-    const unreadyRows = title === WORKING ? unready.map(makeWaitingRow) : [];
-    return { title, rows: [...unreadyRows, ...listed.map(makeSubmittedRow)] };
+    const workingRows = title === WORKING ? [...answeredRows, ...unready.map(makeWaitingRow)] : [];
+    return { title, rows: [...workingRows, ...listed.map(makeSubmittedRow)] };
   });
   const groups = [...waitingGroups, ...submittedGroups].filter(({ rows }) => rows.length > 0);
   const sections = groups.map(({ title, rows }) => {
@@ -74,28 +101,20 @@ export function showList(
   });
   const problems = streamProblem === undefined ? [] : [makeProblem(streamProblem)];
   keepChildren(main, [makeHeader(), ...problems, ...sections]);
-}
 
-export function showListProblem(main: HTMLElement, message: string): void {
-  keepChildren(main, [
-    makeHeader(),
-    makeProblem(message),
-    ...main.querySelectorAll<HTMLElement>('.list'),
-  ]);
-}
-
-function makeProblem(message: string): HTMLElement {
-  return make('p', { class: 'empty', role: 'alert' }, message);
+  if (activeElement instanceof HTMLTextAreaElement && activeElement !== document.activeElement) {
+    activeElement.focus();
+  }
 }
 
 function makeHeader(): HTMLElement {
   return make('header', { class: 'top' }, make('h1', {}, 'Hand tests'));
 }
 
-function updateQuestions(questions: QuestionInList[], refresh: () => Promise<void>): void {
+function updateQuestions(questions: QuestionInList[], follow: () => Promise<void>): void {
   questions.forEach(question => {
     const { ticketNumber } = question;
-    const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, refresh);
+    const view = questionViews.get(ticketNumber) ?? new QuestionView(ticketNumber, follow);
     questionViews.set(ticketNumber, view);
     view.update(question);
   });
@@ -112,9 +131,9 @@ function updateQuestions(questions: QuestionInList[], refresh: () => Promise<voi
   });
 }
 
-function listQuestionRows(): HTMLElement[] {
+function listQuestionRows(isWanted: (view: QuestionView) => boolean): HTMLElement[] {
   const inOrder = [...questionViews].sort(([first], [second]) => first - second);
-  return inOrder.map(([, view]) => view.element);
+  return inOrder.filter(([, view]) => isWanted(view)).map(([, view]) => view.element);
 }
 
 function makeWaitingRow(test: TestInList): HTMLElement {
