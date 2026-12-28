@@ -17,6 +17,7 @@ import {
 } from './github-posts.domain';
 import { writeReplyCommand } from './github-reply';
 import { readHandTest } from './hand-tests/hand-test-store';
+import { saveOpenPullRequest } from './hand-tests/open-pull-requests';
 import {
   listStreamMessages,
   removeStreamMessages,
@@ -81,7 +82,10 @@ export async function readStreamActivity(
     const view = { developerAccount: harness.settings.developerAccount, ...times };
     const activity = await readTicketActivity(harness, overview, { ticketNumber, view });
     const outcome = readTicketOutcome(activity, view);
-    const { isTicketClosed } = activity;
+    const { isTicketClosed, pullRequest } = activity;
+    withProgressStore(harness.databasePath, database =>
+      saveOpenPullRequest(database, ticketNumber, pullRequest)
+    );
     const end = { reason: findFinishReason(activity), isTicketClosed };
     return { ...quiet, outcome, finished: saveFinish(harness, ticketNumber, end), lines: [] };
   } catch (error) {

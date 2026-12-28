@@ -135,6 +135,7 @@ function toClaudeSession(listed: ListedSession): ClaudeSession {
     folder: String(listed.cwd),
     pid: typeof listed.pid === 'number' ? listed.pid : undefined,
     isWorking: listed.state === 'working' && listed.status !== 'idle',
+    isDone: listed.state === 'done',
     startedAt: Number(listed.startedAt),
   };
 }
