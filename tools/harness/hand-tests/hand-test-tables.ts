@@ -32,7 +32,8 @@ export const CREATE_HAND_TEST_TABLES = `
   CREATE TABLE IF NOT EXISTS open_pull_requests (
     ticket_number INTEGER PRIMARY KEY,
     number INTEGER NOT NULL,
-    address TEXT NOT NULL
+    address TEXT NOT NULL,
+    was_session_done INTEGER NOT NULL
   );
   CREATE TABLE IF NOT EXISTS stream_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

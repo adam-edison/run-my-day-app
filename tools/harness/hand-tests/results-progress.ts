@@ -27,8 +27,15 @@ export async function readPageList(harness: PageHarness): Promise<PageList> {
     handTests.map(async test => ({ ...test, ...(await readState(harness, test, sessions)) }))
   );
   const pullRequests = openPulls
-    .filter(({ ticketNumber }) => isAtRest(findStream(harness, ticketNumber, sessions)))
-    .map(pull => ({ ...pull, test: tests.find(test => test.ticketNumber === pull.ticketNumber) }))
+    .filter(({ pull, wasSessionDone }) => {
+      const { session, hasMessages } = findStream(harness, pull.ticketNumber, sessions);
+      const isDone = session !== undefined && (session.isDone ?? wasSessionDone);
+      return isDone && !hasMessages;
+    })
+    .map(({ pull }) => ({
+      ...pull,
+      test: tests.find(test => test.ticketNumber === pull.ticketNumber),
+    }))
     .filter(({ test }) => test?.isWaiting !== true);
   const listedNumbers = pullRequests.map(({ ticketNumber }) => ticketNumber);
   return { pullRequests, tests: tests.filter(test => !listedNumbers.includes(test.ticketNumber)) };
@@ -70,10 +77,6 @@ function findStream(
   const saved = savedSessions.find(({ stream }) => stream === held?.stream);
   const session = sessions.find(({ sessionId }) => sessionId === saved?.sessionId);
   return { session, hasMessages: messages.length > 0 };
-}
-
-function isAtRest({ session, hasMessages }: TicketStream): boolean {
-  return session?.isDone === true && !hasMessages;
 }
 
 function chooseProgress({ session, hasMessages }: TicketStream): ResultsProgress | undefined {

@@ -19,11 +19,31 @@ const PULL_REQUEST = { ticketNumber: 38, title: 'Scan folders', number: 801, add
 
 describe('the pull requests at the top of the hand test page', () => {
   it('lists the pull request of a ticket without a hand test once its stream is done', async () => {
-    const { address } = await startWithOpenPullRequest(PULL_URL);
+    const { harness, address } = await startWithOpenPullRequest(PULL_URL);
+    await changeFakeSession(harness, SESSION, { state: 'working' });
+    const whileWorking = await readPageList(address);
+    await changeFakeSession(harness, SESSION, { state: 'done' });
 
-    const list = await readPageList(address);
+    const whenDone = await readPageList(address);
 
-    expect(list).toEqual({ pullRequests: [PULL_REQUEST], tests: [] });
+    expect(whileWorking).toEqual({ pullRequests: [], tests: [] });
+    expect(whenDone).toEqual({ pullRequests: [PULL_REQUEST], tests: [] });
+  });
+
+  it('remembers after a restart whether the stream was done or waited for an answer', async () => {
+    const { harness, address } = await startWithOpenPullRequest(PULL_URL);
+    const restarted = { state: 'working', status: 'idle' };
+    await changeFakeSession(harness, SESSION, restarted);
+    await checkStreams(harness);
+    const afterDone = await readPageList(address);
+    await changeFakeSession(harness, SESSION, { state: 'blocked' });
+    await checkStreams(harness);
+    await changeFakeSession(harness, SESSION, restarted);
+
+    const afterQuestion = await readPageList(address);
+
+    expect(afterDone.pullRequests).toEqual([PULL_REQUEST]);
+    expect(afterQuestion.pullRequests).toEqual([]);
   });
 
   it('moves a submitted hand test to its pull request once the stream handled the results', async () => {

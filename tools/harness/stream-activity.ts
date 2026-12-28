@@ -49,7 +49,7 @@ export interface StreamActivity {
 
 export async function readStreamActivity(
   harness: Harness,
-  { saved }: StreamWithSession,
+  { saved, session }: StreamWithSession,
   overview: GitHubOverview | undefined
 ): Promise<StreamActivity> {
   const heldTickets = withProgressStore(harness.databasePath, listHeldTickets);
@@ -84,7 +84,7 @@ export async function readStreamActivity(
     const outcome = readTicketOutcome(activity, view);
     const { isTicketClosed, pullRequest } = activity;
     withProgressStore(harness.databasePath, database =>
-      saveOpenPullRequest(database, ticketNumber, pullRequest)
+      saveOpenPullRequest(database, ticketNumber, { pullRequest, isSessionDone: session?.isDone })
     );
     const end = { reason: findFinishReason(activity), isTicketClosed };
     return { ...quiet, outcome, finished: saveFinish(harness, ticketNumber, end), lines: [] };
