@@ -24,6 +24,28 @@ describe('the built-in Recently Added view', () => {
     expect(shown.map(task => [task.title, task.status])).toEqual([['Call the dentist', 'ready']]);
   });
 
+  it('shows "Call the dentist" on Monday at 10:15, and "Buy milk" above it at 11:00', () => {
+    const dentist = toViewTask({
+      title: 'Call the dentist',
+      createdAt: '2026-12-21T15:15:00.000Z',
+    });
+    const milk = toViewTask({ title: 'Buy milk', createdAt: '2026-12-21T16:00:00.000Z' });
+
+    const first = toTaskViewTasks(
+      recentlyAddedTaskView,
+      [dentist],
+      toNewYorkContext('2026-12-21T15:15:00.000Z')
+    );
+    const second = toTaskViewTasks(
+      recentlyAddedTaskView,
+      [dentist, milk],
+      toNewYorkContext('2026-12-21T16:00:00.000Z')
+    );
+
+    expect(toTitles(first)).toEqual(['Call the dentist']);
+    expect(toTitles(second)).toEqual(['Buy milk', 'Call the dentist']);
+  });
+
   it.each<[string, string, string[]]>([
     ['the day they were added', '2026-12-21T23:00:00.000Z', ['Buy milk', 'Call the dentist']],
     ['the seventh day, Sunday', '2026-12-27T17:00:00.000Z', ['Buy milk', 'Call the dentist']],
