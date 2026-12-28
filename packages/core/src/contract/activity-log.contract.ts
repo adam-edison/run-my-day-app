@@ -17,7 +17,7 @@ export const activityLogContract = {
     .route({
       method: 'POST',
       path: '/activity-log/routine-runs/start',
-      summary: 'Record the start of a routine run',
+      summary: 'Record the start of the run of a routine, task, or step',
     })
     .input(runStartRecordSchema)
     .output(z.strictObject({})),
@@ -25,7 +25,7 @@ export const activityLogContract = {
     .route({
       method: 'POST',
       path: '/activity-log/routine-runs/end',
-      summary: 'Record the complete end of a routine run, with each of its step runs',
+      summary: 'Record the end of the run of a routine, task, or step',
     })
     .input(runEndRecordSchema)
     .output(z.strictObject({})),

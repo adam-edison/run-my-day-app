@@ -4,6 +4,7 @@ import { Pressable } from 'react-native';
 
 import { SwitchMark } from '../../form/components/SwitchMark.component';
 import { SettingRow } from '../../layout/components/SettingRow.component';
+import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
@@ -12,11 +13,13 @@ import { StepStatusRow } from './StepStatusRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
 export function StepSettings({
+  taskId,
   step,
   stepActions,
   nameError,
   canEdit,
   statusAccess,
+  saveStatus,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone } = step;
@@ -54,6 +57,12 @@ export function StepSettings({
           <SwitchMark isOn={waitForDone} />
         </SettingRow>
       </Pressable>
+      <StepStartButton
+        source={{ type: 'step', id: key, taskId }}
+        canStart={canEdit}
+        saveStatus={saveStatus}
+        isSettled={statusAccess === 'open'}
+      />
       <StepDigitDialogs
         openEntry={openEntry}
         name={title}

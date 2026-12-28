@@ -88,8 +88,9 @@ export class ActivityLogRepository implements ActivityLogRepositoryInterface {
 
   async findLatestRunStarts(userId: string): Promise<RoutineRunStart[]> {
     const isRunStart = eq(activityLog.eventType, 'runStarted');
+    const isRoutine = eq(activityLog.itemType, 'routine');
     const ownedByUser = eq(activityLog.userId, userId);
-    const ownedRunStarts = and(isRunStart, ownedByUser);
+    const ownedRunStarts = and(isRunStart, isRoutine, ownedByUser);
     const rows = await this.transaction
       .select({ routineId: activityLog.itemId, startedAt: max(activityLog.occurredAt) })
       .from(activityLog)

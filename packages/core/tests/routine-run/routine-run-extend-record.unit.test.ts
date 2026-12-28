@@ -120,9 +120,10 @@ describe('the extensions in the record of a run', () => {
     actor.send({ type: 'stopConfirmed' });
     await vi.advanceTimersByTimeAsync(0);
     const record = runLogApi.recordRunEnd.mock.calls[0]?.[0];
+    const { source } = toRoutineRunState(actor.getSnapshot());
     actor.send({
       type: 'runRequested',
-      routineId: record?.routineId ?? '',
+      source,
       runId: '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a',
     });
     await vi.advanceTimersByTimeAsync(0);

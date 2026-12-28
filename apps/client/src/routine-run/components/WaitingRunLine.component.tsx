@@ -13,19 +13,19 @@ export function WaitingRunLine({ waitingRuns, onResume }: WaitingRunLineProps) {
     return null;
   }
 
-  const { runId, routineName } = waiting;
+  const { runId, name } = waiting;
 
   return (
-    <View role="group" aria-label={`Paused ${routineName}`} style={styles.row}>
+    <View role="group" aria-label={`Paused ${name}`} style={styles.row}>
       <ThemedText variant="muted" style={styles.paused}>
         Paused
       </ThemedText>
       <ThemedText numberOfLines={1} style={styles.name}>
-        {routineName}
+        {name}
       </ThemedText>
       <Pressable
         role="button"
-        aria-label={`Resume ${routineName}`}
+        aria-label={`Resume ${name}`}
         style={styles.button}
         onPress={() => onResume(runId)}
       >

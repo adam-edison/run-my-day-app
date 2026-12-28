@@ -46,7 +46,7 @@ export class ActivityLogRepositoryFake implements ActivityLogRepositoryInterface
   async findLatestRunStarts(userId: string): Promise<RoutineRunStart[]> {
     const events = await this.findEvents(userId);
     const starts = events
-      .filter(event => event.eventType === 'runStarted')
+      .filter(event => event.itemType === 'routine' && event.eventType === 'runStarted')
       .sort((first, second) => Date.parse(first.occurredAt) - Date.parse(second.occurredAt));
     const latestPairs = starts.map(event => [event.itemId, event.occurredAt] as const);
     return [...new Map(latestPairs)].map(([routineId, startedAt]) => ({ routineId, startedAt }));

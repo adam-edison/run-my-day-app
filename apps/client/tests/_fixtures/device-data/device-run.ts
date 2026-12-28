@@ -21,8 +21,8 @@ export async function openDeviceRun() {
 export function toSavedRun(runId: string, routineName: string): SavedRun {
   return {
     runId,
-    routineId,
-    routineName,
+    source: { type: 'routine', id: routineId },
+    name: routineName,
     timeZone: 'America/New_York',
     steps: [
       {
