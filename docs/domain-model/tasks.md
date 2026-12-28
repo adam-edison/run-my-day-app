@@ -302,34 +302,47 @@ Choosing a repeat for a task with no due date makes the task due today, so the r
   you choose monthly         -> due Dec 24, repeats monthly on the 24th
 ```
 
-A repeat by due dates has an "if missed" setting, which decides where the due date moves after a late completion. **Owe all**, the default, moves the due date to the next occurrence after the old due date, so every missed date is owed. **Stay overdue** moves it to the next occurrence after today, so the missed dates are not owed. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
+A task with a due date has one setting for a missed due date. Its name and its choices depend on the repeat:
+
+| Task                       | Setting         | Choices, with the default first          |
+| -------------------------- | --------------- | ---------------------------------------- |
+| Repeats by due dates       | If you miss one | Keep them all, Keep just one, Skip it    |
+| Repeats by specific dates  | If you miss one | Keep them all, Skip it                   |
+| Repeats by completion date | If you miss it  | Keep it overdue, Move it to the next day |
+| One-time                   | If you miss it  | Keep it overdue, Move it to the next day |
+
+A task without a due date has no such setting. When you change the repeat, the setting changes to the closest choice of the new kind. "Skip it" and "Move it to the next day" become each other. "Keep them all" and "Keep it overdue" become each other. "Keep just one" becomes "Keep it overdue", or "Keep them all" for a repeat by specific dates.
+
+**Keep them all** moves the due date to the next occurrence after the old due date, so every missed one stays due. **Keep just one** moves it to the next occurrence after today, so one stays due, however many you missed. Both decide where the due date moves after a late completion. A completion on or before the due date moves it to the next occurrence after the due date with either choice.
 
 ```text
 "Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, completed on Friday
 
-Owe all       -> due Wednesday, still overdue
-Stay overdue  -> due next Monday
+Keep them all  -> due Wednesday, still overdue
+Keep just one  -> due next Monday
 ```
 
-A due date can be optional. An optional task is never overdue. When the date of an optional task passes without a completion, the task moves on:
+**Keep it overdue** leaves the due date where it is until you complete the task.
 
-- A one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
-- A task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready. An Inbox task keeps its status.
+With **Skip it** or **Move it to the next day**, a task is never overdue. When its date passes without a completion, the task moves on:
+
+- **Move it to the next day:** a one-time task, or a task that repeats by completion date, moves to the next day. It keeps its due time, its done steps, and its status, so it stays due today until it is done.
+- **Skip it:** a task that repeats by due dates or by specific dates moves to its next date on or after today, and starts fresh: its steps go back to Ready, and a Started task goes back to Ready. An Inbox task keeps its status.
 - When the repeat has no next date, because its end date or its last specific date has passed, the task becomes Canceled. It keeps the last date it reached, and its repeat stays as set.
 
-Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The "if missed" setting has no effect on an optional task. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.
+Moving past a date is not a completion, so it never uses up an end after a number of times. A Done or Canceled task does not move. The current due date is worked out from the saved due date, the repeat, and today whenever the task is read, so no job runs when the day ends.
 
 ```text
-"Stretch", optional, weekly on Monday, Wednesday, and Friday, due Monday, Started, 1 of 3 steps done
+"Stretch", Skip it, weekly on Monday, Wednesday, and Friday, due Monday, Started, 1 of 3 steps done
 
 Tuesday   -> due Wednesday, Ready, 0 of 3 steps done
 Thursday  -> due Friday, Ready, 0 of 3 steps done
 
-"Call the bank", optional, one-time, due Monday 18:00, Started, 1 of 2 steps done
+"Call the bank", Move it to the next day, one-time, due Monday 18:00, Started, 1 of 2 steps done
 
 Tuesday   -> due Tuesday 18:00, Started, 1 of 2 steps done
 
-"Watch the lecture", optional, by specific dates Dec 16 and Dec 18, due Dec 16
+"Watch the lecture", Skip it, by specific dates Dec 16 and Dec 18, due Dec 16
 
 Dec 19    -> Canceled, due Dec 18, still by specific dates Dec 16 and Dec 18
 ```
@@ -484,7 +497,7 @@ another user opens the image's address     -> not found
 you add a 25 MB photo                      -> refused, larger than 20 MB
 ```
 
-A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. An optional task that moves on by itself does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
+A task's postpone count is the number of times you postponed it since you last completed it. The postpone count is a field on the task. You postpone a task when it is due today or overdue and you move its due date to a day after today. A move that leaves the task due today or overdue does not count. A move of a task that is due later does not count. When two devices move the task to the same day, that counts once. Removing the due date does not count, and it keeps the count. A task that moves on by itself, with "Skip it" or "Move it to the next day", does not count. A completion sets the count back to 0. Undoing a move or a completion brings back the count from before it.
 
 ```text
 "Pay rent", due Dec 16, today is Dec 16
@@ -495,13 +508,13 @@ Dec 20  you move it to Dec 21   -> postpone count 2
 Dec 21  you complete it         -> postpone count 0
 ```
 
-"Next date" moves a recurring task to its next due date without a completion. The task gets the same due date that completing it would give, so the "if missed" setting decides. A repeat by completion date counts from today. The steps go back to Ready with no finished loops, and a Started task goes back to Ready. "Next date" does not change when the task was last completed, and it uses up nothing of "ends after N times". A repeat with no next due date has no "Next date".
+"Next date" moves a recurring task to its next due date without a completion. The task gets the same due date that completing it would give, so the "If you miss one" setting decides. A repeat by completion date counts from today. The steps go back to Ready with no finished loops, and a Started task goes back to Ready. "Next date" does not change when the task was last completed, and it uses up nothing of "ends after N times". A repeat with no next due date has no "Next date".
 
 ```text
 "Push-ups", weekly on Monday, Wednesday, and Friday, due Monday, today is Friday, 1 of 3 steps done
 
-Next date, Owe all       -> due Wednesday, still overdue, 0 of 3 steps done, postpone count 0
-Next date, Stay overdue  -> due next Monday, 0 of 3 steps done, postpone count 1
+Next date, Keep them all  -> due Wednesday, still overdue, 0 of 3 steps done, postpone count 0
+Next date, Keep just one  -> due next Monday, 0 of 3 steps done, postpone count 1
 
 "Watch the lecture", by specific dates Dec 16 and Dec 18, due Dec 18
                          -> it has no Next date
