@@ -56,7 +56,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
 
   await checkScreen(page, 'the three choices for a missed due date', async () => {
     await dialog.getByRole('button', { name: 'If you miss one, Keep them all' }).click();
-    await expect(page.getByRole('menuitem', { name: /^Skip it, / })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^Keep them all, / })).toBeFocused();
   });
   await page.getByRole('menuitem', { name: /^Keep just one, / }).click();
 
@@ -88,7 +88,7 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
 
   await checkScreen(page, 'the two choices for a one-time task that is missed', async () => {
     await dialog.getByRole('button', { name: 'If you miss it, Keep it overdue' }).click();
-    await expect(page.getByRole('menuitem', { name: /^Move it to the next day, / })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^Keep it overdue, / })).toBeFocused();
   });
   await page.getByRole('menuitem', { name: /^Move it to the next day, / }).click();
 
