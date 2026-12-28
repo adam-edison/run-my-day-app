@@ -5,6 +5,7 @@ import { TextInput, View } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily } from '../../theme/theme.domain';
+import { describeField } from '../field-description.helpers';
 import { useEnterKey } from '../hooks/use-enter-key.hook';
 import type { AddFormTitleProps } from '../quick-add.domain';
 import { FormErrorMessage } from './FormErrorMessage.component';
@@ -25,8 +26,12 @@ export function AddFormTitle({
   const colors = useThemeColors();
   const errorId = useId();
   const [isFocused, setIsFocused] = useState(false);
-  const errorProps =
-    titleError === null ? {} : { 'aria-invalid': true, 'aria-describedby': errorId };
+  const description = describeField({
+    hint: undefined,
+    errorMessage: titleError,
+    id: errorId,
+    isRequired: true,
+  });
   const enterProps = useEnterKey(() => {
     if (!isSaving) {
       onSubmit();
@@ -39,9 +44,8 @@ export function AddFormTitle({
         <TextInput
           ref={ref}
           aria-label={fieldLabel}
-          aria-required
           aria-busy={isSaving}
-          {...errorProps}
+          {...description}
           {...enterProps}
           autoFocus
           editable={!isSaving}

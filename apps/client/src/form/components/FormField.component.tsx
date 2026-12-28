@@ -1,20 +1,12 @@
 import { useId, useState } from 'react';
-import {
-  Animated,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  type TextInputProps,
-  View,
-} from 'react-native';
+import { Animated, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize, radius, spacing } from '../../theme/theme.domain';
+import { describeField } from '../field-description.helpers';
 import {
-  type FieldDescriptionInput,
   type FieldMessageInput,
   type FormFieldProps,
   inputPaddingHorizontal,
@@ -106,22 +98,6 @@ function toMessageSlots({ hint, errorMessage, id }: FieldMessageInput) {
 
   const message = <FormFieldMessage hint={hint} errorMessage={errorMessage} nativeID={id} />;
   return { aboveInput: message, belowInput: null };
-}
-
-function describeField({ hint, errorMessage, id, isRequired }: FieldDescriptionInput) {
-  const message = errorMessage ?? hint ?? null;
-
-  if (Platform.OS === 'web') {
-    const described = message === null ? {} : { 'aria-describedby': id };
-    const invalid = errorMessage === null ? {} : { 'aria-invalid': true };
-    return { 'aria-required': isRequired, ...described, ...invalid };
-  }
-
-  if (message === null) {
-    return {};
-  }
-
-  return { accessibilityHint: message };
 }
 
 const useStyles = themedStyles((colors, sizes) => ({
