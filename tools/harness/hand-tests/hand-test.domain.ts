@@ -75,6 +75,22 @@ export interface TestInList extends ListedHandTest {
   chatAddress: string | undefined;
 }
 
+export interface OpenPullRequest {
+  ticketNumber: number;
+  title: string;
+  number: number;
+  address: string;
+}
+
+export interface PullRequestInList extends OpenPullRequest {
+  test: TestInList | undefined;
+}
+
+export interface PageList {
+  pullRequests: PullRequestInList[];
+  tests: TestInList[];
+}
+
 export const EMPTY_ENTRY: CaseEntry = {
   result: null,
   notes: '',
