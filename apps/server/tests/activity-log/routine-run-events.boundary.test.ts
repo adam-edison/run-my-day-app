@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  findStepRunChanges,
+  findRunEndChanges,
   recordRunWithEndSentTwice,
 } from '../_fixtures/activity-log/routine-run-events';
 import { createTestUser } from '../_fixtures/database/test-users';
@@ -71,56 +71,38 @@ describe('routine run events in the activity log with PostgreSQL', () => {
     ]);
   });
 
-  it('stores the run of Cleaning routine once inside the run of Morning routine, and names it on its step run', async () => {
+  it('stores the run of Cleaning routine once, with the count of its done steps', async () => {
     const userId = await createTestUser();
-    const cleaningRunId = '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f';
-    const cleaningStart = {
-      runId: cleaningRunId,
+    const run = {
+      runId: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
       routineId: '3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a',
       routineName: 'Cleaning routine',
-      startedAt: '2026-12-10T08:05:00.000Z',
     };
-    const cleaningEnd = {
-      runId: cleaningRunId,
-      routineId: '3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a',
-      routineName: 'Cleaning routine',
+    const runEnd = {
+      ...run,
       endedAt: '2026-12-10T08:15:00.000Z',
       outcome: 'complete' as const,
+      doneStepCount: 2,
       stepRuns: [],
       pauseChanges: [],
       extensions: [],
     };
-    const morningStart = {
-      runId: '4e5f6a7b-8c9d-4e0f-9a1b-3c4d5e6f7a8b',
-      routineId: '5f6a7b8c-9d0e-4f1a-8b2c-4d5e6f7a8b9c',
-      routineName: 'Morning routine',
-      startedAt: '2026-12-10T08:00:00.000Z',
-    };
-    const morningEnd = {
-      ...cleaningEnd,
-      runId: morningStart.runId,
-      routineId: morningStart.routineId,
-      routineName: 'Morning routine',
-      stepRuns: [
-        {
-          taskId: '6a7b8c9d-0e1f-4a2b-9c3d-5e6f7a8b9c0d',
-          stepId: '7b8c9d0e-1f2a-4b3c-8d4e-6f7a8b9c0d1e',
-          startedAt: '2026-12-10T08:05:00.000Z',
-          estimateSeconds: 600,
-          realSeconds: 600,
-          outcome: 'done' as const,
-          innerRunIds: [cleaningRunId],
-        },
-      ],
-    };
 
-    const cleaningTypes = await recordRunWithEndSentTwice(userId, cleaningStart, cleaningEnd);
-    await recordRunWithEndSentTwice(userId, morningStart, morningEnd);
-    const stepRuns = await findStepRunChanges(userId);
+    const eventTypes = await recordRunWithEndSentTwice(
+      userId,
+      { ...run, startedAt: '2026-12-10T08:05:00.000Z' },
+      runEnd
+    );
+    const runEnds = await findRunEndChanges(userId);
 
-    expect(cleaningTypes).toEqual(['runStarted', 'runEnded']);
-    expect(stepRuns).toMatchObject([
-      { routineName: 'Morning routine', innerRunIds: [cleaningRunId] },
+    expect(eventTypes).toEqual(['runStarted', 'runEnded']);
+    expect(runEnds).toEqual([
+      {
+        runId: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
+        routineName: 'Cleaning routine',
+        outcome: 'complete',
+        doneStepCount: 2,
+      },
     ]);
   });
 });

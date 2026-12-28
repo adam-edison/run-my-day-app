@@ -37,7 +37,10 @@ export interface RunRoutine {
   runId?: string;
 }
 
-export type InnerRun = Omit<RunStartRecord, 'startedAt'>;
+export interface InnerRun {
+  run: Omit<RunStartRecord, 'startedAt'>;
+  earlierStepRunCount: number;
+}
 
 export interface PlayedTask {
   entryKey: string;

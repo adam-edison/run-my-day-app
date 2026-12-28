@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  toInnerRunEndedEvent,
   toRunEndedEvent,
   toRunHistoryDetails,
   toRunHistoryRows,
@@ -31,9 +32,11 @@ describe('History days with a run of a routine inside a routine', () => {
         startedAt: '2026-03-03T08:05:00.000Z',
         estimateSeconds: 600,
         realSeconds: 600,
-        innerRunIds: [cleaningRunId],
       }),
-      toRunEndedEvent(cleaningRunId, 'Cleaning routine', '2026-03-03T08:15:00.000Z'),
+      toInnerRunEndedEvent(
+        { runId: cleaningRunId, routineName: 'Cleaning routine', doneStepCount: 1 },
+        '2026-03-03T08:15:00.000Z'
+      ),
       toRunEndedEvent(morningRunId, 'Morning routine', '2026-03-03T08:15:00.000Z'),
     ];
     const tasks = [
@@ -71,5 +74,26 @@ describe('History days with a run of a routine inside a routine', () => {
         { label: 'Result', type: 'value', value: { type: 'text', text: 'Complete' } },
       ],
     ]);
+  });
+
+  it('shows the done steps of Cleaning routine while Morning routine still runs', () => {
+    const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
+    const cleaningRunId = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+    const events = [
+      toRunStartedEvent(morningRunId, 'Morning routine', '2026-03-03T08:00:00.000Z'),
+      toRunStartedEvent(cleaningRunId, 'Cleaning routine', '2026-03-03T08:05:00.000Z'),
+      toInnerRunEndedEvent(
+        { runId: cleaningRunId, routineName: 'Cleaning routine', doneStepCount: 2 },
+        '2026-03-03T08:15:00.000Z'
+      ),
+    ];
+
+    const [cleaningEnd] = toRunHistoryDetails({ events, tasks: [], kind: 'all', search: '' });
+
+    expect(cleaningEnd?.[1]).toContainEqual({
+      label: 'Done',
+      type: 'value',
+      value: { type: 'text', text: '2 steps' },
+    });
   });
 });

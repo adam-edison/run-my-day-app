@@ -48,8 +48,13 @@ describe('the run of a routine inside a routine', () => {
     actor.stop();
   });
 
-  it('names the run of Cleaning routine only on the step runs of Cleaning routine', async () => {
-    const cleaning = toRoutine('Cleaning routine', [toTask('Wipe counter', 60)]);
+  it('ends each run with its own done steps, and leaves out a skipped step', async () => {
+    const dishes = toRoutine('Dishes routine', [toTask('Load dishwasher', 60)]);
+    const cleaning = toRoutine('Cleaning routine', [
+      toTask('Wipe counter', 60),
+      dishes,
+      toTask('Sweep floor', 60),
+    ]);
     const morning = toRoutine('Morning routine', [
       toTask('Make bed', 60),
       cleaning,
@@ -58,13 +63,16 @@ describe('the run of a routine inside a routine', () => {
     const { actor, runLogApi } = startLoggedRun(morning);
 
     await vi.advanceTimersByTimeAsync(3 * MINUTE);
+    actor.send({ type: 'taskSkipped' });
+    await vi.advanceTimersByTimeAsync(0);
+    const ends = runLogApi.recordRunEnd.mock.calls.map(([record]) => [
+      record.routineName,
+      record.doneStepCount,
+    ]);
 
-    const cleaningRunId = runLogApi.recordRunStart.mock.calls[1]?.[0].runId;
-    const morningEnd = runLogApi.recordRunEnd.mock.calls[1]?.[0];
-    expect(morningEnd?.stepRuns.map(stepRun => stepRun.innerRunIds)).toEqual([
-      undefined,
-      [cleaningRunId],
-      undefined,
+    expect(ends).toEqual([
+      ['Dishes routine', 1],
+      ['Cleaning routine', 2],
     ]);
     actor.stop();
   });
@@ -142,7 +150,7 @@ describe('the run of a routine inside a routine', () => {
     actor.stop();
   });
 
-  it('ends one inner run and starts the next at the same moment, inside the first and the last moment of the outer run', async () => {
+  it('starts the first inner run with the outer run, starts the next one when it ends, and ends the last one with the outer run', async () => {
     const morning = toRoutine('Morning routine', [
       toRoutine('Cleaning routine', [toTask('Wipe counter', 60)]),
       toRoutine('Stretch routine', [toTask('Hamstrings', 60)]),
@@ -164,7 +172,16 @@ describe('the run of a routine inside a routine', () => {
 
   it('gives Cleaning routine two runs when Morning routine holds it twice', async () => {
     const cleaning = toRoutine('Cleaning routine', [
-      { ...toTask('Wipe counter', 60), ...dailySinceLastWeek },
+      {
+        ...toTask('Wipe counter', 60),
+        due: { date: '2026-12-09', time: null, isOptional: false },
+        repeat: {
+          type: 'dueDates',
+          ifMissed: 'oweAll',
+          rule: { frequency: 'daily', interval: 1, skipWeekends: false },
+          ends: { type: 'never' },
+        },
+      },
     ]);
     const { actor, runLogApi } = startLoggedRun(toRoutine('Morning routine', [cleaning, cleaning]));
 
@@ -181,13 +198,3 @@ describe('the run of a routine inside a routine', () => {
     actor.stop();
   });
 });
-
-const dailySinceLastWeek = {
-  due: { date: '2026-12-09', time: null, isOptional: false },
-  repeat: {
-    type: 'dueDates' as const,
-    ifMissed: 'oweAll' as const,
-    rule: { frequency: 'daily' as const, interval: 1, skipWeekends: false },
-    ends: { type: 'never' as const },
-  },
-};

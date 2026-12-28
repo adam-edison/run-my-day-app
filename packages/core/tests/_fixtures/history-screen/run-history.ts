@@ -41,7 +41,6 @@ interface StepRunSetup {
   estimateSeconds: number;
   realSeconds: number;
   outcome?: 'done' | 'interrupted';
-  innerRunIds?: string[];
 }
 
 export function toStepRunEvent(
@@ -81,6 +80,13 @@ export function toRunStoppedEvent(runId: string, routineName: string, at: string
 
 export function toRunEndedEvent(runId: string, routineName: string, at: string): ActivityEvent {
   return toRunEndEvent({ runId, routineName, outcome: 'complete' }, at);
+}
+
+export function toInnerRunEndedEvent(
+  run: { runId: string; routineName: string; doneStepCount: number },
+  at: string
+): ActivityEvent {
+  return toRunEndEvent({ ...run, outcome: 'complete' }, at);
 }
 
 export function toTaskWithSteps(steps: { id: string; title: string }[]): Task {
@@ -124,7 +130,12 @@ function toRunHistoryDays({ events, tasks, kind, search }: RunHistoryInput) {
 }
 
 function toRunEndEvent(
-  changes: { runId: string; routineName: string; outcome: 'complete' | 'incomplete' },
+  changes: {
+    runId: string;
+    routineName: string;
+    outcome: 'complete' | 'incomplete';
+    doneStepCount?: number;
+  },
   occurredAt: string
 ): ActivityEvent {
   const id = crypto.randomUUID();

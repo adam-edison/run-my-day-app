@@ -23,7 +23,7 @@ export function toRunStartedEvent({
 }
 
 export function toRunEndedEvents(record: RunEndRecord): RunEvent[] {
-  const { runId, routineId, routineName, endedAt, outcome } = record;
+  const { runId, routineId, routineName, endedAt, outcome, doneStepCount } = record;
   const pauseEvents = record.pauseChanges.map(change => toPauseEvent(record, change));
   const extendedEvents = record.extensions.map(extension => toExtendedEvent(record, extension));
   const stepRunEvents = record.stepRuns.map(stepRun => toStepRunEvent(record, stepRun));
@@ -32,7 +32,7 @@ export function toRunEndedEvents(record: RunEndRecord): RunEvent[] {
     itemType: 'routine',
     itemId: routineId,
     eventType: 'runEnded',
-    changes: { runId, routineName, outcome },
+    changes: { runId, routineName, outcome, doneStepCount },
   };
   return [...pauseEvents, ...extendedEvents, ...stepRunEvents, endedEvent];
 }
@@ -68,13 +68,21 @@ function toExtendedEvent(
 
 function toStepRunEvent(
   { runId, routineId, routineName }: RunEndRecord,
-  { stepId, startedAt, ...stepRun }: StepRunRecord
+  { taskId, stepId, startedAt, estimateSeconds, realSeconds, outcome }: StepRunRecord
 ): RunEvent {
   return {
     occurredAt: startedAt,
     itemType: 'step',
     itemId: stepId,
     eventType: 'run',
-    changes: { runId, routineId, routineName, ...stepRun },
+    changes: {
+      runId,
+      routineId,
+      routineName,
+      taskId,
+      estimateSeconds,
+      realSeconds,
+      outcome,
+    },
   };
 }

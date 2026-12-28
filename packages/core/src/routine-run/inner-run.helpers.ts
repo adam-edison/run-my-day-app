@@ -6,7 +6,7 @@ import type {
   RunRoutine,
   RunStep,
 } from './routine-run.domain';
-import type { InnerRunRecord, RunEndRecord, StepRunRecord } from './run-record.domain';
+import type { InnerRunRecord, RunEndRecord } from './run-record.domain';
 
 export function withInnerRunIds(steps: RunStep[], ids: RunIdsInterface): RunStep[] {
   const runIds = new Map<string, string>();
@@ -21,49 +21,56 @@ export function withInnerRunIds(steps: RunStep[], ids: RunIdsInterface): RunStep
   }));
 }
 
-export function toInnerRunIds(step: RunStep): Pick<StepRunRecord, 'innerRunIds'> {
-  const innerRunIds = toInnerRuns(step).map(({ runId }) => runId);
-  return innerRunIds.length === 0 ? {} : { innerRunIds };
-}
-
 export function toFollowedInnerRuns(context: RoutineRunContext): InnerRunContents {
-  const step = context.steps[context.currentIndex];
-  const innerRuns = step === undefined ? [] : toInnerRuns(step);
+  const { steps, currentIndex, innerRuns, innerRunRecords, stepRuns } = context;
+  const current = toInnerRuns(steps[currentIndex], stepRuns.length);
   const startedAt = toMoment(context);
-  const ended = withoutRuns(context.innerRuns, innerRuns);
-  const started = withoutRuns(innerRuns, context.innerRuns).map(run => ({
+  const ended = withoutRuns(innerRuns, current);
+  const started = withoutRuns(current, innerRuns);
+  const starts = started.map(({ run }) => ({
     type: 'started' as const,
     record: { ...run, startedAt },
   }));
-  const ends = toEndRecords(ended, startedAt, 'complete');
-  return { innerRuns, innerRunRecords: [...context.innerRunRecords, ...ends, ...started] };
+  const ends = toEndRecords(context, ended, 'complete');
+  return {
+    innerRuns: [...withoutRuns(innerRuns, ended), ...started],
+    innerRunRecords: [...innerRunRecords, ...ends, ...starts],
+  };
 }
 
 export function toStoppedInnerRuns(context: RoutineRunContext): InnerRunContents {
-  const endedAt = toMoment(context);
-  const ends = toEndRecords(context.innerRuns, endedAt, 'incomplete');
+  const ends = toEndRecords(context, context.innerRuns, 'incomplete');
   return { innerRuns: [], innerRunRecords: [...context.innerRunRecords, ...ends] };
 }
 
-function toInnerRuns({ routines }: RunStep): InnerRun[] {
+function toInnerRuns(step: RunStep | undefined, earlierStepRunCount: number): InnerRun[] {
+  const routines = step?.routines ?? [];
   return routines.flatMap(({ name, routineId, runId }) =>
-    routineId === undefined || runId === undefined ? [] : [{ runId, routineId, routineName: name }]
+    routineId === undefined || runId === undefined
+      ? []
+      : [{ run: { runId, routineId, routineName: name }, earlierStepRunCount }]
   );
 }
 
-function withoutRuns(runs: InnerRun[], others: InnerRun[]): InnerRun[] {
-  return runs.filter(({ runId }) => others.every(other => other.runId !== runId));
+function withoutRuns(innerRuns: InnerRun[], others: InnerRun[]): InnerRun[] {
+  return innerRuns.filter(({ run }) => others.every(other => other.run.runId !== run.runId));
 }
 
 function toEndRecords(
-  runs: InnerRun[],
-  endedAt: string,
+  context: RoutineRunContext,
+  innerRuns: InnerRun[],
   outcome: RunEndRecord['outcome']
 ): InnerRunRecord[] {
-  return [...runs].reverse().map(run => ({
-    type: 'ended',
-    record: { ...run, endedAt, outcome, stepRuns: [], pauseChanges: [], extensions: [] },
-  }));
+  const endedAt = toMoment(context);
+  return [...innerRuns].reverse().map(({ run, earlierStepRunCount }) => {
+    const stepRuns = context.stepRuns.slice(earlierStepRunCount);
+    const doneStepCount = stepRuns.filter(stepRun => stepRun.outcome === 'done').length;
+    const end = { endedAt, outcome, doneStepCount };
+    return {
+      type: 'ended',
+      record: { ...run, ...end, stepRuns: [], pauseChanges: [], extensions: [] },
+    };
+  });
 }
 
 function toPath(routines: RunRoutine[], depth: number): string {

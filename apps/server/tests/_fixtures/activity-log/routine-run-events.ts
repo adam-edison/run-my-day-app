@@ -29,14 +29,14 @@ export async function recordRunWithEndSentTwice(
   });
 }
 
-export async function findStepRunChanges(userId: string) {
+export async function findRunEndChanges(userId: string) {
   const database = createAppDatabaseClient();
   return database.runAsUser({
     userId,
     run: async transaction => {
       const repository = new ActivityLogRepository({ databaseTransaction: transaction });
       const events = await repository.findEvents(userId);
-      return events.flatMap(event => (event.eventType === 'run' ? [event.changes] : []));
+      return events.flatMap(event => (event.eventType === 'runEnded' ? [event.changes] : []));
     },
   });
 }

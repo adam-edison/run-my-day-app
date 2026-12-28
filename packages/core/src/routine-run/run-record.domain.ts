@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import {
   addedSecondsSchema,
+  doneStepCountSchema,
   hasTimeUnlessSkipped,
-  innerRunIdsSchema,
   pauseLengthSecondsSchema,
   stepRunResultSchema,
 } from '../activity-log/run-event.domain';
@@ -14,7 +14,6 @@ const stepRunRecordSchema = stepRunResultSchema
     taskId: z.uuid(),
     stepId: z.uuid(),
     startedAt: z.iso.datetime(),
-    innerRunIds: innerRunIdsSchema,
   })
   .refine(hasTimeUnlessSkipped);
 
@@ -47,6 +46,7 @@ export const runEndRecordSchema = z.strictObject({
   routineName: routineNameSchema,
   endedAt: z.iso.datetime(),
   outcome: z.enum(['complete', 'incomplete']),
+  doneStepCount: doneStepCountSchema,
   stepRuns: z.array(stepRunRecordSchema),
   pauseChanges: z.array(pauseChangeSchema).default([]),
   extensions: z.array(stepExtensionSchema).default([]),
