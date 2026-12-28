@@ -30,7 +30,7 @@ const TWO_ALPHA_ZERO_TICKETS = [
 ];
 
 describe('the harness commands', () => {
-  describe('when two tickets fit and a third pick follows', () => {
+  describe('when two tickets can start and a third pick follows', () => {
     it('gives one ticket to each of two streams, then picks nothing', async () => {
       const harness = await createHarness(TWO_ALPHA_ZERO_TICKETS);
 
@@ -41,9 +41,7 @@ describe('the harness commands', () => {
       expect(firstPick).toBe('Stream 1 takes #38 Scan music folders');
       expect(secondPick).toBe('Stream 2 takes #267 Show the same task details');
       expect(thirdPick).toBe(
-        'Nothing picked. Nothing in "3. Alpha 0" fits. ' +
-          'The next milestone starts only when every ticket in "3. Alpha 0" is closed. ' +
-          'Held by a stream: #38, #267.'
+        'Nothing picked. No open ticket can start. Held by a stream: #38, #267.'
       );
     });
   });
