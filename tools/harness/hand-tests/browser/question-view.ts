@@ -30,7 +30,11 @@ export class QuestionView {
   private readonly problem = make('p', { class: 'bad', role: 'status' });
   private readonly choices = make('div', { class: 'choices' });
   private readonly form: HTMLElement;
-  private readonly send = makeButton({ class: 'main' }, ['Send'], () => void this.sendText());
+  private readonly send = makeButton(
+    { class: 'main send', 'aria-keyshortcuts': 'Meta+Enter' },
+    ['Send', make('span', { 'aria-hidden': 'true' }, '⌘ Enter')],
+    () => void this.sendText()
+  );
   private shown = '';
   private question: StreamQuestion | undefined;
   private draftQuestionId: string | undefined;
@@ -49,6 +53,12 @@ export class QuestionView {
       const draft: Draft = { text: this.field.value, questionId: this.draftQuestionId };
       localStorage.setItem(this.key, JSON.stringify(draft));
       this.problem.textContent = '';
+    });
+    this.field.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.metaKey) {
+        event.preventDefault();
+        this.send.click();
+      }
     });
     this.form = make('div', { class: 'notes' }, this.field);
     this.element = make(

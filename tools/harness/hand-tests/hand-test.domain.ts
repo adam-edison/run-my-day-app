@@ -94,6 +94,7 @@ interface QuestionPicture {
 export interface StreamQuestion {
   id: string;
   text: string;
+  writtenAt: string;
   earlier: string[];
   pictures: QuestionPicture[];
 }
