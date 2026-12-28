@@ -32,7 +32,7 @@ describe('filter and sort values of a task', () => {
     });
     expect(values.sortValues).toEqual({
       title: 'Submit FORM',
-      status: 2,
+      status: 1,
       priority: 3,
       category: 'a1b2c3d4-0000-4000-8000-000000000001',
       tags: 'a1b2c3d4-0000-4000-8000-000000000003',

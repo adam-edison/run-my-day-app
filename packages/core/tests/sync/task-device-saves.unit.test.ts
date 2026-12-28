@@ -22,7 +22,7 @@ describe('task saves on the device', () => {
     const task = toNewDeviceTask({
       request: {
         title: 'Pay rent',
-        status: 'inbox',
+        status: 'ready',
         priority: 'none',
         categoryId: null,
         tagIds: [],
@@ -38,7 +38,7 @@ describe('task saves on the device', () => {
       id: taskId,
       createdAt: '2026-12-16T10:00:00.000Z',
       title: 'Pay rent',
-      status: 'inbox',
+      status: 'ready',
       priority: 'none',
       categoryId: null,
       tagIds: [],

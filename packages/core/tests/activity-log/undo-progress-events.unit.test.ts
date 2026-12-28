@@ -99,7 +99,7 @@ describe('events removed by an undo of progress', () => {
         itemType: 'task' as const,
         itemId: taskId,
         eventType: 'statusChanged' as const,
-        changes: { status: { old: 'started' as const, new: 'inbox' as const } },
+        changes: { status: { old: 'started' as const, new: 'ready' as const } },
       },
     ];
 

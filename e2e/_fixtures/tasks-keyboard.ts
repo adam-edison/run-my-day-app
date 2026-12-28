@@ -129,9 +129,9 @@ async function moveInStatusMenu(page: Page): Promise<void> {
   const moves = [
     ['End', 'Archived'],
     ['ArrowDown', 'Archived'],
-    ['Home', 'Inbox'],
-    ['ArrowUp', 'Inbox'],
-    ['ArrowDown', 'Ready'],
+    ['Home', 'Ready'],
+    ['ArrowUp', 'Ready'],
+    ['ArrowDown', 'Started'],
   ] as const;
   await status.focus();
   await page.keyboard.press('Enter');

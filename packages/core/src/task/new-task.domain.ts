@@ -6,7 +6,7 @@ import { taskPrioritySchema } from './task-priority.domain';
 import { dueDraftSchema, taskStatusSchema, taskTitleSchema } from './task.domain';
 import { withRepeatRules } from './task-request.domain';
 
-export const newTaskStatusSchema = taskStatusSchema.extract(['inbox', 'ready', 'started']);
+export const newTaskStatusSchema = taskStatusSchema.extract(['ready', 'started']);
 
 const newTaskDraftShape = z.strictObject({
   title: taskTitleSchema,
@@ -31,7 +31,7 @@ export type NewTaskDraft = z.input<typeof newTaskDraftSchema>;
 
 export const emptyNewTaskDraft: NewTaskDraft = {
   title: '',
-  status: 'inbox',
+  status: 'ready',
   priority: 'none',
   categoryId: null,
   tagIds: [],
