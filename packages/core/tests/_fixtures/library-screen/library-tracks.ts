@@ -6,27 +6,10 @@ import type {
 import { toLibraryTracks } from '../../../src/library-screen/library-tracks.helpers';
 import type { ListNumberRange } from '../../../src/list-query/list-query.domain';
 import type { CatalogTrack } from '../../../src/music-library/music-library.domain';
+import { toScannedTrack } from '../music-library/scanned-track';
 
 export function toCatalogTrack(path: string, tags: Partial<CatalogTrack> = {}): CatalogTrack {
-  return {
-    folderId: 'music',
-    path,
-    title: null,
-    artist: null,
-    album: null,
-    albumArtist: null,
-    discNumber: null,
-    trackNumber: null,
-    genres: [],
-    year: null,
-    bpm: null,
-    key: null,
-    language: null,
-    mood: null,
-    lengthInSeconds: 200,
-    addedAt: '2026-12-01T08:00:00.000Z',
-    ...tags,
-  };
+  return { ...toScannedTrack('music', path), addedAt: '2026-12-01T08:00:00.000Z', ...tags };
 }
 
 export function toFilter(...conditions: TrackFilter['conditions']): TrackFilter {
