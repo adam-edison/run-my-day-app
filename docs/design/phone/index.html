@@ -1034,7 +1034,7 @@ const queryText = (track) => {
 };
 function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
-  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] || !inPlaylist && queryText(track) ? `<div class="e m">${[track[1], inPlaylist ? '' : queryText(track)].filter(Boolean).join(' · ')}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
+  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;${inPlaylist ? 'gap:10px;padding-right:2px' : 'gap:2px;padding:0 2px'}" ${act(inPlaylist ? 'play' : 'trackEdit', index)}>${inPlaylist ? '' : button('plus', `Add ${track[0]} to a playlist`, 'pickPlaylist', index)}<div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] || !inPlaylist && queryText(track) ? `<div class="e m">${[track[1], inPlaylist ? '' : queryText(track)].filter(Boolean).join(' · ')}</div>` : ''}</div>${inPlaylist && now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button(now && state.playing ? 'pause' : 'play', `${now && state.playing ? 'Pause' : 'Play'} ${track[0]}`, 'play', index)}</div>`;
 }
 tracks.push(
   ['Paper Boats', 'Mara Lindqvist', 'warm', 76, '4:44', 'Quiet Rooms', 'Piano', 2022], ['Open Road, Slowly', 'Inés Calder', 'upbeat', 112, '3:31', 'Long Way Home', 'Folk', 2018], ['Window Light', 'Teo Abara', 'calm', 70, '3:48', 'North Room', 'Ambient', 2024], ['Lindenstrasse', 'Odessa Fields', 'warm', 94, '5:10', 'Late Train Home', 'Jazz', 2017],
@@ -1916,8 +1916,8 @@ const jumpButtons = () => (state.signedOut || onRun() || state.overlay || state.
 let jumpTimer;
 document.addEventListener('scroll', (event) => { if (event.target.id !== 'list') return; const node = $('.jump'), box = event.target; if (!node || box.scrollHeight < box.clientHeight * 1.6 || state.quietScroll) return; node.hidden = false; node.children[0].disabled = box.scrollTop < 4; node.children[1].disabled = box.scrollTop + box.clientHeight > box.scrollHeight - 4; clearTimeout(jumpTimer); jumpTimer = setTimeout(() => { node.hidden = true; }, 2200); }, true);
 let holdTimer, held = false;
-const openHold = (row) => { if (row.dataset.a === 'play') editTrack(Number(row.dataset.v)); else state.overlay = { kind: 'sheet', name: 'hold', id: `task|${row.dataset.v}` }; render(); };
-const holdRow = (event) => (['Tasks', 'Library', 'TrackGroup'].includes(here()) && !state.overlay ? event.target.closest?.('#list .row[data-a="task"], #list .row[data-a="play"]') : null);
+const openHold = (row) => { if (row.dataset.a === 'trackEdit') editTrack(Number(row.dataset.v)); else state.overlay = { kind: 'sheet', name: 'hold', id: `task|${row.dataset.v}` }; render(); };
+const holdRow = (event) => (['Tasks', 'Library', 'TrackGroup'].includes(here()) && !state.overlay ? event.target.closest?.('#list .row[data-a="task"], #list .row[data-a="trackEdit"]') : null);
 document.addEventListener('contextmenu', (event) => { const row = holdRow(event); if (!row) return; event.preventDefault(); clearTimeout(holdTimer); openHold(row); });
 document.addEventListener('pointerdown', (event) => { held = false; const row = event.button === 0 && holdRow(event); if (row) holdTimer = setTimeout(() => { held = true; openHold(row); }, 550); });
 for (const name of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(name, () => clearTimeout(holdTimer), true);
