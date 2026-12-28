@@ -9,7 +9,7 @@ import { openAddWindow } from '../../_fixtures/task/add-window';
 import { openViews } from '../../_fixtures/task-view/view-tools';
 
 describe('adding a task on the Tasks page with a view chosen', () => {
-  it('lists Recently Added with its count, shows only the tasks of the last 7 days, and puts a new Ready task first', async () => {
+  it('lists Recently Added with its count and no menu, shows only the tasks of the last 7 days, and puts a new Ready task first', async () => {
     const user = userEvent.setup();
     const taskApi = new TaskApiFake([
       {
@@ -23,6 +23,7 @@ describe('adding a task on the Tasks page with a view chosen', () => {
     const views = await openViews(user);
     const recentlyAdded = await within(views).findByRole('button', { name: 'Recently Added' });
     expect(within(recentlyAdded).getByText('1')).toBeOnTheScreen();
+    expect(within(views).queryByRole('button', { name: 'More for Recently Added' })).toBeNull();
     await user.press(recentlyAdded);
 
     const list = screen.getByLabelText('Tasks');

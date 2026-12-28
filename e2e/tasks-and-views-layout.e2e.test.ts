@@ -16,7 +16,7 @@ import {
   openViews,
   showDoneAndCanceled,
 } from './_fixtures/task-view-tools';
-import { createTaskView } from './_fixtures/task-views';
+import { createEmptyTaskView } from './_fixtures/task-views';
 import { completeTaskThroughApi, openAddWindow, openPlan } from './_fixtures/tasks';
 import { expect, test } from './_fixtures/test-with-server';
 
@@ -38,6 +38,15 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     expect(emptyText.x + emptyText.width / 2).toBeCloseTo(393 / 2, 0);
   });
 
+  const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
+  await checkScreen(page, 'the list of views without a saved view', async () => {
+    await page.reload();
+    const views = await openViews(page);
+    await expect(views.getByRole('button', { name: 'Recently Added', exact: true })).toBeVisible();
+  });
+  await page.keyboard.press('Escape');
+  await expect(viewDialog).toBeHidden();
+
   await checkScreen(page, 'the Tasks page with 14 tasks in four statuses', async () => {
     const statuses = ['ready', 'started', 'canceled'] as const;
     for (let number = 1; number <= 11; number += 1) {
@@ -46,7 +55,6 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
     }
     const taxes = await addTask(page, { title: 'File taxes', status: 'ready', due: late });
     await completeTaskThroughApi(page, taxes.id);
-    const first = await addTask(page, { title: 'Water the plants', status: 'ready' });
     const last = await addTask(page, { title: longTitle, status: 'ready', due: late });
     await createManualView(page, longView, [first.id, last.id]);
     await page.reload();
@@ -135,9 +143,8 @@ test('nothing on the Tasks page, in its views, or in their dialogs is cut off, o
 
   await checkScreen(page, 'the list of 32 views, one with a name of 200 letters', async () => {
     const names = Array.from({ length: 28 }, (_, index) => `View ${index + 1}`);
-    const filter = { type: 'group', match: 'all', conditions: [] };
     for (const name of names) {
-      await createTaskView(page, name, filter);
+      await createEmptyTaskView(page, name);
     }
     await page.reload();
     await openViews(page);
