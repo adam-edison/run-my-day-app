@@ -17,27 +17,28 @@ const LONGEST_PIECE = 100_000;
 
 export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   private readonly database: DeviceDatabase;
+  private readonly knownRuns = new Map<string, SavedRun>();
 
   constructor(database: DeviceDatabase) {
     this.database = database;
   }
 
   readRuns(): DeviceRuns {
-    return this.database.transaction(readDeviceRuns);
+    return this.database.transaction(transaction => this.readDeviceRuns(transaction));
   }
 
   readRunningDevice(): RunningDevice {
     return this.database.transaction(transaction => {
       const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const { runs } = readDeviceRuns(transaction);
+      const { runs } = this.readDeviceRuns(transaction);
       return { deviceId, takenAt, savedAt, runs };
     });
   }
 
   saveRun(run: SavedRun, save: RunsSave): void {
-    this.database.transaction(transaction => {
+    const isSaved = this.database.transaction(transaction => {
       if (readDevice(transaction).elsewhere !== null) {
-        return;
+        return false;
       }
 
       transaction
@@ -46,7 +47,12 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         .onConflictDoUpdate({ target: deviceRun.id, set: { run } })
         .run();
       queueRuns(transaction, save);
+      return true;
     });
+
+    if (isSaved) {
+      this.knownRuns.set(run.runId, run);
+    }
   }
 
   removeRun(runId: string, save: RunsSave): void {
@@ -72,9 +78,9 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   }
 
   followServer(server: RunningDevice | null): FollowedRuns {
-    return this.database.transaction(transaction => {
+    const followed = this.database.transaction((transaction): FollowedRuns => {
       const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const device = { deviceId, takenAt, savedAt, ...readDeviceRuns(transaction) };
+      const device = { deviceId, takenAt, savedAt, ...this.readDeviceRuns(transaction) };
       const { runs, elsewhere } = toDeviceRuns({ device, server });
       const entries = readStoredEntries(transaction);
       const isSaveWaiting = entries.some(entry => isRunsSave(entry) && entry.refusal === null);
@@ -95,6 +101,27 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         .run();
       return { runs, elsewhere, isSaved: true };
     });
+
+    if (followed.isSaved) {
+      this.knowOnly(followed.elsewhere?.runs ?? followed.runs);
+    }
+
+    return followed;
+  }
+
+  private knowOnly(runs: SavedRun[]): void {
+    this.knownRuns.clear();
+    runs.forEach(run => this.knownRuns.set(run.runId, run));
+  }
+
+  private readDeviceRuns(transaction: DeviceTransaction): DeviceRuns {
+    const { elsewhere } = readDevice(transaction);
+    const saved = transaction.select({ id: deviceRun.id }).from(deviceRun).all();
+    const runs = saved.map(({ id }) => this.knownRuns.get(id) ?? readRun(transaction, id));
+    this.knowOnly(runs);
+    return elsewhere === null
+      ? { runs, elsewhere: null }
+      : { runs: [], elsewhere: { ...elsewhere, runs } };
   }
 }
 
@@ -106,15 +133,6 @@ function readDevice(transaction: DeviceTransaction) {
   }
 
   return device;
-}
-
-function readDeviceRuns(transaction: DeviceTransaction): DeviceRuns {
-  const { elsewhere } = readDevice(transaction);
-  const saved = transaction.select({ id: deviceRun.id }).from(deviceRun).all();
-  const runs = saved.map(({ id }) => readRun(transaction, id));
-  return elsewhere === null
-    ? { runs, elsewhere: null }
-    : { runs: [], elsewhere: { ...elsewhere, runs } };
 }
 
 function readRun(transaction: DeviceTransaction, id: string): SavedRun {

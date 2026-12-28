@@ -136,7 +136,7 @@ describe('the running device on SQLite', () => {
     expect(store.readRuns()).toEqual({ runs: [], elsewhere: laptop });
   });
 
-  it('reads back a run of 2 million characters without a read above 1 MB', async () => {
+  it('reads back a run of 2 million characters after a restart, without a read above 1 MB', async () => {
     const reads: number[] = [];
     const database = await openDeviceDatabase((_sql, _rowCount, characters) =>
       reads.push(characters)
@@ -151,9 +151,11 @@ describe('the running device on SQLite', () => {
     const store = new DeviceRunStoreClient(database);
 
     store.saveRun(longRun, { changeId: 'first-change', now: longRun.savedAt });
+    const { runs } = new DeviceRunStoreClient(database).readRuns();
 
     expect(JSON.stringify(longRun).length).toBeGreaterThan(2_000_000);
-    expect(store.readRuns()).toEqual({ runs: [longRun], elsewhere: null });
+    expect(runs).toEqual([longRun]);
+    expect(Math.max(...reads)).toBeGreaterThan(50_000);
     expect(Math.max(...reads)).toBeLessThan(500_000);
   });
 });
