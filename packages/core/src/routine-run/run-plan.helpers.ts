@@ -78,8 +78,9 @@ function toEntryTasks(
       return [{ task: entry.task, routines }];
     }
 
-    const inner = { key: `${index}:${entry.routine.id}`, name: entry.routine.name };
-    return entry.routine.isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
+    const { id: routineId, name, isArchived } = entry.routine;
+    const inner = { key: `${index}:${routineId}`, name, routineId };
+    return isArchived ? [] : toEntryTasks(entry.routine, [...routines, inner]);
   });
 }
 

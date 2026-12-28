@@ -2,6 +2,7 @@ import { assertEvent } from 'xstate';
 
 import { toContentsWithoutTask, toLeavingTasks } from './background-task.helpers';
 import type { BackgroundStepEnd, TaskPlacement } from './background-task.domain';
+import { toFollowedInnerRuns } from './inner-run.helpers';
 import type {
   RoutineRunClock,
   RoutineRunContext,
@@ -39,7 +40,10 @@ export function createBackgroundContents(clock: RoutineRunClock) {
     tasksPlaced: ({ context, event }: RoutineRunPieceInput) => {
       assertEvent(event, 'tasksPlaced');
       const now = readNow(clock);
-      return toPlacedContents(context, event, now);
+      const placed = toPlacedContents(context, event, now);
+      const endTimes = event.ends.map(({ endedAt }) => endedAt);
+      const placedAt = endTimes.length > 0 ? Math.max(...endTimes) : now;
+      return { ...placed, ...toFollowedInnerRuns({ ...context, ...placed }, placedAt) };
     },
   };
 }

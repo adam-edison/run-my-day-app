@@ -16,6 +16,8 @@ import {
   toStoppedStepContents,
   toTimeLeft,
 } from './routine-run-steps.helpers';
+import type { RunIdsInterface } from './inner-run.domain';
+import { withInnerRunIds } from './inner-run.helpers';
 import { skipTransitions } from './run-skip.helpers';
 import { writeRun } from './routine-run-requests.helpers';
 import { toLooplessStepSaves, toRoutineWithoutTasks, toRunSteps } from './run-plan.helpers';
@@ -73,6 +75,8 @@ const emptyRunContents = {
   awayTaskIds: [],
   stoppedTaskIds: [],
   busyTaskIds: [],
+  innerRuns: [],
+  innerRunRecords: [],
   saves: [],
   notes: [],
   isRestored: false,
@@ -110,6 +114,7 @@ export function createRunGuards(clock: RoutineRunClock) {
     isPaused: ({ context }: RoutineRunPieceInput) => context.pausedAt !== null,
     isPauseTimed: ({ context }: RoutineRunPieceInput) => context.pauseSeconds !== null,
     isRunOver: ({ context }: RoutineRunPieceInput) => context.currentIndex >= context.steps.length,
+    hasInnerRunRecord: ({ context }: RoutineRunPieceInput) => context.innerRunRecords.length > 0,
     hasSaveWaiting: ({ context }: RoutineRunPieceInput) => context.saves.length > 0,
     hasTimeLeft: ({ context }: RoutineRunPieceInput) => toTimeLeft(context, clock) > 0,
     isWaitingForDone: ({ context }: RoutineRunPieceInput) =>
@@ -126,11 +131,12 @@ export function createRunGuards(clock: RoutineRunClock) {
   };
 }
 
-export function createRunContents(clock: RoutineRunClock) {
+export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) {
   return {
     started: (input: RoutineRunPieceInput) => {
       const now = clock.now();
-      return toStartedContents(input, now);
+      const contents = toStartedContents(input, now);
+      return { ...contents, steps: withInnerRunIds(contents.steps, ids) };
     },
     endedAtTimeUp: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);

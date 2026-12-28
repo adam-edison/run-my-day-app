@@ -155,8 +155,12 @@ export function toRunStore() {
 
 export function startKeptRun(tasks: Task[], runStore: RunStoreInterface) {
   const routine = toRoutine('Morning routine', tasks);
+  return startKeptRunOf(routine, runStore);
+}
+
+export function startKeptRunOf(routine: Routine, runStore: RunStoreInterface) {
   const getRoutine = vi.fn().mockResolvedValue({ type: 'loaded', routine });
-  const [task = toTask('Shower', 60)] = tasks;
+  const task = toTask('Shower', 60);
   const runLogApi = toRunLogApi();
   const markStepDone = toMarkedDone(task);
   const apis = { ...toApis({ getRoutine, markStepDone, runLogApi }), runStore };

@@ -91,6 +91,34 @@ Dec 18 09:00  Morning routine shows "yesterday"
 Evening routine never started                            -> Evening routine shows "Not run yet"
 ```
 
+A routine that plays inside another routine has a run of its own, inside the outer run. It starts when the outer run reaches its first step, and it is complete when its last entry ends. When the outer run stops before then, both runs are incomplete. A routine that the outer run does not reach, or that has nothing to play, has no run.
+
+```text
+Morning routine: Make bed, Cleaning routine, Shower
+Cleaning routine: Wipe counter, Sweep floor
+
+08:00  Morning routine starts
+08:05  Make bed done, Wipe counter starts -> Cleaning routine's run starts; its last run is today
+08:15  Sweep floor done, Shower starts    -> Cleaning routine's run is complete
+08:25  Shower done                        -> Morning routine's run is complete
+
+stop during Make bed      -> Cleaning routine has no run
+stop during Wipe counter  -> both runs are incomplete; Cleaning routine's last run is today
+```
+
+A task of the inner routine that is in the background keeps the inner run open. The inner run is complete when that task ends.
+
+```text
+Morning routine: Housework, Shower, Breakfast
+Housework: Laundry (Load washer 5 min, Wash 30 min in the background, Load dryer 5 min), Vacuum
+
+08:00  Load washer starts                  -> Housework's run starts
+08:05  Wash goes to the background, Vacuum starts
+08:15  Vacuum done, Shower starts          -> Housework's run stays open
+08:45  Shower done, Load dryer starts
+08:50  Load dryer done, Breakfast starts   -> Housework's run is complete
+```
+
 A task not reached before a routine run stopped stays due. It plays at the routine's next run.
 
 An entry plays only under these conditions:

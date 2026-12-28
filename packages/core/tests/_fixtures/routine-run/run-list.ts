@@ -6,12 +6,13 @@ import {
   toRoutineRunState,
   toRunListState,
 } from '../../../src/routine-run/routine-run';
+import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
 import { toRoutine } from '../routine-editor/ready-routine-editor';
 import { openRunActor, toRunLogApi, toRunStore } from './routine-run';
 
 export function openRunList(
-  tasksByRoutine: Record<string, Task[] | 'unreachable'>,
+  tasksByRoutine: Record<string, (Task | Routine)[] | 'unreachable'>,
   runStore: RoutineRunApis['runStore'] = toRunStore()
 ) {
   const runLogApi = toRunLogApi();

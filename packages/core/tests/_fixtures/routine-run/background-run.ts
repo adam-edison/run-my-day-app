@@ -6,6 +6,7 @@ import {
   toBackgroundSteps,
   toRoutineRunState,
 } from '../../../src/routine-run/routine-run';
+import type { Routine } from '../../../src/routine/routine';
 import type { Task } from '../../../src/task/task';
 import { toTask } from '../routine-editor/ready-routine-editor';
 import { openRunList } from './run-list';
@@ -36,7 +37,7 @@ export function toLaundry(): Task {
 
 export async function openRunAt(
   time: string,
-  routines: Record<string, Task[]>,
+  routines: Record<string, (Task | Routine)[]>,
   runStore?: RunStoreInterface
 ) {
   vi.setSystemTime(toMoment(time));

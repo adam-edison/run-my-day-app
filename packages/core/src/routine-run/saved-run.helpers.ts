@@ -1,6 +1,18 @@
 import type { RoutineRunContext, SavedRun } from './routine-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
+const contentsOfOlderRun = {
+  pauseSeconds: null,
+  pauseChanges: [],
+  extendedMilliseconds: 0,
+  extensions: [],
+  skippedIndexes: [],
+  awayTaskIds: [],
+  stoppedTaskIds: [],
+  innerRuns: [],
+  innerRunRecords: [],
+};
+
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {
   const {
     runId,
@@ -21,6 +33,8 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     skippedIndexes,
     awayTaskIds,
     stoppedTaskIds,
+    innerRuns,
+    innerRunRecords,
     saves,
   } = context;
   return {
@@ -42,36 +56,15 @@ export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRu
     skippedIndexes,
     awayTaskIds,
     stoppedTaskIds,
+    innerRuns,
+    innerRunRecords,
     saves,
     savedAt,
   };
 }
 
-export function toRestoredContents(
-  {
-    savedAt,
-    pauseSeconds = null,
-    pauseChanges = [],
-    extendedMilliseconds = 0,
-    extensions = [],
-    skippedIndexes = [],
-    awayTaskIds = [],
-    stoppedTaskIds = [],
-    ...savedRun
-  }: SavedRun,
-  now: number
-) {
-  const kept = {
-    ...savedRun,
-    pauseSeconds,
-    pauseChanges,
-    extendedMilliseconds,
-    extensions,
-    skippedIndexes,
-    awayTaskIds,
-    stoppedTaskIds,
-    busyTaskIds: [],
-  };
+export function toRestoredContents({ savedAt, ...savedRun }: SavedRun, now: number) {
+  const kept = { ...contentsOfOlderRun, ...savedRun, busyTaskIds: [] };
   const run = toContextAfterPause(kept, now);
   const pauseEndsAt = toPauseEndsAt(kept);
   const downtimeStart = pauseEndsAt > now ? savedAt : Math.max(savedAt, pauseEndsAt);

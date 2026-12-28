@@ -13,8 +13,10 @@ import type {
 import type { Task } from '../task/task.domain';
 import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { BackgroundTask, TaskOrigin, TaskPlacement } from './background-task.domain';
+import type { InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
+  InnerRunRecord,
   PauseChange,
   RunLogApiInterface,
   StepExtension,
@@ -32,6 +34,8 @@ export interface RunGroup {
 export interface RunRoutine {
   key: string;
   name: string;
+  routineId?: string;
+  runId?: string;
 }
 
 export interface PlayedTask {
@@ -94,6 +98,8 @@ export interface SavedRun {
   skippedIndexes?: number[];
   awayTaskIds?: string[];
   stoppedTaskIds?: string[];
+  innerRuns?: InnerRun[];
+  innerRunRecords?: InnerRunRecord[];
   saves: StepSave[];
   savedAt: number;
 }
@@ -112,7 +118,7 @@ export interface RoutineRunApis {
   dayAndTimeApi: DayAndTimeHistoryApiInterface;
   runLogApi: RunLogApiInterface;
   runStore: RunStoreInterface;
-  ids: { createId(): string };
+  ids: RunIdsInterface;
 }
 
 export interface RoutineRunClock {
@@ -138,6 +144,8 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   awayTaskIds: string[];
   stoppedTaskIds: string[];
   busyTaskIds: string[];
+  innerRuns: InnerRun[];
+  innerRunRecords: InnerRunRecord[];
   isRestored: boolean;
   isStartRecorded: boolean;
   notes: SaveNote[];
