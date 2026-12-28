@@ -1,7 +1,27 @@
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
-import { createRunListSetup, emptyRunList } from './run-list-setup.helpers';
+import { emptyRunList } from './run-list.domain';
+import { createRunListSetup } from './run-list-setup.helpers';
 
 const forwardedToShownRun = { actions: 'forwardToShownRun' } as const;
+
+const movedHere = ['followDevice', 'dropEndedRuns', 'takeRuns', 'moveRunsHere'] as const;
+
+const movingState = {
+  invoke: { src: 'readNewestRuns' },
+  on: {
+    runRequested: { actions: 'keepRequest' },
+    runOpened: {},
+    runHere: {},
+    runsRead: [
+      {
+        guard: 'isRequestElsewhere',
+        target: 'settled',
+        actions: [...movedHere, 'raiseMovedRequest', 'holdWaitingRuns'],
+      },
+      { target: 'settled', actions: ['followDevice', 'raiseMovedRequest', 'holdWaitingRuns'] },
+    ],
+  },
+} as const;
 
 export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
   return createRunListSetup(apis, clock).createMachine({
@@ -29,18 +49,30 @@ export function createRunListMachine(apis: RoutineRunApis, clock: RoutineRunCloc
         },
       },
       open: {
+        initial: 'settled',
+        states: { settled: {}, moving: movingState },
         on: {
           closed: { target: 'closed', actions: 'closeRuns' },
+          runsRead: { actions: ['followDevice', 'holdWaitingRuns'] },
+          runHere: { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
           runRequested: [
-            { guard: 'isRunListed', actions: ['resumeRun', 'holdWaitingRuns'] },
+            { guard: 'isRunListed', actions: ['takeRuns', 'resumeRun', 'holdWaitingRuns'] },
             { guard: 'isStarting' },
+            { guard: 'hasRunsElsewhere', target: '.moving', actions: 'keepRequest' },
             { actions: ['dropEndedRuns', 'startRun'] },
           ],
+          startConfirmed: { actions: ['dropEndedRuns', 'startRun'] },
           runOpened: [{ guard: 'isOccupied' }, { actions: ['dropEndedRuns', 'startRun'] }],
-          runResumed: { actions: ['resumeRun', 'holdWaitingRuns'] },
+          runResumed: { actions: ['takeRuns', 'resumeRun', 'holdWaitingRuns'] },
           'xstate.snapshot.*': [
-            { guard: 'isFromStartingRun', actions: ['recordStartingRun', 'holdWaitingRuns'] },
-            { guard: 'isRunChanged', actions: ['recordRunChange', 'holdWaitingRuns'] },
+            {
+              guard: 'isFromStartingRun',
+              actions: ['recordStartingRun', 'joinRunsElsewhere', 'holdWaitingRuns'],
+            },
+            {
+              guard: 'isRunChanged',
+              actions: ['recordRunChange', 'joinRunsElsewhere', 'holdWaitingRuns'],
+            },
           ],
           messageClosed: { actions: 'closeMessage' },
           noteClosed: { actions: 'closeOldestNote' },

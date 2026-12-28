@@ -8,7 +8,8 @@ import { toGroupEstimateSeconds } from '../task/task-estimate.helpers';
 import { toCompletionRecord } from '../task/completion-record.helpers';
 import { completeAllSteps, restartRecurringTask } from '../task/task-progress.helpers';
 import type { Step, Task, TaskStatus } from '../task/task.domain';
-import type { PlayedTask, RunGroup, RunRoutine, RunStep, StepSave } from './routine-run.domain';
+import type { PlayedTask } from './routine-run.domain';
+import type { RunGroup, RunRoutine, RunStep, StepSave } from './saved-run.domain';
 
 const runnableStatuses = new Set<TaskStatus>(['ready', 'started']);
 

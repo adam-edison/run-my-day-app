@@ -34,6 +34,12 @@ export class ActivityLogService implements ActivityLogServiceInterface {
   }
 
   async recordRunEnd(record: RunEndRecord): Promise<void> {
+    const endedRunIds = await this.findEndedRunIds([record.runId]);
+
+    if (endedRunIds.length > 0) {
+      return;
+    }
+
     const events = toRunEndedEvents(record);
 
     for (const [index, event] of events.entries()) {
@@ -41,8 +47,18 @@ export class ActivityLogService implements ActivityLogServiceInterface {
     }
   }
 
+  async findEndedRunIds(runIds: string[]): Promise<string[]> {
+    const endIds = runIds.map(runId => this.toRunEventId(runId, 'end 0'));
+    const savedIds = await this.activityLogRepository.findSavedEventIds(endIds, this.userId);
+    return runIds.filter((_, index) => savedIds.includes(endIds[index] ?? ''));
+  }
+
   private async addRunEvent(runId: string, event: NewActivityEvent, name: string): Promise<void> {
-    const id = this.derivedIdClient.toDerivedId(runId, `${this.userId} ${name}`);
+    const id = this.toRunEventId(runId, name);
     await this.activityLogRepository.addEventWithId(event, id, this.userId);
+  }
+
+  private toRunEventId(runId: string, name: string): string {
+    return this.derivedIdClient.toDerivedId(runId, `${this.userId} ${name}`);
   }
 }

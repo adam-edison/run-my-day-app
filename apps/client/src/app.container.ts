@@ -83,7 +83,7 @@ export function createAppClients(): AppClients {
   const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
-  const deviceRun = new DeviceRunClient(deviceLoader, ids);
+  const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),

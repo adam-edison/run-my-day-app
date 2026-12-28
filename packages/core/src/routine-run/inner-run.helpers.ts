@@ -1,11 +1,5 @@
-import type {
-  InnerRun,
-  InnerRunContents,
-  RoutineRunContext,
-  RunIdsInterface,
-  RunRoutine,
-  RunStep,
-} from './routine-run.domain';
+import type { InnerRunContents, RoutineRunContext, RunIdsInterface } from './routine-run.domain';
+import type { InnerRun, RunRoutine, RunStep } from './saved-run.domain';
 import type { InnerRunRecord, RunEndRecord } from './run-record.domain';
 
 export function withInnerRunIds(steps: RunStep[], ids: RunIdsInterface): RunStep[] {

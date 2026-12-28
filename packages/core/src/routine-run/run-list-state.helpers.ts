@@ -1,6 +1,8 @@
 import type { RoutineRunState } from './routine-run.domain';
+import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
+import type { ListedRun, RunListSnapshot, RunListState, WaitingRun } from './run-list.domain';
+import { toRunsInPauseOrder } from './run-list-moves.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
   routineId: '',
@@ -17,24 +19,36 @@ const noRunState: Omit<RoutineRunState, 'phase'> = {
   notes: [],
 };
 
-export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineRunState {
+export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
+  const { context } = snapshot;
   const [shown] = listShownRun(context.runs);
+  const isSettled = snapshot.matches({ open: 'settled' });
+  const isStartMoving = !isSettled && context.request?.type === 'runRequested';
 
-  if (shown === undefined) {
-    return { ...noRunState, phase: value === 'open' ? 'idle' : 'loading' };
+  if (shown === undefined || isStartMoving) {
+    return { ...noRunState, phase: isSettled ? 'idle' : 'loading' };
   }
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
   return { ...toRunState(shown.snapshot), notes };
 }
 
-export function toRunListState({ context }: RunListSnapshot): RunListState {
+export function toRunListState(snapshot: RunListSnapshot): RunListState {
+  const { context } = snapshot;
   const waiting = toWaitingRuns(context.runs);
   const waitingRuns = waiting.map(({ snapshot }) => {
     const { runId, routineId, routineName } = snapshot.context;
     return { runId, routineId, routineName };
   });
-  return { waitingRuns, message: context.message };
+  const { phase } = toRoutineRunState(snapshot);
+  const [runElsewhere = null] = listRunElsewhere(context.elsewhere);
+  const isStartLoading = phase === 'loading' && context.request?.type !== 'runHere';
+  return {
+    waitingRuns,
+    runElsewhere: isStartLoading ? null : runElsewhere,
+    hasOtherRunningDevice: context.elsewhere !== null,
+    message: context.message,
+  };
 }
 
 export function listShownRun(runs: ListedRun[]): ListedRun[] {
@@ -49,4 +63,11 @@ export function toWaitingRuns(runs: ListedRun[]): ListedRun[] {
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
   return phase === 'running' || phase === 'paused';
+}
+
+function listRunElsewhere(elsewhere: RunningDevice | null): WaitingRun[] {
+  const runs = toRunsInPauseOrder(elsewhere?.runs ?? []);
+  return runs
+    .slice(-1)
+    .map(({ runId, routineId, routineName }) => ({ runId, routineId, routineName }));
 }

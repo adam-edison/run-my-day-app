@@ -2,47 +2,44 @@ import { assertEvent, assign, enqueueActions, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock } from './routine-run.domain';
 import { createRoutineRunMachine } from './routine-run.machine';
-import type { RunListMachineTypes } from './run-list.domain';
+import { emptyRunList, type RunListMachineTypes, shownRunCommands } from './run-list.domain';
 import {
   isOccupied,
   isPlainPaused,
+  isRequestElsewhere,
   isRunChanged,
   isSettled,
   isStarting,
   listRequestedRun,
   toChangedRuns,
-  toRunsInPauseOrder,
   toStartedRuns,
 } from './run-list-changes.helpers';
-import { createSavedRunsRead } from './run-list-requests.helpers';
+import {
+  hasRunsElsewhere,
+  toRestoredRuns,
+  toRunsLeftHere,
+  toRunsMovedHere,
+  toUnlistedRuns,
+} from './run-list-moves.helpers';
+import { createNewestRunsRead, createSavedRunsRead, takeRuns } from './run-list-requests.helpers';
 import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
-
-export const emptyRunList = { runs: [], startingRun: null, request: null, message: null };
-
-const shownRunCommands = [
-  'retried',
-  'doneConfirmed',
-  'stepSkipped',
-  'taskSkipped',
-  'paused',
-  'resumed',
-  'extended',
-  'stopConfirmed',
-] as const;
 
 export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock) {
   return setup({
     types: {} as RunListMachineTypes,
     actors: {
       readSavedRuns: createSavedRunsRead(apis.runStore),
+      readNewestRuns: createNewestRunsRead(apis.runStore),
       routineRun: createRoutineRunMachine(apis, clock),
     },
     guards: {
       isRunListed: input => listRequestedRun(input).length > 0,
       isStarting,
       isOccupied,
+      isRequestElsewhere,
+      hasRunsElsewhere: ({ context }) => hasRunsElsewhere(context),
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
       isRunChanged: ({ context, event }) => {
@@ -53,7 +50,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
     },
     actions: {
       keepRequest: assign(({ context, event }) => {
-        assertEvent(event, ['runRequested', 'runOpened']);
+        assertEvent(event, ['runRequested', 'runOpened', 'runHere']);
         const isStartKept = context.request?.type === 'runRequested';
         return isStartKept && event.type === 'runOpened' ? {} : { request: event };
       }),
@@ -63,18 +60,56 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           enqueue.assign({ request: null });
         }
       }),
+      raiseMovedRequest: enqueueActions(({ context, enqueue }) => {
+        const { request } = context;
+
+        if (request?.type === 'runRequested') {
+          const [listed] = listRequestedRun({ context, event: request });
+          enqueue.raise(listed === undefined ? { ...request, type: 'startConfirmed' } : request);
+        }
+
+        enqueue.assign({ request: null });
+      }),
       listSavedRuns: assign(({ context, event, spawn }) => {
         assertEvent(event, 'runsRead');
-        const savedRuns = toRunsInPauseOrder(event.runs);
-        const runs = savedRuns.map(savedRun => {
-          const { runId, routineId } = savedRun;
-          const { deviceTimeZone } = context;
-          const input = { deviceTimeZone, runId, routineId, savedRun };
-          const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
-          return { actor, snapshot: actor.getSnapshot() };
-        });
-        return { runs };
+        const runs = toRestoredRuns(event.runs, context, input =>
+          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
+        );
+        return { runs, elsewhere: event.elsewhere };
       }),
+      followDevice: enqueueActions(({ context, event, enqueue }) => {
+        assertEvent(event, 'runsRead');
+        const left = toRunsLeftHere(context.runs, event);
+        const movedAway = context.runs.filter(run => !left.includes(run));
+        const unlisted = toUnlistedRuns(context, event);
+        const message = movedAway.length > 0 ? null : context.message;
+        movedAway.forEach(({ actor }) => enqueue.stopChild(actor));
+        enqueue.assign(({ spawn }) => {
+          const joined = toRestoredRuns(unlisted, context, input =>
+            spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
+          );
+          return { runs: [...joined, ...left], elsewhere: event.elsewhere, message };
+        });
+      }),
+      joinRunsElsewhere: assign(({ context, spawn }) => {
+        if (context.elsewhere === null || !context.runs.some(isGoing)) {
+          return {};
+        }
+
+        const now = clock.now();
+        const joined = toRunsMovedHere(context, now, input =>
+          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
+        );
+        return { runs: [...joined, ...context.runs], elsewhere: null };
+      }),
+      moveRunsHere: assign(({ context, spawn }) => {
+        const now = clock.now();
+        const moved = toRunsMovedHere(context, now, input =>
+          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
+        );
+        return { runs: [...context.runs, ...moved], elsewhere: null, message: null };
+      }),
+      takeRuns: () => takeRuns(apis.runStore, clock),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
         const dropped = context.runs.filter(run => !isGoing(run) && isSettled(run));
         dropped.forEach(({ actor }) => enqueue.stopChild(actor));
@@ -86,7 +121,7 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
         }
 
         enqueue.assign(({ event, spawn }) => {
-          assertEvent(event, ['runRequested', 'runOpened']);
+          assertEvent(event, ['runRequested', 'runOpened', 'startConfirmed']);
           const { runId, routineId } = event;
           const { deviceTimeZone, runs } = context;
           const input = { deviceTimeZone, runId, routineId, savedRun: null };

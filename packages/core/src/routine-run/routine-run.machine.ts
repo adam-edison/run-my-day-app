@@ -65,7 +65,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       loading: {
         invoke: { src: 'loadRoutine', input: ({ context }) => context.routineId },
         on: {
-          loaded: { target: 'active', actions: ['startRun', 'saveRun'] },
+          loaded: { target: 'active', actions: ['startRun', 'takeRuns', 'saveRun'] },
           loadRefused: 'notFound',
           loadFailed: 'loadFailed',
         },

@@ -1,4 +1,5 @@
 import { DeviceOutboxClient } from '../../../src/device-data/api/device-outbox.client';
+import { DeviceRunStoreClient } from '../../../src/device-data/api/device-run-store.client';
 import { DeviceStoreClient } from '../../../src/device-data/api/device-store.client';
 import type {
   DeviceDatabase,
@@ -20,7 +21,8 @@ export function createOpenDeviceData(
 ): DeviceDataFake {
   const store = new DeviceStoreClient(database, momentSource);
   const outbox = new DeviceOutboxClient(database);
-  return new OpenDeviceDataFake({ database, store, outbox });
+  const runs = new DeviceRunStoreClient(database);
+  return new OpenDeviceDataFake({ database, store, outbox, runs });
 }
 
 export function createOpenDeviceLoader(
@@ -31,7 +33,9 @@ export function createOpenDeviceLoader(
     whenOpen: () => deviceData.whenOpen(),
     whenCopied: () => deviceData.whenOpen(),
     whenLoaded: () => deviceData.whenOpen(),
+    refreshRuns: async () => undefined,
     queueChange,
+    noticeTakenRuns: () => undefined,
   };
 }
 

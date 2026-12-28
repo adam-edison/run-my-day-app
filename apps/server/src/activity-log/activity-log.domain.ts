@@ -15,6 +15,7 @@ export interface ActivityLogRepositoryInterface {
   addEvents(events: NewActivityEvent[], userId: string): Promise<string[]>;
   addEventWithId(event: NewActivityEvent, id: string, userId: string): Promise<string[]>;
   findEvents(userId: string): Promise<ActivityEvent[]>;
+  findSavedEventIds(ids: string[], userId: string): Promise<string[]>;
   findLatestEvents(itemId: string, userId: string): Promise<ActivityEvent[]>;
   findItemEvents(itemIds: string[], userId: string): Promise<ActivityEvent[]>;
   findLatestRunStarts(userId: string): Promise<RoutineRunStart[]>;
@@ -93,6 +94,7 @@ export interface ActivityLogServiceInterface {
   findEvents(): Promise<ActivityEvent[]>;
   recordRunStart(record: RunStartRecord): Promise<void>;
   recordRunEnd(record: RunEndRecord): Promise<void>;
+  findEndedRunIds(runIds: string[]): Promise<string[]>;
 }
 
 export interface ActivityLogRepositoryInput {

@@ -1,7 +1,7 @@
 import { assign, fromPromise, setup } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
-import { refreshDevice, sendFirstEntry } from './sync-requests.helpers';
+import { refreshDevice, refreshRuns, sendFirstEntry } from './sync-requests.helpers';
 import {
   initialSyncContext,
   type SendOutcome,
@@ -11,13 +11,21 @@ import {
 
 const refreshPauseMilliseconds = 1000;
 
-const retry = { target: 'sending', actions: 'clearRetries' } as const;
+const retry = { target: 'sending', actions: ['clearRetries', 'recordOutdatedCopy'] } as const;
+
+const refreshed = [
+  { guard: 'hasQueuedChange', target: 'sending', actions: 'recordOnline' },
+  { target: 'pausing', actions: 'recordOnline' },
+] as const;
+
+const sendAndRefresh = { target: 'sending', actions: 'recordOutdatedCopy' } as const;
 
 export function createSyncMachine(apis: SyncApis) {
   return setup({
     types: {} as SyncMachineTypes,
     actors: {
       sendFirstEntry: fromPromise<SendOutcome>(({ signal }) => sendFirstEntry(apis, signal)),
+      refreshRuns: fromPromise<void>(({ signal }) => refreshRuns(apis, signal)),
       refreshDevice: fromPromise<void>(({ signal }) => refreshDevice(apis, signal)),
     },
     actions: {
@@ -27,14 +35,18 @@ export function createSyncMachine(apis: SyncApis) {
       clearQueuedChange: assign({ hasQueuedChange: false }),
       recordNotice: assign({ hasChangeNotice: true }),
       clearNotice: assign({ hasChangeNotice: false }),
+      recordOutdatedCopy: assign({ isCopyOutdated: true }),
+      clearOutdatedCopy: assign({ isCopyOutdated: false }),
       clearRetries: assign({ retryCount: 0 }),
       countRetry: assign({ retryCount: ({ context }) => context.retryCount + 1 }),
     },
     guards: {
       isOutboxEmpty: ({ event }) => 'output' in event && event.output === 'empty',
+      areRunsSent: ({ event }) => 'output' in event && event.output === 'runsSent',
       isSessionRejected: ({ event }) => 'output' in event && event.output === 'sessionRejected',
       hasQueuedChange: ({ context }) => context.hasQueuedChange,
       hasChangeNotice: ({ context }) => context.hasChangeNotice,
+      isCopyOutdated: ({ context }) => context.isCopyOutdated,
     },
     delays: { retryDelay: toRetryDelay, refreshPause: refreshPauseMilliseconds },
   }).createMachine({
@@ -43,7 +55,8 @@ export function createSyncMachine(apis: SyncApis) {
     initial: 'sending',
     on: {
       changeQueued: { actions: 'recordQueuedChange' },
-      changeNoticed: { actions: 'recordNotice' },
+      changeNoticed: { actions: ['recordNotice', 'recordOutdatedCopy'] },
+      runsNoticed: { actions: 'recordNotice' },
       wentOffline: { actions: 'recordOffline' },
     },
     states: {
@@ -53,21 +66,31 @@ export function createSyncMachine(apis: SyncApis) {
           src: 'sendFirstEntry',
           onDone: [
             { guard: 'isSessionRejected', target: 'signedOut', actions: 'recordOnline' },
-            { guard: 'isOutboxEmpty', target: 'refreshing', actions: 'recordOnline' },
-            { target: 'sending', reenter: true, actions: 'recordOnline' },
+            { guard: 'isOutboxEmpty', target: 'refreshingRuns', actions: 'recordOnline' },
+            { guard: 'areRunsSent', target: 'sending', reenter: true, actions: 'recordOnline' },
+            {
+              target: 'sending',
+              reenter: true,
+              actions: ['recordOnline', 'recordOutdatedCopy'],
+            },
           ],
           onError: { target: 'waiting', actions: 'recordOffline' },
         },
       },
-      refreshing: {
+      refreshingRuns: {
         entry: 'clearNotice',
         invoke: {
-          src: 'refreshDevice',
-          onDone: [
-            { guard: 'hasQueuedChange', target: 'sending', actions: 'recordOnline' },
-            { target: 'pausing', actions: 'recordOnline' },
-          ],
+          src: 'refreshRuns',
+          onDone: [{ guard: 'isCopyOutdated', target: 'refreshing' }, ...refreshed],
           onError: { target: 'waiting', actions: 'recordOffline' },
+        },
+      },
+      refreshing: {
+        entry: 'clearOutdatedCopy',
+        invoke: {
+          src: 'refreshDevice',
+          onDone: refreshed,
+          onError: { target: 'waiting', actions: ['recordOffline', 'recordOutdatedCopy'] },
         },
       },
       waiting: {
@@ -75,7 +98,11 @@ export function createSyncMachine(apis: SyncApis) {
         on: {
           wentOnline: retry,
           refreshRequested: retry,
-          changeNoticed: { target: 'pausing', actions: 'recordNotice' },
+          changeNoticed: {
+            target: 'pausing',
+            actions: ['recordNotice', 'recordOutdatedCopy'],
+          },
+          runsNoticed: { target: 'pausing', actions: 'recordNotice' },
         },
       },
       signedOut: {
@@ -85,14 +112,19 @@ export function createSyncMachine(apis: SyncApis) {
         after: {
           refreshPause: [{ guard: 'hasChangeNotice', target: 'sending' }, { target: 'idle' }],
         },
-        on: { changeQueued: 'sending', wentOnline: 'sending', refreshRequested: 'sending' },
+        on: {
+          changeQueued: 'sending',
+          wentOnline: sendAndRefresh,
+          refreshRequested: sendAndRefresh,
+        },
       },
       idle: {
         on: {
           changeQueued: 'sending',
-          changeNoticed: 'sending',
-          wentOnline: 'sending',
-          refreshRequested: 'sending',
+          changeNoticed: sendAndRefresh,
+          runsNoticed: 'sending',
+          wentOnline: sendAndRefresh,
+          refreshRequested: sendAndRefresh,
         },
       },
     },

@@ -43,8 +43,16 @@ export class DeviceLoaderClient implements DeviceLoaderInterface {
     return stores;
   }
 
+  refreshRuns(signal: AbortSignal): Promise<void> {
+    return this.syncServer.refreshRuns(signal);
+  }
+
   queueChange(): void {
     this.deviceData.notify('changeQueued');
+  }
+
+  noticeTakenRuns(): void {
+    this.deviceData.notify('runsChanged');
   }
 
   private startRefresh(stores: DeviceStores): Promise<void> {

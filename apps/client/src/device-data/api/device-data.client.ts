@@ -11,6 +11,7 @@ import type {
   DeviceUserInterface,
 } from '../device-data.domain';
 import { DeviceOutboxClient } from './device-outbox.client';
+import { DeviceRunStoreClient } from './device-run-store.client';
 import { DeviceStoreClient } from './device-store.client';
 
 export class DeviceDataClient implements DeviceDataInterface {
@@ -81,5 +82,6 @@ async function openDeviceStores(
   await migrate(database, deviceMigrations);
   const outbox = new DeviceOutboxClient(database);
   outbox.startVersion(appVersion);
-  return { database, store: new DeviceStoreClient(database, momentSource), outbox };
+  const store = new DeviceStoreClient(database, momentSource);
+  return { database, store, outbox, runs: new DeviceRunStoreClient(database) };
 }

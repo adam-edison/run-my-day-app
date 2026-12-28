@@ -1,5 +1,3 @@
-import type { CalendarEventsRead } from '@run-my-day/core/calendar';
-import type { CalendarApiInterface } from '@run-my-day/core/calendar-screen';
 import type { DeviceCopy } from '@run-my-day/core/contract';
 import type { DayAndTimeHistory, DayAndTimeVersion } from '@run-my-day/core/day-and-time';
 import type { DayAndTimeApiInterface } from '@run-my-day/core/day-and-time-screen';
@@ -29,7 +27,9 @@ import type { IdClientInterface } from '../id/id.domain';
 import type { LabelServerInterface } from '../label/label.domain';
 import type { PlaylistServerInterface } from '../playlist/playlist.domain';
 import type { RunLogServerInterface } from '../routine-run/run-log.domain';
+import type { RunningDeviceServerInterface } from '../routine-run/running-device.domain';
 import type { TaskViewServerInterface } from '../task-view/task-view.domain';
+import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
@@ -110,6 +110,7 @@ export interface DeviceStores {
   database: DeviceDatabase;
   store: DeviceStoreInterface;
   outbox: DeviceOutboxInterface;
+  runs: DeviceRunStoreInterface;
 }
 
 export interface DeviceDataInterface {
@@ -125,6 +126,7 @@ export type DeviceDataEvent =
   | 'changeSent'
   | 'changeNoticed'
   | 'copyReplaced'
+  | 'runsChanged'
   | 'refusalRecorded'
   | 'calendarRead'
   | 'calendarDisconnected'
@@ -162,6 +164,7 @@ export interface DeviceServerApis {
   labelApi: LabelServerInterface;
   dayAndTimeApi: DayAndTimeApiInterface;
   runLogApi: RunLogServerInterface;
+  runningDeviceApi: RunningDeviceServerInterface;
 }
 
 export type ServerResult = { type: 'rejected'; rejection: string } | { type: string };
@@ -170,23 +173,15 @@ export interface DeviceLoaderInterface {
   whenOpen(): Promise<DeviceStores>;
   whenCopied(signal: AbortSignal): Promise<DeviceStores>;
   whenLoaded(signal: AbortSignal): Promise<DeviceStores>;
+  refreshRuns(signal: AbortSignal): Promise<void>;
   queueChange(): void;
+  noticeTakenRuns(): void;
 }
 
 export interface DeviceClientInput {
   deviceLoader: DeviceLoaderInterface;
   ids: IdClientInterface;
   clock: ClockClientInterface;
-}
-
-export interface DeviceCalendarClientInput {
-  deviceData: DeviceDataInterface;
-  serverApi: CalendarApiInterface;
-}
-
-export interface OpenCalendarRead {
-  database: DeviceDatabase;
-  answer: Promise<CalendarEventsRead>;
 }
 
 export interface DeviceDayAndTimeClientInput {

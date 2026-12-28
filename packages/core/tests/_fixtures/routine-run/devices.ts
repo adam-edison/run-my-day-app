@@ -1,0 +1,152 @@
+import { onTestFinished } from 'vitest';
+
+import type { RunListActor, RunStoreInterface } from '../../../src/routine-run/routine-run';
+import { toRunListState } from '../../../src/routine-run/routine-run';
+import type { SavedRun } from '../../../src/routine-run/saved-run.domain';
+import {
+  type DeviceRuns,
+  joinRunningDevices,
+  type RunningDevice,
+  toDeviceRuns,
+  toTakenAt,
+} from '../../../src/running-device/running-device';
+import type { Task } from '../../../src/task/task';
+import { openRunList, readRunList } from './run-list';
+
+class RunServerFake {
+  stored: RunningDevice | null = null;
+  readonly endedRunIds: string[] = [];
+  private readonly devices: DeviceFake[] = [];
+
+  add(device: DeviceFake): void {
+    this.devices.push(device);
+  }
+
+  save(sent: RunningDevice): void {
+    const { stored, endedRunIds } = this;
+    this.stored = joinRunningDevices({ stored, sent, endedRunIds });
+    setTimeout(() => this.devices.forEach(device => device.follow()));
+  }
+}
+
+class DeviceFake implements RunStoreInterface {
+  readonly actor: RunListActor;
+  private runs: SavedRun[] = [];
+  private elsewhere: RunningDevice | null = null;
+  private takenAt = 0;
+  private savedAt = 0;
+  private isOnline = true;
+  private hasUnsentSave = false;
+  private unsentEndedIds: string[] = [];
+
+  constructor(
+    readonly deviceId: string,
+    private readonly server: RunServerFake,
+    routines: Record<string, Task[]>
+  ) {
+    const { actor, runLogApi } = openRunList(routines, this);
+    this.actor = actor;
+    runLogApi.recordRunEnd.mockImplementation(async ({ runId }) => {
+      this.unsentEndedIds.push(runId);
+    });
+    server.add(this);
+    onTestFinished(() => {
+      actor.stop();
+    });
+  }
+
+  goOffline(): void {
+    this.isOnline = false;
+  }
+
+  turnOff(): void {
+    this.goOffline();
+    this.actor.stop();
+  }
+
+  goOnline(): void {
+    this.isOnline = true;
+    this.send();
+    this.follow();
+  }
+
+  start(routineId: string): void {
+    this.actor.send({ type: 'runRequested', routineId, runId: `${routineId} on ${this.deviceId}` });
+  }
+
+  read() {
+    const { runElsewhere } = toRunListState(this.actor.getSnapshot());
+    return { ...readRunList(this.actor), elsewhere: runElsewhere?.routineName ?? null };
+  }
+
+  follow(): void {
+    if (!this.isOnline || this.hasUnsentSave) {
+      return;
+    }
+
+    const { deviceId, takenAt, savedAt, runs, server } = this;
+    const followed = toDeviceRuns({
+      device: { deviceId, takenAt, savedAt, runs },
+      server: server.stored,
+    });
+    this.runs = followed.runs;
+    this.elsewhere = followed.elsewhere;
+    this.actor.send({ type: 'runsRead', ...this.toRuns() });
+  }
+
+  async readRuns(): Promise<DeviceRuns> {
+    return this.toRuns();
+  }
+
+  async readNewestRuns(): Promise<DeviceRuns> {
+    await this.whenOpen();
+    this.follow();
+    return this.toRuns();
+  }
+
+  async takeRuns(takenAt: number): Promise<void> {
+    await this.whenOpen();
+    this.takenAt = toTakenAt(takenAt, this.elsewhere?.takenAt ?? 0);
+    this.runs = [...this.runs, ...(this.elsewhere?.runs ?? [])];
+    this.elsewhere = null;
+    this.send();
+  }
+
+  async saveRun(run: SavedRun): Promise<void> {
+    await this.whenOpen();
+    this.runs = [...this.runs.filter(({ runId }) => runId !== run.runId), run];
+    this.send();
+  }
+
+  async removeRun(removedId: string): Promise<void> {
+    await this.whenOpen();
+    this.runs = this.runs.filter(({ runId }) => runId !== removedId);
+    this.send();
+  }
+
+  private whenOpen(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  private toRuns(): DeviceRuns {
+    return { runs: this.runs, elsewhere: this.elsewhere };
+  }
+
+  private send(): void {
+    this.hasUnsentSave = !this.isOnline;
+    this.savedAt = Date.now();
+
+    if (this.isOnline) {
+      const { deviceId, takenAt, savedAt, runs, server } = this;
+      server.endedRunIds.push(...this.unsentEndedIds.splice(0));
+      server.save({ deviceId, takenAt, savedAt, runs });
+    }
+  }
+}
+
+export function openPhoneAndLaptop(routines: Record<string, Task[]>) {
+  const server = new RunServerFake();
+  const phone = new DeviceFake('phone', server, routines);
+  const laptop = new DeviceFake('laptop', server, routines);
+  return { phone, laptop, server };
+}

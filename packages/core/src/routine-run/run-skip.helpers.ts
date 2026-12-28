@@ -2,8 +2,8 @@ import type {
   RoutineRunClock,
   RoutineRunContext,
   RoutineRunPieceInput,
-  RunStep,
 } from './routine-run.domain';
+import type { RunStep } from './saved-run.domain';
 import { readNow, toStepRunContents } from './routine-run-steps.helpers';
 import { toContextAfterPause, toResumedContents } from './run-pause.helpers';
 

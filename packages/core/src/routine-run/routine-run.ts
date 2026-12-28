@@ -2,16 +2,16 @@ export type {
   RoutineRunApis,
   RoutineRunState,
   RunBarTime,
-  RunStep,
   RunStoreInterface,
   SaveNote,
-  SavedRun,
 } from './routine-run.domain';
+export type { RunStep, SavedRun } from './saved-run.domain';
 export type { RunLinePhase, RunOutlineLine } from './run-outline.domain';
 export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export type { RunListActor, RunListEvent, RunMessage, WaitingRun } from './run-list.domain';
 export { createRunListMachine } from './run-list.machine';
+export { moveRunHere } from './run-here.helpers';
 export { toRoutineRunState, toRunListState } from './run-list-state.helpers';
 export { toFillPercent, toRunBarTime } from './run-bar.helpers';
 export {

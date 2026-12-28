@@ -22,7 +22,11 @@ export async function sendFirstEntry(
   }
 
   await outbox.removeEntry(entry);
-  return 'sent';
+  return entry.change.type === 'saveRunningDevice' ? 'runsSent' : 'sent';
+}
+
+export function refreshRuns({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {
+  return syncServer.refreshRuns(signal);
 }
 
 export function refreshDevice({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {

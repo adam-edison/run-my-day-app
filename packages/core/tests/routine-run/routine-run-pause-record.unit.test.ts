@@ -74,14 +74,15 @@ describe('a timed pause across app downtime', () => {
     await vi.advanceTimersByTimeAsync(10 * MINUTE);
     actor.send({ type: 'paused' });
     actor.stop();
-    const savedRuns = await runStore.readRuns();
+    const { runs: savedRuns } = await runStore.readRuns();
     const olderRuns = savedRuns.map(run => {
       const olderRun = { ...run };
       delete olderRun.pauseSeconds;
       delete olderRun.pauseChanges;
       return olderRun;
     });
-    runStore.readRuns.mockResolvedValue(olderRuns);
+    runStore.readRuns.mockResolvedValue({ runs: olderRuns, elsewhere: null });
+    runStore.readNewestRuns.mockResolvedValue({ runs: olderRuns, elsewhere: null });
 
     const { actor: reopened } = reopenKeptRun(runStore);
     await vi.advanceTimersByTimeAsync(20 * MINUTE);

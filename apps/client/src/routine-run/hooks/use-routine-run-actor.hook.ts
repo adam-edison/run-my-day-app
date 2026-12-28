@@ -1,4 +1,8 @@
-import { createRunListMachine, type RunListActor } from '@run-my-day/core/routine-run';
+import {
+  createRunListMachine,
+  type RunListActor,
+  type RunStoreInterface,
+} from '@run-my-day/core/routine-run';
 import { useActorRef } from '@xstate/react';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
@@ -28,6 +32,16 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
     return () => actor.send({ type: 'closed' });
   }, [isShown, userId, deviceData, actor]);
 
+  useEffect(
+    () =>
+      deviceData.subscribe(event => {
+        if (event === 'runsChanged') {
+          void followDevice(actor, runStore);
+        }
+      }),
+    [deviceData, runStore, actor]
+  );
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', appState => {
       if (appState !== 'active') {
@@ -38,4 +52,9 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
   }, [actor]);
 
   return actor;
+}
+
+async function followDevice(actor: RunListActor, runStore: RunStoreInterface): Promise<void> {
+  const { runs, elsewhere } = await runStore.readRuns();
+  actor.send({ type: 'runsRead', runs, elsewhere });
 }

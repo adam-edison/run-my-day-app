@@ -9,6 +9,7 @@ export function createSyncApisFake(): SyncApis {
     },
     syncServer: {
       sendEntry: () => Promise.resolve({ type: 'sent' }),
+      refreshRuns: () => Promise.resolve(),
       refresh: () => Promise.resolve(),
     },
   };

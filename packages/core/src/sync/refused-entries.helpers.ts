@@ -13,11 +13,15 @@ export function toItemId({ id, change }: OutboxEntry): string {
     return id;
   }
 
+  if (change.type === 'saveRunningDevice') {
+    return change.request.deviceId;
+  }
+
   return isRunRecord(change) ? change.request.runId : change.request.id;
 }
 
 export function isSentWithoutChangeId(change: OutboxChange): boolean {
-  return isCreation(change) || isRunRecord(change);
+  return isCreation(change) || isRunRecord(change) || change.type === 'saveRunningDevice';
 }
 
 export function toSendableEntries(entries: StoredOutboxEntry[]): OutboxEntry[] {

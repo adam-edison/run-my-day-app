@@ -78,17 +78,17 @@ export function useRunMessage() {
   return { message, onClose: () => actor.send({ type: 'messageClosed' }) };
 }
 
-function useRunList(actor: RunListActor) {
+export function useRunList(actor: RunListActor) {
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => toRunListState(snapshot), [snapshot]);
 }
 
-function useRunningRoutineState(actor: RunListActor) {
+export function useRunningRoutineState(actor: RunListActor) {
   const snapshot = useSelector(actor, current => current);
   return useMemo(() => toRoutineRunState(snapshot), [snapshot]);
 }
 
-function useRoutineRunActorRef(): RunListActor {
+export function useRoutineRunActorRef(): RunListActor {
   const actor = useContext(RoutineRunContext);
 
   if (actor === null) {

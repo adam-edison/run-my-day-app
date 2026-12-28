@@ -7,7 +7,10 @@ import type {
   DeviceServerApis,
 } from '../../../src/device-data/device-data.domain';
 
-interface ListApis extends Omit<DeviceServerApis, 'deviceCopyApi' | 'runLogApi'> {
+interface ListApis extends Omit<
+  DeviceServerApis,
+  'deviceCopyApi' | 'runLogApi' | 'runningDeviceApi'
+> {
   playlistApi: PlaylistApiInterface;
   labelApi: DeviceServerApis['labelApi'] & Pick<LabelApiInterface, 'listLabels'>;
 }

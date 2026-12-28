@@ -11,61 +11,21 @@ import type {
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
 import type { Task } from '../task/task.domain';
-import type { MarkStepDoneRequest } from '../task/task-request.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
   PauseChange,
   RunLogApiInterface,
-  RunStartRecord,
   StepExtension,
   StepRunRecord,
 } from './run-record.domain';
-
-export interface RunGroup {
-  id: string;
-  name: string;
-  roundNumber: number;
-  roundCount: number;
-  estimateSeconds: number;
-}
-
-export interface RunRoutine {
-  key: string;
-  name: string;
-  routineId?: string;
-  runId?: string;
-}
-
-export interface InnerRun {
-  run: Omit<RunStartRecord, 'startedAt'>;
-  earlierStepRunCount: number;
-}
+import type { DeviceRuns } from '../running-device/running-device.domain';
+import type { InnerRun, RunRoutine, RunStep, SavedRun } from './saved-run.domain';
 
 export interface PlayedTask {
   entryKey: string;
   routines: RunRoutine[];
   task: Task;
-}
-
-export interface RunStep {
-  entryKey: string;
-  routines: RunRoutine[];
-  taskId: string;
-  taskTitle: string;
-  completionCount: number;
-  stepId: string;
-  stepTitle: string;
-  estimateSeconds: number;
-  waitForDone: boolean;
-  loopNumber: number;
-  loopCount: number;
-  group: RunGroup | null;
-}
-
-export interface StepSave {
-  request: MarkStepDoneRequest;
-  stepTitle: string;
 }
 
 export interface StepEnd {
@@ -81,31 +41,10 @@ export interface SaveNote {
   reason: SaveNoteReason;
 }
 
-export interface SavedRun {
-  runId: string;
-  routineId: string;
-  routineName: string;
-  timeZone: string;
-  steps: RunStep[];
-  currentIndex: number;
-  currentStartedAt: number;
-  pausedAt: number | null;
-  pauseSeconds?: number | null;
-  pausedMilliseconds: number;
-  extendedMilliseconds?: number;
-  runStartedAt: string;
-  stepRuns: StepRunRecord[];
-  pauseChanges?: PauseChange[];
-  extensions?: StepExtension[];
-  skippedIndexes?: number[];
-  innerRuns?: InnerRun[];
-  innerRunRecords?: InnerRunRecord[];
-  saves: StepSave[];
-  savedAt: number;
-}
-
 export interface RunStoreInterface {
-  readRuns(): Promise<SavedRun[]>;
+  readRuns(): Promise<DeviceRuns>;
+  readNewestRuns(): Promise<DeviceRuns>;
+  takeRuns(takenAt: number): Promise<void>;
   saveRun(run: SavedRun): Promise<void>;
   removeRun(runId: string): Promise<void>;
 }

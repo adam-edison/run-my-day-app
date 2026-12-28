@@ -1,0 +1,15 @@
+import type { SavedRun } from '@run-my-day/core/routine-run';
+import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
+
+export interface RunsSave {
+  changeId: string;
+  now: number;
+}
+
+export interface DeviceRunStoreInterface {
+  readRuns(): DeviceRuns;
+  saveRun(run: SavedRun, save: RunsSave): void;
+  removeRun(runId: string, save: RunsSave): void;
+  takeRuns(save: RunsSave): void;
+  followServer(server: RunningDevice | null): void;
+}

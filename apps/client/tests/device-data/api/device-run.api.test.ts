@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { openDeviceRun, toSavedRun } from '../../_fixtures/device-data/device-run';
+import { openDeviceRun } from '../../_fixtures/device-data/device-run';
+import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
 const eveningRunId = '1d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
@@ -13,7 +14,7 @@ describe('device run on SQLite', () => {
 
     await runs.saveRun(run);
 
-    expect(await runs.readRuns()).toEqual([run]);
+    expect(await runs.readRuns()).toEqual({ runs: [run], elsewhere: null });
   });
 
   it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
@@ -25,7 +26,7 @@ describe('device run on SQLite', () => {
     await runs.saveRun(evening);
 
     await runs.saveRun(pausedMorning);
-    const kept = await runs.readRuns();
+    const { runs: kept } = await runs.readRuns();
 
     expect(kept).toHaveLength(2);
     expect(kept).toEqual(expect.arrayContaining([pausedMorning, evening]));
@@ -37,7 +38,7 @@ describe('device run on SQLite', () => {
     await runs.saveRun(toSavedRun(eveningRunId, 'Evening routine'));
 
     await runs.removeRun(eveningRunId);
-    const kept = await runs.readRuns();
+    const { runs: kept } = await runs.readRuns();
 
     expect(kept.map(run => run.routineName)).toEqual(['Morning routine']);
   });
@@ -48,7 +49,7 @@ describe('device run on SQLite', () => {
 
     await runs.removeRun(morningRunId);
 
-    expect(await runs.readRuns()).toEqual([]);
+    expect(await runs.readRuns()).toEqual({ runs: [], elsewhere: null });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {

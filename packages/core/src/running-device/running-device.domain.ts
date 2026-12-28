@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+import { type SavedRun, savedRunSchema } from '../routine-run/saved-run.domain';
+
+export const runningDeviceSchema = z.strictObject({
+  deviceId: z.uuid(),
+  takenAt: z.int().nonnegative(),
+  savedAt: z.int().nonnegative(),
+  runs: z.array(savedRunSchema),
+});
+
+export type RunningDevice = z.infer<typeof runningDeviceSchema>;
+
+export interface DeviceRuns {
+  runs: SavedRun[];
+  elsewhere: RunningDevice | null;
+}
+
+export interface RunningDeviceJoin {
+  stored: RunningDevice | null;
+  sent: RunningDevice;
+  endedRunIds: string[];
+}
+
+export interface RunningDeviceRead {
+  device: RunningDevice;
+  server: RunningDevice | null;
+}

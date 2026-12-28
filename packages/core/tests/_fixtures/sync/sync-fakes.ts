@@ -93,13 +93,17 @@ export function toTitleEntry(id: string, title: string): OutboxEntry {
 
 export function createSyncServer(
   sendEntry: (entry: OutboxEntry) => Promise<SendResult>
-): SyncServerInterface & { sentIds: string[]; refreshCount: number } {
+): SyncServerInterface & { sentIds: string[]; refreshCount: number; runsRefreshCount: number } {
   const server = {
     sentIds: [] as string[],
     refreshCount: 0,
+    runsRefreshCount: 0,
     async sendEntry(entry: OutboxEntry): Promise<SendResult> {
       server.sentIds.push(entry.id);
       return sendEntry(entry);
+    },
+    async refreshRuns(): Promise<void> {
+      server.runsRefreshCount += 1;
     },
     async refresh(): Promise<void> {
       server.refreshCount += 1;

@@ -175,6 +175,11 @@ export function createRunContents(clock: RoutineRunClock, ids: RunIdsInterface) 
 
 export function createRunWrites({ runStore }: RoutineRunApis, clock: RoutineRunClock) {
   return {
+    takeRuns: ({ context }: RoutineRunPieceInput) => {
+      if (context.steps.length > 0) {
+        writeRun(() => runStore.takeRuns(context.currentStartedAt));
+      }
+    },
     saveRun: ({ context }: RoutineRunPieceInput) => {
       const now = readNow(clock);
       const run = toSavedRun(context, now);

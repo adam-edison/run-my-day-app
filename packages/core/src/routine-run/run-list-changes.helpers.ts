@@ -1,13 +1,10 @@
 import { matchesState } from 'xstate';
 
-import type { RoutineRunSnapshot, SavedRun } from './routine-run.domain';
+import type { RoutineRunSnapshot } from './routine-run.domain';
 import { toRunPhase } from './routine-run-state.helpers';
 import type { ListedRun, RunListContext, RunListPieceInput, RunMessage } from './run-list.domain';
+import { hasRunsElsewhere } from './run-list-moves.helpers';
 import { isGoing, listShownRun } from './run-list-state.helpers';
-
-export function toRunsInPauseOrder(runs: SavedRun[]): SavedRun[] {
-  return [...runs].sort((one, other) => toPauseOrder(one) - toPauseOrder(other));
-}
 
 export function listRequestedRun({ context, event }: RunListPieceInput): ListedRun[] {
   const going = context.runs.filter(isGoing);
@@ -35,7 +32,21 @@ export function isStarting({ context, event }: RunListPieceInput): boolean {
 export function isOccupied({ context }: RunListPieceInput): boolean {
   const [shown] = listShownRun(context.runs);
   const isShownLoading = shown !== undefined && toRunPhase(shown.snapshot) === 'loading';
-  return isShownLoading || context.startingRun !== null || context.runs.some(isGoing);
+  const isStartingRun = isShownLoading || context.startingRun !== null;
+  return isStartingRun || hasRunsElsewhere(context) || context.runs.some(isGoing);
+}
+
+export function isRequestElsewhere({ context, event }: RunListPieceInput): boolean {
+  const { request } = context;
+
+  if (event.type !== 'runsRead' || request === null) {
+    return false;
+  }
+
+  const runs = event.elsewhere?.runs ?? [];
+  return request.type === 'runHere'
+    ? runs.length > 0
+    : runs.some(run => run.routineId === request.routineId);
 }
 
 export function isPlainPaused({ actor }: ListedRun): boolean {
@@ -117,10 +128,6 @@ function toUpdatedRuns(
     (run, index) => !isGoing(run) && runs.slice(index, index + 1).some(isGoing)
   );
   return [...updated.filter(run => !justEnded.includes(run)), ...justEnded];
-}
-
-function toPauseOrder({ pausedAt }: SavedRun): number {
-  return pausedAt ?? Number.MAX_SAFE_INTEGER;
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {

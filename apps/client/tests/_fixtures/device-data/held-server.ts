@@ -34,6 +34,7 @@ export async function openHeldServer({
   const refreshes: AbortSignal[] = [];
   const syncServer: SyncServerInterface = {
     sendEntry: async () => ({ type: 'sent' }),
+    refreshRuns: async () => undefined,
     async refresh(signal) {
       refreshes.push(signal);
       await answer.promise;

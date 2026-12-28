@@ -6,8 +6,8 @@ import type {
   RoutineRunEvent,
   RoutineRunPieceInput,
   SaveNoteReason,
-  StepSave,
 } from './routine-run.domain';
+import type { StepSave } from './saved-run.domain';
 import { readFirstSave } from './routine-run-steps.helpers';
 import type {
   InnerRunRecord,

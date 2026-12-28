@@ -1,11 +1,18 @@
 import type { RunStoreInterface, SavedRun } from '@run-my-day/core/routine-run';
+import type { DeviceRuns } from '@run-my-day/core/running-device';
 
 export class RunStoreFake implements RunStoreInterface {
   private runs: SavedRun[] = [];
 
-  async readRuns(): Promise<SavedRun[]> {
-    return this.runs;
+  async readRuns(): Promise<DeviceRuns> {
+    return { runs: this.runs, elsewhere: null };
   }
+
+  async readNewestRuns(): Promise<DeviceRuns> {
+    return this.readRuns();
+  }
+
+  async takeRuns(): Promise<void> {}
 
   async saveRun(run: SavedRun): Promise<void> {
     this.runs = [...this.runs.filter(({ runId }) => runId !== run.runId), run];

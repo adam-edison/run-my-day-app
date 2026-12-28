@@ -15,6 +15,7 @@ import { LabelServerFake } from '../label/label-server.fake';
 import { PlaylistApiFake } from '../playlist/playlist-api.fake';
 import { CurrentTasksRoutineApiFake } from '../routine/current-tasks-routine-api.fake';
 import { RunLogServerFake } from '../routine-run/run-log-server.fake';
+import { RunningDeviceServerFake } from '../routine-run/running-device-server.fake';
 import { RunTaskApiFake } from '../task/run-task-api.fake';
 import type { TaskApiFake } from '../task/task-api.fake';
 import { TaskViewServerFake } from '../task-view/task-view-server.fake';
@@ -44,6 +45,7 @@ export class DeviceServerFake {
   readonly playlistApi: PlaylistApiFake;
   readonly labelApi: LabelServerFake;
   readonly runLogApi = new RunLogServerFake();
+  readonly runningDeviceApi = new RunningDeviceServerFake();
   readonly apis: DeviceServerApis;
   private readonly failing = new Set<string>();
   private readonly losing = new Set<string>();
@@ -71,7 +73,11 @@ export class DeviceServerFake {
       dayAndTimeApi: this.toAnswering(new DayAndTimeApiFake()),
     };
     const deviceCopyApi = new DeviceCopyApiFake(listApis);
-    this.apis = { ...listApis, deviceCopyApi, runLogApi: this.toAnswering(this.runLogApi) };
+    const runApis = {
+      runLogApi: this.toAnswering(this.runLogApi),
+      runningDeviceApi: this.toAnswering(this.runningDeviceApi),
+    };
+    this.apis = { ...listApis, ...runApis, deviceCopyApi };
   }
 
   fail(method: ServerMethod): void {

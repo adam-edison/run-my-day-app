@@ -1,4 +1,5 @@
-import type { RoutineRunContext, SavedRun } from './routine-run.domain';
+import type { RoutineRunContext } from './routine-run.domain';
+import type { SavedRun } from './saved-run.domain';
 import { toContextAfterPause, toPauseEndsAt } from './run-pause.helpers';
 
 export function toSavedRun(context: RoutineRunContext, savedAt: number): SavedRun {

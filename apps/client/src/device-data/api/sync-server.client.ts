@@ -65,6 +65,17 @@ export class SyncServerClient implements SyncServerInterface {
     return { type: 'refused', rejection: result.rejection };
   }
 
+  async refreshRuns(signal: AbortSignal): Promise<void> {
+    const { runs } = await this.deviceData.whenOpen();
+    const runningDevice = await this.serverApis.runningDeviceApi.readRunningDevice(signal);
+    const { runs: openRuns } = await this.deviceData.whenOpen();
+
+    if (openRuns === runs) {
+      runs.followServer(runningDevice);
+      this.deviceData.notify('runsChanged');
+    }
+  }
+
   async refresh(signal: AbortSignal): Promise<void> {
     const { store } = await this.deviceData.whenOpen();
 
@@ -121,10 +132,12 @@ export class SyncServerClient implements SyncServerInterface {
 }
 
 function sendChange(
-  { taskApi, routineApi, taskViewApi, playlistApi, labelApi, runLogApi }: DeviceServerApis,
+  serverApis: DeviceServerApis,
   { id, change }: OutboxEntry,
   signal: AbortSignal
 ): Promise<ServerResult> {
+  const { taskApi, routineApi, taskViewApi, playlistApi, labelApi } = serverApis;
+  const { runLogApi, runningDeviceApi } = serverApis;
   const senders: ChangeSenders = {
     createTask: request => taskApi.createTask(request, signal),
     updateTask: request => taskApi.saveTask(request, signal),
@@ -154,6 +167,7 @@ function sendChange(
     deleteLabel: request => labelApi.deleteLabel(request, signal),
     recordRunStart: request => runLogApi.recordRunStart(request, signal),
     recordRunEnd: request => runLogApi.recordRunEnd(request, signal),
+    saveRunningDevice: request => runningDeviceApi.saveRunningDevice(request, signal),
   };
   const send = senders[change.type] as (request: OutboxChange['request']) => Promise<ServerResult>;
   return send(isSentWithoutChangeId(change) ? change.request : { ...change.request, changeId: id });
