@@ -1,13 +1,12 @@
 import type { ColorSchemeName } from '@run-my-day/core/theme';
 import { useSyncExternalStore } from 'react';
-import { Appearance, type ColorSchemeName as AppearanceName } from 'react-native';
 
 const listeners = new Set<() => void>();
-const startingAppearance = Appearance.getColorScheme();
-let colorSchemeName = toColorSchemeName(startingAppearance);
+const ownDarkQuery = globalThis.matchMedia('(prefers-color-scheme: dark)');
+let colorSchemeName = toColorSchemeName(ownDarkQuery.matches);
 
-Appearance.addChangeListener(({ colorScheme }) => {
-  colorSchemeName = toColorSchemeName(colorScheme);
+ownDarkQuery.addEventListener('change', ({ matches }) => {
+  colorSchemeName = toColorSchemeName(matches);
   listeners.forEach(listener => listener());
 });
 
@@ -26,6 +25,6 @@ function readColorSchemeName(): ColorSchemeName {
   return colorSchemeName;
 }
 
-function toColorSchemeName(appearanceName: AppearanceName | null): ColorSchemeName {
-  return appearanceName === 'dark' ? 'dark' : 'light';
+function toColorSchemeName(isDark: boolean): ColorSchemeName {
+  return isDark ? 'dark' : 'light';
 }
