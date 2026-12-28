@@ -1,4 +1,4 @@
-import { assertEvent, assign, setup } from 'xstate';
+import { assertEvent, assign, sendTo, setup } from 'xstate';
 
 import { hasRoomForMusicFolder } from '../music-library/music-library.helpers';
 import {
@@ -6,14 +6,18 @@ import {
   createFolderChangeRequest,
   createFolderPickRequest,
   createLibraryLoadRequest,
-  createScanRequest,
 } from './music-library-requests.helpers';
 import type {
   MusicFolderChange,
+  MusicLibraryNotice,
   MusicLibraryPorts,
   MusicLibraryScreenMachineTypes,
   MusicLibraryScreenPieceInput,
+  ScanProgress,
 } from './music-library-screen.domain';
+import { createScanRequest } from './scan-request.helpers';
+
+const STALLED_SCAN_MILLISECONDS = 60_000;
 
 const emptyLibrary: MusicLibraryScreenMachineTypes['context'] = {
   summary: { folders: [], trackCount: 0, unaddedFiles: [] },
@@ -40,12 +44,18 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
       clearNotice: assign({ notice: null }),
       recordFolderLimit: assign({ notice: { type: 'folderLimit' } }),
       recordChangeFailed: assign({ notice: { type: 'changeFailed' } }),
-      recordScanFailed: assign({ notice: { type: 'scanFailed' }, progress: null }),
+      recordClearFailed: assign({ notice: { type: 'clearFailed' } }),
+      recordScanStart: assign(toScanStartContents),
+      recordScanFailed: assign(toScanFailedContents),
       recordSummary: assign(toSummaryContents),
       recordProgress: assign(toProgressContents),
       recordScan: assign(toScanContents),
       recordPickRefusal: assign(toPickRefusalContents),
+      stopScan: sendTo('scan', { type: 'stop' }),
+      giveUpScan: sendTo('scan', { type: 'giveUp' }),
+      skipPause: sendTo('scan', { type: 'skipPause' }),
     },
+    delays: { stalledScanTime: STALLED_SCAN_MILLISECONDS },
   }).createMachine({
     context: emptyLibrary,
     initial: 'closed',
@@ -68,6 +78,7 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
           ],
           accessRequested: 'askingForAccess',
           removeRequested: { target: 'saving', actions: 'clearNotice' },
+          clearRequested: { target: 'clearing', actions: 'clearNotice' },
           scanRequested: { target: 'scanning', actions: 'clearNotice' },
         },
       },
@@ -96,10 +107,53 @@ export function createMusicLibraryScreenMachine(ports: MusicLibraryPorts) {
           changeFailed: { target: 'ready', actions: 'recordChangeFailed' },
         },
       },
-      scanning: {
-        invoke: { src: 'scanFolders', input: ({ context }) => context.summary.folders },
+      clearing: {
+        invoke: { src: 'changeFolders', input: { type: 'clear' } },
         on: {
-          progressed: { actions: 'recordProgress' },
+          changed: { target: 'ready', actions: 'recordSummary' },
+          changeFailed: { target: 'ready', actions: 'recordClearFailed' },
+        },
+      },
+      scanning: {
+        entry: 'recordScanStart',
+        invoke: {
+          id: 'scan',
+          src: 'scanFolders',
+          input: ({ context }) => context.summary.folders,
+        },
+        initial: 'opening',
+        states: {
+          opening: {
+            on: { progressed: { target: 'reading', actions: 'recordProgress' } },
+          },
+          reading: {
+            after: {
+              stalledScanTime: {
+                target: 'ending',
+                actions: 'giveUpScan',
+              },
+            },
+            on: {
+              progressed: { target: 'reading', reenter: true, actions: 'recordProgress' },
+              pageHidden: 'hidden',
+            },
+          },
+          hidden: {
+            on: {
+              progressed: { actions: 'recordProgress' },
+              pageShown: {
+                target: 'reading',
+                actions: 'skipPause',
+              },
+            },
+          },
+          ending: {},
+        },
+        on: {
+          stopRequested: {
+            target: '.ending',
+            actions: 'stopScan',
+          },
           scanned: { target: 'ready', actions: 'recordScan' },
           scanFailed: { target: 'ready', actions: 'recordScanFailed' },
         },
@@ -125,6 +179,18 @@ function toFolderChange({ event }: MusicLibraryScreenPieceInput): MusicFolderCha
 function toSummaryContents({ event }: MusicLibraryScreenPieceInput) {
   assertEvent(event, ['loaded', 'changed']);
   return { summary: event.summary };
+}
+
+function toScanStartContents({ context }: Pick<MusicLibraryScreenPieceInput, 'context'>) {
+  const foundCount = context.summary.folders.length;
+  const progress: ScanProgress = { type: 'folders', checkedCount: 0, foundCount };
+  return { progress };
+}
+
+function toScanFailedContents({ context, event }: MusicLibraryScreenPieceInput) {
+  assertEvent(event, 'scanFailed');
+  const notice: MusicLibraryNotice = { type: 'scanFailed' };
+  return { notice, progress: null, summary: event.summary ?? context.summary };
 }
 
 function toProgressContents({ event }: MusicLibraryScreenPieceInput) {

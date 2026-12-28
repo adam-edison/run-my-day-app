@@ -43,7 +43,7 @@ describe('music library page', () => {
     expect(screen.getByText('1 file not added')).toBeOnTheScreen();
   });
 
-  it('shows "0 / 1 files" and disables every button during a scan', async () => {
+  it('shows "0 / 1 files", Stop, and no other button that works during a scan', async () => {
     const heldRead = Promise.withResolvers<TagsRead>();
     const musicCatalog = new MusicCatalogFake([{ id: 'workout', name: 'Workout', problem: null }]);
     const musicFolderAccess = new MusicFolderAccessFake([], {
@@ -59,8 +59,10 @@ describe('music library page', () => {
 
     expect(await screen.findByText('0 / 1 files')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Add folder' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Scan' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Remove Workout' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'More' })).not.toBeOnTheScreen();
     await act(async () => heldRead.resolve({ type: 'read', tags: { lengthInSeconds: 200 } }));
     expect(await screen.findByText('1 track')).toBeOnTheScreen();
   });
@@ -222,20 +224,5 @@ describe('music library page', () => {
     await user.press(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('button', { name: 'Add folder' })).toBeOnTheScreen();
-  });
-
-  it('says "Finding your music files…" while a scan lists the folders', async () => {
-    const musicCatalog = new MusicCatalogFake([{ id: 'workout', name: 'Workout', problem: null }]);
-    const musicFolderAccess = new MusicFolderAccessFake();
-    jest.spyOn(musicFolderAccess, 'openFolders').mockReturnValue(new Promise(() => undefined));
-    await openSettings(
-      createAppClientsFake({ musicCatalog, musicFolderAccess }),
-      '/settings/music-library'
-    );
-    const user = userEvent.setup();
-
-    await user.press(await screen.findByRole('button', { name: 'Scan' }));
-
-    expect(await screen.findByText('Finding your music files…')).toBeOnTheScreen();
   });
 });

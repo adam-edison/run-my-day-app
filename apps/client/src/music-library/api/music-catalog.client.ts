@@ -1,22 +1,28 @@
 import type { TrackCatalogInterface } from '@run-my-day/core/library-screen';
-import {
-  type CatalogTrack,
-  type MusicLibrarySummary,
-  type PickedMusicFolder,
-  toCatalogTracks,
+import type {
+  CatalogTrack,
+  MusicLibrarySummary,
+  PickedMusicFolder,
 } from '@run-my-day/core/music-library';
 import type {
+  FileScanResult,
   FolderScanResult,
   MusicCatalogInterface,
+  SavedFile,
 } from '@run-my-day/core/music-library-screen';
 import { asc, count, eq, max } from 'drizzle-orm';
 
-import type { DeviceDataInterface, DeviceTransaction } from '../../device-data/device-data.domain';
+import type { DeviceDataInterface } from '../../device-data/device-data.domain';
 import type { MusicCatalogClientInput } from '../music-library.domain';
-import { catalogTracks, musicFolders, unaddedFiles } from '../music-library.schema';
-
-const ROWS_PER_INSERT = 50;
-const ROWS_PER_READ = 500;
+import { catalogTracks, musicFolders, scannedFiles, unaddedFiles } from '../music-library.schema';
+import {
+  removeAllFiles,
+  removeFolderFiles,
+  removeOtherFiles,
+  saveFileVersion,
+  saveScannedFile,
+} from '../saved-files';
+import { readInPages, ROWS_PER_READ } from '../table-pages';
 
 export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogInterface {
   private readonly deviceData: DeviceDataInterface;
@@ -90,73 +96,48 @@ export class MusicCatalogClient implements MusicCatalogInterface, TrackCatalogIn
     });
   }
 
-  async saveScan(results: FolderScanResult[], scannedAt: string): Promise<void> {
+  async readSavedFiles(folderId: string): Promise<SavedFile[]> {
     const { database } = await this.deviceData.whenOpen();
-    database.transaction(transaction =>
-      results.forEach(result => saveFolderScan(transaction, result, scannedAt))
+    const isInFolder = eq(scannedFiles.folderId, folderId);
+    const byPath = asc(scannedFiles.path);
+    const files = readInPages(offset =>
+      database
+        .select()
+        .from(scannedFiles)
+        .where(isInFolder)
+        .orderBy(byPath)
+        .limit(ROWS_PER_READ)
+        .offset(offset)
+        .all()
     );
-  }
-}
-
-function saveFolderScan(
-  transaction: DeviceTransaction,
-  result: FolderScanResult,
-  scannedAt: string
-): void {
-  const problem = result.type === 'read' ? null : result.problem;
-  const isFolder = eq(musicFolders.id, result.folderId);
-  transaction.update(musicFolders).set({ problem }).where(isFolder).run();
-
-  if (result.type === 'notOpened') {
-    return;
+    return files.map(({ path, size, modifiedAt }) => ({ path, version: { size, modifiedAt } }));
   }
 
-  const addedAtByPath = readAddedDates(transaction, result.folderId);
-  const tracks = toCatalogTracks(result.tracks, { addedAtByPath, scannedAt });
-  removeFolderFiles(transaction, result.folderId);
-  toPages(tracks).forEach(page => transaction.insert(catalogTracks).values(page).run());
-  toPages(result.unaddedFiles).forEach(page => transaction.insert(unaddedFiles).values(page).run());
-}
+  async saveFile({ scannedFile, version }: FileScanResult, scannedAt: string): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    const { folderId, path } = scannedFile.type === 'track' ? scannedFile.track : scannedFile.file;
+    database.transaction(transaction => {
+      saveScannedFile(transaction, scannedFile, scannedAt);
+      saveFileVersion(transaction, { folderId, path }, version);
+    });
+  }
 
-function readAddedDates(transaction: DeviceTransaction, folderId: string): Map<string, string> {
-  const isInFolder = eq(catalogTracks.folderId, folderId);
-  const byPath = asc(catalogTracks.path);
-  const rows = readInPages(offset =>
-    transaction
-      .select({ path: catalogTracks.path, addedAt: catalogTracks.addedAt })
-      .from(catalogTracks)
-      .where(isInFolder)
-      .orderBy(byPath)
-      .limit(ROWS_PER_READ)
-      .offset(offset)
-      .all()
-  );
-  const pairs = rows.map(({ path, addedAt }) => [path, addedAt] as const);
-  return new Map(pairs);
-}
+  async saveFolder(result: FolderScanResult): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    const { folderId } = result;
+    const problem = result.type === 'read' ? null : result.problem;
+    const isFolder = eq(musicFolders.id, folderId);
+    database.transaction(transaction => {
+      transaction.update(musicFolders).set({ problem }).where(isFolder).run();
 
-function removeFolderFiles(transaction: DeviceTransaction, folderId: string): void {
-  const isTrackInFolder = eq(catalogTracks.folderId, folderId);
-  const isUnaddedInFolder = eq(unaddedFiles.folderId, folderId);
-  transaction.delete(catalogTracks).where(isTrackInFolder).run();
-  transaction.delete(unaddedFiles).where(isUnaddedInFolder).run();
-}
+      if (result.type === 'read') {
+        removeOtherFiles(transaction, folderId, new Set(result.paths));
+      }
+    });
+  }
 
-function readInPages<Row>(readPage: (offset: number) => Row[]): Row[] {
-  const rows: Row[] = [];
-  let page: Row[];
-
-  do {
-    page = readPage(rows.length);
-    rows.push(...page);
-  } while (page.length === ROWS_PER_READ);
-
-  return rows;
-}
-
-function toPages<Row>(rows: Row[]): Row[][] {
-  const pageCount = Math.ceil(rows.length / ROWS_PER_INSERT);
-  return Array.from({ length: pageCount }, (_, page) =>
-    rows.slice(page * ROWS_PER_INSERT, (page + 1) * ROWS_PER_INSERT)
-  );
+  async clearTracks(): Promise<void> {
+    const { database } = await this.deviceData.whenOpen();
+    database.transaction(removeAllFiles);
+  }
 }

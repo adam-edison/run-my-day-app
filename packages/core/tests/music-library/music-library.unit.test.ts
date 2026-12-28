@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   hasRoomForMusicFolder,
   isAudioFile,
-  toCatalogTracks,
   toScannedFile,
 } from '../../src/music-library/music-library.helpers';
 
@@ -96,38 +95,6 @@ describe('scanned music files', () => {
     expect(toScannedFile('folder-1', 'mix.mp3', tags)).toMatchObject({
       track: { title: null, genres: ['Rock', 'Pop'], year: null, bpm: 128 },
     });
-  });
-
-  it('keeps the first added date of a known file, and dates a new file by the scan', () => {
-    const blankTags = {
-      title: null,
-      artist: null,
-      album: null,
-      albumArtist: null,
-      discNumber: null,
-      trackNumber: null,
-      genres: [],
-      year: null,
-      bpm: null,
-      key: null,
-      language: null,
-      mood: null,
-      lengthInSeconds: 200,
-    };
-    const tracks = [
-      { folderId: 'folder-1', path: 'known.mp3', ...blankTags },
-      { folderId: 'folder-1', path: 'new.mp3', ...blankTags },
-    ];
-
-    const catalogTracks = toCatalogTracks(tracks, {
-      addedAtByPath: new Map([['known.mp3', '2026-12-01T08:00:00.000Z']]),
-      scannedAt: '2026-12-21T09:00:00.000Z',
-    });
-
-    expect(catalogTracks.map(track => [track.path, track.addedAt])).toEqual([
-      ['known.mp3', '2026-12-01T08:00:00.000Z'],
-      ['new.mp3', '2026-12-21T09:00:00.000Z'],
-    ]);
   });
 });
 

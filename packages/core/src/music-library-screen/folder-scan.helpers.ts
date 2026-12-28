@@ -1,12 +1,17 @@
-import type { ScannedFile, UnaddedFile } from '../music-library/music-library.domain';
+import type { ScannedFile } from '../music-library/music-library.domain';
 import { isAudioFile, toScannedFile } from '../music-library/music-library.helpers';
 import type {
+  FileRead,
+  FileVersion,
+  FolderReading,
   FolderScan,
   FolderScanResult,
+  MusicFileEntry,
   OpenedMusicFolder,
-  ScanReport,
-  TagsRead,
+  ScanRun,
 } from './music-library-screen.domain';
+
+const FILES_AT_ONCE = 8;
 
 export function toFolderScans(
   folderIds: string[],
@@ -25,33 +30,33 @@ export function countFiles(scans: FolderScan[]): number {
   );
 }
 
-export async function readFolder(
+export async function scanFolder(
   { folderId, opened }: FolderScan,
-  report: ScanReport
+  run: ScanRun
 ): Promise<FolderScanResult> {
   if (opened.type === 'notOpened') {
     return { type: 'notOpened', folderId, problem: opened.problem };
   }
 
-  const scannedFiles: ScannedFile[] = [];
-  let hasFailedRead = false;
+  const savedFiles = await run.catalog.readSavedFiles(folderId);
+  const versions = savedFiles.map(({ path, version }) => [path, version] as const);
+  const savedVersions = new Map(versions);
+  const reading: FolderReading = {
+    folderId,
+    opened,
+    savedVersions,
+    run,
+    paths: [],
+    problem: 'open',
+  };
+  const files = opened.files.values();
+  const readers = Array.from({ length: FILES_AT_ONCE }, () => readFiles(files, reading));
+  await Promise.all(readers);
 
-  for (const file of opened.files) {
-    const read = await file.readTags();
-    hasFailedRead ||= read.type !== 'read';
-    scannedFiles.push(...toScannedFiles(folderId, file.path, read));
-    report.countFile();
-  }
-
-  const problem = hasFailedRead ? await opened.checkAccess() : 'open';
-
-  if (problem !== 'open') {
-    return { type: 'notOpened', folderId, problem };
-  }
-
-  const tracks = scannedFiles.flatMap(file => (file.type === 'track' ? [file.track] : []));
-  const unaddedFiles = scannedFiles.flatMap(file => (file.type === 'unadded' ? [file.file] : []));
-  return { type: 'read', folderId, tracks, unaddedFiles };
+  const { problem, paths } = reading;
+  return problem === 'open'
+    ? { type: 'read', folderId, paths }
+    : { type: 'notOpened', folderId, problem };
 }
 
 const notFoundFolder: OpenedMusicFolder = { type: 'notOpened', problem: 'notFound' };
@@ -65,12 +70,71 @@ function keepAudioFiles(opened: OpenedMusicFolder): OpenedMusicFolder {
   return { ...opened, files };
 }
 
-function toScannedFiles(folderId: string, path: string, read: TagsRead): ScannedFile[] {
-  if (read.type === 'read') {
-    const scannedFile = toScannedFile(folderId, path, read.tags);
-    return [scannedFile];
+async function readFiles(files: Iterable<MusicFileEntry>, reading: FolderReading): Promise<void> {
+  const { control, report } = reading.run;
+
+  for (const file of files) {
+    const savedVersion = reading.savedVersions.get(file.path);
+    const pendingRead = readFile(file, savedVersion);
+    const read = await control.untilEnd(pendingRead);
+    await saveRead(file.path, read, reading);
+
+    if (reading.problem !== 'open') {
+      return;
+    }
+
+    report.countFile();
+  }
+}
+
+async function readFile(
+  file: MusicFileEntry,
+  savedVersion: FileVersion | undefined
+): Promise<FileRead> {
+  const opened = await file.open();
+
+  if (opened.type !== 'opened') {
+    return { type: opened.type, version: null };
   }
 
-  const file: UnaddedFile = { folderId, path, reason: 'unreadableTags' };
-  return read.type === 'gone' ? [] : [{ type: 'unadded', file }];
+  if (isSameVersion(opened.version, savedVersion)) {
+    return { type: 'unchanged' };
+  }
+
+  const read = await opened.readTags();
+  return { ...read, version: opened.version };
+}
+
+function isSameVersion(version: FileVersion, savedVersion: FileVersion | undefined): boolean {
+  return version.size === savedVersion?.size && version.modifiedAt === savedVersion.modifiedAt;
+}
+
+async function saveRead(path: string, read: FileRead, reading: FolderReading): Promise<void> {
+  const { catalog, control, scannedAt } = reading.run;
+
+  if (read.type === 'unreadable' || read.type === 'gone') {
+    const access = reading.opened.checkAccess();
+    reading.problem = await control.untilEnd(access);
+  }
+
+  if (reading.problem !== 'open' || read.type === 'gone') {
+    return;
+  }
+
+  reading.paths.push(path);
+
+  if (read.type !== 'unchanged') {
+    const scannedFile = toFile(reading.folderId, path, read);
+    await catalog.saveFile({ scannedFile, version: read.version }, scannedAt);
+  }
+}
+
+function toFile(
+  folderId: string,
+  path: string,
+  read: Extract<FileRead, { type: 'read' | 'unreadable' | 'gone' }>
+): ScannedFile {
+  return read.type === 'read'
+    ? toScannedFile(folderId, path, read.tags)
+    : { type: 'unadded', file: { folderId, path, reason: 'unreadableTags' } };
 }

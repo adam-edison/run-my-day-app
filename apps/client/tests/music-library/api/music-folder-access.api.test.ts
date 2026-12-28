@@ -98,7 +98,10 @@ describe('music folders in the browser', () => {
     const handles = new FolderHandleStoreFake({ music, locked });
     const access = new MusicFolderAccessClient({ handles });
 
-    const [opened, ...others] = await access.openFolders(['music', 'locked', 'missing']);
+    const [opened, ...others] = await access.openFolders(['music', 'locked', 'missing'], {
+      signal: new AbortController().signal,
+      reportFolders: () => undefined,
+    });
 
     expect(opened).toMatchObject({
       type: 'opened',
@@ -108,5 +111,56 @@ describe('music folders in the browser', () => {
       { type: 'notOpened', problem: 'noAccess' },
       { type: 'notOpened', problem: 'notFound' },
     ]);
+  });
+
+  it('counts 1 of 3 folders, then 2 of 4, and ends at 4 of 4', async () => {
+    const song = { size: 500, lastModified: 1 };
+    const music = createFolderHandleFake('Music', {
+      Rock: { Live: { 'a.mp3': song } },
+      Jazz: { 'b.mp3': song },
+    });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+    const counts: string[] = [];
+
+    await access.openFolders(['music'], {
+      signal: new AbortController().signal,
+      reportFolders: ({ checkedCount, foundCount }) =>
+        counts.push(`${checkedCount} / ${foundCount}`),
+    });
+
+    expect(counts).toEqual(['0 / 1', '1 / 3', '2 / 4', '3 / 4', '4 / 4']);
+  });
+
+  it('lists no more folders after its scan ends', async () => {
+    const song = { size: 500, lastModified: 1 };
+    const music = createFolderHandleFake('Music', { Rock: { 'a.mp3': song }, Jazz: {} });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+    const controller = new AbortController();
+    const counts: number[] = [];
+
+    await access.openFolders(['music'], {
+      signal: controller.signal,
+      reportFolders({ checkedCount }) {
+        counts.push(checkedCount);
+        if (checkedCount === 1) {
+          controller.abort();
+        }
+      },
+    });
+
+    expect(counts).toEqual([0, 1]);
+  });
+
+  it('opens a file with its size and its change date', async () => {
+    const music = createFolderHandleFake('Music', { 'a.mp3': { size: 500, lastModified: 42 } });
+    const access = new MusicFolderAccessClient({ handles: new FolderHandleStoreFake({ music }) });
+
+    const [folder] = await access.openFolders(['music'], {
+      signal: new AbortController().signal,
+      reportFolders: () => undefined,
+    });
+    const file = folder?.type === 'opened' ? await folder.files[0]?.open() : undefined;
+
+    expect(file).toMatchObject({ type: 'opened', version: { size: 500, modifiedAt: 42 } });
   });
 });

@@ -7,6 +7,7 @@ import {
   migrateDeviceDatabase,
 } from '../../_fixtures/device-data/device-database';
 import { createOpenDeviceData } from '../../_fixtures/device-data/open-device-data';
+import { saveTracks } from '../../_fixtures/music-library/saved-tracks';
 import { toScannedTrack } from '../../_fixtures/music-library/scanned-track';
 
 describe('a music catalog from an older version of the app', () => {
@@ -28,10 +29,8 @@ describe('a music catalog from an older version of the app', () => {
     const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
     const olderTracks = await catalog.listTracks();
     const scanned = { ...toScannedTrack('music', 'a.mp3'), genres: ['Rock', 'Pop'] };
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [scanned], unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveTracks(catalog, [scanned], '2026-12-21T09:00:00.000Z');
+    await catalog.saveFolder({ type: 'read', folderId: 'music', paths: ['a.mp3'] });
     const scannedTracks = await catalog.listTracks();
 
     expect(olderTracks.map(({ genres }) => genres)).toEqual([['Rock, Pop'], []]);
@@ -60,10 +59,8 @@ describe('a music catalog from an older version of the app', () => {
       discNumber: 2,
       trackNumber: 3,
     };
-    await catalog.saveScan(
-      [{ type: 'read', folderId: 'music', tracks: [scanned], unaddedFiles: [] }],
-      '2026-12-21T09:00:00.000Z'
-    );
+    await saveTracks(catalog, [scanned], '2026-12-21T09:00:00.000Z');
+    await catalog.saveFolder({ type: 'read', folderId: 'music', paths: ['a.mp3'] });
 
     expect(olderTracks).toMatchObject([
       { album: 'Winter Mix', albumArtist: null, discNumber: null, trackNumber: null },
@@ -71,5 +68,24 @@ describe('a music catalog from an older version of the app', () => {
     expect(await catalog.listTracks()).toEqual([
       { ...scanned, addedAt: '2026-12-01T08:00:00.000Z' },
     ]);
+  });
+
+  it('keeps the track of an older catalog, and knows no size or change date of its file', async () => {
+    const migrationCountBeforeScannedFiles = 11;
+    const database = createDeviceDatabase();
+    await migrateDeviceDatabase(database, migrationCountBeforeScannedFiles);
+    database.run(
+      sql`insert into music_folders (id, name, added_order) values ('music', 'Music', 1)`
+    );
+    database.run(sql`
+      insert into catalog_tracks (folder_id, path, added_at, length_in_seconds)
+      values ('music', 'a.mp3', '2026-12-01T08:00:00.000Z', 200)
+    `);
+
+    await migrateDeviceDatabase(database);
+    const catalog = new MusicCatalogClient({ deviceData: createOpenDeviceData(database) });
+
+    expect((await catalog.readSummary()).trackCount).toBe(1);
+    expect(await catalog.readSavedFiles('music')).toEqual([]);
   });
 });

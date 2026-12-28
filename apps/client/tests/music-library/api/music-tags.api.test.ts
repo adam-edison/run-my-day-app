@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MusicTagsClient } from '../../../src/music-library/api/music-tags.client.web';
 import { readAudioFile } from '../../_fixtures/music-library/audio-file';
@@ -89,5 +89,16 @@ describe('music file tags', () => {
     const file = new File(['not music'], 'broken.m4a');
 
     expect(await new MusicTagsClient().readTags(file)).toEqual({ type: 'unreadable' });
+  });
+
+  it('reads the tags of an MP3 file of 5 MB with 2 reads, one of its start and one of its end', async () => {
+    const tagged = await readAudioFile('tagged.mp3');
+    const file = new File([tagged, new Uint8Array(5_000_000)], 'long.mp3');
+    const readFile = vi.spyOn(file, 'slice');
+
+    const read = await new MusicTagsClient().readTags(file);
+
+    expect(read).toMatchObject({ type: 'read', tags: { title: 'Thunderstruck' } });
+    expect(readFile).toHaveBeenCalledTimes(2);
   });
 });

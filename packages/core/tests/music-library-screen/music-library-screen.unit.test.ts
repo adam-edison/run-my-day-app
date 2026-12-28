@@ -65,11 +65,12 @@ describe('scan of music folders', () => {
     const context = await scan(actor);
 
     expect([...progress].filter(step => step !== null)).toEqual([
-      { readCount: 0, fileCount: 4, timeLeft: { type: 'unknown' } },
-      { readCount: 1, fileCount: 4, timeLeft: { type: 'estimated', seconds: 90 } },
-      { readCount: 2, fileCount: 4, timeLeft: { type: 'estimated', seconds: 60 } },
-      { readCount: 3, fileCount: 4, timeLeft: { type: 'estimated', seconds: 30 } },
-      { readCount: 4, fileCount: 4, timeLeft: { type: 'estimated', seconds: 0 } },
+      { type: 'folders', checkedCount: 0, foundCount: 1 },
+      { type: 'files', readCount: 0, fileCount: 4, timeLeft: { type: 'unknown' } },
+      { type: 'files', readCount: 1, fileCount: 4, timeLeft: { type: 'estimated', seconds: 90 } },
+      { type: 'files', readCount: 2, fileCount: 4, timeLeft: { type: 'estimated', seconds: 60 } },
+      { type: 'files', readCount: 3, fileCount: 4, timeLeft: { type: 'estimated', seconds: 30 } },
+      { type: 'files', readCount: 4, fileCount: 4, timeLeft: { type: 'estimated', seconds: 0 } },
     ]);
     expect(context.progress).toBeNull();
   });
@@ -150,7 +151,8 @@ describe('scan of music folders', () => {
     });
     const actor = await startScreen(catalog, folderAccess);
     await scan(actor);
-    vi.spyOn(catalog, 'saveScan').mockRejectedValue(new Error('The disk is full'));
+    folderAccess.modifiedAt = 2;
+    vi.spyOn(catalog, 'saveFile').mockRejectedValue(new Error('The disk is full'));
 
     const context = await scan(actor);
 
@@ -159,7 +161,7 @@ describe('scan of music folders', () => {
     expect(context.summary.trackCount).toBe(1);
   });
 
-  it('leaves the catalog unchanged when the app closes during a scan', async () => {
+  it('adds no track of a file that is still being read when the app closes', async () => {
     const catalog = new MemoryMusicCatalog(['Workout']);
     const folderAccess = new FakeMusicFolderAccess();
     const { heldRead, finishRead } = holdTagsRead();

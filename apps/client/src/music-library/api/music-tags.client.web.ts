@@ -1,6 +1,7 @@
 import type { TagsRead } from '@run-my-day/core/music-library-screen';
 import { type IAudioMetadata, parseBlob } from 'music-metadata';
 
+import { toBufferedFile } from '../buffered-file';
 import type { MusicTagsInterface } from '../music-library.domain';
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -12,7 +13,8 @@ const lengthTagIds = new Set(['TLEN', 'TLE']);
 export class MusicTagsClient implements MusicTagsInterface {
   async readTags(file: Blob): Promise<TagsRead> {
     try {
-      const metadata = await readMetadata(file);
+      const bufferedFile = toBufferedFile(file);
+      const metadata = await readMetadata(bufferedFile);
       const { common } = metadata;
       const tags = {
         title: common.title,

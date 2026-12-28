@@ -20,6 +20,14 @@ import type {
   QueryMenuProps,
   QuerySheetsProps,
 } from '../list-query/list-query.domain';
+import type { catalogTracks, scannedFiles, unaddedFiles } from './music-library.schema';
+
+export interface FilePlace {
+  folderId: string;
+  path: string;
+}
+
+export type FileTable = typeof catalogTracks | typeof unaddedFiles | typeof scannedFiles;
 
 export interface MusicCatalogClientInput {
   deviceData: DeviceDataInterface;
@@ -53,6 +61,32 @@ export type FolderAccess =
 
 export type FolderOverlap = 'same' | 'inside' | 'contains' | 'none';
 
+export interface ByteRange {
+  from: number;
+  to: number;
+}
+
+export interface FilePart {
+  start: number;
+  end: number;
+  bytes: ArrayBuffer;
+}
+
+export interface FoundFolder {
+  parentPath: string;
+  folder: FileSystemDirectoryHandle;
+}
+
+export interface FolderContents {
+  files: FolderFile[];
+  folders: FoundFolder[];
+}
+
+export interface ListingProgress {
+  signal: AbortSignal;
+  countFolder(newFolderCount: number): void;
+}
+
 export interface FolderFile {
   path: string;
   handle: FileSystemFileHandle;
@@ -64,10 +98,10 @@ export interface MusicLibraryButtonProps {
   title: string;
   label?: string;
   icon?: ComponentType<IconProps>;
+  iconSize?: number;
   variant: 'primary' | 'secondary' | 'plain';
   isSmall?: boolean;
   isDisabled: boolean;
-  isBusy?: boolean;
   onPress: () => void;
 }
 
@@ -76,6 +110,19 @@ export interface MusicFolderListProps {
   addFolder: () => void;
   removeFolder: (folderId: string) => void;
   scan: () => void;
+  stopScan: () => void;
+}
+
+export interface ClearLibraryDialogProps {
+  trackCount: number;
+  isOpen: boolean;
+  onClear: () => void;
+  onClose: () => void;
+}
+
+export interface ClearLibraryMenuProps {
+  trackCount: number;
+  onClear: () => void;
 }
 
 export interface MusicFolderRowProps {

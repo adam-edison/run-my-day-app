@@ -4,7 +4,23 @@ Each device scans its own music folders into its own catalog. A device scans onl
 
 A music folder includes its subfolders. A device refuses a folder that is already on its list, a folder inside a listed folder, and a folder that contains a listed folder. Removing a folder takes its tracks out of the catalog at once and leaves its files on the device.
 
-A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. A scan keeps running while you use other pages. Closing or reloading the app stops the scan and leaves the catalog as it was before the scan. Run My Day reads music files where they are and never copies them.
+A scan adds new files, updates changed tags, and removes the tracks of files that are gone from a folder. A track keeps the date it was first added. When a scan cannot open a folder, it keeps that folder's tracks, marks the folder as not found or with no access, and scans the other folders. Run My Day reads music files where they are and never copies them.
+
+A scan first counts the folders it has checked and the folders it has found, and then the files it has read. It keeps running while you use other pages, and the screen stays on until it ends. When Chrome on a phone is in the background, the scan pauses, and it continues when you return. The time left does not count the pause. A scan that makes no progress for 60 seconds while the app is on the screen stops with a message, and you can scan again.
+
+You can stop a scan. The tracks that a scan has read stay in the catalog when you stop it, when it fails, and when the app closes or reloads. A scan that ends early removes no tracks. A scan does not read a file again when the file has the same size and the same change date as when it was last read.
+
+You can clear the library. Clearing removes every track from the catalog and empties the list of files not added. Your music folders, music files, and playlists stay. The next scan reads every file again, and gives each track a new added date.
+
+```text
+"Music" has a.mp3, b.mp3, c.mp3, and d.mp3, and the library is empty.
+
+you stop the first scan after a.mp3 and b.mp3   -> the library has a.mp3 and b.mp3
+you scan again                                  -> the scan reads only c.mp3 and d.mp3
+you delete a.mp3, and stop the next scan early  -> the library still has a.mp3
+the next scan finishes                          -> the library has b.mp3, c.mp3, and d.mp3
+you clear the library, and scan again           -> the scan reads b.mp3, c.mp3, and d.mp3
+```
 
 The library lists every track in the device's catalog, sorted by title from A to Z when it opens. Each track shows its title, its artist, and its length in minutes and seconds, such as 3:26. A track with no title in its tags shows a title made from its file name. The app removes the folder, the file extension, and a leading track number, turns underscores and joining hyphens into spaces, and capitalizes the first letter of each word. A leading number is a track number when it starts with 0, or when a dot, a hyphen, or an underscore follows it. The catalog keeps the title blank.
 
