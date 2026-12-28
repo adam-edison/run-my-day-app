@@ -79,7 +79,7 @@ export function readHistory(database: DeviceDatabase): DayAndTimeVersion[] {
   return rows.map(row => row.version);
 }
 
-export function readLoads(database: DeviceDatabase) {
+export function readLoads(database: DeviceDatabase | DeviceTransaction) {
   return database.select().from(deviceLoad).all();
 }
 
