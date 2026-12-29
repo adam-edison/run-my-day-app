@@ -67,8 +67,8 @@ mockup are samples.
 - Pressing a track in the Library opens Track details. Holding it or right-clicking it does the same.
   - Until #761, Track details only shows the values, as text without boxes and without Save. It also
     shows the album artist, the disc number, the track number, the length, and the date added.
-- A task view in a routine is one row, with the time of its tasks for today or "Nothing today".
-  Pressing the row opens a sheet with the view's tasks for each of the next 7 days (#705).
+- A task view in a routine is one row, with the time of all of its tasks. Pressing the row opens a
+  sheet with the view's tasks for each of the next 7 days (#705).
 - Steps move by dragging. They have no up and down buttons.
 - A step dropped anywhere on a group goes into the group. The group has an outline during the drag.
 - A row of the step list only shows its step. Pressing the row opens the step editor, which is a page
