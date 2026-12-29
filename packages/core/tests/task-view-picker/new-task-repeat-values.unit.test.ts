@@ -5,7 +5,7 @@ import type { TaskViewCondition } from '../../src/task-view/task-view.domain';
 import { toAllFilter } from '../_fixtures/task-view/view-filters';
 
 const defaults = {
-  status: 'inbox' as const,
+  status: 'ready' as const,
   priority: 'none' as const,
   categoryId: null,
   tagIds: [],

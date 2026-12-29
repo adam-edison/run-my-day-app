@@ -4,7 +4,9 @@ import { expect, pasteScreenshot, test } from './_fixtures/hand-test-page';
 const LONG_WORD = 'https://example.com/a-very-long-address-that-has-no-space-to-wrap-at-all-in-it';
 const HAND_TEST = [
   `## Hand test for #140: Choose a 12-hour or 24-hour clock, with every date format ${LONG_WORD}`,
-  `Preconditions: Sign in, then keep this address at hand: ${LONG_WORD}`,
+  'Setup:',
+  '1. Sign in.',
+  `2. Keep this address at hand: ${LONG_WORD}`,
   '### 1. Choose a clock',
   'Steps:',
   `1. Open ${LONG_WORD}`,
@@ -53,6 +55,15 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     await expect(row).toContainText('2 test cases', { timeout: 8000 });
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);
     await row.click();
+  });
+
+  await test.step('the setup is the first steps of the first test case', async () => {
+    await expect(firstCase.getByRole('list').first().getByRole('listitem')).toContainText([
+      'Open the app in a new browser tab.',
+      'Sign in.',
+      'Keep this address at hand',
+      'Open https://example.com',
+    ]);
   });
 
   await test.step('the app of the test opens in a new tab', async () => {
@@ -108,16 +119,15 @@ test('the hand test page fits a phone, keeps results, notes, and screenshots whi
     expect(await hasSubmitBarInside(page)).toBe(true);
   });
 
-  await test.step('the results are sent once the harness answers', async () => {
+  await test.step('sending the results goes back to the list once the harness answers', async () => {
     await handTestPage.start();
     await submit.click();
-    await expect(status).toHaveText('Sent to the work stream');
+    await expect(page.getByRole('heading', { name: 'Hand tests', level: 1 })).toBeVisible();
     expect(handTestPage.listMessages()).toHaveLength(1);
     expect(handTestPage.listMessages()[0]).toContain('2. Add notes to a task: passed');
   });
 
   await test.step('the list shows the test under Working until its results are delivered', async () => {
-    await page.getByRole('link', { name: 'All hand tests' }).click();
     const row = page.getByRole('region', { name: 'Working' }).getByRole('link').first();
     await expect(row).toContainText('Not delivered yet');
     expect(await readHandTestPageLayout(page)).toEqual(WHOLE);

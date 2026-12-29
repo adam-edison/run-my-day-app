@@ -9,7 +9,7 @@ describe('task view sort', () => {
       toViewTask({ title: 'Pay rent', status: 'ready' }),
       toViewTask({ title: 'Book flight', status: 'started' }),
       toViewTask({ title: 'call bank', status: 'ready' }),
-      toViewTask({ title: 'Fix sink', status: 'inbox' }),
+      toViewTask({ title: 'Fix sink', status: 'done' }),
     ];
     const sorts = [
       { property: 'status' as const, direction: 'ascending' as const },
@@ -22,7 +22,7 @@ describe('task view sort', () => {
       toNewYorkContext('2026-12-15T15:00:00.000Z')
     );
 
-    expect(toTitles(shown)).toEqual(['Fix sink', 'call bank', 'Pay rent', 'Book flight']);
+    expect(toTitles(shown)).toEqual(['call bank', 'Pay rent', 'Book flight', 'Fix sink']);
   });
 
   it('puts a due time before a due date without a time, and no due date last in both directions', () => {

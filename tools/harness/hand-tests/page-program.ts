@@ -14,9 +14,7 @@ export async function startPage(harness: Harness): Promise<string[]> {
     await runOnComputer(harness, PAGE_COMPUTER, { script, isQuick: true });
     return [`Hand tests: ${await readPageAddress(harness)}`];
   } catch (error) {
-    const reason = describeHarnessError(error);
-    const localAddress = toLocalAddress(harness);
-    return [`Hand tests: ${localAddress}, but the phone cannot open them. ${reason}`];
+    return [describeClosedPage(error)];
   }
 }
 
@@ -35,20 +33,22 @@ export async function restartPage(harness: Harness): Promise<string[]> {
 }
 
 export async function listPageLines(harness: Harness): Promise<string[]> {
-  const isRunning = await isBackgroundProgramRunning(harness, harness.page);
-  return isRunning ? [`Hand tests: ${await readPageAddress(harness)}`] : [];
-}
+  if (!(await isBackgroundProgramRunning(harness, harness.page))) {
+    return [];
+  }
 
-export async function readPageAddress(harness: Harness): Promise<string> {
   try {
-    const host = await readTailscaleHost(harness, PAGE_COMPUTER);
-    return `https://${host}:${harness.page.httpsPort}`;
+    return [`Hand tests: ${await readPageAddress(harness)}`];
   } catch (error) {
-    describeHarnessError(error);
-    return toLocalAddress(harness);
+    return [describeClosedPage(error)];
   }
 }
 
-function toLocalAddress({ page }: Harness): string {
-  return `http://localhost:${page.port}`;
+export async function readPageAddress(harness: Harness): Promise<string> {
+  const host = await readTailscaleHost(harness, PAGE_COMPUTER);
+  return `https://${host}:${harness.page.httpsPort}`;
+}
+
+function describeClosedPage(error: unknown): string {
+  return `Hand tests: no device can open them. ${describeHarnessError(error)}`;
 }

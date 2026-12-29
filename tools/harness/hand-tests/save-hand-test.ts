@@ -51,8 +51,8 @@ export function saveHandTest(database: DatabaseSync, published: NewHandTest): vo
 }
 
 function isSameText(before: ListedHandTest, handTest: HandTest): boolean {
-  const { title, preconditions, cases } = before;
-  const beforeText = { title, preconditions, cases: cases.map(({ testCase }) => testCase) };
+  const { title, setup, cases } = before;
+  const beforeText = { title, setup, cases: cases.map(({ testCase }) => testCase) };
   return JSON.stringify(beforeText) === JSON.stringify(handTest);
 }
 

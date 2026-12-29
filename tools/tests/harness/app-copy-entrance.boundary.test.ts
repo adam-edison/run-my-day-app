@@ -29,7 +29,7 @@ describe('the entrance of an app copy', { timeout: TIMEOUT_MILLISECONDS }, () =>
       ]);
     });
 
-    it('clears nothing when the browser opened the same app copy before', async () => {
+    it('clears nothing when the browser opened the same version before', async () => {
       const { address, port } = await startEntrance('copy-1', (_request, response) => {
         response.end('The app');
       });
@@ -56,6 +56,22 @@ describe('the entrance of an app copy', { timeout: TIMEOUT_MILLISECONDS }, () =>
 
       expect(answer.headers.get('clear-site-data')).toBe('"storage"');
       expect(answer.headers.getSetCookie()[0]).toContain(`run-my-day-app-copy-${port}=copy-2;`);
+    });
+
+    it('clears the storage when the browser opened an earlier version of the same app copy', async () => {
+      const { address, port } = await startEntrance('copy-1-newcommit', (_request, response) => {
+        response.end('The app');
+      });
+
+      const answer = await fetch(`${address}/api/start-hand-test`, {
+        redirect: 'manual',
+        headers: { cookie: `run-my-day-app-copy-${port}=copy-1-oldcommit` },
+      });
+
+      expect(answer.headers.get('clear-site-data')).toBe('"storage"');
+      expect(answer.headers.getSetCookie()[0]).toContain(
+        `run-my-day-app-copy-${port}=copy-1-newcommit;`
+      );
     });
 
     it('clears the storage when the browser opened only an app copy on another port', async () => {

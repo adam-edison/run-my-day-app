@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "99dcdfa3-a7ca-44b6-9a9c-36bed9f458d4",
+  "id": "48e3b49b-395f-49eb-b0ab-0ebfcbe9c7fe",
   "prevId": "108c10f0-0ecf-4c78-bbdb-c49ac1eb3d65",
   "tables": {
     "app_version": {
@@ -16,30 +16,6 @@
         },
         "version": {
           "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "background_tasks": {
-      "name": "background_tasks",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "tasks": {
-          "name": "tasks",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

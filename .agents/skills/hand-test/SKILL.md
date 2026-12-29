@@ -28,7 +28,7 @@ Ask the developer to test only after this section has run for that branch, every
 2. Publish the screenshots with section 2 of the `pr-screenshots` skill. When a fix changed a screen, take them again first. When the branch has no screen, say so in the pull request description instead.
 3. Set up the data that the hand test needs, because a new app copy has only the hand test account and an empty database. Skip this step when the hand test does not use the app.
    - Open the app copy of this stream with the `harness-open-app` skill.
-   - Add everything that the "Preconditions:" line and the steps expect to be there already, such as routines, tasks, and their steps, to the hand test account. `e2e/_fixtures/routine-run.ts` shows the requests that add tasks and routines. Leave to the developer only what you cannot add, such as their own Google calendar, and say so in the "Preconditions:" line.
+   - Add everything that the setup and the steps expect to be there already, such as routines, tasks, and their steps, to the hand test account. `e2e/_fixtures/routine-run.ts` shows the requests that add tasks and routines. Leave to the developer only what you cannot add, such as their own Google calendar, and make each of those a step of the "Setup:" list.
    - Sign in to the app copy as the hand test account in a real browser. Check that the screens show each of those items. Never put the hand test on the page while one is missing.
    - Before a retest, do this step again, because the earlier test can have changed the data.
 4. Put the hand test on the hand test page, from the branch's worktree:
@@ -42,7 +42,7 @@ Ask the developer to test only after this section has run for that branch, every
    - When it names a problem in the hand test, correct the working comment and run it again.
    - Add `--without-app` when the hand test does not use the app.
    - After a fix, the page asks for each test case whose text changed. Add `--again <number>` for each other test case that the fix affects.
-   - A chat that is not a stream of the harness cannot use the page. It starts the app as `README.md` describes, and gives the developer the hand test steps in chat.
+   - A chat that is not a stream of the harness cannot use the page. It starts the app and shares it with `npm run share:start`, as "Open the web app on a phone" in `README.md` describes. Then it gives the developer the Tailscale address and the hand test steps in chat.
 
 ## 2. Hand over
 

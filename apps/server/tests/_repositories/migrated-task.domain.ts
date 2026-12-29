@@ -19,6 +19,22 @@ export interface MigratedStatus extends Record<string, unknown> {
   status: string;
 }
 
+export interface MigratedTaskWithStatus extends MigratedTask {
+  status: string;
+  statusBeforeDone: string | null;
+}
+
+export interface MigratedTaskStatuses extends Record<string, unknown> {
+  title: string;
+  status: string;
+  statusBeforeDone: string | null;
+}
+
+export interface MigratedCompletion {
+  userId: string;
+  completion: object;
+}
+
 export interface MigratedRepeatingTask extends MigratedTask {
   repeat: object;
 }

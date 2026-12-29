@@ -67,7 +67,6 @@ const steps = fc.record({
 });
 
 const statuses: fc.Arbitrary<Task['status']> = fc.constantFrom(
-  'inbox',
   'ready',
   'started',
   'done',

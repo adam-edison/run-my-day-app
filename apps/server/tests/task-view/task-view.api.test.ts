@@ -109,7 +109,7 @@ describe('task view API', () => {
     const update = await client.post('/rpc/taskViews/update').send({
       json: {
         id,
-        name: 'Inbox',
+        name: 'Replies',
         filter: { type: 'group', match: 'all', conditions: [] },
         sorts: [],
       },

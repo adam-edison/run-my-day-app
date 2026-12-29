@@ -87,9 +87,9 @@ describe('which routine entries play', () => {
     expect(restoredRun).toEqual(['Shower', 'Pack gym bag', 'Vitamins']);
   });
 
-  it('passes over a task with the Inbox, Canceled, or Done status, and plays Ready and Started tasks', () => {
+  it('passes over a task with the Archived, Canceled, or Done status, and plays Ready and Started tasks', () => {
     const tasks = [
-      { ...toTask('Sort mail', 60), status: 'inbox' as const },
+      { ...toTask('Sort mail', 60), status: 'archived' as const },
       { ...toTask('Shower', 60), status: 'ready' as const },
       { ...toTask('Old habit', 60), status: 'canceled' as const },
       { ...toTask('Vitamins', 60), status: 'done' as const },
@@ -184,10 +184,10 @@ describe('which routine entries play', () => {
     expect(titles).toEqual(['Shower', 'Vitamins']);
   });
 
-  it('plays the entries of a routine inside the routine in their place, and passes over an Inbox task inside it', () => {
+  it('plays the entries of a routine inside the routine in their place, and passes over a Canceled task inside it', () => {
     const kitchen = toRoutine('Kitchen routine', [
       toTask('Dishes', 600),
-      { ...toTask('Fix tap', 600), status: 'inbox' as const },
+      { ...toTask('Fix tap', 600), status: 'canceled' as const },
     ]);
     const cleaning = toRoutine('Cleaning routine', [kitchen, toTask('Vacuum', 300)]);
     const morning = toRoutine('Morning routine', [

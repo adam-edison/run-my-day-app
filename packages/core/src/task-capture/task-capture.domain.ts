@@ -43,7 +43,7 @@ export const initialTaskCaptureContents: TaskCaptureContext = {
   dayAndTimeHistory: [],
   request: {
     title: '',
-    status: 'inbox',
+    status: 'ready',
     priority: 'none',
     categoryId: null,
     tagIds: [],
