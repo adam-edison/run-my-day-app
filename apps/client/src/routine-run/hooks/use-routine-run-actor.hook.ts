@@ -5,10 +5,9 @@ import {
 } from '@run-my-day/core/routine-run';
 import { useActorRef } from '@xstate/react';
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
 
 import { useAppClients } from '../../app.context';
-import { useSignedInUserId } from '../../device-data/hooks/use-signed-in-user-id.hook';
+import { useSignedInActor } from '../../device-data/hooks/use-signed-in-actor.hook';
 
 export function useRoutineRunActor(isShown: boolean): RunListActor {
   const clients = useAppClients();
@@ -20,17 +19,7 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
   const actor = useActorRef(machine, {
     input: { deviceTimeZone: deviceTimeZone.readTimeZone() },
   });
-  const userId = useSignedInUserId();
-
-  useEffect(() => {
-    if (!isShown || userId === null) {
-      return;
-    }
-
-    void deviceData.openFor(userId);
-    actor.send({ type: 'opened' });
-    return () => actor.send({ type: 'closed' });
-  }, [isShown, userId, deviceData, actor]);
+  useSignedInActor(actor, isShown);
 
   useEffect(
     () =>
@@ -41,15 +30,6 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
       }),
     [deviceData, runStore, actor]
   );
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', appState => {
-      if (appState !== 'active') {
-        actor.send({ type: 'pageHidden' });
-      }
-    });
-    return () => subscription.remove();
-  }, [actor]);
 
   return actor;
 }

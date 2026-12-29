@@ -54,6 +54,11 @@ export interface WaitingRun {
   name: string;
 }
 
+export interface GoingRun {
+  runId: string;
+  isPaused: boolean;
+}
+
 export interface RunElsewhere {
   runId: string;
   name: string;

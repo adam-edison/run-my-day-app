@@ -41,6 +41,8 @@ import { IdClient } from './id/api/id.client';
 import { MusicCatalogClient } from './music-library/api/music-catalog.client';
 import { MusicFolderAccessClient } from './music-library/api/music-folder-access.client';
 import { TracksPerPageClient } from './music-library/api/tracks-per-page.client';
+import { MusicSoundClient } from './music-player/api/music-sound.client';
+import { MusicStoreClient } from './music-player/api/music-store.client';
 import { ClipboardClient } from './clipboard/api/clipboard.client';
 import { ScreenWakeLockClient } from './screen-wake-lock/api/screen-wake-lock.client';
 import { CopiedStepsClient } from './task/api/copied-steps.client';
@@ -70,11 +72,6 @@ export function createAppClients(): AppClients {
   const keptInput = new KeptInputClient();
   const sessionState = new RememberedSessionStateClient(session, rememberedSignIn, keptInput);
   const signInReload = new SignInReloadClient();
-  const authenticationEffects = new AuthenticationEffectsClient(
-    rememberedSignIn,
-    signInReload,
-    keptInput
-  );
 
   const clock = new ClockClient();
   const serverApis = createDeviceServerApis(serverConnection);
@@ -84,6 +81,14 @@ export function createAppClients(): AppClients {
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
   const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
+  const musicFolderAccess = new MusicFolderAccessClient();
+  const musicStore = new MusicStoreClient({ deviceData });
+  const authenticationEffects = new AuthenticationEffectsClient({
+    rememberedSignIn,
+    signInReload,
+    keptInput,
+    musicStore,
+  });
 
   return {
     taskApi: new DeviceTaskClient({ deviceLoader, ids, clock }),
@@ -112,7 +117,9 @@ export function createAppClients(): AppClients {
     }),
     authorizationPage: new AuthorizationPageClient(),
     musicCatalog: new MusicCatalogClient({ deviceData }),
-    musicFolderAccess: new MusicFolderAccessClient(),
+    musicFolderAccess,
+    musicSound: new MusicSoundClient({ musicFiles: musicFolderAccess }),
+    musicStore,
     deviceTimeZone,
     deviceData,
     tabLock: new TabLockClient(),

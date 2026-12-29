@@ -3,6 +3,7 @@ import type { PropsWithChildren, ReactElement } from 'react';
 import type { AppClients } from '../../src/app.domain';
 import { AppClientsContext } from '../../src/app.context';
 import { MusicLibraryProvider } from '../../src/music-library/components/MusicLibraryProvider.component';
+import { MusicPlayerProvider } from '../../src/music-player/components/MusicPlayerProvider.component';
 import { RoutineRunProvider } from '../../src/routine-run/components/RoutineRunProvider.component';
 import { ThemeChoiceProvider } from '../../src/theme/components/ThemeChoiceProvider.component';
 
@@ -18,7 +19,9 @@ function FakeAppLayout(clients: AppClients, { children }: PropsWithChildren): Re
   return FakeRootLayout(clients, {
     children: (
       <MusicLibraryProvider isShown>
-        <RoutineRunProvider isShown>{children}</RoutineRunProvider>
+        <RoutineRunProvider isShown>
+          <MusicPlayerProvider isShown>{children}</MusicPlayerProvider>
+        </RoutineRunProvider>
       </MusicLibraryProvider>
     ),
   });

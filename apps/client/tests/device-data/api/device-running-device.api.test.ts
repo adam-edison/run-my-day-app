@@ -122,7 +122,7 @@ describe('the running device on SQLite', () => {
     const run = toSavedRun(morningRunId, 'Morning routine');
     const { source, name, ...contents } = run;
     const olderRun = { ...contents, routineId: source.id, routineName: name };
-    await migrateDeviceDatabase(database, 14);
+    await migrateDeviceDatabase(database, 15);
     database.insert(deviceRun).values({ id: run.runId, run: olderRun }).run();
 
     await migrateDeviceDatabase(database);

@@ -12,6 +12,7 @@ export type { RunSource } from './run-source.domain';
 export { toRunPlace } from './run-outline-text.helpers';
 export { toRunOutline } from './run-outline.helpers';
 export type {
+  GoingRun,
   RunElsewhere,
   RunListActor,
   RunListEvent,
@@ -21,7 +22,7 @@ export type {
 export { createRunListMachine } from './run-list.machine';
 export { moveRunHere } from './run-here.helpers';
 export { toRunEnding } from './routine-run-state.helpers';
-export { toRoutineRunState, toRunListState } from './run-list-state.helpers';
+export { listGoingRuns, toRoutineRunState, toRunListState } from './run-list-state.helpers';
 export { toFillPercent, toRunBarTime } from './run-bar.helpers';
 export {
   toCountdownText,

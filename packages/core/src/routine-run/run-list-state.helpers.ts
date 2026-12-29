@@ -1,7 +1,13 @@
 import type { RoutineRunState } from './routine-run.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunElsewhere, RunListSnapshot, RunListState } from './run-list.domain';
+import type {
+  GoingRun,
+  ListedRun,
+  RunElsewhere,
+  RunListSnapshot,
+  RunListState,
+} from './run-list.domain';
 import { toRunsInPauseOrder } from './saved-run.helpers';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
@@ -48,6 +54,13 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
     hasOtherRunningDevice: context.elsewhere !== null,
     message: context.message,
   };
+}
+
+export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
+  return context.runs.filter(isGoing).map(({ snapshot }) => ({
+    runId: snapshot.context.runId,
+    isPaused: toRunPhase(snapshot) === 'paused',
+  }));
 }
 
 export function listShownRun(runs: ListedRun[]): ListedRun[] {

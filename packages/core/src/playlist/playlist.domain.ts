@@ -24,11 +24,14 @@ export const playlistTrackSchema = z.strictObject({
 
 export const playlistEntrySchema = z.strictObject({ id: z.uuid(), track: playlistTrackSchema });
 
+export const playlistOrderSchema = z.enum(['inOrder', 'shuffle']);
+
 export const playlistSchema = z.strictObject({
   id: z.uuid(),
   createdAt: z.iso.datetime(),
   name: nameSchemas.stored,
   isArchived: z.boolean(),
+  order: playlistOrderSchema.default('inOrder'),
   entries: z.array(playlistEntrySchema),
 });
 
@@ -45,6 +48,7 @@ export const playlistChangeRequestSchema = playlistIdRequestSchema.extend(change
 
 export const updatePlaylistRequestSchema = playlistChangeRequestSchema.extend({
   name: playlistNameSchema.optional(),
+  order: playlistOrderSchema.optional(),
   entryChanges: z
     .strictObject({
       added: z.array(playlistEntrySchema),
@@ -58,6 +62,8 @@ export type PlaylistTrack = z.infer<typeof playlistTrackSchema>;
 
 export type PlaylistEntry = z.infer<typeof playlistEntrySchema>;
 
+export type PlaylistOrder = z.infer<typeof playlistOrderSchema>;
+
 export type Playlist = z.infer<typeof playlistSchema>;
 
 export type CreatePlaylistRequest = z.infer<typeof createPlaylistRequestSchema>;
@@ -68,7 +74,7 @@ export type PlaylistChangeRequest = z.infer<typeof playlistChangeRequestSchema>;
 
 export type UpdatePlaylistRequest = z.infer<typeof updatePlaylistRequestSchema>;
 
-export type PlaylistUpdate = Pick<Playlist, 'id' | 'name' | 'entries'>;
+export type PlaylistUpdate = Pick<Playlist, 'id' | 'name' | 'order' | 'entries'>;
 
 export type PlaylistUpdateResult =
   | { type: 'update'; update: PlaylistUpdate }

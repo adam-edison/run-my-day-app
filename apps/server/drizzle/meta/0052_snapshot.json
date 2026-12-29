@@ -1,5 +1,5 @@
 {
-  "id": "57ce1fe7-1837-490a-9135-0986ef4ef6fb",
+  "id": "2f751e20-b48d-46a0-b080-c94044062e1a",
   "prevId": "880af7fd-7586-4547-af4c-7020d6f27d7a",
   "version": "7",
   "dialect": "postgresql",
@@ -1834,6 +1834,13 @@
             "cache": "1",
             "cycle": false
           }
+        },
+        "order": {
+          "name": "order",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'inOrder'"
         }
       },
       "indexes": {
@@ -1898,6 +1905,10 @@
         "playlist_name_is_nonblank": {
           "name": "playlist_name_is_nonblank",
           "value": "\"playlist\".\"name\" <> ''"
+        },
+        "playlist_order_is_known": {
+          "name": "playlist_order_is_known",
+          "value": "\"playlist\".\"order\" in ('inOrder', 'shuffle')"
         }
       },
       "isRLSEnabled": true
@@ -2332,103 +2343,6 @@
           "value": "\"routine\".\"name\" <> ''"
         }
       },
-      "isRLSEnabled": true
-    },
-    "public.running_device": {
-      "name": "running_device",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "device_id": {
-          "name": "device_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "taken_at": {
-          "name": "taken_at",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "saved_at": {
-          "name": "saved_at",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "runs": {
-          "name": "runs",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "running_device_user_id_user_id_fk": {
-          "name": "running_device_user_id_user_id_fk",
-          "tableFrom": "running_device",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "running_device_user_id_unique": {
-          "name": "running_device_user_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "user_id"
-          ]
-        }
-      },
-      "policies": {
-        "row_of_signed_in_user": {
-          "name": "row_of_signed_in_user",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"running_device\".\"user_id\" = signed_in_user_id()",
-          "withCheck": "\"running_device\".\"user_id\" = signed_in_user_id()"
-        }
-      },
-      "checkConstraints": {},
       "isRLSEnabled": true
     },
     "public.task_comment": {

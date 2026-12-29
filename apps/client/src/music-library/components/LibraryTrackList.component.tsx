@@ -12,7 +12,7 @@ import { TrackPager } from './TrackPager.component';
 import { TrackRow } from './TrackRow.component';
 
 export function LibraryTrackList({ library, counts, onClear }: LibraryTrackListProps) {
-  const { view, page, scrollResetKey, foundCount, queryProperties, trackDay } = library;
+  const { view, page, scrollResetKey, foundCount, queryProperties, trackDay, player } = library;
   const dialogs = useTrackDialogs();
 
   return (
@@ -34,6 +34,7 @@ export function LibraryTrackList({ library, counts, onClear }: LibraryTrackListP
               track={track}
               index={index}
               queryText={toTrackQueryText(track, queryProperties, trackDay)}
+              player={player}
               onOpen={dialogs.openTrack}
               onPickPlaylist={dialogs.pickPlaylist}
             />

@@ -34,6 +34,10 @@ import type { DeviceRunStoreInterface } from './device-run.domain';
 
 export type DeviceDatabase = ReturnType<typeof drizzle>;
 
+export interface SignedInActor {
+  send: (event: { type: 'opened' | 'closed' | 'pageHidden' }) => void;
+}
+
 export interface DeviceMomentSource {
   clock: ClockClientInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

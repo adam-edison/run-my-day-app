@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardVisibility } from '../../layout/hooks/use-keyboard-visibility.hook';
 import { ScreenSlotsContext } from '../../layout/screen-slots.context';
+import { MusicBar } from '../../music-player/components/MusicBar.component';
+import { MusicMessage } from '../../music-player/components/MusicMessage.component';
 import { RunBar } from '../../routine-run/components/RunBar.component';
 import { RunElsewhereBars } from '../../routine-run/components/RunElsewhereBars.component';
 import { RunMessage } from '../../routine-run/components/RunMessage.component';
@@ -49,6 +51,8 @@ export function ScreenLayout({
           </ScreenPage>
         </ScreenSlotsContext>
         <RunMessage />
+        <MusicMessage />
+        <MusicBar />
         <RunBar isShown={!hidesRunBar} />
         <RunElsewhereBars />
         {tools !== null && (

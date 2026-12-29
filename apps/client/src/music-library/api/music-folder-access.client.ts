@@ -6,7 +6,9 @@ import type {
   OpenedMusicFolder,
 } from '@run-my-day/core/music-library-screen';
 
-export class MusicFolderAccessClient implements MusicFolderAccessInterface {
+import type { MusicFilesInterface, OpenedMusicFile } from '../../music-player/music-player.domain';
+
+export class MusicFolderAccessClient implements MusicFolderAccessInterface, MusicFilesInterface {
   readSupport(): MusicFolderSupport {
     return 'unsupported';
   }
@@ -23,5 +25,9 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
 
   async openFolders(folderIds: string[]): Promise<OpenedMusicFolder[]> {
     return folderIds.map(() => ({ type: 'notOpened', problem: 'notFound' }));
+  }
+
+  async openFile(): Promise<OpenedMusicFile> {
+    return { type: 'notFound' };
   }
 }

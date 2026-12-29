@@ -97,6 +97,10 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px so
 .dot{width:12px;height:12px;border-radius:2px;background:var(--line)}.dot.on{background:var(--honey)}
 .bar{height:44px;border-top:1px solid var(--line);background:var(--page);flex:none;padding-left:12px;gap:9px}.bar b{font-size:14.500px}
 .runbar{background:var(--now)}
+.musicbar{flex:none;height:66px;gap:10px;padding:0 4px 0 8px;border-top:1px solid var(--line);background:var(--page)}
+.player{height:40px;gap:8px}.names b{display:block;font-size:14.500px;line-height:19px}.names .m{display:block;line-height:16px}.player .b{width:40px;height:40px}.player .b+.b{margin-left:-8px}
+.cover{width:48px;height:48px;border-radius:var(--corner);background:var(--tint);color:var(--deep);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.seek{height:18px;gap:9px;padding-right:11px}.seek .num{font-size:12px}.track{position:relative;height:4px;border-radius:2px;background:linear-gradient(to right,var(--honey) 32%,var(--rail) 32%)}.track i{position:absolute;left:32%;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--honey)}
 .level{width:28px;height:28px;border-radius:var(--corner);flex:none;color:var(--deep);display:inline-flex;align-items:center;justify-content:center}
 .nav{height:56px;border-top:1px solid var(--line);background:var(--page);flex:none;padding:0 5px}
 nav.nav>button:not(.add){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:48px;margin:0 2px;border-radius:var(--corner);font-size:12px;line-height:14px;font-weight:500;color:var(--soft)}
@@ -115,7 +119,7 @@ nav.nav>button.now{color:var(--hereink);font-weight:600;background:var(--here)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px;text-align:center;font-size:14.500px}.cal span{height:20px;line-height:20px;font-size:12.5px}.cal button{height:33px;line-height:31px;text-align:center;border-radius:var(--corner);border:1px solid transparent}.cal .again{background:var(--again)}.cal .today{border-color:var(--deep);font-weight:600}.cal .chosen{background:var(--honey);color:var(--on)!important;font-weight:600}
 .dialog{position:absolute;left:14px;right:14px;top:92px;background:var(--surface);border-radius:var(--corner);padding:14px;z-index:6}
 .send{background:var(--honey);border-radius:var(--corner);width:44px}
-.toast{position:absolute;left:12px;right:12px;bottom:158px;min-height:42px;background:#2A2116;color:#FFFDF8;border:1px solid var(--line);border-radius:var(--corner);padding:0 4px 0 14px;font-size:14px;z-index:12;white-space:normal}.toast button{color:#F5C46A;font-weight:600;height:42px;padding:0 10px}
+.toast{position:absolute;left:12px;right:12px;bottom:178px;min-height:42px;background:#2A2116;color:#FFFDF8;border:1px solid var(--line);border-radius:var(--corner);padding:0 4px 0 14px;font-size:14px;z-index:12;white-space:normal}.toast button{color:#F5C46A;font-weight:600;height:42px;padding:0 10px}
 .pointed{box-shadow:inset 0 0 0 3px #1F5FBF!important;border-radius:var(--corner)}
 aside{width:400px;max-width:100%}
 .settings{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
@@ -149,7 +153,7 @@ textarea.input{border:1px solid var(--edge)!important}
 .planline{padding:7px 15px 7px 67px;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}.notice{padding:9px 4px 9px 15px;gap:10px;border-bottom:1px solid var(--line);background:var(--now);font-size:14px;line-height:19px;white-space:normal}.notice .g{white-space:normal}
 .statepage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:100%;padding:24px;text-align:center;font-size:15.5px;line-height:22px;white-space:normal}.spin.big{width:26px;height:26px}
 .sheet h3{padding:11px 15px 5px;margin:0;font-size:13.5px;color:var(--soft);font-weight:600}
-.jump{position:absolute;right:12px;bottom:128px;display:flex;flex-direction:column;gap:6px;z-index:3}.jump[hidden]{display:none}.jump button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--edge);border-radius:var(--corner)}.jump button:disabled{opacity:.35}
+.jump{position:absolute;right:12px;bottom:178px;display:flex;flex-direction:column;gap:6px;z-index:3}.jump[hidden]{display:none}.jump button{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--edge);border-radius:var(--corner)}.jump button:disabled{opacity:.35}
 .scrollform{max-height:380px;overflow:auto;padding-bottom:2px}.ink{color:var(--ink)}.pickrow{padding-top:5px;padding-bottom:5px}
 .addrow{width:100%;height:46px;padding:0 13px;gap:9px;color:var(--deep);font-weight:600;font-size:14.5px;border-bottom:1px solid var(--line)}
 .crumbbtn{color:var(--deep);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:19px}
@@ -1056,7 +1060,7 @@ const queryText = (track) => {
 };
 function trackRow(track, index, inPlaylist) {
   const now = state.song === index;
-  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;gap:10px;padding-right:2px" ${act('play', index)}><div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] || !inPlaylist && queryText(track) ? `<div class="e m">${[track[1], inPlaylist ? '' : queryText(track)].filter(Boolean).join(' · ')}</div>` : ''}</div>${now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button('plus', 'Add to a playlist', 'pickPlaylist', index)}</div>`;
+  return `<div class="r row ${now ? 'now-slot' : ''}" style="height:50px;${inPlaylist ? 'gap:10px;padding-right:2px' : 'gap:2px;padding:0 2px'}" ${act(inPlaylist ? 'play' : 'trackEdit', index)}>${inPlaylist ? '' : button('plus', `Add ${track[0]} to a playlist`, 'pickPlaylist', index)}<div class="g"><div class="e t" style="${now ? 'color:' + DEEP : ''}">${track[0]}</div>${track[1] || !inPlaylist && queryText(track) ? `<div class="e m">${[track[1], inPlaylist ? '' : queryText(track)].filter(Boolean).join(' · ')}</div>` : ''}</div>${inPlaylist && now && state.playing ? BARS : ''}${inPlaylist ? '' : `<span class="m num">${track[4]}</span>` + button(now && state.playing ? 'pause' : 'play', `${now && state.playing ? 'Pause' : 'Play'} ${track[0]}`, 'play', index)}</div>`;
 }
 tracks.push(
   ['Paper Boats', 'Mara Lindqvist', 'warm', 76, '4:44', 'Quiet Rooms', 'Piano', 2022], ['Open Road, Slowly', 'Inés Calder', 'upbeat', 112, '3:31', 'Long Way Home', 'Folk', 2018], ['Window Light', 'Teo Abara', 'calm', 70, '3:48', 'North Room', 'Ambient', 2024], ['Lindenstrasse', 'Odessa Fields', 'warm', 94, '5:10', 'Late Train Home', 'Jazz', 2017],
@@ -1169,9 +1173,15 @@ const runBar = () => {
   if (state.elsewhere && !state.signedOut) return elsewhereBar();
   const run = state.run;
   if (!run || onRun() || here() === 'Home' || state.signedOut) return '';
-  return `<div class="r bar runbar" ${act('openRun')} aria-label="Open the running routine"><span class="level">${icon('routine', 15)}</span><b class="g e">${esc(run.plays[run.i].item.n)}</b>${run.asking ? '<b style="color:var(--glow)">Waiting for you</b>' : run.paused ? '<b style="color:var(--glow)">Paused</b>' : `<b class="num" style="font-size:16px" data-clock>${clock(run.left)}</b>`}${state.song === null ? icon('up', 18) + '<span style="width:6px"></span>' : `<button class="b" aria-label="Music, ${tracks[state.song][0]}" title="Music" ${act('sheet', 'queue')}>${icon('music', 18)}</button>`}</div>`;
+  return `<div class="r bar runbar" ${act('openRun')} aria-label="Open the running routine"><span class="level">${icon('routine', 15)}</span><b class="g e">${esc(run.plays[run.i].item.n)}</b>${run.asking ? '<b style="color:var(--glow)">Waiting for you</b>' : run.paused ? '<b style="color:var(--glow)">Paused</b>' : `<b class="num" style="font-size:16px" data-clock>${clock(run.left)}</b>`}${icon('up', 18)}<span style="width:6px"></span></div>`;
 };
-const musicBar = () => state.song === null || state.signedOut || (runBar() && !state.elsewhere) ? '' : `<div class="r bar musicbar" ${act('sheet', 'queue')}><span class="g e"><b>${tracks[state.song][0]}</b><span class="m">&nbsp; ${tracks[state.song][1]}</span></span><button class="b" aria-label="${state.playing ? 'Pause' : 'Play'} the music" title="${state.playing ? 'Pause' : 'Play'} the music" ${act('music')}>${icon(state.playing ? 'pause' : 'play', 20, INK, 2.25)}</button></div>`;
+const musicBar = () => {
+  if (state.song === null || state.signedOut) return '';
+  const [title, artist, , , length] = tracks[state.song], press = (state.playing ? 'Pause' : 'Play') + ' the music';
+  const names = `<span class="g names"><b class="e">${title}</b><span class="m e">${artist || 'No artist'}</span></span>`;
+  const keys = `${button('previous', 'Previous track', 'song', -1)}<button class="b" aria-label="${press}" title="${press}" ${act('music')}>${icon(state.playing ? 'pause' : 'play', 22, INK, 2.25)}</button>${button('skip', 'Next track', 'song', 1)}`;
+  return `<div class="r musicbar" ${act('sheet', 'queue')}><span class="cover">${icon('music', 20)}</span><div class="g"><div class="r player">${names}${keys}</div><div class="r seek"><span class="m num">1:12</span><span class="g track"><i></i></span><span class="m num">${length}</span></div></div></div>`;
+};
 const isNow = (name) => name === state.area && !state.stack.some((page) => page.page === 'Settings');
 const nav = () => {
   if (onRun() || state.signedOut) return '';
@@ -1193,7 +1203,7 @@ function render() {
   const active = $('#phone').contains(document.activeElement) ? document.activeElement : null, focused = active?.id, caret = active?.matches('input, textarea') ? active.selectionStart : null;
   $('#phone').classList.toggle('dark', state.dark);
   $('#phone').classList.toggle('calm', state.calm);
-  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${runBar()}${musicBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? 'style="bottom:1px"' : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
+  $('#phone').innerHTML = state.old ? tooOld() : state.otherTab ? otherTab() : `${updateBar()}${pageHtml()}${jumpButtons()}${musicBar()}${runBar()}${nav()}${overlay()}${dialogLayer()}${pickLayer()}${state.toast ? `<div class="toast r" role="status" ${onRun() ? 'style="bottom:1px"' : ''}><span class="g">${state.toast.text}</span>${state.toast.undo ? `<button ${act('undoDone')}>Undo</button>` : ''}<button aria-label="Close" title="Close" ${act('closeToast')}>${icon('close', 16)}</button></div>` : ''}`;
   lastKey = key();
   state.quietScroll = true;
   if ($('#list')) $('#list').scrollTop = scrolls[lastKey] ?? 0;
@@ -2046,8 +2056,8 @@ const jumpButtons = () => (state.signedOut || onRun() || state.overlay || state.
 let jumpTimer;
 document.addEventListener('scroll', (event) => { if (event.target.id !== 'list') return; const node = $('.jump'), box = event.target; if (!node || box.scrollHeight < box.clientHeight * 1.6 || state.quietScroll) return; node.hidden = false; node.children[0].disabled = box.scrollTop < 4; node.children[1].disabled = box.scrollTop + box.clientHeight > box.scrollHeight - 4; clearTimeout(jumpTimer); jumpTimer = setTimeout(() => { node.hidden = true; }, 2200); }, true);
 let holdTimer, held = false;
-const openHold = (row) => { if (row.dataset.a === 'play') editTrack(Number(row.dataset.v)); else state.overlay = { kind: 'sheet', name: 'hold', id: `task|${row.dataset.v}` }; render(); };
-const holdRow = (event) => (['Tasks', 'Library', 'TrackGroup'].includes(here()) && !state.overlay ? event.target.closest?.('#list .row[data-a="task"], #list .row[data-a="play"]') : null);
+const openHold = (row) => { if (row.dataset.a === 'trackEdit') editTrack(Number(row.dataset.v)); else state.overlay = { kind: 'sheet', name: 'hold', id: `task|${row.dataset.v}` }; render(); };
+const holdRow = (event) => (['Tasks', 'Library', 'TrackGroup'].includes(here()) && !state.overlay ? event.target.closest?.('#list .row[data-a="task"], #list .row[data-a="trackEdit"]') : null);
 document.addEventListener('contextmenu', (event) => { const row = holdRow(event); if (!row) return; event.preventDefault(); clearTimeout(holdTimer); openHold(row); });
 document.addEventListener('pointerdown', (event) => { held = false; const row = event.button === 0 && holdRow(event); if (row) holdTimer = setTimeout(() => { held = true; openHold(row); }, 550); });
 for (const name of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(name, () => clearTimeout(holdTimer), true);
