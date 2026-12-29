@@ -13,7 +13,6 @@ import { OverduePill } from './OverduePill.component';
 export function DueRow({
   openProps,
   dueText,
-  isOptional,
   isOverdue,
   isCompleted,
   isSlidingIn,
@@ -41,7 +40,6 @@ export function DueRow({
         errorId={errorMessage === null ? undefined : errorId}
         value={isEmpty ? 'No due date' : dueText}
         spokenValue={isOverdue ? `${dueText}, overdue` : undefined}
-        note={isOptional && !isEmpty ? 'optional' : undefined}
         icon={<DetailIcon icon={Calendar} />}
         badge={isOverdue ? pill : undefined}
         trailing={isEmpty || !openProps.canPress ? undefined : clearButton}

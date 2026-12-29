@@ -12,7 +12,6 @@ import { ChoiceMenu } from './ChoiceMenu.component';
 
 export function ChoiceRow({
   label,
-  info,
   valueText,
   buttonRef,
   isDisabled,
@@ -34,7 +33,7 @@ export function ChoiceRow({
         style={isDisabled && styles.disabled}
         onPress={menu.open}
       >
-        <OptionRow label={label} info={info}>
+        <OptionRow label={label}>
           <View style={styles.value}>
             <ThemedText numberOfLines={1} style={styles.text}>
               {valueText}
