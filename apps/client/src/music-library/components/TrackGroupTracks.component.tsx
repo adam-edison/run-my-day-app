@@ -1,7 +1,10 @@
 import type { TrackGroupItem } from '@run-my-day/core/library-screen';
+import Play from 'lucide-react-native/icons/play';
 import { StyleSheet } from 'react-native';
 
+import { WordButton } from '../../form/components/WordButton.component';
 import { PageLine } from '../../layout/components/PageLine.component';
+import { useLibraryPlayer } from '../../music-player/hooks/use-library-player.hook';
 import { PageList } from '../../navigation/components/PageList.component';
 import { PageListHeader } from '../../navigation/components/PageListHeader.component';
 import { pageListHeaderHeight } from '../../navigation/page-list.domain';
@@ -15,6 +18,8 @@ import { TrackRow } from './TrackRow.component';
 
 export function TrackGroupTracks({ title, group, items, trackDay }: TrackGroupTracksProps) {
   const dialogs = useTrackDialogs();
+  const tracks = items.flatMap(item => (item.type === 'album' ? [] : [item.track]));
+  const player = useLibraryPlayer(tracks);
 
   return (
     <>
@@ -22,6 +27,7 @@ export function TrackGroupTracks({ title, group, items, trackDay }: TrackGroupTr
         <ThemedText variant="muted" numberOfLines={1} style={styles.summary}>
           {toGroupTracksText(group)}
         </ThemedText>
+        <WordButton text="Play all" icon={Play} onPress={player.playAll} />
       </PageLine>
       <PageList
         label={title}
@@ -37,6 +43,7 @@ export function TrackGroupTracks({ title, group, items, trackDay }: TrackGroupTr
               track={item.track}
               index={item.index}
               queryText=""
+              player={player}
               onOpen={dialogs.openTrack}
               onPickPlaylist={dialogs.pickPlaylist}
             />

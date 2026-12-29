@@ -1,6 +1,7 @@
 import {
   type GoingRun,
   isGoingPhase,
+  listGoingRuns,
   type RunListActor,
   type RunListEvent,
   type RunSource,
@@ -85,8 +86,8 @@ export function useBackgroundSteps() {
 
 export function useGoingRuns(): GoingRun[] {
   const actor = useRoutineRunActorRef();
-  const { goingRuns } = useRunList(actor);
-  return goingRuns;
+  const snapshot = useSelector(actor, current => current);
+  return useMemo(() => listGoingRuns(snapshot), [snapshot]);
 }
 
 export function useRunMessage() {

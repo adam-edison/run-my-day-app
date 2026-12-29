@@ -1,5 +1,5 @@
 {
-  "id": "5ae282b8-d046-4f07-9aa0-82351aeeb286",
+  "id": "2f751e20-b48d-46a0-b080-c94044062e1a",
   "prevId": "880af7fd-7586-4547-af4c-7020d6f27d7a",
   "version": "7",
   "dialect": "postgresql",
@@ -1834,6 +1834,13 @@
             "cache": "1",
             "cycle": false
           }
+        },
+        "order": {
+          "name": "order",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'inOrder'"
         }
       },
       "indexes": {
@@ -1898,6 +1905,10 @@
         "playlist_name_is_nonblank": {
           "name": "playlist_name_is_nonblank",
           "value": "\"playlist\".\"name\" <> ''"
+        },
+        "playlist_order_is_known": {
+          "name": "playlist_order_is_known",
+          "value": "\"playlist\".\"order\" in ('inOrder', 'shuffle')"
         }
       },
       "isRLSEnabled": true
@@ -3020,13 +3031,6 @@
           "type": "boolean",
           "primaryKey": false,
           "notNull": true
-        },
-        "runs_in_background": {
-          "name": "runs_in_background",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "status": {
           "name": "status",

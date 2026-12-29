@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  listGoingRuns,
   listNextSteps,
   toBackgroundSteps,
   toBackgroundTimeLeft,
@@ -117,9 +118,10 @@ describe('where a task in the background plays and shows', () => {
     await playUntil('09:10');
     await startRoutine(actor, 'Stretch');
 
-    const { goingRuns, waitingRuns } = toRunListState(actor.getSnapshot());
+    const goingRuns = listGoingRuns(actor.getSnapshot());
+    const { waitingRuns } = toRunListState(actor.getSnapshot());
 
-    expect(goingRuns).toEqual([
+    expect(goingRuns).toMatchObject([
       { sourceId: 'Housework', phase: 'waiting' },
       { sourceId: 'Stretch', phase: 'running' },
     ]);

@@ -47,6 +47,23 @@ describe('saves of one playlist from two devices', () => {
     ]);
   });
 
+  it('keeps the name from the laptop and the order from the phone, and the last order wins', () => {
+    const kitchen = toTestPlaylist('Kitchen', []);
+
+    const laptop = applyPlaylistSave({ id: kitchen.id, name: 'Cooking' }, kitchen);
+    const phone = applyPlaylistSave(
+      { id: kitchen.id, order: 'shuffle' },
+      laptop.type === 'changed' ? laptop.playlist : undefined
+    );
+    const last = applyPlaylistSave(
+      { id: kitchen.id, order: 'inOrder' },
+      phone.type === 'changed' ? phone.playlist : undefined
+    );
+
+    expect(phone).toMatchObject({ playlist: { name: 'Cooking', order: 'shuffle' } });
+    expect(last).toMatchObject({ playlist: { name: 'Cooking', order: 'inOrder' } });
+  });
+
   it('keeps a track removed when the other device moves it', () => {
     const kitchen = toTestPlaylist('Kitchen', [
       toTestTrack('Sunday Socks'),

@@ -1,13 +1,13 @@
 import { and, assertEvent, assign, not, or, raise, setup, stateIn } from 'xstate';
 
 import { toRetryDelay } from '../editor/editor-regions.helpers';
-import { hasUnsentListChange } from '../editor/list-draft-changes.helpers';
 import { typedChangeSaveDelayMilliseconds } from '../task-editor/task-editor-delays.domain';
 import {
   toAddedTrackChange,
   toAllSelected,
   toMoveChange,
   toNameChange,
+  toOrderChange,
   toRemovalChange,
   toRestoredChange,
   toToggledSelection,
@@ -24,6 +24,7 @@ import {
   toSavedContents,
   toUnconfirmedContents,
 } from './playlist-editor-contents.helpers';
+import { hasUnsentPlaylistChange } from './playlist-editor-merge.helpers';
 import { createPlaylistEditorRequests } from './playlist-editor-requests.helpers';
 import type {
   PlaylistEditorApiInterface,
@@ -52,13 +53,14 @@ export function setupPlaylistEditor(playlistApi: PlaylistEditorApiInterface) {
       },
       isValidTypedChange: and(['isTypedChange', not('isEventDraftInvalid')]),
       isLeaving: ({ context }) => context.isLeaving,
-      isNothingUnsent: ({ context }) => !hasUnsentListChange(context),
+      isNothingUnsent: ({ context }) => !hasUnsentPlaylistChange(context),
       isHolding,
       hasHeldRefresh: ({ context }) => context.heldPlaylist !== null,
       isUnlocked: ({ context }) => !context.isArchived,
     },
     actions: {
       raiseNameChange: raise(toNameChange),
+      raiseOrderChange: raise(toOrderChange),
       raiseRestored: raise(toRestoredChange),
       raiseAddedTrack: raise(toAddedTrackChange),
       raiseMove: raise(toMoveChange),

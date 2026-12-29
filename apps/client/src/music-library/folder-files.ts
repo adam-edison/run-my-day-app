@@ -20,6 +20,21 @@ export async function listFolderFiles(
   return files;
 }
 
+export async function findFolderFile(
+  folder: FileSystemDirectoryHandle,
+  path: string
+): Promise<FileSystemFileHandle> {
+  const [name = '', ...innerNames] = path.split('/');
+
+  if (innerNames.length === 0) {
+    return folder.getFileHandle(name);
+  }
+
+  const innerFolder = await folder.getDirectoryHandle(name);
+  const innerPath = innerNames.join('/');
+  return findFolderFile(innerFolder, innerPath);
+}
+
 export function isFolder(handle: FileSystemHandle): handle is FileSystemDirectoryHandle {
   return handle.kind === 'directory';
 }

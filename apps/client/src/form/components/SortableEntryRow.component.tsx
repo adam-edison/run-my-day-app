@@ -12,6 +12,7 @@ export function SortableEntryRow({
   canEdit,
   isHandleShown = true,
   isSelected,
+  isCurrent,
   onMove,
   onToggle,
   children,
@@ -33,7 +34,13 @@ export function SortableEntryRow({
     <View
       role="listitem"
       aria-label={name}
-      style={[styles.row, { minHeight: height }, isStriped && styles.stripedRow]}
+      aria-current={isCurrent}
+      style={[
+        styles.row,
+        { minHeight: height },
+        isStriped && styles.stripedRow,
+        isCurrent && styles.currentRow,
+      ]}
     >
       {onToggle === null ? (
         handle
@@ -55,5 +62,6 @@ const useStyles = themedStyles(colors => ({
     backgroundColor: colors.card,
   },
   stripedRow: { backgroundColor: colors.stripe },
+  currentRow: { backgroundColor: colors.now },
   noHandle: { width: dragHandleWidth },
 }));

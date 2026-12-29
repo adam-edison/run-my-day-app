@@ -1,6 +1,6 @@
 import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
+import type { GoingRun, ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
 
 const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
   runId: '',
@@ -36,11 +36,15 @@ export function toRunListState({ context }: RunListSnapshot): RunListState {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
   });
-  const goingRuns = context.runs.filter(isGoing).map(({ snapshot }) => ({
+  return { waitingRuns, message: context.message };
+}
+
+export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
+  return context.runs.filter(isGoing).map(({ snapshot }) => ({
+    runId: snapshot.context.runId,
     sourceId: snapshot.context.source.id,
     phase: toRunPhase(snapshot),
   }));
-  return { goingRuns, waitingRuns, message: context.message };
 }
 
 export function listShownRun(runs: ListedRun[]): ListedRun[] {

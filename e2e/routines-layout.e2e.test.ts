@@ -164,6 +164,7 @@ test('nothing on the Routines page, in the routine editor, or around the bar of 
     await expect(overtime).toBeVisible();
     await minimize.click();
     await page.getByRole('tab', { name: 'Tasks' }).click();
+    await expect(page.getByRole('list', { name: 'Tasks', exact: true })).toBeVisible();
     await expect(runBar).toContainText(/\+1:0\d/);
     const areas = await readBox(page.getByRole('tablist', { name: 'Areas' }));
     expect(await bottomEdge(runBar)).toBeCloseTo(areas.y, 0);

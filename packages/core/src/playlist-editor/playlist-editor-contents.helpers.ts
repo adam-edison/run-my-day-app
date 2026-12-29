@@ -1,18 +1,14 @@
 import { assertEvent } from 'xstate';
 
 import { settleSentDraft } from '../editor/draft-rebase.helpers';
-import { rebaseListDrafts, toListSaveRequest } from '../editor/list-draft-changes.helpers';
 import {
   type Playlist,
   type PlaylistIdRequest,
   playlistNameSchema,
   type UpdatePlaylistRequest,
 } from '../playlist/playlist.domain';
-import type {
-  PlaylistDraft,
-  PlaylistEditorPieceInput,
-  PlaylistEntryDraft,
-} from './playlist-editor.domain';
+import { rebasePlaylistDrafts, toPlaylistSaveRequest } from './playlist-editor-merge.helpers';
+import type { PlaylistDraft, PlaylistEditorPieceInput } from './playlist-editor.domain';
 
 export function readPlaylistIdRequest({ context }: PlaylistEditorPieceInput): PlaylistIdRequest {
   return { id: context.playlistId };
@@ -52,14 +48,14 @@ export function toUnconfirmedContents({ event }: PlaylistEditorPieceInput) {
 }
 
 export function toSaveRequest({ context }: PlaylistEditorPieceInput): UpdatePlaylistRequest {
-  return toListSaveRequest(context.playlistId, context, toPlaylistEntry);
+  return toPlaylistSaveRequest(context.playlistId, context);
 }
 
 export function toSavedContents({ context, event }: PlaylistEditorPieceInput) {
   assertEvent(event, 'saved');
   const { heldPlaylist } = context;
   const saved = toPlaylistDraft(event.playlist);
-  const rebased = heldPlaylist === null ? rebaseListDrafts(context, saved) : context;
+  const rebased = heldPlaylist === null ? rebasePlaylistDrafts(context, saved) : context;
   return {
     ...settleSentDraft(rebased),
     heldPlaylist: heldPlaylist === null ? null : event.playlist,
@@ -72,7 +68,7 @@ export function toRefreshedContents({ context, event }: PlaylistEditorPieceInput
   assertEvent(event, 'itemRefreshed');
   const { playlist } = event;
   const saved = toPlaylistDraft(playlist);
-  const drafts = rebaseListDrafts(context, saved);
+  const drafts = rebasePlaylistDrafts(context, saved);
   const nameContents = toNameContents(drafts.draft);
   return { ...drafts, ...nameContents, isArchived: playlist.isArchived, heldPlaylist: null };
 }
@@ -95,10 +91,6 @@ function toNameContents({ name }: PlaylistDraft) {
   return { nameError: parsed.error?.issues[0]?.message ?? null };
 }
 
-function toPlaylistDraft({ name, entries }: Playlist): PlaylistDraft {
-  return { name, entries: entries.map(({ id, track }) => ({ key: id, track })) };
-}
-
-function toPlaylistEntry({ key, track }: PlaylistEntryDraft) {
-  return { id: key, track };
+function toPlaylistDraft({ name, order, entries }: Playlist): PlaylistDraft {
+  return { name, order, entries: entries.map(({ id, track }) => ({ key: id, track })) };
 }

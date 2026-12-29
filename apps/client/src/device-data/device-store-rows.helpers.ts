@@ -173,8 +173,13 @@ export function readPlaylistRows(database: DeviceDatabase | DeviceTransaction) {
     .all();
   return ids.flatMap(({ id }) => {
     const isPlaylist = eq(devicePlaylist.id, id);
-    return database.select().from(devicePlaylist).where(isPlaylist).all();
+    const rows = database.select().from(devicePlaylist).where(isPlaylist).all();
+    return rows.map(row => ({ ...row, playlist: toPlaylistFields(row.playlist) }));
   });
+}
+
+function toPlaylistFields(playlist: Playlist): Playlist {
+  return { ...playlist, order: playlist.order ?? 'inOrder' };
 }
 
 function toRoutineFields(routine: SavedRoutine): SavedRoutine {

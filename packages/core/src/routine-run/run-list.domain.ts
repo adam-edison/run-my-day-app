@@ -34,12 +34,12 @@ export interface WaitingRun {
 }
 
 export interface GoingRun {
+  runId: string;
   sourceId: string;
   phase: RoutineRunPhase;
 }
 
 export interface RunListState {
-  goingRuns: GoingRun[];
   waitingRuns: WaitingRun[];
   message: RunMessage | null;
 }

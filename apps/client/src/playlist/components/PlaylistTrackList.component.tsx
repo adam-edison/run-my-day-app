@@ -15,6 +15,7 @@ import { PlaylistTrackRow } from './PlaylistTrackRow.component';
 export function PlaylistTrackList({
   state,
   canEdit,
+  player,
   entryActions,
   onOpenTracks,
 }: PlaylistTrackListProps) {
@@ -71,6 +72,7 @@ export function PlaylistTrackList({
               canEdit={canEdit && !isSelecting}
               isArchived={isArchived}
               isSelected={selectedKeys.includes(entry.key)}
+              player={player}
               onMoveEntry={entryActions.moveEntry}
               onToggleSelected={isSelecting ? entryActions.toggleEntry : null}
             />

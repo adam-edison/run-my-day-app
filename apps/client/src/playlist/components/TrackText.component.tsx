@@ -7,13 +7,13 @@ import { fontFamily } from '../../theme/theme.domain';
 import type { TrackTextProps } from '../playlist.domain';
 import { toTrackDetailText } from '../playlist.messages';
 
-export function TrackText({ track }: TrackTextProps) {
+export function TrackText({ track, isCurrent = false }: TrackTextProps) {
   const styles = useStyles();
 
   return (
     <>
       <View style={styles.texts}>
-        <ThemedText numberOfLines={1} style={styles.title}>
+        <ThemedText numberOfLines={1} style={[styles.title, isCurrent && styles.currentTitle]}>
           {toPlaylistTrackTitle(track)}
         </ThemedText>
         <ThemedText variant="muted" numberOfLines={1} style={styles.detail}>
@@ -27,9 +27,10 @@ export function TrackText({ track }: TrackTextProps) {
   );
 }
 
-const useStyles = themedStyles(() => ({
+const useStyles = themedStyles(colors => ({
   texts: { flex: 1, minWidth: 0 },
   title: { fontFamily: fontFamily.semibold, lineHeight: 20 },
+  currentTitle: { color: colors.focus },
   detail: { fontSize: 13.5, lineHeight: 18 },
   length: { flexShrink: 0, fontSize: 13.5, fontVariant: ['tabular-nums'] },
 }));

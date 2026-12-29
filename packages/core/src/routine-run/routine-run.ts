@@ -23,7 +23,12 @@ export type {
 } from './run-list.domain';
 export { createRunListMachine } from './run-list.machine';
 export { toRunEnding } from './routine-run-state.helpers';
-export { isGoingPhase, toRoutineRunState, toRunListState } from './run-list-state.helpers';
+export {
+  isGoingPhase,
+  listGoingRuns,
+  toRoutineRunState,
+  toRunListState,
+} from './run-list-state.helpers';
 export type { RunBarTime } from './run-bar.domain';
 export { toFillPercent, toRunBarStep, toRunBarTime } from './run-bar.helpers';
 export {
