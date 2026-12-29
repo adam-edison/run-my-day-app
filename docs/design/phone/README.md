@@ -56,6 +56,8 @@ mockup are samples.
 - A page's less common actions are in its three-dot menu.
 - The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
   downloaded, or a "Try again" button after a failed download.
+- Settings has the page "Announcements". It shows the download of the voice, and how many
+  announcements are prepared, with the same progress bar as the scan of the music library.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
 - Holding a track in the Library, or right-clicking it, opens Track details.
