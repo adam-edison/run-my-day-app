@@ -5,8 +5,8 @@ import { toShownTasks } from '../../src/task-screen/task-list.helpers';
 describe('shown tasks', () => {
   it('hides Done and Canceled tasks', () => {
     const tasks = [
-      { title: 'Call the dentist', status: 'inbox' as const },
-      { title: 'Paint the bedroom', status: 'inbox' as const },
+      { title: 'Call the dentist', status: 'ready' as const },
+      { title: 'Paint the bedroom', status: 'ready' as const },
       { title: 'Pay rent', status: 'ready' as const },
       { title: 'Clean kitchen', status: 'started' as const },
       { title: 'Buy stamps', status: 'done' as const },

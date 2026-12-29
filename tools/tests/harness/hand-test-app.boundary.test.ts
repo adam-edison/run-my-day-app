@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { forgetOpenApps, updateHandTest } from '../../harness/hand-tests/app-updates';
 import { checkStreams } from '../../harness/stream-check';
-import { changeComputers, listContainerCalls } from '../_fixtures/harness/containers';
+import { changeComputers, listContainerCalls, listParts } from '../_fixtures/harness/containers';
 import { readLastMessage } from '../_fixtures/harness/github';
 import {
   publishText,
@@ -32,11 +32,25 @@ describe('the app of a hand test', { timeout: TIMEOUT_MILLISECONDS }, () => {
     expect(stateBefore).toBe('starting');
     expect(appAfterOpening).toMatchObject({
       state: 'ready',
-      address: 'http://localhost:3200/api/start-hand-test',
+      address: 'https://mini.example.ts.net:4243/api/start-hand-test',
     });
     expect(firstCalls.filter(call => appStart.test(call))).toHaveLength(1);
     expect(allCalls.filter(call => appStart.test(call))).toHaveLength(2);
     expect(readApp(harness).state).toBe('ready');
+  });
+
+  it('opens again when the open copy is not shared through Tailscale', async () => {
+    const { harness } = await startWithTicketBranch();
+    await publishText(harness, TWO_CASES);
+    await updateHandTest(harness, 38);
+    const containers = await listParts(harness, 'macBookPro', 'container');
+    const app = containers.find(name => name.endsWith('-app')) ?? '';
+    await changeComputers(harness, { [`macBookPro/container/${app}/labels`]: '' });
+
+    await updateHandTest(harness, 38);
+
+    const calls = await listContainerCalls(harness);
+    expect(calls.filter(call => / docker start .*-app/.test(call))).toHaveLength(2);
   });
 
   it('does not open for a test that needs no app', async () => {

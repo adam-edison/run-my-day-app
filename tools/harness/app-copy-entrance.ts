@@ -10,16 +10,16 @@ export const START_HAND_TEST_PATH = '/api/start-hand-test';
 interface AppCopyEntrance {
   port: number;
   appPort: number;
-  appCopyId: string;
+  appVersion: string;
 }
 
 export interface EntranceInput extends AppCopyEntrance {
   startPath: string;
 }
 
-export function writeEntranceCommand({ port, appPort, appCopyId }: AppCopyEntrance): string {
+export function writeEntranceCommand({ port, appPort, appVersion }: AppCopyEntrance): string {
   const program = readFileSync(PROGRAM_PATH, 'utf8');
-  const input: EntranceInput = { port, appPort, appCopyId, startPath: START_HAND_TEST_PATH };
+  const input: EntranceInput = { port, appPort, appVersion, startPath: START_HAND_TEST_PATH };
   return quoteWords([
     'node',
     '--input-type=module-typescript',

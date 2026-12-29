@@ -1,5 +1,5 @@
 {
-  "id": "63f129b9-f00f-41d5-8a05-d8e2f7d7e37f",
+  "id": "880af7fd-7586-4547-af4c-7020d6f27d7a",
   "prevId": "c58d550c-d3a7-4d10-b3a0-d5ca47876dc6",
   "version": "7",
   "dialect": "postgresql",
@@ -1834,13 +1834,6 @@
             "cache": "1",
             "cycle": false
           }
-        },
-        "order": {
-          "name": "order",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'inOrder'"
         }
       },
       "indexes": {
@@ -1905,10 +1898,6 @@
         "playlist_name_is_nonblank": {
           "name": "playlist_name_is_nonblank",
           "value": "\"playlist\".\"name\" <> ''"
-        },
-        "playlist_order_is_known": {
-          "name": "playlist_order_is_known",
-          "value": "\"playlist\".\"order\" in ('inOrder', 'shuffle')"
         }
       },
       "isRLSEnabled": true
@@ -3553,11 +3542,11 @@
         },
         "task_status_is_known": {
           "name": "task_status_is_known",
-          "value": "\"task\".\"status\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status\" in ('ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_status_before_done_is_known": {
           "name": "task_status_before_done_is_known",
-          "value": "\"task\".\"status_before_done\" in ('inbox', 'ready', 'started', 'done', 'canceled', 'archived')"
+          "value": "\"task\".\"status_before_done\" in ('ready', 'started', 'done', 'canceled', 'archived')"
         },
         "task_priority_is_known": {
           "name": "task_priority_is_known",

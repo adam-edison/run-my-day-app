@@ -16,7 +16,7 @@ describe('the choices of the add window', () => {
     const user = userEvent.setup();
     await user.type(await openAddWindow(user), 'Confirm catering');
 
-    await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
     await user.press(screen.getByRole('button', { name: 'Priority' }));
     await user.press(await screen.findByRole('menuitem', { name: 'P2 - High' }));
@@ -39,13 +39,13 @@ describe('the choices of the add window', () => {
     ]);
 
     expect(await openAddWindow(user)).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Date' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Repeat' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Priority' })).toBeOnTheScreen();
   });
 
-  it('starts with Inbox and no date on All tasks and on History after a view of Ready tasks with a due date', async () => {
+  it('starts with Ready and no date on All tasks and on History after a view of Started tasks with a due date', async () => {
     const taskViewApi = new TaskViewApiFake([
       {
         id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
@@ -56,7 +56,7 @@ describe('the choices of the add window', () => {
           type: 'group',
           match: 'all',
           conditions: [
-            { type: 'condition', property: 'status', operator: 'isAnyOf', value: ['ready'] },
+            { type: 'condition', property: 'status', operator: 'isAnyOf', value: ['started'] },
             { type: 'condition', property: 'due', operator: 'isNotEmpty' },
           ],
         },
@@ -68,13 +68,13 @@ describe('the choices of the add window', () => {
     const user = userEvent.setup();
     await user.press(within(await openViews(user)).getByRole('button', { name: 'Due soon' }));
     await openAddWindow(user);
-    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Started' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Date, Today (Thu 17th)' })).toBeOnTheScreen();
     await goBackFromAddWindow();
 
     await user.press(within(await openViews(user)).getByRole('button', { name: 'All tasks' }));
     await openAddWindow(user);
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Date' })).toBeOnTheScreen();
     await goBackFromAddWindow();
 
@@ -82,7 +82,7 @@ describe('the choices of the add window', () => {
     await user.press(screen.getByRole('tab', { name: 'Progress' }));
     await screen.findByText('Nothing has happened yet.');
     await openAddWindow(user);
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Status, Ready' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Date' })).toBeOnTheScreen();
   });
 
@@ -92,7 +92,7 @@ describe('the choices of the add window', () => {
     await screen.findByText('No tasks yet.');
     const user = userEvent.setup();
     await user.type(await openAddWindow(user), 'Pay rent');
-    await user.press(screen.getByRole('button', { name: 'Status, Inbox' }));
+    await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
     await user.press(await screen.findByRole('menuitem', { name: 'Started' }));
 
     await goBackFromAddWindow();
