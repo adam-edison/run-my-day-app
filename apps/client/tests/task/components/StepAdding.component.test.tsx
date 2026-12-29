@@ -66,7 +66,7 @@ describe('adding with the + button on the page of a task', () => {
     expect(screen.getByLabelText('Step name')).toHaveDisplayValue('Stretch');
   });
 
-  it('inserts the group Warm up before Set break, and offers only a step inside a group', async () => {
+  it('inserts the group Warm up before Set break, and offers a step and a group inside a group', async () => {
     const taskApi = new TaskApiFake([toTabataTask(true)]);
     await openTasks(createAppClientsFake({ taskApi }), '/tasks/a');
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -88,7 +88,9 @@ describe('adding with the + button on the page of a task', () => {
     await chooseInEditorMenu(user, 'Insert between steps');
     await user.press(screen.getByRole('button', { name: 'Insert in the group Round before Rest' }));
 
-    expect(screen.getAllByRole('tab', { name: /^(Step|Step group|Task)$/ })).toHaveLength(1);
+    expect(screen.getByRole('tab', { name: 'Step' })).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Step group' })).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'Task' })).toBeNull();
 
     await fillNewStep(user, 'Step', 'Shake');
 

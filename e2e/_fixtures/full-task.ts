@@ -34,7 +34,7 @@ export async function addFullTask(page: Page): Promise<CreatedTask> {
     },
     steps: Array.from({ length: 12 }, (_, index) => ({
       title: `${index + 1} ${longTitle}`.slice(0, 200).trim(),
-      estimateSeconds: index < 8 ? 1 : 17,
+      estimateSeconds: index < 8 ? 1 : 15,
       loopCount: 999,
       waitForDone: true,
       ...(index < 8 ? { groupId: groupIds[index < 4 ? 0 : 1] } : {}),
