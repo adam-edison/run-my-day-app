@@ -77,6 +77,7 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
         },
       },
       failed: { on: { retried: 'downloading' } },
+      startFailed: { on: { retried: 'opening' } },
       resting: {
         entry: ['removeUnused', 'forgetUnused'],
         always: { guard: 'isTextMissing', target: 'opening' },
@@ -85,7 +86,7 @@ export function createSpeechPreparationMachine(ports: SpeechPorts) {
       },
       opening: {
         invoke: { src: 'openVoice' },
-        on: { voiceOpened: 'speaking', voiceFailed: 'failed' },
+        on: { voiceOpened: 'speaking', voiceFailed: 'startFailed' },
       },
       speaking: {
         always: { guard: 'isEverythingPrepared', target: 'resting' },

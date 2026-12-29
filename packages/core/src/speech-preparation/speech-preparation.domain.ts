@@ -64,7 +64,7 @@ export interface SpeechPreparationPieceInput {
 }
 
 export interface SpeechPreparationState {
-  voice: 'checking' | 'downloading' | 'failed' | 'ready';
+  voice: 'checking' | 'downloading' | 'failed' | 'startFailed' | 'ready';
   download: VoiceDownload | null;
   preparedCount: number;
   textCount: number;

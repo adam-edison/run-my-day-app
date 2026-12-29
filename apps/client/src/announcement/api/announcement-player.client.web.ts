@@ -13,6 +13,9 @@ import { DEFAULT_SOUND_ADDRESS, DEFAULT_SOUND_MILLISECONDS } from '../default-so
 const MILLISECONDS_PER_SECOND = 1000;
 const LATEST_START_MILLISECONDS = 1000;
 const SAME_START_MILLISECONDS = 20;
+const PLAN_AHEAD_MILLISECONDS = 90_000;
+const CHECK_MILLISECONDS = 1000;
+const LARGEST_DRIFT_MILLISECONDS = 50;
 const gestures = ['click', 'touchend', 'keydown'] as const;
 
 export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
@@ -23,6 +26,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private context: AudioContext | null = null;
   private hasRun = false;
+  private timer: ReturnType<typeof setInterval> | null = null;
   private starting: Promise<void> = Promise.resolve();
   private plan: PlayerPlan = { sounds: [], isRunGoing: false };
 
@@ -41,6 +45,7 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     this.dropUnusedBuffers();
 
     if (this.isNeeded()) {
+      this.timer ??= setInterval(() => this.keepOnTime(), CHECK_MILLISECONDS);
       this.wake();
       this.scheduleMissing();
     } else {
@@ -76,8 +81,39 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
 
   private rest(): void {
     if (!this.isNeeded()) {
+      clearInterval(this.timer ?? undefined);
+      this.timer = null;
       void this.context?.suspend();
     }
+  }
+
+  private keepOnTime(): void {
+    const { context } = this;
+
+    if (context?.state === 'running') {
+      this.dropDriftedSounds(context);
+      this.scheduleMissing();
+    }
+
+    this.rest();
+  }
+
+  private dropDriftedSounds(context: AudioContext): void {
+    const clockOffset = this.readClockOffset(context);
+
+    for (const [key, { source, startsAt, clockOffset: before }] of this.scheduled) {
+      const isWaiting = toMilliseconds(context.currentTime) + before < startsAt;
+      const isDrifted = Math.abs(clockOffset - before) > LARGEST_DRIFT_MILLISECONDS;
+
+      if (source !== null && isWaiting && isDrifted) {
+        source.stop();
+        this.scheduled.delete(key);
+      }
+    }
+  }
+
+  private readClockOffset(context: AudioContext): number {
+    return this.clock.now().getTime() - toMilliseconds(context.currentTime);
   }
 
   private dropChangedSounds(): void {
@@ -109,7 +145,8 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
 
   private scheduleMissing(): void {
     const { context } = this;
-    const earliest = this.clock.now().getTime() - LATEST_START_MILLISECONDS;
+    const now = this.clock.now().getTime();
+    const earliest = now - LATEST_START_MILLISECONDS;
     const missing = this.plan.sounds.filter(
       ({ key, startsAt }) => !this.scheduled.has(key) && startsAt >= earliest
     );
@@ -117,8 +154,12 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     for (const planned of missing) {
       const buffer = context === null ? null : this.readBuffer(context, planned);
 
-      if (context?.state === 'running' && buffer !== null) {
-        const scheduled: ScheduledSound = { planned, source: null, endsAt: 0 };
+      if (
+        context?.state === 'running' &&
+        buffer !== null &&
+        planned.startsAt <= now + PLAN_AHEAD_MILLISECONDS
+      ) {
+        const scheduled = { planned, source: null, startsAt: 0, endsAt: 0, clockOffset: 0 };
         this.scheduled.set(planned.key, scheduled);
         this.starting = this.starting
           .then(() => buffer)
@@ -144,7 +185,9 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     source.addEventListener('ended', () => this.rest());
     source.start(context.currentTime + (heardAt - now) / MILLISECONDS_PER_SECOND);
     scheduled.source = source;
-    scheduled.endsAt = heardAt + audio.duration * MILLISECONDS_PER_SECOND;
+    scheduled.startsAt = heardAt;
+    scheduled.endsAt = heardAt + toMilliseconds(audio.duration);
+    scheduled.clockOffset = this.readClockOffset(context);
   }
 
   private readBuffer(context: AudioContext, planned: PlannedSound): Promise<AudioBuffer> {
@@ -171,6 +214,10 @@ export class AnnouncementPlayerClient implements AnnouncementPlayerInterface {
     const response = await fetch(DEFAULT_SOUND_ADDRESS);
     return response.arrayBuffer();
   }
+}
+
+function toMilliseconds(seconds: number): number {
+  return seconds * MILLISECONDS_PER_SECOND;
 }
 
 function toBufferKey({ sound, text }: PlannedSound): string {

@@ -1,4 +1,5 @@
 import type { Routine } from '../routine/routine.domain';
+import { isAnnouncementOn } from '../task/announcement-setting.helpers';
 import type { Task } from '../task/task.domain';
 import { toUnarchivedTasks } from '../task-view/task-view-tasks.helpers';
 import {
@@ -10,7 +11,12 @@ import {
 
 export function toRoutineDraft(routine: Routine): RoutineDraft {
   const { name, announcesStart, announcesEnd, entries } = routine;
-  return { name, announcesStart, announcesEnd, entries: toEntryDrafts(entries) };
+  return {
+    name,
+    announcesStart: isAnnouncementOn(announcesStart),
+    announcesEnd: isAnnouncementOn(announcesEnd),
+    entries: toEntryDrafts(entries),
+  };
 }
 
 export function addEntryDraft(

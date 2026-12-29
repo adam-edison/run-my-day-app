@@ -17,6 +17,7 @@ import type {
   RoutineEditorEvent,
   RoutineEditorPieceInput,
   RoutineEditorRejection,
+  RoutineFields,
 } from './routine-editor.domain';
 
 export const entryRefusals: RoutineEditorRejection[] = ['containsItself', 'tooDeep', 'tooLong'];
@@ -94,7 +95,11 @@ export function toSendingContents({ context }: RoutineEditorPieceInput) {
 }
 
 export function toSaveRequest({ context }: RoutineEditorPieceInput): UpdateRoutineRequest {
-  return toListSaveRequest(context.routineId, context, toEntryRequest);
+  return toListSaveRequest<EntryDraft, RoutineFields, ReturnType<typeof toEntryRequest>>(
+    context.routineId,
+    context,
+    toEntryRequest
+  );
 }
 
 function toRebasedDrafts(context: RoutineEditorContext, routine: Routine) {

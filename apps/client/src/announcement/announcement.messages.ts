@@ -1,20 +1,29 @@
 import type { SpeechPreparationState, VoiceDownload } from '@run-my-day/core/speech-preparation';
 
+import type { VoiceProblem } from './announcement.domain';
+
 const BYTES_PER_MEGABYTE = 1_000_000;
 
 const numberFormat = new Intl.NumberFormat('en-US');
 
-export const DOWNLOAD_FAILED_TEXT = 'Could not download';
+const voiceProblems: Partial<Record<SpeechPreparationState['voice'], VoiceProblem>> = {
+  failed: { text: 'Could not download', retryLabel: 'Download the voice again' },
+  startFailed: { text: 'Could not start', retryLabel: 'Start the voice again' },
+};
 
-export const DOWNLOAD_AGAIN_LABEL = 'Download the voice again';
+export function toVoiceProblem(voice: SpeechPreparationState['voice']): VoiceProblem | null {
+  return voiceProblems[voice] ?? null;
+}
 
 export function toVoiceText({ voice, download, isPreparing }: SpeechPreparationState): string {
   if (voice === 'downloading') {
     return `Downloading, ${toDownloadPercent(download)}%`;
   }
 
-  if (voice === 'failed') {
-    return DOWNLOAD_FAILED_TEXT;
+  const problem = toVoiceProblem(voice);
+
+  if (problem !== null) {
+    return problem.text;
   }
 
   if (voice === 'checking') {

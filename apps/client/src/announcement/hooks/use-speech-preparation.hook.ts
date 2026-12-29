@@ -13,5 +13,5 @@ export function useSpeechPreparation() {
 
   const snapshot = useSelector(actor, current => current);
   const state = useMemo(() => toSpeechPreparationState(snapshot), [snapshot]);
-  return { state, downloadAgain: () => actor.send({ type: 'retried' }) };
+  return { state, tryAgain: () => actor.send({ type: 'retried' }) };
 }

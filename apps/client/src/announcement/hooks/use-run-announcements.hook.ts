@@ -30,12 +30,16 @@ function createRunFollower(
   speech: SpeechPreparationActor
 ): () => void {
   const { defaultSoundMilliseconds } = announcementPlayer;
-  const openedAt = clock.now().getTime();
+  let openedAt = clock.now().getTime();
+  let wasClosed = runList.getSnapshot().matches('closed');
   let queues: RunQueues = new Map();
 
   return () => {
     const now = clock.now().getTime();
     const snapshot = runList.getSnapshot();
+    const isClosed = snapshot.matches('closed');
+    openedAt = wasClosed && !isClosed ? now : openedAt;
+    wasClosed = isClosed;
     const runs = listRunStates(snapshot);
     const { lengths: speechMilliseconds } = speech.getSnapshot().context;
     const sounds = { speechMilliseconds, defaultSoundMilliseconds };

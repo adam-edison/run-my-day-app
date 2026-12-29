@@ -27,6 +27,23 @@ describe('announcements page', () => {
     expect(screen.queryByText('Could not download')).not.toBeOnTheScreen();
   });
 
+  it('says that a voice on the device could not start, and prepares after "Try again"', async () => {
+    const voice = new VoiceFake();
+    voice.isStartRefused = true;
+    const dishes = toTask('dishes', 'Dishes', [5]);
+    const { clients } = createRoutineClients([], [dishes], { voice });
+    await openSettings(clients, '/settings/announcements');
+    const user = userEvent.setup();
+    expect(await screen.findByText('Could not start')).toBeOnTheScreen();
+    expect(screen.getByText('0 / 2')).toBeOnTheScreen();
+
+    voice.isStartRefused = false;
+    await user.press(screen.getByRole('button', { name: 'Start the voice again' }));
+
+    expect(await screen.findByText('2 announcements')).toBeOnTheScreen();
+    expect(screen.queryByText('Could not start')).not.toBeOnTheScreen();
+  });
+
   it('counts the prepared announcements of every routine and task', async () => {
     const shower = toTask('shower', 'Shower', [10]);
     const dishes = toTask('dishes', 'Dishes', [5]);

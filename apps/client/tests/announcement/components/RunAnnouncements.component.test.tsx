@@ -2,6 +2,8 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { AnnouncementPlayerFake } from '../../_fakes/announcement/announcement-player.fake';
 import { VoiceFake } from '../../_fakes/announcement/voice.fake';
+import { SessionFake } from '../../_fakes/authentication/session.fake';
+import { openSignedInScreens } from '../../_fixtures/authentication/app-routes';
 import { createRoutineClients, toRoutine, toTask } from '../../_fixtures/routine/routine-editor';
 import { stopRun } from '../../_fixtures/routine-run/stop-run';
 import { openTasks } from '../../_fixtures/task/task-routes';
@@ -56,6 +58,29 @@ describe('announcements of a run', () => {
     await stopRun(user, 'Morning routine');
 
     await waitFor(() => expect(announcementPlayer.plan).toEqual({ sounds: [], isRunGoing: false }));
+  });
+
+  it('says only what is still to come after you sign in again during a run', async () => {
+    const announcementPlayer = new AnnouncementPlayerFake();
+    const session = new SessionFake('signed-in');
+    let now = new Date('2026-12-16T07:00:00.000Z');
+    const clock = { now: () => now };
+    const shower = toTask('shower', 'Shower', [10]);
+    const routine = toRoutine('morning', 'Morning routine', [shower]);
+    const fakes = { announcementPlayer, session, clock };
+    const { clients } = createRoutineClients([routine], [shower], fakes);
+    await openSignedInScreens(clients, '/routines/morning/run');
+    await screen.findByRole('button', { name: 'Done' });
+    await waitFor(() => expect(announcementPlayer.readTexts()).toHaveLength(3));
+
+    now = new Date('2026-12-16T07:05:00.000Z');
+    await act(async () => session.publish('signed-out'));
+    expect(announcementPlayer.readTexts()).toEqual([]);
+    await act(async () => session.publish('signed-in'));
+
+    await waitFor(() =>
+      expect(announcementPlayer.readTexts()).toEqual(['Morning routine complete'])
+    );
   });
 
   it('shows the download in the "Voice" row, and takes the row away when it ends', async () => {

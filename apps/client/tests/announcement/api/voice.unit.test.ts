@@ -14,11 +14,29 @@ describe('voice in the browser', () => {
     await opening;
     const speaking = voice.speak('Dishes');
     const samples = Float32Array.from([0.5]);
+    await vi.waitFor(() => expect(worker.requests).toHaveLength(2));
     worker.answer({ type: 'spoken', samples, samplesPerSecond: 24_000 });
 
     await expect(speaking).resolves.toMatchObject({ samples, samplesPerSecond: 24_000 });
     expect(onProgress).toHaveBeenCalledWith({ loadedBytes: 130, totalBytes: 326 });
     expect(worker.requests.at(-1)).toEqual({ type: 'speak', text: 'Dishes' });
+  });
+
+  it('gives each text its own speech when a second text is asked for during the first', async () => {
+    const { voice, opening, worker } = openVoice();
+    worker.answer({ type: 'opened' });
+    await opening;
+    const dishes = voice.speak('Dishes');
+    const shower = voice.speak('Shower');
+    const samples = [Float32Array.from([0.25]), Float32Array.from([0.75])] as const;
+
+    await vi.waitFor(() => expect(worker.requests.at(-1)).toMatchObject({ text: 'Dishes' }));
+    worker.answer({ type: 'spoken', samples: samples[0], samplesPerSecond: 24_000 });
+    await vi.waitFor(() => expect(worker.requests.at(-1)).toMatchObject({ text: 'Shower' }));
+    worker.answer({ type: 'spoken', samples: samples[1], samplesPerSecond: 24_000 });
+
+    await expect(dishes).resolves.toMatchObject({ samples: samples[0] });
+    await expect(shower).resolves.toMatchObject({ samples: samples[1] });
   });
 
   it('starts a new worker after a failed download', async () => {

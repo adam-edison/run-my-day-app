@@ -6,6 +6,7 @@ const voiceStates = {
   checking: 'checking',
   downloading: 'downloading',
   failed: 'failed',
+  startFailed: 'startFailed',
   resting: 'ready',
   opening: 'ready',
   speaking: 'ready',

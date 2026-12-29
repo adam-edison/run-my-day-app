@@ -3,16 +3,43 @@ import { describe, expect, it, vi } from 'vitest';
 import { openPlayer, toSpeech } from '../../_fixtures/announcement/player';
 
 describe('announcement player in the browser', () => {
-  it('puts every planned sentence on the audio clock at once', async () => {
+  it('puts a sentence on the audio clock up to 90 seconds ahead', async () => {
     const { player, readPlayed } = openPlayer({ Cleaning: 1, Dishes: 1 });
 
     player.follow({
       sounds: [toSpeech('Cleaning', 0, 1), toSpeech('Dishes', 600, 601)],
       isRunGoing: true,
     });
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(509_000);
+    const playedBefore = [...readPlayed()];
+    await vi.advanceTimersByTimeAsync(1000);
 
+    expect(playedBefore).toEqual(['07:00:00.000 Cleaning']);
     expect(readPlayed()).toEqual(['07:00:00.000 Cleaning', '07:10:00.000 Dishes']);
+  });
+
+  it('puts a waiting sentence back on time after the audio clock stood still', async () => {
+    const { player, readPlayed, readContext } = openPlayer({ Dishes: 1 });
+    player.follow({ sounds: [toSpeech('Dishes', 60, 61)], isRunGoing: true });
+    await vi.advanceTimersByTimeAsync(500);
+
+    readContext()!.stalledSeconds = 20;
+    vi.setSystemTime(new Date('2026-12-16T07:00:20.500Z'));
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(readPlayed()).toEqual(['07:01:00.000 Dishes', 'stop Dishes', '07:01:00.000 Dishes']);
+  });
+
+  it('leaves out a sentence whose moment passed while the audio clock stood still', async () => {
+    const { player, readPlayed, readContext } = openPlayer({ Dishes: 1 });
+    player.follow({ sounds: [toSpeech('Dishes', 60, 61)], isRunGoing: true });
+    await vi.advanceTimersByTimeAsync(500);
+
+    readContext()!.stalledSeconds = 600;
+    vi.setSystemTime(new Date('2026-12-16T07:10:00.500Z'));
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(readPlayed()).toEqual(['07:01:00.000 Dishes', 'stop Dishes']);
   });
 
   it('stops a sentence that leaves the plan, and moves one that gets another time', async () => {
@@ -21,7 +48,7 @@ describe('announcement player in the browser', () => {
     player.follow({ sounds, isRunGoing: true });
     await vi.advanceTimersByTimeAsync(500);
 
-    player.follow({ sounds: [toSpeech('Dishes', 120, 121)], isRunGoing: true });
+    player.follow({ sounds: [toSpeech('Dishes', 80, 81)], isRunGoing: true });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(readPlayed()).toEqual([
@@ -29,7 +56,7 @@ describe('announcement player in the browser', () => {
       '07:01:00.000 Dishes',
       'stop Cleaning',
       'stop Dishes',
-      '07:02:00.000 Dishes',
+      '07:01:20.000 Dishes',
     ]);
   });
 

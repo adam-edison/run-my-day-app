@@ -6,6 +6,7 @@ import type {
 
 export class VoiceFake implements VoiceInterface {
   readonly spokenTexts: string[] = [];
+  isStartRefused = false;
   private readonly downloads: Promise<void>[];
   private readonly download: VoiceDownload | null;
 
@@ -24,6 +25,10 @@ export class VoiceFake implements VoiceInterface {
     }
 
     await this.downloads.shift();
+
+    if (this.isStartRefused) {
+      throw new Error('Not enough memory');
+    }
   }
 
   async speak(text: string): Promise<SpokenAudio> {

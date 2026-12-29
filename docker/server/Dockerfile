@@ -6,18 +6,19 @@ COPY apps/server/package.json apps/server/
 COPY packages/core/package.json packages/core/
 COPY packages/static-checks/package.json packages/static-checks/
 
-FROM packages AS web
-RUN npm ci --ignore-scripts
-COPY package.json tsconfig.base.json ./
-COPY apps/client apps/client
-COPY packages/core packages/core
-RUN npm run build:web --workspace @run-my-day/client
-
 FROM node:24-alpine AS speech
 WORKDIR /app/apps/client
 COPY apps/client/download-speech-files.script.ts ./
 COPY apps/client/src/announcement/speech-files.json src/announcement/
 RUN node download-speech-files.script.ts
+
+FROM packages AS web
+RUN npm ci --ignore-scripts
+COPY package.json tsconfig.base.json ./
+COPY apps/client apps/client
+COPY packages/core packages/core
+COPY --from=speech /app/apps/client/public/speech apps/client/public/speech
+RUN npm run build:web --workspace @run-my-day/client && rm -r apps/client/dist/speech
 
 FROM packages AS server-packages
 RUN npm ci --ignore-scripts --omit=dev --workspace @run-my-day/server --workspace @run-my-day/core

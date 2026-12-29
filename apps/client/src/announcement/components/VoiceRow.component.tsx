@@ -4,13 +4,14 @@ import { WordButton } from '../../form/components/WordButton.component';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, spacing } from '../../theme/theme.domain';
-import { DOWNLOAD_AGAIN_LABEL, toVoiceText } from '../announcement.messages';
+import { toVoiceProblem, toVoiceText } from '../announcement.messages';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 
 export function VoiceRow() {
   const styles = useStyles();
-  const { state, downloadAgain } = useSpeechPreparation();
+  const { state, tryAgain } = useSpeechPreparation();
   const { voice } = state;
+  const problem = toVoiceProblem(voice);
 
   if (voice === 'ready' || voice === 'checking') {
     return null;
@@ -24,13 +25,8 @@ export function VoiceRow() {
       <ThemedText numberOfLines={1} style={styles.value}>
         {toVoiceText(state)}
       </ThemedText>
-      {voice === 'failed' && (
-        <WordButton
-          text="Try again"
-          label={DOWNLOAD_AGAIN_LABEL}
-          isStrong
-          onPress={downloadAgain}
-        />
+      {problem !== null && (
+        <WordButton text="Try again" label={problem.retryLabel} isStrong onPress={tryAgain} />
       )}
     </View>
   );

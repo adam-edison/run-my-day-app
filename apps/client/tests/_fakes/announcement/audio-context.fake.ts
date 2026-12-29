@@ -4,6 +4,7 @@ export class AudioContextFake extends EventTarget {
   readonly played: string[] = [];
   readonly states: string[] = [];
   state = 'suspended';
+  stalledSeconds = 0;
 
   constructor() {
     super();
@@ -11,7 +12,7 @@ export class AudioContextFake extends EventTarget {
   }
 
   get currentTime(): number {
-    return Date.now() / 1000;
+    return Date.now() / 1000 - this.stalledSeconds;
   }
 
   async resume(): Promise<void> {
@@ -36,12 +37,12 @@ export class AudioContextFake extends EventTarget {
   }
 
   createBufferSource() {
-    const { played } = this;
+    const { played, stalledSeconds } = this;
     const source = Object.assign(new EventTarget(), {
       buffer: { name: '', duration: 0 },
       connect: () => undefined,
       start(when: number): void {
-        const clock = new Date(when * 1000).toISOString().slice(11, 23);
+        const clock = new Date((when + stalledSeconds) * 1000).toISOString().slice(11, 23);
         played.push(`${clock} ${source.buffer.name}`);
       },
       stop(): void {

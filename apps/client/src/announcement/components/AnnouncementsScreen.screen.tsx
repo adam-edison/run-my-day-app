@@ -7,17 +7,17 @@ import { ProgressRow } from '../../layout/components/ProgressRow.component';
 import { useScreenTitleNote } from '../../layout/hooks/use-screen-title-note.hook';
 import { ThemedText } from '../../theme/components/ThemedText.component';
 import {
-  DOWNLOAD_AGAIN_LABEL,
-  DOWNLOAD_FAILED_TEXT,
   toDownloadText,
   toPreparedShareText,
   toPreparedText,
+  toVoiceProblem,
 } from '../announcement.messages';
 import { useSpeechPreparation } from '../hooks/use-speech-preparation.hook';
 
 export function AnnouncementsScreen() {
-  const { state, downloadAgain } = useSpeechPreparation();
+  const { state, tryAgain } = useSpeechPreparation();
   const { voice, download, preparedCount, textCount, isPreparing } = state;
+  const problem = toVoiceProblem(voice);
   useScreenTitleNote({ text: 'Settings', place: 'above' });
 
   if (voice === 'downloading') {
@@ -33,17 +33,17 @@ export function AnnouncementsScreen() {
     );
   }
 
-  if (voice === 'failed') {
+  if (problem !== null) {
     return (
-      <IconSettingRow icon={Volume2} label="Voice">
-        <ThemedText variant="error">{DOWNLOAD_FAILED_TEXT}</ThemedText>
-        <WordButton
-          text="Try again"
-          label={DOWNLOAD_AGAIN_LABEL}
-          isStrong
-          onPress={downloadAgain}
-        />
-      </IconSettingRow>
+      <>
+        <IconSettingRow icon={Volume2} label="Voice">
+          <ThemedText variant="error">{problem.text}</ThemedText>
+          <WordButton text="Try again" label={problem.retryLabel} isStrong onPress={tryAgain} />
+        </IconSettingRow>
+        {voice === 'startFailed' && (
+          <IconSettingRow icon={Volume2} label="Prepared" value={toPreparedShareText(state)} />
+        )}
+      </>
     );
   }
 

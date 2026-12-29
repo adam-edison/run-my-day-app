@@ -13,6 +13,7 @@ export class FakeVoice implements VoiceInterface {
   readonly refusedTexts = new Set<string>();
   isOnThisDevice = false;
   isOpen = false;
+  isStartRefused = false;
   openings: PromiseWithResolvers<void>[] = [];
   heldSpeech: Promise<void> = Promise.resolve();
   report: (download: VoiceDownload) => void = () => undefined;
@@ -28,6 +29,10 @@ export class FakeVoice implements VoiceInterface {
       const opening = Promise.withResolvers<void>();
       this.openings.push(opening);
       await opening.promise;
+    }
+
+    if (this.isStartRefused) {
+      throw new Error('Not enough memory');
     }
 
     this.isOpen = true;

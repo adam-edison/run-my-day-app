@@ -14,6 +14,7 @@ const WORKER_ADDRESS = '/speech-worker.js';
 export class VoiceClient implements VoiceInterface {
   private worker: Worker | null = null;
   private pending: PendingAnswer | null = null;
+  private lastSpeech: Promise<unknown> = Promise.resolve();
 
   async isOnDevice(): Promise<boolean> {
     const model = await caches.match(MODEL_ADDRESS);
@@ -39,18 +40,11 @@ export class VoiceClient implements VoiceInterface {
     }
   }
 
-  async speak(text: string): Promise<SpokenAudio> {
-    if (this.worker === null) {
-      throw new Error('The voice is closed');
-    }
-
-    const answer = await this.request(this.worker, { type: 'speak', text });
-
-    if (answer.type !== 'spoken') {
-      throw new Error('The voice gave no speech');
-    }
-
-    return answer;
+  speak(text: string): Promise<SpokenAudio> {
+    const { worker } = this;
+    const speech = this.lastSpeech.then(() => this.speakNow(worker, text));
+    this.lastSpeech = speech.catch(() => undefined);
+    return speech;
   }
 
   close(): void {
@@ -58,6 +52,20 @@ export class VoiceClient implements VoiceInterface {
     this.worker = null;
     this.pending?.reject(new Error('The voice closed'));
     this.pending = null;
+  }
+
+  private async speakNow(worker: Worker | null, text: string): Promise<SpokenAudio> {
+    if (worker === null || this.worker !== worker) {
+      throw new Error('The voice is closed');
+    }
+
+    const answer = await this.request(worker, { type: 'speak', text });
+
+    if (answer.type !== 'spoken') {
+      throw new Error('The voice gave no speech');
+    }
+
+    return answer;
   }
 
   private request(

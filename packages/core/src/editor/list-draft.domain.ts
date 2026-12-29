@@ -3,21 +3,21 @@ import type { KeyedDraft } from './editor.domain';
 
 export interface ListFields {
   name: string;
-  announcesStart?: boolean | undefined;
-  announcesEnd?: boolean | undefined;
 }
 
-export interface ListDraft<Entry extends KeyedDraft> extends ListFields {
+export type ListDraft<Entry extends KeyedDraft, Fields extends ListFields = ListFields> = Fields & {
   entries: Entry[];
-}
+};
 
-export interface ListDraftChange<Entry extends KeyedDraft> extends Partial<ListFields> {
-  added: Entry[];
-  deletedKeys: string[];
-  order?: ItemOrder;
-}
+export type ListDraftChange<
+  Entry extends KeyedDraft,
+  Fields extends ListFields = ListFields,
+> = Partial<Fields> & { added: Entry[]; deletedKeys: string[]; order?: ItemOrder };
 
-export interface ListSaveRequest<EntryRequest> extends Partial<ListFields> {
+export type ListSaveRequest<
+  EntryRequest,
+  Fields extends ListFields = ListFields,
+> = Partial<Fields> & {
   id: string;
   entryChanges?: { added: EntryRequest[]; deletedIds: string[]; order?: ItemOrder };
-}
+};

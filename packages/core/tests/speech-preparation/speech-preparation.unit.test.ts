@@ -47,6 +47,22 @@ describe('preparation of speech', () => {
     await vi.waitFor(() => expect(readState().voice).toBe('ready'));
   });
 
+  it('says that a voice on the device could not start, and starts it after "Try again"', async () => {
+    const voice = new FakeVoice();
+    voice.isOnThisDevice = true;
+    voice.isStartRefused = true;
+    const speechStore = new MemorySpeechStore({ Dishes: 900 });
+    const { actor, readState } = startPreparation({ voice, speechStore }, ['Dishes', 'Shower']);
+    await vi.waitFor(() => expect(readState().voice).toBe('startFailed'));
+    expect(readState()).toMatchObject({ preparedCount: 1, textCount: 2 });
+
+    voice.isStartRefused = false;
+    actor.send({ type: 'retried' });
+
+    expect(readState().voice).toBe('ready');
+    await vi.waitFor(() => expect(readState().preparedCount).toBe(2));
+  });
+
   it('prepares each text in its order, and counts the prepared ones', async () => {
     const voice = new FakeVoice();
     voice.isOnThisDevice = true;

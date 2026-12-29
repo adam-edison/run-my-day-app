@@ -3,6 +3,7 @@ import type {
   AnnouncementMoment,
   AnnouncementQueue,
   PlannedSound,
+  QueuedAnnouncement,
   RunQueues,
 } from './announcement.domain';
 import { followRun, openAnnouncementQueue } from './announcement-queue.helpers';
@@ -12,14 +13,22 @@ export function followRuns(
   runs: { runId: string; state: AnnouncedRun }[],
   { openedAt, now, sounds }: AnnouncementMoment & { openedAt: number }
 ): RunQueues {
-  const playing = [...queues].filter(([, queue]) => toSoundEnd(queue, now) > now);
-  const followed = new Map(playing);
+  const listedIds = runs.map(({ runId }) => runId);
+  const left = [...queues]
+    .filter(([runId]) => !listedIds.includes(runId))
+    .map(([runId, queue]) => ({ runId, due: toDueQueue(queue, now) }))
+    .filter(({ due }) => toSoundEnd(due.announcements) > now);
+  const leftEntries = left.map(({ runId, due }) => [runId, due] as const);
+  const followed = new Map(leftEntries);
 
   for (const { runId, state } of runs) {
     const queue = queues.get(runId) ?? openAnnouncementQueue(openedAt);
-    followed.delete(runId);
-    const otherEnds = [...followed.values()].map(other => toSoundEnd(other, now));
-    const next = followRun(queue, state, { now, sounds, freeAt: Math.max(now, ...otherEnds) });
+    const due = [...followed.values()].flatMap(other => toDueQueue(other, now).announcements);
+    const started = [...queues]
+      .filter(([otherId]) => otherId !== runId && !followed.has(otherId))
+      .flatMap(([, other]) => listStarted(other, now));
+    const othersEndAt = toSoundEnd([...due, ...started]);
+    const next = followRun(queue, state, { now, sounds, freeAt: Math.max(now, othersEndAt) });
     followed.set(runId, next);
   }
 
@@ -34,9 +43,15 @@ export function listPlannedSounds(queues: RunQueues): PlannedSound[] {
   );
 }
 
-function toSoundEnd({ announcements }: AnnouncementQueue, now: number): number {
-  const ends = announcements.map(({ play }) =>
-    play !== null && play.startsAt <= now ? play.endsAt : 0
-  );
+function toDueQueue(queue: AnnouncementQueue, now: number): AnnouncementQueue {
+  return { ...queue, announcements: queue.announcements.filter(({ dueAt }) => dueAt <= now) };
+}
+
+function listStarted({ announcements }: AnnouncementQueue, now: number): QueuedAnnouncement[] {
+  return announcements.filter(({ play }) => play !== null && play.startsAt <= now);
+}
+
+function toSoundEnd(announcements: QueuedAnnouncement[]): number {
+  const ends = announcements.map(({ play }) => play?.endsAt ?? 0);
   return Math.max(0, ...ends);
 }

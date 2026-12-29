@@ -12,6 +12,11 @@ export interface SpeechLibraryInterface extends SpeechStoreInterface {
   read(text: string): Promise<ArrayBuffer | null>;
 }
 
+export interface VoiceProblem {
+  text: string;
+  retryLabel: string;
+}
+
 export type RunnableItems = Pick<SpeechSources, 'routines' | 'tasks'>;
 
 export interface PlayerPlan {
@@ -32,7 +37,9 @@ export interface PlayerClients {
 export interface ScheduledSound {
   planned: PlannedSound;
   source: AudioBufferSourceNode | null;
+  startsAt: number;
   endsAt: number;
+  clockOffset: number;
 }
 
 export type VoiceAnswer =

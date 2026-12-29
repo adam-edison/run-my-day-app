@@ -48,6 +48,46 @@ describe('the announcements of several runs', () => {
     ]);
   });
 
+  it('starts another run only after the last sentence of a run that ended early', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const ended: AnnouncedRun = {
+      ...state,
+      phase: 'complete',
+      currentIndex: 1,
+      currentStartedAt: 1500,
+    };
+    const stretching = {
+      runId: 'stretching',
+      state: toOneStepRun({ routineName: 'Stretching', stepTitle: 'Squats', startedAt: 1800 }),
+    };
+
+    const first = followAt(new Map(), [{ runId: 'cleaning', state }], 0);
+    const second = followAt(first, [{ runId: 'cleaning', state: ended }], 1500);
+    const third = followAt(second, [{ runId: 'cleaning', state: ended }, stretching], 1800);
+    const fourth = followAt(third, [stretching], 1900);
+
+    const lines = [
+      '0 Cleaning',
+      '1000 Dishes, 1 minute',
+      '2000 default sound',
+      '2500 Stretching',
+      '3500 Squats, 1 minute',
+      '61800 Stretching complete',
+    ];
+    expect(toLines(third)).toEqual(lines);
+    expect(toLines(fourth)).toEqual(lines);
+  });
+
+  it('drops the later sentences of a run that leaves the list during a sentence', () => {
+    const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
+    const queues = followAt(new Map(), [{ runId: 'cleaning', state }], 0);
+
+    const left = followAt(queues, [], 500);
+
+    expect(toLines(queues)).toEqual(['0 Cleaning', '1000 Dishes, 1 minute', '60000 default sound']);
+    expect(toLines(left)).toEqual(['0 Cleaning', '1000 Dishes, 1 minute']);
+  });
+
   it('forgets a run that left the list, once its last sentence ended', () => {
     const state = toOneStepRun({ routineName: 'Cleaning', stepTitle: 'Dishes', startedAt: 0 });
     const queues = followAt(new Map(), [{ runId: 'cleaning', state }], 0);
