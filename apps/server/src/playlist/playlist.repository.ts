@@ -24,6 +24,7 @@ const playlistColumns = {
   createdAt: playlist.createdAt,
   name: playlist.name,
   isArchived: playlist.isArchived,
+  order: playlist.order,
 };
 
 const entryColumns = {
@@ -100,9 +101,12 @@ export class PlaylistRepository implements PlaylistRepositoryInterface {
       .for('update');
   }
 
-  async updatePlaylist({ id, name, entries }: PlaylistUpdate, userId: string): Promise<void> {
+  async updatePlaylist(
+    { id, name, order, entries }: PlaylistUpdate,
+    userId: string
+  ): Promise<void> {
     const matchesPlaylist = ownedPlaylist(id, userId);
-    await this.transaction.update(playlist).set({ name }).where(matchesPlaylist);
+    await this.transaction.update(playlist).set({ name, order }).where(matchesPlaylist);
     const belongsToPlaylist = ownedEntries([id], userId);
     await this.transaction.delete(playlistEntry).where(belongsToPlaylist);
 

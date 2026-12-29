@@ -40,6 +40,31 @@ describe('the open playlist editor', () => {
     );
   });
 
+  it('saves the chosen order alone, and keeps an order that another device chose during a rename', async () => {
+    const kitchen = toTestPlaylist('Kitchen', []);
+    const { actor, playlistApi, readSaved, changeElsewhere } = await startPlaylistEditor(kitchen);
+
+    actor.send({ type: 'orderChosen', order: 'shuffle' });
+    await vi.waitFor(() => expect(readSaved().order).toBe('shuffle'));
+    await vi.waitFor(() =>
+      expect(toPlaylistEditorState(actor.getSnapshot()).saveStatus).toBe('saved')
+    );
+    changeElsewhere({ order: 'inOrder' });
+    actor.send({ type: 'nameChanged', name: 'Cooking' });
+    actor.send({ type: 'refreshed' });
+
+    await vi.waitFor(() =>
+      expect(toPlaylistEditorState(actor.getSnapshot())).toMatchObject({
+        name: 'Cooking',
+        order: 'inOrder',
+      })
+    );
+    expect(playlistApi.savePlaylist.mock.calls[0]?.[0]).toEqual({
+      id: kitchen.id,
+      order: 'shuffle',
+    });
+  });
+
   it('removes the selected one of two equal tracks, and keeps the other one', async () => {
     const sundaySocks = toTestTrack('Sunday Socks');
     const kitchen = toTestPlaylist('Kitchen', [sundaySocks, sundaySocks]);

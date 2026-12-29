@@ -1,4 +1,5 @@
 import type { MusicFolder, MusicFolderProblem } from '@run-my-day/core/music-library';
+import type { MusicFile } from '@run-my-day/core/music-player';
 import type {
   FolderAccessAnswer,
   MusicFolderAccessInterface,
@@ -8,7 +9,8 @@ import type {
   TagsRead,
 } from '@run-my-day/core/music-library-screen';
 
-import { listFolderFiles } from '../folder-files';
+import type { MusicFilesInterface, OpenedMusicFile } from '../../music-player/music-player.domain';
+import { findFolderFile, listFolderFiles } from '../folder-files';
 import { findFolderOverlap } from '../folder-overlap';
 import type {
   FolderAccess,
@@ -28,7 +30,7 @@ const refusalTypes = {
   contains: 'containsListed',
 } as const;
 
-export class MusicFolderAccessClient implements MusicFolderAccessInterface {
+export class MusicFolderAccessClient implements MusicFolderAccessInterface, MusicFilesInterface {
   private readonly tags: MusicTagsInterface;
   private readonly handles: FolderHandleStoreInterface;
 
@@ -97,6 +99,22 @@ export class MusicFolderAccessClient implements MusicFolderAccessInterface {
 
     const openings = accesses.map(access => this.openFolder(access));
     return Promise.all(openings);
+  }
+
+  async openFile({ folderId, path }: MusicFile): Promise<OpenedMusicFile> {
+    const access = await this.askForAccess(folderId);
+
+    if (access.type !== 'allowed') {
+      return access;
+    }
+
+    try {
+      const handle = await findFolderFile(access.handle, path);
+      const file = await handle.getFile();
+      return { type: 'opened', file };
+    } catch (error) {
+      return { type: hasName(error, 'NotAllowedError') ? 'refused' : 'notFound' };
+    }
   }
 
   private async askForAccess(folderId: string): Promise<FolderAccess> {

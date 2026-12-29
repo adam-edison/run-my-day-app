@@ -10,6 +10,7 @@ import type {
   MusicCatalogInterface,
   MusicFolderAccessInterface,
 } from '@run-my-day/core/music-library-screen';
+import type { MusicSoundInterface, MusicStoreInterface } from '@run-my-day/core/music-player';
 import type { LabelApiInterface } from '@run-my-day/core/label';
 import type { PlaylistApiInterface } from '@run-my-day/core/playlist';
 import type { RoutineEditorApiInterface } from '@run-my-day/core/routine-editor';
@@ -69,6 +70,8 @@ export interface AppClients {
   musicCatalog: MusicCatalogInterface & TrackCatalogInterface & ChangedTrackListInterface;
   tracksPerPage: TracksPerPageInterface;
   musicFolderAccess: MusicFolderAccessInterface;
+  musicSound: MusicSoundInterface;
+  musicStore: MusicStoreInterface;
   calendarApi: CalendarApiInterface & CalendarEventsApiInterface;
   authorizationPage: AuthorizationPageInterface;
   deviceTimeZone: DeviceTimeZoneInterface;

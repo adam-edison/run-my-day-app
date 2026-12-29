@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('the status of a task that you start by hand', () => {
-  it.each(['inbox', 'ready', 'started'] as const)(
+  it.each(['ready', 'started'] as const)(
     'plays the step Buy stamps, and then the rest of the task, when the task has the status %s',
     async status => {
       const task = toTaskOf(

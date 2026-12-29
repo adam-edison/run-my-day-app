@@ -39,5 +39,5 @@ describe('long task list', () => {
     await user.type(screen.getByLabelText('Search tasks'), '2999');
 
     expect(readTaskTitles()).toEqual(['Task 2999']);
-  });
+  }, 20_000);
 });

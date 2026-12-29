@@ -1,0 +1,2 @@
+ALTER TABLE "playlist" ADD COLUMN "order" text DEFAULT 'inOrder' NOT NULL;--> statement-breakpoint
+ALTER TABLE "playlist" ADD CONSTRAINT "playlist_order_is_known" CHECK ("playlist"."order" in ('inOrder', 'shuffle'));
