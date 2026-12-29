@@ -46,7 +46,7 @@ export type SpeechRequestEvent =
   | { type: 'spoken'; text: string; milliseconds: number }
   | { type: 'speechRefused'; text: string };
 
-export type SpeechPreparationEvent =
+type SpeechPreparationEvent =
   | { type: 'opened' }
   | { type: 'closed' }
   | { type: 'retried' }

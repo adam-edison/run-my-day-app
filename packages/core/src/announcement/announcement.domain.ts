@@ -57,6 +57,18 @@ export interface AnnouncementSounds {
   defaultSoundMilliseconds: number;
 }
 
+export interface AnnouncementMoment {
+  now: number;
+  sounds: AnnouncementSounds;
+}
+
+export type RunQueues = ReadonlyMap<string, AnnouncementQueue>;
+
+export interface PlannedSound extends AnnouncementPlay {
+  key: string;
+  text: string;
+}
+
 export interface SpeechSources {
   run: AnnouncedRun;
   routines: Routine[];

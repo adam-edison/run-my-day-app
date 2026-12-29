@@ -1,6 +1,7 @@
 import { toPauseEndsAt } from '../routine-run/run-pause.helpers';
 import type {
   AnnouncedRun,
+  AnnouncementMoment,
   AnnouncementPlay,
   AnnouncementQueue,
   AnnouncementSounds,
@@ -17,7 +18,7 @@ export function openAnnouncementQueue(openedAt: number): AnnouncementQueue {
 export function followRun(
   queue: AnnouncementQueue,
   run: AnnouncedRun,
-  { now, sounds }: { now: number; sounds: AnnouncementSounds }
+  { now, sounds, freeAt = now }: AnnouncementMoment & { freeAt?: number }
 ): AnnouncementQueue {
   const { openedAt } = queue;
 
@@ -30,8 +31,9 @@ export function followRun(
   const unsaid = toUnsaid(run, openedAt, started);
   const waiting = toWaiting(queue, run, pause?.startedAt ?? now);
   const waitingLonger = withoutKeysOf(waiting, [...started, ...unsaid]);
-  const freeAt = Math.max(pause?.endsAt ?? now, ...started.map(({ play }) => play?.endsAt ?? 0));
-  const announcements = [...started, ...lineUp([...waitingLonger, ...unsaid], freeAt, sounds)];
+  const startedEnds = started.map(({ play }) => play?.endsAt ?? 0);
+  const nextFreeAt = Math.max(pause?.endsAt ?? freeAt, ...startedEnds);
+  const announcements = [...started, ...lineUp([...waitingLonger, ...unsaid], nextFreeAt, sounds)];
   return { openedAt, pause, announcements };
 }
 

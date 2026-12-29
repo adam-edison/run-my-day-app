@@ -1,6 +1,6 @@
 import type { RoutineRunState } from './routine-run.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
-import type { ListedRun, RunListSnapshot, RunListState } from './run-list.domain';
+import type { ListedRun, ListedRunState, RunListSnapshot, RunListState } from './run-list.domain';
 
 const noRunState: Omit<RoutineRunState, 'phase'> = {
   routineId: '',
@@ -27,6 +27,13 @@ export function toRoutineRunState({ context, value }: RunListSnapshot): RoutineR
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
   return { ...toRunState(shown.snapshot), notes };
+}
+
+export function listRunStates({ context }: RunListSnapshot): ListedRunState[] {
+  return context.runs.map(({ snapshot }) => ({
+    runId: snapshot.context.runId,
+    state: toRunState(snapshot),
+  }));
 }
 
 export function toRunListState({ context }: RunListSnapshot): RunListState {
