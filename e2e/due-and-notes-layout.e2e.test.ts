@@ -17,7 +17,7 @@ import {
   openHardestDueDialog,
   repeatCountDialog,
 } from './_fixtures/due';
-import { checkTimeZoneInDueDialog } from './_fixtures/due-time-zone';
+import { checkDueTimeAfterZoneChange, checkTimeZoneInDueDialog } from './_fixtures/due-time-zone';
 import {
   hasDateButtonsInOneRow,
   isShownInDialogMiddle,
@@ -213,5 +213,10 @@ test('nothing in the dialogs for due dates and repeats or on the Notes page is c
     await expect.poll(() => isInsideScreen(page, message)).toBe(true);
     const back = await readBox(page.getByRole('button', { name: 'Back to the task' }));
     expect((await readBox(message)).y).toBeGreaterThanOrEqual(back.y + back.height);
+  });
+
+  await test.step('a due time in Tokyo keeps its moment when the time zone in settings changes', async () => {
+    await page.unroute('**/rpc/taskComments/**');
+    await checkDueTimeAfterZoneChange(page);
   });
 });

@@ -6,7 +6,6 @@ import { toDueStatus } from '../../src/task/due-status.helpers';
 import { toDueHere } from '../../src/task/due-zone.helpers';
 import { toNextDate } from '../../src/task/next-date.helpers';
 import { toCurrentTask } from '../../src/task/optional-due.helpers';
-import { toPostponeCount } from '../../src/task/postpone.helpers';
 import { dueDraftSchema, dueSchema } from '../../src/task/task.domain';
 import { toCleanKitchen } from '../_fixtures/task/task-completion';
 import { toZoneMoment } from '../_fixtures/task/zone-moment';
@@ -193,16 +192,5 @@ describe('postpones of a due time with a time zone', () => {
 
     expect(onDueDay.postponeChange).toBe(1);
     expect(dayBefore.postponeChange).toBeUndefined();
-  });
-
-  it('counts a move by a time zone change on the same date, and once when another device made it', () => {
-    const before = toCleanKitchen({
-      due: { date: '2026-12-22', time: '20:00', timeZone: tokyo, isOptional: false },
-      postponeCount: 1,
-    });
-    const due = { date: '2026-12-22', time: '20:00', isOptional: false };
-
-    expect(toPostponeCount(before, { due, change: 1 })).toBe(2);
-    expect(toPostponeCount({ ...before, due }, { due, change: 1 })).toBe(1);
   });
 });

@@ -1,3 +1,4 @@
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
 import type { StepProgress } from './step-loops.domain';
 import type { Step, Task } from './task.domain';
 import type { StepGroupRequest, StepRequest } from './step-request.domain';
@@ -53,5 +54,6 @@ export type TaskUpdateResult =
 
 export interface TaskUpdateMoment {
   previousRepeat: Task['repeat'];
+  history: DayAndTimeVersion[];
   now: string;
 }

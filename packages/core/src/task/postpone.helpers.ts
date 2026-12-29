@@ -1,7 +1,8 @@
-import { isSameValue } from '../change/item-changes.helpers';
+import type { DayAndTimeVersion } from '../day-and-time/day-and-time.domain';
+import { toDueHere } from './due-zone.helpers';
 import { isAfter } from './next-occurrence.helpers';
 import type { PostponeChange } from './task-request.domain';
-import type { Due, Task } from './task.domain';
+import type { CompletionMoment, Due, Task } from './task.domain';
 
 export function isPostponement(
   before: { date: string } | null,
@@ -16,15 +17,25 @@ export function isPostponement(
 }
 
 export function toPostponeCount(
-  { due: before, postponeCount }: Pick<Task, 'due' | 'postponeCount'>,
-  { due: after, change }: { due: Due | null; change: PostponeChange }
+  { postponeCount }: Pick<Task, 'postponeCount'>,
+  { change, isDayChanged }: { change: PostponeChange; isDayChanged: boolean }
 ): Task['postponeCount'] {
-  const isMovedElsewhere = change === 1 && isSameDueDay(before, after);
+  const isMovedElsewhere = change === 1 && !isDayChanged;
   const isKept = change === undefined || isMovedElsewhere;
   return isKept ? postponeCount : Math.max(0, (postponeCount ?? 0) + change);
 }
 
-function isSameDueDay(before: Due | null, after: Due | null): boolean {
-  const hasTimeZone = before?.timeZone !== undefined || after?.timeZone !== undefined;
-  return hasTimeZone ? isSameValue(before, after) : before?.date === after?.date;
+export function isDueDayChanged(
+  before: Due | null,
+  after: Due | null,
+  { history, now }: { history: DayAndTimeVersion[]; now: string }
+): boolean {
+  const [first, ...later] = history;
+
+  if (first === undefined || before === null || after === null) {
+    return before?.date !== after?.date;
+  }
+
+  const moment: CompletionMoment = { history: [first, ...later], now };
+  return toDueHere(before, moment).date !== toDueHere(after, moment).date;
 }

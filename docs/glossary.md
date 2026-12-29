@@ -654,12 +654,6 @@ A template is the editable text of an announcement.
 
 Example: The default overbooked template is "{block name} is overbooked by {minutes over}".
 
-### Time zone of a task
-
-The time zone of a task is the due time setting that says whose clock the due time follows: "Wherever I am", or a time zone that you choose.
-
-Example: "Call the New York office" is due 9:00 with the time zone New York, so in London it is due 14:00.
-
 ### Time window
 
 A time window is an unlock condition that is met while the current time is inside the window.
@@ -667,6 +661,12 @@ A time window is an unlock condition that is met while the current time is insid
 Example: "Wipe condensation off the windows" repeats daily and has the time window every year, October 1 through March 31. It is hidden from April 1 and unlocks on October 1.
 
 Example: "Walk the dog" unlocks when any one condition is met. Its time windows are every week Mon–Fri 06:00–08:00, and every week Sat–Sun 08:00–10:00.
+
+### Time zone of a task
+
+The time zone of a task is the due time setting that says whose clock the due time follows: "Wherever I am", or a time zone that you choose.
+
+Example: "Call the New York office" is due 9:00 with the time zone New York, so in London it is due 14:00.
 
 ### Undo
 

@@ -144,6 +144,21 @@ describe('the time zones to choose from', () => {
     expect(new Set(timeZones).size).toBe(timeZones.length);
   });
 
+  it('lists every time zone after "Wherever I am" when your time zone is outside the list', () => {
+    const options = toDueTimeZoneOptions(toZoneMoment('-11:00', '2026-12-21T12:00:00.000Z'));
+
+    expect(options.slice(0, 2).map(({ label }) => label)).toEqual([
+      'Wherever I am',
+      '(GMT-11) American Samoa Time - Midway',
+    ]);
+    expect(options.map(({ timeZone }) => timeZone)).toContain('Europe/London');
+  });
+
+  it('names a time zone by the city that its choice in the list shows', () => {
+    expect(toDueTimeZoneText('Asia/Kolkata')).toBe('Mumbai');
+    expect(toDueTimeZoneText('America/Edmonton')).toBe('Calgary');
+  });
+
   it('names a time zone by its place, and a time zone outside the list by its distance to GMT', () => {
     expect(toDueTimeZoneText('America/New_York')).toBe('New York');
     expect(toDueTimeZoneText('America/Argentina/Buenos_Aires')).toBe('Buenos Aires');

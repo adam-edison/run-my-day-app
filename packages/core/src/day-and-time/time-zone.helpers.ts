@@ -62,6 +62,10 @@ const primaryTimeZoneNames = listedTimeZones.map(zone => zone.name);
 
 const primaryTimeZones = new Set(primaryTimeZoneNames);
 
+const mainCityEntries = listedTimeZones.map(zone => [zone.name, zone.mainCities[0]] as const);
+
+const mainCityByName = new Map(mainCityEntries);
+
 export function isKnownTimeZone(timeZone: string): boolean {
   return primaryTimeZoneByName.has(timeZone);
 }
@@ -103,7 +107,13 @@ export function toDeviceRuleTimeZone(deviceTimeZone: string): string {
 }
 
 export function toTimeZonePlace(timeZone: string): string {
-  return offsetTimeZone.test(timeZone) ? `GMT${timeZone}` : toPlaceName(timeZone);
+  if (offsetTimeZone.test(timeZone)) {
+    return `GMT${timeZone}`;
+  }
+
+  const placeName = toPlaceName(timeZone);
+  const mainCity = mainCityByName.get(timeZone) ?? placeName;
+  return mainCity.includes(placeName) ? placeName : mainCity;
 }
 
 export function listTimeZoneChoices(

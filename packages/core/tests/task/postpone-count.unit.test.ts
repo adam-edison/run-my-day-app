@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyTaskCompletion } from '../../src/sync/task-device-changes.helpers';
+import { applyTaskCompletion, applyTaskSave } from '../../src/sync/task-device-changes.helpers';
 import { toCompletionUndo } from '../../src/task/completion-undo.helpers';
 import { toCurrentTask } from '../../src/task/optional-due.helpers';
-import { isPostponement, toPostponeCount } from '../../src/task/postpone.helpers';
+import { isPostponement } from '../../src/task/postpone.helpers';
 import { toMoment } from '../_fixtures/task/device-moment';
 import { moveDue } from '../_fixtures/task/due-move';
 import { complete, toCleanKitchen } from '../_fixtures/task/task-completion';
@@ -46,19 +46,22 @@ describe('postpone count of a task', () => {
       due: { date: '2026-12-17', time: null, isOptional: false },
       postponeCount: 1,
     });
+    const change = { id: task.id, postponeChange: 1 as const, editEventId: null };
+    const moment = toMoment('2026-12-16T12:00:00.000Z');
 
-    expect(
-      toPostponeCount(task, {
-        due: { date: '2026-12-17', time: null, isOptional: false },
-        change: 1,
-      })
-    ).toBe(1);
-    expect(
-      toPostponeCount(task, {
-        due: { date: '2026-12-18', time: null, isOptional: false },
-        change: 1,
-      })
-    ).toBe(2);
+    const sameDay = applyTaskSave(
+      task,
+      { ...change, due: { date: '2026-12-17', time: '10:00', isOptional: false } },
+      moment
+    );
+    const laterDay = applyTaskSave(
+      task,
+      { ...change, due: { date: '2026-12-18', time: null, isOptional: false } },
+      moment
+    );
+
+    expect(sameDay).toMatchObject({ type: 'changed', task: { postponeCount: 1 } });
+    expect(laterDay).toMatchObject({ type: 'changed', task: { postponeCount: 2 } });
   });
 
   it('stays the same when a daily task with "Skip it" moves on by itself', () => {
