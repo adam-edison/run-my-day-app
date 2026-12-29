@@ -41,6 +41,50 @@ describe('saves of nested groups from two devices', () => {
     ]);
   });
 
+  it('keeps "Rep" in "Set" when a save with every step says nothing about the outer group', () => {
+    const task = toTwoDeviceTask(
+      'Push-up workout',
+      [toTwoDeviceStep(downId, 'Down', repId), toTwoDeviceStep(restId, 'Rest', setId)],
+      [
+        { id: setId, name: 'Set', loopCount: 3, position: 0 },
+        { id: repId, name: 'Rep', loopCount: 10, position: 0, parentGroupId: setId },
+      ]
+    );
+
+    const renamed = saveOnServer(task, {
+      groups: [
+        { id: setId, name: 'Set', loopCount: 3, position: 0 },
+        { id: repId, name: 'Push-up', loopCount: 10, position: 0 },
+      ],
+      steps: [
+        { id: downId, title: 'Down', estimateSeconds: 300, groupId: repId },
+        { id: restId, title: 'Rest', estimateSeconds: 300, groupId: setId },
+      ],
+    });
+
+    expect(renamed.groups).toEqual([
+      { id: setId, name: 'Set', loopCount: 3, position: 0 },
+      { id: repId, name: 'Push-up', loopCount: 10, position: 0, parentGroupId: setId },
+    ]);
+  });
+
+  it('sets a done task back to Ready when "Set" ends with the empty group "Rep" before "Core"', () => {
+    const steps = [
+      toTwoDeviceStep(restId, 'Rest', setId),
+      toTwoDeviceStep(plankId, 'Plank', coreId),
+    ].map(step => ({ ...step, status: 'done' as const }));
+    const task = toTwoDeviceTask('Push-up workout', steps, [
+      { id: setId, name: 'Set', loopCount: 3, position: 0 },
+      { id: coreId, name: 'Core', loopCount: 2, position: 1 },
+      { id: repId, name: 'Rep', loopCount: 10, position: 1, parentGroupId: setId },
+    ]);
+
+    const reopened = saveOnServer({ ...task, status: 'done' }, { status: 'ready' });
+
+    expect(reopened.status).toBe('ready');
+    expect(reopened.groups).toHaveLength(3);
+  });
+
   it('removes both groups when one device deletes "Set" and the other renames "Rep"', () => {
     const task = toTwoDeviceTask(
       'Push-up workout',
