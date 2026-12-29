@@ -81,7 +81,7 @@ export function createAppClients(): AppClients {
   const deviceData = new DeviceDataClient(new DeviceUserClient(), readAppVersion(), momentSource);
   const syncServer = new SyncServerClient({ deviceData, serverApis, clock });
   const deviceLoader = new DeviceLoaderClient(deviceData, syncServer);
-  const deviceRun = new DeviceRunClient(deviceLoader, ids);
+  const deviceRun = new DeviceRunClient({ deviceLoader, ids, clock });
   const musicFolderAccess = new MusicFolderAccessClient();
   const musicStore = new MusicStoreClient({ deviceData });
   const authenticationEffects = new AuthenticationEffectsClient({

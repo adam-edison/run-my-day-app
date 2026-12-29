@@ -1,4 +1,4 @@
-import type { SendOutcome, SyncApis } from './sync.domain';
+import type { SendOutcome, SyncApis, SyncReads } from './sync.domain';
 
 export async function sendFirstEntry(
   { outbox, syncServer }: SyncApis,
@@ -22,9 +22,16 @@ export async function sendFirstEntry(
   }
 
   await outbox.removeEntry(entry);
-  return 'sent';
+  return entry.change.type === 'saveRunningDevice' ? 'runsSent' : 'sent';
 }
 
-export function refreshDevice({ syncServer }: SyncApis, signal: AbortSignal): Promise<void> {
-  return syncServer.refresh(signal);
+export async function refreshOutdated(
+  { syncServer }: SyncApis,
+  { copy, runs }: SyncReads,
+  signal: AbortSignal
+): Promise<void> {
+  await Promise.all([
+    copy ? syncServer.refresh(signal) : undefined,
+    runs ? syncServer.refreshRuns(signal) : undefined,
+  ]);
 }

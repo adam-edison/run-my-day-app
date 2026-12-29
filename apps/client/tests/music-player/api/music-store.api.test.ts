@@ -73,7 +73,7 @@ describe('the kept music on SQLite', () => {
   });
 
   it('keeps the music, the playlists, and the saved files of an older device database', async () => {
-    const migrationCountBeforePlays = 16;
+    const migrationCountBeforePlays = 17;
     const database = createDeviceDatabase();
     await migrateDeviceDatabase(database, migrationCountBeforePlays);
     const track = {

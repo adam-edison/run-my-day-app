@@ -83,8 +83,7 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   }
 
   readTasks(): Task[] {
-    const rows = readTaskRows(this.database);
-    return rows.map(row => toTaskFields(row.task));
+    return readTaskRows(this.database).map(row => toTaskFields(row.task));
   }
 
   readTask(id: string): Task | null {
@@ -200,7 +199,9 @@ export class DeviceStoreClient implements DeviceStoreInterface {
   replaceWithServerCopy(copy: ServerCopy): CopyReplacement {
     return this.database.transaction(transaction => {
       const entries = readStoredEntries(transaction);
-      const queuedEntries = toSendableEntries(entries);
+      const queuedEntries = toSendableEntries(entries).filter(
+        ({ change }) => change.type !== 'saveRunningDevice'
+      );
 
       if (queuedEntries.length > 0) {
         return 'keptForQueuedChanges';

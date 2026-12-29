@@ -1,4 +1,7 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect, type Locator, type Page } from '@playwright/test';
+import type { RunningDevice } from '@run-my-day/core/running-device';
 
 import type {
   ArchivableTask,
@@ -75,6 +78,29 @@ export async function readTask(page: Page, task: CreatedTask): Promise<SavedTask
 export async function startRoutine(page: Page, name: string): Promise<void> {
   await page.goto('/routines');
   await page.getByRole('button', { name: `Start ${name}` }).click();
+}
+
+export async function pauseMoreRuns(page: Page, routineNames: string[]): Promise<void> {
+  const answer = await page.request.get('/api/running-device', { headers: CSRF_HEADERS });
+  const { runningDevice } = (await answer.json()) as { runningDevice: RunningDevice };
+  const now = Date.now();
+  const [run] = runningDevice.runs;
+  const added = routineNames.map((routineName, index) => ({
+    ...run!,
+    runId: randomUUID(),
+    name: routineName,
+    pausedAt: now + index,
+  }));
+  const data = {
+    ...runningDevice,
+    savedAt: now,
+    runs: [...runningDevice.runs, ...added],
+  };
+  await page.request.put('/api/running-device', {
+    headers: CSRF_HEADERS,
+    data,
+    failOnStatusCode: true,
+  });
 }
 
 export async function openRunSteps(page: Page): Promise<Locator> {

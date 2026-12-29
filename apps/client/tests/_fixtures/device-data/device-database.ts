@@ -10,7 +10,7 @@ import type { DeviceDatabase } from '../../../src/device-data/device-data.domain
 
 const migrationFolder = new URL('../../../drizzle/', import.meta.url);
 
-export type StatementListener = (sql: string, rowCount: number) => void;
+export type StatementListener = (sql: string, rowCount: number, characters: number) => void;
 
 export async function openDeviceDatabase(onStatement?: StatementListener): Promise<DeviceDatabase> {
   const database = createDeviceDatabase(onStatement);
@@ -41,20 +41,22 @@ function readMigration({ idx, tag }: { idx: number; tag: string }): [string, str
 function toExpoClient(sqlite: DatabaseSync, onStatement?: StatementListener): SQLiteDatabase {
   const client = {
     prepareSync: (sql: string) =>
-      toExpoStatement(sqlite.prepare(sql), rowCount => onStatement?.(sql, rowCount)),
+      toExpoStatement(sqlite.prepare(sql), rows =>
+        onStatement?.(sql, rows.length, JSON.stringify(rows).length)
+      ),
     execSync: (sql: string) => sqlite.exec(sql),
   };
   return client as unknown as SQLiteDatabase;
 }
 
-function toExpoStatement(statement: StatementSync, onStatement: (rowCount: number) => void) {
+function toExpoStatement(statement: StatementSync, onStatement: (rows: unknown[]) => void) {
   return {
     executeSync(params: SQLInputValue[]) {
       statement.setReturnArrays(false);
       const isReader = statement.columns().length > 0;
       const rows = isReader ? statement.all(...params) : [];
       const result = isReader ? { changes: 0, lastInsertRowid: 0 } : statement.run(...params);
-      onStatement(rows.length);
+      onStatement(rows);
       return {
         changes: Number(result.changes),
         lastInsertRowId: Number(result.lastInsertRowid),
@@ -65,7 +67,7 @@ function toExpoStatement(statement: StatementSync, onStatement: (rowCount: numbe
     executeForRawResultSync(params: SQLInputValue[]) {
       statement.setReturnArrays(true);
       const rows = statement.all(...params);
-      onStatement(rows.length);
+      onStatement(rows);
       return { getAllSync: () => rows };
     },
   };

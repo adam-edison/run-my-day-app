@@ -17,7 +17,10 @@ export class SyncOutboxClient implements OutboxInterface {
   async removeEntry(entry: OutboxEntry): Promise<void> {
     const { outbox } = await this.deviceData.whenOpen();
     outbox.removeEntry(entry);
-    this.deviceData.notify('changeSent');
+
+    if (entry.change.type !== 'saveRunningDevice') {
+      this.deviceData.notify('changeSent');
+    }
   }
 
   async refuseEntry(entry: OutboxEntry, rejection: string): Promise<void> {
