@@ -21,7 +21,8 @@ export function DueFields({
   const [openedPart, setOpenedPart] = useState<DueDialogPart>('date');
 
   const isEndsGone = openedPart === 'ends' && details.repeatEndText === '';
-  const focusedPart = isEndsGone ? 'repeat' : openedPart;
+  const isMissedGone = openedPart === 'missed' && details.missedText === '';
+  const focusedPart = isEndsGone || isMissedGone ? 'repeat' : openedPart;
   const opener = { focusedPart, setOpenedPart, dialog, canEdit };
 
   return (
@@ -29,7 +30,6 @@ export function DueFields({
       <DueRow
         openProps={toOpenProps('date', opener)}
         dueText={details.dueText}
-        isOptional={due.isOptional}
         isOverdue={details.isOverdue}
         isCompleted={isCompleted}
         isSlidingIn={isSlidingIn}
@@ -42,8 +42,10 @@ export function DueFields({
       />
       <RepeatRows
         repeatProps={toOpenProps('repeat', opener)}
+        missedProps={toOpenProps('missed', opener)}
         endsProps={toOpenProps('ends', opener)}
         repeatText={details.repeatText}
+        missedText={details.missedText}
         repeatEndText={details.repeatEndText}
         lastDoneText={details.lastDoneText}
         postponedText={details.postponedText}

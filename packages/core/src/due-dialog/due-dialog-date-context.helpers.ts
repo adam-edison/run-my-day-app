@@ -1,6 +1,7 @@
 import { assertEvent } from 'xstate';
 
 import { toCalendarMonth, toShiftedMonth, toShortcutDate } from '../task/due-picker.helpers';
+import { toMissedDue } from '../task/missed-due.helpers';
 import { type DueDialogPieceInput, initialDueDialogContents } from './due-dialog.domain';
 import { toDraftMonth } from './due-dialog.helpers';
 
@@ -57,14 +58,10 @@ export function toDayStartContents({ event }: DueDialogPieceInput) {
   return { today: event.today };
 }
 
-export function toOptionalContents({ event }: DueDialogPieceInput) {
-  assertEvent(event, 'optionalSwitched');
-  return { isOptional: event.isOptional };
-}
-
-export function toIfMissedContents({ event }: DueDialogPieceInput) {
-  assertEvent(event, 'ifMissedChosen');
-  return { ifMissed: event.ifMissed };
+export function toMissedContents({ context, event }: DueDialogPieceInput) {
+  assertEvent(event, 'missedChosen');
+  const { isOptional, ifMissed } = context;
+  return toMissedDue(event.choice, { isOptional, ifMissed });
 }
 
 export function toRepeatStart(context: DueDialogPieceInput['context']) {

@@ -145,7 +145,7 @@ describe('the task editor from its rows to its notes', () => {
     ]);
   });
 
-  it('sets an optional date, and then a custom repeat of every 2 weeks on Thursday and Saturday', async () => {
+  it('sets a date that moves to the next day, and then a custom repeat of every 2 weeks on Thursday and Saturday', async () => {
     const taskApi = new TaskApiFake([toGymTask('ready')]);
     const clock = new ClockClientFake(new Date('2026-12-18T15:00:00.000Z'));
     await openTasks(createAppClientsFake({ taskApi, clock }), '/tasks/a');
@@ -153,12 +153,14 @@ describe('the task editor from its rows to its notes', () => {
     await user.press(await screen.findByRole('button', { name: 'Due, No due date' }));
     const dialog = within(screen.getByLabelText('Choose the due date'));
     await user.press(dialog.getByRole('button', { name: 'Tomorrow (Sat 19th)' }));
-    await user.press(dialog.getByRole('switch', { name: 'Optional' }));
+    await user.press(dialog.getByRole('button', { name: 'If you miss it, Keep it overdue' }));
+    await user.press(screen.getByRole('menuitem', { name: /^Move it to the next day/ }));
     await user.press(dialog.getByRole('button', { name: 'Set date' }));
 
-    await user.press(
-      await screen.findByRole('button', { name: 'Due, Tomorrow (Sat 19th), optional' })
-    );
+    expect(
+      await screen.findByRole('button', { name: 'If missed, Move it to the next day' })
+    ).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Due, Tomorrow (Sat 19th)' }));
     const again = within(screen.getByLabelText('Choose the due date'));
     await user.press(again.getByRole('button', { name: "Repeat, Doesn't repeat" }));
     await user.press(screen.getByRole('menuitem', { name: 'Custom' }));
