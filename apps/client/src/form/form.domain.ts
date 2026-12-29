@@ -30,6 +30,12 @@ export interface SegmentedChoiceProps<Value extends string> {
   onChoose: (value: Value) => void;
 }
 
+export interface ChoiceSegmentProps {
+  label: string;
+  isChosen: boolean;
+  onChoose: () => void;
+}
+
 export interface FormFieldProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
