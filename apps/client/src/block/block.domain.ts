@@ -1,4 +1,4 @@
-import type { Block, BlockApiInterface, ViewLimit } from '@run-my-day/core/block';
+import type { Block, BlockApiInterface } from '@run-my-day/core/block';
 import type { BlockEntryContent, BlockEntryDraft } from '@run-my-day/core/block-editor';
 import type {
   BlockChoice,
@@ -103,15 +103,7 @@ export interface BlockChoiceRowProps {
 export interface BlockEntrySheetProps {
   entry: BlockEntryDraft | null;
   name: string;
-  onChangeLimit: (key: string, limit: ViewLimit | null) => void;
   onOpenRoutine: (routineId: string) => void;
   onRemove: (key: string) => void;
   onClose: () => void;
 }
-
-export interface ViewLimitFieldProps {
-  limit: ViewLimit | null;
-  onChange: (limit: ViewLimit | null) => void;
-}
-
-export type LimitChoice = ViewLimit['unit'] | 'none';

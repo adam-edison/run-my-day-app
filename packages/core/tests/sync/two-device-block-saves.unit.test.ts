@@ -8,14 +8,15 @@ import {
   toKeptCopy,
 } from '../../src/sync/sync';
 import { toTestBlock } from '../_fixtures/block/test-block';
+import { toTestView } from '../_fixtures/task-view/test-view';
 
 describe('saves of one block from two devices', () => {
   it('keeps the view that the laptop added and the buffer that the offline phone sends later', () => {
     const morning = toTestBlock('Morning');
-    const tidy = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID(), limit: null };
+    const tidy = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID() };
 
     const laptop = applyBlockSave(
-      { id: morning.id, entryChanges: { added: [tidy], changed: [], deletedIds: [] } },
+      { id: morning.id, entryChanges: { added: [tidy], deletedIds: [] } },
       [morning]
     );
     const both = applyBlockSave(
@@ -29,31 +30,15 @@ describe('saves of one block from two devices', () => {
     });
   });
 
-  it('keeps a view removed when the other device changes its limit', () => {
-    const tidy = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID(), limit: null };
-    const morning = toTestBlock('Morning', { entries: [tidy] });
-    const limit = { unit: 'tasks' as const, count: 3 };
-
-    const removed = applyBlockSave(
-      { id: morning.id, entryChanges: { added: [], changed: [], deletedIds: [tidy.id] } },
-      [morning]
-    );
-    const both = applyBlockSave(
-      {
-        id: morning.id,
-        entryChanges: { added: [], changed: [{ id: tidy.id, limit }], deletedIds: [] },
-      },
-      removed.type === 'changed' ? [removed.block] : []
-    );
-
-    expect(both).toMatchObject({ type: 'changed', block: { entries: [] } });
-  });
-
-  it('keeps the new limit of a refused save when a newer name is accepted', () => {
+  it('keeps the added view of a refused save when a newer name is accepted', () => {
     const blockId = '5a2b3c4d-0000-4000-8000-000000000001';
-    const limit = { unit: 'steps' as const, count: 4 };
-    const changed = [{ id: '5a2b3c4d-0000-4000-8000-000000000021', limit }];
-    const entryChanges = { added: [], changed, deletedIds: [] };
+    const added = [
+      {
+        id: '5a2b3c4d-0000-4000-8000-000000000021',
+        taskViewId: '5a2b3c4d-0000-4000-8000-000000000031',
+      },
+    ];
+    const entryChanges = { added, deletedIds: [] };
     const refused: StoredOutboxEntry = {
       id: '5a2b3c4d-0000-4000-8000-000000000011',
       refusal: 'nameTaken',
@@ -79,16 +64,17 @@ describe('saves of one block from two devices', () => {
   });
 
   it('takes a view that another device deleted out of a block whose rename was refused', () => {
-    const tidy = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID(), limit: null };
-    const allTasks = { id: crypto.randomUUID(), taskViewId: null, limit: null };
-    const onDevice = toTestBlock('Early', { entries: [tidy, allTasks] });
-    const onServer = { ...onDevice, name: 'Morning', entries: [allTasks] };
+    const tidy = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID() };
+    const readingView = toTestView('Reading');
+    const reading = { id: crypto.randomUUID(), taskViewId: readingView.id };
+    const onDevice = toTestBlock('Early', { entries: [tidy, reading] });
+    const onServer = { ...onDevice, name: 'Morning', entries: [reading] };
     const noOthers = { tasks: [], routines: [], taskViews: [], playlists: [], labels: [] };
-    const server = { ...noOthers, blocks: [onServer] };
+    const server = { ...noOthers, taskViews: [readingView], blocks: [onServer] };
     const device = { ...noOthers, blocks: [onDevice] };
 
     const kept = toKeptCopy(server, device, [onDevice.id]);
 
-    expect(kept.blocks).toEqual([{ ...onDevice, entries: [allTasks] }]);
+    expect(kept.blocks).toEqual([{ ...onDevice, entries: [reading] }]);
   });
 });

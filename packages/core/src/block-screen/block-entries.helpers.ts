@@ -1,4 +1,3 @@
-import type { ViewLimit } from '../block/block.domain';
 import type { BlockEditorState, BlockEntryDraft } from '../block-editor/block-editor.domain';
 import { firstBlockProgress } from '../block-run/block-progress.helpers';
 import { toBlockPlan, toRoutineTaskIds } from '../block-run/block-plan.helpers';
@@ -20,13 +19,9 @@ import type {
   ViewDraft,
 } from './block-screen.domain';
 
-const allTasksName = 'All tasks';
-
 const missingName = 'Not found';
 
 const closedStatuses: TaskStatus[] = ['done', 'canceled', 'archived'];
-
-const limitNouns = { tasks: 'task', steps: 'step' };
 
 export function toBlockChoices(input: BlockScreenMoment): BlockChoices {
   const active = input.routines.filter(({ isArchived }) => !isArchived);
@@ -35,11 +30,10 @@ export function toBlockChoices(input: BlockScreenMoment): BlockChoices {
     text: toRoutineText(entries),
     content: { routineId: id },
   }));
-  const allTasks = { id: null, name: allTasksName, filter: toEmptyFilter(), sorts: [] };
-  const views = [allTasks, ...input.taskViews].map(({ id, name, ...query }) => ({
+  const views = input.taskViews.map(({ id, name, ...query }) => ({
     name,
     text: toOpenTasksText(query, input),
-    content: { taskViewId: id, limit: null },
+    content: { taskViewId: id },
   }));
   return { routines, views };
 }
@@ -54,12 +48,6 @@ export function toPlannedBlock(name: string, state: BlockEditorState): PlannedBl
   return { name, isArchived, bufferMinutes, isRepeating, entries };
 }
 
-function toLimitText({ unit, count }: ViewLimit): string {
-  return unit === 'minutes'
-    ? `at most ${count} min`
-    : `at most ${toCountText(count, limitNouns[unit])}`;
-}
-
 function toRoutineRow({ key, routineId }: RoutineDraft, input: BlockScreenMoment): BlockEntryRow {
   const routine = input.routines.find(({ id }) => id === routineId);
 
@@ -72,11 +60,9 @@ function toRoutineRow({ key, routineId }: RoutineDraft, input: BlockScreenMoment
 }
 
 function toViewRow(entry: ViewDraft, input: BlockScreenMoment): BlockEntryRow {
-  const { key, taskViewId, limit } = entry;
-  const views = [{ id: null, name: allTasksName }, ...input.taskViews];
-  const name = views.find(({ id }) => id === taskViewId)?.name ?? missingName;
-  const text = limit === null ? toViewWorkText(entry, input) : toLimitText(limit);
-  return { key, kind: 'view', name, text };
+  const { key, taskViewId } = entry;
+  const name = input.taskViews.find(({ id }) => id === taskViewId)?.name ?? missingName;
+  return { key, kind: 'view', name, text: toViewWorkText(entry, input) };
 }
 
 function toRoutineText(entries: Parameters<typeof toRoutineEstimateSeconds>[0]): string {
@@ -103,8 +89,4 @@ function toViewWorkText({ key, ...content }: ViewDraft, input: BlockScreenMoment
   const steps = listStepsAhead({ plan, progress: firstBlockProgress }, moment);
   const seconds = toWorkSeconds(steps);
   return formatEstimate(seconds);
-}
-
-function toEmptyFilter(): OrderedTaskViewQuery['filter'] {
-  return { type: 'group', match: 'all', conditions: [] };
 }

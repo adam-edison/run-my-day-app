@@ -5,6 +5,7 @@ import { toTestBlock } from '../_fixtures/block/test-block';
 import { toWeeklyTask } from '../_fixtures/block-run/block-play';
 import { toTimedEvent } from '../_fixtures/block-run/timed-events';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { toTestView } from '../_fixtures/task-view/test-view';
 
 const emptyLists = { routines: [], tasks: [], taskViews: [], labels: [], dayAndTimeHistory: [] };
 
@@ -58,13 +59,15 @@ describe('the planned time of a block', () => {
 
   it('counts the buffer, so 45 minutes of work are over by 5 min in 50 minutes with a buffer of 10', () => {
     const task = toTask('Write', 2700);
-    const entries = [{ id: crypto.randomUUID(), taskViewId: null, limit: null }];
+    const everything = toTestView('Everything');
+    const entries = [{ id: crypto.randomUUID(), taskViewId: everything.id }];
     const focus = toTestBlock('Focus', { entries, bufferMinutes: 10 });
     const events = [toTimedEvent('event', 'Focus', ['07:00', '07:50'])];
 
     const outlook = toBlockOutlook(focus, {
       ...emptyLists,
       tasks: [task],
+      taskViews: [everything],
       blocks: [focus],
       calendarRead: { events, lastReadAt: null, daysAhead: 2 },
       deviceTimeZone: 'UTC',

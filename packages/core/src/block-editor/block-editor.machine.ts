@@ -41,7 +41,6 @@ export function createBlockEditorMachine(
           nameChanged: { guard: 'isUnlocked', actions: 'raiseNameChange' },
           settingsChanged: { guard: 'isUnlocked', actions: 'raiseSettings' },
           entryAdded: { guard: 'isUnlocked', actions: 'raiseAddedEntry' },
-          limitChanged: { guard: 'isUnlocked', actions: 'raiseLimit' },
           entryRemoved: { guard: 'isUnlocked', actions: 'raiseRemoval' },
           draftRestored: { guard: 'isUnlocked', actions: ['clearHistory', 'raiseRestored'] },
         },

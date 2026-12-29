@@ -23,8 +23,6 @@ const entryColumns = {
   blockId: blockEntry.blockId,
   routineId: blockEntry.routineId,
   taskViewId: blockEntry.taskViewId,
-  limitUnit: blockEntry.limitUnit,
-  limitCount: blockEntry.limitCount,
 };
 
 type NewEntryRow = typeof blockEntry.$inferInsert;
@@ -103,8 +101,7 @@ export class BlockRepository implements BlockRepositoryInterface {
 
     if (knownEntries.length > 0) {
       const rows = knownEntries.map((entry, position) => ({
-        id: entry.id,
-        ...toEntryColumns(entry),
+        ...entry,
         blockId: id,
         position,
         userId,
@@ -120,9 +117,7 @@ export class BlockRepository implements BlockRepositoryInterface {
 
   private async findKnownEntries(entries: BlockEntry[], userId: string): Promise<BlockEntry[]> {
     const routineIds = entries.flatMap(entry => ('routineId' in entry ? [entry.routineId] : []));
-    const viewIds = entries.flatMap(entry =>
-      'routineId' in entry || entry.taskViewId === null ? [] : [entry.taskViewId]
-    );
+    const viewIds = entries.flatMap(entry => ('routineId' in entry ? [] : [entry.taskViewId]));
     const isNamedRoutine = inArray(routine.id, routineIds);
     const isOwnRoutine = eq(routine.userId, userId);
     const isNamedView = inArray(taskView.id, viewIds);
@@ -140,7 +135,7 @@ export class BlockRepository implements BlockRepositoryInterface {
       .where(matchesView)
       .for('key share');
     const namedIds = [...routines, ...views].map(row => row.id);
-    const knownIds = new Set<string | null>([...namedIds, null]);
+    const knownIds = new Set(namedIds);
     return entries.filter(entry =>
       knownIds.has('routineId' in entry ? entry.routineId : entry.taskViewId)
     );
@@ -175,29 +170,18 @@ export class BlockRepository implements BlockRepositoryInterface {
       .orderBy(blockEntry.position);
     return rows.map(row => {
       const ownRows = entryRows.filter(entry => entry.blockId === row.id);
-      const entries = ownRows.map(toBlockEntry);
+      const entries = ownRows.flatMap(toBlockEntry);
       return toBlock(row, entries);
     });
   }
 }
 
-function toEntryColumns(entry: BlockEntry) {
-  if ('routineId' in entry) {
-    return { kind: 'routine' as const, routineId: entry.routineId };
-  }
-
-  const { taskViewId, limit } = entry;
-  const limitColumns = { limitUnit: limit?.unit, limitCount: limit?.count };
-  return { kind: 'view' as const, taskViewId, ...limitColumns };
-}
-
-function toBlockEntry({ id, routineId, taskViewId, limitUnit, limitCount }: EntryRow): BlockEntry {
+function toBlockEntry({ id, routineId, taskViewId }: EntryRow): BlockEntry[] {
   if (routineId !== null) {
-    return { id, routineId };
+    return [{ id, routineId }];
   }
 
-  const hasLimit = limitUnit !== null && limitCount !== null;
-  return { id, taskViewId, limit: hasLimit ? { unit: limitUnit, count: limitCount } : null };
+  return taskViewId === null ? [] : [{ id, taskViewId }];
 }
 
 function toBlock({ createdAt, ...row }: BlockRow, entries: BlockEntry[]): Block {

@@ -24,7 +24,6 @@ export interface ItemChanges<Item extends Identified, Edit extends Identified = 
 
 export interface EntryListChanges<Entry extends Identified> {
   added: Entry[];
-  changed?: Identified[];
   deletedIds: string[];
   order?: ItemOrder;
 }

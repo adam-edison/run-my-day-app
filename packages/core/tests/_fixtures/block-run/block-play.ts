@@ -1,4 +1,3 @@
-import type { ViewLimit } from '../../../src/block/block';
 import type {
   BlockLists,
   BlockPlan,
@@ -6,6 +5,7 @@ import type {
   BlockProgress,
   NextStep,
   PlannedEntry,
+  ViewLimit,
 } from '../../../src/block-run/block-plan.domain';
 import {
   firstBlockProgress,

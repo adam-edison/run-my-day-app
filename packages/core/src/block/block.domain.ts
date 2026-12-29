@@ -12,18 +12,9 @@ export const blockNameSchema = nameSchemas.request;
 
 export const bufferMinutesSchema = z.int().min(0).max(maxBufferMinutes);
 
-export const viewLimitSchema = z.strictObject({
-  unit: z.enum(['tasks', 'steps', 'minutes']),
-  count: z.int().min(1),
-});
-
 const routineEntrySchema = z.strictObject({ id: z.uuid(), routineId: z.uuid() });
 
-const viewEntrySchema = z.strictObject({
-  id: z.uuid(),
-  taskViewId: z.uuid().nullable(),
-  limit: viewLimitSchema.nullable(),
-});
+const viewEntrySchema = z.strictObject({ id: z.uuid(), taskViewId: z.uuid() });
 
 export const blockEntrySchema = z.union([routineEntrySchema, viewEntrySchema]);
 
@@ -48,11 +39,6 @@ export const blockIdRequestSchema = z.strictObject({ id: z.uuid() });
 
 export const blockChangeRequestSchema = blockIdRequestSchema.extend(changeIdShape);
 
-const viewLimitChangeSchema = z.strictObject({
-  id: z.uuid(),
-  limit: viewLimitSchema.nullable(),
-});
-
 export const updateBlockRequestSchema = blockChangeRequestSchema.extend({
   name: blockNameSchema.optional(),
   bufferMinutes: bufferMinutesSchema.optional(),
@@ -60,14 +46,11 @@ export const updateBlockRequestSchema = blockChangeRequestSchema.extend({
   entryChanges: z
     .strictObject({
       added: z.array(blockEntrySchema),
-      changed: z.array(viewLimitChangeSchema),
       deletedIds: itemIdsSchema,
       order: itemOrderSchema.optional(),
     })
     .optional(),
 });
-
-export type ViewLimit = z.infer<typeof viewLimitSchema>;
 
 export type BlockEntry = z.infer<typeof blockEntrySchema>;
 

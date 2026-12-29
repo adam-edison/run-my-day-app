@@ -72,7 +72,7 @@ export function applyEntryListChanges<Entry extends Identified>(
   saved: Entry[],
   { order, ...changes }: EntryListChanges<Entry>
 ): Entry[] {
-  const entries = applyItemChanges(saved, { changed: [], ...changes });
+  const entries = applyItemChanges(saved, { ...changes, changed: [] });
   return toOrderedItems(saved, entries, order);
 }
 

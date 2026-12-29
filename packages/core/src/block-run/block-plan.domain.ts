@@ -1,4 +1,3 @@
-import type { ViewLimit } from '../block/block.domain';
 import type { DayAndTimeHistory } from '../day-and-time/day-and-time.domain';
 import type { Label } from '../label/label.domain';
 import type { Routine } from '../routine/routine.domain';
@@ -9,6 +8,11 @@ import type { Task } from '../task/task.domain';
 export interface PlannedRoutine {
   id: string;
   routine: Routine;
+}
+
+export interface ViewLimit {
+  unit: 'tasks' | 'steps' | 'minutes';
+  count: number;
 }
 
 export interface PlannedView {

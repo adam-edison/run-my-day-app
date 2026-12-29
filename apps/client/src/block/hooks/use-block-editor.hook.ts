@@ -1,4 +1,3 @@
-import type { ViewLimit } from '@run-my-day/core/block';
 import {
   type BlockEntryContent,
   type BlockSettings,
@@ -71,8 +70,6 @@ export function useBlockEditor(id: string, onDone: () => void) {
       send({ type: 'settingsChanged', settings }),
     addEntry: (content: BlockEntryContent) =>
       send({ type: 'entryAdded', key: ids.createId(), content }),
-    changeLimit: (key: string, limit: ViewLimit | null) =>
-      send({ type: 'limitChanged', key, limit }),
     removeEntry: (key: string) => send({ type: 'entryRemoved', key }),
     ...toArchiveActions(send),
   };

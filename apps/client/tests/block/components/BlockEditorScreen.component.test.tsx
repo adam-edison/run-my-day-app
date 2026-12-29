@@ -12,7 +12,7 @@ describe('page of a block', () => {
     const morning = toBlock('Morning', {
       entries: [
         { id: 'first', routineId: 'morning-routine' },
-        { id: 'second', taskViewId: 'errands', limit: { unit: 'tasks', count: 3 } },
+        { id: 'second', taskViewId: 'errands' },
       ],
     });
 
@@ -31,7 +31,7 @@ describe('page of a block', () => {
     expect(screen.getByLabelText('Buffer, 0 min')).toBeOnTheScreen();
     expect(screen.getByLabelText('Repeat, Plays its list once')).toBeOnTheScreen();
     expect(screen.getByText('2 items')).toBeOnTheScreen();
-    expect(readBlockEntries()).toEqual(['Morning routine, 45 min', 'Errands, at most 3 tasks']);
+    expect(readBlockEntries()).toEqual(['Morning routine, 45 min', 'Errands, 45 min']);
   });
 
   it('refuses a buffer of 241 minutes, and saves a buffer of 10 minutes and the repeat', async () => {
@@ -58,39 +58,31 @@ describe('page of a block', () => {
     );
   });
 
-  it('adds a routine and All tasks, refuses a limit of 0, and saves a limit of 5 steps', async () => {
+  it('adds a routine and a task view, and offers no All tasks', async () => {
     const routineId = '7c0e6f3a-1d5b-4c8e-9a42-5b1f0d3e6a77';
+    const errandsId = '7c0e6f3a-1d5b-4c8e-9a42-5b1f0d3e6a78';
     const stretch = toTask('stretch', 'Stretch', [10]);
     const morning = toBlock('Morning');
     const { blockApi } = await openBlockPages(`/blocks/${morning.id}`, {
       blocks: [morning],
       routines: [toRoutine(routineId, 'Morning routine', [stretch])],
       tasks: [toTask('write', 'Write', [20])],
+      taskViews: [toTaskView(errandsId, 'Errands')],
     });
     const user = userEvent.setup();
 
     await user.press(await screen.findByRole('button', { name: 'Add a routine or a view' }));
     await user.press(screen.getByRole('button', { name: 'Morning routine, 10 min' }));
     await user.press(screen.getByRole('button', { name: 'Add a routine or a view' }));
-    await user.press(screen.getByRole('button', { name: 'All tasks, 1 task' }));
-    await user.press(screen.getByRole('button', { name: 'All tasks, 20 min' }));
-    await user.press(screen.getByRole('radio', { name: 'Steps' }));
-    await user.clear(screen.getByLabelText('Limit'));
-    await user.type(screen.getByLabelText('Limit'), '0');
-    expect(screen.getByText('Use a whole number of at least 1.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^All tasks/ })).toBeNull();
+    await user.press(screen.getByRole('button', { name: 'Errands, 1 task' }));
 
-    await user.clear(screen.getByLabelText('Limit'));
-    await user.type(screen.getByLabelText('Limit'), '5');
-    expect(screen.queryByText('Use a whole number of at least 1.')).toBeNull();
-    expect(screen.getByText('steps each time')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Close' }));
-
-    expect(readBlockEntries()).toEqual(['Morning routine, 10 min', 'All tasks, at most 5 steps']);
+    expect(readBlockEntries()).toEqual(['Morning routine, 10 min', 'Errands, 20 min']);
     await waitFor(
       () =>
         expect(blockApi.savedBlocks[0]?.entries).toMatchObject([
           { routineId },
-          { taskViewId: null, limit: { unit: 'steps', count: 5 } },
+          { taskViewId: errandsId },
         ]),
       { timeout: 4000 }
     );
@@ -99,8 +91,8 @@ describe('page of a block', () => {
   it('moves an item down with the action on its handle, and moves it back with Undo', async () => {
     const morning = toBlock('Morning', {
       entries: [
-        { id: 'first', taskViewId: 'errands', limit: { unit: 'tasks', count: 1 } },
-        { id: 'second', taskViewId: 'reading', limit: { unit: 'minutes', count: 30 } },
+        { id: 'first', taskViewId: 'errands' },
+        { id: 'second', taskViewId: 'reading' },
       ],
     });
     await openBlockPages(`/blocks/${morning.id}`, {
@@ -113,10 +105,10 @@ describe('page of a block', () => {
     await act(() =>
       fireEvent(handle, 'accessibilityAction', { nativeEvent: { actionName: 'moveDown' } })
     );
-    expect(readBlockEntries()).toEqual(['Reading, at most 30 min', 'Errands, at most 1 task']);
+    expect(readBlockEntries()).toEqual(['Reading, 0 min', 'Errands, 0 min']);
 
     await user.press(screen.getByRole('button', { name: 'Undo' }));
-    expect(readBlockEntries()).toEqual(['Errands, at most 1 task', 'Reading, at most 30 min']);
+    expect(readBlockEntries()).toEqual(['Errands, 0 min', 'Reading, 0 min']);
   });
 
   it('removes a routine from the block, and brings it back with Undo', async () => {

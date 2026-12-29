@@ -10,7 +10,6 @@ const routineEntry = { id: 'a1b2c3d4-0000-4000-8000-000000000001', routineId };
 const viewEntry = {
   id: 'a1b2c3d4-0000-4000-8000-000000000002',
   taskViewId: shortTasksId,
-  limit: { unit: 'tasks' as const, count: 3 },
 };
 
 afterEach(() => {
@@ -20,7 +19,7 @@ afterEach(() => {
 describe('the open block editor', () => {
   it('saves a routine and the same view twice, in the order in which they were added', async () => {
     const { actor, readSaved } = await startBlockEditor(toTestBlock('Morning'));
-    const content = { taskViewId: shortTasksId, limit: null };
+    const content = { taskViewId: shortTasksId };
 
     actor.send({ type: 'entryAdded', key: routineEntry.id, content: { routineId } });
     actor.send({ type: 'entryAdded', key: viewEntry.id, content });
@@ -29,31 +28,10 @@ describe('the open block editor', () => {
     await vi.waitFor(() =>
       expect(readSaved().entries).toEqual([
         routineEntry,
-        { id: viewEntry.id, taskViewId: shortTasksId, limit: null },
-        { id: 'a1b2c3d4-0000-4000-8000-000000000003', taskViewId: shortTasksId, limit: null },
+        { id: viewEntry.id, taskViewId: shortTasksId },
+        { id: 'a1b2c3d4-0000-4000-8000-000000000003', taskViewId: shortTasksId },
       ])
     );
-  });
-
-  it('sends only the limit when the limit of a view changes', async () => {
-    const block = toTestBlock('Morning', { entries: [routineEntry, viewEntry] });
-    const { actor, blockApi, readSaved } = await startBlockEditor(block);
-
-    actor.send({ type: 'limitChanged', key: viewEntry.id, limit: { unit: 'minutes', count: 10 } });
-
-    await vi.waitFor(() =>
-      expect(readSaved().entries[1]).toMatchObject({ limit: { unit: 'minutes', count: 10 } })
-    );
-    expect(blockApi.saveBlock.mock.calls.map(([request]) => request)).toEqual([
-      {
-        id: block.id,
-        entryChanges: {
-          added: [],
-          deletedIds: [],
-          changed: [{ id: viewEntry.id, limit: { unit: 'minutes', count: 10 } }],
-        },
-      },
-    ]);
   });
 
   it('saves a buffer of 10 minutes and the repeat', async () => {
@@ -84,7 +62,7 @@ describe('the open block editor', () => {
     });
   });
 
-  it('puts a removed view back in its place with its limit when the removal is undone', async () => {
+  it('puts a removed view back in its place when the removal is undone', async () => {
     const block = toTestBlock('Morning', { entries: [viewEntry, routineEntry] });
     const { actor, readSaved } = await startBlockEditor(block);
 
@@ -95,12 +73,12 @@ describe('the open block editor', () => {
     await vi.waitFor(() => expect(readSaved().entries).toEqual([viewEntry, routineEntry]));
   });
 
-  it('undoes a limit without undoing a buffer from another device', async () => {
+  it('undoes a removal without undoing a buffer from another device', async () => {
     const block = toTestBlock('Morning', { entries: [viewEntry] });
     const { actor, readSaved, changeElsewhere } = await startBlockEditor(block);
 
-    actor.send({ type: 'limitChanged', key: viewEntry.id, limit: null });
-    await vi.waitFor(() => expect(readSaved().entries).toEqual([{ ...viewEntry, limit: null }]));
+    actor.send({ type: 'entryRemoved', key: viewEntry.id });
+    await vi.waitFor(() => expect(readSaved().entries).toEqual([]));
     changeElsewhere({ bufferMinutes: 15 });
     actor.send({ type: 'refreshed' });
     await vi.waitFor(() => expect(toBlockEditorState(actor.getSnapshot()).bufferMinutes).toBe(15));

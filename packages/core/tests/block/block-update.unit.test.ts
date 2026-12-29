@@ -8,41 +8,28 @@ describe('changes of a block', () => {
     const housework = toTestBlock('Housework');
     const routine = { id: crypto.randomUUID(), routineId: crypto.randomUUID() };
     const taskViewId = crypto.randomUUID();
-    const first = { id: crypto.randomUUID(), taskViewId, limit: null };
-    const second = { id: crypto.randomUUID(), taskViewId, limit: null };
-    const entryChanges = { added: [routine, first, second], changed: [], deletedIds: [] };
+    const first = { id: crypto.randomUUID(), taskViewId };
+    const second = { id: crypto.randomUUID(), taskViewId };
+    const entryChanges = { added: [routine, first, second], deletedIds: [] };
 
     const result = toBlockUpdate({ id: housework.id, entryChanges }, [housework]);
 
     expect(result).toMatchObject({ update: { entries: [routine, first, second] } });
   });
 
-  it('gives a view a limit of 30 minutes, and moves it above the routine', () => {
+  it('moves a view above the routine', () => {
     const routine = { id: crypto.randomUUID(), routineId: crypto.randomUUID() };
-    const home = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID(), limit: null };
+    const home = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID() };
     const housework = toTestBlock('Housework', { entries: [routine, home] });
-    const limit = { unit: 'minutes' as const, count: 30 };
     const entryChanges = {
       added: [],
-      changed: [{ id: home.id, limit }],
       deletedIds: [],
       order: { ids: [home.id, routine.id], isReordered: true },
     };
 
     const result = toBlockUpdate({ id: housework.id, entryChanges }, [housework]);
 
-    expect(result).toMatchObject({ update: { entries: [{ ...home, limit }, routine] } });
-  });
-
-  it('gives a routine no limit', () => {
-    const routine = { id: crypto.randomUUID(), routineId: crypto.randomUUID() };
-    const morning = toTestBlock('Morning', { entries: [routine] });
-    const changed = [{ id: routine.id, limit: { unit: 'tasks' as const, count: 1 } }];
-    const entryChanges = { added: [], changed, deletedIds: [] };
-
-    const result = toBlockUpdate({ id: morning.id, entryChanges }, [morning]);
-
-    expect(result.type === 'update' && result.update.entries).toEqual([routine]);
+    expect(result).toMatchObject({ update: { entries: [home, routine] } });
   });
 
   it('saves a new buffer, and keeps the other fields', () => {
@@ -72,16 +59,16 @@ describe('changes of a block', () => {
 
   it('names the blocks that use the view "Tidy", and takes it out of a list', () => {
     const tidyId = crypto.randomUUID();
-    const tidy = { id: crypto.randomUUID(), taskViewId: tidyId, limit: null };
-    const allTasks = { id: crypto.randomUUID(), taskViewId: null, limit: null };
-    const morning = toTestBlock('Morning', { entries: [tidy, allTasks] });
+    const tidy = { id: crypto.randomUUID(), taskViewId: tidyId };
+    const reading = { id: crypto.randomUUID(), taskViewId: crypto.randomUUID() };
+    const morning = toTestBlock('Morning', { entries: [tidy, reading] });
     const housework = toTestBlock('Housework', { entries: [tidy] });
-    const evening = toTestBlock('Evening', { entries: [allTasks] });
+    const evening = toTestBlock('Evening', { entries: [reading] });
 
     const using = toBlocksWithView([morning, housework, evening], tidyId);
     const without = withoutTaskView(morning, tidyId);
 
     expect(using.map(block => block.name)).toEqual(['Housework', 'Morning']);
-    expect(without.entries).toEqual([allTasks]);
+    expect(without.entries).toEqual([reading]);
   });
 });

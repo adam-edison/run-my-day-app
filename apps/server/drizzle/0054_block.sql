@@ -5,16 +5,10 @@ CREATE TABLE "block_entry" (
 	"user_id" uuid NOT NULL,
 	"block_id" uuid NOT NULL,
 	"position" integer NOT NULL,
-	"kind" text NOT NULL,
 	"routine_id" uuid,
 	"task_view_id" uuid,
-	"limit_unit" text,
-	"limit_count" integer,
 	CONSTRAINT "block_entry_block_id_position_unique" UNIQUE("block_id","position"),
-	CONSTRAINT "block_entry_kind_is_known" CHECK ("block_entry"."kind" in ('routine', 'view')),
-	CONSTRAINT "block_entry_limit_unit_is_known" CHECK ("block_entry"."limit_unit" in ('tasks', 'steps', 'minutes')),
-	CONSTRAINT "block_entry_routine_has_only_a_routine" CHECK (("block_entry"."kind" = 'routine') = ("block_entry"."routine_id" is not null) and ("block_entry"."kind" = 'view' or num_nonnulls("block_entry"."task_view_id", "block_entry"."limit_unit") = 0)),
-	CONSTRAINT "block_entry_limit_is_complete" CHECK (num_nonnulls("block_entry"."limit_unit", "block_entry"."limit_count") in (0, 2) and coalesce("block_entry"."limit_count", 1) >= 1)
+	CONSTRAINT "block_entry_is_routine_or_view" CHECK (num_nonnulls("block_entry"."routine_id", "block_entry"."task_view_id") = 1)
 );
 --> statement-breakpoint
 ALTER TABLE "block_entry" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

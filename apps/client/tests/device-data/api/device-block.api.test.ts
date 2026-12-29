@@ -21,15 +21,18 @@ const tidyView = {
   sorts: [],
   manualOrder: [],
 };
+const readingView = {
+  ...tidyView,
+  id: 'c1b2c3d4-0000-4000-8000-000000000002',
+  name: 'Reading',
+};
 const tidyEntry = {
   id: 'a1b2c3d4-0000-4000-8000-000000000001',
   taskViewId: tidyView.id,
-  limit: { unit: 'tasks' as const, count: 3 },
 };
-const allTasksEntry = {
+const readingEntry = {
   id: 'a1b2c3d4-0000-4000-8000-000000000002',
-  taskViewId: null,
-  limit: null,
+  taskViewId: readingView.id,
 };
 
 describe('device blocks on SQLite', () => {
@@ -60,20 +63,19 @@ describe('device blocks on SQLite', () => {
   });
 
   it('saves a buffer and two views in a new order, and reads them back', async () => {
-    const { client, outbox } = await openDeviceBlocks([morning], [tidyView]);
+    const { client, outbox } = await openDeviceBlocks([morning], [tidyView, readingView]);
     const { signal } = new AbortController();
     const add = {
       id: morningId,
       bufferMinutes: 5,
-      entryChanges: { added: [tidyEntry, allTasksEntry], changed: [], deletedIds: [] },
+      entryChanges: { added: [tidyEntry, readingEntry], deletedIds: [] },
     };
     const reorder = {
       id: morningId,
       entryChanges: {
         added: [],
-        changed: [{ id: tidyEntry.id, limit: null }],
         deletedIds: [],
-        order: { ids: [allTasksEntry.id, tidyEntry.id], isReordered: true },
+        order: { ids: [readingEntry.id, tidyEntry.id], isReordered: true },
       },
     };
 
@@ -86,7 +88,7 @@ describe('device blocks on SQLite', () => {
       block: {
         ...morning,
         bufferMinutes: 5,
-        entries: [allTasksEntry, { ...tidyEntry, limit: null }],
+        entries: [readingEntry, tidyEntry],
       },
     });
     expect(outbox.readQueuedEntries().map(entry => entry.change)).toEqual([
@@ -125,14 +127,14 @@ describe('device blocks on SQLite', () => {
   });
 
   it('takes a deleted view out of the block on the device', async () => {
-    const block = { ...morning, entries: [tidyEntry, allTasksEntry] };
-    const { client, taskViewClient } = await openDeviceBlocks([block], [tidyView]);
+    const block = { ...morning, entries: [tidyEntry, readingEntry] };
+    const { client, taskViewClient } = await openDeviceBlocks([block], [tidyView, readingView]);
     const { signal } = new AbortController();
 
     await taskViewClient.deleteTaskView({ id: tidyView.id }, signal);
 
     const blocks = await client.listBlocks(signal);
-    expect(blocks.map(saved => saved.entries)).toEqual([[allTasksEntry]]);
+    expect(blocks.map(saved => saved.entries)).toEqual([[readingEntry]]);
   });
 
   it('fails to list blocks on a device whose copy is older than blocks', async () => {

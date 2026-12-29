@@ -33,15 +33,6 @@ export function toAddedEntryChange({ context, event }: BlockEditorPieceInput): B
   return toTappedChange(context, { entries: [...context.draft.entries, { key, ...content }] });
 }
 
-export function toLimitChange({ context, event }: BlockEditorPieceInput): BlockEditorEvent {
-  assertEvent(event, 'limitChanged');
-  const { key, limit } = event;
-  const entries = context.draft.entries.map(entry =>
-    entry.key === key && 'limit' in entry ? { ...entry, limit } : entry
-  );
-  return toTappedChange(context, { entries });
-}
-
 export function toRemovalChange({ context, event }: BlockEditorPieceInput): BlockEditorEvent {
   assertEvent(event, 'entryRemoved');
   const entries = removeKeyedDrafts(context.draft.entries, [event.key]);

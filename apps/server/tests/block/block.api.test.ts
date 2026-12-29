@@ -79,24 +79,20 @@ describe('block API', () => {
     expect(saved.body.json).toMatchObject({ bufferMinutes: 10, isRepeating: true });
   });
 
-  it('refuses a buffer of 241 minutes and a limit of 0 tasks', async () => {
+  it('refuses a buffer of 241 minutes and an item without a routine or a view', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const created = await client.post('/rpc/blocks/create').send({ json: { name: 'Morning' } });
     const { id } = created.body.json;
-    const entry = {
-      id: 'b1b2c3d4-0000-4000-8000-000000000001',
-      taskViewId: null,
-      limit: { unit: 'tasks', count: 0 },
-    };
+    const entry = { id: 'b1b2c3d4-0000-4000-8000-000000000001', taskViewId: null };
 
     const buffer = await client
       .post('/rpc/blocks/update')
       .send({ json: { id, bufferMinutes: 241 } });
-    const limit = await client
+    const emptyItem = await client
       .post('/rpc/blocks/update')
-      .send({ json: { id, entryChanges: { added: [entry], changed: [], deletedIds: [] } } });
+      .send({ json: { id, entryChanges: { added: [entry], deletedIds: [] } } });
 
-    expect([buffer.status, limit.status]).toEqual([400, 400]);
+    expect([buffer.status, emptyItem.status]).toEqual([400, 400]);
   });
 
   it('says that an unknown block is not found', async () => {

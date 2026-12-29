@@ -1,10 +1,9 @@
-import type { Block, BlockApiInterface, BlockRejection, ViewLimit } from '../block/block.domain';
+import type { Block, BlockApiInterface, BlockRejection } from '../block/block.domain';
 import type { ArchivableEditorEvent, EditorDrafts, EditorPhase } from '../editor/editor.domain';
 import type { ListDraft, ListDraftChange } from '../editor/list-draft.domain';
 import type { SaveStatus, SaveTiming } from '../task-editor/task-editor.domain';
 
-export type BlockEntryContent =
-  { routineId: string } | { taskViewId: string | null; limit: ViewLimit | null };
+export type BlockEntryContent = { routineId: string } | { taskViewId: string };
 
 export type BlockEntryDraft = BlockEntryContent & { key: string };
 
@@ -15,13 +14,7 @@ export interface BlockSettings {
 
 export type BlockDraft = ListDraft<BlockEntryDraft> & BlockSettings;
 
-interface EntryLimit {
-  key: string;
-  limit: ViewLimit | null;
-}
-
-export type BlockDraftChange = ListDraftChange<BlockEntryDraft> &
-  Partial<BlockSettings> & { limits: EntryLimit[] };
+export type BlockDraftChange = ListDraftChange<BlockEntryDraft> & Partial<BlockSettings>;
 
 export interface KeptBlockDraft {
   saved: BlockDraft;
@@ -67,7 +60,6 @@ export type BlockEditorEvent =
   | { type: 'nameChanged'; name: string }
   | { type: 'settingsChanged'; settings: Partial<BlockSettings> }
   | { type: 'entryAdded'; key: string; content: BlockEntryContent }
-  | { type: 'limitChanged'; key: string; limit: ViewLimit | null }
   | { type: 'entryRemoved'; key: string }
   | { type: 'entryMoved'; key: string; toIndex: number }
   | { type: 'dragStarted' }

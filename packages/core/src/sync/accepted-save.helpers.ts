@@ -135,7 +135,7 @@ function toListFieldsLeft(
   }
 
   const entryChanges = toEntryChangesLeft(refused.entryChanges, accepted.entryChanges);
-  const hasEntries = hasItemChanges({ changed: [], ...entryChanges });
+  const hasEntries = hasItemChanges({ ...entryChanges, changed: [] });
   return hasEntries || entryChanges.order !== undefined ? { ...left, entryChanges } : left;
 }
 
@@ -151,13 +151,12 @@ function toEntryChangesLeft(
   refused: EntryListChanges<Identified>,
   accepted: EntryListChanges<Identified>
 ): EntryListChanges<Identified> {
-  const older = { changed: [], ...refused };
-  const newer = { changed: [], ...accepted };
-  const { added, changed, deletedIds } = withoutNewerItemChanges(older, newer);
+  const older = { ...refused, changed: [] };
+  const newer = { ...accepted, changed: [] };
+  const { added, deletedIds } = withoutNewerItemChanges(older, newer);
   const hasAddedItems = added.length > 0;
   const order = withoutNewerOrder({ older: refused.order, newer: accepted.order, hasAddedItems });
-  const edits = refused.changed === undefined ? {} : { changed };
-  return { added, ...edits, deletedIds, ...order };
+  return { added, deletedIds, ...order };
 }
 
 function listReplacedFields(accepted: object, listFields: string[]): string[] {

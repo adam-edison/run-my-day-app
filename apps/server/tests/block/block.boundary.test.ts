@@ -14,11 +14,12 @@ const homeView = {
 };
 
 describe('blocks with PostgreSQL', () => {
-  it('saves a routine, a view with a limit, and All tasks, and reads them back in a new order', async () => {
+  it('saves a routine and two views, and reads them back in a new order', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.190');
     const routine = await client.post('/api/routines').send({ name: 'Weekday cleaning' });
     const view = await client.post('/api/task-views').send(homeView);
+    const secondView = await client.post('/api/task-views').send({ ...homeView, name: 'Garden' });
     const create = await client.post('/api/blocks').send({ name: 'Housework' });
     const path = '/api/blocks/' + create.body.id;
     const cleaning = {
@@ -28,25 +29,22 @@ describe('blocks with PostgreSQL', () => {
     const home = {
       id: 'b1b2c3d4-0000-4000-8000-000000000002',
       taskViewId: view.body.id,
-      limit: { unit: 'minutes', count: 30 },
     };
-    const allTasks = {
+    const garden = {
       id: 'b1b2c3d4-0000-4000-8000-000000000003',
-      taskViewId: null,
-      limit: null,
+      taskViewId: secondView.body.id,
     };
 
     await client.patch(path).send({
       bufferMinutes: 10,
       isRepeating: true,
-      entryChanges: { added: [cleaning, home, allTasks], changed: [], deletedIds: [] },
+      entryChanges: { added: [cleaning, home, garden], deletedIds: [] },
     });
     const reordered = await client.patch(path).send({
       entryChanges: {
         added: [],
-        changed: [],
         deletedIds: [],
-        order: { ids: [allTasks.id, cleaning.id, home.id], isReordered: true },
+        order: { ids: [garden.id, cleaning.id, home.id], isReordered: true },
       },
     });
     const list = await client.get('/api/blocks');
@@ -60,7 +58,7 @@ describe('blocks with PostgreSQL', () => {
         isArchived: false,
         bufferMinutes: 10,
         isRepeating: true,
-        entries: [allTasks, cleaning, home],
+        entries: [garden, cleaning, home],
       },
     ]);
   });
@@ -69,32 +67,29 @@ describe('blocks with PostgreSQL', () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.191');
     const view = await client.post('/api/task-views').send(homeView);
+    const secondView = await client.post('/api/task-views').send({ ...homeView, name: 'Garden' });
     const create = await client.post('/api/blocks').send({ name: 'Housework' });
     const path = '/api/blocks/' + create.body.id;
     const home = {
       id: 'b1b2c3d4-0000-4000-8000-000000000011',
       taskViewId: view.body.id,
-      limit: null,
     };
-    const allTasks = {
+    const garden = {
       id: 'b1b2c3d4-0000-4000-8000-000000000012',
-      taskViewId: null,
-      limit: null,
+      taskViewId: secondView.body.id,
     };
     const again = { ...home, id: 'b1b2c3d4-0000-4000-8000-000000000013' };
-    await client
-      .patch(path)
-      .send({ entryChanges: { added: [home, allTasks], changed: [], deletedIds: [] } });
+    await client.patch(path).send({ entryChanges: { added: [home, garden], deletedIds: [] } });
 
     await client.delete('/api/task-views/' + view.body.id);
     const afterDelete = await client.get(path);
     const afterAdd = await client
       .patch(path)
-      .send({ entryChanges: { added: [again], changed: [], deletedIds: [] } });
+      .send({ entryChanges: { added: [again], deletedIds: [] } });
 
-    expect(afterDelete.body.entries).toEqual([allTasks]);
+    expect(afterDelete.body.entries).toEqual([garden]);
     expect(afterAdd.status).toBe(200);
-    expect(afterAdd.body.entries).toEqual([allTasks]);
+    expect(afterAdd.body.entries).toEqual([garden]);
   });
 
   it('keeps one block when two devices add "Morning" and "morning" at the same time', async () => {
@@ -144,7 +139,7 @@ describe('blocks with PostgreSQL', () => {
 
     const update = await other
       .patch('/api/blocks/' + create.body.id)
-      .send({ entryChanges: { added: [entry], changed: [], deletedIds: [] } });
+      .send({ entryChanges: { added: [entry], deletedIds: [] } });
 
     expect(update.status).toBe(200);
     expect(update.body.entries).toEqual([]);

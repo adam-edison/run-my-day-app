@@ -1,5 +1,5 @@
 import type { Block, BlockEntry, UpdateBlockRequest } from '../block/block.domain';
-import { isSameValue, toChangedFields } from '../change/item-changes.helpers';
+import { toChangedFields } from '../change/item-changes.helpers';
 import { rebaseDrafts } from '../editor/draft-rebase.helpers';
 import type { EditorDrafts } from '../editor/editor.domain';
 import {
@@ -21,22 +21,12 @@ export function toBlockDraftChange(before: BlockDraft, after: BlockDraft): Block
   const settingsBefore = toSettings(before);
   const settingsAfter = toSettings(after);
   const settings = toChangedFields(settingsBefore, settingsAfter);
-  const limits = after.entries.flatMap(entry => {
-    const previous = before.entries.find(({ key }) => key === entry.key);
-    const isChanged = previous !== undefined && !isSameValue(previous, entry);
-    return isChanged && 'limit' in entry ? [{ key: entry.key, limit: entry.limit }] : [];
-  });
-  return { ...listChange, ...settings, limits };
+  return { ...listChange, ...settings };
 }
 
 export function applyBlockDraftChange(draft: BlockDraft, change: BlockDraftChange): BlockDraft {
-  const { bufferMinutes = draft.bufferMinutes, isRepeating = draft.isRepeating, limits } = change;
-  const changed = applyListDraftChange(draft, change);
-  const entries = changed.entries.map(entry => {
-    const edit = limits.find(({ key }) => key === entry.key);
-    return edit !== undefined && 'limit' in entry ? { ...entry, limit: edit.limit } : entry;
-  });
-  return { name: changed.name, bufferMinutes, isRepeating, entries };
+  const { bufferMinutes = draft.bufferMinutes, isRepeating = draft.isRepeating } = change;
+  return { ...applyListDraftChange(draft, change), bufferMinutes, isRepeating };
 }
 
 export function mergeBlockDrafts(
@@ -62,9 +52,9 @@ export function hasUnsentBlockChange({
   draft,
 }: EditorDrafts<BlockDraft>): boolean {
   const change = toBlockDraftChange(savedDraft, draft);
-  const { bufferMinutes, isRepeating, limits } = change;
+  const { bufferMinutes, isRepeating } = change;
   const hasSettings = bufferMinutes !== undefined || isRepeating !== undefined;
-  return sentDraft !== null || hasListDraftChange(change) || hasSettings || limits.length > 0;
+  return sentDraft !== null || hasListDraftChange(change) || hasSettings;
 }
 
 export function toBlockSaveRequest(
@@ -72,17 +62,11 @@ export function toBlockSaveRequest(
   drafts: EditorDrafts<BlockDraft>
 ): UpdateBlockRequest {
   const { savedDraft, sentDraft, draft } = drafts;
-  const { bufferMinutes, isRepeating, limits } = toBlockDraftChange(savedDraft, sentDraft ?? draft);
-  const { entryChanges, ...request } = toListSaveRequest(id, drafts, toBlockEntry);
-  const changed = limits.map(({ key, limit }) => ({ id: key, limit }));
-  const hasEntryChanges = entryChanges !== undefined || changed.length > 0;
+  const { bufferMinutes, isRepeating } = toBlockDraftChange(savedDraft, sentDraft ?? draft);
   return {
-    ...request,
+    ...toListSaveRequest(id, drafts, toBlockEntry),
     ...(bufferMinutes === undefined ? {} : { bufferMinutes }),
     ...(isRepeating === undefined ? {} : { isRepeating }),
-    ...(hasEntryChanges
-      ? { entryChanges: { added: [], deletedIds: [], ...entryChanges, changed } }
-      : {}),
   };
 }
 

@@ -338,12 +338,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
         "routine_id": {
           "name": "routine_id",
           "type": "uuid",
@@ -353,18 +347,6 @@
         "task_view_id": {
           "name": "task_view_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "limit_unit": {
-          "name": "limit_unit",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "limit_count": {
-          "name": "limit_count",
-          "type": "integer",
           "primaryKey": false,
           "notNull": false
         }
@@ -494,21 +476,9 @@
         }
       },
       "checkConstraints": {
-        "block_entry_kind_is_known": {
-          "name": "block_entry_kind_is_known",
-          "value": "\"block_entry\".\"kind\" in ('routine', 'view')"
-        },
-        "block_entry_limit_unit_is_known": {
-          "name": "block_entry_limit_unit_is_known",
-          "value": "\"block_entry\".\"limit_unit\" in ('tasks', 'steps', 'minutes')"
-        },
-        "block_entry_routine_has_only_a_routine": {
-          "name": "block_entry_routine_has_only_a_routine",
-          "value": "(\"block_entry\".\"kind\" = 'routine') = (\"block_entry\".\"routine_id\" is not null) and (\"block_entry\".\"kind\" = 'view' or num_nonnulls(\"block_entry\".\"task_view_id\", \"block_entry\".\"limit_unit\") = 0)"
-        },
-        "block_entry_limit_is_complete": {
-          "name": "block_entry_limit_is_complete",
-          "value": "num_nonnulls(\"block_entry\".\"limit_unit\", \"block_entry\".\"limit_count\") in (0, 2) and coalesce(\"block_entry\".\"limit_count\", 1) >= 1"
+        "block_entry_is_routine_or_view": {
+          "name": "block_entry_is_routine_or_view",
+          "value": "num_nonnulls(\"block_entry\".\"routine_id\", \"block_entry\".\"task_view_id\") = 1"
         }
       },
       "isRLSEnabled": true

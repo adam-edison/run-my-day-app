@@ -12,7 +12,7 @@ import { openViewMenu } from '../../_fixtures/task-view/view-tools';
 
 describe('deleting a task view that blocks use', () => {
   it('names the blocks before it deletes the view, and leaves out archived blocks', async () => {
-    const entries = [{ id: 'entry', taskViewId: 'errands', limit: null }];
+    const entries = [{ id: 'entry', taskViewId: 'errands' }];
     const blockApi = new BlockApiFake([
       toBlock('Morning', { entries }),
       toBlock('Focus', { entries }),

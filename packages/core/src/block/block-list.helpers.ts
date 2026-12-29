@@ -28,10 +28,7 @@ export function withoutTaskView(block: Block, taskViewId: string): Block {
 
 export function withKnownViews(block: Block, taskViewIds: string[]): Block {
   const entries = block.entries.filter(
-    entry =>
-      !('taskViewId' in entry) ||
-      entry.taskViewId === null ||
-      taskViewIds.includes(entry.taskViewId)
+    entry => !('taskViewId' in entry) || taskViewIds.includes(entry.taskViewId)
   );
   return { ...block, entries };
 }

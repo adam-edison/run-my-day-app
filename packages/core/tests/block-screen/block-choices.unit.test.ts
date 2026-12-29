@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { toBlockChoices } from '../../src/block-screen/block-screen';
 import { toRoutine, toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { toTestView } from '../_fixtures/task-view/test-view';
 
 describe('what you can add to a block', () => {
-  it('offers the routines that are not archived with their time, and All tasks with its open tasks', () => {
+  it('offers the routines that are not archived with their time, and your task views with their open tasks', () => {
     const tasks = [
       toTask('Shower', 600),
       toTask('Write', 1200),
@@ -17,7 +18,7 @@ describe('what you can add to a block', () => {
       blocks: [],
       routines: [routine, oldRoutine],
       tasks,
-      taskViews: [],
+      taskViews: [toTestView('Everything')],
       labels: [],
       calendarRead: { events: [], lastReadAt: null, daysAhead: 2 },
       dayAndTimeHistory: [],
@@ -27,7 +28,7 @@ describe('what you can add to a block', () => {
 
     expect(routines.map(({ name, text }) => [name, text])).toEqual([['Morning routine', '15 min']]);
     expect(views).toEqual([
-      { name: 'All tasks', text: '2 tasks', content: { taskViewId: null, limit: null } },
+      { name: 'Everything', text: '2 tasks', content: { taskViewId: expect.any(String) } },
     ]);
   });
 });

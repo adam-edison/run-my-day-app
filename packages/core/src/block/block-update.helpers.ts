@@ -1,12 +1,6 @@
 import { applyEntryListChanges } from '../change/item-changes.helpers';
 import { findNameRefusals } from './block-name.helpers';
-import type {
-  Block,
-  BlockEntry,
-  BlockEntryChanges,
-  BlockUpdateResult,
-  UpdateBlockRequest,
-} from './block.domain';
+import type { Block, BlockUpdateResult, UpdateBlockRequest } from './block.domain';
 
 export function toBlockUpdate(request: UpdateBlockRequest, blocks: Block[]): BlockUpdateResult {
   const saved = blocks.find(block => block.id === request.id);
@@ -28,14 +22,6 @@ export function toBlockUpdate(request: UpdateBlockRequest, blocks: Block[]): Blo
 
   const { bufferMinutes = saved.bufferMinutes, isRepeating = saved.isRepeating } = request;
   const entries =
-    entryChanges === undefined ? saved.entries : toChangedEntries(saved.entries, entryChanges);
+    entryChanges === undefined ? saved.entries : applyEntryListChanges(saved.entries, entryChanges);
   return { type: 'update', update: { id, name, bufferMinutes, isRepeating, entries } };
-}
-
-function toChangedEntries(saved: BlockEntry[], entryChanges: BlockEntryChanges): BlockEntry[] {
-  const entries = [...saved, ...entryChanges.added];
-  const views = entries.filter(entry => 'taskViewId' in entry);
-  const viewIds = views.map(entry => entry.id);
-  const changed = entryChanges.changed.filter(({ id }) => viewIds.includes(id));
-  return applyEntryListChanges(saved, { ...entryChanges, changed });
 }

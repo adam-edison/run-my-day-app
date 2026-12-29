@@ -2,6 +2,7 @@ import type { Block } from '../../../src/block/block.domain';
 import type { CalendarEvent } from '../../../src/calendar/calendar.domain';
 import type { DayRead } from '../../../src/day-timeline/day-timeline.domain';
 import { toDayPage, toHomeDay } from '../../../src/day-timeline/day-timeline';
+import type { TaskView } from '../../../src/task-view/task-view.domain';
 import type { Task } from '../../../src/task/task.domain';
 
 interface UtcDay {
@@ -13,6 +14,7 @@ interface UtcDay {
   dayRead?: DayRead | null;
   blocks?: Block[];
   tasks?: Task[];
+  taskViews?: TaskView[];
 }
 
 export function timed(title: string, startsAt: string, endsAt: string): CalendarEvent {
@@ -49,6 +51,7 @@ function toInput({
   dayRead = null,
   blocks = [],
   tasks = [],
+  taskViews = [],
 }: UtcDay) {
   return {
     calendarRead: { events, lastReadAt, daysAhead },
@@ -60,7 +63,7 @@ function toInput({
     blocks,
     tasks,
     routines: [],
-    taskViews: [],
+    taskViews,
     labels: [],
   };
 }

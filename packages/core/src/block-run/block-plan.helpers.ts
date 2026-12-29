@@ -3,8 +3,6 @@ import type { Routine } from '../routine/routine.domain';
 import type { TaskView } from '../task-view/task-view.domain';
 import type { BlockPlan, PlannedEntry } from './block-plan.domain';
 
-const allTasksKey = 'all-tasks';
-
 export function toBlockPlan(
   { isRepeating, entries }: Pick<Block, 'isRepeating' | 'entries'>,
   { routines, taskViews }: { routines: Routine[]; taskViews: TaskView[] }
@@ -15,19 +13,13 @@ export function toBlockPlan(
       return found.map(routine => ({ id: entry.id, routine }));
     }
 
-    const { id, taskViewId, limit } = entry;
-
-    if (taskViewId === null) {
-      const filter = { type: 'group' as const, match: 'all' as const, conditions: [] };
-      return [{ id, viewKey: allTasksKey, query: { filter, sorts: [] }, limit }];
-    }
-
+    const { id, taskViewId } = entry;
     const found = taskViews.filter(view => view.id === taskViewId);
     return found.map(({ filter, sorts, manualOrder }) => ({
       id,
       viewKey: taskViewId,
       query: { filter, sorts, manualOrder },
-      limit,
+      limit: null,
     }));
   });
   return { isRepeating, entries: planned };

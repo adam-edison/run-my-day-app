@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { toTestBlock } from '../_fixtures/block/test-block';
 import { readDayPage, readHomeDay, timed } from '../_fixtures/day-timeline/utc-day';
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
+import { toTestView } from '../_fixtures/task-view/test-view';
 
-const anyTask = [{ id: '7d2bb3d7-0f1c-4b4c-9d8d-1d7f7a0c2f11', taskViewId: null, limit: null }];
+const everything = toTestView('Everything');
+const anyTask = [{ id: '7d2bb3d7-0f1c-4b4c-9d8d-1d7f7a0c2f11', taskViewId: everything.id }];
 
 describe('the blocks of the whole day', () => {
   it('says that a block with 45 minutes of work is over by 15 min in an event of 30 minutes', () => {
@@ -14,6 +16,7 @@ describe('the blocks of the whole day', () => {
       now: '2026-12-23T08:00',
       events: [timed('deep work', '2026-12-23T14:00', '2026-12-23T14:30')],
       blocks: [deepWork],
+      taskViews: [everything],
       tasks: [toTask('Write', 2700)],
     });
 
@@ -35,6 +38,7 @@ describe('the blocks of the whole day', () => {
         timed('Deep work', '2026-12-23T14:00', '2026-12-23T15:00'),
       ],
       blocks: [deepWork],
+      taskViews: [everything],
       tasks: [toTask('Write', 2700)],
     });
 

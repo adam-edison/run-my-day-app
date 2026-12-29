@@ -3,6 +3,7 @@ import { screen, userEvent, within } from '@testing-library/react-native';
 import { openBlockPages, readBlockRows, toBlock } from '../../_fixtures/block/block-pages';
 import { timed } from '../../_fixtures/day-timeline/day-pages';
 import { toTask } from '../../_fixtures/routine/routine-editor';
+import { toTaskView } from '../../_fixtures/task-view/task-view';
 
 describe('blocks page', () => {
   it('stands between Routines and Tasks in the Plan tabs, and offers to add the first block', async () => {
@@ -19,7 +20,7 @@ describe('blocks page', () => {
   });
 
   it('lists the blocks by name with their next event, and with the time that does not fit', async () => {
-    const everyTask = { id: 'every-task', taskViewId: null, limit: null };
+    const everyTask = { id: 'every-task', taskViewId: 'everything' };
     const focus = toBlock('Focus', { entries: [everyTask] });
     const blocks = [toBlock('Morning'), focus, toBlock('Evening')];
     const events = [
@@ -27,7 +28,12 @@ describe('blocks page', () => {
       timed('Focus', '2026-12-28T09:00', '2026-12-28T09:30'),
     ];
 
-    await openBlockPages('/blocks', { blocks, events, tasks: [toTask('write', 'Write', [45])] });
+    await openBlockPages('/blocks', {
+      blocks,
+      events,
+      tasks: [toTask('write', 'Write', [45])],
+      taskViews: [toTaskView('everything', 'Everything')],
+    });
 
     await screen.findByLabelText('3 blocks');
     expect(readBlockRows()).toEqual([

@@ -4,7 +4,6 @@ import { draftSaveDelays, toDraftGuards } from '../editor/draft-guards.helpers';
 import { hasUnsentBlockChange } from './block-draft.helpers';
 import {
   toAddedEntryChange,
-  toLimitChange,
   toMoveChange,
   toNameChange,
   toRemovalChange,
@@ -57,7 +56,6 @@ export function setupBlockEditor(blockApi: BlockEditorApiInterface) {
       raiseRestored: raise(toRestoredChange),
       raiseSettings: raise(toSettingsChange),
       raiseAddedEntry: raise(toAddedEntryChange),
-      raiseLimit: raise(toLimitChange),
       raiseRemoval: raise(toRemovalChange),
       raiseMove: raise(toMoveChange),
       recordHistory: assign(toRecordedHistory),

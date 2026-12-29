@@ -64,7 +64,6 @@ export function BlockEditorForm({ editor, moment }: BlockEditorFormProps) {
       <BlockEntrySheet
         entry={isArchived ? null : openedEntry}
         name={openedRow?.name ?? ''}
-        onChangeLimit={editor.changeLimit}
         onOpenRoutine={routineId => {
           setOpenedKey(null);
           router.push({ pathname: '/routines/[id]', params: { id: routineId } });

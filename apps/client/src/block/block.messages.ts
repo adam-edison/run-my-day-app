@@ -1,9 +1,4 @@
-import {
-  type BlockRejection,
-  maxBufferMinutes,
-  toNameTakenMessage,
-  type ViewLimit,
-} from '@run-my-day/core/block';
+import { type BlockRejection, maxBufferMinutes, toNameTakenMessage } from '@run-my-day/core/block';
 import type { BlockArchiveChange, BlockProblem } from '@run-my-day/core/block-editor';
 import { type BlockOutlook, toOverText } from '@run-my-day/core/block-screen';
 import type { NameCaptureRejection } from '@run-my-day/core/name-capture';
@@ -78,16 +73,3 @@ export function toPlannedText({ workText, lengthText }: BlockOutlook): string {
 }
 
 export const BUFFER_ERROR = `Use a number from 0 to ${maxBufferMinutes}.`;
-
-export const LIMIT_ERROR = 'Use a whole number of at least 1.';
-
-const LIMIT_NOUNS: Record<ViewLimit['unit'], [string, string]> = {
-  tasks: ['task', 'tasks'],
-  steps: ['step', 'steps'],
-  minutes: ['min', 'min'],
-};
-
-export function toLimitUnitText({ unit, count }: ViewLimit): string {
-  const [one, many] = LIMIT_NOUNS[unit];
-  return `${count === 1 ? one : many} each time`;
-}
