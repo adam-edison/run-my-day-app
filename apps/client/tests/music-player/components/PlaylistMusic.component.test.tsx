@@ -137,7 +137,7 @@ describe('playing a playlist', () => {
       name: 'Elsewhere',
       titles: [],
       tracks: [toTrack('Second Cup')],
-      message: 'None of the tracks of this playlist are on this device.',
+      message: 'This device has no music yet. Add a music folder and scan it.',
     },
   ])('says why the playlist $name does not play', async ({ name, titles, tracks, message }) => {
     const { user } = await openMusic('/playlists', {

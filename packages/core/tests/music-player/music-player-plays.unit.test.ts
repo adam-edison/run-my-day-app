@@ -86,6 +86,19 @@ describe('when a track counts as played', () => {
     expect(plays).toEqual([]);
   });
 
+  it('counts nothing when you jump to the end of a file that is shorter than its scanned length', async () => {
+    const { actor, report, plays } = await startMusicPlayer();
+    const tooLong = toTestFile('long.mp3', { title: 'Long', lengthInSeconds: 600 });
+    actor.send({ type: 'tracksRequested', tracks: [tooLong], index: 0 });
+
+    actor.send({ type: 'seekRequested', seconds: 300 });
+    report({ type: 'soundJumped', seconds: 200 });
+    report({ type: 'soundMoved', seconds: 200 });
+    report({ type: 'soundEnded' });
+
+    expect(plays).toEqual([]);
+  });
+
   it('counts a part that you hear twice both times', async () => {
     const { actor, report, plays } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: [secondCup], index: 0 });
@@ -100,13 +113,25 @@ describe('when a track counts as played', () => {
     expect(plays).toHaveLength(1);
   });
 
+  it('counts Door Chime when you hear 0:08, go back, and hear 0:04 again', async () => {
+    const { actor, report, plays } = await startMusicPlayer();
+    actor.send({ type: 'tracksRequested', tracks: [doorChime], index: 0 });
+
+    report({ type: 'soundMoved', seconds: 8 });
+    actor.send({ type: 'seekRequested', seconds: 0 });
+    report({ type: 'soundMoved', seconds: 4 });
+
+    expect(plays).toHaveLength(1);
+  });
+
   it('counts two plays when you play the track again to its end', async () => {
     const { actor, report, plays } = await startMusicPlayer();
     actor.send({ type: 'tracksRequested', tracks: [secondCup], index: 0 });
-    report({ type: 'soundMoved', seconds: 205 });
+    report({ type: 'soundMoved', seconds: 206 });
+    report({ type: 'soundEnded' });
 
-    actor.send({ type: 'previousRequested' });
-    report({ type: 'soundMoved', seconds: 205 });
+    actor.send({ type: 'tracksRequested', tracks: [secondCup], index: 0 });
+    report({ type: 'soundMoved', seconds: 206 });
     report({ type: 'soundEnded' });
 
     expect(plays).toHaveLength(2);

@@ -9,9 +9,9 @@ import {
 } from '../music-queue/music-queue.helpers';
 import {
   isPlayDue,
+  isPlayDueAtEnd,
   nothingHeard,
   toPlayedTrack,
-  withHeardEnd,
   withHeardUntil,
 } from './heard-part.helpers';
 import { createMusicPlayerRequests, writeMusic } from './music-player-requests.helpers';
@@ -116,9 +116,12 @@ export function createMusicPlayerSetup(ports: MusicPlayerPorts) {
         assertEvent(event, 'soundMoved');
         return withHeardUntil(context, event.seconds);
       }),
-      recordHeardEnd: assign(({ context }) => withHeardEnd(context)),
-      recordDuePlay: ({ context }) => {
-        if (isPlayDue(context)) {
+      recordPlay: ({ context }) => {
+        const track = toPlayedTrack(context);
+        writeMusic(() => trackPlays.recordPlay(track));
+      },
+      recordPlayAtEnd: ({ context }) => {
+        if (isPlayDueAtEnd(context)) {
           const track = toPlayedTrack(context);
           writeMusic(() => trackPlays.recordPlay(track));
         }

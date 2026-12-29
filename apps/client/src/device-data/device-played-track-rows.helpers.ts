@@ -2,7 +2,7 @@ import { toDetailsKey } from '@run-my-day/core/track-file';
 import { type PlayedTrack, toPlayedTracks, type TrackPlay } from '@run-my-day/core/track-play';
 import { asc, sql } from 'drizzle-orm';
 
-import { readInPages, ROWS_PER_READ, toPages } from '../music-library/table-pages';
+import { readInPages, ROWS_PER_READ, toPages } from './table-pages';
 import type { DeviceDatabase, DeviceTransaction } from './device-data.domain';
 import { devicePlayedTrack } from './device-data.schema';
 

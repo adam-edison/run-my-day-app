@@ -12,19 +12,21 @@ export function withHeardUntil(context: MusicPlayerContext, seconds: number): Mu
   return { ...context, seconds, heardSeconds: context.heardSeconds + addedSeconds };
 }
 
-export function withHeardEnd(context: MusicPlayerContext): MusicPlayerContext {
+export function isPlayDue(context: MusicPlayerContext): boolean {
   const { track } = toCurrentTrack(context.queue);
-  const endSeconds = Math.max(context.seconds, track.lengthInSeconds);
-  return withHeardUntil(context, endSeconds);
+  return hasHeardPlay(context, track.lengthInSeconds);
 }
 
-export function isPlayDue({ queue, heardSeconds, isPlayRecorded }: MusicPlayerContext): boolean {
-  const { track } = toCurrentTrack(queue);
-  const neededSeconds = Math.min(PLAY_SECONDS, track.lengthInSeconds) - ROUNDING_SECONDS;
-  return !isPlayRecorded && heardSeconds >= neededSeconds;
+export function isPlayDueAtEnd(context: MusicPlayerContext): boolean {
+  return context.heardSeconds > 0 && hasHeardPlay(context, context.seconds);
 }
 
 export function toPlayedTrack({ queue }: MusicPlayerContext): PlaylistTrack {
   const { playlistTrack, track } = toCurrentTrack(queue);
   return playlistTrack ?? track;
+}
+
+function hasHeardPlay({ heardSeconds, isPlayRecorded }: HeardPart, lengthInSeconds: number) {
+  const neededSeconds = Math.min(PLAY_SECONDS, lengthInSeconds) - ROUNDING_SECONDS;
+  return !isPlayRecorded && heardSeconds >= neededSeconds;
 }

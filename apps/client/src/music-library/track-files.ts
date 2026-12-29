@@ -5,7 +5,7 @@ import { asc } from 'drizzle-orm';
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
 import { readLoads, readPlaylistRows } from '../device-data/device-store-rows.helpers';
 import { catalogTracks, trackFiles } from './music-library.schema';
-import { readInPages, ROWS_PER_READ, toPages } from './table-pages';
+import { readInPages, ROWS_PER_READ, toPages } from '../device-data/table-pages';
 
 export async function updateTrackFiles(database: DeviceDatabase): Promise<void> {
   if (!readLoads(database).some(load => load.hasPlaylists)) {

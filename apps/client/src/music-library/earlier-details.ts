@@ -6,7 +6,7 @@ import { asc, eq } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data/device-data.domain';
 import { earlierTrackDetails } from './music-library.schema';
-import { readInPages, ROWS_PER_READ } from './table-pages';
+import { readInPages, ROWS_PER_READ } from '../device-data/table-pages';
 import { readTracks } from './track-files';
 
 export function saveEarlierDetails(transaction: DeviceTransaction, before: CatalogTrack[]): void {

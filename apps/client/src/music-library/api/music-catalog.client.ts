@@ -19,7 +19,7 @@ import { readPlaylistRows } from '../../device-data/device-store-rows.helpers';
 import type { MusicCatalogClientInput } from '../music-library.domain';
 import { saveEarlierDetails } from '../earlier-details';
 import { catalogTracks, musicFolders, unaddedFiles } from '../music-library.schema';
-import { readInPages, ROWS_PER_READ, toPages } from '../table-pages';
+import { readInPages, ROWS_PER_READ, toPages } from '../../device-data/table-pages';
 import { readTrackFiles, readTracks, updateTrackFiles } from '../track-files';
 
 export class MusicCatalogClient
