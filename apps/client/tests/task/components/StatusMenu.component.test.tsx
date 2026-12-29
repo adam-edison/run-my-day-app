@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 describe('task status choice', () => {
-  it('opens a menu of every status, and saves Inbox as the chosen status', async () => {
+  it('opens a menu of every status, and saves Started as the chosen status', async () => {
     const task = {
       id: 'a',
       createdAt: '2026-12-10T10:00:00.000Z',
@@ -49,16 +49,23 @@ describe('task status choice', () => {
 
     await user.press(screen.getByRole('button', { name: 'Status, Ready' }));
 
+    expect(screen.getAllByRole('menuitem').map(item => item.props.accessibilityLabel)).toEqual([
+      'Ready',
+      'Started',
+      'Done',
+      'Canceled',
+      'Archived',
+    ]);
     expect(screen.getByRole('menuitem', { name: 'Started' })).toBeEnabled();
     expect(screen.getByRole('menuitem', { name: 'Canceled' })).toBeEnabled();
     expect(screen.getByRole('menuitem', { name: 'Done' })).toBeEnabled();
 
-    await user.press(screen.getByRole('menuitem', { name: 'Inbox' }));
+    await user.press(screen.getByRole('menuitem', { name: 'Started' }));
 
-    expect(screen.queryByRole('menuitem', { name: 'Inbox' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Status, Inbox' })).toBeOnTheScreen();
+    expect(screen.queryByRole('menuitem', { name: 'Started' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Status, Started' })).toBeOnTheScreen();
     expect(await screen.findByText('All changes saved')).toBeOnTheScreen();
-    expect(taskApi.savedRequests.map(request => request.status)).toEqual(['inbox']);
-    expect(taskApi.tasks.map(saved => saved.status)).toEqual(['inbox']);
+    expect(taskApi.savedRequests.map(request => request.status)).toEqual(['started']);
+    expect(taskApi.tasks.map(saved => saved.status)).toEqual(['started']);
   });
 });

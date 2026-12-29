@@ -46,7 +46,7 @@ describe('task view filter', () => {
       toViewTask({ title: 'Book flight', status: 'started', due: null }),
       toViewTask({
         title: 'Fix sink',
-        status: 'inbox',
+        status: 'canceled',
         due: { date: '2026-12-10', time: null, isOptional: false },
       }),
     ];
@@ -58,7 +58,7 @@ describe('task view filter', () => {
           type: 'condition' as const,
           property: 'status' as const,
           operator: 'isNoneOf' as const,
-          value: ['inbox'],
+          value: ['canceled'],
         },
         {
           type: 'group' as const,

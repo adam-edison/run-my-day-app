@@ -2,15 +2,22 @@ import type { TaskView } from '../task-view/task-view.domain';
 
 export type BuiltInTaskView = Pick<TaskView, 'id' | 'name' | 'filter' | 'sorts'>;
 
-export const inboxTaskView: BuiltInTaskView = {
-  id: 'inbox',
-  name: 'Inbox',
+export const recentlyAddedTaskView: BuiltInTaskView = {
+  id: 'recentlyAdded',
+  name: 'Recently Added',
   filter: {
     type: 'group',
     match: 'all',
-    conditions: [{ type: 'condition', property: 'status', operator: 'is', value: 'inbox' }],
+    conditions: [
+      {
+        type: 'condition',
+        property: 'createdAt',
+        operator: 'isAfter',
+        value: { daysFromToday: -7 },
+      },
+    ],
   },
-  sorts: [],
+  sorts: [{ property: 'createdAt', direction: 'descending' }],
 };
 
 export const archivedTaskView: BuiltInTaskView = {
@@ -24,4 +31,4 @@ export const archivedTaskView: BuiltInTaskView = {
   sorts: [],
 };
 
-export const builtInTaskViews: BuiltInTaskView[] = [inboxTaskView, archivedTaskView];
+export const builtInTaskViews: BuiltInTaskView[] = [recentlyAddedTaskView, archivedTaskView];
