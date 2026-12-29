@@ -36,13 +36,13 @@ export async function publishHandTest(
     throw new HarnessError(`The hand test of #${ticketNumber} has no test case ${missingCase}.`);
   }
 
+  const address = `${await readPageAddress(harness)}/#${ticketNumber}`;
   const isWaiting = withProgressStore(harness.databasePath, database =>
     inTransaction(database, () => {
       saveHandTest(database, { ticketNumber, handTest, needsApp, casesToRepeat });
       return readHandTest(database, ticketNumber)?.isWaiting === true;
     })
   );
-  const address = `${await readPageAddress(harness)}/#${ticketNumber}`;
 
   if (isWaiting) {
     return `The hand test of #${ticketNumber} waits for the developer at ${address}`;

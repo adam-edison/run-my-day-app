@@ -40,7 +40,7 @@ describe('the open task view when views are renamed and deleted', () => {
 
     expect(await readViewRows(user)).toEqual([
       'All tasks1',
-      'Inbox0',
+      'Recently Added0',
       'Archived0',
       'Errands1',
       'Reading1',
@@ -78,7 +78,7 @@ describe('the open task view when views are renamed and deleted', () => {
     expect(screen.getByRole('button', { name: 'View, Chores, 1 task' })).toBeOnTheScreen();
     expect(await readViewRows(user)).toEqual([
       'All tasks1',
-      'Inbox0',
+      'Recently Added0',
       'Archived0',
       'Chores1',
       'Books to read1',

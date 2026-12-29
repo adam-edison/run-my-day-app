@@ -15,7 +15,7 @@ export interface TestCase {
 
 export interface HandTest {
   title: string;
-  preconditions: string;
+  setup: TestStep[];
   cases: TestCase[];
 }
 
@@ -58,7 +58,7 @@ export interface HandTestApp {
 export interface ListedHandTest {
   ticketNumber: number;
   title: string;
-  preconditions: string;
+  setup: TestStep[];
   revision: number;
   revisedAt: string;
   needsApp: boolean;

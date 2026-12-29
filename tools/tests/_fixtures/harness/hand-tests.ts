@@ -26,7 +26,8 @@ import { answerGitHub } from './harness';
 
 export const TWO_CASES = [
   '## Hand test for #38: Scan folders',
-  'Preconditions: Sign in.',
+  'Setup:',
+  '1. Sign in.',
   '### 1. Scan a folder',
   'Steps:',
   '1. Scan the folder.',

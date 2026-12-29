@@ -38,6 +38,19 @@ describe('the hand test page program', () => {
     expect(await listStreams(harness)).toContain(ADDRESS);
   });
 
+  it('gives the reason instead of an address when Tailscale does not answer', async () => {
+    const created = await createHarness(makeBuildOrder({}));
+    const tailscalePath = await createFakeProgram('tailscale', 'echo "is stopped" >&2; exit 1');
+    const containers = { ...created.containers, tailscalePath };
+    const harness = await runWithPageListed({ ...created, containers });
+
+    const status = await listStreams(harness);
+
+    expect(status).toContain('Hand tests: no device can open them. ');
+    expect(status).toContain('is stopped');
+    expect(status).not.toContain('localhost');
+  });
+
   it('is started again by the check when it has ended', async () => {
     const harness = await createHarness(makeBuildOrder({}));
     await startHarness(harness);

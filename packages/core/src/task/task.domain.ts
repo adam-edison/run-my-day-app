@@ -27,19 +27,11 @@ export const dueTimeSchema = z.iso.time({
   error: 'Enter the time as hours:minutes, such as 17:00.',
 });
 
-export const taskStatusSchema = z.enum([
-  'inbox',
-  'ready',
-  'started',
-  'done',
-  'canceled',
-  'archived',
-]);
+export const taskStatusSchema = z.enum(['ready', 'started', 'done', 'canceled', 'archived']);
 
 export const stepStatusSchema = z.enum(['ready', 'current', 'background', 'interrupted', 'done']);
 
 export const taskStatusLabels: Record<z.infer<typeof taskStatusSchema>, string> = {
-  inbox: 'Inbox',
   ready: 'Ready',
   started: 'Started',
   done: 'Done',
