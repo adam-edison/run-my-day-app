@@ -13,6 +13,7 @@ const runningDeviceColumns = {
   takenAt: runningDevice.takenAt,
   savedAt: runningDevice.savedAt,
   runs: runningDevice.runs,
+  background: runningDevice.background,
 };
 
 export class RunningDeviceRepository implements RunningDeviceRepositoryInterface {

@@ -7,6 +7,7 @@ CREATE TABLE "running_device" (
 	"taken_at" bigint NOT NULL,
 	"saved_at" bigint NOT NULL,
 	"runs" jsonb NOT NULL,
+	"background" jsonb NOT NULL,
 	CONSTRAINT "running_device_user_id_unique" UNIQUE("user_id")
 );
 --> statement-breakpoint

@@ -152,7 +152,7 @@ describe('a run across app downtime', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(runLogApi.recordRunEnd.mock.calls[0]?.[0]).toMatchObject({ outcome: 'incomplete' });
-    expect(await runStore.readRuns()).toEqual({ runs: [], elsewhere: null });
+    expect(await runStore.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
     actor.stop();
   });
 });

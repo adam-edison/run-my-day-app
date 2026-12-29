@@ -6,11 +6,6 @@ export interface ScreenHeaderActions {
   end: ReactNode;
 }
 
-export interface ScreenToast {
-  edge: 'top' | 'bottom';
-  contents: ReactNode;
-}
-
 export type ToastProps = PropsWithChildren<{ message: string | null }>;
 
 export interface ClosableToastProps extends ToastProps {
@@ -36,7 +31,7 @@ export interface ScreenTitleNote {
 
 export interface ScreenSlots {
   setTools: (tools: ReactNode) => void;
-  setToast: (toast: ScreenToast | null) => void;
+  setToast: (toast: ReactNode) => void;
   setHeaderActions: (actions: ScreenHeaderActions | null) => void;
   setTitle: (title: string | null) => void;
   setTitleNote: (note: ScreenTitleNote | null) => void;

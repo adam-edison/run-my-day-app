@@ -35,6 +35,6 @@ export function useRoutineRunActor(isShown: boolean): RunListActor {
 }
 
 async function followDevice(actor: RunListActor, runStore: RunStoreInterface): Promise<void> {
-  const { runs, elsewhere } = await runStore.readRuns();
-  actor.send({ type: 'runsRead', runs, elsewhere });
+  const deviceRuns = await runStore.readRuns();
+  actor.send({ type: 'runsRead', ...deviceRuns });
 }

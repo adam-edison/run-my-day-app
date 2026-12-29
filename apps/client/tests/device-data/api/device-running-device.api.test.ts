@@ -11,6 +11,7 @@ import {
   acceptWaitingEntries,
   openDeviceRun,
   countWaitingRunSaves,
+  toBackgroundTask,
 } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
@@ -62,7 +63,7 @@ describe('the running device on SQLite', () => {
     const { runs, outbox, runStore } = await openDeviceRun();
     const run = toSavedRun(morningRunId, 'Morning routine');
     const takenAt = Date.parse('2027-01-10T07:00:00.000Z');
-    const laptop = { deviceId: laptopId, takenAt, savedAt: takenAt, runs: [run] };
+    const laptop = { deviceId: laptopId, takenAt, savedAt: takenAt, runs: [run], background: [] };
 
     runStore.followServer(laptop);
     await runs.saveRun(run);
@@ -70,11 +71,42 @@ describe('the running device on SQLite', () => {
     const savesWhileElsewhere = countWaitingRunSaves(outbox);
     await runs.takeRuns(Date.parse('2026-12-16T08:00:00.000Z'));
 
-    expect(whileElsewhere).toEqual({ runs: [], elsewhere: laptop });
+    expect(whileElsewhere).toEqual({ runs: [], background: [], elsewhere: laptop });
     expect(savesWhileElsewhere).toBe(0);
-    expect(await runs.readRuns()).toEqual({ runs: [run], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
     expect(countWaitingRunSaves(outbox)).toBe(1);
     expect(runStore.readRunningDevice()).toMatchObject({ takenAt: takenAt + 1, runs: [run] });
+  });
+
+  it('takes over the background task of the laptop, and changes no task before that', async () => {
+    const { runs, outbox, runStore } = await openDeviceRun();
+    const wash = toBackgroundTask('laundry', 'Wash');
+    const takenAt = Date.parse('2026-12-16T09:10:00.000Z');
+    const laptop = { deviceId: laptopId, takenAt, savedAt: takenAt, runs: [], background: [wash] };
+
+    runStore.followServer(laptop);
+    await runs.saveBackgroundTasks([]);
+    const whileElsewhere = await runs.readRuns();
+    const savesWhileElsewhere = countWaitingRunSaves(outbox);
+    await runs.takeRuns(Date.parse('2026-12-16T09:20:00.000Z'));
+
+    expect(whileElsewhere).toEqual({ runs: [], background: [], elsewhere: laptop });
+    expect(savesWhileElsewhere).toBe(0);
+    expect(await runs.readRuns()).toEqual({ runs: [], background: [wash], elsewhere: null });
+    expect(runStore.readRunningDevice().background).toEqual([wash]);
+  });
+
+  it('queues one save for a changed background task, and none for the same tasks again', async () => {
+    const { runs, outbox } = await openDeviceRun();
+    const wash = toBackgroundTask('laundry', 'Wash');
+
+    await runs.saveBackgroundTasks([wash]);
+    const savesAfterChange = countWaitingRunSaves(outbox);
+    acceptWaitingEntries(outbox);
+    await runs.saveBackgroundTasks([wash]);
+
+    expect(savesAfterChange).toBe(1);
+    expect(countWaitingRunSaves(outbox)).toBe(0);
   });
 
   it('ignores the runs of the server while a save of this device waits', async () => {
@@ -83,9 +115,15 @@ describe('the running device on SQLite', () => {
     const takenAt = Date.parse('2027-01-10T07:00:00.000Z');
     await runs.saveRun(run);
 
-    runStore.followServer({ deviceId: laptopId, takenAt, savedAt: takenAt, runs: [] });
+    runStore.followServer({
+      deviceId: laptopId,
+      takenAt,
+      savedAt: takenAt,
+      runs: [],
+      background: [],
+    });
 
-    expect(await runs.readRuns()).toEqual({ runs: [run], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
   });
 
   it('adds the paused run that the server joined from another device', async () => {
@@ -114,7 +152,7 @@ describe('the running device on SQLite', () => {
 
     runStore.followServer(olderAnswer);
 
-    expect(await runs.readRuns()).toEqual({ runs: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
   });
 
   it('keeps a run of an older app version, and counts its start as the moment this device took over', async () => {
@@ -122,20 +160,26 @@ describe('the running device on SQLite', () => {
     const run = toSavedRun(morningRunId, 'Morning routine');
     const { source, name, ...contents } = run;
     const olderRun = { ...contents, routineId: source.id, routineName: name };
-    await migrateDeviceDatabase(database, 15);
+    await migrateDeviceDatabase(database, 16);
     database.insert(deviceRun).values({ id: run.runId, run: olderRun }).run();
 
     await migrateDeviceDatabase(database);
     const store = new DeviceRunStoreClient(database);
     const earlier = Date.parse('2026-12-16T06:59:59.000Z');
-    store.followServer({ deviceId: laptopId, takenAt: earlier, savedAt: earlier, runs: [] });
+    store.followServer({
+      deviceId: laptopId,
+      takenAt: earlier,
+      savedAt: earlier,
+      runs: [],
+      background: [],
+    });
     const afterEarlierStart = store.readRuns();
     const later = Date.parse('2026-12-16T07:00:01.000Z');
-    const laptop = { deviceId: laptopId, takenAt: later, savedAt: later, runs: [] };
+    const laptop = { deviceId: laptopId, takenAt: later, savedAt: later, runs: [], background: [] };
     store.followServer(laptop);
 
-    expect(afterEarlierStart).toEqual({ runs: [run], elsewhere: null });
-    expect(store.readRuns()).toEqual({ runs: [], elsewhere: laptop });
+    expect(afterEarlierStart).toEqual({ runs: [run], background: [], elsewhere: null });
+    expect(store.readRuns()).toEqual({ runs: [], background: [], elsewhere: laptop });
   });
 
   it('reads back a run of 2 million characters after a restart, without a read above 1 MB', async () => {

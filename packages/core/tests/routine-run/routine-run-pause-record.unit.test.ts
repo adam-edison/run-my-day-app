@@ -81,8 +81,8 @@ describe('a timed pause across app downtime', () => {
       delete olderRun.pauseChanges;
       return olderRun;
     });
-    runStore.readRuns.mockResolvedValue({ runs: olderRuns, elsewhere: null });
-    runStore.readNewestRuns.mockResolvedValue({ runs: olderRuns, elsewhere: null });
+    runStore.readRuns.mockResolvedValue({ runs: olderRuns, background: [], elsewhere: null });
+    runStore.readNewestRuns.mockResolvedValue({ runs: olderRuns, background: [], elsewhere: null });
 
     const { actor: reopened } = reopenKeptRun(runStore);
     await vi.advanceTimersByTimeAsync(20 * MINUTE);

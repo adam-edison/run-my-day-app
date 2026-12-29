@@ -1,4 +1,6 @@
 import type { SavedRun } from '../routine-run/saved-run.domain';
+import { isRunWaiting } from '../routine-run/saved-run.helpers';
+import { toJoinedTasks } from './joined-tasks.helpers';
 import type {
   DeviceRuns,
   FollowingDevice,
@@ -22,23 +24,26 @@ export function joinRunningDevices({
   const otherRuns = other.runs
     .filter(run => !endedRunIds.includes(run.runId))
     .map(run => toRunPausedFrom(run, winner.takenAt));
-  return { ...winner, runs: withFurtherRuns(winner.runs, otherRuns) };
+  const runs = withFurtherRuns(winner.runs, otherRuns);
+  return { ...winner, runs, background: toJoinedTasks({ winner, other, runs }) };
 }
 
 export function toDeviceRuns({ device, server }: RunningDeviceRead): DeviceRuns {
-  const { runs, elsewhere } = device;
+  const { runs, background, elsewhere } = device;
 
   if (server === null || isOlderAnswer(server, device)) {
-    return { runs, elsewhere };
+    return { runs, background, elsewhere };
   }
 
   if (server.deviceId === device.deviceId) {
-    return { runs: withFurtherRuns(runs, server.runs), elsewhere: null };
+    const joined = withFurtherRuns(runs, server.runs);
+    const tasks = toJoinedTasks({ winner: device, other: server, runs: joined });
+    return { runs: joined, background: tasks, elsewhere: null };
   }
 
   return server.takenAt > device.takenAt
-    ? { runs: [], elsewhere: server }
-    : { runs, elsewhere: null };
+    ? { runs: [], background: [], elsewhere: server }
+    : { runs, background, elsewhere: null };
 }
 
 export function toMovedRun(run: SavedRun, now: number): SavedRun {
@@ -72,8 +77,9 @@ function isLater(one: RunningDevice, other: RunningDevice): boolean {
 function withFurtherRuns(runs: SavedRun[], others: SavedRun[]): SavedRun[] {
   const added = others.filter(other => runs.every(run => run.runId !== other.runId));
   const kept = runs.map(run => {
+    const isHeld = run.pausedAt !== null || isRunWaiting(run);
     const further = others.find(
-      other => other.runId === run.runId && run.pausedAt !== null && isFurtherAlong(other, run)
+      other => other.runId === run.runId && isHeld && isFurtherAlong(other, run)
     );
     return further ?? run;
   });

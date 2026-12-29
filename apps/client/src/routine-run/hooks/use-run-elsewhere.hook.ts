@@ -1,4 +1,5 @@
 import {
+  isGoingPhase,
   moveRunHere,
   type RunSource,
   toRoutineRunState,
@@ -18,7 +19,7 @@ export function useRunsElsewhere() {
     async (runId: string) => {
       const { phase, source } = await moveRunHere(actor, runId);
 
-      if (phase === 'running' || phase === 'paused') {
+      if (isGoingPhase(phase)) {
         const path = toRunPath(source);
         router.push(path);
       }

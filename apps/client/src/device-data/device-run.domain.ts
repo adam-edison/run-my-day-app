@@ -1,4 +1,4 @@
-import type { SavedRun } from '@run-my-day/core/routine-run';
+import type { BackgroundTask, SavedRun } from '@run-my-day/core/routine-run';
 import type { DeviceRuns, RunningDevice } from '@run-my-day/core/running-device';
 
 export interface RunsSave {
@@ -15,6 +15,7 @@ export interface DeviceRunStoreInterface {
   readRunningDevice(): RunningDevice;
   saveRun(run: SavedRun, save: RunsSave): void;
   removeRun(runId: string, save: RunsSave): void;
+  saveBackgroundTasks(tasks: BackgroundTask[], save: RunsSave): void;
   takeRuns(save: RunsSave): void;
   followServer(server: RunningDevice | null): FollowedRuns;
 }

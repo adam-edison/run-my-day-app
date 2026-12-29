@@ -6,25 +6,16 @@ import { emptyRunList, type RunListMachineTypes, shownRunCommands } from './run-
 import {
   isOccupied,
   isPlainPaused,
-  isReadBeforeMove,
-  isRequestElsewhere,
   isRunChanged,
   isSettled,
   isStarting,
   listRequestedRun,
   toChangedRuns,
-  toMovedRequests,
   toStartedRuns,
 } from './run-list-changes.helpers';
-import {
-  hasRunsElsewhere,
-  toRestoredRuns,
-  toRunsJoinedHere,
-  toRunsLeftHere,
-  toUnlistedRuns,
-  withJoinedRuns,
-} from './run-list-moves.helpers';
-import { createNewestRunsRead, createSavedRunsRead, takeRuns } from './run-list-requests.helpers';
+import { listBusyTaskIds } from './run-list-background.helpers';
+import { toRestoredRuns } from './run-list-moves.helpers';
+import { createNewestRunsRead, createSavedRunsRead } from './run-list-requests.helpers';
 import { isGoing, listShownRun, toWaitingRuns } from './run-list-state.helpers';
 
 const SNAPSHOT_EVENT = 'xstate.snapshot.';
@@ -41,9 +32,6 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
       isRunListed: input => listRequestedRun(input).length > 0,
       isStarting,
       isOccupied,
-      isReadBeforeMove,
-      isRequestElsewhere,
-      hasRunsElsewhere: ({ context }) => hasRunsElsewhere(context),
       isRoutineOpened: ({ event }) => event.type === 'runOpened' && event.source.type === 'routine',
       isFromStartingRun: ({ context, event }) =>
         event.type === `${SNAPSHOT_EVENT}${context.startingRun?.actor.id}`,
@@ -65,49 +53,13 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           enqueue.assign({ request: null });
         }
       }),
-      raiseMovedRequest: enqueueActions(({ context, enqueue }) => {
-        toMovedRequests(context).forEach(request => enqueue.raise(request));
-        enqueue.assign({ request: null });
-      }),
       listSavedRuns: assign(({ context, event, spawn }) => {
         assertEvent(event, 'runsRead');
         const runs = toRestoredRuns(event.runs, context, input =>
           spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
         );
-        return { runs, elsewhere: event.elsewhere };
+        return { runs, background: event.background, elsewhere: event.elsewhere };
       }),
-      followDevice: enqueueActions(({ context, event, enqueue }) => {
-        assertEvent(event, 'runsRead');
-        const left = toRunsLeftHere(context.runs, event);
-        const movedAway = context.runs.filter(run => !left.includes(run));
-        const unlisted = toUnlistedRuns(left, event);
-        const message = event.elsewhere !== null && movedAway.length > 0 ? null : context.message;
-        movedAway.forEach(({ actor }) => enqueue.stopChild(actor));
-        enqueue.assign(({ spawn }) => {
-          const joined = toRestoredRuns(unlisted, context, input =>
-            spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
-          );
-          return { runs: withJoinedRuns(left, joined), elsewhere: event.elsewhere, message };
-        });
-      }),
-      joinRunsElsewhere: assign(({ context, spawn }) => {
-        if (context.elsewhere === null || !context.runs.some(isGoing)) {
-          return {};
-        }
-
-        const runs = toRunsJoinedHere(context, clock, input =>
-          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
-        );
-        return { runs, elsewhere: null, movedFromTakenAt: context.elsewhere.takenAt };
-      }),
-      moveRunsHere: assign(({ context, spawn }) => {
-        const runs = toRunsJoinedHere(context, clock, input =>
-          spawn('routineRun', { id: input.runId, input, syncSnapshot: true })
-        );
-        const movedFromTakenAt = context.elsewhere?.takenAt ?? context.movedFromTakenAt;
-        return { runs, elsewhere: null, movedFromTakenAt, message: null };
-      }),
-      takeRuns: () => takeRuns(apis.runStore, clock),
       dropEndedRuns: enqueueActions(({ context, enqueue }) => {
         const dropped = context.runs.filter(run => !isGoing(run) && isSettled(run));
         dropped.forEach(({ actor }) => enqueue.stopChild(actor));
@@ -122,7 +74,8 @@ export function createRunListSetup(apis: RoutineRunApis, clock: RoutineRunClock)
           assertEvent(event, ['runRequested', 'runOpened', 'startConfirmed']);
           const { runId, source } = event;
           const { deviceTimeZone, runs } = context;
-          const input = { deviceTimeZone, runId, source, savedRun: null };
+          const busyTaskIds = listBusyTaskIds(context);
+          const input = { deviceTimeZone, runId, source, savedRun: null, busyTaskIds };
           const actor = spawn('routineRun', { id: runId, input, syncSnapshot: true });
           const started = { actor, snapshot: actor.getSnapshot() };
           return runs.some(isGoing)

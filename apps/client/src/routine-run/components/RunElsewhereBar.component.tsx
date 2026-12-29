@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, fontSize } from '../../theme/theme.domain';
-import type { RunElsewhereBarProps } from '../routine-run.domain';
+import type { RunElsewhereBarProps } from '../running-device.domain';
 
 export function RunElsewhereBar({ run, onRunHere }: RunElsewhereBarProps) {
   const styles = useStyles();

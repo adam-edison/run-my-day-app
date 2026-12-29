@@ -1,4 +1,9 @@
-import { type SavedRun, type StoredRun, toRunWithSource } from '@run-my-day/core/routine-run';
+import {
+  type BackgroundTask,
+  type SavedRun,
+  type StoredRun,
+  toRunWithSource,
+} from '@run-my-day/core/routine-run';
 import {
   type DeviceRuns,
   type RunningDevice,
@@ -9,11 +14,18 @@ import type { OutboxEntry } from '@run-my-day/core/sync';
 import { eq, inArray, sql } from 'drizzle-orm';
 
 import type { DeviceDatabase, DeviceTransaction } from '../device-data.domain';
-import { deviceRun, deviceRunningDevice, outboxEntry } from '../device-data.schema';
+import {
+  deviceBackgroundTasks,
+  deviceRun,
+  deviceRunningDevice,
+  outboxEntry,
+} from '../device-data.schema';
 import type { DeviceRunStoreInterface, FollowedRuns, RunsSave } from '../device-run.domain';
 import { readStoredEntries } from './device-outbox.client';
 
 const LONGEST_PIECE = 100_000;
+
+const BACKGROUND_TASKS_ID = 1;
 
 export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   private readonly database: DeviceDatabase;
@@ -30,8 +42,8 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
   readRunningDevice(): RunningDevice {
     return this.database.transaction(transaction => {
       const { deviceId, takenAt, savedAt } = readDevice(transaction);
-      const { runs } = this.readDeviceRuns(transaction);
-      return { deviceId, takenAt, savedAt, runs };
+      const { runs, background } = this.readDeviceRuns(transaction);
+      return { deviceId, takenAt, savedAt, runs, background };
     });
   }
 
@@ -67,6 +79,20 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
     });
   }
 
+  saveBackgroundTasks(tasks: BackgroundTask[], save: RunsSave): void {
+    this.database.transaction(transaction => {
+      const isElsewhere = readDevice(transaction).elsewhere !== null;
+      const saved = readTasks(transaction);
+
+      if (isElsewhere || JSON.stringify(saved) === JSON.stringify(tasks)) {
+        return;
+      }
+
+      writeTasks(transaction, tasks);
+      queueRuns(transaction, save);
+    });
+  }
+
   takeRuns(save: RunsSave): void {
     this.database.transaction(transaction => {
       const device = readDevice(transaction);
@@ -81,12 +107,13 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
     const followed = this.database.transaction((transaction): FollowedRuns => {
       const { deviceId, takenAt, savedAt } = readDevice(transaction);
       const device = { deviceId, takenAt, savedAt, ...this.readDeviceRuns(transaction) };
-      const { runs, elsewhere } = toDeviceRuns({ device, server });
+      const joined = toDeviceRuns({ device, server });
+      const { runs, background, elsewhere } = joined;
       const entries = readStoredEntries(transaction);
       const isSaveWaiting = entries.some(entry => isRunsSave(entry) && entry.refusal === null);
 
-      if (isSaveWaiting || hasSameRuns(device, { runs, elsewhere })) {
-        return { runs, elsewhere, isSaved: false };
+      if (isSaveWaiting || hasSameRuns(device, joined)) {
+        return { ...joined, isSaved: false };
       }
 
       transaction.delete(deviceRun).run();
@@ -95,11 +122,12 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
         transaction.insert(deviceRun).values({ id: run.runId, run }).run();
       }
 
+      writeTasks(transaction, elsewhere?.background ?? background);
       transaction
         .update(deviceRunningDevice)
         .set({ elsewhere: elsewhere === null ? null : toDeviceFields(elsewhere) })
         .run();
-      return { runs, elsewhere, isSaved: true };
+      return { ...joined, isSaved: true };
     });
 
     if (followed.isSaved) {
@@ -119,9 +147,10 @@ export class DeviceRunStoreClient implements DeviceRunStoreInterface {
     const saved = transaction.select({ id: deviceRun.id }).from(deviceRun).all();
     const runs = saved.map(({ id }) => this.knownRuns.get(id) ?? readRun(transaction, id));
     this.knowOnly(runs);
+    const background = readTasks(transaction);
     return elsewhere === null
-      ? { runs, elsewhere: null }
-      : { runs: [], elsewhere: { ...elsewhere, runs } };
+      ? { runs, background, elsewhere: null }
+      : { runs: [], background: [], elsewhere: { ...elsewhere, runs, background } };
   }
 }
 
@@ -133,6 +162,19 @@ function readDevice(transaction: DeviceTransaction) {
   }
 
   return device;
+}
+
+function readTasks(transaction: DeviceTransaction): BackgroundTask[] {
+  const saved = transaction.select().from(deviceBackgroundTasks).get();
+  return saved?.tasks ?? [];
+}
+
+function writeTasks(transaction: DeviceTransaction, tasks: BackgroundTask[]): void {
+  transaction
+    .insert(deviceBackgroundTasks)
+    .values({ id: BACKGROUND_TASKS_ID, tasks })
+    .onConflictDoUpdate({ target: deviceBackgroundTasks.id, set: { tasks } })
+    .run();
 }
 
 function readRun(transaction: DeviceTransaction, id: string): SavedRun {
@@ -151,9 +193,13 @@ function readRun(transaction: DeviceTransaction, id: string): SavedRun {
 }
 
 function hasSameRuns(device: DeviceRuns, followed: DeviceRuns): boolean {
-  const areKept = followed.runs.every(run => device.runs.includes(run));
-  const isSameCount = followed.runs.length === device.runs.length;
-  return areKept && isSameCount && followed.elsewhere === device.elsewhere;
+  const areRunsKept = hasSameItems(device.runs, followed.runs);
+  const areTasksKept = hasSameItems(device.background, followed.background);
+  return areRunsKept && areTasksKept && followed.elsewhere === device.elsewhere;
+}
+
+function hasSameItems<Item>(items: Item[], others: Item[]): boolean {
+  return items.length === others.length && others.every(other => items.includes(other));
 }
 
 function toDeviceFields({ deviceId, takenAt, savedAt }: RunningDevice) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { openDeviceRun } from '../../_fixtures/device-data/device-run';
+import { openDeviceRun, toBackgroundTask } from '../../_fixtures/device-data/device-run';
 import { toSavedRun } from '../../_fixtures/routine-run/saved-run';
 
 const morningRunId = '9d1e2f3a-4b5c-4d6e-8f7a-0b1c2d3e4f5a';
@@ -14,7 +14,7 @@ describe('device run on SQLite', () => {
 
     await runs.saveRun(run);
 
-    expect(await runs.readRuns()).toEqual({ runs: [run], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ runs: [run], background: [], elsewhere: null });
   });
 
   it('keeps a paused run next to a newer run, and replaces only the run that is saved again', async () => {
@@ -49,7 +49,31 @@ describe('device run on SQLite', () => {
 
     await runs.removeRun(morningRunId);
 
-    expect(await runs.readRuns()).toEqual({ runs: [], elsewhere: null });
+    expect(await runs.readRuns()).toEqual({ runs: [], background: [], elsewhere: null });
+  });
+
+  it('reads no background task before one is saved, and reads back the two it saved', async () => {
+    const { runs } = await openDeviceRun();
+    const wash = toBackgroundTask('laundry', 'Wash');
+    const roast = toBackgroundTask('dinner', 'Roast');
+    const { background: atFirst } = await runs.readRuns();
+
+    await runs.saveBackgroundTasks([wash, roast]);
+
+    expect(atFirst).toEqual([]);
+    expect(await runs.readRuns()).toMatchObject({ background: [wash, roast] });
+  });
+
+  it('replaces the saved background tasks, and keeps the saved run', async () => {
+    const { runs } = await openDeviceRun();
+    const run = toSavedRun(morningRunId, 'Morning routine');
+    const roast = toBackgroundTask('dinner', 'Roast');
+    await runs.saveRun(run);
+    await runs.saveBackgroundTasks([toBackgroundTask('laundry', 'Wash'), roast]);
+
+    await runs.saveBackgroundTasks([roast]);
+
+    expect(await runs.readRuns()).toEqual({ runs: [run], background: [roast], elsewhere: null });
   });
 
   it('queues the run start and the run end in the outbox, in that order', async () => {

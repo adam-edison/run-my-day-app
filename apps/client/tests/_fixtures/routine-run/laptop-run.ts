@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react-native';
-import type { SavedRun } from '@run-my-day/core/routine-run';
+import type { BackgroundTask, SavedRun } from '@run-my-day/core/routine-run';
 import type { Task } from '@run-my-day/core/task';
 
 import type { DeviceServerFake } from '../../_fakes/device-data/device-server.fake';
@@ -32,9 +32,14 @@ export function toMorningRun(tasks: Task[], secondsAgo: number): SavedRun {
   return { ...run, source: { type: 'routine', id: morningId }, steps, ...times };
 }
 
-export function runOnLaptop(server: DeviceServerFake, runs: SavedRun[]): void {
+export function runOnLaptop(
+  server: DeviceServerFake,
+  runs: SavedRun[],
+  background: BackgroundTask[] = []
+): void {
   const now = Date.now();
-  server.runningDeviceApi.stored = { deviceId: laptopId, takenAt: now, savedAt: now, runs };
+  const times = { takenAt: now, savedAt: now };
+  server.runningDeviceApi.stored = { deviceId: laptopId, ...times, runs, background };
 }
 
 export async function changeRunsOnLaptop(

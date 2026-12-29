@@ -4,13 +4,11 @@ import { useCallback } from 'react';
 
 import type { StartedRunPhase } from '../routine-run.domain';
 import { toRunPath } from '../run-paths';
-import { useRunningRoutine, useRunStart, useWaitingRuns } from './use-routine-run.hook';
+import { useGoingRuns, useRunStart } from './use-routine-run.hook';
 
 export function useStartedRun() {
-  const { state, isGoing } = useRunningRoutine(false);
-  const waitingRuns = useWaitingRuns();
+  const goingRuns = useGoingRuns();
   const startRun = useRunStart();
-  const goingPhase: StartedRunPhase = state.phase === 'paused' ? 'paused' : 'running';
   const openRun = useCallback(
     (source: RunSource) => {
       const path = toRunPath(source);
@@ -22,11 +20,13 @@ export function useStartedRun() {
 
   return {
     toRunPhase: (sourceId: string): StartedRunPhase => {
-      if (isGoing && state.source.id === sourceId) {
-        return goingPhase;
+      const going = goingRuns.find(run => run.sourceId === sourceId);
+
+      if (going === undefined) {
+        return 'none';
       }
 
-      return waitingRuns.some(run => run.source.id === sourceId) ? 'paused' : 'none';
+      return going.phase === 'paused' ? 'paused' : 'running';
     },
     openRun,
   };

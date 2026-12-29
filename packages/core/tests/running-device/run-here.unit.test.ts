@@ -107,7 +107,7 @@ describe('"Run here"', () => {
     laptop.runHere('Morning');
     await vi.advanceTimersByTimeAsync(0);
 
-    laptop.actor.send({ type: 'runsRead', runs: [], elsewhere: beforeMove });
+    laptop.actor.send({ type: 'runsRead', runs: [], background: [], elsewhere: beforeMove });
 
     expect(laptop.read()).toMatchObject({ shown: 'Morning', phase: 'running', elsewhere: null });
   });

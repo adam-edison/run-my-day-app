@@ -1,7 +1,7 @@
 import type {
+  BackgroundStep,
   RoutineRunState,
   RunBarTime,
-  RunElsewhere,
   RunListEvent,
   RunOutlineLine,
   RunSource,
@@ -100,7 +100,8 @@ export interface StopRunDialogProps {
 }
 
 export interface AddTimeButtonProps {
-  currentIndex: number;
+  currentIndex?: number;
+  stepTitle?: string;
   onExtend: (addedSeconds: number) => void;
 }
 
@@ -122,6 +123,40 @@ export interface RunStepNameProps {
   step: RunStep;
 }
 
+export type RunStepHeadingProps = PropsWithChildren<{
+  title: string;
+  reason: string | null;
+}>;
+
+export interface RunWaitPanelProps {
+  step: BackgroundStep;
+  now: number;
+  onExtend: (addedSeconds: number) => void;
+}
+
+type ExtendBackgroundStep = (id: string, addedSeconds: number) => void;
+
+export interface WaitingSheetProps {
+  steps: BackgroundStep[];
+  now: number;
+  isOpen: boolean;
+  onExtend: ExtendBackgroundStep;
+  onClose: () => void;
+}
+
+export interface WaitingSheetRowProps {
+  step: BackgroundStep;
+  now: number;
+  onExtend: ExtendBackgroundStep;
+}
+
+export interface BackgroundStepLineProps {
+  shownStep: BackgroundStep;
+  steps: BackgroundStep[];
+  now: number;
+  onExtend: ExtendBackgroundStep;
+}
+
 export interface RunNextStepProps {
   nextStep: RunStep | undefined;
   onPress: () => void;
@@ -130,11 +165,6 @@ export interface RunNextStepProps {
 export interface WaitingRunLineProps {
   waitingRuns: WaitingRun[];
   onResume: (runId: string) => void;
-}
-
-export interface RunElsewhereBarProps {
-  run: RunElsewhere;
-  onRunHere: (runId: string) => void;
 }
 
 export interface RunStepsProps {

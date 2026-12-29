@@ -1,21 +1,28 @@
-import { assign, setup } from 'xstate';
+import { assign, sendParent, setup } from 'xstate';
 
 import type { RoutineRunApis, RoutineRunClock, RoutineRunMachineTypes } from './routine-run.domain';
+import {
+  backgroundGuards,
+  backgroundStepLeft,
+  createBackgroundContents,
+  waitingState,
+} from './run-background.helpers';
 import {
   createRunContents,
   createRunDelays,
   createRunGuards,
-  createRunWrites,
   endedAtTimeUp,
   endedCountdown,
   extendedStep,
   overtimeState,
   toFirstContents,
 } from './routine-run-actions.helpers';
-import { innerRunStates, isRunGoing } from './run-log-states.helpers';
+import { isRunGoing, keepingState } from './run-going.helpers';
+import { innerRunStates } from './run-log-states.helpers';
 import { pauseStates } from './run-pause.helpers';
 import { createSkipContents, skipTransitions } from './run-skip.helpers';
-import { toFollowedInnerRuns, toStoppedInnerRuns } from './inner-run.helpers';
+import { innerRunContents } from './inner-run.helpers';
+import { createRunWrites } from './run-writes.helpers';
 import { readFirstSave, toRunEndRecord, toRunStartRecord } from './routine-run-steps.helpers';
 import {
   createRoutineRunRequests,
@@ -24,12 +31,17 @@ import {
 } from './routine-run-requests.helpers';
 
 export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunClock) {
-  const contents = { ...createRunContents(clock, apis.ids), ...createSkipContents(clock) };
+  const contents = {
+    ...createRunContents(clock, apis.ids),
+    ...createSkipContents(clock),
+    ...createBackgroundContents(clock),
+    ...innerRunContents,
+  };
   return setup({
     types: {} as RoutineRunMachineTypes,
     actors: createRoutineRunRequests(apis),
     delays: createRunDelays(clock),
-    guards: createRunGuards(clock),
+    guards: { ...createRunGuards(clock), ...backgroundGuards },
     actions: {
       ...createRunWrites(apis, clock),
       startRun: assign(contents.started),
@@ -41,12 +53,13 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
       resumeStep: assign(contents.resumed),
       extendStep: assign(contents.extended),
       stopStep: assign(contents.stopped),
-      followInnerRuns: assign(({ context }) => toFollowedInnerRuns(context)),
-      stopInnerRuns: assign(({ context }) => toStoppedInnerRuns(context)),
-      dropInnerRunRecord: assign(({ context }) => ({
-        innerRunRecords: context.innerRunRecords.slice(1),
-      })),
+      followInnerRuns: assign(contents.innerRunsFollowed),
+      stopInnerRuns: assign(contents.innerRunsStopped),
+      dropInnerRunRecord: assign(contents.innerRunRecorded),
       closeNote: assign(contents.noteClosed),
+      handOverTask: sendParent(contents.taskHandedOver),
+      leaveTask: assign(contents.taskLeft),
+      placeTasks: assign(contents.tasksPlaced),
       dropSentSave: assign(contents.saveSent),
       recordSaveRefusal: assign(toSaveRefusalContents),
       recordStepRefusal: assign(toStepRefusalContents),
@@ -83,6 +96,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
           run: {
             initial: 'advancing',
             on: {
+              tasksPlaced: { guard: isRunGoing, actions: ['placeTasks', 'saveRun'] },
               stopConfirmed: {
                 guard: isRunGoing,
                 target: '.stopped',
@@ -93,6 +107,9 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               advancing: {
                 entry: 'followInnerRuns',
                 always: [
+                  backgroundStepLeft,
+                  { guard: 'isWaitingForTask', target: 'waiting' },
+                  { guard: 'isTaskStopped', target: 'stopped' },
                   { guard: 'isRunOver', target: 'complete' },
                   { guard: 'isPaused', target: 'paused' },
                   { target: 'running' },
@@ -108,6 +125,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
                 },
               },
               overtime: overtimeState,
+              waiting: waitingState,
               paused: {
                 initial: 'starting',
                 states: pauseStates,
@@ -131,7 +149,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
             states: {
               starting: {
                 always: [
-                  { guard: 'isRestored', target: 'waitingForEnd' },
+                  { guard: 'isStartRecorded', target: 'waitingForEnd' },
                   { target: 'recordingStart' },
                 ],
               },
@@ -176,21 +194,7 @@ export function createRoutineRunMachine(apis: RoutineRunApis, clock: RoutineRunC
               },
             },
           },
-          keeping: {
-            initial: 'waiting',
-            states: {
-              waiting: {
-                after: {
-                  runSaveInterval: {
-                    guard: isRunGoing,
-                    target: 'waiting',
-                    reenter: true,
-                    actions: 'saveRun',
-                  },
-                },
-              },
-            },
-          },
+          keeping: keepingState,
         },
       },
     },

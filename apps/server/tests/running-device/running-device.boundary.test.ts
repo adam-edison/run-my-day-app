@@ -16,8 +16,20 @@ describe('the running device with PostgreSQL', () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.210');
     const morning = toSavedRun(morningRunId, 'Morning', '2026-12-16T07:00:00.000Z');
-    const phone = { deviceId: phoneId, takenAt: at0700, savedAt: at0700, runs: [morning] };
-    const laptop = { deviceId: laptopId, takenAt: at0712, savedAt: at0712, runs: [morning] };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0700,
+      savedAt: at0700,
+      runs: [morning],
+      background: [],
+    };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: at0712,
+      savedAt: at0712,
+      runs: [morning],
+      background: [],
+    };
 
     await client.put('/api/running-device').send(phone);
     const afterPhone = await client.get('/api/running-device');
@@ -28,13 +40,61 @@ describe('the running device with PostgreSQL', () => {
     expect(afterLaptop.body).toEqual({ runningDevice: laptop });
   });
 
+  it('reads back the task that the phone has in the background', async () => {
+    const app = createDatabaseAppContainer().cradle.appRouter.createApp();
+    const client = await signUpAgent(app, '203.0.113.213');
+    const { runId, source, name, timeZone, steps } = toSavedRun(
+      morningRunId,
+      'Morning',
+      '2026-12-16T07:00:00.000Z'
+    );
+    const wash = {
+      id: `${runId}:laundry`,
+      hostRunId: runId,
+      origin: { runId, source, name, position: 0 },
+      timeZone,
+      steps: steps.map(step => ({ ...step, runsInBackground: true })),
+      currentIndex: 0,
+      startedAt: at0700,
+      extendedMilliseconds: 0,
+      extensions: [],
+      endedAt: null,
+      ends: [],
+      skippedStepIds: [],
+    };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0700,
+      savedAt: at0712,
+      runs: [],
+      background: [wash],
+    };
+
+    await client.put('/api/running-device').send(phone);
+    const { body } = await client.get('/api/running-device');
+
+    expect(body).toEqual({ runningDevice: phone });
+  });
+
   it('keeps the runs of both devices when they save at the same moment', async () => {
     const app = createDatabaseAppContainer().cradle.appRouter.createApp();
     const client = await signUpAgent(app, '203.0.113.211');
     const morning = toSavedRun(morningRunId, 'Morning', '2026-12-16T07:00:00.000Z');
     const errands = toSavedRun(errandsRunId, 'Errands', '2026-12-16T07:12:00.000Z');
-    const phone = { deviceId: phoneId, takenAt: at0700, savedAt: at0712, runs: [morning] };
-    const laptop = { deviceId: laptopId, takenAt: at0712, savedAt: at0712, runs: [errands] };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0700,
+      savedAt: at0712,
+      runs: [morning],
+      background: [],
+    };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: at0712,
+      savedAt: at0712,
+      runs: [errands],
+      background: [],
+    };
 
     await Promise.all([
       client.put('/api/running-device').send(phone),
@@ -54,7 +114,13 @@ describe('the running device with PostgreSQL', () => {
     const client = await signUpAgent(app, '203.0.113.212');
     const stranger = await signUpAgent(app, '203.0.113.213');
     const morning = toSavedRun(morningRunId, 'Morning', '2026-12-16T07:00:00.000Z');
-    const phone = { deviceId: phoneId, takenAt: at0700, savedAt: at0700, runs: [morning] };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0700,
+      savedAt: at0700,
+      runs: [morning],
+      background: [],
+    };
 
     await client.put('/api/running-device').send(phone);
     const read = await stranger.get('/api/running-device');

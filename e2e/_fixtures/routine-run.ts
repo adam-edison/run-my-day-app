@@ -91,7 +91,12 @@ export async function pauseMoreRuns(page: Page, routineNames: string[]): Promise
     name: routineName,
     pausedAt: now + index,
   }));
-  const data = { ...runningDevice, savedAt: now, runs: [...runningDevice.runs, ...added] };
+  const data = {
+    ...runningDevice,
+    savedAt: now,
+    runs: [...runningDevice.runs, ...added],
+    background: [],
+  };
   await page.request.put('/api/running-device', {
     headers: CSRF_HEADERS,
     data,

@@ -1,6 +1,7 @@
 import { toContextAfterPause, toPausedContents } from '../routine-run/run-pause.helpers';
 import type { PauseChange } from '../routine-run/run-record.domain';
 import type { SavedRun } from '../routine-run/saved-run.domain';
+import { isRunWaiting } from '../routine-run/saved-run.helpers';
 import type { RunStop } from './running-device.domain';
 
 const LONGEST_LIVE_SAVE_MILLISECONDS = 35_000;
@@ -10,6 +11,10 @@ export function toLastCountedAt({ savedAt }: Pick<SavedRun, 'savedAt'>, now: num
 }
 
 export function toRunPausedFrom(run: SavedRun, laterStart: number): SavedRun {
+  if (isRunWaiting(run)) {
+    return run;
+  }
+
   const { currentStartedAt } = run;
   const from = Math.max(laterStart, currentStartedAt);
   const elapsed = toElapsedAt(run, from);

@@ -9,7 +9,8 @@ import type {
   TaskEditorApiInterface,
   TaskEditorRejection,
 } from '../task-editor/task-editor-api.domain';
-import type { Task } from '../task/task.domain';
+import type { BackgroundTask, TaskPlacement } from './background-task.domain';
+import type { InnerRun, RunIdsInterface } from './inner-run.domain';
 import type { createRoutineRunMachine } from './routine-run.machine';
 import type {
   InnerRunRecord,
@@ -19,14 +20,8 @@ import type {
   StepRunRecord,
 } from './run-record.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
-import type { Downtime, InnerRun, RunRoutine, RunStep, SavedRun } from './saved-run.domain';
+import type { Downtime, RunStep, SavedRun } from './saved-run.domain';
 import type { RunContent, RunSource } from './run-source.domain';
-
-export interface PlayedTask {
-  entryKey: string;
-  routines: RunRoutine[];
-  task: Task;
-}
 
 export interface StepEnd {
   outcome: StepRunRecord['outcome'];
@@ -47,6 +42,7 @@ export interface RunStoreInterface {
   takeRuns(takenAt: number): Promise<void>;
   saveRun(run: SavedRun): Promise<void>;
   removeRun(runId: string): Promise<void>;
+  saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void>;
 }
 
 export interface RoutineRunApis {
@@ -58,10 +54,6 @@ export interface RoutineRunApis {
   ids: RunIdsInterface;
 }
 
-export interface RunIdsInterface {
-  createId(): string;
-}
-
 export interface RoutineRunClock {
   now(): Date;
 }
@@ -71,6 +63,8 @@ export interface RoutineRunInput {
   runId: string;
   source: RunSource;
   savedRun: SavedRun | null;
+  isStartRecorded?: boolean;
+  busyTaskIds?: string[];
 }
 
 export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
@@ -81,9 +75,13 @@ export interface RoutineRunContext extends Omit<SavedRun, 'savedAt'> {
   extendedMilliseconds: number;
   extensions: StepExtension[];
   skippedIndexes: number[];
+  awayTaskIds: string[];
+  stoppedTaskIds: string[];
+  busyTaskIds: string[];
   innerRuns: InnerRun[];
   innerRunRecords: InnerRunRecord[];
   isRestored: boolean;
+  isStartRecorded: boolean;
   notes: SaveNote[];
 }
 
@@ -107,15 +105,12 @@ export type RunCommand =
 
 export type RoutineRunEvent =
   | RunCommand
+  | ({ type: 'tasksPlaced' } & TaskPlacement)
   | { type: 'loaded'; content: RunContent; dayAndTimeHistory: DayAndTimeVersion[] }
   | { type: 'loadRefused' }
   | { type: 'loadFailed' }
   | { type: 'saved' }
   | { type: 'saveRefused'; reason: SaveNoteReason };
-
-export type RunPlan = Pick<RoutineRunContext, 'steps' | 'saves'>;
-
-export type InnerRunContents = Pick<RoutineRunContext, 'innerRuns' | 'innerRunRecords'>;
 
 export interface RoutineRunMachineTypes {
   context: RoutineRunContext;
@@ -129,10 +124,19 @@ export interface RoutineRunPieceInput {
 }
 
 export type RoutineRunPhase =
-  'idle' | 'loading' | 'loadFailed' | 'notFound' | 'running' | 'paused' | 'stopped' | 'complete';
+  | 'idle'
+  | 'loading'
+  | 'loadFailed'
+  | 'notFound'
+  | 'running'
+  | 'paused'
+  | 'waiting'
+  | 'stopped'
+  | 'complete';
 
 export interface RoutineRunState {
   phase: RoutineRunPhase;
+  runId: string;
   source: RunSource;
   name: string;
   steps: RunStep[];
@@ -145,21 +149,9 @@ export interface RoutineRunState {
   isOvertime: boolean;
   timeZone: string;
   notes: SaveNote[];
+  background: BackgroundTask[];
 }
 
 export type RunEnding = 'stopped' | 'ended' | 'complete';
 
 export type RoutineRunSnapshot = SnapshotFrom<ReturnType<typeof createRoutineRunMachine>>;
-
-export interface RunBarState extends Pick<
-  RoutineRunState,
-  'currentIndex' | 'currentEndsAt' | 'pausedAt' | 'isOvertime'
-> {
-  steps: Pick<RunStep, 'estimateSeconds'>[];
-}
-
-export interface RunBarTime {
-  text: string;
-  label: string;
-  fillPercent: number;
-}

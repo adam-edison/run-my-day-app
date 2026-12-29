@@ -1,6 +1,10 @@
 import { onTestFinished } from 'vitest';
 
-import type { RunListActor, RunStoreInterface } from '../../../src/routine-run/routine-run';
+import type {
+  BackgroundTask,
+  RunListActor,
+  RunStoreInterface,
+} from '../../../src/routine-run/routine-run';
 import { toRunListState } from '../../../src/routine-run/routine-run';
 import type { RunElsewhere } from '../../../src/routine-run/run-list.domain';
 import type { SavedRun } from '../../../src/routine-run/saved-run.domain';
@@ -33,6 +37,7 @@ class RunServerFake {
 class DeviceFake implements RunStoreInterface {
   readonly actor: RunListActor;
   private runs: SavedRun[] = [];
+  private background: BackgroundTask[] = [];
   private elsewhere: RunningDevice | null = null;
   private takenAt = 0;
   private savedAt = 0;
@@ -100,12 +105,13 @@ class DeviceFake implements RunStoreInterface {
       return;
     }
 
-    const { deviceId, takenAt, savedAt, runs, elsewhere, server } = this;
+    const { deviceId, takenAt, savedAt, runs, background, elsewhere, server } = this;
     const followed = toDeviceRuns({
-      device: { deviceId, takenAt, savedAt, runs, elsewhere },
+      device: { deviceId, takenAt, savedAt, runs, background, elsewhere },
       server: server.stored,
     });
     this.runs = followed.runs;
+    this.background = followed.background;
     this.elsewhere = followed.elsewhere;
     this.actor.send({ type: 'runsRead', ...this.toRuns() });
   }
@@ -124,6 +130,7 @@ class DeviceFake implements RunStoreInterface {
     await this.whenOpen();
     this.takenAt = toTakenAt(takenAt, this.elsewhere?.takenAt ?? 0);
     this.runs = [...this.runs, ...(this.elsewhere?.runs ?? [])];
+    this.background = [...this.background, ...(this.elsewhere?.background ?? [])];
     this.elsewhere = null;
     this.send();
   }
@@ -140,12 +147,21 @@ class DeviceFake implements RunStoreInterface {
     this.send();
   }
 
+  async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
+    await this.whenOpen();
+
+    if (this.elsewhere === null) {
+      this.background = tasks;
+      this.send();
+    }
+  }
+
   private whenOpen(): Promise<void> {
     return Promise.resolve();
   }
 
   private toRuns(): DeviceRuns {
-    return { runs: this.runs, elsewhere: this.elsewhere };
+    return { runs: this.runs, background: this.background, elsewhere: this.elsewhere };
   }
 
   private send(): void {
@@ -153,9 +169,9 @@ class DeviceFake implements RunStoreInterface {
     this.savedAt = Date.now();
 
     if (this.isOnline) {
-      const { deviceId, takenAt, savedAt, runs, server } = this;
+      const { deviceId, takenAt, savedAt, runs, background, server } = this;
       server.endedRunIds.push(...this.unsentEndedIds.splice(0));
-      server.save({ deviceId, takenAt, savedAt, runs });
+      server.save({ deviceId, takenAt, savedAt, runs, background });
     }
   }
 }

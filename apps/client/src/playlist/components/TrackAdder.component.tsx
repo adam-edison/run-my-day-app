@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { SearchField } from '../../form/components/SearchField.component';
 import { ClosableToast } from '../../layout/components/ClosableToast.component';
@@ -49,14 +49,11 @@ export function TrackAdder({ notice, onAdd }: TrackAdderProps) {
           renderItem={(track, index) => <AddTrackRow track={track} index={index} onAdd={onAdd} />}
         />
       )}
-      <View pointerEvents="box-none" style={styles.toast}>
-        <ClosableToast message={notice.message} onClose={notice.close} />
-      </View>
+      <ClosableToast message={notice.message} onClose={notice.close} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   search: { marginHorizontal: 15, marginBottom: 8 },
-  toast: { position: 'absolute', left: 12, right: 12, bottom: 12 },
 });

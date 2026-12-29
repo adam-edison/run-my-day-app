@@ -1,4 +1,5 @@
 import type {
+  BackgroundTask,
   RunEndRecord,
   RunLogApiInterface,
   RunStartRecord,
@@ -54,6 +55,13 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     const { runs } = await this.deviceLoader.whenOpen();
     const save = this.toRunsSave();
     runs.removeRun(runId, save);
+    this.deviceLoader.queueChange();
+  }
+
+  async saveBackgroundTasks(tasks: BackgroundTask[]): Promise<void> {
+    const { runs } = await this.deviceLoader.whenOpen();
+    const save = this.toRunsSave();
+    runs.saveBackgroundTasks(tasks, save);
     this.deviceLoader.queueChange();
   }
 

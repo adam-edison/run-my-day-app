@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { type BackgroundTask, backgroundTaskSchema } from '../routine-run/background-task.domain';
 import { type SavedRun, savedRunSchema } from '../routine-run/saved-run.domain';
 
 export const runningDeviceSchema = z.strictObject({
@@ -7,12 +8,14 @@ export const runningDeviceSchema = z.strictObject({
   takenAt: z.int().nonnegative(),
   savedAt: z.int().nonnegative(),
   runs: z.array(savedRunSchema),
+  background: z.array(backgroundTaskSchema),
 });
 
 export type RunningDevice = z.infer<typeof runningDeviceSchema>;
 
 export interface DeviceRuns {
   runs: SavedRun[];
+  background: BackgroundTask[];
   elsewhere: RunningDevice | null;
 }
 
@@ -22,11 +25,19 @@ export interface RunningDeviceJoin {
   endedRunIds: string[];
 }
 
-export interface FollowingDevice extends Omit<RunningDevice, 'runs'>, DeviceRuns {}
+export interface FollowingDevice extends Omit<RunningDevice, 'runs' | 'background'>, DeviceRuns {}
 
 export interface RunningDeviceRead {
   device: FollowingDevice;
   server: RunningDevice | null;
+}
+
+type DeviceTasks = Omit<RunningDevice, 'takenAt'>;
+
+export interface TasksJoin {
+  winner: DeviceTasks;
+  other: DeviceTasks;
+  runs: SavedRun[];
 }
 
 export type RunProgress = Pick<

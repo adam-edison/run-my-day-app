@@ -1,3 +1,4 @@
+import type { BackgroundTask } from './background-task.domain';
 import type { RoutineRunClock } from './routine-run.domain';
 import type { DeviceRuns } from '../running-device/running-device.domain';
 import { isFurtherAlong, toMovedRun } from '../running-device/running-device.helpers';
@@ -33,6 +34,15 @@ export function toRunsJoinedHere(
   return withJoinedRuns(context.runs, joined);
 }
 
+export function toTasksJoinedHere({
+  background,
+  elsewhere,
+}: Pick<RunListContext, 'background' | 'elsewhere'>): BackgroundTask[] {
+  const hereIds = background.map(({ id }) => id);
+  const moved = elsewhere?.background ?? [];
+  return [...background, ...moved.filter(({ id }) => !hereIds.includes(id))];
+}
+
 export function toRunsLeftHere(listed: ListedRun[], { runs, elsewhere }: DeviceRuns): ListedRun[] {
   const isMovedAway = elsewhere !== null && listed.some(isGoing);
 
@@ -45,7 +55,9 @@ export function toRunsLeftHere(listed: ListedRun[], { runs, elsewhere }: DeviceR
     const isOutdated = runs.some(
       run => run.runId === context.runId && isFurtherAlong(run, context)
     );
-    return toRunPhase(snapshot) !== 'paused' || !isOutdated;
+    const phase = toRunPhase(snapshot);
+    const isHeld = phase === 'paused' || phase === 'waiting';
+    return !isHeld || !isOutdated;
   });
 }
 

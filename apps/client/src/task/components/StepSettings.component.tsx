@@ -1,15 +1,13 @@
 import { formatEstimate } from '@run-my-day/core/task';
 import { useState } from 'react';
-import { Pressable } from 'react-native';
 
-import { SwitchMark } from '../../form/components/SwitchMark.component';
-import { SettingRow } from '../../layout/components/SettingRow.component';
 import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
 import { StepNameField } from './StepNameField.component';
 import { StepStatusRow } from './StepStatusRow.component';
+import { StepSwitchRow } from './StepSwitchRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
 export function StepSettings({
@@ -22,7 +20,7 @@ export function StepSettings({
   saveStatus,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
-  const { key, title, estimateSeconds, loopCount, waitForDone } = step;
+  const { key, title, estimateSeconds, loopCount, waitForDone, runsInBackground = false } = step;
 
   return (
     <>
@@ -46,17 +44,22 @@ export function StepSettings({
         canEdit={canEdit}
         onPress={() => setOpenEntry('loops')}
       />
-      <Pressable
-        role="switch"
-        aria-label="Wait for done"
-        aria-checked={waitForDone}
-        disabled={!canEdit}
-        onPress={() => stepActions.changeStepWaitForDone(key, !waitForDone)}
-      >
-        <SettingRow label="Wait for done" note="The timer goes on until you press Done.">
-          <SwitchMark isOn={waitForDone} />
-        </SettingRow>
-      </Pressable>
+      {!runsInBackground && (
+        <StepSwitchRow
+          label="Wait for done"
+          note="The timer goes on until you press Done."
+          isOn={waitForDone}
+          canEdit={canEdit}
+          onChange={isOn => stepActions.changeStepWaitForDone(key, isOn)}
+        />
+      )}
+      <StepSwitchRow
+        label="Runs in the background"
+        note="Do other tasks while it runs."
+        isOn={runsInBackground}
+        canEdit={canEdit}
+        onChange={isOn => stepActions.changeStepRunsInBackground(key, isOn)}
+      />
       <StepStartButton
         source={{ type: 'step', id: key, taskId }}
         canStart={canEdit}

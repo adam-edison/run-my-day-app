@@ -190,7 +190,7 @@ describe('a run by hand after the app closes', () => {
       .map(({ source, name, ...contents }) =>
         toRunWithSource({ ...contents, routineId: source.id, routineName: name })
       );
-    const deviceRuns = { runs: olderRuns, elsewhere: null };
+    const deviceRuns = { runs: olderRuns, background: [], elsewhere: null };
 
     const { actor: reopened } = openRunsByHand(task, {
       ...toRunStore(),

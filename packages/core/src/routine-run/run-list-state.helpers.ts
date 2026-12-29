@@ -1,4 +1,4 @@
-import type { RoutineRunState } from './routine-run.domain';
+import type { RoutineRunPhase, RoutineRunState } from './routine-run.domain';
 import type { RunningDevice } from '../running-device/running-device.domain';
 import { toRunPhase, toRunState } from './routine-run-state.helpers';
 import type {
@@ -8,9 +8,10 @@ import type {
   RunListSnapshot,
   RunListState,
 } from './run-list.domain';
-import { toRunsInPauseOrder } from './saved-run.helpers';
+import { isRunWaiting, toRunsInPauseOrder } from './saved-run.helpers';
 
-const noRunState: Omit<RoutineRunState, 'phase'> = {
+const noRunState: Omit<RoutineRunState, 'phase' | 'background'> = {
+  runId: '',
   source: { type: 'routine', id: '' },
   name: '',
   steps: [],
@@ -27,21 +28,22 @@ const noRunState: Omit<RoutineRunState, 'phase'> = {
 
 export function toRoutineRunState(snapshot: RunListSnapshot): RoutineRunState {
   const { context } = snapshot;
+  const { background } = context;
   const [shown] = listShownRun(context.runs);
   const isSettled = snapshot.matches({ open: 'settled' });
   const isStartMoving = !isSettled && context.request?.type === 'runRequested';
 
   if (shown === undefined || isStartMoving) {
-    return { ...noRunState, phase: isSettled ? 'idle' : 'loading' };
+    return { ...noRunState, background, phase: isSettled ? 'idle' : 'loading' };
   }
 
   const notes = context.runs.flatMap(run => run.snapshot.context.notes);
-  return { ...toRunState(shown.snapshot), notes };
+  return { ...toRunState(shown.snapshot), background, notes };
 }
 
 export function toRunListState(snapshot: RunListSnapshot): RunListState {
   const { context } = snapshot;
-  const waiting = toWaitingRuns(context.runs);
+  const waiting = toWaitingRuns(context.runs).filter(run => toRunPhase(run.snapshot) === 'paused');
   const waitingRuns = waiting.map(({ snapshot }) => {
     const { runId, source, name } = snapshot.context;
     return { runId, source, name };
@@ -59,7 +61,8 @@ export function toRunListState(snapshot: RunListSnapshot): RunListState {
 export function listGoingRuns({ context }: RunListSnapshot): GoingRun[] {
   return context.runs.filter(isGoing).map(({ snapshot }) => ({
     runId: snapshot.context.runId,
-    isPaused: toRunPhase(snapshot) === 'paused',
+    sourceId: snapshot.context.source.id,
+    phase: toRunPhase(snapshot),
   }));
 }
 
@@ -72,14 +75,19 @@ export function toWaitingRuns(runs: ListedRun[]): ListedRun[] {
   return runs.filter(isGoing).slice(0, -1);
 }
 
+export function isGoingPhase(phase: RoutineRunPhase): boolean {
+  return phase === 'running' || phase === 'paused' || phase === 'waiting';
+}
+
 export function isGoing({ snapshot }: ListedRun): boolean {
   const phase = toRunPhase(snapshot);
-  return phase === 'running' || phase === 'paused';
+  return isGoingPhase(phase);
 }
 
 function toRunsElsewhere(elsewhere: RunningDevice | null): RunElsewhere[] {
   const newestFirst = toRunsInPauseOrder(elsewhere?.runs ?? []).reverse();
-  return newestFirst.map(({ runId, name, pausedAt }) => ({
+  const listed = newestFirst.filter((run, index) => index === 0 || !isRunWaiting(run));
+  return listed.map(({ runId, name, pausedAt }) => ({
     runId,
     name,
     isPaused: pausedAt !== null,

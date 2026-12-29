@@ -117,7 +117,9 @@ export function toChangedRuns(
     return { runs: changedRuns, message };
   }
 
-  if (before.actor !== after.actor && before.actor.id === changedId) {
+  const isWaitingForTask = toRunPhase(after.snapshot) === 'waiting';
+
+  if (before.actor !== after.actor && before.actor.id === changedId && !isWaitingForTask) {
     return { runs: changedRuns, message: toEndedMessage(snapshot, after) };
   }
 
@@ -154,10 +156,20 @@ function toUpdatedRuns(
   snapshot: RoutineRunSnapshot
 ): ListedRun[] {
   const updated = runs.map(run => (run.actor.id === changedId ? { ...run, snapshot } : run));
-  const justEnded = updated.filter(
-    (run, index) => !isGoing(run) && runs.slice(index, index + 1).some(isGoing)
-  );
+  const justEnded = updated.filter((run, index) => {
+    const [before] = runs.slice(index, index + 1).filter(isGoing);
+    return before !== undefined && !isGoing(run) && !isEndedByOtherStop(before, run);
+  });
   return [...updated.filter(run => !justEnded.includes(run)), ...justEnded];
+}
+
+function isEndedByOtherStop(before: ListedRun, { snapshot }: ListedRun): boolean {
+  const isStopped = toRunPhase(snapshot) === 'stopped';
+  return isStopped && isWaiting(before) && snapshot.context.stoppedTaskIds.length > 0;
+}
+
+function isWaiting({ snapshot }: ListedRun): boolean {
+  return toRunPhase(snapshot) === 'waiting';
 }
 
 function toEndedMessage(ended: RoutineRunSnapshot, waiting: ListedRun): RunMessage {

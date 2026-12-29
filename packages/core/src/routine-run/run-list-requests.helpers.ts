@@ -19,22 +19,23 @@ export function takeRuns(runStore: RunStoreInterface, clock: RoutineRunClock): v
   writeRun(() => runStore.takeRuns(takenAt));
 }
 
-function createRunsRead(read: () => Promise<DeviceRuns>) {
+function createRunsRead(readRuns: () => Promise<DeviceRuns>) {
   return fromCallback<RunListEvent>(({ sendBack }) => {
-    const answer = attemptRunsRead(read);
-    void answer.then(({ runs, elsewhere }) => sendBack({ type: 'runsRead', runs, elsewhere }));
+    const answer = attemptRunsRead(readRuns);
+    void answer.then(read => sendBack({ type: 'runsRead', ...read }));
   });
 }
 
 async function readRunsToRestore(runStore: RunStoreInterface): Promise<DeviceRuns> {
   const saved = await runStore.readRuns();
-  return saved.runs.length > 0 ? runStore.readNewestRuns() : saved;
+  const isAnythingLeft = saved.runs.length > 0 || saved.background.length > 0;
+  return isAnythingLeft ? runStore.readNewestRuns() : saved;
 }
 
 async function attemptRunsRead(read: () => Promise<DeviceRuns>): Promise<DeviceRuns> {
   try {
     return await read();
   } catch {
-    return { runs: [], elsewhere: null };
+    return { runs: [], background: [], elsewhere: null };
   }
 }

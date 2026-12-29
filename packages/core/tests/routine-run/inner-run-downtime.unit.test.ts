@@ -57,6 +57,7 @@ describe('the run of a routine inside a routine, across a reload', () => {
     const { runs: savedRuns } = await runStore.readRuns();
     const olderRuns = {
       runs: savedRuns.map(run => toRunWithSource(toSavedByOlderApp(run))),
+      background: [],
       elsewhere: null,
     };
     runStore.readRuns.mockResolvedValue(olderRuns);

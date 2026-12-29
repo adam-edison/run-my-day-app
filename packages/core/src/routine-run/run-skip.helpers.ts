@@ -45,7 +45,9 @@ function toSkippedStepContents(context: RoutineRunContext, endedAt: number) {
 function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
   const { steps, currentIndex } = context;
   const entryKey = steps[currentIndex]?.entryKey;
-  const loopsLeft = steps.slice(currentIndex).filter(step => step.entryKey === entryKey);
+  const left = steps.slice(currentIndex);
+  const loopsLeft = left.filter(step => step.entryKey === entryKey);
+  const others = left.filter(step => step.entryKey !== entryKey);
   const skippedIndexes = loopsLeft.map((_, index) => currentIndex + index);
   const { stepRuns = [], ...contents } = toStepRunContents(context, {
     outcome: 'skipped',
@@ -62,6 +64,7 @@ function toSkippedTaskContents(context: RoutineRunContext, endedAt: number) {
   }));
   return {
     ...contents,
+    steps: [...steps.slice(0, currentIndex), ...loopsLeft, ...others],
     stepRuns: [...stepRuns, ...laterRuns],
     currentIndex: currentIndex + loopsLeft.length,
     skippedIndexes: [...context.skippedIndexes, ...skippedIndexes],

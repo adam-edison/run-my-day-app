@@ -1,7 +1,9 @@
 import type { ActorRefFrom, SnapshotFrom } from 'xstate';
 
+import type { BackgroundTask } from './background-task.domain';
 import type {
   RoutineRunInput,
+  RoutineRunPhase,
   RoutineRunSnapshot,
   RunCommand,
   RunEnding,
@@ -18,6 +20,7 @@ export const emptyRunList = {
   movedFromTakenAt: 0,
   request: null,
   message: null,
+  background: [],
 };
 
 export const shownRunCommands = [
@@ -56,7 +59,8 @@ export interface WaitingRun {
 
 export interface GoingRun {
   runId: string;
-  isPaused: boolean;
+  sourceId: string;
+  phase: RoutineRunPhase;
 }
 
 export interface RunElsewhere {
@@ -91,6 +95,7 @@ export interface RunListContext extends RunListInput {
   movedFromTakenAt: number;
   request: RunRequest | null;
   message: RunMessage | null;
+  background: BackgroundTask[];
 }
 
 export type RunListEvent =
@@ -100,6 +105,9 @@ export type RunListEvent =
   | { type: 'runResumed'; runId: string }
   | { type: 'startConfirmed'; source: RunSource; runId: string }
   | ({ type: 'runsRead' } & DeviceRuns)
+  | { type: 'tasksLeft'; tasks: BackgroundTask[] }
+  | { type: 'backgroundTimeUp' }
+  | { type: 'backgroundExtended'; id: string; addedSeconds: number }
   | { type: 'messageClosed' }
   | { type: `xstate.snapshot.${string}`; snapshot: RoutineRunSnapshot }
   | RunCommand;

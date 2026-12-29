@@ -105,7 +105,7 @@ export function createSyncServer(
     },
     async refreshRuns(): Promise<DeviceRuns> {
       server.runsRefreshCount += 1;
-      return { runs: [], elsewhere: null };
+      return { runs: [], background: [], elsewhere: null };
     },
     async refresh(): Promise<void> {
       server.refreshCount += 1;

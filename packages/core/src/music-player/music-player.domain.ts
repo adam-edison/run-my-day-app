@@ -8,7 +8,10 @@ import type {
   PlaylistRequest,
   QueuedTrack,
 } from '../music-queue/music-queue.domain';
+import type { GoingRun } from '../routine-run/run-list.domain';
 import type { createMusicPlayerMachine } from './music-player.machine';
+
+export type MusicRun = Pick<GoingRun, 'runId' | 'phase'>;
 
 export interface MusicPlace {
   index: number;

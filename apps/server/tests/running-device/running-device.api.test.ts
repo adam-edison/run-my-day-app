@@ -26,8 +26,20 @@ describe('running device API', () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const stretch = toSavedRun(stretchRunId, 'Stretch', '2026-12-16T09:00:00.000Z');
     const laundry = toSavedRun(laundryRunId, 'Laundry', '2026-12-16T09:05:00.000Z');
-    const laptop = { deviceId: laptopId, takenAt: at0905, savedAt: at0920, runs: [laundry] };
-    const phone = { deviceId: phoneId, takenAt: at0900, savedAt: at0920, runs: [stretch] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: at0905,
+      savedAt: at0920,
+      runs: [laundry],
+      background: [],
+    };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0900,
+      savedAt: at0920,
+      runs: [stretch],
+      background: [],
+    };
 
     await client.post('/rpc/runningDevice/save').send({ json: laptop });
     await client.post('/rpc/runningDevice/save').send({ json: phone });
@@ -44,7 +56,13 @@ describe('running device API', () => {
   it('changes nothing when the same save arrives twice', async () => {
     const client = openTaskApi(userId).set('X-CSRF-Token', 'orpc');
     const stretch = toSavedRun(stretchRunId, 'Stretch', '2026-12-16T09:00:00.000Z');
-    const phone = { deviceId: phoneId, takenAt: at0900, savedAt: at0905, runs: [stretch] };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0900,
+      savedAt: at0905,
+      runs: [stretch],
+      background: [],
+    };
 
     await client.post('/rpc/runningDevice/save').send({ json: phone });
     await client.post('/rpc/runningDevice/save').send({ json: phone });
@@ -64,8 +82,20 @@ describe('running device API', () => {
       outcome: 'complete',
       stepRuns: [],
     };
-    const laptop = { deviceId: laptopId, takenAt: at0905, savedAt: at0920, runs: [] };
-    const phone = { deviceId: phoneId, takenAt: at0900, savedAt: at0920, runs: [stretch] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: at0905,
+      savedAt: at0920,
+      runs: [],
+      background: [],
+    };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0900,
+      savedAt: at0920,
+      runs: [stretch],
+      background: [],
+    };
 
     await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
     await client.post('/rpc/runningDevice/save').send({ json: laptop });
@@ -100,8 +130,20 @@ describe('running device API', () => {
       doneStepCount: 1,
       stepRuns: [stepRun],
     };
-    const laptop = { deviceId: laptopId, takenAt: at0905, savedAt: at0920, runs: [] };
-    const phone = { deviceId: phoneId, takenAt: at0900, savedAt: at0920, runs: [stamps] };
+    const laptop = {
+      deviceId: laptopId,
+      takenAt: at0905,
+      savedAt: at0920,
+      runs: [],
+      background: [],
+    };
+    const phone = {
+      deviceId: phoneId,
+      takenAt: at0900,
+      savedAt: at0920,
+      runs: [stamps],
+      background: [],
+    };
 
     const recorded = await client.post('/rpc/activityLog/recordRunEnd').send({ json: end });
     await client.post('/rpc/runningDevice/save').send({ json: laptop });
@@ -117,7 +159,7 @@ describe('running device API', () => {
 
     const save = await client
       .post('/rpc/runningDevice/save')
-      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [] } });
+      .send({ json: { takenAt: at0900, savedAt: at0900, runs: [], background: [] } });
 
     expect(save.status).toBe(400);
   });
@@ -133,6 +175,7 @@ describe('running device API', () => {
       takenAt: at0900,
       savedAt: at0900,
       runs: [],
+      background: [],
     });
 
     await vi.waitFor(() =>

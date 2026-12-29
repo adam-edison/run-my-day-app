@@ -61,6 +61,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 600,
         loopCount: 1,
         waitForDone: false,
+        runsInBackground: false,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
@@ -73,6 +74,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 300,
         loopCount: 1,
         waitForDone: false,
+        runsInBackground: false,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
@@ -85,6 +87,7 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        runsInBackground: false,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
@@ -150,13 +153,21 @@ describe('step IDs that are not on the task, with PostgreSQL', () => {
 
     expect([staleSave.status, saved.status]).toEqual([200, 200]);
     expect(saved.body.steps).toEqual([
-      { ...dishes, status: 'ready', timeSpentSeconds: null, finishedRounds: 0, finishedLoops: 0 },
+      {
+        ...dishes,
+        runsInBackground: false,
+        status: 'ready',
+        timeSpentSeconds: null,
+        finishedRounds: 0,
+        finishedLoops: 0,
+      },
       {
         id: floorId,
         title: 'Mop floor',
         estimateSeconds: 900,
         loopCount: 1,
         waitForDone: false,
+        runsInBackground: false,
         groupId: null,
         status: 'ready',
         timeSpentSeconds: null,
