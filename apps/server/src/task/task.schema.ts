@@ -44,6 +44,7 @@ export const task = pgTable(
     priority: text('priority').$type<TaskPriority>().notNull(),
     categoryId: uuid('category_id').references(() => category.id, { onDelete: 'set null' }),
     notes: text('notes').notNull().default(''),
+    announcesResuming: boolean('announces_resuming').notNull().default(true),
     operationId: uuid('operation_id'),
     lastCompletedAt: timestamp('last_completed_at', { withTimezone: true }),
     completionCount: integer('completion_count').notNull().default(0),

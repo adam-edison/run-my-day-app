@@ -100,12 +100,12 @@ export class TaskRepository implements TaskRepositoryInterface {
   async updateTask(update: TaskUpdate, userId: string): Promise<Task> {
     const { id, groups, steps, due, lastCompletedAt, statusBeforeDone = null } = update;
     const { title, status, priority, categoryId, notes, repeat, removedRepeat } = update;
-    const { completionCount, postponeCount } = update;
+    const { announcesResuming, completionCount, postponeCount } = update;
     const matchesTask = ownedTask(id, userId);
     const completedAt = lastCompletedAt === null ? null : new Date(lastCompletedAt);
     const counts = { completionCount, postponeCount };
-    const texts = { title, notes };
-    const fields = { ...texts, status, priority, categoryId, repeat, removedRepeat, ...counts };
+    const settings = { title, notes, announcesResuming };
+    const fields = { ...settings, status, priority, categoryId, repeat, removedRepeat, ...counts };
     const [row] = await this.transaction
       .update(task)
       .set({ ...fields, ...toDueColumns(due), lastCompletedAt: completedAt, statusBeforeDone })

@@ -77,6 +77,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
       ...create.body.steps,
       {
         ...addedStep,
+        announcesStart: true,
         status: 'ready',
         timeSpentSeconds: null,
         finishedRounds: 0,
@@ -93,6 +94,7 @@ describe('merging task edits in the activity log with PostgreSQL', () => {
         estimateSeconds: { old: null, new: 300 },
         loopCount: { old: null, new: 1 },
         waitForDone: { old: null, new: false },
+        announcesStart: { old: null, new: true },
       },
     });
   });
