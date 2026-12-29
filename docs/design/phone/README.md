@@ -54,6 +54,8 @@ mockup are samples.
   highlights the new item.
   - On the page of one task, it adds a step, a step group, or a task.
 - A page's less common actions are in its three-dot menu.
+- The run page has a "Voice" row at the bottom until the voice is on the device. It shows how much is
+  downloaded, or a "Try again" button after a failed download.
 - Holding a task in the task list, or right-clicking it, opens a sheet with date choices and Archive.
   - Undo and Redo for these changes are in the line with the view name, left of the search button.
 - Holding a track in the Library, or right-clicking it, opens Track details.
