@@ -11,6 +11,7 @@ import type {
   CreatedTaskProblem,
   EntryDraft,
   RoutineEditorRejection,
+  RoutineEditorState,
   TaskAddProblem,
   UnconfirmedRoutineChange,
 } from '@run-my-day/core/routine-editor';
@@ -22,6 +23,7 @@ import {
   toTaskEstimateText,
 } from '@run-my-day/core/task';
 
+import { SAVE_STATUS_TEXTS } from '../form/autosave.messages';
 import type { StartedRunPhase } from '../routine-run/routine-run.domain';
 import { toTaskSaveError } from '../task/task.messages';
 import type { AddOption, AddOptionText } from './routine.domain';
@@ -133,6 +135,18 @@ export function toRoutineEditorError(
   }
 
   return unconfirmedChange === null ? null : UNCONFIRMED_CHANGES[unconfirmedChange];
+}
+
+export function toRoutineSaveProblem(state: RoutineEditorState): string | null {
+  const reason = toRoutineEditorError(state.rejection, state.unconfirmedChange);
+
+  if (state.saveStatus === 'invalid') {
+    return 'Not saved. Fix the errors on the routine page to save.';
+  }
+
+  return state.saveStatus === 'retrying' || state.saveStatus === 'refused'
+    ? (reason ?? SAVE_STATUS_TEXTS[state.saveStatus])
+    : reason;
 }
 
 const CREATED_TASK_RESULTS: Record<CreatedTaskProblem['change'], string> = {

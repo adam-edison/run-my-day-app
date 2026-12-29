@@ -3,6 +3,7 @@ import type { TaskEditorState } from '@run-my-day/core/task-editor';
 import Archive from 'lucide-react-native/icons/archive';
 import CheckCheck from 'lucide-react-native/icons/check-check';
 import ListPlus from 'lucide-react-native/icons/list-plus';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { View } from 'react-native';
 
 import { EditorHeaderActions } from '../../form/components/EditorHeaderActions.component';
@@ -20,7 +21,12 @@ import { CompletionToast } from './CompletionToast.component';
 import { TaskEditorForm } from './TaskEditorForm.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 
-export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditorScreenProps) {
+export function TaskEditorScreen({
+  onDone,
+  onOpenItem,
+  onOpenNotes,
+  onOpenSettings,
+}: TaskEditorScreenProps) {
   const { editor, comments } = useOpenTask();
   const { state, completion, stepActions } = editor;
   const { phase, saveStatus } = state;
@@ -58,6 +64,7 @@ export function TaskEditorScreen({ onDone, onOpenItem, onOpenNotes }: TaskEditor
         ...toStepMenuItems(editor, access),
         outline.menuItem,
         ...toArchiveMenuItems(editor),
+        { label: 'Task settings', icon: SlidersHorizontal, onPress: onOpenSettings },
       ]}
       onLeave={editor.requestLeave}
       onClose={onDone}

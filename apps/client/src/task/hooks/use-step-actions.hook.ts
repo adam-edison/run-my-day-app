@@ -1,5 +1,6 @@
 import {
   addStepItem,
+  changeStepAnnouncesStartDraft,
   changeStepEstimateDraft,
   changeStepLoopCountDraft,
   changeStepWaitForDoneDraft,
@@ -59,6 +60,11 @@ export function useStepActions(actor: TaskEditorActor) {
     changeStepWaitForDone(key: string, waitForDone: boolean): void {
       const steps = readSteps(actor);
       const changed = changeStepWaitForDoneDraft(steps, key, waitForDone);
+      changeSteps(actor, changed, 'tapped');
+    },
+    changeStepAnnouncesStart(key: string, announcesStart: boolean): void {
+      const steps = readSteps(actor);
+      const changed = changeStepAnnouncesStartDraft(steps, key, announcesStart);
       changeSteps(actor, changed, 'tapped');
     },
     startDrag(): void {

@@ -47,7 +47,10 @@ export function ProtectedStack() {
                       <Stack.Screen name="index" />
                       <Stack.Screen name="day" />
                       <Stack.Screen name="routines/index" />
-                      <Stack.Screen name="routines/[id]" dangerouslySingular={toScreenId} />
+                      <Stack.Screen
+                        name="routines/[id]/(editor)"
+                        dangerouslySingular={toScreenId}
+                      />
                       <Stack.Screen name="routines/[id]/run" />
                       <Stack.Screen name="tasks/index" />
                       <Stack.Screen name="tasks/[id]" />

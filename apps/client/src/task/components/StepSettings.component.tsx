@@ -1,9 +1,9 @@
-import { formatEstimate } from '@run-my-day/core/task';
+import { toStepStartText } from '@run-my-day/core/announcement';
+import { formatEstimate, isAnnouncementOn } from '@run-my-day/core/task';
 import { useState } from 'react';
-import { Pressable } from 'react-native';
 
-import { SwitchMark } from '../../form/components/SwitchMark.component';
-import { SettingRow } from '../../layout/components/SettingRow.component';
+import { SettingSwitch } from '../../form/components/SettingSwitch.component';
+import { SectionHeader } from '../../layout/components/SectionHeader.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
@@ -19,7 +19,7 @@ export function StepSettings({
   statusAccess,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
-  const { key, title, estimateSeconds, loopCount, waitForDone } = step;
+  const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
 
   return (
     <>
@@ -43,17 +43,21 @@ export function StepSettings({
         canEdit={canEdit}
         onPress={() => setOpenEntry('loops')}
       />
-      <Pressable
-        role="switch"
-        aria-label="Wait for done"
-        aria-checked={waitForDone}
-        disabled={!canEdit}
-        onPress={() => stepActions.changeStepWaitForDone(key, !waitForDone)}
-      >
-        <SettingRow label="Wait for done" note="The timer goes on until you press Done.">
-          <SwitchMark isOn={waitForDone} />
-        </SettingRow>
-      </Pressable>
+      <SettingSwitch
+        label="Wait for done"
+        note="The timer goes on until you press Done."
+        isOn={waitForDone}
+        isDisabled={!canEdit}
+        onChange={isOn => stepActions.changeStepWaitForDone(key, isOn)}
+      />
+      <SectionHeader title="Say" />
+      <SettingSwitch
+        label="When it starts"
+        note={`"${toStepStartText(title, estimateSeconds)}"`}
+        isOn={isAnnouncementOn(announcesStart)}
+        isDisabled={!canEdit}
+        onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}
+      />
       <StepDigitDialogs
         openEntry={openEntry}
         name={title}
