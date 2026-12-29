@@ -206,7 +206,7 @@ you hear Door Chime from 0:00 to 0:11, then press next       -> 0 plays
 
 A play belongs to the track with the same title, artist, album, length, and file name without the folder. A play of a playlist track belongs to the track in the playlist, whichever file the device plays. Every playlist with the same track shares its plays. Plays sync between your devices, and a play without a connection is sent later.
 
-The plays of a file are the plays of its own track, and of each playlist track that this device plays with that file. A file also keeps its plays when its name or its tags change, even when it is in no playlist. After each scan, the device compares its files with the files from before the scan. A new file is the same track as a file that is gone when the title, artist, album, and length are the same. Otherwise, a file at the same path with other tags is the same track. When the name and the tags of a file both change between two scans, its plays start again at 0. What the device finds in this way stays on that device.
+The plays of a file are the plays of its own track, and of each playlist track that this device plays with that file. A file also keeps its plays when its name or its tags change, even when it is in no playlist. After each scan, the device compares its files with the files from before the scan. A new file is the same track as a file that is gone when the title, artist, album, and length are the same. Otherwise, a file at the same path with other tags is the same track. When the name and the tags of a file in no playlist both change between two scans, its plays start again at 0. What the device finds in this way stays on that device.
 
 ```text
 "Slow Kettle" is in no playlist, and has 4 plays from the file "slow-kettle.mp3".
