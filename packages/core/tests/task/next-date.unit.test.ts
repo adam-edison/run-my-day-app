@@ -15,7 +15,7 @@ if (dishes === undefined || floor === undefined) {
 }
 
 describe('moving a recurring task to its next due date', () => {
-  it('moves "Push-ups" with "Owe all" from Monday to Wednesday, which is still overdue, and does not count it as postponed', () => {
+  it('moves "Push-ups" with "Keep them all" from Monday to Wednesday, which is still overdue, and does not count it as postponed', () => {
     const task = toCleanKitchen({
       title: 'Push-ups',
       due: { date: '2026-12-14', time: null, isOptional: false },
@@ -63,7 +63,7 @@ describe('moving a recurring task to its next due date', () => {
     expect(moved.task.due).toEqual({ date: '2026-12-19', time: '07:00', isOptional: true });
   });
 
-  it('moves "Push-ups" with "Stay overdue" from Monday to next Monday, and counts it as postponed', () => {
+  it('moves "Push-ups" with "Keep just one" from Monday to next Monday, and counts it as postponed', () => {
     const task = toCleanKitchen({
       title: 'Push-ups',
       due: { date: '2026-12-14', time: null, isOptional: false },

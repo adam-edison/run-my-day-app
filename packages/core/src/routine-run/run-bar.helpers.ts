@@ -1,4 +1,4 @@
-import type { RunBarState, RunBarTime } from './routine-run.domain';
+import type { RunBarState, RunBarTime } from './run-bar.domain';
 import {
   toCountdownText,
   toOvertimeLabel,

@@ -5,7 +5,7 @@ import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '../../theme/hooks/use-theme-colors.hook';
 import { themedStyles } from '../../theme/themed-styles.hook';
 import { fontFamily, iconStrokeWidth, radius } from '../../theme/theme.domain';
-import type { RoutineTitleButtonProps } from '../routine.domain';
+import type { RunTitleButtonProps } from '../routine-run.domain';
 
 const looks = {
   restore: { text: 'Restore', icon: null },
@@ -14,7 +14,7 @@ const looks = {
   resume: { text: 'Resume', icon: Play },
 };
 
-export function RoutineTitleButton({ action, isBusy, canPress, onPress }: RoutineTitleButtonProps) {
+export function RunTitleButton({ action, isBusy, canPress, onPress }: RunTitleButtonProps) {
   const styles = useStyles();
   const colors = useThemeColors();
   const { text, icon: Icon } = looks[action];

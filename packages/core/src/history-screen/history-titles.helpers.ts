@@ -92,7 +92,7 @@ function addStepTitles(event: ActivityEvent, titles: Map<string, string>): void 
     addGroupTitle(event, titles);
     return;
   }
-  if (event.itemType !== 'task' || event.eventType === 'statusChanged') {
+  if (event.itemType !== 'task' || !('steps' in event.changes)) {
     return;
   }
   const { steps: stepChange } = event.changes;

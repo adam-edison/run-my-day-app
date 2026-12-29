@@ -5,7 +5,7 @@ import type { Task } from '../task/task.domain';
 export type AnnouncedRun = Pick<
   RoutineRunState,
   | 'phase'
-  | 'routineName'
+  | 'name'
   | 'announcesStart'
   | 'announcesEnd'
   | 'steps'

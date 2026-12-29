@@ -165,7 +165,7 @@ describe('a routine run', () => {
     expect(endCalls).toEqual([
       {
         runId: '7b0f5d36-3c1f-4a2e-9d8b-5f6e1c2a3b4d',
-        routineId: startCalls[0]?.routineId,
+        routineId: expect.any(String),
         routineName: 'Morning routine',
         endedAt: '2026-12-16T12:01:20.000Z',
         outcome: 'complete',

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toTask } from '../_fixtures/routine-editor/ready-routine-editor';
-import { openRunList, readRunList } from '../_fixtures/routine-run/run-list';
+import { openRunList, readRunList, toRunRequest } from '../_fixtures/routine-run/run-list';
 
 const MINUTE = 60 * 1000;
 
@@ -19,9 +19,9 @@ describe('the message that Housework is waiting', () => {
       Housework: [toTask('Vacuum', 60 * 60)],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(0);
     actor.send({ type: 'doneConfirmed' });
     const waiting = readRunList(actor);
@@ -43,9 +43,9 @@ describe('the message that Housework is waiting', () => {
       Housework: [toTask('Vacuum', 60 * 60)],
       Errands: [toTask('Buy stamps', 15 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(0);
     actor.send({ type: 'stopConfirmed' });
 
@@ -67,12 +67,12 @@ describe('resuming a routine while another one is still loading', () => {
       Errands: [toTask('Buy stamps', 15 * 60)],
       Stretch: [toTask('Hamstrings', 10 * 60)],
     });
-    actor.send({ type: 'runRequested', routineId: 'Housework', runId: 'housework-run' });
+    actor.send(toRunRequest('Housework', 'housework-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
-    actor.send({ type: 'runRequested', routineId: 'Errands', runId: 'errands-run' });
+    actor.send(toRunRequest('Errands', 'errands-run'));
     await vi.advanceTimersByTimeAsync(MINUTE);
 
-    actor.send({ type: 'runRequested', routineId: 'Stretch', runId: 'stretch-run' });
+    actor.send(toRunRequest('Stretch', 'stretch-run'));
     actor.send({ type: 'runResumed', runId: 'housework-run' });
     await vi.advanceTimersByTimeAsync(MINUTE);
 

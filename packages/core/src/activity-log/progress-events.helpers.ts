@@ -3,6 +3,8 @@ import { toFinishedLoopTotal, toRoundCount } from '../task/step-loops.helpers';
 import type { Step, Task } from '../task/task.domain';
 import type { ActivityEvent, UndoneCompletion } from './activity-log.domain';
 
+const progressEventTypes = ['statusChanged', 'loopEnded', 'edited'];
+
 export function toRestoredEventIds(events: ActivityEvent[], before: Task, after: Task): string[] {
   const progressBefore = [before.steps, before.lastCompletedAt];
   const progressAfter = [after.steps, after.lastCompletedAt];
@@ -32,8 +34,7 @@ export function toLastProgressEventIds(
   }
 
   const lastEvents = events.filter(
-    event =>
-      event.occurredAt === lastTime && event.eventType !== 'added' && event.eventType !== 'deleted'
+    event => event.occurredAt === lastTime && progressEventTypes.includes(event.eventType)
   );
   return lastEvents.map(event => event.id);
 }
@@ -52,7 +53,7 @@ export function toUndoneEventIds(
     ...(isReopened && completing !== undefined ? [completing.occurredAt] : []),
   ];
   const undone = events.filter(event => {
-    const isProgress = event.eventType !== 'added' && event.eventType !== 'deleted';
+    const isProgress = progressEventTypes.includes(event.eventType);
     const isTaskEvent = event.itemType === 'task' && taskTimes.includes(event.occurredAt);
     const isStepOfTask = isTaskChange || changedStepIds.includes(event.itemId);
     const isStepEvent =

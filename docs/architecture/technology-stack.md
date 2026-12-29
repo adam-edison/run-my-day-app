@@ -67,7 +67,7 @@
 
 ## Domain Utilities
 
-- [rrule-temporal](https://github.com/ggaabe/rrule-temporal) - RFC 5545 repeat pattern expansion on Temporal. The core package adds repeating by completion date, the "if missed" setting, and specific dates.
+- [rrule-temporal](https://github.com/ggaabe/rrule-temporal) - RFC 5545 repeat pattern expansion on Temporal. The core package adds repeating by completion date, the "If you miss one" setting, and specific dates.
 
 ## Security
 

@@ -39,7 +39,7 @@ export function toOneStepRun({ routineName, stepTitle, startedAt }: OneStepRun):
   };
   return {
     phase: 'running',
-    routineName,
+    name: routineName,
     steps: [step],
     currentIndex: 0,
     currentStartedAt: startedAt,

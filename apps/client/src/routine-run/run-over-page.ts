@@ -1,36 +1,67 @@
-import type { RoutineRunState } from '@run-my-day/core/routine-run';
+import { type RoutineRunState, type RunSource, toRunEnding } from '@run-my-day/core/routine-run';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleX from 'lucide-react-native/icons/circle-x';
 
 import type { RunOverPage } from './routine-run.domain';
 
-export const missingRoutinePage: RunOverPage = {
-  title: 'Run routine',
-  message: 'This routine could not be found.',
+const nothingRunningHints = {
+  routine: 'Start a routine from the Routines page.',
+  task: 'Start the task from its page.',
+  step: 'Start the step from its page.',
 };
 
-export const nothingRunningPage: RunOverPage = {
-  title: 'Nothing is running',
-  message: 'Start a routine from the Routines page.',
+const nothingPlayedHints = {
+  routine: 'No task in this routine plays now.',
+  task: 'No step in this task plays now.',
+  step: 'This step has nothing left to play.',
 };
+
+const skippedHints = {
+  routine: undefined,
+  task: 'What you skipped is still open.',
+  step: 'You skipped this step, so it is still open.',
+};
+
+export function toMissingPage(source: RunSource): RunOverPage {
+  const { type } = source;
+  return { source, title: `Run ${type}`, message: `This ${type} could not be found.` };
+}
+
+export function toNothingRunningPage(source: RunSource): RunOverPage {
+  return { source, title: 'Nothing is running', message: nothingRunningHints[source.type] };
+}
 
 export function toEndPage({
   phase,
-  routineName,
+  source,
+  name,
   steps,
-}: Pick<RoutineRunState, 'phase' | 'routineName' | 'steps'>): RunOverPage | null {
+  skippedIndexes,
+}: Pick<
+  RoutineRunState,
+  'phase' | 'source' | 'name' | 'steps' | 'skippedIndexes'
+>): RunOverPage | null {
   if (phase === 'stopped') {
-    return { title: routineName, message: `${routineName} stopped`, icon: CircleX };
+    return { source, title: name, message: `${name} stopped`, icon: CircleX };
   }
 
   if (phase !== 'complete') {
     return null;
   }
 
+  if (steps.length === 0 && source.type !== 'routine') {
+    return { source, title: name, message: nothingPlayedHints[source.type] };
+  }
+
+  if (toRunEnding({ phase, source, skippedIndexes }) === 'ended') {
+    return { source, title: name, message: `${name} ended`, hint: skippedHints[source.type] };
+  }
+
   return {
-    title: routineName,
-    message: `${routineName} complete`,
-    hint: steps.length === 0 ? 'No task in this routine plays now.' : undefined,
+    source,
+    title: name,
+    message: `${name} complete`,
+    hint: steps.length === 0 ? nothingPlayedHints.routine : undefined,
     icon: CircleCheck,
   };
 }

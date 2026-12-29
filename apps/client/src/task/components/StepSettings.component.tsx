@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { SettingSwitch } from '../../form/components/SettingSwitch.component';
 import { SectionHeader } from '../../layout/components/SectionHeader.component';
+import { StepStartButton } from '../../routine-run/components/StepStartButton.component';
 import type { StepDigitEntry } from '../step-dialog.domain';
 import type { StepSettingsProps } from '../task.domain';
 import { StepDigitDialogs } from './StepDigitDialogs.component';
@@ -12,11 +13,13 @@ import { StepStatusRow } from './StepStatusRow.component';
 import { StepValueRow } from './StepValueRow.component';
 
 export function StepSettings({
+  taskId,
   step,
   stepActions,
   nameError,
   canEdit,
   statusAccess,
+  saveStatus,
 }: StepSettingsProps) {
   const [openEntry, setOpenEntry] = useState<StepDigitEntry | null>(null);
   const { key, title, estimateSeconds, loopCount, waitForDone, announcesStart } = step;
@@ -57,6 +60,12 @@ export function StepSettings({
         isOn={isAnnouncementOn(announcesStart)}
         isDisabled={!canEdit}
         onChange={isOn => stepActions.changeStepAnnouncesStart(key, isOn)}
+      />
+      <StepStartButton
+        source={{ type: 'step', id: key, taskId }}
+        canStart={canEdit}
+        saveStatus={saveStatus}
+        isSettled={statusAccess === 'open'}
       />
       <StepDigitDialogs
         openEntry={openEntry}

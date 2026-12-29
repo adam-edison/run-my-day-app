@@ -13,6 +13,7 @@ import { useScreenToast } from '../../layout/hooks/use-screen-toast.hook';
 import { useBackLabel } from '../../navigation/hooks/use-back-label.hook';
 import { EditorOutline } from '../../outline/components/EditorOutline.component';
 import { useOutlineMenu } from '../../outline/hooks/use-outline-menu.hook';
+import { RunTitleAction } from '../../routine-run/components/RunTitleAction.component';
 import type { OpenTask } from '../open-task.domain';
 import { useOpenTask } from '../task-editor.context';
 import type { TaskEditorScreenProps } from '../task.domain';
@@ -27,7 +28,7 @@ export function TaskEditorScreen({
   onOpenNotes,
   onOpenSettings,
 }: TaskEditorScreenProps) {
-  const { editor, comments } = useOpenTask();
+  const { id, editor, comments } = useOpenTask();
   const { state, completion, stepActions } = editor;
   const { phase, saveStatus } = state;
   const access = toEditAccess(state);
@@ -91,6 +92,16 @@ export function TaskEditorScreen({
         title={state.title}
         titleError={state.titleError}
         errorMessage={toTaskErrorMessage(state)}
+        startAction={
+          access.isReadOnly ? null : (
+            <RunTitleAction
+              source={{ type: 'task', id }}
+              canStart={access.canEdit}
+              saveStatus={saveStatus}
+              isSettled={access.isSettled}
+            />
+          )
+        }
         canEdit={access.canEdit}
         canChangeStatus={access.canChangeStatus}
         isReadOnly={access.isReadOnly}
@@ -185,5 +196,6 @@ function toEditAccess({ phase, saveStatus, status, isSavingProgress }: TaskEdito
     canEdit,
     canComplete,
     canMarkStepDone,
+    isSettled,
   };
 }

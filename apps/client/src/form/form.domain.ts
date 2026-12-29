@@ -65,6 +65,7 @@ export interface SearchFieldProps {
 export interface Choice {
   value: string;
   label: string;
+  explanation?: string;
   isDisabled?: boolean;
 }
 
@@ -86,7 +87,6 @@ export interface ChoiceBoxProps extends ChoiceMenuContents {
 }
 
 export interface ChoiceRowProps extends ChoiceBoxProps {
-  info?: string;
   buttonRef?: Ref<ViewElement>;
 }
 
@@ -116,7 +116,6 @@ export interface SettingSwitchProps {
 
 export interface SwitchRowProps {
   label: string;
-  info?: string;
   isOn: boolean;
   isDisabled: boolean;
   onChange: (isOn: boolean) => void;

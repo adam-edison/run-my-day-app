@@ -1,6 +1,6 @@
 import type { Routine } from '../routine/routine.domain';
-import { isTaskRunnable } from '../routine-run/run-plan.helpers';
 import { isAnnouncementOn } from '../task/announcement-setting.helpers';
+import { isLockedStatus } from '../task/task-lock.helpers';
 import type { Task } from '../task/task.domain';
 import type { SpeechSources } from './announcement.domain';
 import {
@@ -37,7 +37,7 @@ function toRoutineTexts(routine: Routine): string[] {
 }
 
 function toTaskTexts(task: Task): string[] {
-  if (!isTaskRunnable(task)) {
+  if (isLockedStatus(task.status)) {
     return [];
   }
 

@@ -4,6 +4,7 @@ import type {
   RunStartRecord,
   RunStoreInterface,
   SavedRun,
+  StoredRun,
 } from '@run-my-day/core/routine-run';
 import type { OutboxChange } from '@run-my-day/core/sync';
 import { eq } from 'drizzle-orm';
@@ -21,7 +22,7 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
     this.ids = ids;
   }
 
-  async readRuns(): Promise<SavedRun[]> {
+  async readRuns(): Promise<StoredRun[]> {
     const { database } = await this.deviceLoader.whenOpen();
     const saved = database.select({ id: deviceRun.id }).from(deviceRun).all();
     const rows = saved.flatMap(({ id }) => {
@@ -49,7 +50,13 @@ export class DeviceRunClient implements RunStoreInterface, RunLogApiInterface {
   async recordRunStart(request: RunStartRecord): Promise<void> {
     const { store } = await this.deviceLoader.whenOpen();
     const change = this.toDeviceChange({ type: 'recordRunStart', request });
-    store.saveRunStart(request, change);
+
+    if ('routineId' in request) {
+      store.saveRunStart(request, change);
+    } else {
+      store.queueChange(change);
+    }
+
     this.deviceLoader.queueChange();
   }
 

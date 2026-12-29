@@ -14,7 +14,7 @@ import { StepEditor } from './StepEditor.component';
 import { TaskLoadMessage } from './TaskLoadMessage.component';
 
 export function StepEditorScreen({ itemKey, onBack }: StepEditorScreenProps) {
-  const { editor } = useOpenTask();
+  const { id, editor } = useOpenTask();
   const { state, stepActions } = editor;
   const step = state.steps.find(({ key }) => key === itemKey);
   const group = state.groups.find(({ key }) => key === itemKey);
@@ -36,11 +36,13 @@ export function StepEditorScreen({ itemKey, onBack }: StepEditorScreenProps) {
 
   return (
     <StepEditor
+      taskId={id}
       step={step}
       group={group}
       stepActions={stepActions}
       nameError={nameError}
       isTaskOpen={isTaskOpen}
+      saveStatus={state.saveStatus}
       statusAccess={toStepStatusAccess(state, step)}
       onBack={onBack}
     />

@@ -7,11 +7,14 @@ import type {
 import type { Routine } from '../routine/routine.domain';
 import type { Task } from '../task/task.domain';
 
-export type HistoryTaskEvent = Extract<ActivityEvent, { itemType: 'task' }>;
+export type HistoryTaskEvent = Exclude<
+  Extract<ActivityEvent, { itemType: 'task' }>,
+  { eventType: 'runStarted' | 'runEnded' }
+>;
 
 export type HistoryStepOfRunEvent = Extract<
   ActivityEvent,
-  { eventType: 'run' | 'paused' | 'resumed' | 'extended' }
+  { itemType: 'step'; eventType: 'runStarted' | 'run' | 'paused' | 'resumed' | 'extended' }
 >;
 
 export type HistoryStepEvent = Exclude<

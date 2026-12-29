@@ -39,7 +39,7 @@ describe('device run on SQLite', () => {
     await runs.removeRun(eveningRunId);
     const kept = await runs.readRuns();
 
-    expect(kept.map(run => run.routineName)).toEqual(['Morning routine']);
+    expect(kept).toMatchObject([{ name: 'Morning routine' }]);
   });
 
   it('reads no run after the run is removed', async () => {
@@ -73,6 +73,32 @@ describe('device run on SQLite', () => {
 
     expect(changes.map(change => change.type)).toEqual(['recordRunStart', 'recordRunEnd']);
     expect(changes[0]?.request).toEqual({ runId: morningRunId, routineId, routineName, startedAt });
+    expect(queueChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('queues the start and the end of the run of a step, with its task and no routine', async () => {
+    const { runs, outbox, queueChange } = await openDeviceRun();
+    const run = {
+      runId: morningRunId,
+      taskId: '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f',
+      stepId: '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a',
+    };
+
+    await runs.recordRunStart({ ...run, startedAt: '2026-12-28T19:00:00.000Z' });
+    await runs.recordRunEnd({
+      ...run,
+      endedAt: '2026-12-28T19:35:00.000Z',
+      outcome: 'complete',
+      stepRuns: [],
+      pauseChanges: [],
+      extensions: [],
+    });
+
+    const changes = outbox.readQueuedEntries().map(entry => entry.change);
+    expect(changes).toMatchObject([
+      { type: 'recordRunStart', request: run },
+      { type: 'recordRunEnd', request: run },
+    ]);
     expect(queueChange).toHaveBeenCalledTimes(2);
   });
 

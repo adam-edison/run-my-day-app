@@ -27,7 +27,7 @@ export class ItemEditLogService implements ItemEditLogServiceInterface {
     }
 
     const eventId = this.derivedIdClient.toDerivedId(editEventId, itemId);
-    const latestEvents = await this.activityLogRepository.findLatestEvents(itemId, this.userId);
+    const latestEvents = await this.activityLogRepository.findLatestChanges(itemId, this.userId);
     const openEvents = toOpenItemEvents(latestEvents, eventId, occurredAt);
     const action = toAction(openEvents);
     await this.applyAction(action, [eventId]);

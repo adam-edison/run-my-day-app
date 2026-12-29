@@ -91,7 +91,7 @@ function toAnnouncementsAt(run: AnnouncedRun, index: number): Announcement[] {
 }
 
 function toRoutinePath(run: AnnouncedRun, step: RunStep | undefined): RunRoutine[] {
-  const { routineName: name, announcesStart, announcesEnd } = run;
+  const { name, announcesStart, announcesEnd } = run;
   return step === undefined
     ? []
     : [{ key: 'run', name, announcesStart, announcesEnd }, ...step.routines];

@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import {
   type RoutineRunApis,
   type RunListActor,
+  type RunListEvent,
   toRoutineRunState,
   toRunListState,
 } from '../../../src/routine-run/routine-run';
@@ -31,7 +32,7 @@ export function openRunList(
     .mockResolvedValue({ type: 'rejected', rejection: 'notFound' });
   const actor = openRunActor({
     routineApi: { getRoutine },
-    taskApi: { markStepDone },
+    taskApi: { getTask: vi.fn(), markStepDone },
     dayAndTimeApi: { listDayAndTimeHistory: vi.fn().mockResolvedValue([]) },
     runLogApi,
     runStore,
@@ -40,10 +41,14 @@ export function openRunList(
   return { actor, runLogApi };
 }
 
+export function toRunRequest(id: string, runId: string): RunListEvent {
+  return { type: 'runRequested', source: { type: 'routine', id }, runId };
+}
+
 export function readRunList(actor: RunListActor) {
   const snapshot = actor.getSnapshot();
-  const { routineName, phase } = toRoutineRunState(snapshot);
+  const { name, phase } = toRoutineRunState(snapshot);
   const { waitingRuns, message } = toRunListState(snapshot);
-  const waiting = waitingRuns.map(run => run.routineName);
-  return { shown: routineName, phase, waiting, message };
+  const waiting = waitingRuns.map(run => run.name);
+  return { shown: name, phase, waiting, message };
 }
