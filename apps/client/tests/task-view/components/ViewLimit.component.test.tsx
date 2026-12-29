@@ -83,11 +83,12 @@ describe('the limit of a task view', () => {
     ]);
   });
 
-  it('offers no limit for All tasks', async () => {
+  it.each(['All tasks', 'Recently Added', 'Archived'])('offers no limit for %s', async name => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
     await openTasks(createAppClientsFake({ taskApi }));
-    await screen.findByRole('button', { name: 'View, All tasks, 1 task' });
+    await chooseView(user, name);
+    await screen.findByRole('button', { name: new RegExp(`^View, ${name}, `) });
 
     await user.press(screen.getByRole('button', { name: 'More' }));
 
@@ -118,5 +119,23 @@ describe('the limit of a task view', () => {
         'This also removes the view from the routines "Morning routine" and "Evening routine".'
       )
     ).toBeOnTheScreen();
+  });
+
+  it('names no routine before it deletes a view that no routine has', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const taskApi = new TaskApiFake([toOneStepTask('dust', 'Dust', 'ready')]);
+    const chores = toSavedView('chores', 'Chores');
+    const routines = [toRoutine('morning', 'Morning routine', [])];
+    const routineApi = new RoutineApiFake(routines, taskApi, [{ ...chores, tasks: [] }]);
+    const taskViewApi = new TaskViewApiFake([chores]);
+    await openTasks(createAppClientsFake({ taskApi, routineApi, taskViewApi }));
+
+    await openViewMenu(user, 'Chores');
+    await user.press(screen.getByRole('menuitem', { name: 'Delete' }));
+    const dialog = within(await screen.findByLabelText('Delete this view?'));
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+
+    expect(dialog.getByRole('button', { name: 'Delete' })).toBeEnabled();
+    expect(dialog.queryByText(/^This also removes/)).toBeNull();
   });
 });

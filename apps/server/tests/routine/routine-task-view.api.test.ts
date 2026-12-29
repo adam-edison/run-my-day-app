@@ -84,6 +84,20 @@ describe('task views inside routines through the API', () => {
     expect(get.body.json.entries).toEqual([]);
   });
 
+  it('refuses an entry that names both a task and a task view', async () => {
+    const client = openRoutineApi(userId);
+    const shower = await addTaskWithEstimate(client, 'Shower', 600);
+    const create = await client.post('/rpc/taskViews/create').send({ json: { name: 'Chores' } });
+    const id = await addRoutine(client, 'Morning routine');
+
+    const entries = [{ taskId: shower, taskViewId: create.body.json.id }];
+    const refused = await saveRoutine(client, { id, name: 'Morning routine', entries });
+    const get = await client.post('/rpc/routines/get').send({ json: { id } });
+
+    expect(refused.status).toBe(400);
+    expect(get.body.json.entries).toEqual([]);
+  });
+
   it('refuses the built-in view Recently Added, which has no saved ID', async () => {
     const client = openRoutineApi(userId);
     const id = await addRoutine(client, 'Morning routine');

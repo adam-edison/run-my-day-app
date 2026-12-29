@@ -130,4 +130,17 @@ describe('a task view in a routine', () => {
       'Step 1, Step',
     ]);
   });
+
+  it('shows a view in an archived routine without a way to add an entry or start a run', async () => {
+    const housework = { ...toSavedView('housework', 'Housework'), tasks: [] };
+    const routine = toRoutine('morning', 'Morning routine', [housework]);
+    const morning = { ...routine, isArchived: true };
+    const { clients } = createRoutineClients([morning], [], { views: [housework] });
+    await openTasks(clients, '/routines/morning');
+
+    expect(await screen.findByText('Archived, read-only')).toBeOnTheScreen();
+    expect(readEntryNames()).toEqual(['Housework']);
+    expect(screen.queryByRole('button', { name: 'Add a task, routine, or view' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+  });
 });

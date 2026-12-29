@@ -43,6 +43,10 @@ export function toErrand(title: string, minutes = 5): Task {
   return { ...toStepTask(title, [[title, minutes]]), tagIds: [cleaningTagId] };
 }
 
+export function toErrandDueOn(title: string, date: string): Task {
+  return { ...toErrand(title), due: { date, time: null, isOptional: false } };
+}
+
 export const taggedCleaning = toFilter({
   property: 'tags',
   operator: 'isAnyOf',
